@@ -14,4 +14,5 @@ namespace Tarol.Atlas.Analysis;
 [JsonSerializable(typeof(Landscape))]
 [JsonSerializable(typeof(List<Finding>))]
 [JsonSerializable(typeof(List<RequiredFlow>))]
+[JsonSerializable(typeof(CheckReport))]
 public sealed partial class AtlasJson : JsonSerializerContext;
