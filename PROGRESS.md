@@ -7,17 +7,30 @@ How the work on Tarol Atlas stands. Updated at the end of every phase; if a sess
 | 0 | `docs/analysis.md`, ADR-001 (syntax), ADR-002 (architecture) | done |
 | 1 | Skeleton on Tarol-Net + Tarol-Svelte, CI, README quick start | done (CI green) |
 | 2 | Language: parser, resolver, diagnostics, YAML converter, reference | done; the resolver (references, ids) is ported with phase 3 |
-| 3 | Analysis engine: checks and views ported | next |
-| 4 | Server and CLI | – |
+| 3 | Analysis engine: checks and views ported | done (parity with the prototype) |
+| 4 | Server and CLI | next |
 | 5 | Viewer | – |
 | 6 | Product polish | – |
 | 7 | Documentation | – |
 
 ## Next
 
-Phase 3: port `resolve.ts`, `check.ts`, `cia.ts`, `risk.ts`, `access.ts`, `views.ts` into `Tarol.Atlas.Analysis`; compare the
-findings on `examples/webshop-fra1` with the prototype's (`check --now 2026-12-04`: 31 findings, 0 errors, 16 warnings,
-8 info, 7 accepted).
+Phase 4: CLI `check` / `rules` / `export` on the engine (stubs in `src/Tarol.Atlas.Cli/Analysis.Commands.cs`), then the
+server: git source (path or URL), re-analysis on change (file watcher, webhook), REST (model, findings, views, flows + CSV,
+search), static UI, container and service deployment, integration tests against a temporary git repository.
+
+## Phase 3: analysis engine [verified]
+
+* `Tarol.Atlas.Analysis`: `Resolver` (resolve.ts), `Checker` (check.ts), `CiaRules` (cia.ts), `RiskRules` (risk.ts),
+  `AccessRules` (access.ts), `Views` (views.ts: required flows, servers view, systems view, flows CSV), `Net`, `LandscapeIndex`,
+  the model (`Model/`) and its source-generated JSON (`AtlasJson`, camelCase like the prototype).
+* Parity: the example in DSL and in the prototype's YAML gives exactly the prototype's findings, risks and exposure
+  (`PrototypeParityTests`, fixture `tests/fixtures/prototype-findings.json`); a broken firewall rule changes them.
+* The prototype's 54 check tests ported (`PrototypeTests`; the JSON-schema case is replaced by the language checks); every
+  other code triggered by `FindingCodeTests`, which also keeps `docs/language/findings.md` in step with the tests. A renamed
+  code makes its test fail (checked by breaking `empty-system`).
+* Docs: `docs/language/findings.md` (every finding code), `docs/port-notes.md` (every deliberate difference).
+* Not ported: live status (`status.ts`) – an extension point, see `docs/port-notes.md`.
 
 ## Phase 2: language [verified]
 

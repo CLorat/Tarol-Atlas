@@ -4,7 +4,7 @@ Every problem is reported as `file:line:column: severity: message [code]` (the G
 Messages are one sentence and name the fix. `atlas check` exits with 1 when there is at least one error.
 
 This page lists the diagnostics of the **language** (reading files). The **findings** of the analysis (`unknown-ref`,
-`missing-firewall-rule`, `cia-zone` …) are listed by `atlas rules` and in [findings.md](findings.md).
+`connection-not-allowed`, `cia-zone` …) are listed in [findings.md](findings.md).
 
 | Code | Severity | When | Example message |
 |---|---|---|---|
