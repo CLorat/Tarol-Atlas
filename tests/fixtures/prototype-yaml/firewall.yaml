@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../schema/landscape.schema.json
+#
+# Firewall policies as configured on the perimeter and core firewalls.
+# Rules are evaluated first-match; anything not allowed between zones is denied.
+# `npm run check` verifies that every rule is needed and none opens more than declared.
+
+firewall:
+  # --- fw-perimeter: Internet / partner ↔ DMZ ------------------------------
+  - { id: p-100, device: fw-perimeter, from: internet, to: reverse-proxy, ports: 443, comment: "VIP 203.0.113.10 → 10.0.110.10" }
+  - { id: p-101, device: fw-perimeter, from: internet, to: reverse-proxy, ports: 80, comment: http → https redirect }
+  - { id: p-110, device: fw-perimeter, from: 172.16.50.10, to: sftp-gw, ports: 22, comment: S2S VPN logistics, ticket: SEC-412 }
+  - { id: p-200, device: fw-perimeter, from: web-proxy, to: psp, ports: 443 }
+  - { id: p-201, device: fw-perimeter, from: mail-relay, to: internet, ports: 25 }
+
+  # --- fw-core: DMZ ↔ App ---------------------------------------------------
+  - { id: c-100, device: fw-core, from: reverse-proxy, to: storefront, ports: 8080 }
+  - { id: c-101, device: fw-core, from: reverse-proxy, to: checkout-api, ports: "8443-8444" }
+  - { id: c-102, device: fw-core, from: reverse-proxy, to: dc-01, protocol: udp, ports: 53 }
+  - { id: c-110, device: fw-core, from: app, to: web-proxy, ports: 3128 }
+  - { id: c-111, device: fw-core, from: erp, to: mail-relay, ports: 25 }
+  - { id: c-120, device: fw-core, from: [order-worker, tms-app], to: sftp-gw, ports: 22 }
+
+  # --- fw-core: App ↔ DB / Infra -------------------------------------------
+  - { id: c-200, device: fw-core, from: app, to: orders-db, ports: 5432 }
+  - { id: c-201, device: fw-core, from: [checkout-api, order-worker, wms-api], to: rabbitmq, ports: 5671 }
+  - { id: c-205, device: fw-core, from: wms-api, to: wms-db, ports: 5433 }
+  - { id: c-202, device: fw-core, from: storefront, to: redis, ports: 6379 }
+  - { id: c-203, device: fw-core, from: orders-db, to: orders-db-replica, ports: 5432, comment: Patroni replication }
+  - { id: c-204, device: fw-core, from: orders-db, to: backup-nas, ports: 2049 }
+  - { id: c-210, device: fw-core, from: [admin-ui, grafana], to: dc-01, ports: 636 }
+
+  # --- fw-core: Office / Management / Backup -------------------------------
+  - { id: c-300, device: fw-core, from: [office, vpn-office], to: admin-ui, ports: 8081 }
+  - { id: c-301, device: fw-core, from: [paw, vpn-admin], to: bastion, ports: 22, comment: admins only from privileged access workstations }
+  - { id: c-302, device: fw-core, from: [paw, vpn-admin], to: grafana, ports: 3000 }
+  - { id: c-303, device: fw-core, from: [office, vpn-office], to: erp, ports: 443, comment: ERP client }
+  - { id: c-310, device: fw-core, from: bastion, to: k8s-prod, ports: 6443 }
+  - { id: c-320, device: fw-core, from: monitoring, to: app, ports: "8080-8443" }
+  - { id: c-330, device: fw-core, from: veeam, to: vcenter, ports: 443 }
+
+  # --- File shares ---------------------------------------------------------
+  - { id: c-140, device: fw-core, from: erp, to: fs-01, ports: 445 }
+  - { id: c-141, device: fw-core, from: [office, vpn-office], to: fs-01, ports: 445 }
+
+  # --- Cross-cutting: SOC, EDR, AD, monitoring -----------------------------
+  - { id: c-600, device: fw-core, from: dc, to: siem, ports: 6514, comment: log forwarding }
+  - { id: c-601, device: fw-core, from: [office, vpn-office], to: siem, ports: 443, comment: SOC analysts }
+  - { id: p-300, device: fw-perimeter, from: dc, to: edr-cloud, ports: 443, comment: EDR agents → vendor cloud }
+  - { id: c-610, device: fw-core, from: [erp, veeam, tms-app, wms-legacy], to: dc-01, ports: 88, comment: Kerberos for domain members }
+  - { id: c-620, device: fw-core, from: prometheus, to: dc, ports: 9100, comment: node exporter scraping }
+
+  # --- Warehouse site Hamburg (site firewall) ------------------------------
+  - { id: h-100, device: fw-site-hh, from: wh-devices, to: wms-legacy, ports: 23, comment: "legacy terminal emulation – remove after WMS migration" }
+  - { id: h-101, device: fw-site-hh, from: wh-devices, to: [wms-api, crossdock-planner], ports: [9443, 9444] }
+  - { id: h-110, device: fw-site-hh, from: [tms-app, wms-api], to: label-printers, ports: 9100 }
+  - { id: h-120, device: fw-site-hh, from: wh-clients, to: [wms-api, crossdock-planner], ports: [9443, 9444], comment: shared warehouse PCs }
+  - { id: h-121, device: fw-site-hh, from: wh-clients, to: tms-app, ports: 443 }

@@ -1,0 +1,88 @@
+// Application VLAN 120: the on-prem Kubernetes cluster and the ERP.
+
+element k8s-prod "Kubernetes prod" {
+  kind cluster
+  zone app
+  tech "RKE2 on 3 VMs (k8s-node-01..03)"
+  owner team-platform
+  ip 10.0.120.11, 10.0.120.12, 10.0.120.13
+  interface api { port 6443; app https; exposure internal; description "Kubernetes API server" }
+
+  element ns-shop "namespace shop" {
+    kind namespace
+    systems webshop
+
+    element storefront Storefront {
+      kind webapp
+      tech Next.js
+      owner team-shop
+      interface http { port 8080; app http; exposure internal }
+      -> checkout-api:https { type sync; encrypted; auth jwt }
+      -> redis:redis { type sync; encrypted; description "session cache" }
+      links { repo https://git.example.com/shop/storefront }
+    }
+
+    element checkout-api "Checkout API" {
+      kind service
+      tech "Kotlin / Spring Boot"
+      owner team-checkout
+      tags pci
+      interface https { port 8443; app https; exposure internal }
+      interface webhook { port 8444; app https; exposure internal }
+      -> orders-db:postgres { type sync; encrypted; auth password; data orders, pii }
+      -> rabbitmq:amqps { type async; encrypted; auth mtls; description "publishes OrderPlaced" }
+      -> web-proxy:proxy {
+        type sync
+        encrypted
+        auth api-key
+        data payment-token
+        description "Authorize / capture payments at the PSP (via proxy)"
+      }
+    }
+
+    element order-worker "Order Worker" {
+      kind service
+      tech Kotlin
+      owner team-checkout
+      -> rabbitmq:amqps { type async; encrypted; auth mtls; description "consumes OrderPlaced" }
+      -> orders-db:postgres { type sync; encrypted; auth password }
+      -> erp:api { type sync; encrypted; auth basic; description "creates invoices" }
+      -> sftp-gw:sftp { type data; encrypted; auth ssh-key; description "drops shipment files for logistics" }
+    }
+  }
+
+  element ns-ops "namespace ops" {
+    kind namespace
+
+    element admin-ui "Backoffice UI" {
+      systems webshop
+      kind webapp
+      tech React
+      owner team-shop
+      interface https { port 8081; app https; exposure internal }
+      -> orders-db:postgres { type sync; encrypted; auth password }
+      -> dc-01:ldaps { type auth; encrypted; description "staff login against Active Directory" }
+    }
+  }
+}
+
+element erp ERP {
+  kind service
+  zone app
+  runs-on esx-02
+  tech "ERP on Windows Server 2022 (VM)"
+  owner team-finance-it
+  ip 10.0.120.50
+  tags windows
+  aspects edr
+  systems erp
+  interface api { port 443; app https; exposure internal }
+  -> mail-relay:smtp { type data; encrypted no; description "invoice mails (plain SMTP inside the DC)" }
+  -> fs-01:finance {
+    type data
+    access write
+    encrypted
+    auth kerberos
+    description "exports invoices as PDF (SMB3 encryption)"
+  }
+}

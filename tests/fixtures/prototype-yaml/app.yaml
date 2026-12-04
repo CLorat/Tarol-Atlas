@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=../schema/landscape.schema.json
+# Application VLAN 120: the on-prem Kubernetes cluster and the ERP.
+
+elements:
+  - id: k8s-prod
+    name: Kubernetes prod
+    kind: cluster
+    zone: app
+    tech: RKE2 on 3 VMs (k8s-node-01..03)
+    owner: team-platform
+    ip: [10.0.120.11, 10.0.120.12, 10.0.120.13]
+    interfaces:
+      - { id: api, port: 6443, app: https, exposure: internal, description: Kubernetes API server }
+    children:
+      - id: ns-shop
+        name: namespace shop
+        kind: namespace
+        systems: [webshop]          # inherited by everything in the namespace
+        children:
+          - id: storefront
+            name: Storefront
+            kind: webapp
+            tech: Next.js
+            owner: team-shop
+            interfaces:
+              - { id: http, port: 8080, app: http, exposure: internal }
+            connections:
+              - to: checkout-api:https
+                type: sync
+                encrypted: true
+                auth: jwt
+              - to: redis:redis
+                type: sync
+                encrypted: true
+                description: session cache
+            links:
+              repo: https://git.example.com/shop/storefront
+
+          - id: checkout-api
+            name: Checkout API
+            kind: service
+            tech: Kotlin / Spring Boot
+            owner: team-checkout
+            tags: [pci]
+            interfaces:
+              - { id: https, port: 8443, app: https, exposure: internal }
+              - { id: webhook, port: 8444, app: https, exposure: internal }
+            connections:
+              - to: orders-db:postgres
+                type: sync
+                encrypted: true
+                auth: password
+                data: [orders, pii]
+              - to: rabbitmq:amqps
+                type: async
+                encrypted: true
+                auth: mtls
+                description: publishes OrderPlaced
+              - to: web-proxy:proxy
+                type: sync
+                encrypted: true
+                auth: api-key
+                data: [payment-token]
+                description: Authorize / capture payments at the PSP (via proxy)
+
+          - id: order-worker
+            name: Order Worker
+            kind: service
+            tech: Kotlin
+            owner: team-checkout
+            connections:
+              - to: rabbitmq:amqps
+                type: async
+                encrypted: true
+                auth: mtls
+                description: consumes OrderPlaced
+              - to: orders-db:postgres
+                type: sync
+                encrypted: true
+                auth: password
+              - to: erp:api
+                type: sync
+                encrypted: true
+                auth: basic
+                description: creates invoices
+              - to: sftp-gw:sftp
+                type: data
+                encrypted: true
+                auth: ssh-key
+                description: drops shipment files for logistics
+
+      - id: ns-ops
+        name: namespace ops
+        kind: namespace
+        children:
+          - id: admin-ui
+            name: Backoffice UI
+            systems: [webshop]
+            kind: webapp
+            tech: React
+            owner: team-shop
+            interfaces:
+              - { id: https, port: 8081, app: https, exposure: internal }
+            connections:
+              - to: orders-db:postgres
+                type: sync
+                encrypted: true
+                auth: password
+              - to: dc-01:ldaps
+                type: auth
+                encrypted: true
+                description: staff login against Active Directory
+
+  - id: erp
+    name: ERP
+    kind: service
+    zone: app
+    parent: esx-02
+    tech: ERP on Windows Server 2022 (VM)
+    owner: team-finance-it
+    ip: 10.0.120.50
+    tags: [windows]
+    aspects: [edr]           # opt in explicitly (EDR selector only covers infrastructure kinds)
+    systems: [erp]
+    interfaces:
+      - { id: api, port: 443, app: https, exposure: internal }
+    connections:
+      - to: mail-relay:smtp
+        type: data
+        encrypted: false
+        description: invoice mails (plain SMTP inside the DC)
+      - to: fs-01:finance
+        type: data
+        access: write
+        encrypted: true
+        auth: kerberos
+        description: exports invoices as PDF (SMB3 encryption)

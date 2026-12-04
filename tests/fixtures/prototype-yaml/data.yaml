@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../schema/landscape.schema.json
+# Database VLAN 130 – micro-segmented: even traffic inside the VLAN is filtered.
+
+elements:
+  - id: pg-01
+    name: pg-01 (physical)
+    kind: host
+    zone: db
+    tech: Dell R750, Rocky Linux 9
+    ip: 10.0.130.11
+    meta: { rack: C12, "U": 20-21, serial: "ABC123" }
+    children:
+      - id: orders-db
+        name: Orders DB (primary)
+        kind: database
+        systems: [webshop]
+        tech: PostgreSQL 16 / Patroni
+        owner: team-checkout
+        ip: 10.0.130.10
+        tags: [pii, pci]
+        interfaces:
+          - { id: postgres, port: 5432, app: postgres, exposure: internal, description: cluster VIP }
+        meta:
+          backup: pgBackRest daily full, WAL continuous
+          rpo: 5m
+        connections:
+          - to: orders-db-replica:postgres
+            type: replication
+            encrypted: true
+            description: streaming replication
+          - to: backup-nas:nfs
+            type: backup
+            encrypted: true
+            description: pgBackRest repository (encrypted)
+
+  - id: pg-02
+    name: pg-02 (physical)
+    kind: host
+    zone: db
+    tech: Dell R750, Rocky Linux 9
+    ip: 10.0.130.12
+    aspects: ["!soc-logging"]   # log agent not rolled out yet – shows up as a gap
+    meta: { rack: C13, note: "SIEM agent pending, ticket SEC-501" }
+    children:
+      - id: orders-db-replica
+        name: Orders DB (replica)
+        kind: database
+        systems: [webshop]
+        tech: PostgreSQL 16 / Patroni
+        ip: 10.0.130.12
+        interfaces:
+          - { id: postgres, port: 5432, app: postgres, exposure: private }
+
+  - id: rabbitmq
+    name: Message Broker
+    kind: queue
+    systems: [webshop, wms-new]   # shared event bus
+    redundancy: cluster           # 3-node RabbitMQ cluster
+    inventory: [mq-01, mq-02, mq-03]          # GLPI assets of the cluster nodes
+    monitor: [mq-01:15692, mq-02:15692, mq-03:15692]   # rabbitmq_prometheus plugin
+    zone: db
+    tech: RabbitMQ 3.13 cluster
+    ip: 10.0.130.20
+    interfaces:
+      - { id: amqps, port: 5671, app: amqps, exposure: internal }
+
+  - id: redis
+    name: Session Cache
+    kind: cache
+    systems: [webshop]
+    zone: db
+    tech: Redis 7 Sentinel
+    ip: 10.0.130.30
+    interfaces:
+      - { id: redis, port: 6379, app: redis, exposure: internal }

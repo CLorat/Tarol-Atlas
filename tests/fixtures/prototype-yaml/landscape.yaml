@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../schema/landscape.schema.json
+#
+# Network zones (VLANs) and global security policies.
+# Every connection between two different zones must be allowed by a firewall rule
+# (see firewall.yaml). Zones marked `microsegmented: true` also filter internally.
+title: Webshop – On-Premise Datacenter FRA-1
+
+# Layout is automatic. `layout:` hints on zones / elements steer it (after, before,
+# column: first|last, collapsed, hidden); `diagram:` sets the defaults.
+diagram:
+  direction: right                  # right | down  (⇢ / ⇣ in the viewer)
+  spacing: normal                   # compact | normal | wide
+  detail: simple                    # simple | detailed – what the viewer shows at first (Display menu)
+
+# Where live data comes from. `npm run sync` reads them into status/ (tokens via
+# environment variables, never here); the viewer and `npm run check -- --status`
+# compare it with this model. GLPI = what exists, this repo = what is intended.
+integrations:
+  glpi:
+    url: https://glpi.example.internal
+    staleDays: 30                     # agent did not report for 30 days → info
+  prometheus:
+    url: http://prometheus.example.internal:9090
+    instanceLabel: instance           # "host:port" – matched to element hostname / id / IP
+  alertmanager:
+    url: http://alertmanager.example.internal:9093
+  grafana:
+    url: https://grafana.example.internal
+    dashboards:                       # per element kind; {host} {id} {ip} {instance} {name}
+      host: /d/rYdddlPWk/node-exporter-full?var-instance={host}:9100
+      cluster: /d/k8s-cluster/kubernetes-cluster?var-cluster={id}
+      database: /d/postgres/postgresql?var-instance={host}:9187
+      queue: /d/rabbitmq/rabbitmq-overview?var-cluster={id}
+      service: /d/apps/service-overview?var-service={id}
+      webapp: /d/apps/service-overview?var-service={id}
+
+zones:
+  - id: internet
+    name: Internet
+    trust: untrusted
+    cidrs: [0.0.0.0/0]
+
+  - id: partner-net
+    name: Logistics Partner (site-to-site VPN)
+    trust: partner
+    cidrs: [172.16.50.0/24]
+
+  - id: office
+    name: Office LAN
+    trust: medium
+    cidrs: [10.20.0.0/16]
+
+  - id: dc
+    name: Datacenter FRA-1
+    icon: building
+    trust: medium
+    cidrs: [10.0.0.0/16]
+    meta: { location: "Frankfurt, Rack row C", operator: in-house }
+    zones:
+      - { id: dmz,    name: DMZ,                     vlan: 110, trust: low,        cidrs: [10.0.110.0/24] }
+      - { id: app,    name: Application,             vlan: 120, trust: medium,     cidrs: [10.0.120.0/24] }
+      - { id: db,     name: Database,                vlan: 130, trust: high,       cidrs: [10.0.130.0/24], microsegmented: true }
+      - { id: infra,  name: Infrastructure Services, vlan: 140, trust: high,       cidrs: [10.0.140.0/24] }
+      - { id: sec,    name: Security Operations,     vlan: 180, trust: restricted, cidrs: [10.0.180.0/24] }
+      - { id: backup, name: Backup,                  vlan: 150, trust: restricted, cidrs: [10.0.150.0/24], layout: { after: db } }
+      - { id: mgmt,   name: Management,              vlan: 190, trust: restricted, cidrs: [10.0.190.0/24] }
+
+policies:
+  - id: no-internet-to-db
+    description: The database VLAN must never be reachable from the internet
+    deny: { from: internet, to: db }
+  - id: no-dmz-to-db
+    description: DMZ systems must go through the application tier
+    deny: { from: dmz, to: db }
+  - id: no-dmz-to-mgmt
+    description: Nothing in the DMZ may reach the management network
+    deny: { from: dmz, to: mgmt }
+  - id: tls-from-outside
+    description: Traffic from outside the datacenter must be encrypted
+    requireEncryption: { from: [internet, partner-net], to: any }

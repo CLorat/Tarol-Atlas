@@ -1,0 +1,102 @@
+// Who may access what, from which devices.
+//
+//   roles      what people in a role may use – membership is the AD / Entra group
+//   profiles   groups of client devices configured the same way (Intune profile, VLAN, VPN pool)
+//   baselines  device controls required by the protection needs a device can reach
+//   vpns       remote access (point-to-site) and site links (site-to-site)
+//
+// A personal device gets the roles of its users; a shared device (warehouse PC, kiosk)
+// carries its role itself. Every role access becomes a connection that the firewall
+// checks cover. `atlas check` also reports what a device network can reach beyond
+// what its roles need.
+
+zone paw "Privileged Access Workstations" { icon shield-check; trust high; vlan 250; cidrs 10.21.0.0/24 }
+zone wh-clients "Warehouse PCs" { parent wh; vlan 420; trust medium; cidrs 10.40.20.0/24 }
+
+baseline normal edr, disk-encryption, patching
+baseline high mfa, no-local-admin
+baseline very-high usb-block, app-allowlist
+
+profile office-laptop "Office laptops" {
+  kind laptop
+  zone office
+  count 120
+  managed-by intune
+  controls edr, disk-encryption, patching, mfa
+  inventory { type Laptop; group Office }
+}
+
+profile admin-workstation "Admin workstations" {
+  kind laptop
+  zone paw
+  count 6
+  managed-by intune
+  controls edr, disk-encryption, patching, mfa, no-local-admin, usb-block, app-allowlist
+  inventory { name ^PAW- }
+}
+
+profile warehouse-pc "Warehouse PCs" {
+  kind desktop
+  zone wh-clients
+  count 15
+  shared
+  roles warehouse-worker
+  managed-by intune
+  controls edr, patching
+  inventory { name ^WH-PC- }
+}
+
+role support-agent "Support agent" {
+  group GG-Support
+  profiles office-laptop
+  access admin-ui:https { encrypted; auth ldap }
+  access fs-01:public { type data; access read-write; encrypted; auth kerberos }
+}
+
+role finance-clerk "Finance clerk" {
+  group GG-Finance
+  profiles office-laptop
+  software erp-client
+  access erp:api { encrypted; auth saml }
+  access fs-01:finance { type data; access read; encrypted; auth kerberos }
+}
+
+role soc-analyst "SOC analyst" {
+  group GG-SOC
+  profiles office-laptop
+  access siem:https { type monitoring; encrypted; auth ldap+mfa }
+}
+
+role it-admin "IT admin / SRE" {
+  group GG-IT-Admins
+  privileged
+  profiles admin-workstation
+  access bastion:ssh { type management; encrypted; auth ssh-cert }
+  access grafana:http { type monitoring; encrypted no; auth ldap }
+}
+
+role warehouse-worker "Warehouse worker" {
+  group GG-Warehouse-Shift
+  software wms-client, tms-client
+  access wms-api:https { encrypted; auth oidc }
+  access crossdock-planner:https { encrypted; auth oidc }
+  access tms-app:https { encrypted; auth kerberos }
+}
+
+vpn remote-access "Remote access VPN" {
+  type point-to-site
+  gateway fw-perimeter
+  ike ikev2
+  proposal aes256gcm-prfsha384-ecp384
+  auth certificate, entra-mfa
+  pool office-laptop { cidr 10.99.20.0/24; zone vpn-office }
+  pool admin-workstation { cidr 10.99.10.0/24; zone vpn-admin }
+}
+
+vpn s2s-hamburg "Site-to-site Frankfurt – Hamburg" {
+  type site-to-site
+  ike ikev2
+  proposal aes256gcm-prfsha384-ecp384
+  site fw-perimeter { zones dc; networks 10.0.120.0/24 }
+  site fw-site-hh { zones wh; networks 10.40.0.0/16 }
+}

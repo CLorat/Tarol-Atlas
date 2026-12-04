@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../schema/landscape.schema.json
+# Security operations (VLAN 180): the tools the SOC works with.
+
+elements:
+  - id: siem
+    name: SIEM
+    kind: security
+    zone: sec
+    tech: Wazuh / OpenSearch
+    owner: soc
+    ip: 10.0.180.10
+    interfaces:
+      - { id: syslog, port: 6514, app: syslog-tls, exposure: internal }
+      - { id: https, port: 443, app: https, exposure: internal, description: SOC analyst UI }
+
+  - id: edr-cloud
+    name: EDR Cloud Console
+    kind: saas
+    zone: internet
+    icon: shield-check
+    tech: EDR vendor SaaS
+    interfaces:
+      - { id: https, port: 443, app: https, exposure: public }
