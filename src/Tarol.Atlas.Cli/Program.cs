@@ -1,4 +1,3 @@
-using Tarol.Atlas.Analysis;
+using Tarol.Atlas.Cli;
 
-Console.WriteLine(AnalysisInfo.Name);
-return 0;
+return await AtlasCli.RunAsync(args, Console.Out, Console.Error).ConfigureAwait(false);
