@@ -1,0 +1,6 @@
+# Test-only analyzer settings (as in Tarol-Net). Each line says why it differs from the root .editorconfig.
+[*.cs]
+# CA1707 (no underscores in identifiers): test names use Method_Should_Result_When_Condition.
+dotnet_diagnostic.CA1707.severity = none
+# CA2007 (ConfigureAwait): xUnit v3 tests run without a SynchronizationContext requirement; ConfigureAwait adds noise.
+dotnet_diagnostic.CA2007.severity = none

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The Atlas command line: check, rules, export, convert, format.</Description>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>atlas</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Tarol.Atlas.Analysis/Tarol.Atlas.Analysis.csproj" />
+    <InternalsVisibleTo Include="Tarol.Atlas.Cli.Tests" />
+  </ItemGroup>
+</Project>

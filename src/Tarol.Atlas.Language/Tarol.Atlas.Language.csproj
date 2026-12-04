@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The Atlas landscape language: lexer, parser, binder, YAML import, printer and diagnostics.</Description>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" />
+    <InternalsVisibleTo Include="Tarol.Atlas.Language.Tests" />
+  </ItemGroup>
+</Project>
