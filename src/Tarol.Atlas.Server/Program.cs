@@ -1,4 +1,3 @@
-var builder = WebApplication.CreateSlimBuilder(args);
-var app = builder.Build();
-app.MapGet("/health/live", () => Results.Ok());
-await app.RunAsync().ConfigureAwait(false);
+using Tarol.Atlas.Server;
+
+await AtlasServer.Build(args).RunAsync().ConfigureAwait(false);

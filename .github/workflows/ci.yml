@@ -87,3 +87,26 @@ jobs:
           name: test-results
           path: artifacts/test-results
           retention-days: 14
+
+  container:
+    name: container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read # the web app's @clorat packages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: docker build --secret id=npm_token,env=NODE_AUTH_TOKEN -t tarol-atlas:ci .
+      - name: Start and check health
+        run: |
+          docker run -d --name atlas -p 8080:8080 -e Atlas__ExamplePath=/app/example tarol-atlas:ci
+          for i in $(seq 30); do curl -fs localhost:8080/health/live && break; sleep 1; done
+          curl -fs -X POST localhost:8080/api/example | grep -q '"configured":true'
+          curl -fs localhost:8080/health/ready
+          curl -fs localhost:8080/ | grep -q '<div id="app"'

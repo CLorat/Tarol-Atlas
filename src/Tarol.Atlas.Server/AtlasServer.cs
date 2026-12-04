@@ -1,0 +1,57 @@
+using System.Net;
+using Microsoft.AspNetCore.HttpOverrides;
+using Tarol.Atlas.Analysis;
+using Tarol.Atlas.Server.Api;
+
+namespace Tarol.Atlas.Server;
+
+/// <summary>Builds the Atlas web application: the API, the static web app and the landscape monitor.</summary>
+public static class AtlasServer
+{
+    public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null)
+    {
+        // the web app (wwwroot) and the example live next to the binary, wherever the service manager starts it
+        var contentRoot = args.Any(a => a.StartsWith("--contentRoot", StringComparison.OrdinalIgnoreCase)) ? null : AppContext.BaseDirectory;
+        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = args, ContentRootPath = contentRoot });
+        // run as a systemd service or a Windows service when started by one; no-ops otherwise
+        builder.Host.UseSystemd();
+        builder.Host.UseWindowsService();
+        builder.Services.AddOptions<AtlasOptions>().Bind(builder.Configuration.GetSection(AtlasOptions.Section));
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton<LandscapeStore>();
+        builder.Services.AddSingleton<SourceMonitor>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<SourceMonitor>());
+        builder.Services.ConfigureHttpJsonOptions(o =>
+        {
+            o.SerializerOptions.TypeInfoResolverChain.Insert(0, ServerJson.Default);
+            o.SerializerOptions.TypeInfoResolverChain.Insert(1, AtlasJson.Default);
+        });
+        builder.Services.AddOpenApi();
+        configure?.Invoke(builder);
+
+        var options = builder.Configuration.GetSection(AtlasOptions.Section).Get<AtlasOptions>() ?? new AtlasOptions();
+        builder.Services.Configure<ForwardedHeadersOptions>(o =>
+        {
+            o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+            foreach (var proxy in options.KnownProxies)
+            {
+                o.KnownProxies.Add(IPAddress.Parse(proxy));
+            }
+        });
+
+        var app = builder.Build();
+        app.UseForwardedHeaders();
+        if (!string.IsNullOrEmpty(options.PathBase))
+        {
+            app.UsePathBase(options.PathBase);
+        }
+
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
+        app.MapOpenApi();
+        app.MapAtlasApi();
+        // the web app's own routes (deep links) all serve index.html
+        app.MapFallbackToFile("index.html");
+        return app;
+    }
+}

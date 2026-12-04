@@ -1,0 +1,38 @@
+# systemd unit for Tarol Atlas (published with eng/publish.sh linux-x64 into /opt/tarol-atlas).
+#   sudo useradd --system --home /var/lib/tarol-atlas --shell /usr/sbin/nologin atlas
+#   sudo install -m 0640 -o root -g atlas deploy/atlas.env.example /etc/tarol-atlas/atlas.env   # then edit
+#   sudo cp deploy/atlas.service /etc/systemd/system/tarol-atlas.service && sudo systemctl enable --now tarol-atlas
+[Unit]
+Description=Tarol Atlas – IT landscape as code
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# the server tells systemd when it is ready (Microsoft.Extensions.Hosting.Systemd)
+Type=notify
+User=atlas
+Group=atlas
+ExecStart=/opt/tarol-atlas/atlas-server
+WorkingDirectory=/var/lib/tarol-atlas
+StateDirectory=tarol-atlas
+Environment=ASPNETCORE_URLS=http://127.0.0.1:8080
+Environment=Atlas__DataDirectory=/var/lib/tarol-atlas
+# Source, webhook secret and other settings (secrets stay out of this file)
+EnvironmentFile=-/etc/tarol-atlas/atlas.env
+Restart=on-failure
+RestartSec=5
+
+# hardening: the server only reads its landscape and writes its git clone
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

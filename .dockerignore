@@ -1,0 +1,11 @@
+**/node_modules
+**/bin
+**/obj
+artifacts/
+!artifacts/tarol-feed/
+eng/.tarol-net/
+.atlas-data/
+.git/
+ui/test-results/
+ui/playwright-report/
+src/Tarol.Atlas.Server/wwwroot/

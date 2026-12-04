@@ -3,6 +3,7 @@
     <Description>The Atlas server: serves the web app and the API, reads the landscape from a folder or a git repository.</Description>
     <AssemblyName>atlas-server</AssemblyName>
     <UserSecretsId>tarol-atlas-server</UserSecretsId>
+    <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Tarol.Atlas.Analysis/Tarol.Atlas.Analysis.csproj" />
@@ -11,5 +12,9 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
     <InternalsVisibleTo Include="Tarol.Atlas.Server.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the example offered on first start (POST /api/example) -->
+    <Content Include="../../examples/webshop-fra1/**" LinkBase="example" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
