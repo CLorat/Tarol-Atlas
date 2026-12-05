@@ -17,7 +17,8 @@ eng/client.sh <this folder> <Tarol-Svelte>      # OpenAPI → ui/src/lib/api.ts
 ```
 
 `net/` holds the generated context (`Landscape`, owned files listed in `tarol.generated.json`), its tests and a minimal host;
-the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.10 (`net/Directory.Build.props`).
+the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.10 (`net/Directory.Build.props`); the host also uses Tarol.Audit of the same version
+(not part of the `Tarol` package).
 
 ## Run it
 
@@ -29,6 +30,9 @@ cd ui && NODE_AUTH_TOKEN=<read:packages token> pnpm install && pnpm dev   # http
 
 In Development the host signs every request in as `dev` with the roles `viewer,editor` (`Catalogue:Dev`, or the
 `X-Dev-Roles` header); elsewhere it needs a real authentication scheme. The store is in memory: a restart reloads the seed.
+
+The app opens on the system map (`#/map`); a system's page is `#/systems/<id>` (facts, components with their protection
+needs, neighbours, findings, history); the lists are `#/systems`, `#/components`, `#/majors`, `#/stores`.
 
 `ui`: `pnpm verify` (format, lint, typecheck, unit tests, build); `pnpm e2e` starts the host and the built app and runs the
 Playwright tests (`PW_CHROMIUM=<chromium>` where Playwright's own browser is not installed). The lists are computed in the

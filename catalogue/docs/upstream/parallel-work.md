@@ -14,6 +14,8 @@ this folder: the specification, written from the catalogue's needs. The request 
 | 6 | Tarol-Svelte | 01 list screen | `rows-list.ts`, the sort, `'*'` for "All" and `toCsv` leave the catalogue | — |
 | 7 | Tarol-Language | 03 unique | `unique` in the model | 3 merged |
 | 8 | Tarol-Language | generate 4's columns from the model | `columns system.name` in a list | 4 merged |
+| 9 | Tarol-Net | 04 history | lifecycle steps in a system's history; a typed history read; one request per page | — |
+| 10 | Tarol-Svelte | 02 graph component | `graph.ts` and `SystemMap.svelte` leave the catalogue | — |
 
 1–6 touch different repositories, or different areas of one: they can run at the same time. 7 and 8 wait for their
 framework change. The catalogue keeps going meanwhile (step 4: system map and system detail). Each stop-gap stays until its
@@ -73,6 +75,19 @@ Every prompt below starts with this paragraph (fill in `<repo>` and `<file>`):
 > Read the catalogue's stop-gaps it replaces: `catalogue/ui/src/lib/{rows-list.ts,table.ts,ListScreen.svelte}` on the
 > same Tarol-Atlas branch (same `gh api` call, other paths). Measure `DataTable`'s bundle size before and after (gzip and
 > brotli). Keep the server-side `list` path unchanged and tested. Run `pnpm verify`, `pnpm api:update` for the API reports.
+
+## 9. Tarol-Net: the change log (history)
+
+> [preamble, repo `Tarol-Net`, file `tarol-net-04-history.md`]
+> Stay in Tarol.Audit (and Tarol.Audit.Npgsql for the memberless row). Three parts, one pull request each if they grow:
+> memberless events first. For the OpenAPI part, follow how the generated query endpoints describe themselves.
+
+## 10. Tarol-Svelte: a graph component
+
+> [preamble, repo `Tarol-Svelte`, file `tarol-svelte-02-graph.md`]
+> Read the catalogue's stop-gaps: `catalogue/ui/src/lib/{graph.ts,graph.test.ts,SystemMap.svelte}` on the same branch.
+> Another session works on the list screen (request 01) in this repository: put the graph in its own files. Measure the
+> bundle size; `pnpm verify`, `pnpm api:update`.
 
 ## 7. Tarol-Language: `unique` (after 3 is merged)
 

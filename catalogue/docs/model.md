@@ -13,7 +13,10 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
 
 Roles: **Viewer** reads everything, **Editor** runs every command. Every command is an event with actor and time; the
-history of an item is its stream, shown through Tarol.Audit (`AuditQuery { Target = id }`), wired in the host.
+history of an item is its stream, shown through Tarol.Audit: the host audits the four aggregates (`AddAudit`,
+`UseInMemoryAudit`) and maps `GET /api/history` (`MapAudit`) for the policy `history` (role `viewer` or `editor`, written in
+the host: the model's roles name no policy). A system's page reads the history of the system, its components and their
+links. Lifecycle steps are missing from it: an event without members writes no row (Tarol-Net 04).
 
 ## Decisions
 
@@ -71,8 +74,10 @@ Reported (computed over the read models, application code):
 | `database-without-engine` | info | a database uses no framework of category database engine |
 | `duplicate-name` | warning | two systems, or two components of one system, share a name (stop-gap until L-02) |
 
-Expected on the seed: 2× component-of-retired-system, 3× component-of-retiring-system, 1× link-to-retired,
-1× link-to-retiring, 12× major-out-of-support (as of 2026-12-05), 1× unused-share **[unverified]**: counted by hand.
+On the seed (2026-12-05): 2× component-of-retired-system, 3× component-of-retiring-system, 1× link-to-retired,
+1× link-to-retiring, 12× major-out-of-support, 1× unused-share **[verified]**: `ui/src/lib/findings.ts` over the seeded
+host gives exactly the counts written here by hand before. Each rule has a unit test (`findings.test.ts`). The findings are
+shown on the system map (a count per system) and on a system's page.
 
 **D-7 The aggregate is `SoftwareSystem`, not `System`** (the C4 model's term): a C# type `System` hides the `System` namespace
 in every file of the context, generated and hand-written. Commands, lists and screens keep "System" (`PlanSystem`, `Systems`).
@@ -90,7 +95,9 @@ From the first deployment on, a change like this is a new event version with an 
 dimension the highest need counts. `AssessComponent` sets a component's own needs, any of the three, and requires a reason
 (`AssessmentReasonMissing`). A need left empty stays inherited; all empty removes the assessment. The inheritance is computed
 where it is shown (now the browser, `ui/src/lib/landscape.ts`), not stored: it changes whenever a link or a system's
-classification does, and no event of the store says so. Later: a finding when an own assessment *lowers* an inherited need (the prototype's `cia-lowered`).
+classification does, and no event of the store says so. The prototype's `cia-lowered` reports a lowering *without* a reason and keeps the inherited need; here `AssessComponent`
+refuses that (`AssessmentReasonMissing`), so the finding cannot occur. A system's page shows a lowered need as
+"Normal (own, from High)" with the reason beside it, the prototype's explanation of where a need comes from.
 
 **D-10 Every component inherits protection needs the same way** (owner, 2026-12-05): a service, web app, queue or external
 service serves its own system and the systems of its active users, exactly like a store (D-9), and its own assessment wins.
@@ -114,4 +121,5 @@ detail.
 | [Tarol-Svelte 01](upstream/tarol-svelte-01-list-screen.md) | a list screen: rows in memory, client sort, clearable filters, CSV | open; stop-gaps in `ui/src/lib` (`rows-list.ts`, `table.ts`, `ListScreen.svelte`) |
 | [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | open; the browser joins the lists (`ui/src/lib/landscape.ts`) |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
-| Tarol-Svelte | a generic list screen (filter, sort, CSV); a graph component | to be written in steps 3 and 4, when the views are built |
+| [Tarol-Net 04](upstream/tarol-net-04-history.md) | the change log shows memberless events (lifecycle steps), is in the OpenAPI document, takes several targets | open; the history misses lifecycle steps, `ui/src/lib/history.ts` types the rows by hand and reads one target per request |
+| [Tarol-Svelte 02](upstream/tarol-svelte-02-graph.md) | a graph component: layered layout, boxes as links, arrows as a list | open; `ui/src/lib/graph.ts` and `SystemMap.svelte` |
