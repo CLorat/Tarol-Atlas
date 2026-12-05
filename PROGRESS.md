@@ -13,6 +13,23 @@ How the work on Tarol Atlas stands. Updated at the end of every phase; if a sess
 | 6 | Product polish | done |
 | 7 | Documentation | done |
 
+## Milestone 2: editing (ADR-003) – planned
+
+Roles (viewer, editor) with Zitadel locally and Entra ID in QA/prod; every edit auto-committed to the editor's draft branch;
+"Save / PR" opens a pull request (Azure DevOps or GitHub) with reason, impact analysis (change risk) and rollback; editing in
+the graph and in a CodeMirror code editor with server-side completion. Design: [docs/adr/003-editing.md](docs/adr/003-editing.md).
+
+| WP | Work package | Depends on | Status |
+|---|---|---|---|
+| 1 | **Edit operations** in `Tarol.Atlas.Language`: set / add / remove / move on the node tree, file placement, printer round trip for every construct | – | – |
+| 2 | **Drafts** in the server: branch + worktree per draft, batched auto-commit and push, rebase on `main`, `?draft=`, SSE | 1 | – |
+| 3 | **Impact analysis** in `Tarol.Atlas.Analysis`: model diff, findings diff, security delta (exposure, flows, CIA), affected systems/processes, change risk | – | – |
+| 4 | **Auth and roles**: `Atlas:Auth` (none / zitadel / entra), role mapping, read-only without IdP, login in the UI | – | – |
+| 5 | **Pull requests**: `IPullRequestHost` for Azure DevOps and GitHub (and `none`), the description (reason, impact, rollback), fakes for tests | 2, 3 | – |
+| 6 | **Editing in the viewer**: draft bar, editable sidebar fields, add / delete, connections by drag, impact panel, Save / PR dialog | 2, 3, 4, 5 | – |
+| 7 | **Code editor**: CodeMirror 6 chunk (size measured), `.atlas` highlighting, file tree, completion / diagnostics / hover / definition from the server | 2 | – |
+| 8 | **Docs, skill, e2e**: operating (auth, git host), viewer (editing), language skill, e2e with Zitadel and a fake host, screenshots | all | – |
+
 ## Known gaps
 
 * **Not built (by the brief, designed as extension points in `docs/extensions.md`):** live status (GLPI, Prometheus,
