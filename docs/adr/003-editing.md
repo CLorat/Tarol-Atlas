@@ -5,6 +5,8 @@
   committed automatically to a branch, "Save / PR" is the explicit step and opens a pull request that carries an impact
   analysis (risk), a rollback plan and the reason; Zitadel in local development, Microsoft Entra ID in QA and production;
   pull requests on Azure DevOps and GitHub; CodeMirror 6 (or something as small that fits).
+* Decided by the owner (2026-12-05): an editor **opens an edit session** before changing anything; opening it creates the
+  branch and asks for the **reason of the change** right away.
 * Everything else below is a proposal of this ADR, marked **[proposal]** where the owner has not decided it.
 
 ## Context
@@ -45,10 +47,16 @@ and client ids) and `Atlas:Auth:Roles:{Viewer,Editor}` (the claim values). No se
 API validates tokens. An Entra preset for `tarol-oidc` and a generic "JwtBearer with a role claim" helper for
 `Tarol.Security` go to `docs/upstream-suggestions.md`; Atlas writes the small Entra part itself until then.
 
-### 2. Drafts: every edit is a commit on the editor's branch
+### 2. Edit sessions: every edit is a commit on the session's branch
 
-A **draft** is a git branch `atlas/draft/<user>/<slug>` made from the branch Atlas follows (`main`). The server keeps one
-worktree per draft in its data directory.
+An **edit session** (in the API: a *draft*) is opened explicitly with "Edit…". The dialog asks for:
+
+* a **title** (short, becomes the pull request's title and the branch name: `atlas/edit/<user>/<slug-of-title>`), and
+* the **reason** for the change (required; a ticket number is linked if it matches `Atlas:Git:TicketPattern`).
+
+Opening it creates the branch from the branch Atlas follows (`main`) and a worktree in the server's data directory. The
+first commit on the branch is an empty commit whose message is the title and the reason, so the reason is in git from the
+start, not only in the pull request. The session bar shows the title; the reason can be refined until Save / PR.
 
 * **Auto-save.** Every edit (a field in the sidebar, a node added in the graph, a file saved in the code editor) is applied
   to the draft's files, checked, committed and pushed. Commits are **[proposal]** batched: edits within 2 s become one commit,
@@ -66,7 +74,7 @@ worktree per draft in its data directory.
 
 "Save / PR" is the only explicit step. It opens a dialog and then a pull request from the draft branch into `main`:
 
-1. **Reason** – required, free text (why the change is made; ticket number optional, linked if it matches a pattern).
+1. **Reason** – entered when the session was opened (§2), shown again here and editable.
 2. **Impact analysis** – computed by the server, not written by hand: the landscape of `main` and of the draft are analysed
    and compared.
    * *What changed*: elements, connections, interfaces, firewall rules, zones, systems, processes, aspects, risks – added,
@@ -123,7 +131,7 @@ end-of-line) are kept. If a file is not canonical, the first Atlas edit reformat
 ### 7. API and caching
 
 * `GET /api/…` reads `main` as today; `?draft=<id>` reads a draft (editor or the draft's owner).
-* `POST /api/drafts`, `GET /api/drafts`, `DELETE /api/drafts/{id}`, `POST /api/drafts/{id}/edits`,
+* `POST /api/drafts` (title, reason: opens the session), `PATCH /api/drafts/{id}` (title, reason), `GET /api/drafts`, `DELETE /api/drafts/{id}`, `POST /api/drafts/{id}/edits`,
   `PUT /api/drafts/{id}/files/{path}`, `GET /api/drafts/{id}/impact`, `POST /api/drafts/{id}/pull-request`.
 * Concurrency: every edit carries the draft's revision (`If-Match`); a stale one gets `412` and the UI reloads the draft.
 * Server-sent events report draft changes to the editor's other tabs.

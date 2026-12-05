@@ -22,7 +22,7 @@ the graph and in a CodeMirror code editor with server-side completion. Design: [
 | WP | Work package | Depends on | Status |
 |---|---|---|---|
 | 1 | **Edit operations** in `Tarol.Atlas.Language`: set / add / remove / move on the node tree, file placement, printer round trip for every construct | – | – |
-| 2 | **Drafts** in the server: branch + worktree per draft, batched auto-commit and push, rebase on `main`, `?draft=`, SSE | 1 | – |
+| 2 | **Edit sessions** in the server: opened with title and reason (branch + worktree + first commit), batched auto-commit and push, rebase on `main`, `?draft=`, SSE | 1 | – |
 | 3 | **Impact analysis** in `Tarol.Atlas.Analysis`: model diff, findings diff, security delta (exposure, flows, CIA), affected systems/processes, change risk | – | – |
 | 4 | **Auth and roles**: `Atlas:Auth` (none / zitadel / entra), role mapping, read-only without IdP, login in the UI | – | – |
 | 5 | **Pull requests**: `IPullRequestHost` for Azure DevOps and GitHub (and `none`), the description (reason, impact, rollback), fakes for tests | 2, 3 | – |
