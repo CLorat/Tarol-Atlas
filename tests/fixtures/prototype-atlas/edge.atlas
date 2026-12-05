@@ -1,0 +1,85 @@
+// External actors and the DMZ (VLAN 110) behind the perimeter firewall.
+
+element customer Customer {
+  kind person
+  zone internet
+  description "Shop visitors using a browser or the mobile app"
+  -> reverse-proxy:https { type sync; encrypted; description "Browse shop, place orders" }
+}
+
+element psp "Payment Service Provider" {
+  kind saas
+  zone internet
+  tech "REST API"
+  interface api { port 443; app https; exposure public; endpoint https://api.psp.example }
+  -> reverse-proxy:https { type async; encrypted; auth hmac-signature; description "Payment status webhooks" }
+}
+
+element internet-mx "Internet mail servers" {
+  kind external
+  zone internet
+  interface smtp { port 25; app smtp; exposure public }
+}
+
+element logistics "Logistics Partner" {
+  kind external
+  zone partner-net
+  ip 172.16.50.10
+
+  -> sftp-gw:sftp {
+    type data
+    encrypted
+    auth ssh-key
+    data shipping-labels
+    description "Pulls shipment files every 15 min"
+  }
+}
+
+element reverse-proxy "Reverse Proxy" {
+  kind loadbalancer
+  systems webshop
+  zone dmz
+  runs-on esx-01
+  tech "HAProxy 2.8 on Debian 12 (VM)"
+  owner team-infra
+  ip 10.0.110.10
+  interface https { port 443; app https; exposure public; endpoint "https://shop.example.com → NAT 203.0.113.10" }
+  interface http { port 80; app http; exposure public; description "Redirects to https only" }
+  -> storefront:http { type sync; encrypted }
+  -> checkout-api:https { type sync; encrypted }
+  -> checkout-api:webhook { type async; encrypted; description "forwards PSP webhooks" }
+  -> dc-01:dns { type dns }
+}
+
+element web-proxy "Outbound Web Proxy" {
+  kind proxy
+  zone dmz
+  runs-on esx-02
+  tech "Squid 6 (VM)"
+  owner team-infra
+  ip 10.0.110.20
+  interface proxy { port 3128; app http-proxy; exposure internal }
+  -> psp:api { type sync; encrypted; description "CONNECT tunnel for payment API calls" }
+}
+
+element mail-relay "Mail Relay" {
+  kind mail
+  zone dmz
+  runs-on esx-02
+  tech "Postfix (VM)"
+  owner team-infra
+  ip 10.0.110.25
+  interface smtp { port 25; app smtp; exposure internal }
+  -> internet-mx:smtp { type data; encrypted; description "outgoing order confirmations (STARTTLS)" }
+}
+
+element sftp-gw "SFTP Gateway" {
+  kind host
+  zone dmz
+  runs-on esx-01
+  tech "OpenSSH on Debian 12 (VM)"
+  ip 10.0.110.30
+  owner team-integration
+  interface sftp { port 22; app sftp; exposure partner }
+  links { runbook https://wiki.example.com/runbooks/sftp-gw }
+}

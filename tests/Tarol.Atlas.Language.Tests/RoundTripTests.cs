@@ -4,49 +4,66 @@ using static Tarol.Atlas.Language.Tests.Support;
 namespace Tarol.Atlas.Language.Tests;
 
 /// <summary>
-/// The example in both formats: the prototype's YAML (tests/fixtures/prototype-yaml) and its conversion
-/// (examples/webshop-fra1) give the same model, and the formatter is stable.
+/// The prototype's example in both formats: its YAML (tests/fixtures/prototype-yaml) and its conversion, frozen in
+/// tests/fixtures/prototype-atlas, give the same model; the formatter is stable on them and on the example
+/// (examples/webshop-fra1), which has grown since (vendors, SaaS, one file per app and server).
 /// </summary>
 public sealed class RoundTripTests
 {
-    public static TheoryData<string> ExampleFiles() =>
-        [.. Directory.GetFiles(Example, "*.atlas").Select(Path.GetFileNameWithoutExtension).OfType<string>().Order(StringComparer.Ordinal)];
+    private static string Converted => Path.Combine(RepoRoot, "tests", "fixtures", "prototype-atlas");
+
+    public static TheoryData<string> ConvertedFiles() =>
+        [.. Directory.GetFiles(Converted, "*.atlas").Select(Path.GetFileNameWithoutExtension).OfType<string>().Order(StringComparer.Ordinal)];
+
+    public static TheoryData<string> ExampleFiles() => [.. LandscapeLoader.FindFiles(Example)];
 
     [Fact]
     public void Example_Loads_Without_Diagnostics()
     {
         var result = LandscapeLoader.LoadFolder(Example);
         result.Diagnostics.ShouldBeEmpty(string.Join("\n", result.Diagnostics));
-        result.Files.Count.ShouldBe(14);
+        result.Files.Count.ShouldBeGreaterThan(14);
+        result.Files.ShouldAllBe(f => f.Path.EndsWith(".atlas", StringComparison.Ordinal));
     }
 
     [Fact]
-    public void Prototype_Yaml_Loads_Without_Diagnostics()
+    public void Prototype_Yaml_And_Its_Conversion_Load_Without_Diagnostics()
     {
-        var result = LandscapeLoader.LoadFolder(PrototypeYaml);
-        result.Diagnostics.ShouldBeEmpty(string.Join("\n", result.Diagnostics));
-        result.Files.Count.ShouldBe(14);
+        foreach (var folder in new[] { PrototypeYaml, Converted })
+        {
+            var result = LandscapeLoader.LoadFolder(folder);
+            result.Diagnostics.ShouldBeEmpty(string.Join("\n", result.Diagnostics));
+            result.Files.Count.ShouldBe(14);
+        }
     }
 
     [Theory]
-    [MemberData(nameof(ExampleFiles))]
+    [MemberData(nameof(ConvertedFiles))]
     public void Yaml_And_Dsl_Give_The_Same_Model(string name)
     {
         var yaml = ParseClean(File.ReadAllText(Path.Combine(PrototypeYaml, name + ".yaml")), name + ".yaml");
-        var dsl = ParseClean(File.ReadAllText(Path.Combine(Example, name + ".atlas")), name + ".atlas");
+        var dsl = ParseClean(File.ReadAllText(Path.Combine(Converted, name + ".atlas")), name + ".atlas");
         Dump(dsl).ShouldBe(Dump(yaml));
     }
 
     [Theory]
     [MemberData(nameof(ExampleFiles))]
-    public void Formatter_Leaves_The_Example_Unchanged(string name)
+    public void Formatter_Leaves_The_Example_Unchanged(string path)
     {
-        var text = File.ReadAllText(Path.Combine(Example, name + ".atlas"));
+        var text = File.ReadAllText(Path.Combine(Example, path));
         Printer.Print(ParseClean(text)).ShouldBe(text);
     }
 
     [Theory]
-    [MemberData(nameof(ExampleFiles))]
+    [MemberData(nameof(ConvertedFiles))]
+    public void Formatter_Leaves_The_Conversion_Unchanged(string name)
+    {
+        var text = File.ReadAllText(Path.Combine(Converted, name + ".atlas"));
+        Printer.Print(ParseClean(text)).ShouldBe(text);
+    }
+
+    [Theory]
+    [MemberData(nameof(ConvertedFiles))]
     public void Converting_Yaml_Prints_Dsl_That_Reads_Back_The_Same(string name)
     {
         var yaml = ParseClean(File.ReadAllText(Path.Combine(PrototypeYaml, name + ".yaml")), name + ".yaml");

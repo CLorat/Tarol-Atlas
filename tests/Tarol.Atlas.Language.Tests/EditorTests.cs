@@ -375,9 +375,8 @@ public sealed class EditorTests
 
     [Theory]
     [MemberData(nameof(RoundTripTests.ExampleFiles), MemberType = typeof(RoundTripTests))]
-    public void Editing_The_Example_Changes_Only_The_Edited_Line(string name)
+    public void Editing_The_Example_Changes_Only_The_Edited_Line(string path)
     {
-        var path = name + ".atlas";
         var text = File.ReadAllText(Path.Combine(Example, path));
         var root = ParseClean(text, path);
         var first = root.Entries.Select(e => Schema.File.ByKey(e.Key)).FirstOrDefault(f => f is { Kind: FieldKind.Items, Type: not null }
