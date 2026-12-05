@@ -90,8 +90,16 @@ From the first deployment on, a change like this is a new event version with an 
 dimension the highest need counts. `AssessComponent` sets a component's own needs, any of the three, and requires a reason
 (`AssessmentReasonMissing`). A need left empty stays inherited; all empty removes the assessment. The inheritance is computed
 where it is shown (now the browser, `ui/src/lib/landscape.ts`), not stored: it changes whenever a link or a system's
-classification does, and no event of the store says so. Other kinds of components carry the field but inherit nothing yet.
-Later: a finding when an own assessment *lowers* an inherited need (the prototype's `cia-lowered`).
+classification does, and no event of the store says so. Later: a finding when an own assessment *lowers* an inherited need (the prototype's `cia-lowered`).
+
+**D-10 Every component inherits protection needs the same way** (owner, 2026-12-05): a service, web app, queue or external
+service serves its own system and the systems of its active users, exactly like a store (D-9), and its own assessment wins.
+Inheritance goes one link deep: a component inherits from the systems of the components that use it directly, not from
+those that use them in turn. A transitive rule (availability is the obvious candidate: what a critical system needs through
+a chain must be available too) is an open question for the owner; the code computes it in one function
+(`protection` in `ui/src/lib/landscape.ts`). The components list shows C, I and A, marked "(own)" where the assessment set
+them, and filters by them; the systems served and the reason are on the stores list and, from step 4, on a component's
+detail.
 
 ## Upstream requests (`upstream/`)
 

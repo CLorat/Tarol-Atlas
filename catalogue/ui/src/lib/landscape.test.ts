@@ -200,3 +200,29 @@ describe('protection needs of a store', () => {
         expect(p.integrity).toEqual({ need: 'High', local: false });
     });
 });
+
+describe('protection needs of any component (D-10)', () => {
+    const of = (s: Snapshot, name: string) => componentRows(s).find((r) => r.name === name)!.protection;
+
+    it('inherits only its own system while nothing active uses it', () => {
+        // web -> api is removed
+        expect(of(snapshot, 'api')).toEqual({
+            confidentiality: { need: 'Normal', local: false },
+            integrity: { need: 'VeryHigh', local: false },
+            availability: { need: 'High', local: false },
+            servedSystems: ['ERP'],
+            reason: null,
+        });
+    });
+
+    it('inherits the highest need of the systems of its active users, like a store', () => {
+        const called = { ...snapshot, links: [...snapshot.links, link('web', 'api', 'Calls')] };
+        const p = of(called, 'api');
+        expect([p.confidentiality.need, p.integrity.need, p.availability.need]).toEqual([
+            'High',
+            'VeryHigh',
+            'VeryHigh',
+        ]);
+        expect(p.servedSystems).toEqual(['ERP', 'Webshop']);
+    });
+});

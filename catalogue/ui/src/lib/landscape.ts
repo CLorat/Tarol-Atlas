@@ -53,6 +53,8 @@ export interface ComponentRow {
     readonly kind: ComponentKind;
     readonly state: ComponentState;
     readonly frameworks: readonly string[];
+    /** Its protection needs: inherited from the systems it serves, or its own assessment. */
+    readonly protection: Protection;
     /** Active links from this component to active components. */
     readonly needs: readonly Neighbour[];
     /** Active links to this component from active components. */
@@ -96,7 +98,7 @@ export interface Need {
     readonly local: boolean;
 }
 
-/** The protection needs of a database or share. */
+/** The protection needs of a component. */
 export interface Protection {
     readonly confidentiality: Need;
     readonly integrity: Need;
@@ -153,28 +155,60 @@ export function systemRows(s: Snapshot): SystemRow[] {
     });
 }
 
-/** The components list: system, kind, frameworks, what it needs and what needs it. */
+/** The components list: system, kind, frameworks, protection needs, what it needs and what needs it. */
 export function componentRows(s: Snapshot): ComponentRow[] {
-    const { systems, label, uses, active } = index(s);
+    const { systems, components, label, uses, active } = index(s);
     const neighbour = (component: string, kind: LinkKind): Neighbour => ({ component, label: label(component), kind });
     const byLabel = (a: Neighbour, b: Neighbour): number => byText(a.label, b.label);
-    return s.components.map((c) => ({
-        id: c.id,
-        name: c.name,
-        system: systems.get(c.system)?.name ?? c.system,
-        systemId: c.system,
-        kind: c.kind,
-        state: c.state,
-        frameworks: uses(c),
-        needs: active
-            .filter((l) => l.source === c.id)
-            .map((l) => neighbour(l.target, l.kind))
-            .sort(byLabel),
-        neededBy: active
+    return s.components.map((c) => {
+        const neededBy = active
             .filter((l) => l.target === c.id)
             .map((l) => neighbour(l.source, l.kind))
-            .sort(byLabel),
-    }));
+            .sort(byLabel);
+        return {
+            id: c.id,
+            name: c.name,
+            system: systems.get(c.system)?.name ?? c.system,
+            systemId: c.system,
+            kind: c.kind,
+            state: c.state,
+            frameworks: uses(c),
+            protection: protection(c, neededBy, systems, components),
+            needs: active
+                .filter((l) => l.source === c.id)
+                .map((l) => neighbour(l.target, l.kind))
+                .sort(byLabel),
+            neededBy,
+        };
+    });
+}
+
+// D-9, D-10: the systems a component serves are its own and those of its active users (active links); per dimension the
+// highest need of those systems counts, unless the component's own assessment sets it
+function protection(
+    c: ComponentDetails,
+    users: readonly Neighbour[],
+    systems: ReadonlyMap<string, SystemsRow>,
+    components: ReadonlyMap<string, ComponentDetails>,
+): Protection {
+    const served = [
+        ...new Set([c.system as string, ...users.map((u) => components.get(u.component)?.system ?? c.system)]),
+    ]
+        .map((id) => systems.get(id))
+        .filter((x) => x !== undefined);
+    const need = (dimension: 'confidentiality' | 'integrity' | 'availability'): Need => {
+        const local = c[dimension];
+        return local !== null
+            ? { need: local, local: true }
+            : { need: highest(served.map((x) => x[dimension])), local: false };
+    };
+    return {
+        confidentiality: need('confidentiality'),
+        integrity: need('integrity'),
+        availability: need('availability'),
+        servedSystems: sorted(served.map((x) => x.name)),
+        reason: c.assessmentReason,
+    };
 }
 
 /** Support of a major with this end of support (ISO date or null) on `today` (ISO date). */
@@ -209,39 +243,15 @@ export function majorRows(s: Snapshot, today: string): MajorRow[] {
 
 /** Databases and shares with the components that use them. */
 export function storeRows(s: Snapshot): StoreRow[] {
-    const rows = componentRows(s);
-    const systemOf = new Map(rows.map((r) => [r.id, r.systemId]));
-    const systems = new Map(s.systems.map((x) => [x.id, x]));
-    const details = new Map(s.components.map((c) => [c.id, c]));
-    return rows
+    return componentRows(s)
         .filter((r) => (r.kind === 'Database' || r.kind === 'Share') && r.state === 'Active')
-        .map((r) => {
-            // the systems it serves: its own, and those of the active components with an active link to it
-            const served = [...new Set([r.systemId, ...r.neededBy.map((n) => systemOf.get(n.component) ?? r.systemId)])]
-                .map((id) => systems.get(id))
-                .filter((x) => x !== undefined);
-            const own = details.get(r.id);
-            const need = (dimension: 'confidentiality' | 'integrity' | 'availability'): Need => {
-                const local = own?.[dimension] ?? null;
-                return local !== null
-                    ? { need: local, local: true }
-                    : { need: highest(served.map((x) => x[dimension])), local: false };
-            };
-            const names = new Map(served.map((x) => [x.id, x.name]));
-            return {
-                id: r.id,
-                name: r.name,
-                system: r.system,
-                kind: r.kind,
-                protection: {
-                    confidentiality: need('confidentiality'),
-                    integrity: need('integrity'),
-                    availability: need('availability'),
-                    servedSystems: sorted(names.values()),
-                    reason: own?.assessmentReason ?? null,
-                },
-                engine: r.frameworks,
-                users: r.neededBy,
-            };
-        });
+        .map((r) => ({
+            id: r.id,
+            name: r.name,
+            system: r.system,
+            kind: r.kind,
+            protection: r.protection,
+            engine: r.frameworks,
+            users: r.neededBy,
+        }));
 }
