@@ -57,6 +57,17 @@ test('risk register', async ({ page }) => {
     });
 });
 
+test('vendors', async ({ page }) => {
+    await shot(page, '/', 'vendors', async () => {
+        await page.getByRole('button', { name: /Vendors/ }).click();
+        await page.getByRole('region', { name: 'Vendors' }).locator('tbody tr', { hasText: 'Rhein IT' }).click();
+    });
+});
+
+test('a SaaS application in the sidebar', async ({ page }) => {
+    await shot(page, '/?select=office-suite', 'saas');
+});
+
 test('systems view', async ({ page }) => {
     await shot(page, '/?view=systems', 'systems', undefined, true);
 });

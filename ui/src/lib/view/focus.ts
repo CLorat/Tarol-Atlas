@@ -7,7 +7,7 @@ import { CIA_COLOR } from './governance';
 import { ancestors, representative, ROOT, type EdgeInfo, type TreeNode } from './graph';
 
 /**
- * What a focus key highlights: a system id, `process:<id>`, `role:<id>`, `profile:<id>`, `risk:<id>` or `els:<a>,<b>`
+ * What a focus key highlights: a system id, `process:<id>`, `role:<id>`, `profile:<id>`, `risk:<id>`, `vendor:<id>` or `els:<a>,<b>`
  * (elements, `system:<id>` for a system's members).
  */
 export function focusTargets(analysis: Analysis, key: string | null): { members: string[]; systems: string[] } {
@@ -57,6 +57,11 @@ export function focusTargets(analysis: Analysis, key: string | null): { members:
             members: [...new Set([...r.elements, ...fromFindings, ...sysMembers(r.systems)])],
             systems: r.systems,
         };
+    }
+    if (key.startsWith('vendor:')) {
+        const v = l.vendors?.find((x) => x.id === key.slice(7));
+        if (!v) return { members: [], systems: [] };
+        return { members: [...new Set([...v.elements, ...sysMembers(v.systems)])], systems: v.systems };
     }
     return { members: sysMembers([key]), systems: [key] };
 }

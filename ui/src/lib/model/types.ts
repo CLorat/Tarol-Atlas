@@ -667,6 +667,10 @@ export interface Element {
     hostname?: string;
     inventory?: string[] | false;
     monitor?: string[] | false;
+    /** Vendor id: who makes or provides it. */
+    vendor?: string;
+    /** Vendor ids that support or operate it. */
+    supportBy?: string[];
 }
 
 export interface Layout {
@@ -812,6 +816,12 @@ export interface System {
     icon?: string;
     color: string;
     criticality?: string;
+    /** `on-prem`, `hosted` or `saas`. */
+    hosting?: 'on-prem' | 'hosted' | 'saas';
+    /** Vendor id: who makes or provides it. */
+    vendor?: string;
+    /** Vendor ids that support or operate it. */
+    supportBy?: string[];
     links: Record<string, string>;
     meta: Meta;
     members: string[];
@@ -825,6 +835,42 @@ export interface System {
     /** Strictest RTO / RPO of its processes. */
     rto?: string;
     rpo?: string;
+}
+
+export type VendorRole = 'vendor' | 'saas-provider' | 'hosting' | 'support' | 'supplier' | 'contractor';
+
+export interface Contract {
+    id?: string;
+    /** YYYY-MM-DD. */
+    ends?: string;
+    /** Notice period, e.g. `3m`. */
+    notice?: string;
+    sla?: string;
+    /** Last day notice can be given (ends minus notice), YYYY-MM-DD. */
+    noticeBy?: string;
+}
+
+/** A vendor, supplier, SaaS provider, hoster or contractor (Atlas only; the prototype has none). */
+export interface Vendor {
+    id: string;
+    name: string;
+    roles: VendorRole[];
+    description?: string;
+    owner?: string;
+    contact?: string;
+    support?: string;
+    url?: string;
+    contract?: Contract;
+    /** Data processing agreement: true, false or unknown (absent). */
+    dpa?: boolean;
+    certifications: string[];
+    links: Record<string, string>;
+    meta: Meta;
+    /** Systems it provides or supports. */
+    systems: string[];
+    /** Elements it provides or supports. */
+    elements: string[];
+    source: SourceRef;
 }
 
 export interface Aspect {
@@ -897,6 +943,8 @@ export interface Landscape {
     policies: Policy[];
     aspects: Aspect[];
     systems: System[];
+    /** Absent in the prototype's JSON. */
+    vendors?: Vendor[];
     processes: Process[];
     risks: Risk[];
     roles: Role[];

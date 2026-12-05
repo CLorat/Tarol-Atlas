@@ -21,7 +21,7 @@ const face = (page: Page, id: string) => node(page, id).locator('.face').first()
 test('shows the landscape with its title, counts and problems', async ({ page }) => {
     await open(page);
     await expect(page.locator('.toolbar .title b')).toHaveText('Webshop – On-Premise Datacenter FRA-1');
-    await expect(page.locator('.toolbar .title')).toContainText('51 elements · 108 connections · 37 rules');
+    await expect(page.locator('.toolbar .title')).toContainText('52 elements · 108 connections · 37 rules');
     await expect(page.getByRole('button', { name: /Checks: 0 errors, 16 warnings, 8 infos/ })).toBeVisible();
     await expect(node(page, 'storefront')).toBeVisible();
     expect(await page.locator('.edge').count()).toBeGreaterThan(20);
@@ -127,6 +127,32 @@ test('risk register lists the risks and focuses what a risk covers', async ({ pa
     await expect(page.locator('.node.hot').first()).toBeVisible();
 });
 
+test('vendors: contracts and agreements, what each provides, and the vendor rows of an element', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: /Vendors/ }).click();
+    const vendors = page.getByRole('region', { name: 'Vendors' });
+    await expect(vendors).toContainText('6 vendors');
+    const payfast = vendors.locator('tbody tr', { hasText: 'PayFast Payments' });
+    await expect(payfast).toContainText('Payment Service Provider');
+    await expect(payfast).toContainText('notice by 2029-06-30');
+    await payfast.click();
+    await expect(node(page, 'psp')).toHaveClass(/hot/);
+    expect(await page.locator('.node.hot').evaluateAll((ns) => ns.map((n) => n.getAttribute('data-id')))).toEqual([
+        'psp',
+    ]);
+
+    await payfast.click();
+    await expect(page.locator('.node.hot')).toHaveCount(0);
+    await page.keyboard.press('v');
+    await expect(vendors).toHaveCount(0);
+
+    await open(page, '/?select=fw-core');
+    const sidebar = page.getByRole('complementary', { name: /Details:/ });
+    await expect(sidebar.locator('dt', { hasText: 'vendor' })).toHaveCount(1);
+    await sidebar.getByRole('button', { name: 'NetShield' }).click();
+    await expect(node(page, 'fw-perimeter')).toHaveClass(/hot/);
+});
+
 test('attack surface: what the internet reaches, with hop counts', async ({ page }) => {
     await open(page);
     await page.getByRole('button', { name: /Attack surface/ }).click();
@@ -168,7 +194,13 @@ test('servers view: the needed firewall rules, exported as CSV', async ({ page }
         join(import.meta.dirname, '..', '..', 'tests', 'fixtures', 'prototype-flows.csv'),
         'utf8',
     );
-    expect(readFileSync(file, 'utf8')).toBe(expected);
+    // the prototype's rows; unnamed connections are numbered in load order, which the example's files changed
+    const rows = (text: string) =>
+        text
+            .split('\n')
+            .map((l) => l.replace(/#\d+/g, '#'))
+            .sort();
+    expect(rows(readFileSync(file, 'utf8'))).toEqual(rows(expected));
     await flows.locator('tbody tr').first().click();
     await expect(page.getByRole('complementary')).toContainText('allowed by');
 });

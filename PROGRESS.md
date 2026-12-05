@@ -40,7 +40,7 @@ application; vendors and suppliers.
 | `vendor` construct (roles incl. supplier and contractor, contract, `dpa`), `vendor` / `support-by` on systems and elements; findings `saas-without-vendor`, `contract-notice`, `contract-expired`, `vendor-without-dpa` | done; tests in `VendorTests`, `FindingCodeTests`; impact names the systems a changed vendor affects **[verified]** |
 | SaaS as a system (`hosting saas`); without elements it is drawn and checked as one `saas` element | done **[verified]** |
 | Layout: `apps/`, `saas/`, `servers/` (VMs always), `services/`, `network/`, `external/`, `devices/`, `vendors/` ([docs/language/layout.md](docs/language/layout.md)); `atlas split [--check]`; the editor places new items by it | done; `LayoutTests`, `SplitCommandTests`; the example is split into 48 files and keeps the prototype's 31 findings **[verified]** |
-| Viewer: vendors panel, vendor / support rows, SaaS systems | next |
+| Viewer: vendors panel (`v`), vendor / support rows in the sidebar, SaaS systems | done: `VendorsPanel`, `vendors.ts`, focus key `vendor:<id>`; unit tests and an e2e test (both fail without the vendor focus), screenshots in `docs/viewer.md`; e2e 26 passed. Main chunk 83.1 → 84.8 kB gzip (72.4 kB brotli) **[verified]**. The vendor findings now carry the vendor's id as first ref, so a risk can cover one vendor's contract **[verified]** |
 | Edit-session live updates over Tarol's `AddUiEvents` (SignalR) instead of Atlas's own SSE | next |
 
 ## Known gaps

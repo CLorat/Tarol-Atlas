@@ -326,6 +326,7 @@ main {
     gap: 12px;
     position: sticky;
     top: -10px;
+    z-index: 2;
     background: #fff;
     padding-top: 2px;
 }
@@ -622,7 +623,11 @@ main {
     font-weight: 500;
     position: sticky;
     top: 24px;
+    z-index: 1;
     background: #fff;
+}
+.nowrap {
+    white-space: nowrap;
 }
 .flows tr.clickable {
     cursor: pointer;

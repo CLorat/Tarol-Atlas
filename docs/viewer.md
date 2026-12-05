@@ -29,7 +29,19 @@ A container's `−` / `+` button (or a double-click) collapses and opens it; a c
 * **Checks** (the ✖ ▲ ℹ ✓ counters, `c`): the findings, filterable by severity, with accepted ones on request; a click
   shows what a finding is about. `file:line` says where to fix it.
 * **Risks** (`r`): the risk register with ratings, owners, acceptance and expiry; a click shows what a risk covers.
+* **Vendors** (`v`, shown when the landscape has vendors): every vendor, supplier, SaaS provider, hoster and contractor
+  with its roles, what it provides or supports, the contract (end, last day for notice, SLA), the data processing
+  agreement and the contact; a contract that ends soon or a missing agreement is marked, and the button counts these
+  findings. A click shows what the vendor provides or supports.
 * **Attack surface** (`a`): what is reachable from the internet, with the number of hops on each box.
+
+![The vendors](screenshots/vendors.png)
+
+The sidebar of a system or element names its **vendor** and **support**; a click shows everything that vendor provides
+or supports. A SaaS application without elements of its own (`system … { hosting saas }`) is drawn as one box in its zone
+and selected like any element:
+
+![A SaaS application](screenshots/saas.png)
 
 ## Panels on the left
 
@@ -109,7 +121,7 @@ lists the open edit sessions. Anyone may open one to look at it; people with the
 | arrows | Move the view |
 | `1` `2` `3` | Network, systems, servers view |
 | `a` | Attack surface on / off |
-| `c` `r` | Checks, risk register |
+| `c` `r` `v` | Checks, risk register, vendors |
 | `Tab`, `Enter` | Move between boxes, select one |
 | `?` | All of this, in the app |
 

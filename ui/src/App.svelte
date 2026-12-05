@@ -17,7 +17,7 @@
         type ViewKind,
     } from './lib/api';
     import { LandscapeIndex } from './lib/model/landscape-index';
-    import type { Analysis, CiaDim, ConnectionType, Finding, Risk, Severity } from './lib/model/types';
+    import type { Analysis, CiaDim, ConnectionType, Finding, Risk, Severity, Vendor } from './lib/model/types';
     import AccessPanel from './lib/view/AccessPanel.svelte';
     import AspectsPanel from './lib/view/AspectsPanel.svelte';
     import Canvas from './lib/view/Canvas.svelte';
@@ -63,6 +63,8 @@
     import RisksPanel from './lib/view/RisksPanel.svelte';
     import Sidebar from './lib/view/Sidebar.svelte';
     import SystemsPanel from './lib/view/SystemsPanel.svelte';
+    import VendorsPanel from './lib/view/VendorsPanel.svelte';
+    import { vendorFindings } from './lib/view/vendors';
     import { CONNECTION_LABEL, SEVERITY_COLOR, SEVERITY_ICON } from './lib/view/theme';
     import { exportSvg } from './lib/view/svg-export';
     import {
@@ -79,7 +81,7 @@
     import SessionsPanel from './lib/edit/SessionsPanel.svelte';
     import SubmitDialog from './lib/edit/SubmitDialog.svelte';
 
-    type Bottom = 'checks' | 'flows' | 'risks' | 'impact' | null;
+    type Bottom = 'checks' | 'flows' | 'risks' | 'vendors' | 'impact' | null;
     const ALL_TYPES = Object.keys(CONNECTION_LABEL) as ConnectionType[];
 
     // ------------------------------------------------------------------ who is logged in (Root.svelte)
@@ -634,6 +636,9 @@
             r: () => {
                 if (base?.landscape.risks.length) bottom = bottom === 'risks' ? null : 'risks';
             },
+            v: () => {
+                if (base?.landscape.vendors?.length) bottom = bottom === 'vendors' ? null : 'vendors';
+            },
             '?': () => help?.showModal(),
             ArrowLeft: () => canvas?.pan(80, 0),
             ArrowRight: () => canvas?.pan(-80, 0),
@@ -652,6 +657,7 @@
         (analysis?.findings ?? []).filter((f) => sevFilter.has(f.severity) && (showAccepted || !f.accepted)),
     );
     const acceptedCount = $derived((analysis?.findings ?? []).filter((f) => f.accepted).length);
+    const vendorIssues = $derived(base ? [...vendorFindings(base).values()].reduce((n, fs) => n + fs.length, 0) : 0);
     const openRisks = $derived(base?.landscape.risks.filter((r) => !r.accepted && r.status !== 'closed').length ?? 0);
     const riskMap = $derived(new Map<string, Risk>(base?.landscape.risks.map((r) => [r.id, r]) ?? []));
     const markedHidden = $derived(base?.landscape.elements.filter((e) => e.layout?.hidden).length ?? 0);
@@ -667,6 +673,7 @@
         if (kind === 'role') return `role ${L.roles.find((x) => x.id === id)?.name ?? id}`;
         if (kind === 'profile') return L.profiles.find((x) => x.id === id)?.name ?? id;
         if (kind === 'risk') return `risk ${id}`;
+        if (kind === 'vendor') return `vendor ${L.vendors?.find((x) => x.id === id)?.name ?? id}`;
         if (kind === 'aspect') return L.aspects.find((x) => x.id === id)?.name ?? id;
         if (kind === 'els') return 'the affected elements';
         return id;
@@ -987,6 +994,22 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         <Icon name="shield-exclamation-point" size={14} /> Risks
                         {#if openRisks > 0}<span class="gap-count" aria-label="{openRisks} not accepted">
                                 {openRisks}
+                            </span>{/if}
+                    </button>
+                {/if}
+                {#if l.vendors?.length}
+                    <button
+                        class="flows-btn"
+                        class:active={bottom === 'vendors'}
+                        aria-pressed={bottom === 'vendors'}
+                        onclick={() => {
+                            bottom = bottom === 'vendors' ? null : 'vendors';
+                        }}
+                        title="Vendors, contracts and data processing agreements (v)"
+                    >
+                        <Icon name="handshake" size={14} /> Vendors
+                        {#if vendorIssues > 0}<span class="gap-count" aria-label="{vendorIssues} findings">
+                                {vendorIssues}
                             </span>{/if}
                     </button>
                 {/if}
@@ -1364,6 +1387,18 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         }}
                     />
                 {/if}
+                {#if bottom === 'vendors'}
+                    <VendorsPanel
+                        analysis={base}
+                        focus={systemFocus}
+                        onclose={() => {
+                            bottom = null;
+                        }}
+                        onpick={(v: Vendor) => {
+                            focusSystem(systemFocus === 'vendor:' + v.id ? null : 'vendor:' + v.id);
+                        }}
+                    />
+                {/if}
                 {#if bottom === 'checks'}
                     <section class="panel findings-panel" aria-label="Checks">
                         <div class="panel-head">
@@ -1436,7 +1471,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                     <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move the view</td></tr>
                     <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Network, systems, servers view</td></tr>
                     <tr><td><kbd>a</kbd></td><td>Attack surface on / off</td></tr>
-                    <tr><td><kbd>c</kbd> <kbd>r</kbd></td><td>Checks, risk register</td></tr>
+                    <tr><td><kbd>c</kbd> <kbd>r</kbd> <kbd>v</kbd></td><td>Checks, risk register, vendors</td></tr>
                     <tr><td><kbd>Tab</kbd>, <kbd>Enter</kbd></td><td>Move between boxes, select one</td></tr>
                     <tr><td><kbd>?</kbd></td><td>This help</td></tr>
                 </tbody>

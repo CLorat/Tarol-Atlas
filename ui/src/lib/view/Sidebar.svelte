@@ -17,6 +17,7 @@
     import Icon from './Icon.svelte';
     import { KIND_ICON, TRUST_ICON } from './icons.svelte';
     import RiskPill from './RiskPill.svelte';
+    import { vendorsOf } from './vendors';
     import { CONNECTION_COLORS, CONNECTION_LABEL, EXPOSURE_STYLE, KIND_COLOR, TRUST_STYLE } from './theme';
 
     interface Props {
@@ -104,6 +105,23 @@
                 {s.name}
             </button>
         {/if}
+    {/each}
+{/snippet}
+
+{#snippet vendorRows(item: { vendor?: string; supportBy?: string[] })}
+    {#each vendorsOf(base, item) as v (v.role + v.id)}
+        <dt>{v.role === 'Vendor' ? 'vendor' : 'support'}</dt>
+        <dd>
+            <button
+                class="link"
+                onclick={() => {
+                    onfocussystem('vendor:' + v.id);
+                }}
+                title="Highlight what this vendor provides or supports"
+            >
+                {v.name}
+            </button>
+        </dd>
     {/each}
 {/snippet}
 
@@ -234,8 +252,12 @@
                     <p>
                         <b>{s.name}</b>
                         {#if s.owner}<span class="muted small"> · {s.owner}</span>{/if}
+                        {#if s.hosting === 'saas'}<span class="muted small"> · SaaS</span>{/if}
                         {#if s.description}– {s.description}{/if}
                     </p>
+                    {#if s.vendor ?? s.supportBy}
+                        <dl>{@render vendorRows(s)}</dl>
+                    {/if}
                     {#if procs.length > 0}
                         <CiaTable cia={s.cia} a={base} />
                         <p class="small muted">
@@ -424,6 +446,7 @@
                 <dd>{e.tech}</dd>{/if}
             {#if e.owner}<dt>owner</dt>
                 <dd>{e.owner}</dd>{/if}
+            {@render vendorRows(e)}
             <dt>zone</dt>
             <dd>
                 {#if e.zone}

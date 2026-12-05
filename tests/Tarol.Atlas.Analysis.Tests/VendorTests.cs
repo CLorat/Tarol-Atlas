@@ -113,6 +113,20 @@ public sealed class VendorTests
     }
 
     [Fact]
+    public void A_Risk_Covers_The_Contract_Of_One_Vendor_Not_Of_Every_Vendor()
+    {
+        var a = Analyze("""
+            vendor a A { contract { ends 2027-01-15 } }
+            vendor b B { contract { ends 2027-01-20 } }
+            risk r1 "Contract A runs out" {
+              covers { code contract-notice; refs a }
+              owner it; status accepted; accepted-by cio; accepted-on 2026-11-01; until 2027-06-30; reason "renewed"
+            }
+            """);
+        a.Codes("contract-notice").Select(f => (f.Refs.Single(), f.Accepted == true)).ShouldBe([("b", false), ("a", true)]);
+    }
+
+    [Fact]
     public void The_Notice_Date_Is_The_End_Minus_The_Notice_Period() =>
         Analyze("vendor v V { contract { ends 2028-02-29; notice 6w } }").Landscape.Vendors.Single().Contract!.NoticeBy.ShouldBe("2028-01-18");
 
@@ -135,7 +149,7 @@ public sealed class VendorTests
         {
             var f = findings.Single();
             f.Message.ShouldBe("vendor v handles confidential data (system s) but has no data processing agreement (dpa)");
-            f.Refs.ShouldBe(["x"]);
+            f.Refs.ShouldBe(["v", "x"]);
             f.Rating.ShouldNotBeNull().Level.ShouldNotBeNull();
         }
         else
@@ -156,7 +170,7 @@ public sealed class VendorTests
             """;
         var a = Analyze(landscape);
         a.Codes("cia-zone").ShouldBeEmpty();
-        a.Codes("vendor-without-dpa").Single().Refs.ShouldBe(["x"]);
+        a.Codes("vendor-without-dpa").Single().Refs.ShouldBe(["v", "x"]);
         Analyze(landscape.Replace("kind saas", "kind service", StringComparison.Ordinal)).Codes("cia-zone").ShouldHaveSingleItem();
     }
 

@@ -29,9 +29,10 @@ internal static class VendorRules
             }
 
             // confidential data: the vendor's own elements and the members of its systems, confidentiality high or more
-            var refs = v.Elements.Where(id => Confidential(elements[id].Cia))
+            // the vendor first: one key per vendor, and a risk can cover it with `refs <vendor>`
+            var refs = new[] { v.Id }.Concat(v.Elements.Where(id => Confidential(elements[id].Cia))
                 .Concat(v.Systems.Where(id => Confidential(systems[id].Cia)).SelectMany(id => systems[id].Members))
-                .Distinct(StringComparer.Ordinal).ToList();
+                .Distinct(StringComparer.Ordinal)).ToList();
             var what = v.Systems.Where(id => Confidential(systems[id].Cia))
                 .Select(id => $"system {id}")
                 .Concat(v.Elements.Where(id => Confidential(elements[id].Cia)).Select(id => $"element {id}"))
@@ -56,7 +57,7 @@ internal static class VendorRules
         var name = c.Id is null ? "the contract" : $"contract {c.Id}";
         if (end < now)
         {
-            sink.Warn("contract-expired", $"vendor {v.Id}: {name} ended on {ends}", [], v.Span);
+            sink.Warn("contract-expired", $"vendor {v.Id}: {name} ended on {ends}", [v.Id], v.Span);
             return;
         }
 
@@ -67,7 +68,7 @@ internal static class VendorRules
             var when = days == 0 ? "today" : days == 1 ? "tomorrow" : $"in {days} days";
             sink.Warn("contract-notice", c.NoticeBy is null
                 ? $"vendor {v.Id}: {name} ends on {ends} ({when})"
-                : $"vendor {v.Id}: notice for {name} must be given by {c.NoticeBy} ({when}); it ends on {ends}", [], v.Span);
+                : $"vendor {v.Id}: notice for {name} must be given by {c.NoticeBy} ({when}); it ends on {ends}", [v.Id], v.Span);
         }
     }
 }

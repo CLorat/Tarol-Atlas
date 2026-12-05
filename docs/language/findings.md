@@ -110,7 +110,9 @@ The language's own diagnostics (`syntax-error`, `unknown-property`, `duplicate-p
 
 ## Vendors and SaaS (Atlas only)
 
-Not in the prototype. The contract checks compare with the analysis date (`atlas check --now`, today by default).
+Not in the prototype. The contract checks compare with the analysis date (`atlas check --now`, today by default). The
+vendor's id is the first ref of `contract-notice`, `contract-expired` and `vendor-without-dpa` (followed by the elements
+involved), so a risk covers one vendor with `covers { code contract-notice; refs <vendor> }`.
 
 | Code | Severity | Reported when |
 |---|---|---|
