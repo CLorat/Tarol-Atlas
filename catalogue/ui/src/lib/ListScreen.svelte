@@ -90,7 +90,12 @@
                 {#if c}
                     {@const tone = c.tone?.(row)}
                     {#if tone}<span class="tone tone-{tone}" aria-hidden="true"></span>{/if}
-                    <span class:wrap={c.wrap}>{c.text(row)}</span>
+                    {@const href = c.href?.(row)}
+                    {#if href}
+                        <a class:wrap={c.wrap} {href}>{c.text(row)}</a>
+                    {:else}
+                        <span class:wrap={c.wrap}>{c.text(row)}</span>
+                    {/if}
                 {/if}
             {/snippet}
         </DataTable>

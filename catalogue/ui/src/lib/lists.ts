@@ -113,7 +113,13 @@ export function definitions(t: Translate, today: string): Lists {
         sort: 'name',
         rowKey: (r) => r.id,
         columns: [
-            { key: 'name', header: t('col.name'), text: (r) => r.name, sortBy: (r) => r.name },
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/systems/${r.id}`,
+            },
             { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
             needColumn<SystemRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
             needColumn<SystemRow>('integrity', t('col.integrity'), (r) => r.integrity),
@@ -156,7 +162,13 @@ export function definitions(t: Translate, today: string): Lists {
         sort: 'system',
         rowKey: (r) => r.id,
         columns: [
-            { key: 'system', header: t('col.system'), text: (r) => r.system, sortBy: (r) => `${r.system}/${r.name}` },
+            {
+                key: 'system',
+                header: t('col.system'),
+                text: (r) => r.system,
+                sortBy: (r) => `${r.system}/${r.name}`,
+                href: (r) => `#/systems/${r.systemId}`,
+            },
             { key: 'name', header: t('col.name'), text: (r) => r.name, sortBy: (r) => r.name },
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
             {

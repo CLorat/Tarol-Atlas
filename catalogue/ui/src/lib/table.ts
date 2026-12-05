@@ -13,6 +13,8 @@ export interface TableColumn<T> {
     readonly wrap?: boolean;
     /** A tone for the cell (a status), shown as a coloured mark next to the text. */
     readonly tone?: (row: T) => Tone | undefined;
+    /** The cell links here (a detail page); absent: plain text. */
+    readonly href?: (row: T) => string | undefined;
 }
 
 /** The tone of a status cell. */

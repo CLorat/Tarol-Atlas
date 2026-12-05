@@ -1,17 +1,20 @@
 <!--
   @component
-  The catalogue: the lists of milestone 1 over the generated Landscape client. The route is the URL's hash (#/systems),
-  so a list can be linked to.
+  The catalogue over the generated Landscape client: the system map, the lists of milestone 1 and a system's detail. The
+  route is the URL's hash (#/map, #/systems, #/systems/<id>), so every page can be linked to.
 -->
 <script lang="ts">
     import { createClient } from '@clorat/tarol-client';
     import { AppShell } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
     import { setTarol } from '@clorat/tarol-svelte';
+    import { findings as findingsOf } from './lib/findings';
     import type { Snapshot } from './lib/landscape';
     import { definitions } from './lib/lists';
     import ListScreen from './lib/ListScreen.svelte';
     import { LoadError, loadSnapshot } from './lib/load';
+    import SystemDetail from './lib/SystemDetail.svelte';
+    import SystemMap from './lib/SystemMap.svelte';
 
     // Same origin: the generated paths start with /api. Development: Landscape.Host signs every request in.
     const client = createClient({ baseUrl: '' });
@@ -20,14 +23,21 @@
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today);
     const routes = ['systems', 'components', 'majors', 'stores'] as const;
-    type Route = (typeof routes)[number];
+    type ListRoute = (typeof routes)[number];
+    type Route = ListRoute | 'map' | `system:${string}`;
 
-    const routeOf = (hash: string): Route => routes.find((r) => hash === `#/${r}`) ?? 'systems';
+    const routeOf = (hash: string): Route => {
+        const system = /^#\/systems\/([0-9a-f-]{36})$/.exec(hash);
+        if (system?.[1]) return `system:${system[1]}`;
+        if (hash === '#/map') return 'map';
+        return routes.find((r) => hash === `#/${r}`) ?? 'map';
+    };
     let route = $state<Route>(routeOf(location.hash));
 
     let snapshot = $state.raw<Snapshot | null>(null);
     let loading = $state(false);
     let failure = $state<string | null>(null);
+    const findings = $derived(snapshot ? findingsOf(snapshot, today) : []);
 
     async function reload(): Promise<void> {
         loading = true;
@@ -58,6 +68,7 @@
 <AppShell title={t('app.title')} navLabel={t('app.nav')}>
     {#snippet nav()}
         <ul class="nav">
+            <li><a href="#/map" aria-current={route === 'map' ? 'page' : undefined}>{t('app.map')}</a></li>
             {#each routes as r (r)}
                 <li><a href="#/{r}" aria-current={route === r ? 'page' : undefined}>{lists[r].title}</a></li>
             {/each}
@@ -72,7 +83,11 @@
     {#if snapshot}
         {@const s = snapshot}
         {#key route}
-            {#if route === 'systems'}
+            {#if route === 'map'}
+                <SystemMap snapshot={s} {findings} {t} />
+            {:else if route.startsWith('system:')}
+                <SystemDetail id={route.slice('system:'.length)} snapshot={s} {findings} {client} {t} />
+            {:else if route === 'systems'}
                 {@const d = lists.systems}
                 <ListScreen
                     title={d.title}
