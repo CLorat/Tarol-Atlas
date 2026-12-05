@@ -14,6 +14,11 @@ The web app at the server's address shows the landscape the server has loaded. I
 | **Systems** (`2`) | one box per system (C4 style); click a box to open it: its parts and, as boxes, the systems they talk to; the breadcrumb goes back | **Overview**, **All** |
 | **Servers** (`3`) | the machines that run things, and the firewall rules the connections between them need (**Needed rules**, with a CSV export) | **Zones**, **All** |
 
+Every line on an element starts and ends at a connector. It leaves at the **outbound** dot in the box's header and enters
+at the **interface** it uses (the square at that interface's row, on the left, or on the right when the line comes from the
+right); a connection without an interface, or with interfaces hidden, enters at the **inbound** square in the header. Zones
+have no connectors.
+
 A container's `−` / `+` button (or a double-click) collapses and opens it; a collapsed box shows how many parts it hides
 (`+9`) and its connections are merged.
 

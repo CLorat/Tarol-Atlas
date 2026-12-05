@@ -22,6 +22,7 @@
     import {
         absoluteBoxes,
         BADGE_H,
+        connectorKind,
         countDescendants,
         HEADER_H,
         ROOT,
@@ -603,6 +604,30 @@
                                 </tspan>
                             </text>
                         </g>
+                    {/each}
+                    {#each (n.ports ?? []).filter((p) => p.id.includes('#')) as p (p.id)}
+                        {@const kind = connectorKind(p.id)}
+                        {@const iface =
+                            kind === 'iface' ? e.interfaces.find((i) => p.id === `${e.id}::${i.id}#e`) : undefined}
+                        <rect
+                            class="connector {kind}"
+                            x={p.x ?? 0}
+                            y={p.y ?? 0}
+                            width={8}
+                            height={8}
+                            rx={kind === 'out' ? 4 : 2}
+                            fill={iface ? EXPOSURE_STYLE[iface.exposure].color : kind === 'out' ? color : '#fff'}
+                            stroke={kind === 'in' ? color : '#fff'}
+                            stroke-width={kind === 'in' ? 1.5 : 1}
+                        >
+                            <title>
+                                {kind === 'out'
+                                    ? 'outgoing connections'
+                                    : kind === 'in'
+                                      ? 'incoming connections without an interface'
+                                      : (iface?.name ?? 'interface')}
+                            </title>
+                        </rect>
                     {/each}
                     {#each aspectRow as b, i (b.aspect.id)}
                         <g

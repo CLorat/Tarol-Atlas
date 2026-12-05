@@ -65,6 +65,10 @@
     {#each Object.entries(EXPOSURE_STYLE) as [k, v] (k)}
         <div class="legend-row"><span class="swatch" style:background={v.color}></span> {v.icon} {v.label}</div>
     {/each}
+    <h4>Connectors</h4>
+    <div class="legend-row small">
+        ● outbound (header) · ■ interface (its row, left or right) · □ inbound without an interface
+    </div>
     <h4>Zone trust</h4>
     {#each Object.entries(TRUST_STYLE) as [k, v] (k)}
         <div class="legend-row">

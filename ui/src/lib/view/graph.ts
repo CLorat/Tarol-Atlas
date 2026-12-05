@@ -282,11 +282,8 @@ export function buildEdges(a: Analysis, tree: Map<string, TreeNode>, view: ViewS
         const rs = rankOf(s);
         const rt = rankOf(t);
         const reversed = rs >= 0 && rt >= 0 && rs > rt;
-        // reversed edges attach to the node, not the (west-side) interface port
-        const port =
-            view.interfaces !== false && !reversed && t === c.to && c.toInterface
-                ? `${c.to}::${c.toInterface}`
-                : undefined;
+        // the interface's connector; a reversed edge uses its mirror on the east side (see `connectors`)
+        const port = view.interfaces !== false && t === c.to && c.toInterface ? `${c.to}::${c.toInterface}` : undefined;
         const key = `${s}|${t}|${port ?? ''}`;
         let g = groups.get(key);
         if (!g) {
@@ -308,6 +305,36 @@ export function buildEdges(a: Analysis, tree: Map<string, TreeNode>, view: ViewS
     for (const g of groups.values()) g.label = edgeLabel(g.connections);
     return [...groups.values()];
 }
+
+/**
+ * Where an edge leaves and enters, as ELK ports. Every edge on an element ends at a connector: the target at its
+ * interface's row (west, or the row's east mirror `…#e` when the edge is laid out backwards) or, without an interface,
+ * at an inbound connector in the header (`#in-w` / `#in-e`); the source at an outbound connector in the header (`#out-e`,
+ * or `#out-w` backwards). Zones (collapsed or not) have no connectors. ELK lays a reversed edge out target → source.
+ */
+export function connectors(
+    tree: Map<string, TreeNode>,
+    e: EdgeInfo,
+): { elkSource: string; elkTarget: string; ports: [node: string, port: string][] } {
+    const isElement = (id: string) => tree.get(id)?.kind === 'element';
+    const ports: [string, string][] = [];
+    const at = (node: string, port: string): string => {
+        if (!isElement(node)) return node;
+        ports.push([node, port]);
+        return port;
+    };
+    const inbound = (east: boolean) =>
+        e.targetPort
+            ? at(e.target, east ? `${e.targetPort}#e` : e.targetPort)
+            : at(e.target, `${e.target}#in-${east ? 'e' : 'w'}`);
+    return e.reversed
+        ? { elkSource: inbound(true), elkTarget: at(e.source, `${e.source}#out-w`), ports }
+        : { elkSource: at(e.source, `${e.source}#out-e`), elkTarget: inbound(false), ports };
+}
+
+/** What a connector port is: an interface row (`element::iface`, `…#e`), or the header's inbound or outbound one. */
+export const connectorKind = (port: string): 'in' | 'out' | 'iface' =>
+    port.includes('::') ? 'iface' : port.endsWith('#out-e') || port.endsWith('#out-w') ? 'out' : 'in';
 
 /**
  * Above this many edges the layout switches to ELK's fast settings (Brandes–Köpf node placement, greedy cycle breaking,
@@ -346,20 +373,63 @@ export async function layout(
         const c = (n.element ?? n.zone)?.layout?.column;
         return c ? { 'elk.layered.layering.layerConstraint': c === 'first' ? 'FIRST' : 'LAST' } : {};
     };
+    const ends = edges.map((e) => connectors(tree, e));
+    const extra = new Map<string, Set<string>>();
+    for (const c of ends)
+        for (const [node, port] of c.ports) {
+            if (port.includes('::') && !port.endsWith('#e')) continue; // the west interface ports always exist
+            const set = extra.get(node);
+            if (set) set.add(port);
+            else extra.set(node, new Set([port]));
+        }
     const toElk = (id: string): ElkNode => {
         const n = nodeOf(tree, id);
         const isCollapsed = view.collapsed.has(id);
         const showChildren = n.children.length > 0 && !isCollapsed;
         const ifaces = n.element ? visibleInterfaces(n.element, view.interfaces !== false) : [];
         const badgeH = view.aspectBadges !== false && badges.has(id) ? BADGE_H : 0;
-        const ports = ifaces.map((i, idx) => ({
+        const rowY = (idx: number) => (showChildren ? ZONE_HEADER + 4 : HEADER_H) + idx * ROW_H + ROW_H / 2 - 4;
+        const ports: NonNullable<ElkNode['ports']> = ifaces.map((i, idx) => ({
             id: `${id}::${i.id}`,
             width: 8,
             height: 8,
             x: -4,
-            y: (showChildren ? ZONE_HEADER + 4 : HEADER_H) + idx * ROW_H + ROW_H / 2 - 4,
+            y: rowY(idx),
             layoutOptions: { 'elk.port.side': 'WEST' },
         }));
+        // the connectors the edges need besides those: east mirrors of interface rows and the header's in / out
+        const headerY = showChildren ? ZONE_HEADER / 2 : HEADER_H / 2;
+        let eastX = NODE_W;
+        const east = (port: string, y: number) => ({
+            id: port,
+            width: 8,
+            height: 8,
+            x: eastX - 4,
+            y,
+            layoutOptions: { 'elk.port.side': 'EAST', 'elk.port.borderOffset': '-4' },
+        });
+        const addExtra = (width: number) => {
+            eastX = width;
+            for (const port of [...(extra.get(id) ?? [])].sort()) {
+                if (port.endsWith('#e')) {
+                    const idx = ifaces.findIndex((i) => `${id}::${i.id}#e` === port);
+                    ports.push(east(port, idx >= 0 ? rowY(idx) : headerY));
+                } else {
+                    const y = headerY + (port.includes('#in-') ? -10 : 2);
+                    if (port.endsWith('-e')) ports.push(east(port, y));
+                    else
+                        ports.push({
+                            id: port,
+                            width: 8,
+                            height: 8,
+                            x: -4,
+                            y,
+                            layoutOptions: { 'elk.port.side': 'WEST' },
+                        });
+                }
+            }
+            return ports;
+        };
         if (n.kind === 'zone' && showChildren && n.zone) {
             const z = n.zone;
             const minW =
@@ -384,7 +454,7 @@ export async function layout(
                 80;
             return {
                 id,
-                ports,
+                ports: addExtra(Math.max(220, minW)),
                 layoutOptions: {
                     ...column(id),
                     'elk.padding': `[top=${ZONE_HEADER + 10 + ifaces.length * ROW_H},left=16,bottom=${14 + badgeH},right=16]`,
@@ -398,24 +468,25 @@ export async function layout(
         // leaf (or collapsed container)
         const sub = [n.element?.tech ?? n.element?.kind, n.element?.owner].filter(Boolean).join(' · ');
         const titleW = Math.max(textWidth(n.element?.name ?? n.zone?.name ?? id, 7.5), textWidth(sub, 6.2)) + 70;
+        const width = n.zone?.display ? SYSTEM_BOX_W : Math.max(NODE_W, Math.min(360, titleW));
         return {
             id,
-            width: n.zone?.display ? SYSTEM_BOX_W : Math.max(NODE_W, Math.min(360, titleW)),
+            width,
             height:
                 n.kind === 'zone'
                     ? n.zone?.display
                         ? SYSTEM_BOX_H
                         : 70
                     : HEADER_H + ifaces.length * ROW_H + (ifaces.length ? 8 : 6) + badgeH,
-            ports,
+            ports: addExtra(width),
             layoutOptions: { ...column(id), ...fixedPorts },
         };
     };
 
-    const elkEdges: ElkExtendedEdge[] = edges.map((e) => ({
+    const elkEdges: ElkExtendedEdge[] = edges.map((e, i) => ({
         id: e.id,
-        sources: e.reversed ? [e.target] : [e.source],
-        targets: e.reversed ? [e.source] : [e.targetPort ?? e.target],
+        sources: [ends[i]?.elkSource ?? e.source],
+        targets: [ends[i]?.elkTarget ?? e.target],
         labels:
             view.edgeLabels === false || isLargeGraph(edges)
                 ? []
