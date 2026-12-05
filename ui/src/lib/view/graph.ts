@@ -1,4 +1,3 @@
-import ELK from 'elkjs/lib/elk.bundled.js';
 import type { ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk-api';
 import { formatPorts } from '../model/net';
 import type { Analysis, Aspect, Connection, ConnectionType, Element, Zone } from '../model/types';
@@ -235,8 +234,6 @@ export interface ViewState {
     aspectBadges?: boolean;
 }
 
-const elk = new ELK();
-
 const textWidth = (s: string, px = 6.4) => Math.ceil(s.length * px) + 8;
 
 export function edgeLabel(cs: Connection[]): string {
@@ -312,13 +309,38 @@ export function buildEdges(a: Analysis, tree: Map<string, TreeNode>, view: ViewS
     return [...groups.values()];
 }
 
+/**
+ * Above this many edges the layout switches to ELK's fast settings (Brandes–Köpf node placement, greedy cycle breaking,
+ * one crossing-minimisation pass, no model order) and reserves no space for edge labels; the canvas then draws a label
+ * only on a selected or highlighted edge. Measured on the synthetic 500 elements / 2000 connections landscape
+ * (e2e/perf-landscape.ts) in Node: the default settings take 37 s, the fast ones 3 s, and 4 s with labels. Graphs below
+ * the threshold keep the prototype's settings, so their pictures stay the same.
+ */
+export const LARGE_GRAPH_EDGES = 600;
+
+export const isLargeGraph = (edges: readonly EdgeInfo[]): boolean => edges.length > LARGE_GRAPH_EDGES;
+
+/** What runs ELK: in the app a web worker (elk-engine.ts), in tests the bundled ELK. */
+export interface LayoutEngine {
+    layout(graph: ElkNode): Promise<ElkNode>;
+}
+
+export interface LayoutResult {
+    graph: ElkNode;
+    /** The fallback was needed: interface ports are not at their rows (see `layout`). */
+    freePorts: boolean;
+}
+
 export async function layout(
+    engine: LayoutEngine,
     a: Analysis,
     tree: Map<string, TreeNode>,
     view: ViewState,
     edges: EdgeInfo[],
-): Promise<ElkNode> {
+): Promise<LayoutResult> {
     const badges = aspectBadges(a);
+    // interface ports sit at their row; `free` is the fallback below
+    let fixedPorts: Record<string, string> = { 'elk.portConstraints': 'FIXED_POS' };
     const column = (id: string): Record<string, string> => {
         const n = nodeOf(tree, id);
         const c = (n.element ?? n.zone)?.layout?.column;
@@ -366,7 +388,7 @@ export async function layout(
                 layoutOptions: {
                     ...column(id),
                     'elk.padding': `[top=${ZONE_HEADER + 10 + ifaces.length * ROW_H},left=16,bottom=${14 + badgeH},right=16]`,
-                    'elk.portConstraints': 'FIXED_POS',
+                    ...fixedPorts,
                     'elk.nodeSize.minimum': `(${Math.max(220, minW)}, 80)`,
                     'elk.nodeSize.constraints': 'MINIMUM_SIZE',
                 },
@@ -386,7 +408,7 @@ export async function layout(
                         : 70
                     : HEADER_H + ifaces.length * ROW_H + (ifaces.length ? 8 : 6) + badgeH,
             ports,
-            layoutOptions: { ...column(id), 'elk.portConstraints': 'FIXED_POS' },
+            layoutOptions: { ...column(id), ...fixedPorts },
         };
     };
 
@@ -395,7 +417,7 @@ export async function layout(
         sources: e.reversed ? [e.target] : [e.source],
         targets: e.reversed ? [e.source] : [e.targetPort ?? e.target],
         labels:
-            view.edgeLabels === false
+            view.edgeLabels === false || isLargeGraph(edges)
                 ? []
                 : [{ id: `${e.id}_l`, text: e.label, width: textWidth(e.label), height: 16 }],
     }));
@@ -419,7 +441,7 @@ export async function layout(
 
     const k = view.spacing === 'compact' ? 0.65 : view.spacing === 'wide' ? 1.5 : 1;
     const sp = (v: number) => String(Math.round(v * k));
-    const root: ElkNode = {
+    const root = (): ElkNode => ({
         id: ROOT,
         layoutOptions: {
             'elk.algorithm': 'layered',
@@ -435,11 +457,26 @@ export async function layout(
             'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
             'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
             'elk.padding': '[top=40,left=40,bottom=40,right=40]',
+            ...(isLargeGraph(edges)
+                ? {
+                      'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
+                      'elk.layered.considerModelOrder.strategy': 'NONE',
+                      'elk.layered.cycleBreaking.strategy': 'GREEDY',
+                      'elk.layered.thoroughness': '1',
+                  }
+                : {}),
         },
         children: nodeOf(tree, ROOT).children.map(toElk),
         edges: elkEdges,
-    };
-    return elk.layout(root);
+    });
+    try {
+        return { graph: await engine.layout(root()), freePorts: false };
+    } catch {
+        // elkjs 0.12.2 fails on some large graphs laid out DOWN or UP when ports are FIXED_POS ("Cannot read properties of
+        // null"); without port constraints the same graph lays out, edges then end anywhere on the box's border
+        fixedPorts = {};
+        return { graph: await engine.layout(root()), freePorts: true };
+    }
 }
 
 /** Absolute boxes of every laid-out node. */

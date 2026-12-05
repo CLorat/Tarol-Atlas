@@ -160,14 +160,14 @@ main {
 .node.leaf.dim {
     opacity: 0.18;
 }
-.node.container.dim > rect,
-.node.container.dim > text,
-.node.zone.dim > rect,
-.node.zone.dim > .zone-header {
+.node.container.dim > .face > rect,
+.node.container.dim > .face > text,
+.node.zone.dim > .face > rect,
+.node.zone.dim > .face > .zone-header {
     opacity: 0.3;
 }
 .node.hot .leaf-bg,
-.node.container.hot > rect:first-child {
+.node.container.hot > .face > rect:first-of-type {
     stroke: var(--danger) !important;
     stroke-width: 2.5px !important;
     stroke-dasharray: 6 3;
@@ -667,11 +667,10 @@ main {
     padding: 0 6px;
     margin-right: 2px;
 }
-.findings li.accepted {
-    opacity: 0.55;
-}
+/* accepted / closed: a quiet background instead of transparency, which would make the text unreadable (WCAG AA) */
+.findings li.accepted,
 .flows tr.accepted td {
-    opacity: 0.6;
+    background: #f1f5f9;
 }
 .warn-text {
     color: #b45309;
@@ -881,10 +880,10 @@ main {
     outline: 2px solid var(--t-color-focus, #2563eb);
     outline-offset: 2px;
 }
-.node:focus-visible {
+.node .face:focus-visible {
     outline: none;
 }
-.node:focus-visible > rect:first-of-type {
+.node .face:focus-visible > rect:first-of-type {
     stroke: var(--t-color-focus, #2563eb);
     stroke-width: 3px;
 }
@@ -1031,7 +1030,8 @@ main {
     background: #f8fafc;
     font-size: 11.5px;
 }
-.layout-busy {
+.layout-busy,
+.layout-note {
     position: absolute;
     right: 60px;
     bottom: 18px;

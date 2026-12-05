@@ -4,6 +4,7 @@
   server's API). State that is worth sharing lives in the URL (view, focus, selection, search, attack surface).
 -->
 <script lang="ts">
+    import { readable } from './lib/view/contrast';
     import { ThemeRoot } from '@clorat/tarol-design';
     import type { ElkNode } from 'elkjs/lib/elk-api';
     import {
@@ -48,12 +49,14 @@
         aspectBadges,
         buildEdges,
         buildTree,
+        isLargeGraph,
         layout,
         representative,
         visibleElements,
         type SystemFilter,
         type ViewState,
     } from './lib/view/graph';
+    import { WorkerLayout } from './lib/view/elk-engine';
     import Icon from './lib/view/Icon.svelte';
     import LegendPanel from './lib/view/LegendPanel.svelte';
     import RisksPanel from './lib/view/RisksPanel.svelte';
@@ -107,6 +110,8 @@
     let exposure = $state(param('exposure') === '1');
     let query = $state(param('q') ?? '');
     let elk = $state.raw<ElkNode | null>(null);
+    let layoutNote = $state('');
+    const engine = new WorkerLayout();
     let layoutBusy = $state(false);
     let layoutError = $state<string | null>(null);
     let sevFilter = $state.raw(new Set<Severity>(['error', 'warning']));
@@ -244,10 +249,16 @@
         let cancelled = false;
         layoutBusy = true;
         const started = performance.now();
-        layout(a, t, v, es)
+        layout(engine, a, t, v, es)
             .then((r) => {
                 if (cancelled) return;
-                elk = r;
+                elk = r.graph;
+                layoutNote = [
+                    isLargeGraph(es) ? 'Large diagram: quick layout, labels only on selected edges' : '',
+                    r.freePorts ? 'edges end anywhere on a box (ELK could not place them at the interfaces)' : '',
+                ]
+                    .filter(Boolean)
+                    .join(' · ');
                 layoutError = null;
                 lastLayoutMs = Math.round(performance.now() - started);
             })
@@ -258,6 +269,7 @@
                 if (!cancelled) layoutBusy = false;
             });
         return () => {
+            if (!cancelled && layoutBusy) engine.abort();
             cancelled = true;
         };
     });
@@ -847,18 +859,28 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                     class="counts"
                     class:has-errors={findings.counts.error > 0}
                     aria-pressed={bottom === 'checks'}
-                    aria-label="Checks: {findings.counts.error} errors, {findings.counts.warning} warnings, {findings
-                        .counts.info} infos"
                     title="Checks (c)"
                     onclick={() => {
                         bottom = bottom === 'checks' ? null : 'checks';
                     }}
                 >
-                    <span style:color={SEVERITY_COLOR.error}>{SEVERITY_ICON.error} {findings.counts.error}</span>
-                    <span style:color={SEVERITY_COLOR.warning}>{SEVERITY_ICON.warning} {findings.counts.warning}</span>
-                    <span style:color={SEVERITY_COLOR.info}>{SEVERITY_ICON.info} {findings.counts.info}</span>
+                    <!-- the name is the content: the icons are hidden from screen readers, the words only for them -->
+                    <span class="sr-only">Checks:</span>
+                    <span style:color={readable(SEVERITY_COLOR.error)}>
+                        <span aria-hidden="true">{SEVERITY_ICON.error}</span>
+                        {findings.counts.error}<span class="sr-only"> errors,</span>
+                    </span>
+                    <span style:color={readable(SEVERITY_COLOR.warning)}>
+                        <span aria-hidden="true">{SEVERITY_ICON.warning}</span>
+                        {findings.counts.warning}<span class="sr-only"> warnings,</span>
+                    </span>
+                    <span style:color={readable(SEVERITY_COLOR.info)}>
+                        <span aria-hidden="true">{SEVERITY_ICON.info}</span>
+                        {findings.counts.info}<span class="sr-only"> infos</span>
+                    </span>
                     {#if acceptedCount > 0}<span class="muted" title="covered by accepted risks">
-                            ✓ {acceptedCount}
+                            <span class="sr-only">,</span> <span aria-hidden="true">✓</span>
+                            {acceptedCount}<span class="sr-only"> accepted</span>
                         </span>{/if}
                 </button>
             </header>
@@ -1025,6 +1047,10 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                     <div class="layout-busy" role="status" style:right={selection ? '460px' : undefined}>
                         {layoutError ? `Layout failed: ${layoutError}` : 'Laying out…'}
                     </div>
+                {:else if layoutNote}
+                    <div class="layout-note" role="note" style:right={selection ? '460px' : undefined}>
+                        {layoutNote}
+                    </div>
                 {/if}
                 <div class="left-panels">
                     {#if showSystems && l.systems.length > 0}
@@ -1122,7 +1148,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                                             sevFilter = toggled(sevFilter, s);
                                         }}
                                     />
-                                    <span style:color={SEVERITY_COLOR[s]}>{s} ({findings.counts[s]})</span>
+                                    <span style:color={readable(SEVERITY_COLOR[s])}>{s} ({findings.counts[s]})</span>
                                 </label>
                             {/each}
                             {#if acceptedCount > 0}

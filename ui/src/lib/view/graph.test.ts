@@ -1,6 +1,7 @@
 // The prototype's tests/layout.test.ts. The model is tests/fixtures/layout/model.atlas; its analysis comes from the server's
 // engine (`atlas export`), so these tests run the viewer's code on what the API serves. The parsing half of the prototype's
 // tests (diagram, layout hints, unknown references, diagram.detail) is in Tarol.Atlas.Cli.Tests/LayoutFixtureTests.cs.
+import ELK from 'elkjs/lib/elk.bundled.js';
 import { describe, expect, it } from 'vitest';
 import type { Analysis, ConnectionType } from '../model/types';
 import {
@@ -13,6 +14,8 @@ import {
     type ViewState,
 } from './graph';
 import fixture from './layout.fixture.json';
+
+const elk = new ELK();
 
 const a = fixture as unknown as Analysis;
 const f = (o: Partial<SystemFilter> = {}): SystemFilter => ({
@@ -39,7 +42,7 @@ describe('layout hints', () => {
             aspects: new Set<string>(),
             direction: 'RIGHT',
         };
-        const boxes = absoluteBoxes(await layout(a, tree, view, buildEdges(a, tree, view)));
+        const boxes = absoluteBoxes((await layout(elk, a, tree, view, buildEdges(a, tree, view))).graph);
         expect(boxes.get('c')!.x).toBeGreaterThan(boxes.get('b')!.x + boxes.get('b')!.w - 1);
     });
 
@@ -51,7 +54,7 @@ describe('layout hints', () => {
             aspects: new Set<string>(),
             direction: 'RIGHT',
         };
-        const boxes = absoluteBoxes(await layout(a, tree, view, buildEdges(a, tree, view)));
+        const boxes = absoluteBoxes((await layout(elk, a, tree, view, buildEdges(a, tree, view))).graph);
         expect(tree.has('mon')).toBe(true);
         expect(boxes.get('mon')).toBeDefined();
     });

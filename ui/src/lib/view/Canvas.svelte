@@ -385,45 +385,49 @@
                     class={nodeClass(n.id, 'zone')}
                     style="transform: translate({n.x ?? 0}px, {n.y ?? 0}px)"
                     data-id={n.id}
-                    role="button"
-                    tabindex="0"
-                    aria-label={nodeLabel(info)}
-                    aria-expanded="true"
-                    onclick={click(select)}
-                    onkeydown={key(select)}
-                    ondblclick={dblclick(n.id, info)}
                 >
-                    <rect
-                        width={w}
-                        height={h}
-                        rx={14}
-                        fill={st.fill}
-                        stroke={st.stroke}
-                        stroke-width={sel ? 3 : z.display ? 2 : 1.5}
-                        stroke-dasharray={dash}
-                    />
-                    {#if z.display && z.display.systems.length > 1}
-                        {@render stripes(z.display.systems, w)}
-                    {/if}
-                    <g class="zone-header">
-                        <Icon
-                            name={z.icon}
-                            fallback={TRUST_ICON[z.trust]}
-                            x={14}
-                            y={10}
-                            size={18}
-                            color={st.stroke}
-                            svg
+                    <g
+                        class="face"
+                        role="button"
+                        tabindex="0"
+                        aria-expanded="true"
+                        onclick={click(select)}
+                        onkeydown={key(select)}
+                        ondblclick={dblclick(n.id, info)}
+                    >
+                        <title>{nodeLabel(info)}</title>
+                        <rect
+                            width={w}
+                            height={h}
+                            rx={14}
+                            fill={st.fill}
+                            stroke={st.stroke}
+                            stroke-width={sel ? 3 : z.display ? 2 : 1.5}
+                            stroke-dasharray={dash}
                         />
-                        <text x={38} y={24} class="zone-title" fill={st.stroke}>
-                            {z.name}{z.vlan ? ` · VLAN ${z.vlan}` : ''}
-                        </text>
-                        <text x={w - 14} y={24} text-anchor="end" class="zone-sub" fill={st.stroke}>
-                            {st.label}{z.microsegmented ? ' · micro-segmented' : ''}{z.cidrs.length &&
-                            z.trust !== 'untrusted'
-                                ? ` · ${z.cidrs.join(', ')}`
-                                : ''}
-                        </text>
+                        {#if z.display && z.display.systems.length > 1}
+                            {@render stripes(z.display.systems, w)}
+                        {/if}
+                        <g class="zone-header">
+                            <Icon
+                                name={z.icon}
+                                fallback={TRUST_ICON[z.trust]}
+                                x={14}
+                                y={10}
+                                size={18}
+                                color={st.stroke}
+                                svg
+                            />
+                            <text x={38} y={24} class="zone-title" fill={st.stroke}>
+                                {z.name}{z.vlan ? ` · VLAN ${z.vlan}` : ''}
+                            </text>
+                            <text x={w - 14} y={24} text-anchor="end" class="zone-sub" fill={st.stroke}>
+                                {st.label}{z.microsegmented ? ' · micro-segmented' : ''}{z.cidrs.length &&
+                                z.trust !== 'untrusted'
+                                    ? ` · ${z.cidrs.join(', ')}`
+                                    : ''}
+                            </text>
+                        </g>
                     </g>
                     {@render toggle(w - 14, 36, true, n.id)}
                     {#each n.children ?? [] as c (c.id)}
@@ -438,66 +442,86 @@
                     class={nodeClass(n.id, 'system-box')}
                     style="transform: translate({n.x ?? 0}px, {n.y ?? 0}px)"
                     data-id={n.id}
-                    role="button"
-                    tabindex="0"
-                    aria-label="{nodeLabel(info)}, {n0} parts – open"
-                    onclick={click(select)}
-                    onkeydown={key(select)}
-                    ondblclick={dblclick(n.id, info)}
                 >
-                    <title>{`${z.name} – click to open`}</title>
-                    <rect
-                        width={w}
-                        height={h}
-                        rx={12}
-                        fill={st.stroke}
-                        fill-opacity={0.1}
-                        stroke={st.stroke}
-                        stroke-width={sel ? 3.5 : 2}
-                    />
-                    {#if z.display.systems.length > 1}
-                        {@render stripes(z.display.systems, w)}
-                    {/if}
-                    <Icon name={z.icon} fallback="layout-grid" x={14} y={14} size={22} color={st.stroke} svg />
-                    <text x={44} y={30} class="system-box-title" fill={st.stroke}>
-                        {z.name.length > 24 ? z.name.slice(0, 23) + '…' : z.name}
-                    </text>
-                    <text x={44} y={44} class="zone-sub" fill={st.stroke}>{st.label}</text>
-                    {#each lines as l, i (i)}
-                        <text x={16} y={66 + i * 14} class="system-box-desc">{l}</text>
-                    {/each}
-                    <text x={16} y={h - 12} class="zone-sub" fill={st.stroke}>{n0} {n0 === 1 ? 'part' : 'parts'}</text>
-                    <text x={w - 14} y={h - 12} text-anchor="end" class="system-box-open" fill={st.stroke}>open ›</text>
+                    <g
+                        class="face"
+                        role="button"
+                        tabindex="0"
+                        onclick={click(select)}
+                        onkeydown={key(select)}
+                        ondblclick={dblclick(n.id, info)}
+                    >
+                        <title>{`${nodeLabel(info)}, ${n0} ${n0 === 1 ? 'part' : 'parts'} – click to open`}</title>
+                        <rect
+                            width={w}
+                            height={h}
+                            rx={12}
+                            fill={st.stroke}
+                            fill-opacity={0.1}
+                            stroke={st.stroke}
+                            stroke-width={sel ? 3.5 : 2}
+                        />
+                        {#if z.display.systems.length > 1}
+                            {@render stripes(z.display.systems, w)}
+                        {/if}
+                        <Icon name={z.icon} fallback="layout-grid" x={14} y={14} size={22} color={st.stroke} svg />
+                        <text x={44} y={30} class="system-box-title" fill={st.stroke}>
+                            {z.name.length > 24 ? z.name.slice(0, 23) + '…' : z.name}
+                        </text>
+                        <text x={44} y={44} class="zone-sub" fill={st.stroke}>{st.label}</text>
+                        {#each lines as l, i (i)}
+                            <text x={16} y={66 + i * 14} class="system-box-desc">{l}</text>
+                        {/each}
+                        <text x={16} y={h - 12} class="zone-sub" fill={st.stroke}>
+                            {n0}
+                            {n0 === 1 ? 'part' : 'parts'}
+                        </text>
+                        <text x={w - 14} y={h - 12} text-anchor="end" class="system-box-open" fill={st.stroke}>
+                            open ›
+                        </text>
+                    </g>
                 </g>
             {:else}
                 <g
                     class={nodeClass(n.id, 'zone-closed')}
                     style="transform: translate({n.x ?? 0}px, {n.y ?? 0}px)"
                     data-id={n.id}
-                    role="button"
-                    tabindex="0"
-                    aria-label={nodeLabel(info)}
-                    aria-expanded={info.children.length ? false : undefined}
-                    onclick={click(select)}
-                    onkeydown={key(select)}
-                    ondblclick={dblclick(n.id, info)}
                 >
-                    <rect
-                        width={w}
-                        height={h}
-                        rx={14}
-                        fill={st.fill}
-                        stroke={st.stroke}
-                        stroke-width={sel ? 3 : 2}
-                        stroke-dasharray={dash}
-                    />
-                    <Icon name={z.icon} fallback={TRUST_ICON[z.trust]} x={14} y={14} size={18} color={st.stroke} svg />
-                    <text x={38} y={28} class="zone-title" fill={st.stroke}>
-                        {z.name}{z.vlan ? ` · VLAN ${z.vlan}` : ''}
-                    </text>
-                    <text x={16} y={50} class="zone-sub" fill={st.stroke}>
-                        {countDescendants(tree, n.id)} elements · {st.label}
-                    </text>
+                    <g
+                        class="face"
+                        role="button"
+                        tabindex="0"
+                        aria-expanded={info.children.length ? false : undefined}
+                        onclick={click(select)}
+                        onkeydown={key(select)}
+                        ondblclick={dblclick(n.id, info)}
+                    >
+                        <title>{nodeLabel(info)}</title>
+                        <rect
+                            width={w}
+                            height={h}
+                            rx={14}
+                            fill={st.fill}
+                            stroke={st.stroke}
+                            stroke-width={sel ? 3 : 2}
+                            stroke-dasharray={dash}
+                        />
+                        <Icon
+                            name={z.icon}
+                            fallback={TRUST_ICON[z.trust]}
+                            x={14}
+                            y={14}
+                            size={18}
+                            color={st.stroke}
+                            svg
+                        />
+                        <text x={38} y={28} class="zone-title" fill={st.stroke}>
+                            {z.name}{z.vlan ? ` · VLAN ${z.vlan}` : ''}
+                        </text>
+                        <text x={16} y={50} class="zone-sub" fill={st.stroke}>
+                            {countDescendants(tree, n.id)} elements · {st.label}
+                        </text>
+                    </g>
                     {@render toggle(w - 14, 14, false, n.id)}
                 </g>
             {/if}
@@ -515,96 +539,129 @@
                 class={nodeClass(n.id, expanded ? 'container' : 'leaf')}
                 style="transform: translate({n.x ?? 0}px, {n.y ?? 0}px)"
                 data-id={n.id}
-                role="button"
-                tabindex="0"
-                aria-label={nodeLabel(info)}
-                aria-expanded={info.children.length ? expanded : undefined}
-                onclick={click(select)}
-                onkeydown={key(select)}
-                ondblclick={dblclick(n.id, info)}
             >
-                {#if expanded}
-                    <rect
-                        width={w}
-                        height={h}
-                        rx={10}
-                        fill="rgba(255,255,255,0.72)"
-                        stroke={tintC ?? color}
-                        stroke-width={sel ? 3 : tintC ? 2.5 : 1.2}
-                    />
-                    {@render tile(e.icon, KIND_ICON[e.kind], 10, 6, 22, color)}
-                    <text x={40} y={22} class="container-title">{e.name}</text>
-                    <text x={w - 34} y={22} text-anchor="end" class="node-sub">
-                        {[e.kind, e.tech].filter(Boolean).join(' · ')}
-                    </text>
-                    {@render toggle(w - 14, 16, true, n.id)}
-                {:else}
-                    <rect
-                        width={w}
-                        height={h}
-                        rx={8}
-                        class="leaf-bg"
-                        stroke={sel ? '#0f172a' : (tintC ?? color)}
-                        stroke-width={sel ? 2.5 : tintC ? 2.5 : 1.2}
-                        style={tintC ? `fill: ${tintC}1c` : undefined}
-                    />
-                    <rect width={tintC ? 8 : 5} height={h} rx={2} fill={tintC ?? color} />
-                    {@render tile(e.icon, KIND_ICON[e.kind], 11, 8, 30, color)}
-                    <text x={50} y={21} class="node-title">{e.name}</text>
-                    <text x={50} y={37} class="node-sub">
-                        {[e.tech ?? e.kind, e.owner].filter(Boolean).join(' · ')}
-                    </text>
-                {/if}
-                {#each visibleInterfaces(e, display.interfaces) as i, idx (i.id)}
-                    {@const ex = EXPOSURE_STYLE[i.exposure]}
-                    {@const y = ifaceY0 + idx * ROW_H}
-                    <g class="iface">
+                <g
+                    class="face"
+                    role="button"
+                    tabindex="0"
+                    aria-expanded={info.children.length ? expanded : undefined}
+                    onclick={click(select)}
+                    onkeydown={key(select)}
+                    ondblclick={dblclick(n.id, info)}
+                >
+                    <title>{nodeLabel(info)}</title>
+                    {#if expanded}
                         <rect
-                            x={-4}
-                            y={y + ROW_H / 2 - 4}
-                            width={8}
-                            height={8}
-                            rx={2}
-                            fill={ex.color}
-                            stroke="#fff"
-                            stroke-width={1}
+                            width={w}
+                            height={h}
+                            rx={10}
+                            fill="rgba(255,255,255,0.72)"
+                            stroke={tintC ?? color}
+                            stroke-width={sel ? 3 : tintC ? 2.5 : 1.2}
                         />
-                        <text x={12} y={y + 13} class="iface-text">
-                            <tspan class="iface-port">{formatPorts(i.ports)}</tspan><tspan dx={6}>
-                                {i.app ?? i.protocol}
-                            </tspan><tspan dx={6} fill={ex.color} class="iface-exp">
-                                {exposed?.interfaces.includes(i.id) ? '🌐 ' : ''}{ex.label}
-                            </tspan>
+                        {@render tile(e.icon, KIND_ICON[e.kind], 10, 6, 22, color)}
+                        <text x={40} y={22} class="container-title">{e.name}</text>
+                        <text x={w - 34} y={22} text-anchor="end" class="node-sub">
+                            {[e.kind, e.tech].filter(Boolean).join(' · ')}
                         </text>
-                    </g>
-                {/each}
-                {#each aspectRow as b, i (b.aspect.id)}
-                    <g
-                        transform="translate({14 + i * 22}, {h - BADGE_H / 2 - 3})"
-                        class="aspect-badge"
-                        class:gap={b.gap}
-                    >
-                        <title>
-                            {b.gap ? `Gap: should be covered by “${b.aspect.name}” but is not` : b.aspect.name}
-                        </title>
-                        <circle
-                            r={9}
-                            fill={b.gap ? '#fff' : b.aspect.color}
-                            stroke={b.gap ? SEVERITY_COLOR.error : 'none'}
-                            stroke-width={1.5}
-                            stroke-dasharray={b.gap ? '3 2' : undefined}
+                    {:else}
+                        <rect
+                            width={w}
+                            height={h}
+                            rx={8}
+                            class="leaf-bg"
+                            stroke={sel ? '#0f172a' : (tintC ?? color)}
+                            stroke-width={sel ? 2.5 : tintC ? 2.5 : 1.2}
+                            style={tintC ? `fill: ${tintC}1c` : undefined}
                         />
-                        <Icon
-                            name={b.aspect.icon}
-                            fallback="layers"
-                            x={-6}
-                            y={-6}
-                            size={12}
-                            color={b.gap ? SEVERITY_COLOR.error : '#fff'}
-                            svg
-                        />
-                    </g>
-                {/each}
+                        <rect width={tintC ? 8 : 5} height={h} rx={2} fill={tintC ?? color} />
+                        {@render tile(e.icon, KIND_ICON[e.kind], 11, 8, 30, color)}
+                        <text x={50} y={21} class="node-title">{e.name}</text>
+                        <text x={50} y={37} class="node-sub">
+                            {[e.tech ?? e.kind, e.owner].filter(Boolean).join(' · ')}
+                        </text>
+                    {/if}
+                    {#each visibleInterfaces(e, display.interfaces) as i, idx (i.id)}
+                        {@const ex = EXPOSURE_STYLE[i.exposure]}
+                        {@const y = ifaceY0 + idx * ROW_H}
+                        <g class="iface">
+                            <rect
+                                x={-4}
+                                y={y + ROW_H / 2 - 4}
+                                width={8}
+                                height={8}
+                                rx={2}
+                                fill={ex.color}
+                                stroke="#fff"
+                                stroke-width={1}
+                            />
+                            <text x={12} y={y + 13} class="iface-text">
+                                <tspan class="iface-port">{formatPorts(i.ports)}</tspan><tspan dx={6}>
+                                    {i.app ?? i.protocol}
+                                </tspan><tspan dx={6} fill={ex.color} class="iface-exp">
+                                    {exposed?.interfaces.includes(i.id) ? '🌐 ' : ''}{ex.label}
+                                </tspan>
+                            </text>
+                        </g>
+                    {/each}
+                    {#each aspectRow as b, i (b.aspect.id)}
+                        <g
+                            transform="translate({14 + i * 22}, {h - BADGE_H / 2 - 3})"
+                            class="aspect-badge"
+                            class:gap={b.gap}
+                        >
+                            <title>
+                                {b.gap ? `Gap: should be covered by “${b.aspect.name}” but is not` : b.aspect.name}
+                            </title>
+                            <circle
+                                r={9}
+                                fill={b.gap ? '#fff' : b.aspect.color}
+                                stroke={b.gap ? SEVERITY_COLOR.error : 'none'}
+                                stroke-width={1.5}
+                                stroke-dasharray={b.gap ? '3 2' : undefined}
+                            />
+                            <Icon
+                                name={b.aspect.icon}
+                                fallback="layers"
+                                x={-6}
+                                y={-6}
+                                size={12}
+                                color={b.gap ? SEVERITY_COLOR.error : '#fff'}
+                                svg
+                            />
+                        </g>
+                    {/each}
+                    {#if display.findingBadges}
+                        <g transform="translate({w - 8}, -8)">
+                            {#if sev && (sev.error || sev.warning)}
+                                <g class="finding-badge">
+                                    <title>{sev.error} errors, {sev.warning} warnings</title>
+                                    <circle r={10} fill={sev.error ? SEVERITY_COLOR.error : SEVERITY_COLOR.warning} />
+                                    <text text-anchor="middle" y={4} class="badge-text">
+                                        {sev.error || sev.warning}
+                                    </text>
+                                </g>
+                            {/if}
+                            {#if exposed}
+                                <g transform="translate(-24,0)">
+                                    <title>Reachable from the internet</title>
+                                    <circle r={10} fill="#fff" stroke={SEVERITY_COLOR.error} stroke-width={1.5} />
+                                    <text text-anchor="middle" y={4} font-size={12}>🌐</text>
+                                </g>
+                            {/if}
+                            {#if hop !== undefined && hop > 0}
+                                <g transform="translate(-48,0)">
+                                    <title>{hop} hops from the internet</title>
+                                    <rect x={-14} y={-9} width={28} height={18} rx={9} fill="#7f1d1d" />
+                                    <text text-anchor="middle" y={4} class="badge-text">+{hop}</text>
+                                </g>
+                            {/if}
+                        </g>
+                    {/if}
+                </g>
+                {#if expanded}
+                    {@render toggle(w - 14, 16, true, n.id)}
+                {/if}
                 {#if !expanded && hidden > 0}
                     <g
                         class="expander"
@@ -620,31 +677,6 @@
                     >
                         <rect x={w - 46} y={h - 22} width={40} height={16} rx={8} fill="#e2e8f0" />
                         <text x={w - 26} y={h - 10} text-anchor="middle" class="node-sub">+{hidden}</text>
-                    </g>
-                {/if}
-                {#if display.findingBadges}
-                    <g transform="translate({w - 8}, -8)">
-                        {#if sev && (sev.error || sev.warning)}
-                            <g class="finding-badge">
-                                <title>{sev.error} errors, {sev.warning} warnings</title>
-                                <circle r={10} fill={sev.error ? SEVERITY_COLOR.error : SEVERITY_COLOR.warning} />
-                                <text text-anchor="middle" y={4} class="badge-text">{sev.error || sev.warning}</text>
-                            </g>
-                        {/if}
-                        {#if exposed}
-                            <g transform="translate(-24,0)">
-                                <title>Reachable from the internet</title>
-                                <circle r={10} fill="#fff" stroke={SEVERITY_COLOR.error} stroke-width={1.5} />
-                                <text text-anchor="middle" y={4} font-size={12}>🌐</text>
-                            </g>
-                        {/if}
-                        {#if hop !== undefined && hop > 0}
-                            <g transform="translate(-48,0)">
-                                <title>{hop} hops from the internet</title>
-                                <rect x={-14} y={-9} width={28} height={18} rx={9} fill="#7f1d1d" />
-                                <text text-anchor="middle" y={4} class="badge-text">+{hop}</text>
-                            </g>
-                        {/if}
                     </g>
                 {/if}
                 {#if expanded}
@@ -676,7 +708,7 @@
         width="100%"
         height="100%"
         xmlns="http://www.w3.org/2000/svg"
-        role="img"
+        role="group"
         aria-label="Landscape diagram"
     >
         <defs>
@@ -717,10 +749,10 @@
                         data-id={e.info.id}
                         role="button"
                         tabindex="-1"
-                        aria-label="Connection {e.info.label}"
                         onclick={click(selectEdge)}
                         onkeydown={key(selectEdge)}
                     >
+                        <title>Connection {e.info.label}</title>
                         <path d={e.d} class="edge-hit" />
                         <path
                             d={e.d}

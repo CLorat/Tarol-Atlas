@@ -4,6 +4,7 @@
   is not shown: it is an extension point (docs/extensions.md).
 -->
 <script lang="ts">
+    import { readable } from './contrast';
     import type { LandscapeIndex } from '../model/landscape-index';
     import { formatPorts } from '../model/net';
     import type { Analysis, Connection, Finding, FirewallRule, Meta, Risk } from '../model/types';
@@ -89,7 +90,7 @@
             <button
                 class="pill system-pill"
                 style:border-color={s.color}
-                style:color={s.color}
+                style:color={readable(s.color)}
                 onclick={() => {
                     onfocussystem(sid);
                 }}
@@ -152,7 +153,7 @@
             {#if c.toInterface}<span class="muted">:{c.toInterface}</span>{/if}
         </div>
         <div class="muted small">
-            <span style:color={CONNECTION_COLORS[c.type]}>{CONNECTION_LABEL[c.type]}</span> · {c.protocol}/{formatPorts(
+            <span style:color={readable(CONNECTION_COLORS[c.type])}>{CONNECTION_LABEL[c.type]}</span> · {c.protocol}/{formatPorts(
                 c.ports,
             )}{c.app ? ` · ${c.app}` : ''} · {c.encrypted === true
                 ? '🔒 encrypted'
@@ -271,7 +272,12 @@
             {z.name}
         </h2>
         <div class="pills">
-            <span class="pill" style:background={st.fill} style:color={st.stroke} style:border-color={st.stroke}>
+            <span
+                class="pill"
+                style:background={st.fill}
+                style:color={readable(st.stroke)}
+                style:border-color={st.stroke}
+            >
                 {st.label}
             </span>
             {#if z.microsegmented}<span class="pill">micro-segmented</span>{/if}
@@ -494,7 +500,7 @@
                                 {#if i.endpoint}<div class="muted">{i.endpoint}</div>{/if}
                             </td>
                             <td>
-                                <span class="pill" style:color={ex.color} style:border-color={ex.color}>
+                                <span class="pill" style:color={readable(ex.color)} style:border-color={ex.color}>
                                     {ex.icon}
                                     {ex.label}
                                 </span>

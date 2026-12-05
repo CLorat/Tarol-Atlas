@@ -10,13 +10,44 @@ How the work on Tarol Atlas stands. Updated at the end of every phase; if a sess
 | 3 | Analysis engine: checks and views ported | done (parity with the prototype) |
 | 4 | Server and CLI | done |
 | 5 | Viewer | done |
-| 6 | Product polish | next |
-| 7 | Documentation | – |
+| 6 | Product polish | done |
+| 7 | Documentation | next |
 
 ## Next
 
-Phase 6: onboarding and error states (already in the viewer, to be checked), shortcuts, accessibility, and the performance
-target: 500 elements and 2000 connections laid out in < 3 s.
+Phase 7: README, language reference, operating guide and extension points brought up to date with phases 5 and 6.
+
+## Phase 6: polish [verified]
+
+Checklist (each item checked as stated):
+
+- [x] **Onboarding**: with no source configured the viewer explains `Atlas__Source__Path` / `Atlas__Source__Repository` and
+  offers "Open the example landscape" (`POST /api/example`). [verified] by running the server without a source and
+  clicking it (the example loads); the container CI job checks the API side.
+- [x] **Error states**: a load error shows an error card with "Try again"; a folder that cannot be read again shows a
+  banner and keeps the last picture; syntax errors are findings with `file:line` (e2e *reloads when a landscape file
+  changes*); a failed layout says so instead of a blank canvas. [verified] (e2e) for the syntax error and live reload.
+- [x] **Shortcuts**: `/`, `Esc`, `f`, `+`/`-`, `1`/`2`/`3`, `a`, `c`, `r`, `?`, arrows; help dialog. [verified] (e2e
+  *keyboard*).
+- [x] **Accessibility**: axe-core (WCAG 2.1 A/AA) on five states: network with the systems panel, details sidebar, checks
+  (with infos and accepted findings) and risks, servers view with the display menu, systems view with the help dialog —
+  0 violations. [verified] (`e2e/a11y.spec.ts`). Fixed on the way: boxes nested inside boxes were nested buttons (each box
+  now has a *face* button with its own content; children and toggles are its siblings), names that did not contain the
+  visible text (names now come from an SVG `<title>` or the content), the diagram was `role="img"` around interactive
+  content (now a labelled group), status colours as text below 4.5:1 (`readable()` darkens them just enough, only for
+  text), accepted rows faded with opacity (now a background tint).
+- [x] **Performance**: 500 elements and 2000 connections laid out in < 3 s. [verified] (`e2e/perf.spec.ts`, synthetic
+  landscape from `e2e/perf-landscape.ts`): layouts 3277, 3111, 2330, 2643, 2306 ms, minimum 2306 ms (Chromium, this
+  container, no GPU); first paint 4.2 s from navigation; select 248 ms, search 80 ms, zoom 707 ms (repaint of 2000 paths).
+  How: above 600 edges the layout uses ELK's fast settings and reserves no space for edge labels (37 s → 3 s in Node,
+  measured option by option); ELK runs in a web worker, so the page stays usable and a superseded layout is aborted.
+- [x] **Robustness**: elkjs 0.12.2 crashes on that landscape laid out DOWN or UP with fixed interface ports, with any of
+  the option sets tried (also the prototype's). The layout then retries once without port constraints and the viewer says
+  so. [verified] (the perf test lays out DOWN twice).
+- [x] **Bundle**: main chunk 1 665 kB → 202 kB (gzip 70 kB), because ELK moved to the worker (1 635 kB, gzip 474 kB,
+  loaded when the first layout starts); `lucide-all` 474 kB (gzip 104 kB) only for unknown icon names. Measured with
+  `gzip -9`; brotli was not measured (no brotli tool in this container) — [unverified] for brotli.
+- New dev dependency: `@axe-core/playwright` 4.14.1 (MPL-2.0, test only, not shipped).
 
 ## Phase 5: viewer [verified]
 

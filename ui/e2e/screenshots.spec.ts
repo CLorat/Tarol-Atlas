@@ -20,7 +20,8 @@ async function shot(
     // the systems panel opens by default; most pictures are about the diagram
     const close = page.getByRole('button', { name: 'Close the systems panel' });
     if (!keepPanel && (await close.isVisible())) await close.click();
-    await page.getByRole('button', { name: 'Fit to screen' }).click();
+    // the panel took room: fit again, unless the picture is about a selection (the deep link zoomed to it)
+    if (!path.includes('select=')) await page.getByRole('button', { name: 'Fit to screen' }).click();
     if (prepare) await prepare();
     await page.waitForTimeout(400); // the fit animation
     await page.screenshot({ path: join(out, `${name}.png`) });

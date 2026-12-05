@@ -1,5 +1,6 @@
 <!-- @component Findings with severity, rating, code, file and the risk that covers them; clickable when `onpick` is given. -->
 <script lang="ts">
+    import { readable } from './contrast';
     import type { Finding, Risk } from '../model/types';
     import { riskState } from './governance';
     import RiskPill from './RiskPill.svelte';
@@ -31,7 +32,7 @@
             >
                 <span
                     class="sev"
-                    style:color={f.accepted ? '#15803d' : SEVERITY_COLOR[f.severity]}
+                    style:color={f.accepted ? '#15803d' : readable(SEVERITY_COLOR[f.severity])}
                     aria-label={f.accepted ? 'accepted' : f.severity}
                 >
                     {f.accepted ? '✓' : SEVERITY_ICON[f.severity]}

@@ -15,6 +15,8 @@ async function open(page: Page, path = '/'): Promise<void> {
 
 const zoom = async (page: Page) => Number((await page.locator('.zoom-indicator').textContent())?.replace('%', ''));
 const node = (page: Page, id: string) => page.locator(`.node[data-id="${id}"]`).first();
+// the button of a box: its own rectangle and texts; the box's children and toggles are next to it
+const face = (page: Page, id: string) => node(page, id).locator('.face').first();
 
 test('shows the landscape with its title, counts and problems', async ({ page }) => {
     await open(page);
@@ -74,7 +76,7 @@ test('collapses and expands containers, and switches the level of detail', async
     await expect(node(page, 'storefront')).toBeVisible();
     await node(page, 'k8s-prod').getByRole('button', { name: 'Collapse' }).first().click();
     await expect(node(page, 'storefront')).toHaveCount(0);
-    await expect(node(page, 'k8s-prod')).toHaveAttribute('aria-expanded', 'false');
+    await expect(face(page, 'k8s-prod')).toHaveAttribute('aria-expanded', 'false');
     await expect(node(page, 'k8s-prod')).toContainText('+9');
     // a double-click opens it again
     await node(page, 'k8s-prod').dblclick();
@@ -236,13 +238,20 @@ test('a deep link restores the view, the focus and the selection', async ({ page
     await expect(page.getByRole('status').filter({ hasText: 'All systems' })).toContainText('Webshop');
 });
 
+test('a deep link to a selection zooms to it', async ({ page }) => {
+    await page.goto('/?select=checkout-api');
+    await expect(page.getByRole('complementary', { name: /Details: Checkout API/ })).toBeVisible();
+    // framed on the box, not fitted to the whole landscape (which is ~15 %)
+    await expect.poll(() => zoom(page)).toBeGreaterThanOrEqual(100);
+});
+
 test('keyboard: shortcuts, help, and boxes reachable with Tab', async ({ page }) => {
     await open(page);
     await page.keyboard.press('?');
     await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await node(page, 'storefront').focus();
+    await face(page, 'storefront').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('complementary', { name: /Details: Storefront/ })).toBeVisible();
     await page.keyboard.press('Escape');

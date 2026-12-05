@@ -1,5 +1,6 @@
 <!-- @component Systems (focus, show only, hide) and business processes, with their protection needs. -->
 <script lang="ts">
+    import { readable } from './contrast';
     import type { Analysis } from '../model/types';
     import CiaChips from './CiaChips.svelte';
     import { CIA_COLOR } from './governance';
@@ -87,9 +88,9 @@
     {/each}
     {#if l.processes.length > 0}
         <p class="small muted cia-legend">
-            Protection needs: <span style:color={CIA_COLOR.normal}>■ normal</span>
-            <span style:color={CIA_COLOR.high}>■ high</span>
-            <span style:color={CIA_COLOR['very-high']}>■ very high</span>
+            Protection needs: <span style:color={readable(CIA_COLOR.normal)}>■ normal</span>
+            <span style:color={readable(CIA_COLOR.high)}>■ high</span>
+            <span style:color={readable(CIA_COLOR['very-high'])}>■ very high</span>
         </p>
         <h4>Business processes</h4>
         {#each l.processes as p (p.id)}

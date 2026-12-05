@@ -59,3 +59,7 @@ deliberate difference.
 | Deep links | `view`, `focus` | `view`, `focus`, `select`, `aspect`, `q`, `exposure` | a link reproduces what one sees |
 | Keyboard | `Esc`, `f`, `/` | `/`, `Esc`, `f`, `+`/`-`, `1`/`2`/`3` (views), `a` (attack surface), `c` (checks), `r` (risks), `?` (help), arrows (pan); every box is a focusable button with `aria-label` and `aria-expanded`; panels are labelled regions | accessibility (phase 6) |
 | Collapse | double-click | double-click or the `−`/`+` button, which is keyboard-reachable | accessibility |
+| Box markup | a box's `<g>` contains its children | a box is a wrapper with a *face* button (its own rectangle and texts) and, next to it, its toggles and children | nested buttons are not accessible (axe `nested-interactive`) |
+| Status colours as text | the palette colour | `readable()`: darkened to 4.5:1 where it is text; strokes and fills unchanged | WCAG AA contrast |
+| Large diagrams | the same ELK settings at any size, on the main thread (37 s for 500 elements / 2000 connections, the page frozen) | above 600 edges ELK's fast settings and no space for edge labels; ELK in a web worker | the performance target (< 3 s) |
+| ELK failure | an error | one retry without port constraints (works around an elkjs 0.12.2 crash in vertical layouts of large graphs), and a note | the picture is more useful than an error |
