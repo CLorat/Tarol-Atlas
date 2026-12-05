@@ -8,7 +8,7 @@ namespace Landscape.Tests;
 /// <summary>
 /// Events are stored with the same options they are read with: a value object as its bare value, and back. The context used
 /// to keep System.Text.Json's fast path, which wrote <c>{"value":"x"}</c> past the value-object resolver; the seed then
-/// failed to load <see cref="Link.LinkAdded" /> (Tarol-Language D-29).
+/// failed to load <see cref="Link.LinkAdded" /> (Tarol-Language D-31).
 /// </summary>
 public sealed class EventJsonTests
 {

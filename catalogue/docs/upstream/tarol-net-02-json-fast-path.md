@@ -16,7 +16,7 @@ as `{"owner":{"value":"x"}}` and the codec cannot read it back (`JsonException: 
 [verified] in Tarol Atlas, Tarol-Net 0.1.0-preview.10: `JsonSerializer.Serialize(new OwnerChanged(owner), ValueObjectJson.Options(LandscapeJson.Default))`
 gives `{"owner":{"value":"x"}}` with the default mode and `{"owner":"x"}` with `GenerationMode = JsonSourceGenerationMode.Metadata`.
 The seed crashed on `Link.LinkAdded` (`Option<Protocol>`) in `InMemoryAggregateStore.RoundTrip`. Tarol-Language now generates
-metadata-only contexts (its D-29), so generated applications are fixed. A hand-written context gets no warning.
+metadata-only contexts (its D-31), so generated applications are fixed. A hand-written context gets no warning.
 
 ## Proposed
 

@@ -1,6 +1,6 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch plus CLorat/Tarol-Language#4: D-29 JSON contexts, the null check, D-30 member names; switch back once it is merged), built against Tarol-Net 0.1.0-preview.10 with warnings as errors, its 22 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch plus CLorat/Tarol-Language#4: D-31 JSON contexts, the null check, D-32 member names; switch back once it is merged), built against Tarol-Net 0.1.0-preview.10 with warnings as errors, its 22 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
@@ -119,7 +119,7 @@ and refuse a retired one (`Component.SystemRetired`): a guard on a read aggregat
 retiring system still gets components. D-5 stands: retiring is not refused by what depends on it, so components that were
 there before stay, and `component-of-retired-system` reports them. The seeder adds a system's components before its
 lifecycle steps. Two aggregates now declare `SystemRetired`; Tarol-Language resolved a plain name to the first one, so the
-system's own guards raised the component's code. Fixed there (its D-30, CLorat/Tarol-Language#4); the model's tests name
+system's own guards raised the component's code. Fixed there (its D-32, CLorat/Tarol-Language#4); the model's tests name
 `SoftwareSystem.SystemRetired` and `Component.SystemRetired`.
 
 ## Upstream requests (`upstream/`)
@@ -131,7 +131,7 @@ system's own guards raised the component's code. Fixed there (its D-30, CLorat/T
 | [Tarol-Net 01](upstream/tarol-net-01-unique-keys.md), [Tarol-Language 03](upstream/tarol-language-03-unique.md) | unique names | open; `duplicate-name` finding meanwhile (goes when done) |
 | [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | open as CLorat/Tarol-Language#5; blocks "frameworks by major" as a server-side list |
 | [Tarol-Language 05](upstream/tarol-language-05-reserved-names.md) | refuse type names that hide a .NET namespace | **done**: merged in CLorat/Tarol-Language#2; D-7 stays (`SoftwareSystem`) |
-| [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | generated contexts fixed by Tarol-Language D-29 (open as CLorat/Tarol-Language#4); open for hand-written contexts and docs |
+| [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | generated contexts fixed by Tarol-Language D-31 (open as CLorat/Tarol-Language#4); open for hand-written contexts and docs |
 | [Tarol-Svelte 01](upstream/tarol-svelte-01-list-screen.md) | a list screen: rows in memory, client sort, clearable filters, CSV | merged in CLorat/Tarol-Svelte#73, not released yet; stop-gaps in `ui/src/lib` (`rows-list.ts`, `table.ts`, `ListScreen.svelte`) until the next pre-release |
 | [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | open; the browser joins the lists (`ui/src/lib/landscape.ts`) |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |

@@ -11,7 +11,7 @@ The prototype beside it (`../src`, `../ui`, network-first, git-backed) is the fu
 
 ```bash
 # from a Tarol-Language checkout: branch claude/inspiring-newton-c8cinr until CLorat/Tarol-Language#4 is merged
-# (its default branch lacks D-29 and D-30, which this model needs)
+# (its default branch lacks D-31 and D-32, which this model needs)
 npm run tarol -- generate <this folder>
 eng/verify-net.sh <this folder> [feed]          # build with warnings as errors, run the model's tests
 eng/client.sh <this folder> <Tarol-Svelte>      # OpenAPI → ui/src/lib/api.ts
