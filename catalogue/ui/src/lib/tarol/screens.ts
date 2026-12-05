@@ -134,6 +134,11 @@ export const screens = [
         label: "command.MoveComponent"
       },
       {
+        operation: "AssessComponent",
+        request: "assessComponent",
+        label: "command.AssessComponent"
+      },
+      {
         operation: "UseFramework",
         request: "useFramework",
         label: "command.UseFramework"

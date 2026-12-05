@@ -42,6 +42,15 @@ export interface AddMajor {
   endOfSupport: string | null;
 }
 
+export interface AssessComponent {
+  confidentiality: ProtectionNeed | null;
+  integrity: ProtectionNeed | null;
+  availability: ProtectionNeed | null;
+  reason: AssessmentReason | null;
+}
+
+export type AssessmentReason = string;
+
 export interface ChangeComponentKind {
   kind: ComponentKind;
 }
@@ -71,6 +80,10 @@ export interface ComponentDetails {
   kind: ComponentKind;
   description: Description | null;
   frameworks: FrameworkUse[];
+  confidentiality: ProtectionNeed | null;
+  integrity: ProtectionNeed | null;
+  availability: ProtectionNeed | null;
+  assessmentReason: AssessmentReason | null;
   state: ComponentState;
 }
 
@@ -289,6 +302,12 @@ export type AddMajorCode = "Auth.Forbidden" | "Framework.MajorExists" | "Framewo
 
 /** The input of AddMajor. */
 export type AddMajorInput = { readonly framework: FrameworkId } & AddMajor;
+
+/** The codes AssessComponent answers with, as the backend declares them (x-tarol-errors). */
+export type AssessComponentCode = "Auth.Forbidden" | "Component.AssessmentReasonMissing" | "Component.ComponentDecommissioned" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssessComponent. */
+export type AssessComponentInput = { readonly component: ComponentId } & AssessComponent;
 
 /** The codes ChangeComponentKind answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeComponentKindCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -535,6 +554,8 @@ export const requests = {
   addLink: (body: AddLinkInput): ChangeRequest<Created | undefined> => ({ method: 'POST', path: `/api/links/add-link`, body }),
   /** POST /api/frameworks/{framework}/add-major */
   addMajor: ({ framework, ...body }: AddMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/add-major`, body }),
+  /** POST /api/components/{component}/assess-component */
+  assessComponent: ({ component, ...body }: AssessComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assess-component`, body }),
   /** POST /api/components/{component}/change-component-kind */
   changeComponentKind: ({ component, ...body }: ChangeComponentKindInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/change-component-kind`, body }),
   /** POST /api/links/change-link */
@@ -619,6 +640,9 @@ export const rules = {
   addMajor: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
   },
+  assessComponent: {
+    "reason": [{"rule":"Length","code":"Length","min":1,"max":500}],
+  },
   changeComponentKind: {
     "kind": [{"rule":"Required","code":"Required"}],
   },
@@ -701,6 +725,7 @@ export const errors = {
   addComponent: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addLink: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
@@ -748,6 +773,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/frameworks/{framework}/add-major */
       addMajor: (input: AddMajorInput, options?: ChangeOptions): Promise<Result<undefined, AddMajorCode>> =>
         client.change(requests.addMajor(input), options) as Promise<Result<undefined, AddMajorCode>>,
+      /** POST /api/components/{component}/assess-component */
+      assessComponent: (input: AssessComponentInput, options?: ChangeOptions): Promise<Result<undefined, AssessComponentCode>> =>
+        client.change(requests.assessComponent(input), options) as Promise<Result<undefined, AssessComponentCode>>,
       /** POST /api/components/{component}/change-component-kind */
       changeComponentKind: (input: ChangeComponentKindInput, options?: ChangeOptions): Promise<Result<undefined, ChangeComponentKindCode>> =>
         client.change(requests.changeComponentKind(input), options) as Promise<Result<undefined, ChangeComponentKindCode>>,

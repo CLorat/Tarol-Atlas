@@ -33,4 +33,13 @@ public partial class Component
 
     public sealed record Decommissioned : Event;
     private void On(Decommissioned e) => State = ComponentState.Decommissioned;
+
+    public sealed record Assessed(Option<ProtectionNeed> Confidentiality, Option<ProtectionNeed> Integrity, Option<ProtectionNeed> Availability, Option<AssessmentReason> AssessmentReason) : Event;
+    private void On(Assessed e)
+    {
+        Confidentiality = e.Confidentiality;
+        Integrity = e.Integrity;
+        Availability = e.Availability;
+        AssessmentReason = e.AssessmentReason;
+    }
 }

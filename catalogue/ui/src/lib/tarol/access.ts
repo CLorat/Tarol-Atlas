@@ -10,6 +10,9 @@ export const access = {
   addMajor: {
     editor: "always"
   },
+  assessComponent: {
+    editor: "always"
+  },
   changeComponentKind: {
     editor: "always"
   },

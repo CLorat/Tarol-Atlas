@@ -132,6 +132,11 @@
           "label": "command.MoveComponent"
         },
         {
+          "operation": "AssessComponent",
+          "request": "assessComponent",
+          "label": "command.AssessComponent"
+        },
+        {
           "operation": "UseFramework",
           "request": "useFramework",
           "label": "command.UseFramework"
@@ -231,6 +236,9 @@
       "editor": "always"
     },
     "addMajor": {
+      "editor": "always"
+    },
+    "assessComponent": {
       "editor": "always"
     },
     "changeComponentKind": {

@@ -83,6 +83,12 @@ public static class LandscapeSeed
                         await Change(new UseFramework(component, framework, V(MajorVersion.Create(text[(cut + 1)..]))), where);
                     }
                 }
+                if (c.TryGetProperty("cia", out var assessment))
+                {
+                    // a local assessment: the needs it names win over the inherited ones
+                    await Change(new AssessComponent(component, OptionalNeed(assessment, "c"), OptionalNeed(assessment, "i"), OptionalNeed(assessment, "a"),
+                        Text(c, "cia-reason", v => V(AssessmentReason.Create(v)))), where);
+                }
                 if (c.TryGetProperty("needs", out var list))
                 {
                     foreach (var n in list.EnumerateArray()) needs.Add((component, n, where));
@@ -101,7 +107,13 @@ public static class LandscapeSeed
 
     // protection needs as the Atlas language writes them: normal, high, very-high
     private static ProtectionNeed Need(JsonElement system, string dimension)
-        => system.GetProperty("cia").GetProperty(dimension).GetString() switch
+        => Level(system.GetProperty("cia").GetProperty(dimension).GetString());
+
+    private static ProtectionNeed? OptionalNeed(JsonElement cia, string dimension)
+        => cia.TryGetProperty(dimension, out var v) ? Level(v.GetString()) : null;
+
+    private static ProtectionNeed Level(string? text)
+        => text switch
         {
             "normal" => ProtectionNeed.Normal,
             "high" => ProtectionNeed.High,

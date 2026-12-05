@@ -22,6 +22,9 @@ value Purpose: String (length 1..300) en "Purpose" de "Zweck"
 value Protocol: String (length 1..30) en "Protocol" de "Protokoll"
 
 /// A protection need (Schutzbedarf) of one dimension: confidentiality, integrity or availability. The prototype's levels.
+/// Why a component's own assessment differs from what it inherits.
+value AssessmentReason: String (length 1..500) en "Reason" de "Begründung"
+
 enum ProtectionNeed: Normal en "Normal" de "Normal", High en "High" de "Hoch", VeryHigh en "Very high" de "Sehr hoch"
 
 enum ComponentKind:

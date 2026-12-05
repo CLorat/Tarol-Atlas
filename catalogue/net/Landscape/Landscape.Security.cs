@@ -8,7 +8,7 @@ public static class LandscapeSecurity
     public static void Map(ChangeRoles roles)
     {
         roles.Role("viewer").May<Read<SoftwareSystem>>().May<Read<Component>>().May<Read<Framework>>().May<Read<Link>>();
-        roles.Role("editor").May<PlanSystem>().May<RenameSystem>().May<ChangeSystemOwner>().May<DescribeSystem>().May<ClassifySystem>().May<PutSystemLive>().May<StartRetiringSystem>().May<RetireSystem>().May<LinkSystemDocumentation>().May<UnlinkSystemDocumentation>().May<AddComponent>().May<RenameComponent>().May<DescribeComponent>().May<ChangeComponentKind>().May<MoveComponent>().May<UseFramework>().May<DropFramework>().May<AddLink>().May<ChangeLink>().May<RemoveLink>().May<DecommissionComponent>().May<RegisterFramework>().May<RenameFramework>().May<AddMajor>().May<SetEndOfSupport>().May<RemoveMajor>().May<Read<SoftwareSystem>>().May<Read<Component>>().May<Read<Framework>>().May<Read<Link>>();
+        roles.Role("editor").May<PlanSystem>().May<RenameSystem>().May<ChangeSystemOwner>().May<DescribeSystem>().May<ClassifySystem>().May<PutSystemLive>().May<StartRetiringSystem>().May<RetireSystem>().May<LinkSystemDocumentation>().May<UnlinkSystemDocumentation>().May<AddComponent>().May<RenameComponent>().May<DescribeComponent>().May<ChangeComponentKind>().May<MoveComponent>().May<AssessComponent>().May<UseFramework>().May<DropFramework>().May<AddLink>().May<ChangeLink>().May<RemoveLink>().May<DecommissionComponent>().May<RegisterFramework>().May<RenameFramework>().May<AddMajor>().May<SetEndOfSupport>().May<RemoveMajor>().May<Read<SoftwareSystem>>().May<Read<Component>>().May<Read<Framework>>().May<Read<Link>>();
     }
 
     /// <summary>Registers the row rules (singletons).</summary>

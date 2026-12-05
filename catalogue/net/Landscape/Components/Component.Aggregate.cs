@@ -9,6 +9,14 @@ public partial class Component : AggregateRoot<Component>
     public ComponentKind Kind { get; private set; }
     public Option<Description> Description { get; private set; }
     public IReadOnlyList<FrameworkUse> Frameworks { get; private set; } = [];
+    /// <summary>
+    /// A local assessment. A database or share inherits each protection need from the highest of the systems it serves (its
+    /// own and those of the components that need it); a need set here wins, raised or lowered, and says why.
+    /// </summary>
+    public Option<ProtectionNeed> Confidentiality { get; private set; }
+    public Option<ProtectionNeed> Integrity { get; private set; }
+    public Option<ProtectionNeed> Availability { get; private set; }
+    public Option<AssessmentReason> AssessmentReason { get; private set; }
     public ComponentState State { get; private set; }
 
     /// <summary>A new component of a system. The system must exist ([Read]); that it is not retired is reported, not refused (upstream L-01).</summary>
@@ -66,5 +74,13 @@ public partial class Component : AggregateRoot<Component>
     {
         if (State.RequireTransitionTo(ComponentState.Decommissioned).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Decommissioned());
+    }
+
+    /// <summary>The component's own protection needs. A need left empty is inherited; all empty removes the assessment.</summary>
+    public Result AssessComponent(ProtectionNeed? confidentiality, ProtectionNeed? integrity, ProtectionNeed? availability, Option<AssessmentReason> reason)
+    {
+        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (!(confidentiality is null && integrity is null && availability is null || reason.IsSome)) return Invalid.Field("reason", ComponentErrors.AssessmentReasonMissing);
+        return Raise(new Assessed(confidentiality.ToOption(), integrity.ToOption(), availability.ToOption(), reason));
     }
 }

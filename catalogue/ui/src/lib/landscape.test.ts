@@ -17,6 +17,10 @@ const component = (
     kind,
     description: null,
     frameworks: uses.map(([framework, major]) => ({ framework: fw(framework), major })),
+    confidentiality: null,
+    integrity: null,
+    availability: null,
+    assessmentReason: null,
     state,
 });
 const link = (
@@ -70,7 +74,8 @@ const snapshot: Snapshot = {
         component('db', 'shop', 'Database', [['pg', '16']]),
         component('api', 'erp', 'Service', [['net', '6']]),
         component('old', 'erp', 'Service', [['net', '6']], 'Decommissioned'),
-        component('files', 'erp', 'Share'),
+        // its own assessment lowers availability: only a nightly import mounts it
+        { ...component('files', 'erp', 'Share'), availability: 'Normal', assessmentReason: 'nightly import only' },
     ],
     frameworks: [
         framework('net', '.NET', [
@@ -152,21 +157,46 @@ describe('frameworks by major', () => {
 });
 
 describe('databases and shares', () => {
-    it('lists stores with their users and the other systems that depend on them', () => {
-        expect(
-            storeRows(snapshot).map((r) => [r.name, r.kind, r.engine, r.users.map((u) => u.label), r.otherSystems]),
-        ).toEqual([
-            ['db', 'Database', ['PostgreSQL 16'], ['ERP/api', 'Webshop/web'], ['ERP']],
-            ['files', 'Share', [], ['Webshop/web'], ['Webshop']],
+    it('lists stores with their engine and users', () => {
+        expect(storeRows(snapshot).map((r) => [r.name, r.kind, r.engine, r.users.map((u) => u.label)])).toEqual([
+            ['db', 'Database', ['PostgreSQL 16'], ['ERP/api', 'Webshop/web']],
+            ['files', 'Share', [], ['Webshop/web']],
         ]);
     });
 });
 
-describe('protection needs', () => {
-    it("gives a store its system's confidentiality and integrity", () => {
-        expect(storeRows(snapshot).map((r) => [r.name, r.confidentiality, r.integrity])).toEqual([
-            ['db', 'High', 'High'],
-            ['files', 'Normal', 'VeryHigh'],
+describe('protection needs of a store', () => {
+    // Webshop: C high, I high, A very high. ERP: C normal, I very high, A high.
+    const need = (name: string) => {
+        const p = storeRows(snapshot).find((r) => r.name === name)!.protection;
+        return [p.confidentiality, p.integrity, p.availability, p.servedSystems, p.reason];
+    };
+
+    it("inherits the highest need of the systems it serves: its own and its users'", () => {
+        expect(need('db')).toEqual([
+            { need: 'High', local: false },
+            { need: 'VeryHigh', local: false },
+            { need: 'VeryHigh', local: false },
+            ['ERP', 'Webshop'],
+            null,
         ]);
+    });
+
+    it('takes a need its own assessment sets, and inherits the others', () => {
+        expect(need('files')).toEqual([
+            { need: 'High', local: false },
+            { need: 'VeryHigh', local: false },
+            { need: 'Normal', local: true },
+            ['ERP', 'Webshop'],
+            'nightly import only',
+        ]);
+    });
+
+    it('does not inherit from a user that is decommissioned', () => {
+        // "old" (ERP, decommissioned) writes to db; ERP still counts through "api", so check with api's link removed
+        const without = { ...snapshot, links: snapshot.links.filter((l) => l.source !== 'api') };
+        const p = storeRows(without).find((r) => r.name === 'db')!.protection;
+        expect(p.servedSystems).toEqual(['Webshop']);
+        expect(p.integrity).toEqual({ need: 'High', local: false });
     });
 });

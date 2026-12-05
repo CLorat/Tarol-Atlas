@@ -13,6 +13,12 @@ aggregate Component {
   kind: ComponentKind
   description: Description?
   frameworks: List<FrameworkUse>
+  /// A local assessment. A database or share inherits each protection need from the highest of the systems it serves (its
+  /// own and those of the components that need it); a need set here wins, raised or lowered, and says why.
+  confidentiality: ProtectionNeed?
+  integrity: ProtectionNeed?
+  availability: ProtectionNeed?
+  assessmentReason: AssessmentReason?
 
   states
     Active initial en "Active" de "Aktiv",
@@ -40,7 +46,14 @@ aggregate Component {
     remove frameworks where f => f.framework == event.framework and f.major == event.major
   }
   event Decommissioned { -> Decommissioned }
+  event Assessed {
+    confidentiality: ProtectionNeed?
+    integrity: ProtectionNeed?
+    availability: ProtectionNeed?
+    assessmentReason: AssessmentReason?
+  }
 
+  error AssessmentReasonMissing invalid en "Say why the component's own assessment differs from what it inherits." de "Begründen Sie, warum die eigene Einschätzung vom geerbten Schutzbedarf abweicht."
   error ComponentDecommissioned conflict en "The component is decommissioned; it can't be changed." de "Die Komponente ist stillgelegt und kann nicht mehr geändert werden."
 }
 
@@ -120,4 +133,20 @@ view ComponentDetails of Component {
 list Components of Component {
   columns name sort default, system, kind, state
   filter system, kind, state
+}
+
+/// The component's own protection needs. A need left empty is inherited; all empty removes the assessment.
+command AssessComponent on Component {
+  confidentiality: ProtectionNeed?
+  integrity: ProtectionNeed?
+  availability: ProtectionNeed?
+  reason: AssessmentReason?
+  guard active: state == Active raises ComponentDecommissioned
+  guard reasoned: (input.confidentiality == null and input.integrity == null and input.availability == null) or input.reason != null raises AssessmentReasonMissing at reason
+  emits Assessed {
+    confidentiality <- input.confidentiality
+    integrity <- input.integrity
+    availability <- input.availability
+    assessmentReason <- input.reason
+  }
 }

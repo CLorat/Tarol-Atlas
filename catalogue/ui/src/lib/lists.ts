@@ -27,6 +27,7 @@ export interface ListDefinition<T> {
     readonly rowKey: (row: T) => string;
 }
 
+type Dimension = 'confidentiality' | 'integrity' | 'availability';
 const needRank: Record<ProtectionNeed, number> = { Normal: 1, High: 2, VeryHigh: 3 };
 const needTone: Record<ProtectionNeed, Tone | undefined> = { Normal: undefined, High: 'warn', VeryHigh: 'bad' };
 const lifecycle = ['Planned', 'Live', 'Retiring', 'Retired'] as const;
@@ -198,18 +199,40 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
+    // a store's need: the effective value, marked when its own assessment set it
+    const storeNeed = (key: Dimension, header: string): TableColumn<StoreRow> => ({
+        key,
+        header,
+        text: (r) =>
+            r.protection[key].local
+                ? t('need.local', { need: need(r.protection[key].need) })
+                : need(r.protection[key].need),
+        sortBy: (r) => needRank[r.protection[key].need],
+        tone: (r) => needTone[r.protection[key].need],
+    });
+    const isAssessed = (r: StoreRow): boolean =>
+        [r.protection.confidentiality, r.protection.integrity, r.protection.availability].some((n) => n.local);
     const stores: ListDefinition<StoreRow> = {
         key: 'stores',
         title: t('list.stores'),
         rows: storeRows,
-        sort: 'users',
+        sort: 'confidentiality',
         rowKey: (r) => r.id,
         columns: [
             { key: 'system', header: t('col.system'), text: (r) => r.system, sortBy: (r) => `${r.system}/${r.name}` },
             { key: 'name', header: t('col.name'), text: (r) => r.name, sortBy: (r) => r.name },
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
-            needColumn<StoreRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
-            needColumn<StoreRow>('integrity', t('col.integrity'), (r) => r.integrity),
+            storeNeed('confidentiality', t('col.confidentiality')),
+            storeNeed('integrity', t('col.integrity')),
+            storeNeed('availability', t('col.availability')),
+            {
+                key: 'served',
+                header: t('col.servedSystems'),
+                text: (r) => list(r.protection.servedSystems),
+                wrap: true,
+                sortBy: (r) => r.protection.servedSystems.length,
+            },
+            { key: 'reason', header: t('col.assessment'), text: (r) => r.protection.reason ?? '', wrap: true },
             { key: 'engine', header: t('col.engine'), text: (r) => list(r.engine), wrap: true },
             {
                 key: 'users',
@@ -218,21 +241,20 @@ export function definitions(t: Translate, today: string): Lists {
                 wrap: true,
                 sortBy: (r) => r.users.length,
             },
-            {
-                key: 'otherSystems',
-                header: t('col.otherSystems'),
-                text: (r) => list(r.otherSystems),
-                wrap: true,
-                sortBy: (r) => r.otherSystems.length,
-                tone: (r) => (r.otherSystems.length > 0 ? 'warn' : undefined),
-            },
         ],
         filters: [
             { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: kind },
-            needFilter<StoreRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
-            { key: 'system', label: t('col.system'), values: (r) => [r.system] },
+            needFilter<StoreRow>('confidentiality', t('col.confidentiality'), (r) => r.protection.confidentiality.need),
+            needFilter<StoreRow>('integrity', t('col.integrity'), (r) => r.protection.integrity.need),
+            needFilter<StoreRow>('availability', t('col.availability'), (r) => r.protection.availability.need),
+            {
+                key: 'assessment',
+                label: t('col.assessment'),
+                values: (r) => [isAssessed(r) ? 'local' : 'inherited'],
+                textOf: (v) => t(`assessment.${v}`),
+            },
+            { key: 'served', label: t('col.servedSystems'), values: (r) => r.protection.servedSystems },
             { key: 'engine', label: t('col.engine'), values: (r) => r.engine },
-            { key: 'user', label: t('col.otherSystems'), values: (r) => r.otherSystems },
         ],
     };
 

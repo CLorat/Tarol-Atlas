@@ -31,7 +31,7 @@ export default defineConfig({
             },
             url: 'http://127.0.0.1:5080/api/me',
             timeout: 240_000,
-            reuseExistingServer: !process.env['CI'],
+            reuseExistingServer: false,
             stdout: 'ignore',
             stderr: 'pipe',
         },
@@ -39,7 +39,7 @@ export default defineConfig({
             command: 'pnpm build && pnpm preview --host 127.0.0.1',
             url: 'http://127.0.0.1:5174',
             timeout: 120_000,
-            reuseExistingServer: !process.env['CI'],
+            reuseExistingServer: false,
         },
     ],
 });

@@ -140,3 +140,28 @@ test RetiredSystemIsNotClassified {
   when ClassifySystem { confidentiality <- High integrity <- Normal availability <- Normal } by erik
   then error SystemRetired
 }
+
+/// A local assessment sets the needs it names and keeps its reason.
+test ComponentAssessed {
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal } by erik -> archive
+  given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik
+  when AssessComponent { availability <- Normal reason <- "Nightly imports only" } by erik
+  then emits Assessed { availability <- Normal assessmentReason <- "Nightly imports only" }
+}
+
+/// An assessment that differs says why.
+test AssessmentNeedsAReason {
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal } by erik -> archive
+  given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik
+  when AssessComponent { confidentiality <- Normal } by erik
+  then error AssessmentReasonMissing
+}
+
+/// Removing the assessment (every need inherited again) needs no reason.
+test AssessmentRemovedWithoutReason {
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal } by erik -> archive
+  given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik
+  given AssessComponent { availability <- Normal reason <- "Nightly imports only" } by erik
+  when AssessComponent { } by erik
+  then emits Assessed
+}

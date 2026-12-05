@@ -25,6 +25,31 @@
         }
       ]
     },
+    "Landscape/component.assessed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "confidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed?",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed?",
+          "pii": false
+        },
+        {
+          "name": "assessmentReason",
+          "type": "AssessmentReason?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/component.decommissioned": {
       "version": 1,
       "fields": []

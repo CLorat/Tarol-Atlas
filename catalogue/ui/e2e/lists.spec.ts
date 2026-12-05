@@ -41,6 +41,20 @@ test('frameworks by major: ended support first', async ({ page }) => {
     for (const support of await column(page, 5)) expect(support).toBe('Ended');
 });
 
+test('stores: protection needs inherited from the systems served, or their own', async ({ page }) => {
+    await page.goto('/#/stores');
+    // erp-db serves ERP (integrity very high) and Reporting
+    const erp = rows(page).filter({ has: page.getByRole('gridcell', { name: 'erp-db', exact: true }) });
+    await expect(erp).toContainText('ERP, Reporting');
+    await expect(erp.locator('td:nth-child(5)')).toHaveText('Very high');
+    // archive-share: availability lowered by its own assessment, the rest inherited from Document Archive and ERP
+    const share = rows(page).filter({ has: page.getByRole('gridcell', { name: 'archive-share', exact: true }) });
+    await expect(share.locator('td:nth-child(6)')).toHaveText('Normal (own)');
+    await expect(share).toContainText('Document Archive, ERP');
+    await page.getByLabel('Own assessment').selectOption({ label: 'Own assessment' });
+    await expect(rows(page)).toHaveCount(1);
+});
+
 test('CSV holds exactly the rows shown', async ({ page }) => {
     await page.goto('/#/stores');
     await page.getByLabel('Kind').selectOption({ label: 'File share' });
@@ -51,7 +65,9 @@ test('CSV holds exactly the rows shown', async ({ page }) => {
     expect(file.suggestedFilename()).toBe('databases-and-shares.csv');
     const text = (await readFile(await file.path(), 'utf8')).replace(/^\uFEFF/, '');
     const lines = text.trimEnd().split('\r\n');
-    expect(lines[0]).toBe('System,Name,Kind,Confidentiality,Integrity,Engine,Used by,Other systems');
+    expect(lines[0]).toBe(
+        'System,Name,Kind,Confidentiality,Integrity,Availability,Serves systems,Own assessment,Engine,Used by',
+    );
     expect(lines).toHaveLength(shown + 1);
     for (const line of lines.slice(1)) expect(line).toContain('File share');
 });

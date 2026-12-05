@@ -81,16 +81,35 @@ export interface StoreRow {
     readonly name: string;
     readonly system: string;
     readonly kind: ComponentKind;
-    /** The protection needs of the store's system: its data needs them too. */
-    readonly confidentiality: ProtectionNeed;
-    readonly integrity: ProtectionNeed;
+    /** The store's protection needs: inherited from the systems it serves, or its own assessment. */
+    readonly protection: Protection;
     /** The engine: the frameworks the store component uses. */
     readonly engine: readonly string[];
     /** Active components with an active link to the store, with how they use it. */
     readonly users: readonly Neighbour[];
-    /** Systems of the users other than the store's own, sorted: who else depends on this data. */
-    readonly otherSystems: readonly string[];
 }
+
+/** One protection need of a component: inherited, or set by its own assessment. */
+export interface Need {
+    readonly need: ProtectionNeed;
+    /** `true`: the component's own assessment set it (raised or lowered). */
+    readonly local: boolean;
+}
+
+/** The protection needs of a database or share. */
+export interface Protection {
+    readonly confidentiality: Need;
+    readonly integrity: Need;
+    readonly availability: Need;
+    /** The systems it serves, whose highest needs it inherits: its own and those of its active users, sorted. */
+    readonly servedSystems: readonly string[];
+    /** Why its own assessment differs, if it has one. */
+    readonly reason: string | null;
+}
+
+const needRank: Record<ProtectionNeed, number> = { Normal: 1, High: 2, VeryHigh: 3 };
+const highest = (needs: readonly ProtectionNeed[]): ProtectionNeed =>
+    needs.reduce<ProtectionNeed>((a, b) => (needRank[b] > needRank[a] ? b : a), 'Normal');
 
 /** A major ends within this many days: `ending`. */
 export const endingWithinDays = 180;
@@ -191,21 +210,38 @@ export function majorRows(s: Snapshot, today: string): MajorRow[] {
 /** Databases and shares with the components that use them. */
 export function storeRows(s: Snapshot): StoreRow[] {
     const rows = componentRows(s);
-    const systemOf = new Map(rows.map((r) => [r.id, r.system]));
+    const systemOf = new Map(rows.map((r) => [r.id, r.systemId]));
     const systems = new Map(s.systems.map((x) => [x.id, x]));
+    const details = new Map(s.components.map((c) => [c.id, c]));
     return rows
         .filter((r) => (r.kind === 'Database' || r.kind === 'Share') && r.state === 'Active')
-        .map((r) => ({
-            id: r.id,
-            name: r.name,
-            system: r.system,
-            kind: r.kind,
-            confidentiality: systems.get(r.systemId)?.confidentiality ?? 'Normal',
-            integrity: systems.get(r.systemId)?.integrity ?? 'Normal',
-            engine: r.frameworks,
-            users: r.neededBy,
-            otherSystems: sorted(
-                r.neededBy.map((n) => systemOf.get(n.component) ?? '').filter((x) => x !== '' && x !== r.system),
-            ),
-        }));
+        .map((r) => {
+            // the systems it serves: its own, and those of the active components with an active link to it
+            const served = [...new Set([r.systemId, ...r.neededBy.map((n) => systemOf.get(n.component) ?? r.systemId)])]
+                .map((id) => systems.get(id))
+                .filter((x) => x !== undefined);
+            const own = details.get(r.id);
+            const need = (dimension: 'confidentiality' | 'integrity' | 'availability'): Need => {
+                const local = own?.[dimension] ?? null;
+                return local !== null
+                    ? { need: local, local: true }
+                    : { need: highest(served.map((x) => x[dimension])), local: false };
+            };
+            const names = new Map(served.map((x) => [x.id, x.name]));
+            return {
+                id: r.id,
+                name: r.name,
+                system: r.system,
+                kind: r.kind,
+                protection: {
+                    confidentiality: need('confidentiality'),
+                    integrity: need('integrity'),
+                    availability: need('availability'),
+                    servedSystems: sorted(names.values()),
+                    reason: own?.assessmentReason ?? null,
+                },
+                engine: r.frameworks,
+                users: r.neededBy,
+            };
+        });
 }

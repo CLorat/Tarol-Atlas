@@ -85,6 +85,14 @@ inherited from business processes and lowering them only with a reason (the prot
 processes. The stored-shape lock was reset for this change: nothing is stored durably yet (in-memory store, no deployment).
 From the first deployment on, a change like this is a new event version with an upcast.
 
+**D-9 A database or share inherits the highest protection needs of the systems it serves; its own assessment wins**
+(owner, 2026-12-05). The systems it serves are its own and those of the active components with an active link to it. Per
+dimension the highest need counts. `AssessComponent` sets a component's own needs, any of the three, and requires a reason
+(`AssessmentReasonMissing`). A need left empty stays inherited; all empty removes the assessment. The inheritance is computed
+where it is shown (now the browser, `ui/src/lib/landscape.ts`), not stored: it changes whenever a link or a system's
+classification does, and no event of the store says so. Other kinds of components carry the field but inherit nothing yet.
+Later: a finding when an own assessment *lowers* an inherited need (the prototype's `cia-lowered`).
+
 ## Upstream requests (`upstream/`)
 
 | Request | Need | Status here |

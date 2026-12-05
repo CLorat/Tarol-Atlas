@@ -286,4 +286,54 @@ public sealed class LandscapeModelTests
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
         Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
     }
+
+    /// <summary>A local assessment sets the needs it names and keeps its reason.</summary>
+    [Fact]
+    public async Task ComponentAssessed()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(archive, new ComponentName("archive-share"), ComponentKind.Share, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var component = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AssessComponent(component, null, null, ProtectionNeed.Normal, new AssessmentReason("Nightly imports only")), Actor.User("erik"));
+        var assessed3 = Assert.Single(outcome3.Events.OfType<Component.Assessed>());
+        Assert.Equal(ProtectionNeed.Normal, assessed3.Availability);
+        Assert.Equal("Nightly imports only", assessed3.AssessmentReason.GetValueOrThrow().Value);
+    }
+
+    /// <summary>An assessment that differs says why.</summary>
+    [Fact]
+    public async Task AssessmentNeedsAReason()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(archive, new ComponentName("archive-share"), ComponentKind.Share, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var component = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AssessComponent(component, ProtectionNeed.Normal, null, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error AssessmentReasonMissing");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == ComponentErrors.AssessmentReasonMissing);
+    }
+
+    /// <summary>Removing the assessment (every need inherited again) needs no reason.</summary>
+    [Fact]
+    public async Task AssessmentRemovedWithoutReason()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(archive, new ComponentName("archive-share"), ComponentKind.Share, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var component = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AssessComponent(component, null, null, ProtectionNeed.Normal, new AssessmentReason("Nightly imports only")), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AssessComponent: {outcome3.Result}");
+        var outcome4 = await test.When(new AssessComponent(component, null, null, null, Option.None), Actor.User("erik"));
+        var assessed4 = Assert.Single(outcome4.Events.OfType<Component.Assessed>());
+    }
 }

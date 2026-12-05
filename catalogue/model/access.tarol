@@ -10,7 +10,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem
   can execute PutSystemLive, StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation
   can execute AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent
-  can execute UseFramework, DropFramework, AddLink, ChangeLink, RemoveLink, DecommissionComponent
+  can execute AssessComponent, UseFramework, DropFramework, AddLink, ChangeLink, RemoveLink, DecommissionComponent
   can execute RegisterFramework, RenameFramework, AddMajor, SetEndOfSupport, RemoveMajor
   can read SoftwareSystem, Component, Framework, Link
 }

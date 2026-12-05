@@ -104,7 +104,7 @@
         { "name": "archive-web", "kind": "Webapp", "frameworks": ["Java 8"],
           "needs": [{ "target": "Document Archive/archive-db", "kind": "ReadsWrites", "protocol": "TCP/5432" },
                     { "target": "Document Archive/archive-share", "kind": "Reads", "protocol": "SMB" }] },
-        { "name": "archive-share", "kind": "Share" },
+        { "name": "archive-share", "kind": "Share", "cia": { "a": "normal" }, "cia-reason": "ERP mounts it for the nightly import only; a day without it delays the import, nothing else." },
         { "name": "archive-db", "kind": "Database", "frameworks": ["PostgreSQL 12"] }
       ]
     },
