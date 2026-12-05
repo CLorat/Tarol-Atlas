@@ -44,6 +44,13 @@ public static class DraftApi
             .AddEndpointFilter(AuthSetup.RequireEditor)
             .Produces<EditResponse>(contentType: "application/json")
             .WithSummary("Apply edit operations (set, add, remove, move); they are committed to the session's branch");
+        drafts.MapGet("/{id}/files", (string id, DraftStore store, CancellationToken ct) =>
+                Run(async () =>
+                {
+                    var s = await store.SnapshotAsync(id, ct).ConfigureAwait(false);
+                    return TypedResults.Json(s.Files.Keys.Order(StringComparer.Ordinal).ToList(), DraftJson.Default.ListString);
+                }))
+            .Produces<List<string>>(contentType: "application/json").WithSummary("The landscape files of the session, sorted");
         drafts.MapGet("/{id}/files/{**path}", (HttpContext http, string id, string path, DraftStore store, CancellationToken ct) =>
                 Run(async () =>
                 {

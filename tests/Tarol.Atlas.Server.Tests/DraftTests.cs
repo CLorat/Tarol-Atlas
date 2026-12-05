@@ -251,6 +251,14 @@ public sealed class DraftTests : IAsyncDisposable
         body["current"]!.GetValue<string>().ShouldContain("owner team-jane");
 
         (await Send(host, HttpMethod.Put, $"/api/drafts/{id}/files/../x.atlas", TestUsers.Max, text: "zone x\n")).IsSuccessStatusCode.ShouldBeFalse();
+
+        // a new file is listed with the others (the code editor's file list)
+        await Ok(await Send(host, HttpMethod.Put, $"/api/drafts/{id}/files/more/extra.atlas", TestUsers.Max, text: "zone extra\n"));
+        var files = JsonNode.Parse(await (await Send(host, HttpMethod.Get, $"/api/drafts/{id}/files", TestUsers.Jane)).Body())!.AsArray()
+            .Select(f => f!.GetValue<string>()).ToList();
+        files.ShouldContain("elements.atlas");
+        files.ShouldContain("more/extra.atlas");
+        files.ShouldBe([.. files.Order(StringComparer.Ordinal)]);
     }
 
     [Fact]
