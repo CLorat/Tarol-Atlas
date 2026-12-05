@@ -54,16 +54,18 @@ aggregate Component {
   }
 
   error AssessmentReasonMissing invalid en "Say why the component's own assessment differs from what it inherits." de "Begründen Sie, warum die eigene Einschätzung vom geerbten Schutzbedarf abweicht."
+  error SystemRetired conflict en "The system is retired; it gets no new components." de "Das System ist abgelöst und bekommt keine neuen Komponenten."
   error ComponentDecommissioned conflict en "The component is decommissioned; it can't be changed." de "Die Komponente ist stillgelegt und kann nicht mehr geändert werden."
 }
 
-/// A new component of a system. The system must exist ([Read]); that it is not retired is reported, not refused (upstream L-01).
+/// A new component of a system. The system must exist ([Read]) and not be retired (D-12).
 command AddComponent creates Component {
   system: SoftwareSystem
   name: ComponentName
   kind: ComponentKind
   description: Description?
   reads SoftwareSystem at input.system
+  guard systemNotRetired: SoftwareSystem.state != Retired raises SystemRetired
   emits Added {
     system <- input.system
     name <- input.name
@@ -92,12 +94,13 @@ command ChangeComponentKind on Component {
   emits KindChanged { kind <- input.kind }
 }
 
-/// The component belongs to another system from now on; its links stay.
+/// The component belongs to another system from now on, not a retired one (D-12); its links stay.
 command MoveComponent on Component {
   newSystem: SoftwareSystem
   reads SoftwareSystem at input.newSystem
   skip when system == input.newSystem
   guard active: state == Active raises ComponentDecommissioned
+  guard systemNotRetired: SoftwareSystem.state != Retired raises SystemRetired
   emits Moved { system <- input.newSystem }
 }
 

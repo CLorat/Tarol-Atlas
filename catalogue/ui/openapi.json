@@ -496,6 +496,7 @@
         "x-tarol-kind": "creation",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Component.SystemRetired",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "SoftwareSystem.NotFound",
@@ -1895,6 +1896,7 @@
           "Auth.Forbidden",
           "Component.ComponentDecommissioned",
           "Component.NotFound",
+          "Component.SystemRetired",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "SoftwareSystem.NotFound",

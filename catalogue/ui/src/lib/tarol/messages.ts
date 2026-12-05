@@ -3,6 +3,7 @@
 export const de: Readonly<Record<string, string>> = {
   "Component.AssessmentReasonMissing": "Begründen Sie, warum die eigene Einschätzung vom geerbten Schutzbedarf abweicht.",
   "Component.ComponentDecommissioned": "Die Komponente ist stillgelegt und kann nicht mehr geändert werden.",
+  "Component.SystemRetired": "Das System ist abgelöst und bekommt keine neuen Komponenten.",
   "enum.ComponentKind.Database": "Datenbank",
   "enum.ComponentKind.External": "Extern (SaaS, Partner-API)",
   "enum.ComponentKind.Queue": "Queue",
@@ -85,6 +86,7 @@ export const de: Readonly<Record<string, string>> = {
 export const en: Readonly<Record<string, string>> = {
   "Component.AssessmentReasonMissing": "Say why the component's own assessment differs from what it inherits.",
   "Component.ComponentDecommissioned": "The component is decommissioned; it can't be changed.",
+  "Component.SystemRetired": "The system is retired; it gets no new components.",
   "enum.ComponentKind.Database": "Database",
   "enum.ComponentKind.External": "External (SaaS, partner API)",
   "enum.ComponentKind.Queue": "Queue",

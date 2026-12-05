@@ -21,7 +21,7 @@ test RetiredSystemIsNotChanged {
   given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
   given RetireSystem by erik
   when RenameSystem { name <- "Intranet 2" } by erik
-  then error SystemRetired
+  then error SoftwareSystem.SystemRetired
 }
 
 /// The same name again changes nothing.
@@ -138,7 +138,7 @@ test RetiredSystemIsNotClassified {
   given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
   given RetireSystem by erik
   when ClassifySystem { confidentiality <- High integrity <- Normal availability <- Normal } by erik
-  then error SystemRetired
+  then error SoftwareSystem.SystemRetired
 }
 
 /// A local assessment sets the needs it names and keeps its reason.
@@ -164,4 +164,31 @@ test AssessmentRemovedWithoutReason {
   given AssessComponent { availability <- Normal reason <- "Nightly imports only" } by erik
   when AssessComponent { } by erik
   then emits Assessed
+}
+
+/// A retired system gets no new components (D-12).
+test NoComponentInRetiredSystem {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> intranet
+  given RetireSystem on intranet by erik
+  when AddComponent { system <- intranet name <- "intranet-web" kind <- Webapp } by erik
+  then error Component.SystemRetired
+}
+
+/// A component isn't moved into a retired system (D-12).
+test NoMoveIntoRetiredSystem {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> intranet
+  given RetireSystem on intranet by erik
+  given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> portal
+  given AddComponent { system <- portal name <- "portal-web" kind <- Webapp } by erik -> web
+  when MoveComponent { newSystem <- intranet } on web by erik
+  then error Component.SystemRetired
+}
+
+/// A retiring system still gets components: only retired is closed.
+test ComponentInRetiringSystem {
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- High availability <- Normal } by erik -> archive
+  given PutSystemLive on archive by erik
+  given StartRetiringSystem on archive by erik
+  when AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
+  then ok
 }

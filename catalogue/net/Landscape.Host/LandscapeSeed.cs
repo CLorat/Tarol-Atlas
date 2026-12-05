@@ -10,7 +10,7 @@ namespace Landscape.Host;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: frameworks and
-/// their majors, systems through their lifecycle, components with their frameworks, then the links. Every step is an event
+/// their majors, systems with their components and frameworks, the systems' lifecycle steps, then the links. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
 public static class LandscapeSeed
@@ -50,15 +50,13 @@ public static class LandscapeSeed
 
         var components = new Dictionary<string, Id<Component>>(StringComparer.Ordinal);
         var needs = new List<(Id<Component> Source, JsonElement Need, string Where)>();
+        var lifecycles = new List<(Id<SoftwareSystem> System, string? State, string Name)>();
         foreach (var s in root.GetProperty("systems").EnumerateArray())
         {
             var name = s.GetProperty("name").GetString()!;
             var system = (Id<SoftwareSystem>)await Create(new PlanSystem(V(SystemName.Create(name)), Text(s, "owner", v => V(Owner.Create(v))),
                 Text(s, "description", v => V(Description.Create(v))), Need(s, "c"), Need(s, "i"), Need(s, "a")), name);
-            var state = s.GetProperty("state").GetString();
-            if (state is "Live" or "Retiring") await Change(new PutSystemLive(system), name);
-            if (state is "Retiring") await Change(new StartRetiringSystem(system), name);
-            if (state is "Retired") await Change(new RetireSystem(system), name);
+            lifecycles.Add((system, s.GetProperty("state").GetString(), name));
             if (s.TryGetProperty("documentation", out var docs))
             {
                 foreach (var d in docs.EnumerateArray())
@@ -94,6 +92,14 @@ public static class LandscapeSeed
                     foreach (var n in list.EnumerateArray()) needs.Add((component, n, where));
                 }
             }
+        }
+
+        // the lifecycle last: a retired system gets no new components (D-12), so its components are added while it is planned
+        foreach (var (system, state, name) in lifecycles)
+        {
+            if (state is "Live" or "Retiring") await Change(new PutSystemLive(system), name);
+            if (state is "Retiring") await Change(new StartRetiringSystem(system), name);
+            if (state is "Retired") await Change(new RetireSystem(system), name);
         }
 
         foreach (var (source, n, where) in needs)

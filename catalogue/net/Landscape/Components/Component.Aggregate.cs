@@ -19,9 +19,10 @@ public partial class Component : AggregateRoot<Component>
     public Option<AssessmentReason> AssessmentReason { get; private set; }
     public ComponentState State { get; private set; }
 
-    /// <summary>A new component of a system. The system must exist ([Read]); that it is not retired is reported, not refused (upstream L-01).</summary>
-    public static Result<Component> AddComponent(Id<SoftwareSystem> system, ComponentName name, ComponentKind kind, Option<Description> description, DateTimeOffset now)
+    /// <summary>A new component of a system. The system must exist ([Read]) and not be retired (D-12).</summary>
+    public static Result<Component> AddComponent(Id<SoftwareSystem> system, ComponentName name, ComponentKind kind, Option<Description> description, SoftwareSystem softwareSystem, DateTimeOffset now)
     {
+        if (softwareSystem.State == SoftwareSystemState.Retired) return Error.Conflict(ComponentErrors.SystemRetired);
         var component = new Component(Id<Component>.New(now));
         component.Raise(new Added(system, name, kind, description));
         return component;
@@ -47,11 +48,12 @@ public partial class Component : AggregateRoot<Component>
         return Raise(new KindChanged(kind));
     }
 
-    /// <summary>The component belongs to another system from now on; its links stay.</summary>
-    public Result MoveComponent(Id<SoftwareSystem> newSystem)
+    /// <summary>The component belongs to another system from now on, not a retired one (D-12); its links stay.</summary>
+    public Result MoveComponent(Id<SoftwareSystem> newSystem, SoftwareSystem softwareSystem)
     {
         if (System == newSystem) return Result.Success();
         if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (softwareSystem.State == SoftwareSystemState.Retired) return Error.Conflict(ComponentErrors.SystemRetired);
         return Raise(new Moved(newSystem));
     }
 

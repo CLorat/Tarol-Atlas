@@ -336,4 +336,57 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AssessComponent(component, null, null, null, Option.None), Actor.User("erik"));
         var assessed4 = Assert.Single(outcome4.Events.OfType<Component.Assessed>());
     }
+
+    /// <summary>A retired system gets no new components (D-12).</summary>
+    [Fact]
+    public async Task NoComponentInRetiredSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireSystem(intranet), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
+        var outcome3 = await test.When(new AddComponent(intranet, new ComponentName("intranet-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
+        Assert.Equal(ComponentErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A component isn't moved into a retired system (D-12).</summary>
+    [Fact]
+    public async Task NoMoveIntoRetiredSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireSystem(intranet), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
+        var outcome3 = await test.When(new PlanSystem(new SystemName("Portal"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given PlanSystem: {outcome3.Result}");
+        var portal = (Id<SoftwareSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddComponent(portal, new ComponentName("portal-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var web = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new MoveComponent(web, intranet), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SystemRetired");
+        Assert.Equal(ComponentErrors.SystemRetired, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A retiring system still gets components: only retired is closed.</summary>
+    [Fact]
+    public async Task ComponentInRetiringSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PutSystemLive(archive), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
+        var outcome3 = await test.When(new StartRetiringSystem(archive), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given StartRetiringSystem: {outcome3.Result}");
+        var outcome4 = await test.When(new AddComponent(archive, new ComponentName("archive-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
+        var component = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        Assert.True(outcome4.Result.IsSuccess, $"{outcome4.Result}");
+    }
 }

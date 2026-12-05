@@ -1,11 +1,11 @@
 {
   "generator": "tarol",
   "files": {
-    "Components/AddComponent.Change.cs": "d20897387b511848233eb370e86ba1709f391b99a1d032542b89c46306e473b4",
+    "Components/AddComponent.Change.cs": "6eb250cf0ec498f6bb2ac675d3acefc1b3019819f6406ebc71fdc8eb2e792c95",
     "Components/AssessComponent.Change.cs": "0a04fb9e2919d0bcab0bfaba637227b8fc4705c782e42465610c4fe487b705e8",
     "Components/ChangeComponentKind.Change.cs": "801260d93bf12ccd482590e1bdbdde9ab4246c04a362d2e254943aae9485caf9",
-    "Components/Component.Aggregate.cs": "884f0d26d0c7903b69dceea3df982cb3ea8f1a20c421b1216da1f56a4f74e738",
-    "Components/Component.Errors.cs": "4d1e5bbb2e7d1dd6fe3f499f8939a9c22b71b2a7a16156550f09ef8f2fa80b03",
+    "Components/Component.Aggregate.cs": "35c26fcf7c986d902859f5d5a5404b0b25746b3a411f73e1b8de6d4d91a92a7f",
+    "Components/Component.Errors.cs": "04d0c5bcbef22d97469e61167edd7a29a1b600d498e9eee78c5a1b87b7ca7d9b",
     "Components/Component.Events.cs": "6c789fee12a66429b7e76bece3602b83cd4c5e06a39b969f87c541bba5c86f29",
     "Components/ComponentDetails.View.cs": "ec267691719170b9d2f69ee32388c71ed45b9a7066f7f12c81b8223768c7c831",
     "Components/ComponentState.Lifecycle.cs": "de4658d0af87868b2af1bcc441d3a887a40a5b827178e30154a9f0abe65038bb",
@@ -13,7 +13,7 @@
     "Components/DecommissionComponent.Change.cs": "93668159c417dd84a1f4bbfceae4907b329ff4020d1861aeb2d629a52367afc9",
     "Components/DescribeComponent.Change.cs": "afbb5541e5ed2e3985735c5214e929ab5d3fd4ebd8b4def51df23fe13df784da",
     "Components/DropFramework.Change.cs": "482a475623db82d7c63f6ba56903962f7dd4979e7ffeb51fe68b96480e7eed40",
-    "Components/MoveComponent.Change.cs": "037019d2b56ce2fd0d64da1b14f4da840a3a3dc945aa2ed68c5e6ae2a053e02f",
+    "Components/MoveComponent.Change.cs": "199035f28f8b958ec3b2ee55123b195cbd01e78e99c6b5f5d519fbf2716ea8a3",
     "Components/RenameComponent.Change.cs": "23e20c2f06c6d00fe27a76a83fb93c856756ef7e6b06f17d04a76f1e0670da3f",
     "Components/UseFramework.Change.cs": "3c4735e0eaf9ce1203f2c2b3ad5ed158f5619b917f4664a3705ea7afa97b6f96",
     "Frameworks/AddMajor.Change.cs": "a92f4d9ab6eefc9d36a2dcd5192d6d879ffc964e2fd5555016b6008df49cf90c",
