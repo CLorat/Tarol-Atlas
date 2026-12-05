@@ -56,10 +56,20 @@ code {
     display: flex;
     flex-direction: column;
     margin-right: 6px;
-    min-width: 180px;
+    /* a long landscape title shrinks (ellipsis) before the toolbar wraps; it grows back to its full width when there is room */
+    flex: 1 1 190px;
+    min-width: 150px;
+    max-width: max-content;
 }
-.toolbar .title b {
+.toolbar .title b,
+.toolbar .title .status {
     font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.toolbar .title .status {
+    font-size: inherit;
 }
 .search {
     flex: 1;
@@ -1061,4 +1071,60 @@ main {
     color: inherit;
     text-decoration: underline;
     cursor: pointer;
+}
+
+/* editing (ADR-003): the session menu, dialogs and the session bar's panels */
+.help-dialog .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 10px 0;
+    font-size: 12px;
+    color: var(--muted);
+}
+.help-dialog .field input,
+.help-dialog .field textarea,
+.help-dialog .field select {
+    font: inherit;
+    font-size: 13px;
+    color: var(--fg);
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+}
+.dialog-actions button:not(.primary) {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 8px;
+    padding: 7px 12px;
+}
+.impact-panel {
+    max-height: 50%;
+}
+.toolbar .user .avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #e0ecff;
+    color: var(--accent);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.toolbar .user .icon-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 4px;
+    display: inline-flex;
+}
+.toolbar .user .icon-btn:hover {
+    color: var(--fg);
 }

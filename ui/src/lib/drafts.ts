@@ -160,6 +160,35 @@ export const edit = (id: string, operations: EditOp[], revision?: string): Promi
     call('POST', `drafts/${enc(id)}/edits`, { json: { operations, ...(revision ? { revision } : {}) } });
 
 /** A file of the session; `etag` is the revision to save against. */
+/** A property the edit form can set (`EditableField`, Language/Editing/ItemReader.cs). */
+export interface EditableField {
+    property: string;
+    kind: 'text' | 'list' | 'flag';
+    values: string[];
+    references: string[];
+}
+
+/** An item as written: its declared values (not inherited ones) and what can be set (`ItemDetails`). */
+export interface ItemDetails {
+    path: string;
+    kind: string;
+    file: string;
+    line: number;
+    values: Record<string, string[]>;
+    fields: EditableField[];
+}
+
+/** An item of the session by path (`element:web`), or the one declared at a file's line (connections). */
+export const readItem = (
+    id: string,
+    at: { path: string } | { file: string; line: number },
+): Promise<Answer<ItemDetails>> =>
+    call(
+        'GET',
+        `drafts/${enc(id)}/item?` +
+            new URLSearchParams('path' in at ? { path: at.path } : { file: at.file, line: String(at.line) }).toString(),
+    );
+
 /** The landscape files of the session, sorted (new ones included). */
 export const listFiles = (id: string): Promise<Answer<string[]>> => call('GET', `drafts/${enc(id)}/files`);
 export const readFile = (id: string, path: string): Promise<Answer<string>> =>

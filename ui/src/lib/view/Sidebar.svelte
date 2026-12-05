@@ -4,6 +4,7 @@
   is not shown: it is an extension point (docs/extensions.md).
 -->
 <script lang="ts">
+    import type { Snippet } from 'svelte';
     import { readable } from './contrast';
     import type { LandscapeIndex } from '../model/landscape-index';
     import { formatPorts } from '../model/net';
@@ -31,6 +32,8 @@
         base: Analysis;
         risks: Map<string, Risk>;
         onclose: () => void;
+        /** The edit form of an edit session, shown above the details. */
+        editor?: Snippet | undefined;
     }
 
     let {
@@ -45,6 +48,7 @@
         base,
         risks,
         onclose,
+        editor,
     }: Props = $props();
 
     const baseEl = $derived(new Map(base.landscape.elements.map((e) => [e.id, e])));
@@ -190,6 +194,7 @@
 
 <aside class="sidebar" aria-label="Details: {title}">
     <button class="close" onclick={onclose} title="Close (Esc)" aria-label="Close the details">✕</button>
+    {#if editor}{@render editor()}{/if}
     {#if edge}
         <h2>{@render link(edge.source)} → {@render link(edge.target)}</h2>
         <p class="muted">{edge.connections.length} connection(s)</p>

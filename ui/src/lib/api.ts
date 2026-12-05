@@ -55,8 +55,12 @@ export async function streamUrl(path: string): Promise<string> {
 export const landscapeInfo = (): Promise<Result<LandscapeInfo>> => client.read<LandscapeInfo>('/landscape');
 
 /** A view of the analysis: the network as modelled, the systems view (one system opened, or none), the servers view. */
-export const view = (kind: ViewKind, open?: string | null): Promise<Result<Analysis>> =>
-    client.read<Analysis>(`/views/${kind}`, open ? { query: { open } } : {});
+export const view = (kind: ViewKind, open?: string | null, draft?: string | null): Promise<Result<Analysis>> => {
+    const query: Record<string, string> = {};
+    if (open) query['open'] = open;
+    if (draft) query['draft'] = draft; // an edit session's landscape instead of main
+    return client.read<Analysis>(`/views/${kind}`, { query });
+};
 
 /** Loads the bundled example (only while no source is configured). */
 export const loadExample = (): Promise<Result<LandscapeInfo>> =>

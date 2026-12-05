@@ -23,6 +23,8 @@ export interface AuthInfo {
     roles: string[];
     /** The source is a git repository, so edit sessions are possible. */
     editing: boolean;
+    /** Where Save / PR opens the pull request. */
+    pullRequests: 'github' | 'azure-devops' | 'none';
 }
 
 export type AuthState =

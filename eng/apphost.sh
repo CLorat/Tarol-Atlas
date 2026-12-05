@@ -43,8 +43,8 @@ check "the session's branch is pushed" "The example landscape" "$(git --git-dir=
 mkdir -p "$shots"
 logins=$(node "$root/eng/apphost-login.cjs" "$zt/users.txt" "$shots" jane vera nora)
 echo "$logins" | sed 's/^/     browser /'
-check "browser: jane logs in" "jane: Jane Doe Log out" "$(echo "$logins" | grep '^jane:')"
-check "browser: vera logs in" "vera: Vera Viewer Log out" "$(echo "$logins" | grep '^vera:')"
+check "browser: jane logs in" "jane: JD Jane Doe Log out" "$(echo "$logins" | grep '^jane:')"
+check "browser: vera logs in" "vera: VV Vera Viewer Log out" "$(echo "$logins" | grep '^vera:')"
 check "browser: nora has no access" 1 "$(echo "$logins" | grep -c '^nora: No access to Tarol Atlas')"
 echo "$fails failed; screenshots in $shots"
 exit $((fails > 0))

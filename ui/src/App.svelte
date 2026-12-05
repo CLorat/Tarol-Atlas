@@ -65,13 +65,35 @@
     import SystemsPanel from './lib/view/SystemsPanel.svelte';
     import { CONNECTION_LABEL, SEVERITY_COLOR, SEVERITY_ICON } from './lib/view/theme';
     import { exportSvg } from './lib/view/svg-export';
+    import {
+        discardDraft,
+        draftEvents,
+        getDraft,
+        type Draft,
+        type DraftEvent,
+        type SourceLocation,
+    } from './lib/drafts';
+    import ImpactPanel from './lib/edit/ImpactPanel.svelte';
+    import ItemEditor from './lib/edit/ItemEditor.svelte';
+    import SessionBar from './lib/edit/SessionBar.svelte';
+    import SessionsPanel from './lib/edit/SessionsPanel.svelte';
+    import SubmitDialog from './lib/edit/SubmitDialog.svelte';
 
-    type Bottom = 'checks' | 'flows' | 'risks' | null;
+    type Bottom = 'checks' | 'flows' | 'risks' | 'impact' | null;
     const ALL_TYPES = Object.keys(CONNECTION_LABEL) as ConnectionType[];
 
     // ------------------------------------------------------------------ who is logged in (Root.svelte)
     let { auth }: { auth: Extract<AuthState, { kind: 'ready' }> } = $props();
     const user = $derived(auth.info.user ?? null);
+    const initials = (name: string): string =>
+        name
+            .split(/\s+/)
+            .map((w) => w[0] ?? '')
+            .join('')
+            .slice(0, 2)
+            .toUpperCase();
+    /** Editing needs the editor role and a repository source (ADR-003 §1). */
+    const canEdit = $derived(auth.info.editing && auth.info.roles.includes('editor'));
 
     // ------------------------------------------------------------------ the URL (deep links)
     const url = new URL(location.href);
@@ -92,6 +114,19 @@
     let live = $state<'connecting' | 'open' | 'offline'>('connecting');
     let loadingExample = $state(false);
 
+    // ------------------------------------------------------------------ the edit session (ADR-003 §2)
+    /** The session shown instead of main; null: main. */
+    let session = $state.raw<Draft | null>(null);
+    const sessionId = $derived(session?.id ?? null);
+    /** The session's last live update (the code editor reloads files from it). */
+    let sessionEvent = $state.raw<DraftEvent | null>(null);
+    let showCode = $state(false);
+    let codeAt = $state.raw<SourceLocation | null>(null);
+    let showSubmit = $state(false);
+    const sessionReadOnly = $derived(
+        !session || !canEdit || session.status === 'merged' || session.status === 'discarded',
+    );
+
     // ------------------------------------------------------------------ view state
     let viewMode = $state<ViewKind>(initialView);
     let systemFocus = $state<string | null>(param('focus'));
@@ -106,6 +141,7 @@
     let showAccess = $state(false);
     let showAspects = $state(false);
     let showLegend = $state(false);
+    let showSessions = $state(false);
     let collapsed = $state.raw(new Set<string>());
     let types = $state.raw(new Set<ConnectionType>(ALL_TYPES));
     let direction = $state<'RIGHT' | 'DOWN'>('RIGHT');
@@ -148,7 +184,7 @@
 
     /** Loads a view (network = the model as written); a failure is shown, the last good data stays. */
     async function load(kind: ViewKind, open: string | null): Promise<Analysis | null> {
-        const r = await fetchView(kind, open);
+        const r = await fetchView(kind, open, session?.id);
         if (!r.ok) {
             if (r.violation.kind === 'error')
                 failure = { code: r.violation.code, detail: r.violation.detail, requestId: r.requestId };
@@ -191,7 +227,7 @@
             (rev) => {
                 if (rev !== revision) {
                     revision = rev;
-                    void reload();
+                    if (!session) void reload(); // a session follows its own updates (it is rebased when main moves)
                 }
             },
             (open) => {
@@ -205,6 +241,71 @@
             if (info && !info.configured) live = 'open';
         });
     });
+
+    /** Shows a session (or main again): the views are read anew from it. */
+    function showSession(d: Draft | null): void {
+        session = d;
+        sessionEvent = null;
+        showCode = false;
+        showSubmit = false;
+        if (bottom === 'impact') bottom = null;
+        views = new Map();
+        void reload();
+    }
+
+    async function refreshSession(): Promise<void> {
+        const id = session?.id;
+        if (!id) return;
+        const r = await getDraft(id);
+        if (r.ok && session?.id === id) session = r.value;
+    }
+
+    // a deep link to a session
+    const linkedDraft = param('draft');
+    if (linkedDraft) {
+        void getDraft(linkedDraft).then((r) => {
+            if (r.ok) showSession(r.value);
+        });
+    }
+
+    // live updates of the session; holding the stream open is being present in it
+    $effect(() => {
+        const id = sessionId;
+        if (!id) return;
+        return draftEvents(id, (e) => {
+            sessionEvent = e;
+            if (e.type === 'presence' && e.users && session) session = { ...session, present: e.users };
+            else if (e.type === 'status' && e.status === 'discarded')
+                showSession(null); // discarded by someone: main again
+            else {
+                void refreshSession();
+                if (e.type === 'changed') {
+                    views = new Map();
+                    void reload();
+                }
+            }
+        });
+    });
+
+    async function discard(): Promise<void> {
+        if (!session || !confirm(`Discard “${session.title}”? Its branch is deleted; this cannot be undone.`)) return;
+        const r = await discardDraft(session.id);
+        if (r.ok) showSession(null);
+        else alert(r.problem.detail ?? 'The session could not be discarded.');
+    }
+
+    /** What the edit form edits for the selection: an element or zone by path, a single connection by its line. */
+    function editTarget(sel: Selection): { path: string } | { file: string; line: number } | null {
+        if (!sel || !ix) return null;
+        if (sel.kind === 'node') {
+            if (ix.el.has(sel.id)) return { path: `element:${sel.id}` };
+            if (ix.zone.has(sel.id)) return { path: `zone:${sel.id}` };
+            return null;
+        }
+        const c = edgeMap.get(sel.id)?.connections;
+        const one = c?.length === 1 ? c[0] : undefined;
+        return one?.source.line && !one.aspect ? { file: one.source.file, line: one.source.line } : null;
+    }
 
     // the systems view of the open system: load it, then close every box but the open one (C4: zoom into a system)
     let systemsCollapseFor = $state<string | null | undefined>(
@@ -340,6 +441,7 @@
         set('select', selection?.kind === 'node' ? selection.id : null);
         set('q', query.trim() || null);
         set('exposure', exposure ? '1' : null);
+        set('draft', sessionId);
         if (u.href !== location.href) history.replaceState(null, '', u);
     });
 
@@ -490,7 +592,13 @@
 
     function onKey(e: KeyboardEvent): void {
         const target = e.target as HTMLElement | null;
-        const typing = target?.tagName === 'INPUT' || target?.tagName === 'SELECT' || target?.tagName === 'TEXTAREA';
+        // the code editor is contenteditable: its keys are text, Escape closes its own popups
+        const typing =
+            target?.tagName === 'INPUT' ||
+            target?.tagName === 'SELECT' ||
+            target?.tagName === 'TEXTAREA' ||
+            target?.isContentEditable === true;
+        if (e.key === 'Escape' && target?.isContentEditable) return;
         if (e.key === 'Escape') {
             if (help?.open) return; // the dialog closes itself
             selection = null;
@@ -563,7 +671,7 @@
         if (kind === 'els') return 'the affected elements';
         return id;
     }
-    const leftOpen = $derived(showSystems || showAccess || showAspects || showLegend);
+    const leftOpen = $derived(showSystems || showAccess || showAspects || showLegend || showSessions);
     const statusText = $derived(
         live === 'offline'
             ? 'Server not reachable – showing the last state'
@@ -576,6 +684,28 @@
 </script>
 
 <svelte:window onkeydown={onKey} />
+
+{#snippet itemEditor()}
+    {@const target = editTarget(selection)}
+    {#if session && base && target}
+        <ItemEditor
+            draft={session}
+            {target}
+            {base}
+            readOnly={sessionReadOnly}
+            onedited={(d: Draft) => {
+                session = d;
+            }}
+            ondeleted={() => {
+                selection = null;
+            }}
+            onsource={(file: string, line: number) => {
+                codeAt = { file, line, column: 1 };
+                showCode = true;
+            }}
+        />
+    {/if}
+{/snippet}
 
 <ThemeRoot theme="light">
     <div class="app">
@@ -625,7 +755,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
             {@const l = analysis.landscape}
             <header class="toolbar">
                 <div class="title">
-                    <b>{l.title}</b>
+                    <b title={l.title}>{l.title}</b>
                     <span class="muted small status">
                         <span
                             class="status-dot"
@@ -889,10 +1019,13 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         </span>{/if}
                 </button>
                 {#if user}
-                    <span class="user small" title={user.email ?? user.name}>
-                        <Icon name="user" size={14} />
-                        <span>{user.name}</span>
-                        {#if auth.logout}<button class="link" onclick={auth.logout}>Log out</button>{/if}
+                    <!-- initials keep the toolbar on one line; the name is in the tooltip and for screen readers -->
+                    <span class="user small" title="{user.name}{user.email ? ` <${user.email}>` : ''}">
+                        <span class="avatar" aria-hidden="true">{initials(user.name)}</span>
+                        <span class="sr-only">{user.name}</span>
+                        {#if auth.logout}<button class="icon-btn" onclick={auth.logout} title="Log out">
+                                <Icon name="log-out" size={14} /><span class="sr-only">Log out</span>
+                            </button>{/if}
                     </span>
                 {/if}
             </header>
@@ -930,6 +1063,66 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                                 </div>{/if}
                         </div>
                     </div>
+                {/if}
+
+                {#if session}
+                    <SessionBar
+                        draft={session}
+                        readOnly={sessionReadOnly}
+                        host={auth.info.pullRequests}
+                        codeOpen={showCode}
+                        impactOpen={bottom === 'impact'}
+                        oncode={() => {
+                            showCode = !showCode;
+                        }}
+                        onimpact={() => {
+                            bottom = bottom === 'impact' ? null : 'impact';
+                        }}
+                        onsubmit={() => {
+                            showSubmit = true;
+                        }}
+                        ondiscard={() => void discard()}
+                        onleave={() => {
+                            showSession(null);
+                        }}
+                    />
+                {/if}
+                {#if session && bottom === 'impact'}
+                    <ImpactPanel
+                        draft={session}
+                        left={64 + (leftOpen ? 342 : 0)}
+                        onclose={() => {
+                            bottom = null;
+                        }}
+                    />
+                {/if}
+                {#if session && showSubmit}
+                    <SubmitDialog
+                        draft={session}
+                        onsubmitted={(d: Draft) => {
+                            session = d;
+                        }}
+                        onclose={() => {
+                            showSubmit = false;
+                        }}
+                    />
+                {/if}
+                {#if session && showCode}
+                    <!-- CodeMirror is in its own chunk: it loads only when the code editor opens -->
+                    {#await import('./lib/code/CodePanel.svelte') then { default: CodePanel }}
+                        <CodePanel
+                            draft={session}
+                            remote={sessionEvent}
+                            readOnly={sessionReadOnly}
+                            open={codeAt}
+                            onsaved={(d: Draft) => {
+                                session = d;
+                            }}
+                            onclose={() => {
+                                showCode = false;
+                            }}
+                        />
+                    {/await}
                 {/if}
 
                 {#if focus !== null || (viewMode === 'systems' && isSystemId(systemFocus))}
@@ -1044,6 +1237,18 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                     >
                         <Icon name="info" size={16} /><span>Legend</span>
                     </button>
+                    {#if auth.info.editing && user}
+                        <button
+                            onclick={() => {
+                                showSessions = !showSessions;
+                            }}
+                            class:active={showSessions}
+                            aria-pressed={showSessions}
+                            title="Edit sessions: change the landscape on a branch, then open a pull request"
+                        >
+                            <Icon name="pencil" size={16} /><span>Edit</span>
+                        </button>
+                    {/if}
                     <button class="rail-bottom" onclick={() => help?.showModal()} title="Keyboard shortcuts (?)">
                         <Icon name="keyboard" size={16} /><span>Keys</span>
                     </button>
@@ -1065,6 +1270,16 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                     </div>
                 {/if}
                 <div class="left-panels">
+                    {#if showSessions}
+                        <SessionsPanel
+                            {canEdit}
+                            current={session}
+                            onjoin={showSession}
+                            onclose={() => {
+                                showSessions = false;
+                            }}
+                        />
+                    {/if}
                     {#if showSystems && l.systems.length > 0}
                         <SystemsPanel
                             {base}
@@ -1202,6 +1417,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         onclose={() => {
                             selection = null;
                         }}
+                        editor={session && editTarget(selection) ? itemEditor : undefined}
                     />
                 {/if}
                 <span class="sr-only" role="status" data-layout-ms={lastLayoutMs}>{statusText}</span>
