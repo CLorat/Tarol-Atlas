@@ -1,0 +1,29 @@
+// The webshop landscape, one file per app, server and vendor (see README.md):
+// apps/ and saas/ the applications, servers/ the hosts, VMs and clusters, services/ shared
+// services, network/ zones, firewalls and rules, vendors/ who we depend on outside the company.
+
+title "Webshop – On-Premise Datacenter FRA-1"
+
+// Layout is automatic. `layout { … }` hints on zones / elements steer it (after, before,
+// column first|last, collapsed, hidden); `diagram` sets the defaults.
+diagram { direction right; spacing normal; detail simple }
+
+// Where live data will come from (live status is an extension point, see docs/extensions.md).
+// Tokens come from environment variables, never from here.
+// GLPI = what exists, this repository = what is intended.
+integrations {
+  glpi { url https://glpi.example.internal; staleDays 30 }
+  prometheus { url http://prometheus.example.internal:9090; instanceLabel instance }
+  alertmanager { url http://alertmanager.example.internal:9093 }
+  grafana {
+    url https://grafana.example.internal
+    dashboards {
+      host "/d/rYdddlPWk/node-exporter-full?var-instance={host}:9100"
+      cluster "/d/k8s-cluster/kubernetes-cluster?var-cluster={id}"
+      database "/d/postgres/postgresql?var-instance={host}:9187"
+      queue "/d/rabbitmq/rabbitmq-overview?var-cluster={id}"
+      service "/d/apps/service-overview?var-service={id}"
+      webapp "/d/apps/service-overview?var-service={id}"
+    }
+  }
+}

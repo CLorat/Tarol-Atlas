@@ -1,0 +1,9 @@
+vendor sentinel "Sentinel EDR" {
+  roles vendor, saas-provider
+  description "Endpoint detection and response: agents and the cloud console"
+  owner soc
+  url https://sentinel-edr.example
+  contract { id SE-0815; ends 2030-03-31; notice 3m }
+  dpa
+  certifications iso27001, soc2
+}

@@ -52,7 +52,8 @@ in meaning and teams can migrate at their own pace.
 * **Property names are the prototype's YAML keys in kebab-case** (`cia-reason`, `managed-by`, `require-encryption`), so the
   mapping is mechanical. Readability renames: an element's `parent` is `runs-on`; list containers become repeated statements
   (`zones` → nested `zone`, `children` → nested `element`, `interfaces` → `interface`, `connections` → `->`, `firewall` → `rule`,
-  `pools` → `pool`, `sites` → `site`, `covers` → `covers`, `links` → `link <name> <url>`, `baselines` → `baseline <level> …`).
+  `pools` → `pool`, `sites` → `site`, `covers` → `covers`, `baselines` → `baseline <level> …`).
+  Free key/value maps keep a block: `links { repo https://… }`, `meta { rack C10 }`, `inventory { group Office }`.
 * **Flags for booleans:** `microsegmented`, `encrypted`, `shared`, `privileged`, `collapsed`, `hidden`; `encrypted no` is false.
   An absent `encrypted` stays *unknown*, which the checks need (`encryption-unknown`).
 * **Words need no quotes** (ids, CIDRs, port ranges, URLs, dates); text with spaces is `"quoted"`.
@@ -85,8 +86,9 @@ rule c-200 { device fw-core; from app; to orders-db; ports 5432; ticket SEC-123 
 
 Both formats produce the same **node tree** (maps, lists and scalars with file, line and column), shaped like the prototype's YAML.
 The resolver and the checks read only that tree, so YAML and DSL cannot drift apart. The printer writes the tree as canonical DSL
-(`atlas format`, `atlas convert`). Comments in `.atlas` files are kept by the formatter; YAML comments are not carried over by
-the converter (YamlDotNet's representation model drops them).
+(`atlas format`, `atlas convert`). Comments in `.atlas` files are kept by the formatter. YAML's full-line `#` comments are carried over by the
+converter to the statement that follows them (YamlDotNet's representation model drops comments, so the reader re-attaches them
+by line); comments at the end of a YAML line are not.
 
 ### Diagnostics
 
@@ -98,7 +100,7 @@ Tarol-Language. Every diagnostic has a test that triggers it.
 
 * A TextMate grammar (`editors/atlas.tmLanguage.json`) plus a minimal VS Code extension folder: highlighting in VS Code, Rider
   (TextMate bundles) and GitHub (later, via linguist).
-* `atlas check --format=gnu` prints `file:line:col: severity: message`, which every editor's problem matcher understands.
+* `atlas check` prints `file:line:col: severity: message [code]`, which every editor's problem matcher understands.
 * A language server is the next step (completion of ids, go to definition); it fits on the same C# parser and is listed in
   `PROGRESS.md`.
 

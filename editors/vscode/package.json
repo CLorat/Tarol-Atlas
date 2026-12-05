@@ -1,0 +1,21 @@
+{
+  "name": "tarol-atlas",
+  "displayName": "Tarol Atlas",
+  "description": "Syntax highlighting for Tarol Atlas landscape files (*.atlas).",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "clorat",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "atlas",
+        "aliases": ["Atlas", "atlas"],
+        "extensions": [".atlas"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [{ "language": "atlas", "scopeName": "source.atlas", "path": "./syntaxes/atlas.tmLanguage.json" }]
+  }
+}

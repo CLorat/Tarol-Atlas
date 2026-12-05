@@ -1,0 +1,10 @@
+element sftp-gw "SFTP Gateway" {
+  kind host
+  zone dmz
+  runs-on esx-01
+  tech "OpenSSH on Debian 12 (VM)"
+  ip 10.0.110.30
+  owner team-integration
+  interface sftp { port 22; app sftp; exposure partner }
+  links { runbook https://wiki.example.com/runbooks/sftp-gw }
+}

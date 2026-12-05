@@ -1,0 +1,17 @@
+vpn remote-access "Remote access VPN" {
+  type point-to-site
+  gateway fw-perimeter
+  ike ikev2
+  proposal aes256gcm-prfsha384-ecp384
+  auth certificate, entra-mfa
+  pool office-laptop { cidr 10.99.20.0/24; zone vpn-office }
+  pool admin-workstation { cidr 10.99.10.0/24; zone vpn-admin }
+}
+
+vpn s2s-hamburg "Site-to-site Frankfurt – Hamburg" {
+  type site-to-site
+  ike ikev2
+  proposal aes256gcm-prfsha384-ecp384
+  site fw-perimeter { zones dc; networks 10.0.120.0/24 }
+  site fw-site-hh { zones wh; networks 10.40.0.0/16 }
+}

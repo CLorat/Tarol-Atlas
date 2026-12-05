@@ -1,0 +1,29 @@
+system wms-new "WMS (new)" {
+  owner team-logistics
+  criticality high
+  icon warehouse
+  color #d97706
+}
+
+element wms-api "WMS API" {
+  kind service
+  runs-on ns-wms
+  redundancy active-active
+  tech Go
+  owner team-logistics
+  systems wms-new
+  interface https { port 9443; app https; exposure internal }
+  -> wms-db:postgres { type sync; encrypted; auth password }
+  -> rabbitmq:amqps { type async; encrypted; auth mtls; description "consumes OrderPlaced from the webshop" }
+  -> label-printers:raw { type data; encrypted no; description "pallet labels (ZPL)" }
+  -> erp:api { type sync; encrypted; description "stock bookings" }
+}
+
+element wms-db "WMS DB" {
+  kind database
+  redundancy active-passive
+  runs-on pg-01
+  tech "PostgreSQL 16"
+  systems wms-new
+  interface postgres { port 5433; app postgres; exposure internal }
+}

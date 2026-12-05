@@ -5,17 +5,193 @@ How the work on Tarol Atlas stands. Updated at the end of every phase; if a sess
 | Phase | Deliverable | Status |
 |---|---|---|
 | 0 | `docs/analysis.md`, ADR-001 (syntax), ADR-002 (architecture) | done |
-| 1 | Skeleton on Tarol-Net + Tarol-Svelte, CI, README quick start | next |
-| 2 | Language: parser, resolver, diagnostics, YAML converter, reference | – |
-| 3 | Analysis engine: checks and views ported | – |
-| 4 | Server and CLI | – |
-| 5 | Viewer | – |
-| 6 | Product polish | – |
-| 7 | Documentation | – |
+| 1 | Skeleton on Tarol-Net + Tarol-Svelte, CI, README quick start | done (CI green) |
+| 2 | Language: parser, resolver, diagnostics, YAML converter, reference | done; the resolver (references, ids) is ported with phase 3 |
+| 3 | Analysis engine: checks and views ported | done (parity with the prototype) |
+| 4 | Server and CLI | done |
+| 5 | Viewer | done |
+| 6 | Product polish | done |
+| 7 | Documentation | done |
 
-## Next
+## Milestone 2: editing (ADR-003) – done
 
-Phase 1: solution skeleton, `ui/` app, CI workflow.
+Roles (viewer, editor) with Zitadel locally and Entra ID in QA/prod; every edit auto-committed to the editor's draft branch;
+"Save / PR" opens a pull request (Azure DevOps or GitHub) with reason, impact analysis (change risk) and rollback; editing in
+the graph and in a CodeMirror code editor with server-side completion. Design: [docs/adr/003-editing.md](docs/adr/003-editing.md).
+
+| WP | Work package | Depends on | Status |
+|---|---|---|---|
+| 1 | **Edit operations** in `Tarol.Atlas.Language`: set / add / remove / move on the node tree, file placement, printer round trip for every construct | – | done: `Editing/LandscapeEditor` (item paths `element:web/interface:https`, field conflicts via expected values, all-or-nothing, YAML and id renames refused); tests in `EditorTests`, every construct covered by the formatter tests (example + `tests/fixtures/constructs`) **[verified]** |
+| 2 | **Edit sessions** in the server: opened with title and reason (branch + worktree + first commit), several editors per session (serialised edits, field conflicts, three-way file merge), live updates (SSE behind an interface until Tarol has application events: [prompt](docs/upstream/tarol-app-events.md), requested in parallel), batched auto-commit and push, rebase on `main`, `?draft=`, SSE | 1 | done: `Drafts/DraftStore` (a full clone with one worktree per draft, edits serialised per draft, quick edits of one person batched into one commit, push after the batch window, rebase when main moves, `drafts.json`), `/api/drafts…`, `?draft=` on every read endpoint, live updates and presence over SSE behind `IDraftNotifier`; tests in `DraftTests` **[verified]** |
+| 3 | **Impact analysis** in `Tarol.Atlas.Analysis`: model diff, findings diff, security delta (exposure, flows, CIA), affected systems/processes, change risk | – | done: `Impact.Compare` and `Impact.ToMarkdown`; criticality high/critical or a very high need makes a system critical; tests in `ImpactTests` **[verified]** |
+| 4 | **Auth and roles**: `Atlas:Auth` (none / zitadel / entra), role mapping, read-only without IdP, login in the UI | – | done: JwtBearer for both providers (issuer and audience checked, Zitadel's project roles and Entra's app roles), the name from userinfo when the token has none (`Auth/UserInfo`), the login gate and "No access" card in the UI (`@clorat/tarol-oidc` loaded only with a provider: main chunk 72.3 kB gzip, login 9.0 kB on demand); tests in `AuthTests` with signed JWTs **[verified]**; `eng/AppHost` (Aspire 13.6.5: Zitadel, its setup, a seeded repository, Atlas) and `eng/apphost.sh` (API checks with Zitadel tokens, browser logins as editor, viewer and a user without a role: 9/9) **[verified]**; the Entra registration documented in `docs/operating.md` **[unverified]** (no tenant here) |
+| 5 | **Pull requests**: `IPullRequestHost` for Azure DevOps and GitHub (and `none`), the description (reason, impact, rollback), status shown read-only with a link, fakes for tests | 2, 3 | done: `PullRequests/` (GitHub REST 2022-11-28, Azure DevOps REST 7.1, `none`; repository from the source URL; an existing request for the branch is updated), `POST /api/drafts/{id}/pull-request[/preview]`, the description (reason with ticket links, impact, raised risk, rollback with the flows to close, editors), `risk:<level>` labels, a status monitor (merged closes, abandoned reopens, later edits rewrite the description); tests in `PullRequestTests` against fake host APIs **[verified]**; real GitHub / Azure DevOps **[unverified]** (no credentials here) |
+| 6 | **Editing in the viewer**: draft bar, editable sidebar fields, add / delete, connections by drag, impact panel, Save / PR dialog | 2, 3, 4, 5 | done: `ui/src/lib/edit/` – the *Edit* rail panel (open sessions, a new one with title and reason), the session bar (changes, who is in it, PR status with link, Code, Impact, Save / PR, Discard, Leave; `?draft=` deep link), the sidebar form (`GET /api/drafts/{id}/item`: the values as written, allowed values, references; each field saved with the value it started from, a conflict shows the new value), add element / zone / interface / connection and delete, the impact panel, the Save / PR dialog (rollback, raise the risk, preview); live updates over the session's events. Connections are added with a form, **not by drag** (a deviation: drag needs ports on the canvas; later). The impact lists changed interfaces one by one. Driven in a browser against the AppHost as jane (session, field, interface, code with completion, impact, discard) **[verified]**; the main chunk grew 72.5 → 83.1 kB gzip |
+| 7 | **Code editor**: CodeMirror 6 chunk (size measured), `.atlas` highlighting, file tree, completion / diagnostics / hover / definition from the server | 2 | done: `Analysis/CodeEditor/LanguageService` + `POST /api/drafts/{id}/language/*` (tests in `CodeEditorTests`); `ui/src/lib/code/` – a stream language for highlighting, server completion, lint, hover and F12 / Ctrl-click definition, the session's files (`GET /api/drafts/{id}/files`), auto-save 2 s after typing or Ctrl/Cmd+S with three-way merge, conflicts with both versions. CodeMirror is its own chunk, loaded when the panel opens: 353 kB raw, 112.8 kB gzip, 97.0 kB brotli (all CodeMirror; measured from the source map) **[verified]** |
+| 8 | **Docs, skill, e2e**: operating (auth, git host), viewer (editing), language skill, e2e with Zitadel and a fake host, screenshots | all | done: `docs/viewer.md` *Editing* with three screenshots, the session API in `docs/operating.md`, rule 11 of the language skill (and its checklist row), README. The browser checks run in `eng/apphost.sh` against Zitadel (`eng/apphost-edit.cjs`: two people in one session, live update, completion, auto-save, no shortcut while typing, impact, discard; 21 checks pass, and a broken guard makes one fail) **[verified]**. The pull request hosts are tested against fake APIs in `PullRequestTests`, not in the browser: the AppHost has no host configured. The Playwright suite in `ui/e2e` runs without a provider, so it cannot edit (25 passed, 9 skipped, unchanged) |
+
+## Vendors, SaaS and one file per app (2026-12)
+
+The owner's request: every app, service and server in its own file, so the repository is easy to navigate; SaaS as an
+application; vendors and suppliers.
+
+| Work | Status |
+|---|---|
+| `vendor` construct (roles incl. supplier and contractor, contract, `dpa`), `vendor` / `support-by` on systems and elements; findings `saas-without-vendor`, `contract-notice`, `contract-expired`, `vendor-without-dpa` | done; tests in `VendorTests`, `FindingCodeTests`; impact names the systems a changed vendor affects **[verified]** |
+| SaaS as a system (`hosting saas`); without elements it is drawn and checked as one `saas` element | done **[verified]** |
+| Layout: `apps/`, `saas/`, `servers/` (VMs always), `services/`, `network/`, `external/`, `devices/`, `vendors/` ([docs/language/layout.md](docs/language/layout.md)); `atlas split [--check]`; the editor places new items by it | done; `LayoutTests`, `SplitCommandTests`; the example is split into 48 files and keeps the prototype's 31 findings **[verified]** |
+| Viewer: vendors panel (`v`), vendor / support rows in the sidebar, SaaS systems | done: `VendorsPanel`, `vendors.ts`, focus key `vendor:<id>`; unit tests and an e2e test (both fail without the vendor focus), screenshots in `docs/viewer.md`; e2e 26 passed. Main chunk 83.1 → 84.8 kB gzip (72.4 kB brotli) **[verified]**. The vendor findings now carry the vendor's id as first ref, so a risk can cover one vendor's contract **[verified]** |
+| Edit-session live updates over Tarol's `AddUiEvents` (SignalR) instead of Atlas's own SSE | done: Tarol 0.1.0-preview.12 (`eng/tarol-feed.sh` packs SignalR and its Tarol dependencies), `atlas.session-changed` keyed by session with presence `atlas.session-presence`, `SessionAccess` (viewer or editor, open session); the UI uses `@clorat/tarol-client/push`. `GET /api/drafts/{id}/events` and `DraftInfo.present` are gone (the sessions panel subscribes to presence). Tests: `DraftTests` with `MessagePushClient` (a refusal test fails when the key check allows everything) **[verified]**; `eng/apphost.sh` with Zitadel: both present, the edit live, 21/21 **[verified]**; e2e 26 passed. Main chunk 84.8 → 86.4 kB gzip (the push client). The landscape reload stays SSE: the hub needs a login (upstream §5) |
+
+## Known gaps
+
+* **Not built (by the brief, designed as extension points in `docs/extensions.md`):** live status (GLPI, Prometheus,
+  Alertmanager), per-user visibility, more finding sources. Login and editing are milestone 2 (above).
+* **Milestone 2, not done:** connections drawn by drag in the diagram (added with a form instead); marking the file or
+  element someone else is editing (the bar shows who is in the session, not where); simultaneous typing in one file
+  (saves are merged three-way instead, as ADR-003 says). Real GitHub, Azure DevOps and Entra ID **[unverified]**: no
+  credentials here; Zitadel is verified under Aspire.
+* **Onboarding has no automated test**: it needs a second server without a source; checked by hand (phase 6).
+* **Large diagrams** are within the target, but close to it (2.3–3.3 s per layout for 500 / 2000 in this container; the
+  test asserts the minimum of five). Port labels on lines are reserved no space above 600 edges. elkjs 0.12.2 crashes on
+  vertical layouts of such graphs with fixed ports; the viewer falls back to free ports and says so.
+* **Not verified here:** the systemd unit (systemd is not PID 1 in this container), the Windows service script (no
+  Windows), brotli sizes (no brotli tool). The full `docker build` runs in CI only (green since 6c21b17).
+* **Search** is a text match; a network (CIDR) does not find the addresses in it.
+* The prototype's live-status UI (status dots, panels) is not ported (see `docs/port-notes.md`).
+
+## Next steps (suggested)
+
+1. Decide the licence and create `main` (open decisions below).
+2. An `IStatusProvider` for GLPI and Prometheus (the prototype's `status.ts` is the reference; codes are reserved).
+3. Run the layout of large landscapes once on the server and cache it per revision (`LayoutEngine` is the seam), so
+   every browser does not repeat it.
+4. Network-aware search (an address finds its zone and the rules that cover it).
+5. The upstream suggestions for Tarol-Net and Tarol-Svelte (`docs/upstream-suggestions.md`).
+
+## Phase 7: documentation [verified by reading]
+
+* `README.md`: what Atlas is, a screenshot, an excerpt of the language, what it checks and shows, trying it with Docker,
+  CI use, the documentation map, development, status. The language excerpt parses (`atlas check`: only references to
+  elements outside the excerpt); the example is offered in the image without extra settings (the server's project
+  copies it to `example/`).
+* `docs/viewer.md` (new): views, finding things, panels, display, links, keyboard, large landscapes, browser support.
+* `docs/extensions.md`: section 6, what the viewer offers today (icons, colours, the layout engine seam, theme, presets).
+* `docs/language/reference.md`, `docs/operating.md`: still current (checked against the code: `diagram`, `layout`, every
+  setting, every endpoint).
+* `docs/upstream-suggestions.md`: `ThemeRoot` height, text variants of status colours.
+* Fixed on the way: the container build failed since phase 4 (CS1591; `.editorconfig` was not copied into the build
+  stage) – CI job *container image* green again at 6c21b17.
+
+## Phase 6: polish [verified]
+
+Checklist (each item checked as stated):
+
+- [x] **Onboarding**: with no source configured the viewer explains `Atlas__Source__Path` / `Atlas__Source__Repository` and
+  offers "Open the example landscape" (`POST /api/example`). [verified] by running the server without a source and
+  clicking it (the example loads); the container CI job checks the API side.
+- [x] **Error states**: a load error shows an error card with "Try again"; a folder that cannot be read again shows a
+  banner and keeps the last picture; syntax errors are findings with `file:line` (e2e *reloads when a landscape file
+  changes*); a failed layout says so instead of a blank canvas. [verified] (e2e) for the syntax error and live reload.
+- [x] **Shortcuts**: `/`, `Esc`, `f`, `+`/`-`, `1`/`2`/`3`, `a`, `c`, `r`, `?`, arrows; help dialog. [verified] (e2e
+  *keyboard*).
+- [x] **Accessibility**: axe-core (WCAG 2.1 A/AA) on five states: network with the systems panel, details sidebar, checks
+  (with infos and accepted findings) and risks, servers view with the display menu, systems view with the help dialog —
+  0 violations. [verified] (`e2e/a11y.spec.ts`). Fixed on the way: boxes nested inside boxes were nested buttons (each box
+  now has a *face* button with its own content; children and toggles are its siblings), names that did not contain the
+  visible text (names now come from an SVG `<title>` or the content), the diagram was `role="img"` around interactive
+  content (now a labelled group), status colours as text below 4.5:1 (`readable()` darkens them just enough, only for
+  text), accepted rows faded with opacity (now a background tint).
+- [x] **Performance**: 500 elements and 2000 connections laid out in < 3 s. [verified] (`e2e/perf.spec.ts`, synthetic
+  landscape from `e2e/perf-landscape.ts`): layouts 3277, 3111, 2330, 2643, 2306 ms, minimum 2306 ms (Chromium, this
+  container, no GPU); first paint 4.2 s from navigation; select 248 ms, search 80 ms, zoom 707 ms (repaint of 2000 paths).
+  In CI (GitHub runner, 6c21b17): 2898, 2775, 2034, 2649, 2167 ms, minimum 2034 ms. [verified]
+  How: above 600 edges the layout uses ELK's fast settings and reserves no space for edge labels (37 s → 3 s in Node,
+  measured option by option); ELK runs in a web worker, so the page stays usable and a superseded layout is aborted.
+- [x] **Robustness**: elkjs 0.12.2 crashes on that landscape laid out DOWN or UP with fixed interface ports, with any of
+  the option sets tried (also the prototype's). The layout then retries once without port constraints and the viewer says
+  so. [verified] (the perf test lays out DOWN twice).
+- [x] **Bundle**: main chunk 1 665 kB → 202 kB (gzip 70 kB), because ELK moved to the worker (1 635 kB, gzip 474 kB,
+  loaded when the first layout starts); `lucide-all` 474 kB (gzip 104 kB) only for unknown icon names. Measured with
+  `gzip -9`; brotli was not measured (no brotli tool in this container) — [unverified] for brotli.
+- New dev dependency: `@axe-core/playwright` 4.14.1 (MPL-2.0, test only, not shipped).
+
+## Phase 5: viewer [verified]
+
+* `ui/`: Svelte 5 on Tarol-Svelte (`ThemeRoot`, tokens) and elkjs; a port of the prototype's viewer (`graph.ts`,
+  `display.ts`, `theme.ts`, the canvas and the panels) on the server's API. Network, systems (C4-like drill-in with a
+  breadcrumb) and servers views; zoom, pan, fit, collapse, levels, search (names, tags, tech, IPs), sidebar, findings,
+  risk register, attack surface with hop counts, CIA colouring, display presets, isolate, system filter, cross-cutting
+  aspects, access panel, legend, needed firewall rules with CSV, SVG export, deep links, live reload over SSE.
+* The prototype's ELK lessons are kept as code and tests: the same layout options, hint edges for `layout` hints,
+  `graph.test.ts` ported from `tests/layout.test.ts`.
+* Tests: vitest (10), Playwright e2e on the real server and a copy of the example (17 in `ui/e2e/viewer.spec.ts`; the
+  live-reload test edits a file and writes a broken one). `pnpm e2e`; in CI the job *viewer end-to-end*. **[verified]**
+  locally: 17 passed.
+* Screenshots in `docs/screenshots/` (`SCREENSHOTS=1 pnpm e2e screenshots`, device scale 2).
+* New runtime dependency: `lucide` 1.87.0 (ISC), see `docs/port-notes.md` (icons) for the sizes. Bundle: main chunk
+  1 665 kB / 523 kB gzip, mostly elkjs; `lucide-all` 474 kB / 105.7 kB gzip, loaded only for unknown icon names.
+* Differences from the prototype: `docs/port-notes.md`, *Viewer differences*.
+
+## Phase 4: server and CLI [verified]
+
+* CLI `atlas check | rules | export` on the engine: text, GNU (`file:line:col`) and JSON output; exit 0 / 1 (errors, or
+  warnings with `--strict`, or flows not allowed) / 2 (usage). `rules --csv` is byte-identical to the prototype's
+  (`tests/fixtures/prototype-flows.csv`); the table matches except the header's column width (the prototype's ✔ glyph).
+* Server (`src/Tarol.Atlas.Server`): folder source (watched, debounced) or git source (shallow clone, fetch + reset; poll and
+  webhook with GitHub signature / GitLab token / bearer secret); immutable snapshots, last good one kept on a load error;
+  REST: landscape, model, findings (filters), views, flows + CSV, search (ids, names, tags, IPs in CIDRs), sources,
+  server-sent events; ETag/304 on every landscape GET; RFC 9457 problems with `code` and `traceId`; OpenAPI; health
+  live/ready; static web app with SPA fallback; path base and forwarded headers; systemd and Windows service hosting;
+  onboarding with the bundled example.
+* Integration tests (`tests/Tarol.Atlas.Server.Tests`, 26) on the real composition: a watched temporary folder, a temporary
+  git repository updated by a signed webhook, wrong secrets refused (checked by disabling the signature check: the test
+  fails), credentials never shown.
+* Packaging: `Dockerfile` (multi-stage, non-root, git, health check), `deploy/` (compose, systemd unit + env example,
+  Windows service script), `eng/publish.sh <rid>`; CI job builds the image and checks health.
+  * **[verified]** `publish` for linux-x64 and win-x64; the published Linux server started from another folder (example,
+    deep links); the runtime image built from the published files, run as `app` against a mounted git repository, webhook
+    pull, health check `healthy`. Found and fixed on the way: git's "dubious ownership" for mounted repositories, the health
+    check needing bash.
+  * **[unverified]** the full multi-stage `docker build` here (Docker Hub rate limit for `node:22`); in CI it failed from
+    this phase until 6c21b17 (see phase 7) and is green since; the systemd
+    unit (systemd is not PID 1 here); the Windows service script (no Windows here).
+* Docs: `docs/operating.md`, `docs/extensions.md`, `docs/upstream-suggestions.md`.
+
+## Phase 3: analysis engine [verified]
+
+* `Tarol.Atlas.Analysis`: `Resolver` (resolve.ts), `Checker` (check.ts), `CiaRules` (cia.ts), `RiskRules` (risk.ts),
+  `AccessRules` (access.ts), `Views` (views.ts: required flows, servers view, systems view, flows CSV), `Net`, `LandscapeIndex`,
+  the model (`Model/`) and its source-generated JSON (`AtlasJson`, camelCase like the prototype).
+* Parity: the example in DSL and in the prototype's YAML gives exactly the prototype's findings, risks and exposure
+  (`PrototypeParityTests`, fixture `tests/fixtures/prototype-findings.json`); a broken firewall rule changes them.
+* The prototype's 54 check tests ported (`PrototypeTests`; the JSON-schema case is replaced by the language checks); every
+  other code triggered by `FindingCodeTests`, which also keeps `docs/language/findings.md` in step with the tests. A renamed
+  code makes its test fail (checked by breaking `empty-system`).
+* Docs: `docs/language/findings.md` (every finding code), `docs/port-notes.md` (every deliberate difference).
+* Not ported: live status (`status.ts`) – an extension point, see `docs/port-notes.md`.
+
+## Phase 2: language [verified]
+
+* `Tarol.Atlas.Language`: lexer, parser (error recovery per line), binder (schema-driven), YAML reader, printer
+  (`atlas format`, `atlas convert`), loader (file order as in the prototype, image icons inlined).
+* `examples/webshop-fra1/`: the prototype's example converted to `.atlas` (comments kept); the original YAML is the fixture
+  `tests/fixtures/prototype-yaml/`. Both give the same model for every file (`RoundTripTests`).
+* Tests: every construct (`DslTests`), every diagnostic (`DiagnosticTests`), YAML shapes (`YamlTests`), formatter
+  idempotence, the examples in the docs and the skill (`DocsTests`), CLI `format`/`convert` exit codes.
+* Docs: `docs/language/reference.md`, `diagnostics.md`, `yaml.md`; skill `skills/tarol-atlas-language/SKILL.md`; editor
+  support `editors/` (TextMate grammar; highlighting **[unverified]**, see `editors/README.md`).
+* Known gaps: comments at the end of a YAML line, and comments inside a comma-continued list, are not kept.
+
+### Skill evaluation checklist (tarol-atlas-language)
+
+| Task | Expected | Mistakes to avoid |
+|---|---|---|
+| Add a VM in the app zone running on esx-01 with an https interface | `element … { kind vm; zone app; runs-on esx-01; interface https { port 443; app https } }` | `parent esx-01`; unquoted name with spaces |
+| Allow the new VM to reach the database | `-> orders-db:postgres { encrypted }` plus a `rule` | `a->b` without spaces; forgetting the firewall rule |
+| Accept a finding as a risk | `risk <id> "<title>" { covers { code …; refs … }; status accepted; accepted-by; until }` | missing `until`; `covers` with a wrong code |
+| Fix `unknown-property` | use the suggested name | renaming in YAML style (`ciaReason`) |
+| Change a file of an open edit session | change it on `atlas/edit/<user>/<title>`, formatted with `atlas format` | editing `main` while the pull request is open; leaving it unformatted (Atlas reformats it on its next edit) |
 
 ## Open decisions (for the owner)
 

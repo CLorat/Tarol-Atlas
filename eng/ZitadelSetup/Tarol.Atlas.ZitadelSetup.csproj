@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Development only (eng/AppHost): provisions a fresh local Zitadel for Atlas: the project with the viewer and editor roles, the
+    web app (PKCE, no secret), human test users and two machine users for scripted checks. Not part of the product.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+</Project>

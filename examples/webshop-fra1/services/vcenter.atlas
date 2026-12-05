@@ -1,0 +1,9 @@
+element vcenter vCenter {
+  kind service
+  zone mgmt
+  tech "VMware vCenter 8 (appliance)"
+  ip 10.0.190.10
+  interface https { port 443; app https; exposure internal }
+  -> esx-01:mgmt { type management; encrypted }
+  -> esx-02:mgmt { type management; encrypted }
+}

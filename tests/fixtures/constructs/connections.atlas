@@ -1,0 +1,13 @@
+// Constructs the example does not use, so the formatter and editor tests cover every construct.
+
+element web {
+  kind service
+}
+
+element db {
+  kind database
+  interface pg { port 5432; app postgres }
+}
+
+// a connection declared at the top level instead of inside its source
+web -> db:pg { id web-db; type sync; encrypted; auth password } // the shop's orders

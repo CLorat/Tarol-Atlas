@@ -1,0 +1,6 @@
+element customer Customer {
+  kind person
+  zone internet
+  description "Shop visitors using a browser or the mobile app"
+  -> reverse-proxy:https { type sync; encrypted; description "Browse shop, place orders" }
+}

@@ -1,0 +1,12 @@
+element dc-01 "Domain Controller" {
+  kind directory
+  zone infra
+  runs-on esx-01
+  tags windows
+  tech "Active Directory, Windows Server 2022"
+  owner team-infra
+  ip 10.0.140.10
+  interface ldaps { port 636; app ldaps; exposure internal }
+  interface dns { protocol udp; port 53; app dns; exposure internal }
+  interface kerberos { port 88; app kerberos; exposure internal }
+}

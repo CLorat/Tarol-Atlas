@@ -1,0 +1,10 @@
+vendor officecloud OfficeCloud {
+  roles saas-provider
+  owner team-workplace
+  contact "Account team, accounts@officecloud.example"
+  support "24x7 portal, P1 response 1h"
+  url https://officecloud.example
+  contract { id OC-2025-041; ends 2028-06-30; notice 3m; sla "99.9 %" }
+  dpa
+  certifications iso27001, soc2
+}

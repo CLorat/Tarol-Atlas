@@ -1,0 +1,12 @@
+// Who may use the jump host is defined by roles in access.atlas.
+
+element bastion "Jump Host" {
+  kind host
+  zone mgmt
+  runs-on esx-01
+  tech "Debian 12 (VM), MFA"
+  ip 10.0.190.5
+  interface ssh { port 22; app ssh; exposure internal }
+  -> k8s-prod:api { type management; encrypted; description kubectl }
+  -> vcenter:https { type management; encrypted }
+}

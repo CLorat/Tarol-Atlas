@@ -1,0 +1,105 @@
+using System.Diagnostics;
+
+// Atlas as it runs in development with login (ADR-003): PostgreSQL and Zitadel as containers, the Zitadel setup (project,
+// roles viewer and editor, the web app, test users), a local git repository seeded with the example, and the Atlas server
+// with Zitadel and editing on. Everything starts fresh on each run; nothing is kept between runs.
+//   Atlas      http://localhost:5080        (the built web app; `pnpm dev` in ui/ serves http://localhost:5173 against it)
+//   Zitadel    http://localhost:8080        (users and passwords in <temp>/tarol-atlas-dev/zitadel/users.txt)
+//   repository <temp>/tarol-atlas-dev/landscape.git  (clone it to see the session branches)
+var builder = DistributedApplication.CreateBuilder(args);
+var root = Path.Combine(Path.GetTempPath(), "tarol-atlas-dev");
+if (Directory.Exists(root))
+{
+    Directory.Delete(root, recursive: true);
+}
+
+var zitadelDir = Directory.CreateDirectory(Path.Combine(root, "zitadel")).FullName;
+if (!OperatingSystem.IsWindows())
+{
+    File.SetUnixFileMode(zitadelDir, (UnixFileMode)0x1FF);   // the container's user writes the admin token here
+}
+
+var repository = SeedRepository(root, Path.Combine(builder.AppHostDirectory, "..", "..", "examples", "webshop-fra1"));
+
+var pg = builder.AddPostgres("postgres");
+var zitadel = builder.AddContainer("zitadel", "ghcr.io/zitadel/zitadel", "v4.20.3")
+    .WithArgs("start-from-init", "--masterkey", "MasterkeyNeedsToHave32Characters", "--tlsMode", "disabled")
+    .WithHttpEndpoint(port: 8080, targetPort: 8080, name: "http", isProxied: false)   // the issuer is http://localhost:8080
+    .WithHttpHealthCheck("/debug/ready")
+    .WithBindMount(zitadelDir, "/out")
+    .WithEnvironment("ZITADEL_DATABASE_POSTGRES_HOST", pg.Resource.Name)
+    .WithEnvironment("ZITADEL_DATABASE_POSTGRES_PORT", "5432")
+    .WithEnvironment("ZITADEL_DATABASE_POSTGRES_DATABASE", "zitadel")
+    .WithEnvironment("ZITADEL_DATABASE_POSTGRES_USER_USERNAME", "zitadel")
+    .WithEnvironment("ZITADEL_DATABASE_POSTGRES_USER_PASSWORD", "zitadel")
+    .WithEnvironment("ZITADEL_DATABASE_POSTGRES_USER_SSL_MODE", "disable")
+    .WithEnvironment("ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME", "postgres")
+    .WithEnvironment("ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD", pg.Resource.PasswordParameter)
+    .WithEnvironment("ZITADEL_DATABASE_POSTGRES_ADMIN_SSL_MODE", "disable")
+    .WithEnvironment("ZITADEL_EXTERNALSECURE", "false")
+    .WithEnvironment("ZITADEL_EXTERNALDOMAIN", "localhost")
+    .WithEnvironment("ZITADEL_EXTERNALPORT", "8080")
+    .WithEnvironment("ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_USERNAME", "admin-sa")
+    .WithEnvironment("ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_NAME", "admin-sa")
+    .WithEnvironment("ZITADEL_FIRSTINSTANCE_ORG_MACHINE_PAT_EXPIRATIONDATE", "2030-01-01T00:00:00Z")
+    .WithEnvironment("ZITADEL_FIRSTINSTANCE_PATPATH", "/out/admin.pat")
+    .WaitFor(pg);
+
+var setup = builder.AddProject<Projects.Tarol_Atlas_ZitadelSetup>("zitadel-setup")
+    .WithArgs("http://localhost:8080", zitadelDir, "http://localhost:5080", "http://localhost:5173")
+    .WaitFor(zitadel);
+
+builder.AddProject<Projects.Tarol_Atlas_Server>("atlas", launchProfileName: null)
+    .WithHttpEndpoint(port: 5080, name: "http", isProxied: false)
+    // the web app as `pnpm build` writes it (src/Tarol.Atlas.Server/wwwroot); a build copies it next to the binary only on publish
+    .WithArgs("--contentRoot", Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..", "src", "Tarol.Atlas.Server")))
+    .WithEnvironment("Atlas__Source__Repository", repository)
+    .WithEnvironment("Atlas__Source__PollInterval", "00:00:10")
+    .WithEnvironment("Atlas__DataDirectory", Path.Combine(root, "data"))
+    .WithEnvironment("Atlas__Auth__Provider", "zitadel")
+    .WithEnvironment("Atlas__Auth__Authority", "http://localhost:8080")
+    .WithEnvironment("Atlas__Auth__AllowHttp", "true")
+    .WithEnvironment("Atlas__Auth__ProjectFile", Path.Combine(zitadelDir, "project.txt"))
+    // read when the server starts, that is after the setup has completed and written the client id
+    .WithEnvironment(ctx => ctx.EnvironmentVariables["Atlas__Auth__ClientId"] = File.ReadAllText(Path.Combine(zitadelDir, "web.txt")).Trim())
+    .WaitForCompletion(setup);
+
+builder.Build().Run();
+
+// A bare repository with the example as its first commit on main: the server clones it and edit sessions push branches to it.
+static string SeedRepository(string root, string example)
+{
+    var work = Directory.CreateDirectory(Path.Combine(root, "seed")).FullName;
+    // with its folders (apps/, servers/, vendors/ …: docs/language/layout.md)
+    foreach (var file in Directory.GetFiles(example, "*", SearchOption.AllDirectories))
+    {
+        var target = Path.Combine(work, Path.GetRelativePath(example, file));
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(file, target);
+    }
+
+    var bare = Path.Combine(root, "landscape.git");
+    Git(work, "init", "-q", "-b", "main");
+    Git(work, "-c", "user.name=Atlas", "-c", "user.email=atlas@localhost", "add", "-A");
+    Git(work, "-c", "user.name=Atlas", "-c", "user.email=atlas@localhost", "commit", "-q", "-m", "The example landscape");
+    Git(root, "clone", "-q", "--bare", work, bare);
+    Directory.Delete(work, recursive: true);
+    return bare;
+}
+
+static void Git(string dir, params string[] args)
+{
+    var start = new ProcessStartInfo("git") { WorkingDirectory = dir, RedirectStandardError = true };
+    foreach (var a in args)
+    {
+        start.ArgumentList.Add(a);
+    }
+
+    using var p = Process.Start(start)!;
+    var error = p.StandardError.ReadToEnd();
+    p.WaitForExit();
+    if (p.ExitCode != 0)
+    {
+        throw new InvalidOperationException($"git {string.Join(' ', args)}: {error}");
+    }
+}

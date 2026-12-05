@@ -1,0 +1,40 @@
+system erp ERP {
+  owner team-finance-it
+  criticality critical
+  icon calculator
+  color #0f766e
+}
+
+element erp ERP {
+  kind service
+  zone app
+  runs-on esx-02
+  tech "ERP on Windows Server 2022 (VM)"
+  owner team-finance-it
+  ip 10.0.120.50
+  tags windows
+  aspects edr
+  systems erp
+  interface api { port 443; app https; exposure internal }
+  -> mail-relay:smtp { type data; encrypted no; description "invoice mails (plain SMTP inside the DC)" }
+  -> fs-01:finance {
+    type data
+    access write
+    encrypted
+    auth kerberos
+    description "exports invoices as PDF (SMB3 encryption)"
+  }
+}
+
+element fs-01 "File Server" {
+  kind fileshare
+  systems erp
+  zone infra
+  runs-on esx-02
+  tech "Windows Server 2022, DFS"
+  owner team-infra
+  ip 10.0.140.20
+  tags windows
+  interface finance { port 445; app smb; exposure internal; endpoint \\corp.local\finance }
+  interface public { port 445; app smb; exposure internal; endpoint \\corp.local\public }
+}

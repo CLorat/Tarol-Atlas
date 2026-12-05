@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tarol.Atlas.Language/Tarol.Atlas.Language.csproj" />
+    <Project Path="src/Tarol.Atlas.Analysis/Tarol.Atlas.Analysis.csproj" />
+    <Project Path="src/Tarol.Atlas.Server/Tarol.Atlas.Server.csproj" />
+    <Project Path="src/Tarol.Atlas.Cli/Tarol.Atlas.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tarol.Atlas.Language.Tests/Tarol.Atlas.Language.Tests.csproj" />
+    <Project Path="tests/Tarol.Atlas.Analysis.Tests/Tarol.Atlas.Analysis.Tests.csproj" />
+    <Project Path="tests/Tarol.Atlas.Server.Tests/Tarol.Atlas.Server.Tests.csproj" />
+    <Project Path="tests/Tarol.Atlas.Cli.Tests/Tarol.Atlas.Cli.Tests.csproj" />
+  </Folder>
+</Solution>

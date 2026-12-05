@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Tarol.Atlas.Cli/Tarol.Atlas.Cli.csproj" />
+  </ItemGroup>
+</Project>

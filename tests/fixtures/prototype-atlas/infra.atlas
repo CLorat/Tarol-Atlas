@@ -1,0 +1,47 @@
+// Infrastructure services (VLAN 140) and backup (VLAN 150).
+
+element dc-01 "Domain Controller" {
+  kind directory
+  zone infra
+  runs-on esx-01
+  tags windows
+  tech "Active Directory, Windows Server 2022"
+  owner team-infra
+  ip 10.0.140.10
+  interface ldaps { port 636; app ldaps; exposure internal }
+  interface dns { protocol udp; port 53; app dns; exposure internal }
+  interface kerberos { port 88; app kerberos; exposure internal }
+}
+
+element fs-01 "File Server" {
+  kind fileshare
+  systems erp
+  zone infra
+  runs-on esx-02
+  tech "Windows Server 2022, DFS"
+  owner team-infra
+  ip 10.0.140.20
+  tags windows
+  interface finance { port 445; app smb; exposure internal; endpoint \\corp.local\finance }
+  interface public { port 445; app smb; exposure internal; endpoint \\corp.local\public }
+}
+
+element veeam "Backup Server" {
+  kind backup
+  zone backup
+  tags windows
+  tech "Veeam B&R 12 on Windows Server"
+  owner team-infra
+  ip 10.0.150.10
+  -> vcenter:https { type backup; encrypted; description "VM image backups via vSphere API" }
+  -> backup-nas:smb { type backup; encrypted }
+}
+
+element backup-nas "Backup NAS (immutable)" {
+  kind storage
+  zone backup
+  tech "Hardened Linux repository"
+  ip 10.0.150.20
+  interface smb { port 445; app smb; exposure private }
+  interface nfs { port 2049; app nfs; exposure internal }
+}

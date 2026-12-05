@@ -1,0 +1,9 @@
+element siem SIEM {
+  kind security
+  zone sec
+  tech "Wazuh / OpenSearch"
+  owner soc
+  ip 10.0.180.10
+  interface syslog { port 6514; app syslog-tls; exposure internal }
+  interface https { port 443; app https; exposure internal; description "SOC analyst UI" }
+}

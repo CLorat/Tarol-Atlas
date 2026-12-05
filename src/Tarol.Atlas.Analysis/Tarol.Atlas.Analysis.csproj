@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The Atlas analysis engine: resolver, checks (firewall, exposure, CIA, risks, access, aspects) and views.</Description>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Tarol.Atlas.Language/Tarol.Atlas.Language.csproj" />
+    <InternalsVisibleTo Include="Tarol.Atlas.Analysis.Tests" />
+  </ItemGroup>
+</Project>

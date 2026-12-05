@@ -1,0 +1,89 @@
+status,source,source zone,source addresses,destination,destination zone,destination addresses,protocol,ports,application,covering rules,needed by
+allowed,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,Session Cache,db,10.0.130.30,tcp,6379,redis,c-202,storefront->redis:redis#2
+allowed,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,Orders DB (primary),db,10.0.130.10,tcp,5432,postgres,c-200,checkout-api->orders-db:postgres#3 order-worker->orders-db:postgres#7 admin-ui->orders-db:postgres#10
+allowed,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,Message Broker,db,10.0.130.20,tcp,5671,amqps,c-201,checkout-api->rabbitmq:amqps#4 order-worker->rabbitmq:amqps#6 wms-api->rabbitmq:amqps#40
+allowed,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,Outbound Web Proxy,dmz,10.0.110.20,tcp,3128,http-proxy,c-110,checkout-api->web-proxy:proxy#5
+allowed,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,SFTP Gateway,dmz,10.0.110.30,tcp,22,sftp,c-120,order-worker->sftp-gw:sftp#9
+allowed,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,Domain Controller,infra,10.0.140.10,tcp,636,ldaps,c-210,admin-ui->dc-01:ldaps#11
+allowed,ERP,app,10.0.120.50,Mail Relay,dmz,10.0.110.25,tcp,25,smtp,c-111,erp->mail-relay:smtp#12
+allowed,ERP,app,10.0.120.50,File Server,infra,10.0.140.20,tcp,445,smb,c-140,erp->fs-01:finance#13
+allowed,Orders DB (primary),db,10.0.130.10,Orders DB (replica),db,10.0.130.12,tcp,5432,postgres,c-203,orders-db->orders-db-replica:postgres#14
+allowed,Orders DB (primary),db,10.0.130.10,Backup NAS (immutable),backup,10.0.150.20,tcp,2049,nfs,c-204,orders-db->backup-nas:nfs#15
+allowed,Customer,internet,0.0.0.0/0,Reverse Proxy,dmz,10.0.110.10,tcp,443,https,p-100,customer->reverse-proxy:https#16
+allowed,Payment Service Provider,internet,0.0.0.0/0,Reverse Proxy,dmz,10.0.110.10,tcp,443,https,p-100,psp->reverse-proxy:https#17
+allowed,Logistics Partner,partner-net,172.16.50.10,SFTP Gateway,dmz,10.0.110.30,tcp,22,sftp,p-110,logistics->sftp-gw:sftp#18
+allowed,Reverse Proxy,dmz,10.0.110.10,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,8080,http,c-100,reverse-proxy->storefront:http#19
+allowed,Reverse Proxy,dmz,10.0.110.10,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,8443,https,c-101,reverse-proxy->checkout-api:https#20
+allowed,Reverse Proxy,dmz,10.0.110.10,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,8444,https,c-101,reverse-proxy->checkout-api:webhook#21
+allowed,Reverse Proxy,dmz,10.0.110.10,Domain Controller,infra,10.0.140.10,udp,53,dns,c-102,reverse-proxy->dc-01:dns#22
+allowed,Outbound Web Proxy,dmz,10.0.110.20,Payment Service Provider,internet,0.0.0.0/0,tcp,443,https,p-200,web-proxy->psp:api#23
+allowed,Mail Relay,dmz,10.0.110.25,Internet mail servers,internet,0.0.0.0/0,tcp,25,smtp,p-201,mail-relay->internet-mx:smtp#24
+allowed,Backup Server,backup,10.0.150.10,vCenter,mgmt,10.0.190.10,tcp,443,https,c-330,veeam->vcenter:https#25
+allowed,Jump Host,mgmt,10.0.190.5,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,6443,https,c-310,bastion->k8s-prod:api#27
+allowed,Prometheus,mgmt,10.0.190.30,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,8080,http,c-320,prometheus->storefront:http#31
+allowed,Prometheus,mgmt,10.0.190.30,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,8443,https,c-320,prometheus->checkout-api:https#32
+allowed,Grafana,mgmt,10.0.190.31,Domain Controller,infra,10.0.140.10,tcp,636,ldaps,c-210,grafana->dc-01:ldaps#34
+allowed,TMS,app,10.0.120.60,Label printers (Zebra ×12),wh-devices,10.40.10.16/28,tcp,9100,raw-print,h-110,tms-app->label-printers:raw#35
+allowed,TMS,app,10.0.120.60,SFTP Gateway,dmz,10.0.110.30,tcp,22,sftp,c-120,tms-app->sftp-gw:sftp#36
+allowed,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,pg-01 (physical),db,10.0.130.11,tcp,5433,postgres,c-205,wms-api->wms-db:postgres#39
+allowed,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,Label printers (Zebra ×12),wh-devices,10.40.10.16/28,tcp,9100,raw-print,h-110,wms-api->label-printers:raw#41
+allowed,Handheld scanners (×40),wh-devices,10.40.10.64/26,WMS (legacy),app,10.0.120.70,tcp,23,telnet,h-100,hand-scanners->wms-legacy:telnet#45
+allowed,Handheld scanners (×40),wh-devices,10.40.10.64/26,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,9443,https,h-101,hand-scanners->wms-api:https#46
+allowed,Handheld scanners (×40),wh-devices,10.40.10.64/26,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,9444,https,h-101,hand-scanners->crossdock-planner:https#47
+allowed,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:k8s-prod
+allowed,pg-01 (physical),db,10.0.130.11,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:pg-01
+allowed,Reverse Proxy,dmz,10.0.110.10,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:reverse-proxy
+allowed,Outbound Web Proxy,dmz,10.0.110.20,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:web-proxy
+allowed,Mail Relay,dmz,10.0.110.25,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:mail-relay
+allowed,SFTP Gateway,dmz,10.0.110.30,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:sftp-gw
+allowed,Domain Controller,infra,10.0.140.10,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:dc-01
+allowed,File Server,infra,10.0.140.20,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:fs-01
+allowed,Backup Server,backup,10.0.150.10,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:veeam
+allowed,Jump Host,mgmt,10.0.190.5,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:bastion
+allowed,esx-01,mgmt,10.0.190.21,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:esx-01
+allowed,esx-02,mgmt,10.0.190.22,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:esx-02
+allowed,Perimeter Firewall,mgmt,10.0.190.1,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:fw-perimeter
+allowed,Core Firewall,mgmt,10.0.190.2,SIEM,sec,10.0.180.10,tcp,6514,syslog-tls,c-600,soc-logging:fw-core
+allowed,pg-01 (physical),db,10.0.130.11,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:pg-01
+allowed,pg-02 (physical),db,10.0.130.12,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:pg-02
+allowed,Reverse Proxy,dmz,10.0.110.10,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:reverse-proxy
+allowed,Outbound Web Proxy,dmz,10.0.110.20,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:web-proxy
+allowed,Mail Relay,dmz,10.0.110.25,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:mail-relay
+allowed,SFTP Gateway,dmz,10.0.110.30,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:sftp-gw
+allowed,Domain Controller,infra,10.0.140.10,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:dc-01
+allowed,File Server,infra,10.0.140.20,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:fs-01
+allowed,Backup Server,backup,10.0.150.10,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:veeam
+allowed,Jump Host,mgmt,10.0.190.5,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:bastion
+allowed,ERP,app,10.0.120.50,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:erp
+allowed,TMS,app,10.0.120.60,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:tms-app
+allowed,WMS (legacy),app,10.0.120.70,EDR Cloud Console,internet,0.0.0.0/0,tcp,443,https,p-300,edr:wms-legacy
+allowed,ERP,app,10.0.120.50,Domain Controller,infra,10.0.140.10,tcp,88,kerberos,c-610,ad-join:erp
+allowed,Backup Server,backup,10.0.150.10,Domain Controller,infra,10.0.140.10,tcp,88,kerberos,c-610,ad-join:veeam
+allowed,TMS,app,10.0.120.60,Domain Controller,infra,10.0.140.10,tcp,88,kerberos,c-610,ad-join:tms-app
+allowed,WMS (legacy),app,10.0.120.70,Domain Controller,infra,10.0.140.10,tcp,88,kerberos,c-610,ad-join:wms-legacy
+allowed,Prometheus,mgmt,10.0.190.30,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,9100,https,c-620,node-monitoring:k8s-prod
+allowed,Prometheus,mgmt,10.0.190.30,pg-01 (physical),db,10.0.130.11,tcp,9100,https,c-620,node-monitoring:pg-01
+allowed,Prometheus,mgmt,10.0.190.30,pg-02 (physical),db,10.0.130.12,tcp,9100,https,c-620,node-monitoring:pg-02
+allowed,Prometheus,mgmt,10.0.190.30,Reverse Proxy,dmz,10.0.110.10,tcp,9100,https,c-620,node-monitoring:reverse-proxy
+allowed,Prometheus,mgmt,10.0.190.30,Outbound Web Proxy,dmz,10.0.110.20,tcp,9100,https,c-620,node-monitoring:web-proxy
+allowed,Prometheus,mgmt,10.0.190.30,Mail Relay,dmz,10.0.110.25,tcp,9100,https,c-620,node-monitoring:mail-relay
+allowed,Prometheus,mgmt,10.0.190.30,SFTP Gateway,dmz,10.0.110.30,tcp,9100,https,c-620,node-monitoring:sftp-gw
+allowed,Prometheus,mgmt,10.0.190.30,Domain Controller,infra,10.0.140.10,tcp,9100,https,c-620,node-monitoring:dc-01
+allowed,Prometheus,mgmt,10.0.190.30,File Server,infra,10.0.140.20,tcp,9100,https,c-620,node-monitoring:fs-01
+allowed,Prometheus,mgmt,10.0.190.30,Backup Server,backup,10.0.150.10,tcp,9100,https,c-620,node-monitoring:veeam
+allowed,Prometheus,mgmt,10.0.190.30,SIEM,sec,10.0.180.10,tcp,9100,https,c-620,node-monitoring:siem
+allowed,Office laptops (×120),office,10.20.0.0/16,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,8081,https,c-300,role:support-agent:office-laptop->admin-ui:https
+allowed,Office laptops (×120),office,10.20.0.0/16,File Server,infra,10.0.140.20,tcp,445,smb,c-141,role:support-agent:office-laptop->fs-01:public role:finance-clerk:office-laptop->fs-01:finance
+allowed,Office laptops (×120) via Remote access VPN,vpn-office,10.99.20.0/24,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,8081,https,c-300,role:support-agent:office-laptop--remote-access->admin-ui:https
+allowed,Office laptops (×120) via Remote access VPN,vpn-office,10.99.20.0/24,File Server,infra,10.0.140.20,tcp,445,smb,c-141,role:support-agent:office-laptop--remote-access->fs-01:public role:finance-clerk:office-laptop--remote-access->fs-01:finance
+allowed,Office laptops (×120),office,10.20.0.0/16,ERP,app,10.0.120.50,tcp,443,https,c-303,role:finance-clerk:office-laptop->erp:api
+allowed,Office laptops (×120) via Remote access VPN,vpn-office,10.99.20.0/24,ERP,app,10.0.120.50,tcp,443,https,c-303,role:finance-clerk:office-laptop--remote-access->erp:api
+allowed,Office laptops (×120),office,10.20.0.0/16,SIEM,sec,10.0.180.10,tcp,443,https,c-601,role:soc-analyst:office-laptop->siem:https
+allowed,Office laptops (×120) via Remote access VPN,vpn-office,10.99.20.0/24,SIEM,sec,10.0.180.10,tcp,443,https,c-601,role:soc-analyst:office-laptop--remote-access->siem:https
+allowed,Admin workstations (×6),paw,10.21.0.0/24,Jump Host,mgmt,10.0.190.5,tcp,22,ssh,c-301,role:it-admin:admin-workstation->bastion:ssh
+allowed,Admin workstations (×6),paw,10.21.0.0/24,Grafana,mgmt,10.0.190.31,tcp,3000,http,c-302,role:it-admin:admin-workstation->grafana:http
+allowed,Admin workstations (×6) via Remote access VPN,vpn-admin,10.99.10.0/24,Jump Host,mgmt,10.0.190.5,tcp,22,ssh,c-301,role:it-admin:admin-workstation--remote-access->bastion:ssh
+allowed,Admin workstations (×6) via Remote access VPN,vpn-admin,10.99.10.0/24,Grafana,mgmt,10.0.190.31,tcp,3000,http,c-302,role:it-admin:admin-workstation--remote-access->grafana:http
+allowed,Warehouse PCs (×15),wh-clients,10.40.20.0/24,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,9443,https,h-120,role:warehouse-worker:warehouse-pc->wms-api:https
+allowed,Warehouse PCs (×15),wh-clients,10.40.20.0/24,Kubernetes prod,app,10.0.120.11 10.0.120.12 10.0.120.13,tcp,9444,https,h-120,role:warehouse-worker:warehouse-pc->crossdock-planner:https
+allowed,Warehouse PCs (×15),wh-clients,10.40.20.0/24,TMS,app,10.0.120.60,tcp,443,https,h-121,role:warehouse-worker:warehouse-pc->tms-app:https

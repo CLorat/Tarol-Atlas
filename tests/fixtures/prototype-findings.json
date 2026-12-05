@@ -1,0 +1,793 @@
+{
+  "asOf": "2026-12-04",
+  "findings": [
+    {
+      "severity": "warning",
+      "code": "aspect-gap",
+      "message": "wms-db is not covered by \"Backup\"",
+      "refs": [
+        "wms-db",
+        "aspect:vm-backup"
+      ],
+      "file": "landscape/warehouse.yaml",
+      "key": "aspect-gap:wms-db,aspect:vm-backup",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "c",
+          "i",
+          "a"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "cia-spof",
+      "message": "wms-legacy needs availability very high (process outbound-shipping → system wms-legacy) but has no redundancy – single point of failure",
+      "refs": [
+        "wms-legacy"
+      ],
+      "file": "landscape/warehouse.yaml",
+      "key": "cia-spof:wms-legacy",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "a"
+        ]
+      },
+      "risk": "R-2026-015",
+      "accepted": false
+    },
+    {
+      "severity": "warning",
+      "code": "device-baseline",
+      "message": "Office laptops needs baseline \"very high\" because Support agent → File Server (integrity very high) – not enforced yet: no-local-admin, usb-block, app-allowlist",
+      "refs": [
+        "office-laptop",
+        "office-laptop--remote-access"
+      ],
+      "file": "landscape/access.yaml",
+      "key": "device-baseline:office-laptop,office-laptop--remote-access",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "overbroad-ports",
+      "message": "firewall rule c-320 allows ports 8080-8443 but only 8080,8443 are used",
+      "refs": [
+        "c-320"
+      ],
+      "file": "landscape/firewall.yaml",
+      "key": "overbroad-ports:c-320",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "overbroad-rule",
+      "message": "firewall rule c-320 also opens admin-ui:https which no declared connection needs",
+      "refs": [
+        "c-320",
+        "admin-ui"
+      ],
+      "file": "landscape/firewall.yaml",
+      "key": "overbroad-rule:c-320,admin-ui",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "role-overreach",
+      "message": "Support agent on Office laptops (in Office LAN, via Remote access VPN) can also reach erp:api (for Finance clerk), siem:https (for SOC analyst) because the roles share the network – separate the roles into their own VLAN / VPN pool or narrow the rules",
+      "refs": [
+        "office-laptop",
+        "office-laptop--remote-access",
+        "erp",
+        "siem"
+      ],
+      "file": "landscape/access.yaml",
+      "key": "role-overreach:office-laptop,office-laptop--remote-access,erp,siem",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "role-overreach",
+      "message": "Finance clerk on Office laptops (in Office LAN, via Remote access VPN) can also reach admin-ui:https (for Support agent), siem:https (for SOC analyst) because the roles share the network – separate the roles into their own VLAN / VPN pool or narrow the rules",
+      "refs": [
+        "office-laptop",
+        "office-laptop--remote-access",
+        "admin-ui",
+        "siem"
+      ],
+      "file": "landscape/access.yaml",
+      "key": "role-overreach:office-laptop,office-laptop--remote-access,admin-ui,siem",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "role-overreach",
+      "message": "SOC analyst on Office laptops (in Office LAN, via Remote access VPN) can also reach admin-ui:https (for Support agent), erp:api (for Finance clerk), fs-01:finance/fs-01:public (for Support agent, Finance clerk) because the roles share the network – separate the roles into their own VLAN / VPN pool or narrow the rules",
+      "refs": [
+        "office-laptop",
+        "office-laptop--remote-access",
+        "admin-ui",
+        "erp",
+        "fs-01"
+      ],
+      "file": "landscape/access.yaml",
+      "key": "role-overreach:office-laptop,office-laptop--remote-access,admin-ui,erp,fs-01",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "unencrypted-crossing",
+      "message": "erp → mail-relay:smtp (tcp/25) crosses a zone boundary unencrypted",
+      "refs": [
+        "erp->mail-relay:smtp#12",
+        "erp",
+        "mail-relay"
+      ],
+      "file": "landscape/app.yaml",
+      "key": "unencrypted-crossing:erp->mail-relay:smtp#12,erp,mail-relay",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "unencrypted-crossing",
+      "message": "admin-workstation → grafana:http (tcp/3000) crosses a zone boundary unencrypted",
+      "refs": [
+        "role:it-admin:admin-workstation->grafana:http",
+        "admin-workstation",
+        "grafana"
+      ],
+      "file": "landscape/access.yaml",
+      "key": "unencrypted-crossing:role:it-admin:admin-workstation->grafana:http,admin-workstation,grafana",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "unencrypted-crossing",
+      "message": "admin-workstation--remote-access → grafana:http (tcp/3000) crosses a zone boundary unencrypted",
+      "refs": [
+        "role:it-admin:admin-workstation--remote-access->grafana:http",
+        "admin-workstation--remote-access",
+        "grafana"
+      ],
+      "file": "landscape/access.yaml",
+      "key": "unencrypted-crossing:role:it-admin:admin-workstation--remote-access->grafana:http,admin-workstation--remote-access,grafana",
+      "rating": {
+        "level": "high",
+        "impact": "very-high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "unused-rule",
+      "message": "firewall rule p-101 (internet → reverse-proxy tcp/80) is not needed by any declared connection",
+      "refs": [
+        "p-101"
+      ],
+      "file": "landscape/firewall.yaml",
+      "key": "unused-rule:p-101",
+      "rating": {
+        "level": "high",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "aspect-gap",
+      "message": "pg-02 is not covered by \"SOC log forwarding\"",
+      "refs": [
+        "pg-02",
+        "aspect:soc-logging"
+      ],
+      "file": "landscape/data.yaml",
+      "key": "aspect-gap:pg-02,aspect:soc-logging",
+      "rating": {
+        "level": "medium",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i",
+          "a"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "device-baseline",
+      "message": "Warehouse PCs needs baseline \"high\" because Warehouse worker → WMS API (integrity high) – not enforced yet: disk-encryption, mfa, no-local-admin",
+      "refs": [
+        "warehouse-pc"
+      ],
+      "file": "landscape/access.yaml",
+      "key": "device-baseline:warehouse-pc",
+      "rating": {
+        "level": "medium",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "risk-open",
+      "message": "risk R-2026-020 \"Only one developer knows the crossdock planner\" is open (medium) and not accepted",
+      "refs": [
+        "risk:R-2026-020"
+      ],
+      "file": "landscape/risks.yaml",
+      "rating": {
+        "level": "medium",
+        "impact": "normal",
+        "dims": [
+          "c",
+          "i",
+          "a"
+        ]
+      },
+      "risk": "R-2026-020",
+      "key": "risk-open:risk:R-2026-020"
+    },
+    {
+      "severity": "warning",
+      "code": "unencrypted-crossing",
+      "message": "prometheus → storefront:http (tcp/8080) crosses a zone boundary unencrypted",
+      "refs": [
+        "prometheus->storefront:http#31",
+        "prometheus",
+        "storefront"
+      ],
+      "file": "landscape/ops.yaml",
+      "key": "unencrypted-crossing:prometheus->storefront:http#31,prometheus,storefront",
+      "rating": {
+        "level": "medium",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "info",
+      "code": "cia-no-auth",
+      "message": "reverse-proxy → storefront:http declares no authentication, but storefront needs integrity high",
+      "refs": [
+        "reverse-proxy->storefront:http#19",
+        "reverse-proxy",
+        "storefront"
+      ],
+      "file": "landscape/edge.yaml",
+      "key": "cia-no-auth:reverse-proxy->storefront:http#19,reverse-proxy,storefront",
+      "rating": {
+        "level": "medium",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "info",
+      "code": "cia-no-auth",
+      "message": "reverse-proxy → checkout-api:https declares no authentication, but checkout-api needs integrity high",
+      "refs": [
+        "reverse-proxy->checkout-api:https#20",
+        "reverse-proxy",
+        "checkout-api"
+      ],
+      "file": "landscape/edge.yaml",
+      "key": "cia-no-auth:reverse-proxy->checkout-api:https#20,reverse-proxy,checkout-api",
+      "rating": {
+        "level": "medium",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "info",
+      "code": "cia-no-auth",
+      "message": "reverse-proxy → checkout-api:webhook declares no authentication, but checkout-api needs integrity high",
+      "refs": [
+        "reverse-proxy->checkout-api:webhook#21",
+        "reverse-proxy",
+        "checkout-api"
+      ],
+      "file": "landscape/edge.yaml",
+      "key": "cia-no-auth:reverse-proxy->checkout-api:webhook#21,reverse-proxy,checkout-api",
+      "rating": {
+        "level": "medium",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "info",
+      "code": "broad-source",
+      "message": "firewall rule c-110 allows 13 source elements; only checkout-api need it",
+      "refs": [
+        "c-110",
+        "checkout-api"
+      ],
+      "file": "landscape/firewall.yaml",
+      "key": "broad-source:c-110,checkout-api",
+      "rating": {
+        "level": "low",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "info",
+      "code": "broad-source",
+      "message": "firewall rule c-200 allows 13 source elements; only checkout-api, order-worker, admin-ui need it",
+      "refs": [
+        "c-200",
+        "checkout-api",
+        "order-worker",
+        "admin-ui"
+      ],
+      "file": "landscape/firewall.yaml",
+      "key": "broad-source:c-200,checkout-api,order-worker,admin-ui",
+      "rating": {
+        "level": "low",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "info",
+      "code": "broad-source",
+      "message": "firewall rule h-100 allows 2 source elements; only hand-scanners need it",
+      "refs": [
+        "h-100",
+        "hand-scanners"
+      ],
+      "file": "landscape/firewall.yaml",
+      "key": "broad-source:h-100,hand-scanners",
+      "rating": {
+        "level": "low",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "info",
+      "code": "broad-source",
+      "message": "firewall rule h-101 allows 2 source elements; only hand-scanners need it",
+      "refs": [
+        "h-101",
+        "hand-scanners"
+      ],
+      "file": "landscape/firewall.yaml",
+      "key": "broad-source:h-101,hand-scanners",
+      "rating": {
+        "level": "low",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "info",
+      "code": "cia-no-auth",
+      "message": "storefront → redis:redis declares no authentication, but redis needs integrity high",
+      "refs": [
+        "storefront->redis:redis#2",
+        "storefront",
+        "redis"
+      ],
+      "file": "landscape/app.yaml",
+      "key": "cia-no-auth:storefront->redis:redis#2,storefront,redis",
+      "rating": {
+        "level": "low",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "cia-zone",
+      "message": "reverse-proxy needs confidentiality high (process online-sales → system webshop) but runs in low-trust zone dmz",
+      "refs": [
+        "reverse-proxy"
+      ],
+      "file": "landscape/edge.yaml",
+      "key": "cia-zone:reverse-proxy",
+      "rating": {
+        "level": "high",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      },
+      "risk": "R-2026-009",
+      "accepted": true
+    },
+    {
+      "severity": "warning",
+      "code": "unencrypted-crossing",
+      "message": "tms-app → label-printers:raw (tcp/9100) crosses a zone boundary unencrypted",
+      "refs": [
+        "tms-app->label-printers:raw#35",
+        "tms-app",
+        "label-printers"
+      ],
+      "file": "landscape/warehouse.yaml",
+      "key": "unencrypted-crossing:tms-app->label-printers:raw#35,tms-app,label-printers",
+      "rating": {
+        "level": "medium",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      },
+      "risk": "R-2026-016",
+      "accepted": true
+    },
+    {
+      "severity": "warning",
+      "code": "unencrypted-crossing",
+      "message": "wms-api → label-printers:raw (tcp/9100) crosses a zone boundary unencrypted",
+      "refs": [
+        "wms-api->label-printers:raw#41",
+        "wms-api",
+        "label-printers"
+      ],
+      "file": "landscape/warehouse.yaml",
+      "key": "unencrypted-crossing:wms-api->label-printers:raw#41,wms-api,label-printers",
+      "rating": {
+        "level": "medium",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      },
+      "risk": "R-2026-016",
+      "accepted": true
+    },
+    {
+      "severity": "warning",
+      "code": "unencrypted-crossing",
+      "message": "hand-scanners → wms-legacy:telnet (tcp/23) crosses a zone boundary unencrypted",
+      "refs": [
+        "hand-scanners->wms-legacy:telnet#45",
+        "hand-scanners",
+        "wms-legacy"
+      ],
+      "file": "landscape/warehouse.yaml",
+      "key": "unencrypted-crossing:hand-scanners->wms-legacy:telnet#45,hand-scanners,wms-legacy",
+      "rating": {
+        "level": "medium",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      },
+      "risk": "R-2026-014",
+      "accepted": true
+    },
+    {
+      "severity": "info",
+      "code": "cia-no-auth",
+      "message": "tms-app → label-printers:raw declares no authentication, but label-printers needs integrity high",
+      "refs": [
+        "tms-app->label-printers:raw#35",
+        "tms-app",
+        "label-printers"
+      ],
+      "file": "landscape/warehouse.yaml",
+      "key": "cia-no-auth:tms-app->label-printers:raw#35,tms-app,label-printers",
+      "rating": {
+        "level": "low",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      },
+      "risk": "R-2026-016",
+      "accepted": true
+    },
+    {
+      "severity": "info",
+      "code": "cia-no-auth",
+      "message": "wms-api → label-printers:raw declares no authentication, but label-printers needs integrity high",
+      "refs": [
+        "wms-api->label-printers:raw#41",
+        "wms-api",
+        "label-printers"
+      ],
+      "file": "landscape/warehouse.yaml",
+      "key": "cia-no-auth:wms-api->label-printers:raw#41,wms-api,label-printers",
+      "rating": {
+        "level": "low",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      },
+      "risk": "R-2026-016",
+      "accepted": true
+    },
+    {
+      "severity": "info",
+      "code": "cia-no-auth",
+      "message": "hand-scanners → wms-legacy:telnet declares no authentication, but wms-legacy needs integrity high",
+      "refs": [
+        "hand-scanners->wms-legacy:telnet#45",
+        "hand-scanners",
+        "wms-legacy"
+      ],
+      "file": "landscape/warehouse.yaml",
+      "key": "cia-no-auth:hand-scanners->wms-legacy:telnet#45,hand-scanners,wms-legacy",
+      "rating": {
+        "level": "low",
+        "impact": "high",
+        "dims": [
+          "c",
+          "i"
+        ]
+      },
+      "risk": "R-2026-014",
+      "accepted": true
+    }
+  ],
+  "risks": [
+    {
+      "id": "R-2026-009",
+      "title": "Webshop reverse proxy terminates TLS in the DMZ",
+      "owner": "Head of E-Commerce",
+      "status": "accepted",
+      "covers": [
+        {
+          "code": "cia-zone",
+          "refs": [
+            "reverse-proxy"
+          ]
+        }
+      ],
+      "systems": [],
+      "elements": [],
+      "level": "high",
+      "acceptedBy": "Head of E-Commerce",
+      "acceptedOn": "2026-06-15",
+      "until": "2027-06-30",
+      "reason": "TLS termination at the edge is by design. The proxy is hardened, runs a WAF and holds no data at rest.",
+      "meta": {},
+      "source": {
+        "file": "landscape/risks.yaml"
+      },
+      "accepted": true,
+      "expired": false,
+      "findings": [
+        "cia-zone:reverse-proxy"
+      ],
+      "daysLeft": 208
+    },
+    {
+      "id": "R-2026-014",
+      "title": "Handheld scanners use telnet to WMS (legacy)",
+      "owner": "Head of Logistics",
+      "status": "accepted",
+      "covers": [
+        {
+          "code": [
+            "unencrypted-crossing",
+            "cia-no-auth"
+          ],
+          "from": "hand-scanners",
+          "to": "wms-legacy"
+        }
+      ],
+      "systems": [],
+      "elements": [],
+      "level": "medium",
+      "acceptedBy": "Head of Logistics",
+      "acceptedOn": "2026-09-01",
+      "until": "2027-03-31",
+      "reason": "Scanner VLAN is isolated; WMS (legacy) is switched off when the migration to WMS (new) is done.",
+      "change": "CHG-1234",
+      "meta": {},
+      "source": {
+        "file": "landscape/risks.yaml"
+      },
+      "accepted": true,
+      "expired": false,
+      "findings": [
+        "unencrypted-crossing:hand-scanners->wms-legacy:telnet#45,hand-scanners,wms-legacy",
+        "cia-no-auth:hand-scanners->wms-legacy:telnet#45,hand-scanners,wms-legacy"
+      ],
+      "daysLeft": 117
+    },
+    {
+      "id": "R-2026-015",
+      "title": "WMS (legacy) runs on a single server",
+      "owner": "Head of Logistics",
+      "status": "mitigating",
+      "covers": [
+        {
+          "code": "cia-spof",
+          "refs": [
+            "wms-legacy"
+          ]
+        }
+      ],
+      "systems": [],
+      "elements": [],
+      "level": "high",
+      "treatment": "Migration of all picking to WMS (new), planned for Q1 2027",
+      "change": "CHG-1234",
+      "meta": {},
+      "source": {
+        "file": "landscape/risks.yaml"
+      },
+      "accepted": false,
+      "expired": false,
+      "findings": [
+        "cia-spof:wms-legacy"
+      ]
+    },
+    {
+      "id": "R-2026-016",
+      "title": "Label printers only speak raw TCP 9100 without TLS or authentication",
+      "owner": "Head of Logistics",
+      "status": "accepted",
+      "covers": [
+        {
+          "code": [
+            "unencrypted-crossing",
+            "cia-no-auth"
+          ],
+          "to": "label-printers"
+        }
+      ],
+      "systems": [],
+      "elements": [],
+      "level": "medium",
+      "acceptedBy": "Head of Logistics",
+      "acceptedOn": "2026-10-10",
+      "until": "2027-10-31",
+      "reason": "Zebra printers support no TLS on port 9100. Printers sit in their own VLAN; only TMS and WMS may reach them.",
+      "meta": {},
+      "source": {
+        "file": "landscape/risks.yaml"
+      },
+      "accepted": true,
+      "expired": false,
+      "findings": [
+        "unencrypted-crossing:tms-app->label-printers:raw#35,tms-app,label-printers",
+        "unencrypted-crossing:wms-api->label-printers:raw#41,wms-api,label-printers",
+        "cia-no-auth:tms-app->label-printers:raw#35,tms-app,label-printers",
+        "cia-no-auth:wms-api->label-printers:raw#41,wms-api,label-printers"
+      ],
+      "daysLeft": 331
+    },
+    {
+      "id": "R-2026-020",
+      "title": "Only one developer knows the crossdock planner",
+      "description": "Knowledge risk – no documentation, no second maintainer.",
+      "owner": "Head of Logistics",
+      "status": "open",
+      "covers": [],
+      "systems": [
+        "crossdock"
+      ],
+      "elements": [],
+      "level": "medium",
+      "meta": {},
+      "source": {
+        "file": "landscape/risks.yaml"
+      },
+      "accepted": false,
+      "expired": false,
+      "findings": []
+    }
+  ],
+  "exposed": {
+    "reverse-proxy": {
+      "viaRules": [
+        "p-100",
+        "p-101"
+      ],
+      "interfaces": [
+        "https",
+        "http"
+      ]
+    }
+  }
+}

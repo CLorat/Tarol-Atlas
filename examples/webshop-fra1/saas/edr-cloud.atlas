@@ -1,0 +1,8 @@
+element edr-cloud "EDR Cloud Console" {
+  kind saas
+  zone internet
+  icon shield-check
+  tech "EDR vendor SaaS"
+  vendor sentinel
+  interface https { port 443; app https; exposure public }
+}

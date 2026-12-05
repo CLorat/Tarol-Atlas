@@ -1,0 +1,10 @@
+element veeam "Backup Server" {
+  kind backup
+  zone backup
+  tags windows
+  tech "Veeam B&R 12 on Windows Server"
+  owner team-infra
+  ip 10.0.150.10
+  -> vcenter:https { type backup; encrypted; description "VM image backups via vSphere API" }
+  -> backup-nas:smb { type backup; encrypted }
+}

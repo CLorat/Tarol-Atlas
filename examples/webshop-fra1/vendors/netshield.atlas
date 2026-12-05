@@ -1,0 +1,5 @@
+vendor netshield NetShield {
+  roles vendor, support
+  description "Firewalls (HA pairs) and their firmware support"
+  contract { id NS-31; ends 2029-03-31; notice 3m }
+}

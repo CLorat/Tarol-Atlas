@@ -1,0 +1,18 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+  <!--
+    Development only: Atlas with login and editing on one machine (docs/development.md): PostgreSQL and Zitadel containers,
+    the Zitadel setup, a local git repository seeded with the example, and the Atlas server. Needs Docker. Not in
+    Tarol.Atlas.slnx, so the product's build does not restore Aspire.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>tarol-atlas-apphost</UserSecretsId>
+    <!-- Aspire's orchestrator serializes with reflection; the root props turn that off for the product (AOT-ready). -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <ProjectReference Include="../../src/Tarol.Atlas.Server/Tarol.Atlas.Server.csproj" />
+    <ProjectReference Include="../ZitadelSetup/Tarol.Atlas.ZitadelSetup.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,76 @@
+# Port notes: prototype → Tarol Atlas
+
+The prototype (`CLorat/Infra-Viewer`, TypeScript) is the functional reference. The analysis engine
+(`src/Tarol.Atlas.Analysis`) is a statement-by-statement port of its `resolve.ts`, `check.ts`, `cia.ts`, `risk.ts`,
+`access.ts` and `views.ts`; finding codes, messages, order, ratings and risk handling are the same. This page lists every
+deliberate difference.
+
+## How parity is checked
+
+* `PrototypeParityTests` loads the example (`examples/webshop-fra1`, which has grown since the port: vendors, a SaaS
+  system, one file per app and server) and the prototype's original YAML (`tests/fixtures/prototype-yaml/`) and compares
+  the findings, risks and exposure with the prototype's output, frozen in
+  `tests/fixtures/prototype-findings.json` (`check --now 2026-12-04` on the prototype: 31 findings, 0 errors, 16 warnings,
+  8 info, 7 accepted). The codes of Atlas's own vendor checks are left out of the comparison (the prototype's files name no
+  vendors, so its `psp` and `edr-cloud` give `saas-without-vendor`; the test expects exactly those two). A negative test
+  removes firewall rule `c-200` and expects the findings to change. **[verified]**
+* `RoundTripTests`: the prototype's YAML and its plain conversion, frozen in `tests/fixtures/prototype-atlas/`, give the
+  same model file by file. **[verified]**
+* `PrototypeTests` is the prototype's `tests/check.test.ts`, one C# test per vitest case (53 of 54;
+  the JSON-schema case is replaced, see below). **[verified]**
+* `FindingCodeTests` triggers every code the prototype's tests do not, and checks that `docs/language/findings.md` lists
+  exactly the codes the tests trigger. **[verified]**
+* `ui/src/lib/view/graph.test.ts` is the prototype's `tests/layout.test.ts` (layout hints, system filter, isolate), run on
+  `layout.fixture.json`, which `LayoutFixtureTests` keeps equal to a fresh `atlas export` of
+  `tests/fixtures/layout/model.atlas`. Breaking the hint edges in `graph.ts` makes it fail. **[verified]**
+* `ui/src/lib/view/flows.test.ts`: the firewall-rule CSV is byte-equal to the prototype's
+  (`tests/fixtures/prototype-flows.csv`). **[verified]**
+* The viewer was compared with the prototype side by side on the example: the network layout is the same picture
+  (same ELK options and graph). **[verified]** by screenshots; the e2e suite (`ui/e2e/viewer.spec.ts`, 17 tests) drives
+  every feature of the brief on the real server.
+* `tests/status.test.ts` belongs to the live status, which is not ported (see below).
+
+## Differences
+
+| Area | Prototype | Tarol Atlas | Why |
+|---|---|---|---|
+| Source format | YAML | the Atlas DSL (`.atlas`); YAML in the prototype's format is still read | ADR-001: a small language with line/column diagnostics; YAML for migration |
+| Finding location | `refs` only | `file`, `line`, `column` added | the editor, CLI (`file:line:col`) and the viewer can jump to the statement |
+| Language diagnostics | the JSON schema (ajv) in tests, YAML errors as `invalid-file` | parser and schema diagnostics (`syntax-error`, `unknown-property`, …) become findings with the same location | one list of problems; the prototype's schema test is replaced by "the example loads with 0 errors" |
+| Additional codes | – | `missing-icon`, `invalid-aspect`, `syntax-error`, `yaml-syntax`, `unknown-property`, `duplicate-property` are *not rated* like the other model codes | they are about the model, not the landscape |
+| Scalar values | numbers and booleans from YAML | all values are text; numbers are parsed where a number is needed | the DSL has no types; `port 443` and `port "443"` mean the same |
+| Numeric ids | rejected by the schema (ids are strings) | accepted (`id: 42` is the id `42`) | consequence of the above; the id pattern still applies |
+| `meta` values | any JSON | text, lists of text and nested maps | same reason |
+| Risk `until` that is not a date | `new Date(...)` → NaN, never expires | counts as expired (`risk-expired`) | an acceptance that cannot be read must not silently last forever |
+| Grafana links | trailing `/` of the base URL removed once | all trailing `/` removed | robustness; same result for real URLs |
+| YAML end-of-line comments | – (prototype keeps no comments) | `atlas convert` keeps full-line comments, drops end-of-line comments | the YAML library reports no positions for them |
+| Live status (`status.ts`: GLPI, Prometheus, Alertmanager; codes `inventory-*`, `monitoring-*`, `alert-firing`, `target-down`, `status-stale`, `profile-count`) | built in | not ported; an extension point (`IStatusProvider`, see [extensions.md](extensions.md)). The codes stay reserved and *not rated*, so a provider can report them unchanged | the brief puts live status out of scope |
+| Dates | `new Date()` in the local time zone | `DateOnly` (`--now`, `AnalyzeOptions.Now`), default today (UTC) | deterministic checks and tests |
+| JSON | the analysis object as is | camelCase, `null` omitted, source-generated (`AtlasJson`) | Native AOT; same field names as the prototype |
+| Views | `serverView` / `systemView` return the analysis with a `view` field | the same (`Views.ServerView`, `Views.SystemView`, `Views.RequiredFlows`, `Views.FlowsCsv`) | – |
+| Vendors | – | `vendor` construct (roles `vendor`, `saas-provider`, `hosting`, `support`, `supplier`, `contractor`; contract, `dpa`), `vendor` / `support-by` on systems and elements; codes `saas-without-vendor`, `contract-notice`, `contract-expired`, `vendor-without-dpa` | the owner's request (2026-12): who the landscape depends on outside the company |
+| SaaS | an element of kind `saas` | also a system with `hosting saas`; without elements of its own it is drawn and checked as one `saas` element with the system's id | the owner's request: a SaaS is an application, not only a box in the internet |
+| `cia-zone` | reported for every element in a low, partner or untrusted zone | not for elements of kind `saas`: they run in the internet by nature; `vendor-without-dpa` checks what protects their data | otherwise every confidential SaaS is a finding nobody can fix |
+| File layout | free; the example is one file per topic | still free; the recommended layout is one file per app, server and vendor ([language/layout.md](language/layout.md)), `atlas split` moves a landscape into it, the editor follows it; the example is split | the owner's request: someone reading only the repository finds every app and server by name |
+| Unnamed connection ids | `from->to#N`, numbered in load order | the same; the impact analysis compares them as `from->to` (`from->to (2)` for the second), and the parity, CSV and API tests compare them without `#N` and the rows sorted, because splitting the example into more files changed the load order | an added file or connection must not show every later connection as changed |
+| Impact of nested values | – (no impact analysis) | a changed nested value is listed per field (`contract.ends`, `cia.c`), not as JSON | readable pull request descriptions |
+
+## Viewer differences
+
+| Area | Prototype | Tarol Atlas | Why |
+|---|---|---|---|
+| Data | Vite plugin reads the YAML and runs the analysis in the dev server | `/api/landscape` and `/api/views/{network,systems,servers}` from the server, through `@clorat/tarol-client` (ETags) | ADR-002: the server owns the analysis |
+| Reload | Vite HMR on a file change | server-sent events (`/api/events`, `revision`), the viewer reloads the views and keeps zoom, selection and filters | works in production, not only in development |
+| Load errors | the dev server's error overlay | an error card with "Try again"; a stale-data banner when the server cannot read the folder; syntax errors are findings with `file:line` | operators see what is wrong without a console |
+| Empty start | – | an onboarding card: configure `Atlas:Source:Path`, or load the example (`POST /api/example`, only when `Atlas:ExamplePath` is set) | first run |
+| Live status | status dots, GLPI / Prometheus / Alertmanager panels | not shown (no provider); an extension point (see above) | out of scope |
+| Framework | React (`src/viewer/*.tsx`) | Svelte 5 (runes) on Tarol-Svelte | ADR-002; the logic files (`graph.ts`, `display.ts`, `theme.ts`) are ported nearly unchanged, the components are rewritten |
+| Icons | `lucide-react` `icons`: the whole set in the main bundle | Lucide (`lucide@1.87.0`, ISC): the icons the viewer itself uses are bundled; any other `icon` name in a model loads the full set once, lazily (`lucide-all` chunk: 474 kB, 105.7 kB gzip) | the first paint does not wait for 1 600 unused icons |
+| Display settings | `localStorage` key `infra-viewer.display` | `tarol-atlas.display`; the prototype's `live` option is gone | product name; no live status |
+| Deep links | `view`, `focus` | `view`, `focus`, `select`, `aspect`, `q`, `exposure` | a link reproduces what one sees |
+| Keyboard | `Esc`, `f`, `/` | `/`, `Esc`, `f`, `+`/`-`, `1`/`2`/`3` (views), `a` (attack surface), `c` (checks), `r` (risks), `?` (help), arrows (pan); every box is a focusable button with `aria-label` and `aria-expanded`; panels are labelled regions | accessibility (phase 6) |
+| Collapse | double-click | double-click or the `−`/`+` button, which is keyboard-reachable | accessibility |
+| Box markup | a box's `<g>` contains its children | a box is a wrapper with a *face* button (its own rectangle and texts) and, next to it, its toggles and children | nested buttons are not accessible (axe `nested-interactive`) |
+| Status colours as text | the palette colour | `readable()`: darkened to 4.5:1 where it is text; strokes and fills unchanged | WCAG AA contrast |
+| Large diagrams | the same ELK settings at any size, on the main thread (37 s for 500 elements / 2000 connections, the page frozen) | above 600 edges ELK's fast settings and no space for edge labels; ELK in a web worker | the performance target (< 3 s) |
+| ELK failure | an error | one retry without port constraints (works around an elkjs 0.12.2 crash in vertical layouts of large graphs), and a note | the picture is more useful than an error |

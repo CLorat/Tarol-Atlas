@@ -1,0 +1,313 @@
+{
+  "landscape": {
+    "title": "Landscape",
+    "zones": [
+      {
+        "id": "a",
+        "name": "a",
+        "trust": "medium",
+        "cidrs": ["10.1.0.0/24"],
+        "microsegmented": false,
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 5, "column": 1 }
+      },
+      {
+        "id": "b",
+        "name": "b",
+        "trust": "medium",
+        "cidrs": ["10.2.0.0/24"],
+        "microsegmented": false,
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 6, "column": 1 }
+      },
+      {
+        "id": "c",
+        "name": "c",
+        "trust": "medium",
+        "cidrs": ["10.3.0.0/24"],
+        "microsegmented": false,
+        "layout": { "after": ["b"], "before": [] },
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 7, "column": 1 }
+      }
+    ],
+    "elements": [
+      {
+        "id": "host",
+        "name": "host",
+        "kind": "host",
+        "aspectRefs": [],
+        "systems": [],
+        "zone": "a",
+        "ips": [],
+        "tags": [],
+        "interfaces": [],
+        "links": {},
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 13, "column": 1 },
+        "cia": { "c": "normal", "i": "normal", "a": "normal", "why": { "c": [], "i": [], "a": [] } }
+      },
+      {
+        "id": "web",
+        "name": "web",
+        "kind": "service",
+        "aspectRefs": [],
+        "systems": ["shop"],
+        "zone": "a",
+        "parent": "host",
+        "ips": [],
+        "tags": [],
+        "interfaces": [],
+        "links": {},
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 16, "column": 3 },
+        "cia": { "c": "normal", "i": "normal", "a": "normal", "why": { "c": [], "i": [], "a": [] } }
+      },
+      {
+        "id": "pick",
+        "name": "pick",
+        "kind": "service",
+        "aspectRefs": [],
+        "systems": ["wms"],
+        "zone": "a",
+        "parent": "host",
+        "ips": [],
+        "tags": [],
+        "interfaces": [],
+        "links": {},
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 17, "column": 3 },
+        "cia": { "c": "normal", "i": "normal", "a": "normal", "why": { "c": [], "i": [], "a": [] } }
+      },
+      {
+        "id": "db",
+        "name": "db",
+        "kind": "service",
+        "aspectRefs": [],
+        "systems": ["shop", "wms"],
+        "zone": "b",
+        "ips": [],
+        "tags": [],
+        "interfaces": [],
+        "links": {},
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 19, "column": 1 },
+        "cia": { "c": "normal", "i": "normal", "a": "normal", "why": { "c": [], "i": [], "a": [] } }
+      },
+      {
+        "id": "mon",
+        "name": "mon",
+        "kind": "service",
+        "aspectRefs": [],
+        "systems": [],
+        "zone": "c",
+        "ips": [],
+        "tags": [],
+        "interfaces": [],
+        "links": {},
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 20, "column": 1 },
+        "layout": { "after": [], "before": [], "column": "first", "hidden": true }
+      },
+      {
+        "id": "legacy",
+        "name": "legacy",
+        "kind": "service",
+        "aspectRefs": [],
+        "systems": ["old"],
+        "zone": "c",
+        "ips": [],
+        "tags": [],
+        "interfaces": [],
+        "links": {},
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 21, "column": 1 },
+        "cia": { "c": "normal", "i": "normal", "a": "normal", "why": { "c": [], "i": [], "a": [] } }
+      },
+      {
+        "id": "lonely",
+        "name": "lonely",
+        "kind": "service",
+        "aspectRefs": [],
+        "systems": [],
+        "zone": "b",
+        "ips": [],
+        "tags": [],
+        "interfaces": [],
+        "links": {},
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 22, "column": 1 },
+        "layout": { "after": ["nope"], "before": [] }
+      }
+    ],
+    "connections": [
+      {
+        "id": "web-\u003Edb#1",
+        "from": "web",
+        "to": "db",
+        "type": "sync",
+        "protocol": "tcp",
+        "ports": [],
+        "data": [],
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 24, "column": 1 }
+      },
+      {
+        "id": "pick-\u003Edb#2",
+        "from": "pick",
+        "to": "db",
+        "type": "sync",
+        "protocol": "tcp",
+        "ports": [],
+        "data": [],
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 25, "column": 1 }
+      },
+      {
+        "id": "mon-\u003Eweb#3",
+        "from": "mon",
+        "to": "web",
+        "type": "monitoring",
+        "protocol": "tcp",
+        "ports": [],
+        "data": [],
+        "meta": {},
+        "source": { "file": "model.atlas", "line": 26, "column": 1 }
+      }
+    ],
+    "firewall": [],
+    "policies": [],
+    "aspects": [],
+    "systems": [
+      {
+        "id": "shop",
+        "name": "shop",
+        "color": "#2563eb",
+        "links": {},
+        "meta": {},
+        "members": ["web", "db"],
+        "source": { "file": "model.atlas", "line": 9, "column": 1 },
+        "cia": { "c": "normal", "i": "normal", "a": "normal", "why": { "c": [], "i": [], "a": [] } },
+        "processes": [],
+        "hidden": false
+      },
+      {
+        "id": "wms",
+        "name": "wms",
+        "color": "#db2777",
+        "links": {},
+        "meta": {},
+        "members": ["pick", "db"],
+        "source": { "file": "model.atlas", "line": 10, "column": 1 },
+        "cia": { "c": "normal", "i": "normal", "a": "normal", "why": { "c": [], "i": [], "a": [] } },
+        "processes": [],
+        "hidden": false
+      },
+      {
+        "id": "old",
+        "name": "old",
+        "color": "#059669",
+        "links": {},
+        "meta": {},
+        "members": ["legacy"],
+        "source": { "file": "model.atlas", "line": 11, "column": 1 },
+        "cia": { "c": "normal", "i": "normal", "a": "normal", "why": { "c": [], "i": [], "a": [] } },
+        "processes": [],
+        "hidden": true
+      }
+    ],
+    "processes": [],
+    "risks": [],
+    "roles": [],
+    "profiles": [],
+    "vpns": [],
+    "vendors": [],
+    "baselines": {},
+    "integrations": {},
+    "diagram": { "direction": "down", "spacing": "compact" }
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "connection-not-allowed",
+      "message": "web \u2192 db (tcp/any) crosses a \u2192 b but no firewall rule allows it",
+      "refs": ["web-\u003Edb#1", "web", "db"],
+      "file": "model.atlas",
+      "line": 24,
+      "column": 1,
+      "key": "connection-not-allowed:web-\u003Edb#1,web,db",
+      "rating": { "level": "medium", "impact": "normal", "dims": ["a"] }
+    },
+    {
+      "severity": "error",
+      "code": "connection-not-allowed",
+      "message": "pick \u2192 db (tcp/any) crosses a \u2192 b but no firewall rule allows it",
+      "refs": ["pick-\u003Edb#2", "pick", "db"],
+      "file": "model.atlas",
+      "line": 25,
+      "column": 1,
+      "key": "connection-not-allowed:pick-\u003Edb#2,pick,db",
+      "rating": { "level": "medium", "impact": "normal", "dims": ["a"] }
+    },
+    {
+      "severity": "error",
+      "code": "connection-not-allowed",
+      "message": "mon \u2192 web (tcp/any) crosses c \u2192 a but no firewall rule allows it",
+      "refs": ["mon-\u003Eweb#3", "mon", "web"],
+      "file": "model.atlas",
+      "line": 26,
+      "column": 1,
+      "key": "connection-not-allowed:mon-\u003Eweb#3,mon,web",
+      "rating": { "level": "medium", "impact": "normal", "dims": ["a"] }
+    },
+    {
+      "severity": "warning",
+      "code": "connection-any-port",
+      "message": "web \u2192 db (tcp/any) has no port \u2013 declare an interface or port",
+      "refs": ["web-\u003Edb#1", "web", "db"],
+      "file": "model.atlas",
+      "line": 24,
+      "column": 1,
+      "key": "connection-any-port:web-\u003Edb#1,web,db",
+      "rating": { "level": "low", "impact": "normal", "dims": ["c", "i", "a"] }
+    },
+    {
+      "severity": "warning",
+      "code": "connection-any-port",
+      "message": "pick \u2192 db (tcp/any) has no port \u2013 declare an interface or port",
+      "refs": ["pick-\u003Edb#2", "pick", "db"],
+      "file": "model.atlas",
+      "line": 25,
+      "column": 1,
+      "key": "connection-any-port:pick-\u003Edb#2,pick,db",
+      "rating": { "level": "low", "impact": "normal", "dims": ["c", "i", "a"] }
+    },
+    {
+      "severity": "warning",
+      "code": "connection-any-port",
+      "message": "mon \u2192 web (tcp/any) has no port \u2013 declare an interface or port",
+      "refs": ["mon-\u003Eweb#3", "mon", "web"],
+      "file": "model.atlas",
+      "line": 26,
+      "column": 1,
+      "key": "connection-any-port:mon-\u003Eweb#3,mon,web",
+      "rating": { "level": "low", "impact": "normal", "dims": ["c", "i", "a"] }
+    },
+    {
+      "severity": "warning",
+      "code": "unknown-ref",
+      "message": "element lonely: layout refers to unknown element or zone \u0022nope\u0022",
+      "refs": [],
+      "file": "model.atlas",
+      "line": 22,
+      "column": 26,
+      "key": "unknown-ref:"
+    }
+  ],
+  "connectionRules": { "web-\u003Edb#1": [], "pick-\u003Edb#2": [], "mon-\u003Eweb#3": [] },
+  "connectionFiltered": { "web-\u003Edb#1": true, "pick-\u003Edb#2": true, "mon-\u003Eweb#3": true },
+  "ruleUsage": {},
+  "exposed": {},
+  "reachability": [],
+  "asOf": "2026-12-04"
+}

@@ -1,0 +1,19 @@
+policy no-internet-to-db {
+  description "The database VLAN must never be reachable from the internet"
+  deny { from internet; to db }
+}
+
+policy no-dmz-to-db {
+  description "DMZ systems must go through the application tier"
+  deny { from dmz; to db }
+}
+
+policy no-dmz-to-mgmt {
+  description "Nothing in the DMZ may reach the management network"
+  deny { from dmz; to mgmt }
+}
+
+policy tls-from-outside {
+  description "Traffic from outside the datacenter must be encrypted"
+  require-encryption { from internet, partner-net; to any }
+}

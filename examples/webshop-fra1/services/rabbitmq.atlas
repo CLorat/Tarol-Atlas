@@ -1,0 +1,11 @@
+element rabbitmq "Message Broker" {
+  kind queue
+  systems webshop, wms-new
+  redundancy cluster
+  inventory mq-01, mq-02, mq-03
+  monitor mq-01:15692, mq-02:15692, mq-03:15692
+  zone db
+  tech "RabbitMQ 3.13 cluster"
+  ip 10.0.130.20
+  interface amqps { port 5671; app amqps; exposure internal }
+}

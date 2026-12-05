@@ -1,0 +1,64 @@
+// Cross-cutting concerns: things that touch (almost) every system.
+// Each member gets a generated connection to/from the target, checked against the
+// firewall like any other. Elements matched by `expect` but not covered are gaps.
+// Elements can opt in/out with `aspects id` / `aspects "!id"`.
+
+aspect soc-logging "SOC log forwarding" {
+  description "Every server and network device ships its logs to the SIEM"
+  icon radar
+  color #be123c
+  target siem:syslog
+  direction push
+  type monitoring
+  encrypted
+  members { zones dc; kinds host, firewall, loadbalancer, proxy, mail, directory, fileshare, cluster, backup }
+  expect { zones dc; kinds host, firewall, loadbalancer, proxy, mail, directory, fileshare, cluster, backup }
+}
+
+aspect edr "EDR agent" {
+  description "Endpoint detection & response agent reporting to the vendor cloud"
+  icon shield-check
+  color #9333ea
+  target edr-cloud:https
+  direction push
+  type monitoring
+  encrypted
+  members { zones dc; kinds host, directory, fileshare, backup, mail, proxy, loadbalancer; exclude esx-01, esx-02 }
+  expect { tags windows }
+}
+
+aspect ad-join "Active Directory domain members" {
+  icon key-round
+  color #ca8a04
+  target dc-01:kerberos
+  direction push
+  type auth
+  encrypted
+  members { tags windows }
+  expect { tags windows }
+}
+
+aspect node-monitoring "Infrastructure monitoring" {
+  description "Prometheus scrapes the node exporter on every server"
+  icon activity
+  color #0891b2
+  target prometheus
+  direction pull
+  interface node-exporter { port 9100; app https; exposure internal }
+  type monitoring
+  encrypted
+
+  members {
+    zones dc
+    kinds host, cluster, directory, fileshare, backup, proxy, mail, loadbalancer, security
+    exclude esx-01, esx-02
+  }
+}
+
+aspect vm-backup Backup {
+  description "VM image backups (Veeam) or database-native backups"
+  icon archive
+  color #4d7c0f
+  members { runs-on esx-01, esx-02; ids orders-db }
+  expect { kinds database, fileshare, directory; exclude orders-db-replica }
+}
