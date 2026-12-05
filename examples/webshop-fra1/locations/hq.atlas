@@ -1,0 +1,11 @@
+// The head office: the office LAN and the privileged access workstations (device profiles in access.atlas).
+
+site hq "Head office" {
+  address "Frankfurt am Main"
+
+  building hq-main "Main building" {
+    floor hq-3 "3rd floor" {
+      room hq-3-it "Comms room 3.01"
+    }
+  }
+}

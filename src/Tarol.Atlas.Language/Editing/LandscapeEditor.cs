@@ -172,23 +172,37 @@ public static class LandscapeEditor
                 $"{step.Kind} {step.Id} is declared {matches.Count} times: {string.Join(", ", matches.Select(m => m.Item.Span))}"),
         };
 
-        /// <summary>Items of the kind in <paramref name="map"/>, and nested in them (zones in zones, elements in elements).</summary>
+        /// <summary>
+        /// Items of the kind in <paramref name="map"/>, and nested in them (zones in zones, elements in elements, a rack in
+        /// any location).
+        /// </summary>
         private static void Walk(string file, MapNode map, TypeDef type, ItemKey step, List<Found> matches)
         {
-            if (ItemField(type, step.Kind) is not { } field)
+            var field = ItemField(type, step.Kind);
+            if (field is not null)
             {
-                return;
+                var items = ItemsOf(map, field);
+                for (var i = 0; i < items.Count; i++)
+                {
+                    if (Matches(items[i], field.Type!, i, step.Id))
+                    {
+                        matches.Add(new Found(file, map, field, items[i]));
+                    }
+
+                    Walk(file, items[i], field.Type!, step, matches);
+                }
             }
 
-            var items = ItemsOf(map, field);
-            for (var i = 0; i < items.Count; i++)
+            // locations nest across levels: a rack is found in its room, floor, building and site
+            if (field?.Type == Schema.Location || (type == Schema.Location && Schema.LocationLevels.Contains(step.Kind)))
             {
-                if (Matches(items[i], field.Type!, i, step.Id))
+                foreach (var other in type.Fields.Where(f => f is { Kind: FieldKind.Items } && f.Type == Schema.Location && f != field))
                 {
-                    matches.Add(new Found(file, map, field, items[i]));
+                    foreach (var item in ItemsOf(map, other))
+                    {
+                        Walk(file, item, Schema.Location, step, matches);
+                    }
                 }
-
-                Walk(file, items[i], field.Type!, step, matches);
             }
         }
 
@@ -599,8 +613,8 @@ public static class LandscapeEditor
 
         /// <summary>
         /// The file for a new top-level item. In a landscape that uses <see cref="FileLayout"/>, a system, vendor or element
-        /// gets the file the layout gives it (its own, its app's, or a shared service's) and a connection goes to its source's
-        /// file. Otherwise, and for the constructs kept by topic: an element goes where most elements of its zone are; otherwise
+        /// gets the file the layout gives it (its own, its app's, or a shared service's), a connection goes to its source's
+        /// file and a location to its parent's file (else its own, <c>locations/&lt;id&gt;.atlas</c>). Otherwise, and for the constructs kept by topic: an element goes where most elements of its zone are; otherwise
         /// the file with most items of the kind; else a new file named after the kind (<c>zones.atlas</c>, in the layout the
         /// topic file). YAML files are never chosen.
         /// </summary>
@@ -644,6 +658,9 @@ public static class LandscapeEditor
                 ("vendor", not null) => FileLayout.VendorFile(id),
                 ("element", not null) => FileLayout.ElementHome(id, Value("kind"), Values("systems"), Hosting) ?? FileLayout.ServiceFile(id),
                 ("connection", _) => Value("from") is { } from ? FileOf("element", from.Split(':')[0]) : null,
+                _ when type == Schema.Location && id is not null => Value("parent") is { } parent
+                    ? Schema.LocationLevels.Select(level => FileOf(level, parent)).FirstOrDefault(f => f is not null) ?? FileLayout.LocationFile(id)
+                    : FileLayout.LocationFile(id),
                 _ => null,
             };
         }

@@ -12,7 +12,8 @@ recommended layout: one file per app, server and vendor ([docs/language/layout.m
 | `servers/` | hosts, VMs and the Kubernetes cluster; what runs on them is in the apps' files (`runs-on esx-01`) |
 | `services/` | services several apps share: directory, mail relay, monitoring, backup, message broker … |
 | `network/` | zones, firewall rules, policies, VPNs, and the firewalls and proxy themselves |
-| `external/`, `devices/` | customers, partners and the internet; printers and hand scanners |
+| `external/`, `devices/` | customers, partners and the internet; printers, hand scanners, the dock cameras and their recorder |
+| `locations/` | where the hardware stands: the data centre FRA-1, the Hamburg warehouse and the head office, down to rooms and racks |
 | `vendors/` | the vendors, suppliers, hosters and contractors, with their contracts |
 | `access.atlas`, `aspects.atlas`, `processes.atlas`, `risks.atlas` | roles and device profiles, cross-cutting checks, business processes, accepted risks |
 

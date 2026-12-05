@@ -16,7 +16,17 @@ public static class Vocabulary
         "person", "external", "system", "service", "webapp", "database", "queue", "cache", "storage",
         "loadbalancer", "gateway", "firewall", "host", "vm", "cluster", "namespace", "container", "function", "saas",
         "fileshare", "directory", "security", "monitoring", "backup", "mail", "proxy", "router", "switch", "vpn",
-        "printer", "scanner", "device", "laptop", "desktop", "smartphone", "tablet",
+        "printer", "scanner", "device", "laptop", "desktop", "smartphone", "tablet", "camera", "plc", "sensor", "access-point",
+    ];
+
+    /// <summary>
+    /// The kinds that are hardware with a place of their own, so they take a <c>location</c>. Every other kind (services,
+    /// databases, VMs, clusters, SaaS, people …) is placed by the hardware it runs on (<c>location-on-logical</c>).
+    /// </summary>
+    public static readonly IReadOnlyList<string> PhysicalKinds =
+    [
+        "host", "storage", "firewall", "router", "switch", "loadbalancer", "gateway", "proxy", "vpn", "access-point",
+        "printer", "scanner", "device", "laptop", "desktop", "smartphone", "tablet", "camera", "plc", "sensor",
     ];
 
     public static readonly IReadOnlyList<string> DeviceKinds = ["laptop", "desktop", "smartphone", "tablet", "scanner", "device"];
@@ -59,7 +69,7 @@ public static class Vocabulary
 
     /// <summary>
     /// The kinds of items a reference property names: (construct, node key) → <c>zone</c>, <c>element</c>, <c>interface</c>
-    /// (<c>element:interface</c>), <c>system</c>, <c>aspect</c>, <c>profile</c>, <c>role</c>, <c>vendor</c>.
+    /// (<c>element:interface</c>), <c>system</c>, <c>aspect</c>, <c>profile</c>, <c>role</c>, <c>vendor</c>, <c>location</c>.
     /// </summary>
     public static IReadOnlyList<string> ReferencesOf(TypeDef type, string key)
     {
@@ -78,6 +88,7 @@ public static class Vocabulary
             ("role", "profiles") or ("pool", "profile") => ["profile"],
             ("profile", "roles") => ["role"],
             ("system" or "element", "vendor" or "supportBy") => ["vendor"],
+            ("element", "location") or ("location", "parent") => ["location"],
             _ => [],
         };
     }

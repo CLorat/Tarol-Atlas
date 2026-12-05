@@ -4,9 +4,10 @@
 element pg-01 "pg-01 (physical)" {
   kind host
   zone db
+  location fra1-c12
   tech "Dell R750, Rocky Linux 9"
   vendor serverworks
   support-by rhein-it
   ip 10.0.130.11
-  meta { rack C12; U 20-21; serial ABC123 }
+  meta { U 20-21; serial ABC123 }
 }

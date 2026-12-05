@@ -181,6 +181,65 @@ public sealed class LayoutTests
     }
 
     [Fact]
+    public void Split_Gives_Each_Site_A_File_With_Everything_In_It()
+    {
+        List<(string Path, string Text)> files =
+        [
+            ("topics.atlas", Topics + """
+                rack fra1-r02 "Rack R02" { parent fra1-sr1 }
+                site fra1 "FRA-1" {
+                  room fra1-sr1 "Server room" { rack fra1-r01 }
+                }
+                room lonely "A room of no site"
+                element cam Camera { kind camera; zone app; location lonely }
+                element ap "Access point" { kind access-point; zone app }
+
+                """),
+        ];
+
+        var moves = FileLayout.Plan(files).OfType<MoveItem>().Select(m => $"{m.Item} → {m.File}").ToList();
+        moves.ShouldContain("site:fra1 → locations/fra1.atlas");
+        moves.ShouldContain("rack:fra1-r02 → locations/fra1.atlas");
+        moves.ShouldContain("room:lonely → locations/lonely.atlas");
+        moves.ShouldContain("element:cam → devices/cam.atlas");
+        moves.ShouldContain("element:ap → network/ap.atlas");
+        moves.IndexOf("site:fra1 → locations/fra1.atlas").ShouldBeLessThan(moves.IndexOf("rack:fra1-r02 → locations/fra1.atlas"), "the site heads its file");
+
+        var split = Split(files);
+        split["locations/fra1.atlas"].ShouldBe("""
+            site fra1 FRA-1 {
+              room fra1-sr1 "Server room" {
+                rack fra1-r01
+              }
+            }
+
+            rack fra1-r02 "Rack R02" {
+              parent fra1-sr1
+            }
+
+            """.Replace("\r\n", "\n", StringComparison.Ordinal));
+        FileLayout.Plan(split.Select(f => (f.Key, f.Value))).ShouldBeEmpty();
+
+        // the editor: a new site gets its own file, a building declared with a parent goes to its parent's file
+        var inLayout = split.Select(f => (f.Key, f.Value)).ToList();
+        Added(inLayout, new AddItem("site", [V("id", "hh"), V("name", "Hamburg")])).ShouldBe("locations/hh.atlas");
+        Added(inLayout, new AddItem("rack", [V("id", "fra1-r03"), V("parent", "fra1-sr1")])).ShouldBe("locations/fra1.atlas");
+        Added(inLayout, new AddItem("rack", [V("id", "x-r1"), V("parent", "nowhere")])).ShouldBe("locations/x-r1.atlas");
+    }
+
+    [Fact]
+    public void A_Nested_Location_Is_Found_By_Its_Id()
+    {
+        List<(string Path, string Text)> files = [("locations/fra1.atlas", "site fra1 { building a { floor a0 { room sr1 { rack r1 } } } }\n")];
+
+        var result = LandscapeEditor.Apply(files, new SetProperty(ItemPath.Of("rack", "r1"), "description", ["42 U"]));
+
+        result.Error.ShouldBeNull(result.Error?.Message);
+        result.Files.Single().Text.ShouldContain("description \"42 U\"");
+        ItemReader.Read(files, ItemPath.Of("rack", "r1")).ShouldNotBeNull().Path.ShouldBe("rack:r1");
+    }
+
+    [Fact]
     public void Without_The_Layout_The_Editor_Keeps_Topic_Files()
     {
         Added(Files, new AddItem("system", [V("id", "crm")])).ShouldBe("topics.atlas");

@@ -1,6 +1,7 @@
 element fw-core "Core Firewall" {
   kind firewall
   zone mgmt
+  location fra1-c09
   tech "FortiGate HA pair"
   ip 10.0.190.2
   vendor netshield

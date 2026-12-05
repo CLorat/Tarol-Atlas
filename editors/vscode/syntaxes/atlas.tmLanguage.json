@@ -18,7 +18,7 @@
     },
     "declaration": {
       "comment": "keyword, then the id (header values)",
-      "match": "(?<=^|[\\s{;])(zone|element|system|process|rule|policy|aspect|risk|role|profile|vpn|interface|pool|site|access|covers)(?:\\s+([A-Za-z0-9][A-Za-z0-9_.:\\-]*))?(?=[\\s{;]|$)",
+      "match": "(?<=^|[\\s{;])(zone|element|system|process|rule|policy|aspect|risk|role|profile|vpn|interface|pool|site|building|floor|room|rack|access|covers)(?:\\s+([A-Za-z0-9][A-Za-z0-9_.:\\-]*))?(?=[\\s{;]|$)",
       "captures": {
         "1": { "name": "keyword.declaration.atlas" },
         "2": { "name": "entity.name.type.atlas" }

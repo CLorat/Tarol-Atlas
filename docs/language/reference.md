@@ -39,6 +39,7 @@ rule c-120 {
 | `diagram { direction right\|down; spacing compact\|normal\|wide; detail simple\|detailed }` | Viewer defaults. |
 | `integrations { … }` | Where live data will come from (free block, no secrets). See [extensions](../extensions.md). |
 | `zone`, `element`, `system`, `process`, `rule`, `policy`, `aspect`, `risk`, `role`, `profile`, `vpn`, `vendor` | Declarations below. |
+| `site`, `building`, `floor`, `room`, `rack` | Physical locations (see Physical locations). |
 | `<from> -> <to> { … }` | A connection between two elements (see Connections). |
 | `baseline <level> <control>, …` | Device controls required at protection level `normal`, `high` or `very-high`. |
 
@@ -84,8 +85,9 @@ element k8s-prod "Kubernetes prod" {
 
 | Property | Value |
 |---|---|
-| `kind` | `person`, `external`, `system`, `service`, `webapp`, `database`, `queue`, `cache`, `storage`, `loadbalancer`, `gateway`, `firewall`, `host`, `vm`, `cluster`, `namespace`, `container`, `function`, `saas`, `fileshare`, `directory`, `security`, `monitoring`, `backup`, `mail`, `proxy`, `router`, `switch`, `vpn`, `printer`, `scanner`, `device`, `laptop`, `desktop`, `smartphone`, `tablet`. |
+| `kind` | `person`, `external`, `system`, `service`, `webapp`, `database`, `queue`, `cache`, `storage`, `loadbalancer`, `gateway`, `firewall`, `host`, `vm`, `cluster`, `namespace`, `container`, `function`, `saas`, `fileshare`, `directory`, `security`, `monitoring`, `backup`, `mail`, `proxy`, `router`, `switch`, `vpn`, `printer`, `scanner`, `device`, `laptop`, `desktop`, `smartphone`, `tablet`, `camera`, `plc`, `sensor`, `access-point`. |
 | `zone` | Network zone. Inherited from the parent element when left out. |
+| `location` | Where the hardware stands: a site, building, floor, room or rack id (see Physical locations). Only for hardware kinds; what is nested in or runs on an element is placed by it. |
 | `runs-on` | The element this one runs on (host, cluster …), when it is not nested. |
 | `element` | A nested element: it runs on this one. |
 | `interface <id> [name] { … }` | What the element offers: `protocol tcp\|udp\|icmp\|any`, `port 443` (list or range `8000-8100`), `app https`, `exposure public\|partner\|internal\|private`, `endpoint`, `description`, `meta`. |
@@ -99,6 +101,47 @@ element k8s-prod "Kubernetes prod" {
 | `cia { c …; i …; a … }`, `cia-reason` | Protection needs `normal`, `high`, `very-high`; lowering inherited needs requires `cia-reason`. |
 | `inventory`, `monitor` | Asset names / monitoring instances for live status; `false` when the element is not inventoried / monitored. |
 | `icon`, `description`, `layout`, `links`, `meta` | See Common properties. |
+
+## Physical locations
+
+Where hardware stands: a **site** (a campus, a data centre, a warehouse) › **building** › **floor** › **room** › **rack**.
+Each level has its own statement; a location nests the levels below it. Levels may be skipped (a rack directly in a
+site, a room without a floor), but a location never contains its own or a higher level (`location-level`).
+
+```atlas
+site fra1 "Datacenter FRA-1" {
+  address "Frankfurt am Main"
+  building fra1-a "Building A" {
+    floor fra1-a-0 "Ground floor" {
+      room fra1-sr1 "Server room 0.12" {
+        rack fra1-r01 "Rack R01"
+      }
+    }
+  }
+}
+
+rack fra1-r02 "Rack R02" { parent fra1-sr1 }   // declared on its own, e.g. in another file
+
+element esx-01 "ESXi host 1" { kind host; zone mgmt; location fra1-r01 }
+element cam-dock "Dock camera" { kind camera; zone mgmt; location fra1-sr1 }
+```
+
+| Property | Value |
+|---|---|
+| `building`, `floor`, `room`, `rack` | A nested location, one level or more below this one. |
+| `parent` | The location this one is in, instead of nesting the declaration (another file may declare it). |
+| `address` | Postal address or other text, mostly for sites. |
+| `icon`, `description`, `links`, `meta` | See Common properties. |
+
+Location ids are separate from element ids (a site `fra1` and an element `fra1` may coexist) and unique across all levels.
+An element names its place with `location <id>` – any level, as precise as known. Only hardware takes a location: kinds
+`host`, `storage`, `firewall`, `router`, `switch`, `loadbalancer`, `gateway`, `proxy`, `vpn`, `access-point`, `printer`,
+`scanner`, `device`, `laptop`, `desktop`, `smartphone`, `tablet`, `camera`, `plc`, `sensor`. Everything else (a service, a
+database, a VM, a cluster, a SaaS, a person …) is placed by the hardware it runs on; a `location` on it is the warning
+`location-on-logical`. Elements nested in or running on (`runs-on`) another element inherit its place: the viewer follows
+the chain, so the model writes the location once, on the hardware. In the analysis JSON, `landscape.locations` lists the
+locations in declaration order, every parent before its children, each with its `level`; an element's `location` is what
+it declares.
 
 ## Connections
 
@@ -265,7 +308,7 @@ vpn vpn-office "Office VPN" { type point-to-site; gateway fw-perimeter; auth mfa
 atlas check <folder>        # diagnostics and findings, exit code 1 on errors
 atlas format <folder|file>  # rewrites files in the canonical layout; --check only reports
 atlas convert <yaml…> -o <folder>   # prototype YAML → .atlas, comments kept
-atlas split <folder>        # one file per app, server and vendor (layout.md); --check only lists the moves
+atlas split <folder>        # one file per app, server, vendor and site (layout.md); --check only lists the moves
 ```
 
 Files can be arranged freely: Atlas reads all `.atlas` files of the folder and its subfolders, and ids are global. The

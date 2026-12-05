@@ -1,0 +1,11 @@
+// Video surveillance of the dock doors. The recorder pulls the streams; both stay in the
+// video VLAN, so no firewall rule is involved.
+
+element cam-dock "Dock cameras (×6)" {
+  kind camera
+  zone wh-video
+  location hh-dock
+  tech "Axis P1468, PoE"
+  ip 10.41.30.16/29
+  interface rtsp { port 554; app rtsp; exposure private; description "video stream" }
+}

@@ -160,5 +160,19 @@ public static class LandscapeLoader
         {
             Fix(a);
         }
+
+        void Locations(MapNode node)
+        {
+            foreach (var level in Schema.LocationLevels)
+            {
+                foreach (var l in node.Items(level + "s"))
+                {
+                    Fix(l);
+                    Locations(l);
+                }
+            }
+        }
+
+        Locations(file.Root);
     }
 }

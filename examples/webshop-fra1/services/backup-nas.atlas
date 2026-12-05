@@ -1,6 +1,7 @@
 element backup-nas "Backup NAS (immutable)" {
   kind storage
   zone backup
+  location fra1-b01
   tech "Hardened Linux repository"
   ip 10.0.150.20
   interface smb { port 445; app smb; exposure private }

@@ -1,0 +1,25 @@
+// The data centre in Frankfurt: where the servers, storage and firewalls stand.
+// Elements name their place with `location <id>`; what runs on them (VMs, databases, apps)
+// is placed by the hardware it runs on and names no location of its own.
+
+site fra1 "Datacenter FRA-1" {
+  address "Frankfurt am Main"
+  description "Own data centre, operated in-house"
+
+  building fra1-a "Building A" {
+    floor fra1-a-0 "Ground floor" {
+      room fra1-sr1 "Server room 0.12" {
+        rack fra1-c09 "Rack C09 (network)"
+        rack fra1-c10 "Rack C10"
+        rack fra1-c11 "Rack C11"
+        rack fra1-c12 "Rack C12"
+        rack fra1-c13 "Rack C13"
+      }
+
+      room fra1-br1 "Backup room 0.14" {
+        description "Separate fire compartment for the backup copies"
+        rack fra1-b01 "Rack B01"
+      }
+    }
+  }
+}

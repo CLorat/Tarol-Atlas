@@ -22,7 +22,8 @@ public static class RiskRules
         "ambiguous-interface", "cycle", "no-zone", "unknown-kind", "missing-icon", "empty-system", "cia-lowered", "cia-missing",
         "system-without-process", "process-without-systems", "redundancy-unknown", "role-without-device", "shared-device-without-role", "vpn-crypto-unknown",
         "inventory-missing", "inventory-ip-mismatch", "inventory-inactive", "inventory-stale", "inventory-unmodelled", "profile-count",
-        "monitoring-unmodelled", "status-stale", "saas-without-vendor", "contract-expired", "contract-notice",
+        "monitoring-unmodelled", "status-stale", "saas-without-vendor", "contract-expired", "contract-notice", "location-level",
+        "location-on-logical",
 
         // the language's own codes (Atlas): problems in the files, not in the landscape
         "syntax-error", "yaml-syntax", "unknown-property", "duplicate-property", "invalid-aspect",

@@ -13,6 +13,9 @@ migration and for generated files; new landscapes should use `.atlas`.
 * Unknown keys are `unknown-property` errors with a suggestion (the prototype only caught them in the editor through its
   JSON schema).
 * Anchors and aliases (`&servers` / `*servers`) work.
+* Atlas's own constructs, which the prototype does not have, have YAML keys too: `vendors`, and the physical locations
+  `sites`, `buildings`, `floors`, `rooms`, `racks` (top level and nested: `sites: [{ id: fra1, buildings: [{ id: a }] }]`)
+  with `location` on an element.
 
 ## Converting
 

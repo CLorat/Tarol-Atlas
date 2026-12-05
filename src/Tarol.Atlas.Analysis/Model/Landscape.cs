@@ -222,6 +222,12 @@ public sealed class Element
 
     public string? Zone { get; set; }
 
+    /// <summary>
+    /// Where the hardware stands (a <see cref="Location"/> id), as declared; elements nested in or running on another element
+    /// inherit their place from it (the viewer follows the chain, the model does not copy it).
+    /// </summary>
+    public string? Location { get; set; }
+
     public string? Parent { get; set; }
 
     public string? Tech { get; set; }
@@ -290,6 +296,9 @@ public sealed class Element
 
     [JsonIgnore]
     internal SourceSpan ZoneSpan { get; set; }
+
+    [JsonIgnore]
+    internal SourceSpan LocationSpan { get; set; }
 }
 
 public sealed class Role
@@ -677,6 +686,35 @@ public sealed class Vendor
     internal SourceSpan Span { get; set; }
 }
 
+/// <summary>A physical place: a site, building, floor, room or rack (Atlas only).</summary>
+public sealed class Location
+{
+    public required string Id { get; set; }
+
+    public required string Name { get; set; }
+
+    /// <summary><c>site</c>, <c>building</c>, <c>floor</c>, <c>room</c> or <c>rack</c>.</summary>
+    public required string Level { get; set; }
+
+    /// <summary>The location it is in (nested or <c>parent</c>); <c>null</c> at the top.</summary>
+    public string? Parent { get; set; }
+
+    public string? Address { get; set; }
+
+    public string? Description { get; set; }
+
+    public string? Icon { get; set; }
+
+    public Dictionary<string, string> Links { get; set; } = [];
+
+    public JsonObject Meta { get; set; } = [];
+
+    public required SourceRef Source { get; set; }
+
+    [JsonIgnore]
+    internal SourceSpan Span { get; set; }
+}
+
 public sealed class Aspect
 {
     internal Aspect Copy() => (Aspect)MemberwiseClone();
@@ -805,6 +843,9 @@ public sealed class Landscape
     public List<Vpn> Vpns { get; set; } = [];
 
     public List<Vendor> Vendors { get; set; } = [];
+
+    /// <summary>Sites, buildings, floors, rooms and racks, in declaration order with parents before their children.</summary>
+    public List<Location> Locations { get; set; } = [];
 
     /// <summary>Required device controls per protection level.</summary>
     public Dictionary<string, List<string>> Baselines { get; set; } = [];

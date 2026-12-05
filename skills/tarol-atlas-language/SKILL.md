@@ -2,7 +2,7 @@
 name: tarol-atlas-language
 description: >-
   Use when writing or changing a Tarol Atlas landscape (*.atlas files): zones, elements, connections, firewall rules,
-  policies, aspects, systems (also SaaS), processes, risks, roles, device profiles, VPNs, vendors. Covers the statement syntax, every construct,
+  policies, aspects, systems (also SaaS), processes, risks, roles, device profiles, VPNs, vendors, locations. Covers the statement syntax, every construct,
   and the diagnostics `atlas check` reports. Do not guess property names from YAML or other tools; use the names below and
   run `atlas check`.
 ---
@@ -30,6 +30,8 @@ description: >-
     `servers/<id>.atlas` (host, vm, cluster – always), `services/<id>.atlas` (shared), `network/`, `external/`, `devices/`,
     `vendors/<id>.atlas`. Write what runs on a server in its app's file with `runs-on <server>`. `atlas split --check`
     reports anything out of place (docs/language/layout.md).
+13. Places: `site` › `building` › `floor` › `room` › `rack`, nested or with `parent`, in `locations/<site>.atlas`. Only
+    hardware (host, storage, network devices, printers, cameras …) gets `location <id>`; what runs on it inherits it.
 
 ## Example
 
@@ -70,6 +72,7 @@ rule c-100 { device fw-core; from reverse-proxy; to storefront; ports 8080 }
 | `aspect` | `target`, `direction push\|pull`, `interface`, `members { … }`, `expect { … }` (selectors: `ids kinds zones tags systems runs-on exclude`), `type`, `encrypted`, `auth`, `severity` |
 | `system` | `owner`, `criticality`, `hosting on-prem\|hosted\|saas`, `vendor`, `support-by`, `cia`, `cia-reason`, `icon`, `color`, `layout { hidden }`, `links`, `meta`; for a SaaS without elements also `zone`, `tech`, `interface` |
 | `vendor` | `roles vendor\|saas-provider\|hosting\|support\|supplier\|contractor`, `owner`, `contact`, `support`, `url`, `contract { id; ends; notice; sla }`, `dpa`, `certifications`, `description`, `links`, `meta` |
+| `site` … `rack` | `address`, `parent`, nested lower levels, `icon`, `description`, `links`, `meta`; elements: `location <id>` |
 | `process` | `owner`, `hours`, `cia`, `rto`, `rpo`, `systems`, `links`, `meta` |
 | `risk` | `covers { code; refs; from; to; message }`, `owner`, `status open\|mitigating\|accepted\|closed`, `accepted-by`, `accepted-on`, `until`, `reason`, `level`, `systems`, `elements`, `treatment`, `change` |
 | `role` | `group`, `privileged`, `profiles`, `software`, `access <to> { … }` |
@@ -95,6 +98,8 @@ rule c-100 { device fw-core; from reverse-proxy; to storefront; ports 8080 }
 | `system m365 { hosting saas }` and also `element m365` | `duplicate-id`: SaaS system m365 has no elements and its id is already used – add `systems m365` to the element |
 | `zone`/`tech` on a system that has elements | `invalid-value`: … only apply to a SaaS system without elements |
 | `supplier acme`, `contractor acme` on an element | `unknown-property`: it is `vendor acme` or `support-by acme`; the role goes on the `vendor` |
+| `location fra1-r01` on a VM, database or service | `location-on-logical`: give the location to the host it runs on |
+| `room r1 { building b1 }` | `location-level`: room r1 cannot contain building b1 |
 | `contract { ends 31.12.2027 }` | `invalid-value`: contract ends must be a date (yyyy-MM-dd) |
 
 See `docs/language/reference.md` for the full reference and `docs/language/diagnostics.md` for every code.

@@ -19,8 +19,8 @@ The language's own diagnostics (`syntax-error`, `unknown-property`, `duplicate-p
 
 | Code | Severity | Reported when |
 |---|---|---|
-| `unknown-ref` | error | an id refers to nothing (zone, element, interface, system, profile, role, rule, layout hint) |
-| `duplicate-id` | error | two zones, elements, systems, rules, aspects … share an id (system ids are separate from element ids) |
+| `unknown-ref` | error | an id refers to nothing (zone, element, interface, system, profile, role, rule, layout hint, location) |
+| `duplicate-id` | error | two zones, elements, systems, rules, aspects … share an id (system, vendor and location ids are separate from element ids) |
 | `invalid-id` | error | an id is missing or not of the form `[A-Za-z0-9][A-Za-z0-9_.-]*` |
 | `invalid-value` | warning/error | a value is not one of the allowed ones (layout column, CIA levels …) |
 | `invalid-port` | error | a port or port range is not 1–65535 |
@@ -29,7 +29,7 @@ The language's own diagnostics (`syntax-error`, `unknown-property`, `duplicate-p
 | `invalid-rule` | error | a firewall rule lacks `from` or `to` |
 | `invalid-aspect` | error | a pull aspect has no `interface` |
 | `ambiguous-interface` | error | a connection targets an element with several interfaces without naming one |
-| `cycle` | error | a parent chain loops |
+| `cycle` | error | a parent chain loops (elements, locations) |
 | `no-zone` | warning | an element has no zone, neither directly nor via its parent – firewall checks skip it |
 | `unknown-kind` | warning | an element kind is not a known one |
 | `empty-system` | warning | a system has no members |
@@ -120,6 +120,16 @@ involved), so a risk covers one vendor with `covers { code contract-notice; refs
 | `contract-notice` | warning | a vendor's contract must be cancelled within 90 days (`ends` minus `notice`), or ends within 90 days when no `notice` is given (not rated) |
 | `contract-expired` | warning | a vendor's contract `ends` date has passed (not rated) |
 | `vendor-without-dpa` | warning | a vendor that sees the data (no roles, or `saas-provider`, `hosting`, `support`, `contractor`) makes, provides or supports a system or element that needs confidentiality high or more, and has no `dpa`; rated by the confidentiality of what it handles |
+
+## Physical locations (Atlas only)
+
+Not in the prototype. Sites, buildings, floors, rooms and racks (`site`, `building`, `floor`, `room`, `rack` in the
+[reference](reference.md#physical-locations)); both codes are not rated.
+
+| Code | Severity | Reported when |
+|---|---|---|
+| `location-level` | error | a location contains, or names as `parent`, a location of the same or a higher level (`room r1 cannot contain building b1`); the order is site › building › floor › room › rack, skipping levels is fine |
+| `location-on-logical` | warning | an element whose kind is not hardware (a service, database, VM, cluster, SaaS, person …) has a `location` – it is placed by the hardware it runs on |
 
 ## Risk register
 

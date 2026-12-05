@@ -1,6 +1,7 @@
 element fw-site-hh "Site Firewall Hamburg" {
   kind firewall
   zone wh
+  location hh-r01
   tech "FortiGate 100F"
   ip 10.40.0.1
 }

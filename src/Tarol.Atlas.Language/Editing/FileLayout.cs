@@ -9,11 +9,14 @@ namespace Tarol.Atlas.Language.Editing;
 /// <list type="bullet">
 /// <item>a system: <c>apps/&lt;id&gt;.atlas</c>, a SaaS system (<c>hosting saas</c>) <c>saas/&lt;id&gt;.atlas</c>;</item>
 /// <item>a vendor: <c>vendors/&lt;id&gt;.atlas</c>;</item>
+/// <item>a site with everything in it: <c>locations/&lt;site&gt;.atlas</c>; a building, floor, room or rack declared on its own
+/// (with <c>parent</c>) goes to the file of the location at the top of its chain;</item>
 /// <item>an element of kind host, vm or cluster: <c>servers/&lt;id&gt;.atlas</c>, whatever runs on it;</item>
 /// <item>an element of exactly one system (its own <c>systems</c>, or its enclosing element's): that system's file;</item>
-/// <item>a network device (firewall, router, switch, vpn, gateway, proxy, loadbalancer): <c>network/&lt;id&gt;.atlas</c>;</item>
+/// <item>a network device (firewall, router, switch, vpn, gateway, proxy, loadbalancer, access-point):
+/// <c>network/&lt;id&gt;.atlas</c>;</item>
 /// <item>a SaaS element without one system: <c>saas/&lt;id&gt;.atlas</c>; a person or external party: <c>external/&lt;id&gt;.atlas</c>;
-/// a printer, scanner or other device: <c>devices/&lt;id&gt;.atlas</c>;</item>
+/// a printer, scanner, camera, PLC, sensor or other device: <c>devices/&lt;id&gt;.atlas</c>;</item>
 /// <item>any other element: nested, it stays in what encloses it; at the top level it is a shared service,
 /// <c>services/&lt;id&gt;.atlas</c>;</item>
 /// <item>zones, firewall rules, policies and VPNs: <c>network/zones.atlas</c>, <c>network/firewall.atlas</c>,
@@ -25,18 +28,18 @@ namespace Tarol.Atlas.Language.Editing;
 public static class FileLayout
 {
     /// <summary>The folders that mark a landscape as using the layout.</summary>
-    public static readonly IReadOnlyList<string> Folders = ["apps/", "saas/", "servers/", "vendors/"];
+    public static readonly IReadOnlyList<string> Folders = ["apps/", "saas/", "servers/", "vendors/", "locations/"];
 
     private static readonly HashSet<string> ServerKinds = new(StringComparer.Ordinal) { "host", "vm", "cluster" };
 
     private static readonly HashSet<string> NetworkKinds = new(StringComparer.Ordinal)
     {
-        "firewall", "router", "switch", "vpn", "gateway", "proxy", "loadbalancer",
+        "firewall", "router", "switch", "vpn", "gateway", "proxy", "loadbalancer", "access-point",
     };
 
     private static readonly HashSet<string> DeviceKinds = new(StringComparer.Ordinal)
     {
-        "printer", "scanner", "device", "laptop", "desktop", "smartphone", "tablet",
+        "printer", "scanner", "device", "laptop", "desktop", "smartphone", "tablet", "camera", "plc", "sensor",
     };
 
     private static readonly Dictionary<string, string> TopicFiles = new(StringComparer.Ordinal)
@@ -61,6 +64,9 @@ public static class FileLayout
 
     /// <summary>The file of a vendor.</summary>
     public static string VendorFile(string id) => $"vendors/{id}.atlas";
+
+    /// <summary>The file of a location at the top of its chain (a site), which holds everything in it.</summary>
+    public static string LocationFile(string id) => $"locations/{id}.atlas";
 
     /// <summary>The file of a construct kept by topic (zone, rule …), or null for one kept per item.</summary>
     public static string? TopicFile(string kind) => TopicFiles.GetValueOrDefault(kind);
@@ -194,6 +200,46 @@ public static class FileLayout
             }
         }
 
+        // locations: each top-level one to the file of the location at the top of its chain, sites first
+        var locationParent = new Dictionary<string, string?>(StringComparer.Ordinal);
+        void Locations(MapNode map, string? enclosing)
+        {
+            foreach (var level in Schema.LocationLevels)
+            {
+                foreach (var l in map.Items(level + "s").Where(l => l.Str("id") is not null))
+                {
+                    locationParent.TryAdd(l.Str("id")!, l.Str("parent") ?? enclosing);
+                    Locations(l, l.Str("id"));
+                }
+            }
+        }
+
+        foreach (var (_, root) in roots)
+        {
+            Locations(root, null);
+        }
+
+        string TopOf(string id)
+        {
+            for (var depth = 0; depth < 64 && locationParent.GetValueOrDefault(id) is { } up && locationParent.ContainsKey(up); depth++)
+            {
+                id = up;
+            }
+
+            return id;
+        }
+
+        foreach (var level in Schema.LocationLevels)
+        {
+            foreach (var (path, root) in roots)
+            {
+                foreach (var l in root.Items(level + "s").Where(l => l.Str("id") is not null))
+                {
+                    Move(level, l.Str("id")!, path, LocationFile(TopOf(l.Str("id")!)));
+                }
+            }
+        }
+
         foreach (var (path, root) in roots)
         {
             foreach (var e in root.Items("elements"))
@@ -230,7 +276,7 @@ public static class FileLayout
 
         foreach (var (path, root) in roots)
         {
-            foreach (var field in Schema.File.Fields.Where(f => f.Kind == FieldKind.Items && f.Key is not ("systems" or "vendors" or "elements")))
+            foreach (var field in Schema.File.Fields.Where(f => f.Kind == FieldKind.Items && f.Type != Schema.Location && f.Key is not ("systems" or "vendors" or "elements")))
             {
                 var kind = LandscapeEditor.KindOf(field);
                 var items = root.Items(field.Key);

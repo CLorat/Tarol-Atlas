@@ -1,0 +1,9 @@
+element nvr-hh "Video recorder Hamburg" {
+  kind device
+  zone wh-video
+  location hh-r01
+  tech "Network video recorder, 30 days retention"
+  ip 10.41.30.10
+  interface https { port 443; app https; exposure internal; description "camera viewer for the shift office" }
+  -> cam-dock:rtsp { type data; encrypted no; description "records the dock cameras" }
+}

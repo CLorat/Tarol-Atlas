@@ -89,6 +89,10 @@ public sealed class FindingCodeTests
             elements: [{ id: 'x', zone: 'app', systems: ['s'] }]
             vendors: [{ id: 'v', roles: ['support'] }]
             """, Rules },
+
+        // Atlas only: physical locations
+        { "location-level", "buildings: [{ id: 'b', racks: [{ id: 'r', floors: [{ id: 'f' }] }] }]", Rules },
+        { "location-on-logical", "sites: [{ id: 's' }]\nelements: [{ id: 'x', zone: 'app', kind: 'service', location: 's' }]", Rules },
     };
 
     [Theory]

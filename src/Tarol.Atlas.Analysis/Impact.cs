@@ -169,7 +169,7 @@ public static partial class Impact
     [
         ("zone", "zones"), ("element", "elements"), ("connection", "connections"), ("rule", "firewall"), ("policy", "policies"),
         ("aspect", "aspects"), ("system", "systems"), ("process", "processes"), ("risk", "risks"), ("role", "roles"),
-        ("profile", "profiles"), ("vpn", "vpns"), ("vendor", "vendors"),
+        ("profile", "profiles"), ("vpn", "vpns"), ("vendor", "vendors"), ("location", "locations"),
     ];
 
     private static List<ItemChange> ModelChanges(Landscape before, Landscape after)

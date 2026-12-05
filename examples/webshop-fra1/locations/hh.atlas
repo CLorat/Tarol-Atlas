@@ -1,0 +1,20 @@
+// The warehouse in Hamburg: the site firewall, the scanners, printers and dock cameras.
+
+site hh "Warehouse Site Hamburg" {
+  address Hamburg
+
+  building hh-hall "Warehouse hall 1" {
+    floor hh-hall-0 "Ground floor" {
+      room hh-dock "Dock area (gates 1–12)"
+      room hh-picking "Picking area"
+
+      room hh-it "IT room 0.03" {
+        rack hh-r01 "Rack R01"
+      }
+    }
+
+    floor hh-hall-1 Mezzanine {
+      room hh-shift "Shift office"
+    }
+  }
+}

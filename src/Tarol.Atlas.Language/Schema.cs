@@ -101,6 +101,13 @@ public static class Schema
     public static TypeDef Site { get; } = new("site");
     public static TypeDef Vendor { get; } = new("vendor");
     public static TypeDef Contract { get; } = new("contract");
+    public static TypeDef Location { get; } = new("location");
+
+    /// <summary>
+    /// The levels of a physical location, highest first. Each is a statement (<c>site</c>, <c>building</c> …) declaring a
+    /// <see cref="Location"/>, kept under the key <c>&lt;level&gt;s</c>; a location contains only lower levels.
+    /// </summary>
+    public static IReadOnlyList<string> LocationLevels { get; } = ["site", "building", "floor", "room", "rack"];
 
     /// <summary>The DSL name of the property (kebab-case of the YAML key).</summary>
     public static string Kebab(string key)
@@ -156,7 +163,7 @@ public static class Schema
         Connection.Define(["from", "to"], true, [T("from"), T("to"), .. connectionProps]);
 
         Element.Define(["id", "name"], false,
-            T("id"), T("name"), T("kind"), T("icon"), T("zone"), T("parent", "runs-on"), T("tech"), T("owner"),
+            T("id"), T("name"), T("kind"), T("icon"), T("zone"), T("location"), T("parent", "runs-on"), T("tech"), T("owner"),
             T("description"), T("vendor"), L("supportBy"), L("ip"), L("tags"), L("systems"), L("aspects"), T("redundancy"), O("cia", Cia), T("ciaReason"),
             T("hostname"), L("inventory"), L("monitor"), O("layout", Layout), F("links"), F("meta"),
             I("interfaces", "interface", Interface), I("connections", "->", InlineConnection), I("children", "element", Element));
@@ -184,6 +191,10 @@ public static class Schema
             T("id"), T("name"), L("roles"), T("description"), T("owner"), T("contact"), T("support"), T("url"),
             O("contract", Contract), B("dpa"), L("certifications"), F("links"), F("meta"));
 
+        Field[] levels = [.. LocationLevels.Select(l => I(l + "s", l, Location))];
+        Location.Define(["id", "name"], false,
+            [T("id"), T("name"), T("parent"), T("address"), T("description"), T("icon"), F("links"), F("meta"), .. levels.Skip(1)]);
+
         Process.Define(["id", "name"], false,
             T("id"), T("name"), T("description"), T("owner"), T("hours"), O("cia", Cia), T("rto"), T("rpo"), L("systems"),
             F("links"), F("meta"));
@@ -210,11 +221,12 @@ public static class Schema
             I("pools", "pool", Pool), I("sites", "site", Site), F("meta"));
 
         File.Define([], false,
-            T("title"), O("diagram", Diagram), new Field("baselines", "baseline", FieldKind.KeyedList), F("integrations"),
+            [T("title"), O("diagram", Diagram), new Field("baselines", "baseline", FieldKind.KeyedList), F("integrations"),
             I("zones", "zone", Zone), I("systems", "system", System), I("processes", "process", Process),
             I("elements", "element", Element), I("connections", "->", Connection), I("firewall", "rule", Rule),
             I("policies", "policy", Policy), I("aspects", "aspect", Aspect), I("profiles", "profile", Profile),
-            I("roles", "role", Role), I("vpns", "vpn", Vpn), I("risks", "risk", Risk), I("vendors", "vendor", Vendor));
+            I("roles", "role", Role), I("vpns", "vpn", Vpn), I("risks", "risk", Risk), I("vendors", "vendor", Vendor),
+            .. levels]);
     }
 
     /// <summary>The closest of <paramref name="candidates"/> to a misspelt <paramref name="word"/>, if any is close.</summary>

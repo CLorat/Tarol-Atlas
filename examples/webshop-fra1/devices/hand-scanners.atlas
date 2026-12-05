@@ -1,6 +1,7 @@
 element hand-scanners "Handheld scanners (×40)" {
   kind scanner
   zone wh-devices
+  location hh-hall
   ip 10.40.10.64/26
   tech "Android, Zebra TC52"
   systems crossdock, wms-legacy, wms-new

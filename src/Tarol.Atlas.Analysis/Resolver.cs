@@ -147,6 +147,10 @@ public static partial class Resolver
 
         public SourceSpan ZoneSpan { get; init; }
 
+        public string? Location { get; init; }
+
+        public SourceSpan LocationSpan { get; init; }
+
         public string? Parent { get; init; }
 
         public string? Tech { get; init; }
@@ -199,6 +203,8 @@ public static partial class Resolver
             Systems = [.. e.Strs("systems")],
             Zone = e.Str("zone"),
             ZoneSpan = e.Text("zone")?.Span ?? e.Span,
+            Location = e.Str("location"),
+            LocationSpan = e.Text("location")?.Span ?? e.Span,
             Parent = e.Str("parent"),
             Tech = e.Str("tech"),
             Owner = e.Str("owner"),
@@ -334,6 +340,7 @@ public static partial class Resolver
         private readonly Dictionary<string, string> _ids = new(StringComparer.Ordinal);
         private readonly List<(SystemInfo System, MapNode Spec)> _systemSpecs = [];
         private readonly HashSet<string> _madeForSaas = new(StringComparer.Ordinal);
+        private readonly List<Location> _locations = [];
 
         private void Err(string code, string message, List<string> refs, SourceSpan span) => F.Error(code, message, refs, span);
 
@@ -556,6 +563,8 @@ public static partial class Resolver
                 Systems = e.Systems,
                 Zone = e.Zone,
                 ZoneSpan = e.ZoneSpan,
+                Location = e.Location,
+                LocationSpan = e.LocationSpan,
                 Parent = e.Parent ?? parent,
                 Tech = e.Tech,
                 Owner = e.Owner,
@@ -705,6 +714,8 @@ public static partial class Resolver
                 {
                     AddVendor(v);
                 }
+
+                AddLocations(data, null);
 
                 foreach (var p in data.Items("processes"))
                 {
@@ -881,6 +892,7 @@ public static partial class Resolver
 
             ResolveSystems(elById);
             ResolveVendors();
+            ResolveLocations();
             ResolveAspects(zoneById, elById, aspectSpecs);
             ResolveRoles(roleSpecs);
             ResolveConnections(elById);
@@ -1104,6 +1116,122 @@ public static partial class Resolver
                 Source = SourceRef.Of(v.Span),
                 Span = v.Span,
             });
+        }
+
+        /// <summary>The locations declared in <paramref name="map"/> (the file or a location), parents before children.</summary>
+        private void AddLocations(MapNode map, string? parent)
+        {
+            var declared = Schema.LocationLevels
+                .SelectMany(level => map.Items(level + "s").Select(l => (Level: level, Node: l)))
+                .OrderBy(x => x.Node.Span.Line).ThenBy(x => x.Node.Span.Column);
+            foreach (var (level, l) in declared)
+            {
+                // locations have their own id namespace, like vendors
+                var id = l.Str("id");
+                var duplicate = _locations.Exists(x => x.Id == id);
+                if (id is null || !IdRe().IsMatch(id) || duplicate)
+                {
+                    Err(duplicate ? "duplicate-id" : "invalid-id", $"{level} with invalid or duplicate id {Q(id)}", [], l.Span);
+                    continue;
+                }
+
+                _locations.Add(new Location
+                {
+                    Id = id,
+                    Name = l.Str("name") ?? id,
+                    Level = level,
+                    Parent = l.Str("parent") ?? parent,
+                    Address = l.Str("address"),
+                    Description = l.Str("description"),
+                    Icon = l.Str("icon"),
+                    Links = Links(l["links"]),
+                    Meta = Meta(l["meta"]),
+                    Source = SourceRef.Of(l.Span),
+                    Span = l.Span,
+                });
+                AddLocations(l, id);
+            }
+        }
+
+        /// <summary>
+        /// Checks the locations' parents (known, no cycle, a higher level) and the elements' locations (known, on hardware), and
+        /// lists the locations in declaration order with every parent before its children.
+        /// </summary>
+        private void ResolveLocations()
+        {
+            var byId = _locations.ToDictionary(l => l.Id, StringComparer.Ordinal);
+            var rank = Schema.LocationLevels.Select((level, i) => (level, i)).ToDictionary(x => x.level, x => x.i, StringComparer.Ordinal);
+            int Rank(Location l) => rank[l.Level];
+            foreach (var l in _locations)
+            {
+                if (l.Parent is null)
+                {
+                    continue;
+                }
+
+                if (!byId.TryGetValue(l.Parent, out var parent))
+                {
+                    Err("unknown-ref", $"{l.Level} {l.Id}: unknown parent location \"{l.Parent}\"", [], l.Span);
+                    l.Parent = null;
+                }
+                else if (Rank(parent) >= Rank(l))
+                {
+                    Err("location-level", $"{parent.Level} {parent.Id} cannot contain {l.Level} {l.Id} – a location contains only lower levels (site, building, floor, room, rack)", [], l.Span);
+                }
+            }
+
+            foreach (var l in _locations)
+            {
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                for (var p = l.Parent; p is not null; p = byId[p].Parent)
+                {
+                    if (p == l.Id)
+                    {
+                        Err("cycle", $"{l.Level} {l.Id}: parent chain contains a cycle", [], l.Span);
+                        l.Parent = null;
+                        break;
+                    }
+
+                    if (!seen.Add(p))
+                    {
+                        break; // a cycle further up, reported for its own members
+                    }
+                }
+            }
+
+            var placed = new HashSet<string>(StringComparer.Ordinal);
+            void Place(Location l)
+            {
+                if (!placed.Add(l.Id))
+                {
+                    return;
+                }
+
+                if (l.Parent is not null)
+                {
+                    Place(byId[l.Parent]);
+                }
+
+                L.Locations.Add(l);
+            }
+
+            foreach (var l in _locations)
+            {
+                Place(l);
+            }
+
+            foreach (var e in L.Elements.Where(e => e.Location is not null))
+            {
+                if (!byId.ContainsKey(e.Location!))
+                {
+                    Err("unknown-ref", $"element {e.Id}: unknown location \"{e.Location}\"", [e.Id], e.LocationSpan);
+                    e.Location = null;
+                }
+                else if (Kinds.Contains(e.Kind) && !Vocabulary.PhysicalKinds.Contains(e.Kind))
+                {
+                    Warn("location-on-logical", $"element {e.Id} is a {e.Kind}, not hardware: it runs on hardware – give the location to what it runs on", [e.Id], e.LocationSpan);
+                }
+            }
         }
 
         private Contract? ContractOf(MapNode? c, string vendor)

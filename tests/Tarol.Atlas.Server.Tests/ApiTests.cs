@@ -25,7 +25,7 @@ public sealed class ApiTests : IAsyncLifetime
         info["configured"]!.GetValue<bool>().ShouldBeTrue();
         info["title"]!.GetValue<string>().ShouldBe("Webshop – On-Premise Datacenter FRA-1");
         info["files"]!.AsArray().Count.ShouldBe(Tarol.Atlas.Language.LandscapeLoader.FindFiles(AtlasHost.Example).Count);
-        info["counts"]!["elements"]!.GetValue<int>().ShouldBe(52);
+        info["counts"]!["elements"]!.GetValue<int>().ShouldBe(54);
         info["summary"]!["errors"]!.GetValue<int>().ShouldBe(0);
         info["revision"]!.GetValue<string>().Length.ShouldBe(12);
     }
@@ -34,7 +34,7 @@ public sealed class ApiTests : IAsyncLifetime
     public async Task Model_Has_The_Analysis()
     {
         var model = await _host.JsonAsync("/api/model");
-        model["landscape"]!["elements"]!.AsArray().Count.ShouldBe(52);
+        model["landscape"]!["elements"]!.AsArray().Count.ShouldBe(54);
         model["exposed"]!["reverse-proxy"].ShouldNotBeNull();
         model["findings"]!.AsArray().ShouldContain(f => f!["code"]!.GetValue<string>() == "cia-spof");
     }

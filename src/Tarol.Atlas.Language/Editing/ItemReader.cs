@@ -74,8 +74,9 @@ public static class ItemReader
             {
                 var item = items[i];
                 var key = new ItemKey(LandscapeEditor.KindOf(field), LandscapeEditor.IdOf(item, field.Type!, i));
-                // zones and elements are found by id anywhere, so their paths start with them
-                List<ItemKey> path = key.Kind is "zone" or "element" && item.Str("id") is not null ? [key] : [.. prefix, key];
+                // zones, elements and locations are found by id anywhere, so their paths start with them
+                var anywhere = key.Kind is "zone" or "element" || field.Type == Schema.Location;
+                List<ItemKey> path = anywhere && item.Str("id") is not null ? [key] : [.. prefix, key];
                 yield return Details(file, item, field.Type!, new ItemPath(path), key.Kind);
                 foreach (var inner in Items(file, item, field.Type!, path))
                 {

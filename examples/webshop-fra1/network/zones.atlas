@@ -26,4 +26,5 @@ zone wh "Warehouse Site Hamburg" {
   trust medium
   cidrs 10.40.0.0/16
   zone wh-devices "Scanners & Printers" { vlan 410; trust low; cidrs 10.40.10.0/24 }
+  zone wh-video "Video surveillance (not routed to FRA-1)" { vlan 430; trust low; cidrs 10.41.30.0/24 }
 }

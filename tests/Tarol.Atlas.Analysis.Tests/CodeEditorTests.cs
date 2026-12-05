@@ -89,6 +89,29 @@ public sealed partial class CodeEditorTests
     }
 
     [Fact]
+    public void Locations_Are_Keywords_And_Their_Ids_Are_Offered()
+    {
+        var files = new Dictionary<string, string>(Files, StringComparer.Ordinal)
+        {
+            ["sites.atlas"] = "site fra1 \"FRA-1\" {\n  room fra1-sr1 \"Server room\" { rack fra1-r01 }\n}\n",
+        };
+        List<string> L(string marked)
+        {
+            var (text, offset) = At(marked);
+            return [.. LanguageService.Complete(files, "new.atlas", text, offset).Items.Select(i => i.Label)];
+        }
+
+        L("|").ShouldContain("site");
+        L("|").ShouldContain("rack");
+        L("site s {\n  |\n}").ShouldBe(["name", "parent", "address", "description", "icon", "links", "meta", "building", "floor", "room", "rack"]);
+        L("element x {\n  |\n}").ShouldContain("location");
+        L("element x {\n  location |\n}").ShouldBe(["fra1", "fra1-sr1", "fra1-r01"]);
+        L("rack r { parent |").ShouldBe(["r", "fra1", "fra1-sr1", "fra1-r01"], "the location being written is declared too");
+        var (hoverText, hoverAt) = At("element x { location fra1-s|r1 }");
+        LanguageService.Hover(files, "new.atlas", hoverText, hoverAt)!.Markdown.ShouldStartWith("**location `fra1-sr1`** – Server room");
+    }
+
+    [Fact]
     public void The_Word_Being_Typed_Is_Replaced()
     {
         var (text, offset) = At("element x {\n  zone d|\n}");
@@ -161,7 +184,10 @@ public sealed partial class CodeEditorTests
 
     private static string Example => Path.Combine(Support.RepoRoot, "examples", "webshop-fra1");
 
-    /// <summary>Indented reference statements (inside a block): <c>zone dmz</c>, <c>systems webshop</c>, <c>runs-on esx-02</c>.</summary>
-    [GeneratedRegex(@"(?m)^[ ]+(?:zone|systems|runs-on) (?<value>[a-z0-9][a-z0-9._-]*)\s*$")]
+    /// <summary>
+    /// Indented reference statements (inside a block): <c>zone dmz</c>, <c>systems webshop</c>, <c>runs-on esx-02</c>,
+    /// <c>location fra1-c10</c>.
+    /// </summary>
+    [GeneratedRegex(@"(?m)^[ ]+(?:zone|systems|runs-on|location) (?<value>[a-z0-9][a-z0-9._-]*)\s*$")]
     private static partial Regex Reference();
 }
