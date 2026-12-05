@@ -1,6 +1,6 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with Tarol-Language's default branch (request 01 merged), built against Tarol-Net 0.1.0-preview.10 with warnings as errors, its 13 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch plus CLorat/Tarol-Language#4: D-29 JSON contexts, the null check, D-30 member names; switch back once it is merged), built against Tarol-Net 0.1.0-preview.10 with warnings as errors, its 13 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
@@ -8,7 +8,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
 | **SoftwareSystem** (shown as "System") | name, owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
-| **Component** | system, name, kind, description?, frameworks (framework + major) | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Use/DropFramework, Decommission |
+| **Component** | system, name, kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Link** | source, target (components), kind, purpose?, protocol?; id derived from source + target + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
 
@@ -56,7 +56,8 @@ is decided first and the findings drive the clean-up.
 Refused, inside one aggregate: a change to a retired system or a decommissioned component; a duplicate documentation
 address or framework major (`UseFramework` again is no change); an active link added again (`LinkState.NotAllowed`); a
 link from a component to itself; a change to a removed link; an unknown major; a lifecycle step out of order; a reference
-to a system, component or framework that doesn't exist (`reads … at input.x`: the pipeline loads it).
+to a system, component or framework that doesn't exist (`reads … at input.x`: the pipeline loads it). Reading another
+aggregate: a new component in a retired system, or one moved into it (D-12).
 
 Reported (computed over the read models, application code):
 
@@ -100,25 +101,38 @@ refuses that (`AssessmentReasonMissing`), so the finding cannot occur. A system'
 "Normal (own, from High)" with the reason beside it, the prototype's explanation of where a need comes from.
 
 **D-10 Every component inherits protection needs the same way** (owner, 2026-12-05): a service, web app, queue or external
-service serves its own system and the systems of its active users, exactly like a store (D-9), and its own assessment wins.
-Inheritance goes one link deep: a component inherits from the systems of the components that use it directly, not from
-those that use them in turn. A transitive rule (availability is the obvious candidate: what a critical system needs through
-a chain must be available too) is an open question for the owner; the code computes it in one function
-(`protection` in `ui/src/lib/landscape.ts`). The components list shows C, I and A, marked "(own)" where the assessment set
-them, and filters by them; the systems served and the reason are on the stores list and, from step 4, on a component's
-detail.
+service inherits like a store (D-9), and its own assessment wins. The components list shows C, I and A, marked "(own)"
+where the assessment set them, and filters by them; the systems served and the reason are on the stores list and on a
+system's page.
+
+**D-11 Inheritance follows every chain of links** (owner, 2026-12-05). A component inherits, per dimension, the highest of
+its own system's need and the *effective* needs of the active components that use it, so a need travels down every chain:
+if Webshop needs very high availability and calls `crm-api`, which uses `crm-db`, then `crm-db` needs it too. An own
+assessment replaces what the component inherits *and what it passes on*: a share lowered to normal availability passes on
+normal (the prototype builds on effective values the same way). Cycles end: needs only rise and have three levels. The
+systems a component serves are its own and those of everything that uses it, directly or through others. On the seed this
+raises two needs over D-10's one link: `crm-db` availability normal → very high, `broker` integrity high → very high
+**[verified]**. Computed in `protections` (`ui/src/lib/landscape.ts`).
+
+**D-12 A retired system gets no new components** (owner, 2026-12-05). `AddComponent` and `MoveComponent` read the system
+and refuse a retired one (`Component.SystemRetired`): a guard on a read aggregate, Tarol-Language request 02 (merged). A
+retiring system still gets components. D-5 stands: retiring is not refused by what depends on it, so components that were
+there before stay, and `component-of-retired-system` reports them. The seeder adds a system's components before its
+lifecycle steps. Two aggregates now declare `SystemRetired`; Tarol-Language resolved a plain name to the first one, so the
+system's own guards raised the component's code. Fixed there (its D-30, CLorat/Tarol-Language#4); the model's tests name
+`SoftwareSystem.SystemRetired` and `Component.SystemRetired`.
 
 ## Upstream requests (`upstream/`)
 
 | Request | Need | Status here |
 |---|---|---|
 | [Tarol-Language 01](upstream/tarol-language-01-references.md) | enum keys, reference columns, reads, test events | **done**: merged in CLorat/Tarol-Language#1 |
-| [Tarol-Language 02](upstream/tarol-language-02-read-fields-in-guards.md) | guards read a `reads` aggregate's fields | open; "no new component in a retired system" is a finding meanwhile |
+| [Tarol-Language 02](upstream/tarol-language-02-read-fields-in-guards.md) | guards read a `reads` aggregate's fields | **done**: merged in CLorat/Tarol-Language#3; used by D-12 |
 | [Tarol-Net 01](upstream/tarol-net-01-unique-keys.md), [Tarol-Language 03](upstream/tarol-language-03-unique.md) | unique names | open; `duplicate-name` finding meanwhile (goes when done) |
-| [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | open; blocks "frameworks by major" as a server-side list |
-| [Tarol-Language 05](upstream/tarol-language-05-reserved-names.md) | refuse type names that hide a .NET namespace | open; worked around by D-7 |
+| [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | open as CLorat/Tarol-Language#5; blocks "frameworks by major" as a server-side list |
+| [Tarol-Language 05](upstream/tarol-language-05-reserved-names.md) | refuse type names that hide a .NET namespace | **done**: merged in CLorat/Tarol-Language#2; D-7 stays (`SoftwareSystem`) |
 | [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | generated contexts fixed by Tarol-Language D-29 (open as CLorat/Tarol-Language#4); open for hand-written contexts and docs |
-| [Tarol-Svelte 01](upstream/tarol-svelte-01-list-screen.md) | a list screen: rows in memory, client sort, clearable filters, CSV | open; stop-gaps in `ui/src/lib` (`rows-list.ts`, `table.ts`, `ListScreen.svelte`) |
+| [Tarol-Svelte 01](upstream/tarol-svelte-01-list-screen.md) | a list screen: rows in memory, client sort, clearable filters, CSV | merged in CLorat/Tarol-Svelte#73, not released yet; stop-gaps in `ui/src/lib` (`rows-list.ts`, `table.ts`, `ListScreen.svelte`) until the next pre-release |
 | [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | open; the browser joins the lists (`ui/src/lib/landscape.ts`) |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
 | [Tarol-Net 04](upstream/tarol-net-04-history.md) | the change log shows memberless events (lifecycle steps), is in the OpenAPI document, takes several targets | open; the history misses lifecycle steps, `ui/src/lib/history.ts` types the rows by hand and reads one target per request |
