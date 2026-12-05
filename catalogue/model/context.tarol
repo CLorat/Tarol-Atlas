@@ -1,0 +1,49 @@
+/// The application landscape of an organisation: its systems, their components, the frameworks they rely on and what
+/// they need from each other. Every change is an event; the history of each item is its stream.
+context Landscape {
+  routePrefix "/api"
+  term System "What the business talks about (\"Webshop\"); owned by a team, has a lifecycle"
+  term Component "A deployable part of exactly one system: a web app, a service, a database, a share, a queue or an external API"
+  term Framework "A technology a component relies on, versioned by its majors (.NET 8, Java 21, PostgreSQL 16)"
+  term Link "Component A needs component B: a dependency, not a network flow; it says nothing about where A and B run"
+}
+
+value SystemName: String (length 1..100) en "Name" de "Name"
+value ComponentName: String (length 1..100) en "Name" de "Name"
+value FrameworkName: String (length 1..60) en "Name" de "Name"
+/// The version that support is given for: "8" for .NET, "21" for Java, "2019" for SQL Server, "3.12" for Python.
+value MajorVersion: String (length 1..20) en "Major" de "Hauptversion"
+/// A team or a person, as the organisation names them; not necessarily a user of this application.
+value Owner: String (length 1..100) en "Owner" de "Verantwortlich"
+value Description: Text (length 1..4000) en "Description" de "Beschreibung"
+value Url: String (length 1..500, pattern "^https?://") en "Address" de "Adresse"
+value Purpose: String (length 1..300) en "Purpose" de "Zweck"
+/// HTTPS, gRPC, JDBC, SMB, NFS, AMQP …: free text, so a new protocol needs no model change.
+value Protocol: String (length 1..30) en "Protocol" de "Protokoll"
+
+enum Criticality: Low en "Low" de "Niedrig", Medium en "Medium" de "Mittel", High en "High" de "Hoch", Critical en "Critical" de "Kritisch"
+
+enum ComponentKind:
+  Webapp en "Web app" de "Web-Anwendung",
+  Service en "Service (API, worker, batch)" de "Dienst (API, Worker, Batch)",
+  Database en "Database" de "Datenbank",
+  Share en "File share" de "Dateifreigabe",
+  Queue en "Queue" de "Queue",
+  External en "External (SaaS, partner API)" de "Extern (SaaS, Partner-API)"
+
+enum FrameworkCategory:
+  Runtime en "Language and runtime" de "Sprache und Laufzeit",
+  Library en "Framework or library" de "Framework oder Bibliothek",
+  DatabaseEngine en "Database engine" de "Datenbank-Engine",
+  Broker en "Message broker" de "Message Broker",
+  Product en "Product" de "Produkt",
+  OperatingSystem en "Operating system" de "Betriebssystem"
+
+enum LinkKind:
+  Calls en "calls" de "ruft auf",
+  Reads en "reads" de "liest",
+  Writes en "writes" de "schreibt",
+  ReadsWrites en "reads and writes" de "liest und schreibt",
+  Mounts en "mounts" de "bindet ein",
+  Publishes en "publishes to" de "veröffentlicht in",
+  Consumes en "consumes from" de "konsumiert aus"

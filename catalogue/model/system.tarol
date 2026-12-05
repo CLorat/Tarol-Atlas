@@ -1,0 +1,131 @@
+context Landscape
+
+/// A documentation link of a system: wiki, repository, runbook, ticket queue.
+record DocLink {
+  title: String
+  url: Url
+}
+
+/// What the business talks about. It owns its components; their state lives in their own streams.
+aggregate System {
+  name: SystemName
+  owner: Owner?
+  description: Description?
+  criticality: Criticality
+  documentation: List<DocLink>
+
+  states
+    Planned initial en "Planned" de "Geplant",
+    Live en "Live" de "In Betrieb",
+    Retiring en "Retiring" de "Wird abgelöst",
+    Retired en "Retired" de "Abgelöst"
+
+  event Planned {
+    name: SystemName
+    owner: Owner?
+    description: Description?
+    criticality: Criticality
+    -> Planned
+  }
+  event Renamed { name: SystemName }
+  event OwnerChanged { owner: Owner? }
+  event Described { description: Description? }
+  event CriticalityChanged { criticality: Criticality }
+  event WentLive { -> Live }
+  event RetirementStarted { -> Retiring }
+  event Retired { -> Retired }
+  event DocumentationLinked {
+    title: String
+    url: Url
+    add documentation { title <- event.title  url <- event.url }
+  }
+  event DocumentationUnlinked {
+    url: Url
+    remove documentation where d => d.url == event.url
+  }
+
+  error SystemRetired conflict en "The system is retired; it can't be changed." de "Das System ist abgelöst und kann nicht mehr geändert werden."
+  error DocumentationLinkExists conflict en "The system already links to this address." de "Das System verweist schon auf diese Adresse."
+}
+
+/// A new system starts as planned; an existing one is put live right after.
+command PlanSystem creates System {
+  name: SystemName
+  owner: Owner?
+  description: Description?
+  criticality: Criticality
+  emits Planned {
+    name <- input.name
+    owner <- input.owner
+    description <- input.description
+    criticality <- input.criticality
+  }
+}
+
+command RenameSystem on System {
+  name: SystemName
+  skip when name == input.name
+  guard notRetired: state != Retired raises SystemRetired
+  emits Renamed { name <- input.name }
+}
+
+command ChangeSystemOwner on System {
+  owner: Owner?
+  guard notRetired: state != Retired raises SystemRetired
+  emits OwnerChanged { owner <- input.owner }
+}
+
+command DescribeSystem on System {
+  description: Description?
+  guard notRetired: state != Retired raises SystemRetired
+  emits Described { description <- input.description }
+}
+
+command ChangeSystemCriticality on System {
+  criticality: Criticality
+  skip when criticality == input.criticality
+  guard notRetired: state != Retired raises SystemRetired
+  emits CriticalityChanged { criticality <- input.criticality }
+}
+
+command PutSystemLive on System {
+  transitions Planned -> Live
+  emits WentLive { }
+}
+
+/// A replacement is under way: the system still runs, but nothing new should depend on it.
+command StartRetiringSystem on System {
+  transitions Live -> Retiring
+  emits RetirementStarted { }
+}
+
+/// The system is switched off (or a plan is dropped). Its components are reported until they are decommissioned.
+command RetireSystem on System {
+  transitions Planned, Live, Retiring -> Retired
+  emits Retired { }
+}
+
+command LinkSystemDocumentation on System {
+  title: String
+  url: Url
+  guard notRetired: state != Retired raises SystemRetired
+  guard newAddress: not any(documentation, d => d.url == input.url) raises DocumentationLinkExists
+  emits DocumentationLinked { title <- input.title  url <- input.url }
+}
+
+command UnlinkSystemDocumentation on System {
+  url: Url
+  skip when not any(documentation, d => d.url == input.url)
+  emits DocumentationUnlinked { url <- input.url }
+}
+
+/// A system with its documentation links.
+view SystemDetails of System {
+  shows all
+}
+
+/// Every system of the landscape.
+list Systems of System {
+  columns name sort default, owner, criticality, state
+  filter criticality, state
+}

@@ -1,0 +1,196 @@
+context Landscape
+
+/// A component relies on one major of a framework.
+record FrameworkUse {
+  framework: Framework
+  major: MajorVersion
+}
+
+/// "This component needs that one": the needing component owns it. One link per target and kind.
+record Link {
+  target: Component
+  kind: LinkKind
+  purpose: Purpose?
+  protocol: Protocol?
+}
+
+/// A deployable part of exactly one system. Its links are what it needs; what needs it is read from the others' links.
+aggregate Component {
+  system: System
+  name: ComponentName
+  kind: ComponentKind
+  description: Description?
+  frameworks: List<FrameworkUse>
+  links: List<Link>
+
+  states
+    Active initial en "Active" de "Aktiv",
+    Decommissioned en "Decommissioned" de "Stillgelegt"
+
+  event Added {
+    system: System
+    name: ComponentName
+    kind: ComponentKind
+    description: Description?
+    -> Active
+  }
+  event Renamed { name: ComponentName }
+  event Described { description: Description? }
+  event KindChanged { kind: ComponentKind }
+  event Moved { system: System }
+  event FrameworkUsed {
+    framework: Framework
+    major: MajorVersion
+    add frameworks { framework <- event.framework  major <- event.major }
+  }
+  event FrameworkDropped {
+    framework: Framework
+    major: MajorVersion
+    remove frameworks where f => f.framework == event.framework and f.major == event.major
+  }
+  /// linkKind, not kind: a same-name field would set the component's own kind.
+  event LinkAdded {
+    target: Component
+    linkKind: LinkKind
+    purpose: Purpose?
+    protocol: Protocol?
+    add links { target <- event.target  kind <- event.linkKind  purpose <- event.purpose  protocol <- event.protocol }
+  }
+  event LinkChanged {
+    target: Component
+    linkKind: LinkKind
+    purpose: Purpose?
+    protocol: Protocol?
+    update links where l => l.target == event.target and l.kind == event.linkKind {
+      purpose <- event.purpose
+      protocol <- event.protocol
+    }
+  }
+  event LinkRemoved {
+    target: Component
+    linkKind: LinkKind
+    remove links where l => l.target == event.target and l.kind == event.linkKind
+  }
+  event Decommissioned { -> Decommissioned }
+
+  error ComponentDecommissioned conflict en "The component is decommissioned; it can't be changed." de "Die Komponente ist stillgelegt und kann nicht mehr geändert werden."
+  error LinkExists conflict en "The component already has this link; change it instead." de "Die Komponente hat diese Verbindung schon; bitte ändern."
+  error UnknownLink notFound en "The component has no such link." de "Die Komponente hat diese Verbindung nicht."
+}
+
+/// A new component of a system. The system must exist ([Read]); that it is not retired is reported, not refused (upstream L-01).
+command AddComponent creates Component {
+  system: System
+  name: ComponentName
+  kind: ComponentKind
+  description: Description?
+  reads System at input.system
+  emits Added {
+    system <- input.system
+    name <- input.name
+    kind <- input.kind
+    description <- input.description
+  }
+}
+
+command RenameComponent on Component {
+  name: ComponentName
+  skip when name == input.name
+  guard active: state == Active raises ComponentDecommissioned
+  emits Renamed { name <- input.name }
+}
+
+command DescribeComponent on Component {
+  description: Description?
+  guard active: state == Active raises ComponentDecommissioned
+  emits Described { description <- input.description }
+}
+
+command ChangeComponentKind on Component {
+  kind: ComponentKind
+  skip when kind == input.kind
+  guard active: state == Active raises ComponentDecommissioned
+  emits KindChanged { kind <- input.kind }
+}
+
+/// The component belongs to another system from now on; its links stay.
+command MoveComponent on Component {
+  newSystem: System
+  reads System at input.newSystem
+  skip when system == input.newSystem
+  guard active: state == Active raises ComponentDecommissioned
+  emits Moved { system <- input.newSystem }
+}
+
+/// The framework must exist ([Read]); that it has this major is reported, not refused (upstream L-01).
+command UseFramework on Component {
+  framework: Framework
+  major: MajorVersion
+  reads Framework at input.framework
+  skip when any(frameworks, f => f.framework == input.framework and f.major == input.major)
+  guard active: state == Active raises ComponentDecommissioned
+  emits FrameworkUsed { framework <- input.framework  major <- input.major }
+}
+
+command DropFramework on Component {
+  framework: Framework
+  major: MajorVersion
+  skip when not any(frameworks, f => f.framework == input.framework and f.major == input.major)
+  emits FrameworkDropped { framework <- input.framework  major <- input.major }
+}
+
+/// This component needs the target. The target must exist ([Read]).
+command AddLink on Component {
+  target: Component
+  linkKind: LinkKind
+  purpose: Purpose?
+  protocol: Protocol?
+  reads Component at input.target
+  guard active: state == Active raises ComponentDecommissioned
+  guard newLink: not any(links, l => l.target == input.target and l.kind == input.linkKind) raises LinkExists
+  emits LinkAdded {
+    target <- input.target
+    linkKind <- input.linkKind
+    purpose <- input.purpose
+    protocol <- input.protocol
+  }
+}
+
+command ChangeLink on Component {
+  target: Component
+  linkKind: LinkKind
+  purpose: Purpose?
+  protocol: Protocol?
+  guard active: state == Active raises ComponentDecommissioned
+  guard known: any(links, l => l.target == input.target and l.kind == input.linkKind) raises UnknownLink
+  emits LinkChanged {
+    target <- input.target
+    linkKind <- input.linkKind
+    purpose <- input.purpose
+    protocol <- input.protocol
+  }
+}
+
+command RemoveLink on Component {
+  target: Component
+  linkKind: LinkKind
+  skip when not any(links, l => l.target == input.target and l.kind == input.linkKind)
+  emits LinkRemoved { target <- input.target  linkKind <- input.linkKind }
+}
+
+/// The component is switched off. Its links and frameworks stay in its history; links to it are reported.
+command DecommissionComponent on Component {
+  transitions Active -> Decommissioned
+  emits Decommissioned { }
+}
+
+/// A component with its frameworks and links.
+view ComponentDetails of Component {
+  shows all
+}
+
+/// Every component of the landscape.
+list Components of Component {
+  columns name sort default, system, kind, state
+  filter system, kind, state
+}

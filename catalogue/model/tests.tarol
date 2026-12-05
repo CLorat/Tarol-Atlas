@@ -1,0 +1,92 @@
+context Landscape
+
+/// A system goes through its lifecycle in order.
+test SystemLifecycle {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik at 2026-12-01T09:00 -> shop
+  given PutSystemLive on shop by erik
+  given StartRetiringSystem on shop by erik
+  when RetireSystem on shop by erik
+  then state Retired of shop
+}
+
+/// A planned system can't start retiring: it never went live.
+test NoRetiringBeforeLive {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik
+  when StartRetiringSystem by erik
+  then error "SystemState.NotAllowed"
+}
+
+/// A retired system is history: it is not renamed.
+test RetiredSystemIsNotChanged {
+  given PlanSystem { name <- "Intranet" criticality <- Low } by erik
+  given RetireSystem by erik
+  when RenameSystem { name <- "Intranet 2" } by erik
+  then error SystemRetired
+}
+
+/// The same name again changes nothing.
+test SameNameAgainIsNoChange {
+  given PlanSystem { name <- "ERP" criticality <- High } by erik
+  when RenameSystem { name <- "ERP" } by erik
+  then ok
+  then emits nothing
+}
+
+/// A documentation address is linked once.
+test DocumentationLinkedOnce {
+  given PlanSystem { name <- "ERP" criticality <- High } by erik
+  given LinkSystemDocumentation { title <- "Wiki" url <- "https://wiki.example.org/erp" } by erik
+  when LinkSystemDocumentation { title <- "Runbook" url <- "https://wiki.example.org/erp" } by erik
+  then error DocumentationLinkExists
+}
+
+/// A major is added once per framework.
+test MajorAddedOnce {
+  given RegisterFramework { name <- ".NET" category <- Runtime } by erik -> dotnet
+  given AddMajor { version <- "8" endOfSupport <- 2026-11-10 } by erik
+  when AddMajor { version <- "8" } by erik
+  then error MajorExists
+}
+
+/// The end of support is set on an existing major only.
+test EndOfSupportOfAKnownMajor {
+  given RegisterFramework { name <- "Java" category <- Runtime } by erik
+  given AddMajor { version <- "21" } by erik
+  when SetEndOfSupport { version <- "21" endOfSupport <- 2031-09-30 } by erik
+  then emits SupportEndSet { version <- "21" }
+  when SetEndOfSupport { version <- "17" endOfSupport <- 2029-09-30 } by erik
+  then error UnknownMajor
+}
+
+/// A link is declared once per target and kind; changing it needs it to exist.
+test LinkOncePerTargetAndKind {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given AddLink { target <- db linkKind <- ReadsWrites protocol <- "TCP/5432" } on api by erik
+  when AddLink { target <- db linkKind <- ReadsWrites } on api by erik
+  then error LinkExists
+  when ChangeLink { target <- db linkKind <- Reads } on api by erik
+  then error UnknownLink
+}
+
+/// A decommissioned component takes no new links.
+test DecommissionedComponentIsNotChanged {
+  given PlanSystem { name <- "Archive" criticality <- Medium } by erik -> archive
+  given AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik -> web
+  given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik -> share
+  given DecommissionComponent on web by erik
+  when AddLink { target <- share linkKind <- Mounts } on web by erik
+  then error ComponentDecommissioned
+}
+
+/// Using the same framework major twice is one use.
+test FrameworkUsedOnce {
+  given RegisterFramework { name <- ".NET" category <- Runtime } by erik -> dotnet
+  given PlanSystem { name <- "CRM" criticality <- High } by erik -> crm
+  given AddComponent { system <- crm name <- "crm-api" kind <- Service } by erik -> api
+  given UseFramework { framework <- dotnet major <- "6" } on api by erik
+  when UseFramework { framework <- dotnet major <- "6" } on api by erik
+  then ok
+  then emits nothing
+}

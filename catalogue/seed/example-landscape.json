@@ -1,0 +1,119 @@
+{
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. References: components by \"System/component\", frameworks by \"Name major\".",
+  "frameworks": [
+    { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
+    { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
+    { "name": "Python", "category": "Runtime", "majors": { "3.12": "2028-10-31" } },
+    { "name": "Angular", "category": "Library", "majors": { "18": "2025-11-21", "20": "2026-11-28" } },
+    { "name": "Spring Boot", "category": "Library", "majors": { "3": null } },
+    { "name": "PostgreSQL", "category": "DatabaseEngine", "majors": { "12": "2024-11-21", "14": "2026-11-12", "16": "2028-11-09" } },
+    { "name": "SQL Server", "category": "DatabaseEngine", "majors": { "2019": "2030-01-08" } },
+    { "name": "Oracle Database", "category": "DatabaseEngine", "majors": { "19": "2029-12-31" } },
+    { "name": "RabbitMQ", "category": "Broker", "majors": { "3": null } },
+    { "name": "Elasticsearch", "category": "Product", "majors": { "8": null } }
+  ],
+  "systems": [
+    {
+      "name": "Webshop", "owner": "E-Commerce", "criticality": "Critical", "state": "Live",
+      "description": "The online shop: catalogue, basket, checkout.",
+      "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
+      "components": [
+        { "name": "shop-web", "kind": "Webapp", "frameworks": ["Angular 20"],
+          "needs": [{ "target": "Webshop/shop-api", "kind": "Calls", "protocol": "HTTPS" }] },
+        { "name": "shop-api", "kind": "Service", "frameworks": [".NET 10"],
+          "needs": [
+            { "target": "Webshop/shop-db", "kind": "ReadsWrites", "protocol": "TCP/5432" },
+            { "target": "Webshop/shop-search", "kind": "Calls", "protocol": "HTTPS" },
+            { "target": "Webshop/payflow", "kind": "Calls", "purpose": "card payments", "protocol": "HTTPS" },
+            { "target": "Webshop/shop-images", "kind": "Reads", "protocol": "NFS" },
+            { "target": "Integration Platform/order-events", "kind": "Publishes", "purpose": "orders placed", "protocol": "AMQP" },
+            { "target": "CRM/crm-api", "kind": "Calls", "purpose": "customer accounts", "protocol": "HTTPS" }
+          ] },
+        { "name": "shop-search", "kind": "Service", "frameworks": ["Elasticsearch 8"] },
+        { "name": "shop-db", "kind": "Database", "frameworks": ["PostgreSQL 16"] },
+        { "name": "shop-images", "kind": "Share", "description": "Product images, NFS." },
+        { "name": "payflow", "kind": "External", "description": "PayFlow payment API (SaaS)." }
+      ]
+    },
+    {
+      "name": "ERP", "owner": "Finance IT", "criticality": "Critical", "state": "Live",
+      "components": [
+        { "name": "erp-core", "kind": "Service", "frameworks": ["Java 17", "Spring Boot 3"],
+          "needs": [{ "target": "ERP/erp-db", "kind": "ReadsWrites", "protocol": "JDBC" },
+                    { "target": "Integration Platform/order-events", "kind": "Consumes", "purpose": "orders to invoice", "protocol": "AMQP" }] },
+        { "name": "erp-batch", "kind": "Service", "description": "Nightly invoicing and the invoice export.", "frameworks": ["Java 17"],
+          "needs": [{ "target": "ERP/erp-db", "kind": "ReadsWrites", "protocol": "JDBC" },
+                    { "target": "Document Archive/archive-share", "kind": "Mounts", "purpose": "invoice PDFs", "protocol": "SMB" }] },
+        { "name": "erp-ui", "kind": "Webapp", "frameworks": ["Angular 18"],
+          "needs": [{ "target": "ERP/erp-core", "kind": "Calls", "protocol": "HTTPS" }] },
+        { "name": "erp-db", "kind": "Database", "description": "Shared: read by reporting too.", "frameworks": ["Oracle Database 19"] }
+      ]
+    },
+    {
+      "name": "CRM", "owner": "Sales IT", "criticality": "High", "state": "Live",
+      "components": [
+        { "name": "crm-web", "kind": "Webapp", "frameworks": [".NET 6"],
+          "needs": [{ "target": "CRM/crm-api", "kind": "Calls", "protocol": "HTTPS" },
+                    { "target": "Legacy Intranet/legacy-sso", "kind": "Calls", "purpose": "staff login", "protocol": "HTTPS" }] },
+        { "name": "crm-api", "kind": "Service", "frameworks": [".NET 6"],
+          "needs": [{ "target": "CRM/crm-db", "kind": "ReadsWrites", "protocol": "TDS" }] },
+        { "name": "crm-db", "kind": "Database", "frameworks": ["SQL Server 2019"] }
+      ]
+    },
+    {
+      "name": "Warehouse", "owner": "Logistics IT", "criticality": "High", "state": "Live",
+      "components": [
+        { "name": "wms-web", "kind": "Webapp", "frameworks": ["Angular 20"],
+          "needs": [{ "target": "Warehouse/wms-api", "kind": "Calls", "protocol": "HTTPS" }] },
+        { "name": "wms-api", "kind": "Service", "frameworks": [".NET 8"],
+          "needs": [{ "target": "Warehouse/wms-db", "kind": "ReadsWrites", "protocol": "TCP/5432" },
+                    { "target": "Integration Platform/order-events", "kind": "Consumes", "purpose": "orders to pick", "protocol": "AMQP" },
+                    { "target": "ERP/erp-core", "kind": "Calls", "purpose": "stock bookings", "protocol": "HTTPS" }] },
+        { "name": "wms-scanner-gateway", "kind": "Service", "frameworks": [".NET 8"],
+          "needs": [{ "target": "Warehouse/wms-api", "kind": "Calls", "protocol": "HTTPS" }] },
+        { "name": "wms-db", "kind": "Database", "frameworks": ["PostgreSQL 16"] },
+        { "name": "scan-inbox", "kind": "Share", "description": "Scanned delivery notes. Nothing reads it any more." }
+      ]
+    },
+    {
+      "name": "Integration Platform", "owner": "Platform Team", "criticality": "Critical", "state": "Live",
+      "components": [
+        { "name": "broker", "kind": "Queue", "frameworks": ["RabbitMQ 3"] },
+        { "name": "order-events", "kind": "Queue", "description": "Exchange order.events on the broker.",
+          "needs": [{ "target": "Integration Platform/broker", "kind": "Calls", "purpose": "hosted on", "protocol": "AMQP" }] },
+        { "name": "integration-hub", "kind": "Service", "frameworks": ["Java 21", "Spring Boot 3"],
+          "needs": [{ "target": "Integration Platform/order-events", "kind": "Publishes", "protocol": "AMQP" }] }
+      ]
+    },
+    {
+      "name": "Reporting", "owner": "BI Team", "criticality": "Medium", "state": "Live",
+      "components": [
+        { "name": "reporting-etl", "kind": "Service", "description": "Nightly batch.", "frameworks": ["Python 3.12"],
+          "needs": [{ "target": "ERP/erp-db", "kind": "Reads", "purpose": "invoices, stock", "protocol": "TCP/1521" },
+                    { "target": "CRM/crm-db", "kind": "Reads", "purpose": "customers", "protocol": "TDS" },
+                    { "target": "Reporting/dwh", "kind": "Writes", "protocol": "TCP/5432" }] },
+        { "name": "dwh", "kind": "Database", "frameworks": ["PostgreSQL 14"] },
+        { "name": "reporting-portal", "kind": "Webapp", "frameworks": ["Python 3.12"],
+          "needs": [{ "target": "Reporting/dwh", "kind": "Reads", "protocol": "TCP/5432" }] }
+      ]
+    },
+    {
+      "name": "Document Archive", "owner": "Finance IT", "criticality": "Medium", "state": "Retiring",
+      "description": "Replaced by the ERP's own archive in 2027.",
+      "components": [
+        { "name": "archive-web", "kind": "Webapp", "frameworks": ["Java 8"],
+          "needs": [{ "target": "Document Archive/archive-db", "kind": "ReadsWrites", "protocol": "TCP/5432" },
+                    { "target": "Document Archive/archive-share", "kind": "Reads", "protocol": "SMB" }] },
+        { "name": "archive-share", "kind": "Share" },
+        { "name": "archive-db", "kind": "Database", "frameworks": ["PostgreSQL 12"] }
+      ]
+    },
+    {
+      "name": "Legacy Intranet", "owner": "Workplace IT", "criticality": "Low", "state": "Retired",
+      "components": [
+        { "name": "intranet-web", "kind": "Webapp", "frameworks": [".NET 6"] },
+        { "name": "legacy-sso", "kind": "Service", "frameworks": [".NET 6"] }
+      ]
+    }
+  ]
+}
