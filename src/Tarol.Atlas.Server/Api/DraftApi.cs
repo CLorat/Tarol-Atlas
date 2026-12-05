@@ -75,6 +75,16 @@ public static class DraftApi
                 Run(async () => TypedResults.Json(await store.ImpactAsync(id, ct).ConfigureAwait(false), DraftJson.Default.ImpactResponse)))
             .Produces<ImpactResponse>(contentType: "application/json")
             .WithSummary("What the session changes compared with main: changes, findings, security, affected systems, change risk");
+        drafts.MapPost("/{id}/pull-request/preview", (string id, PullRequests.PullRequestService prs, SubmitDraft body, CancellationToken ct) =>
+                Run(async () => TypedResults.Json(await prs.PreviewAsync(id, body, ct).ConfigureAwait(false), DraftJson.Default.PullRequestPreview)))
+            .AddEndpointFilter(AuthSetup.RequireEditor)
+            .Produces<PullRequestPreview>(contentType: "application/json")
+            .WithSummary("What Save / PR would send: the title, the description (reason, impact, rollback) and the change risk");
+        drafts.MapPost("/{id}/pull-request", (HttpContext http, string id, PullRequests.PullRequestService prs, SubmitDraft body, CancellationToken ct) =>
+                Run(async () => TypedResults.Json(await prs.SubmitAsync(id, body, User(http), ct).ConfigureAwait(false), DraftJson.Default.DraftInfo)))
+            .AddEndpointFilter(AuthSetup.RequireEditor)
+            .Produces<DraftInfo>(contentType: "application/json")
+            .WithSummary("Save / PR: push the branch and open (or update) the pull request; the session is then submitted");
         drafts.MapGet("/{id}/events", Events).ExcludeFromDescription();
         return api;
     }
@@ -166,6 +176,7 @@ public static class DraftApi
             User = AtlasUser.From(http.User),
             Roles = o.Enabled || http.User.Identity?.IsAuthenticated == true ? AtlasPolicies.RolesOf(http.User, o) : ["viewer"],
             Editing = drafts.Available,
+            PullRequests = http.RequestServices.GetRequiredService<PullRequests.IPullRequestHost>().Name,
         }, DraftJson.Default.AuthInfo);
     }
 }

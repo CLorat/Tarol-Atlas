@@ -98,6 +98,41 @@ Atlas__Auth__Roles__Editor=Atlas.Editor
 
 To try login and editing on one machine, see [development.md](development.md) (Zitadel under Aspire).
 
+## Editing and pull requests
+
+Editing needs a git repository as the source (`Atlas:Source:Repository`), push rights for the server's git credential, and
+an identity provider (only the editor role edits). An editor opens an edit session with a title and a reason: Atlas
+creates the branch `atlas/edit/<user>/<title>` from the followed branch, commits every edit with the editor as author and
+Atlas as committer, and pushes. **Save / PR** pushes and opens a pull request whose description holds the reason, the
+impact analysis with the change risk (also a `risk:<level>` label), and the rollback. Who may merge is decided by the git
+host's branch policies, not by Atlas.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Atlas:Editing:Host` | `none` | `github`, `azure-devops`, or `none` (the branch is pushed and the description is shown to paste into a request opened by hand). |
+| `Atlas:Editing:GitHub:Repository` | from the source URL | `owner/name`. |
+| `Atlas:Editing:GitHub:Api` | `https://api.github.com` | GitHub Enterprise Server: `https://<host>/api/v3`. |
+| `Atlas:Editing:GitHub:Token` | – | **Secret.** A token that may write pull requests (fine-grained: *Pull requests* read and write). |
+| `Atlas:Editing:AzureDevOps:Organization` | from the source URL | `https://dev.azure.com/<org>` (or a server collection URL). |
+| `Atlas:Editing:AzureDevOps:Project`, `:Repository` | from the source URL | |
+| `Atlas:Editing:AzureDevOps:Token` | – | **Secret.** A personal access token with *Code (read and write)*. |
+| `Atlas:Editing:StatusInterval` | `00:01:00` | How often submitted pull requests are asked for their status. |
+| `Atlas:Editing:TicketPattern` | – | A regular expression for ticket numbers in the reason, e.g. `[A-Z]+-[0-9]+`. |
+| `Atlas:Editing:TicketUrl` | – | A link per ticket, `{ticket}` replaced: `https://jira.example.com/browse/{ticket}`. |
+| `Atlas:Editing:BranchPrefix` | `atlas/edit` | |
+| `Atlas:Editing:CommitterName`, `:CommitterEmail` | `Atlas`, `atlas@localhost` | The committer of every commit. |
+| `Atlas:Editing:BatchWindow` | `00:00:02` | Quick edits of one person within this time become one commit; the branch is pushed after it. |
+
+The tokens are read from environment variables (`Atlas__Editing__GitHub__Token`), never from a committed file, and never
+appear in answers or logs. A wrong host setting (a missing token, a source URL the host cannot be read from) stops the
+start. The git push uses the source's git credential (see *Git credentials*), which therefore needs write access.
+
+After Save / PR the session shows the pull request's status (open, approved, changes requested) with a link. Edits after
+Save / PR go on the same branch; the next status check rewrites the description with the new impact. A **merged** pull
+request closes the session (its worktree is removed; `main` is re-read on the next pull or webhook). An **abandoned** one
+opens the session again with its edits; Save / PR then opens a new pull request. With the host `none`, the session closes
+when its commits reach the followed branch.
+
 ## Running it
 
 ### Container

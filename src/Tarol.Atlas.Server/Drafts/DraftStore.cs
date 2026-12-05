@@ -410,7 +410,8 @@ public sealed partial class DraftStore : IDisposable
     }
 
     /// <summary>Records what the pull request host says (WP5); a merged or abandoned request closes the session.</summary>
-    public async Task SetPullRequestAsync(string id, PullRequestInfo? pr, string? status, CancellationToken ct)
+    public async Task SetPullRequestAsync(string id, PullRequestInfo? pr, string? status, CancellationToken ct, string? rollback = null,
+        string? raisedRisk = null)
     {
         var ws = await EnsureAsync(ct).ConfigureAwait(false);
         var d = await FindAsync(id, ct).ConfigureAwait(false);
@@ -418,6 +419,9 @@ public sealed partial class DraftStore : IDisposable
         try
         {
             d.Info.PullRequest = pr;
+            d.Info.Rollback = rollback ?? d.Info.Rollback;
+            d.Info.RaisedRisk = raisedRisk ?? d.Info.RaisedRisk;
+            d.Info.UpdatedAt = _time.GetUtcNow();
             if (status is DraftStatus.Merged or DraftStatus.Discarded)
             {
                 await CloseAsync(ws, d, status, ct).ConfigureAwait(false);

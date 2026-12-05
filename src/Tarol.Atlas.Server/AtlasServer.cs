@@ -26,6 +26,13 @@ public static class AtlasServer
         builder.Services.AddSingleton<Drafts.DraftEvents>();
         builder.Services.AddSingleton<Drafts.IDraftNotifier>(sp => sp.GetRequiredService<Drafts.DraftEvents>());
         builder.Services.AddSingleton<Drafts.DraftStore>();
+        builder.Services.AddHttpClient(PullRequests.PullRequestHosts.Client, c => c.Timeout = TimeSpan.FromSeconds(30));
+        builder.Services.AddSingleton(sp => PullRequests.PullRequestHosts.Create(
+            sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Drafts.EditingOptions>>().Value,
+            sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AtlasOptions>>().Value.Source.Repository,
+            sp.GetRequiredService<IHttpClientFactory>()));
+        builder.Services.AddSingleton<PullRequests.PullRequestService>();
+        builder.Services.AddHostedService<PullRequests.PullRequestMonitor>();
         builder.AddAtlasAuth();
         builder.Services.ConfigureHttpJsonOptions(o =>
         {
@@ -47,6 +54,7 @@ public static class AtlasServer
         });
 
         var app = builder.Build();
+        _ = app.Services.GetRequiredService<PullRequests.IPullRequestHost>();   // a wrong host setting stops the start, not the first Save / PR
         app.UseForwardedHeaders();
         if (!string.IsNullOrEmpty(options.PathBase))
         {

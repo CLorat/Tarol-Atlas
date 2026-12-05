@@ -25,7 +25,10 @@ internal sealed class AtlasHost : IAsyncDisposable
     public static Task<AtlasHost> StartAsync(params string[] settings) => StartAsync(users: false, settings);
 
     /// <summary>With <paramref name="users"/>, requests log in through <see cref="TestUsers"/> (header <c>X-Test-User</c>).</summary>
-    public static async Task<AtlasHost> StartAsync(bool users, params string[] settings)
+    public static Task<AtlasHost> StartAsync(bool users, params string[] settings) => StartAsync(users, null, settings);
+
+    /// <summary>With <paramref name="configure"/>, the test changes the services (a fake pull request host's HTTP API).</summary>
+    public static async Task<AtlasHost> StartAsync(bool users, Action<WebApplicationBuilder>? configure, params string[] settings)
     {
         var app = AtlasServer.Build(["--environment", "Testing", .. settings], b =>
         {
@@ -34,6 +37,8 @@ internal sealed class AtlasHost : IAsyncDisposable
             {
                 TestUsers.Register(b.Services);
             }
+
+            configure?.Invoke(b);
         });
         await app.StartAsync();
         return new AtlasHost(app);

@@ -114,9 +114,13 @@ The pull request's description holds all three (Markdown, same structure every t
 carry the change risk. The impact analysis is also available while editing (a panel), so nobody meets it first in the dialog.
 
 **Pull request hosts**: an `IPullRequestHost` with two implementations, **Azure DevOps** (Azure Repos REST API) and
-**GitHub** (REST API); `Atlas:Git:Host` = `azure-devops` \| `github` \| `none` (push the branch, show the analysis, the request
-is opened by hand). Credentials of the host (a GitHub App or token, an Azure DevOps service principal or PAT) come from
-environment variables, never from files; the git push uses the same credential.
+**GitHub** (REST API); `Atlas:Editing:Host` = `azure-devops` \| `github` \| `none` (push the branch, show the analysis, the
+request is opened by hand). Credentials of the host (a GitHub token, an Azure DevOps PAT) come from environment variables,
+never from files. *Built (WP5):* the git push uses the source's git credential, not the host token (one place for git
+credentials; a GitHub App or a service principal is not built). The repository is read from the source URL where possible.
+The editor may raise the change risk (`Draft.RiskLowered` when lower than the analysis); the rollback lists the firewall flows
+the change needs, which must be closed again outside the repository. Azure DevOps takes at most 4000 characters: the impact
+section is shortened there, the rest of the description stays.
 
 ### 4. Editing in the viewer
 
@@ -171,4 +175,8 @@ end-of-line) are kept. If a file is not canonical, the first Atlas edit reformat
 Who may merge stays in Azure DevOps / GitHub (branch policies). After Save / PR the session bar shows the pull request's
 status read-only – open, approved, changes requested, merged, abandoned – with a link to it (decided). Atlas polls the host
 (and takes its webhook where configured); a merged pull request closes the session, and `main` is re-read. Further edits
-after Save / PR go on the same branch and update the pull request, including a refreshed impact analysis **[proposal]**.
+after Save / PR go on the same branch and update the pull request, including a refreshed impact analysis.
+*Built (WP5):* polling every `Atlas:Editing:StatusInterval`; the hosts' webhooks are not taken yet. The status is the
+reviewers' latest review on GitHub (one request for changes outweighs approvals) and the votes on Azure DevOps. An
+**abandoned** pull request opens the session again (the edits stay; Save / PR opens a new pull request) rather than
+discarding it, so nothing is lost by closing a request.

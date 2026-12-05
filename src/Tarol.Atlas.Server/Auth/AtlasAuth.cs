@@ -91,6 +91,9 @@ public sealed class AuthInfo
 
     /// <summary>Editing needs a repository source (a folder cannot be edited).</summary>
     public bool Editing { get; init; }
+
+    /// <summary>Where Save / PR opens the pull request: <c>github</c>, <c>azure-devops</c> or <c>none</c>.</summary>
+    public string PullRequests { get; init; } = "none";
 }
 
 /// <summary>The role policies; the providers' token validation is added in <see cref="AuthSetup"/>.</summary>
