@@ -10,7 +10,7 @@ The prototype beside it (`../src`, `../ui`, network-first, git-backed) is the fu
 * [seed/example-landscape.json](seed/example-landscape.json): the example landscape (8 systems, 29 components, 28 links; a component's `needs` become `AddLink` commands).
 
 ```bash
-# from a Tarol-Language checkout (branch claude/inspiring-newton-c8cinr until request 01 is merged)
+# from a Tarol-Language checkout (its default branch; request 01 is not in its main yet)
 npm run tarol -- generate <this folder>
 eng/verify-net.sh <this folder> [feed]          # build with warnings as errors, run the model's tests
 eng/client.sh <this folder> <Tarol-Svelte>      # OpenAPI → ui/src/lib/api.ts
