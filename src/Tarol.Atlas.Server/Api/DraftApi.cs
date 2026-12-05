@@ -1,0 +1,169 @@
+using System.Text.Json;
+using Microsoft.Extensions.Options;
+using Tarol.Atlas.Server.Auth;
+using Tarol.Atlas.Server.Drafts;
+
+namespace Tarol.Atlas.Server.Api;
+
+/// <summary>Edit sessions under <c>/api/drafts</c> (ADR-003 §7). Reading needs the viewer role, changing the editor role.</summary>
+public static class DraftApi
+{
+    public static RouteGroupBuilder MapDraftApi(this RouteGroupBuilder api)
+    {
+        ArgumentNullException.ThrowIfNull(api);
+        var drafts = api.MapGroup("/drafts");
+        drafts.MapGet("", (DraftStore store, CancellationToken ct) =>
+                Run(async () => TypedResults.Json(await store.ListAsync(ct).ConfigureAwait(false), DraftJson.Default.ListDraftInfo)))
+            .Produces<List<DraftInfo>>(contentType: "application/json").WithSummary("The open edit sessions");
+        drafts.MapPost("", (HttpContext http, DraftStore store, CreateDraft body, CancellationToken ct) =>
+                Run(async () =>
+                {
+                    var draft = await store.CreateAsync(body.Title ?? "", body.Reason ?? "", User(http), ct).ConfigureAwait(false);
+                    return TypedResults.Json(draft, DraftJson.Default.DraftInfo, statusCode: StatusCodes.Status201Created);
+                }))
+            .AddEndpointFilter(AuthSetup.RequireEditor)
+            .Produces<DraftInfo>(StatusCodes.Status201Created, "application/json")
+            .WithSummary("Open an edit session: a branch from main, with the title and the reason of the change");
+        drafts.MapGet("/{id}", (string id, DraftStore store, CancellationToken ct) =>
+                Run(async () => TypedResults.Json(await store.GetAsync(id, ct).ConfigureAwait(false), DraftJson.Default.DraftInfo)))
+            .Produces<DraftInfo>(contentType: "application/json").WithSummary("An edit session: revision, changes, who is in it, its pull request");
+        drafts.MapPatch("/{id}", (string id, DraftStore store, UpdateDraft body, CancellationToken ct) =>
+                Run(async () => TypedResults.Json(await store.UpdateAsync(id, body, ct).ConfigureAwait(false), DraftJson.Default.DraftInfo)))
+            .AddEndpointFilter(AuthSetup.RequireEditor)
+            .Produces<DraftInfo>(contentType: "application/json").WithSummary("Change the title or the reason");
+        drafts.MapDelete("/{id}", (HttpContext http, string id, DraftStore store, CancellationToken ct) =>
+                Run(async () =>
+                {
+                    await store.DiscardAsync(id, User(http), ct).ConfigureAwait(false);
+                    return TypedResults.NoContent();
+                }))
+            .AddEndpointFilter(AuthSetup.RequireEditor)
+            .Produces(StatusCodes.Status204NoContent).WithSummary("Discard the session: its branch is deleted");
+        drafts.MapPost("/{id}/edits", (HttpContext http, string id, DraftStore store, EditRequest body, CancellationToken ct) =>
+                Run(async () => TypedResults.Json(await store.EditAsync(id, body, User(http), ct).ConfigureAwait(false), DraftJson.Default.EditResponse)))
+            .AddEndpointFilter(AuthSetup.RequireEditor)
+            .Produces<EditResponse>(contentType: "application/json")
+            .WithSummary("Apply edit operations (set, add, remove, move); they are committed to the session's branch");
+        drafts.MapGet("/{id}/files/{**path}", (HttpContext http, string id, string path, DraftStore store, CancellationToken ct) =>
+                Run(async () =>
+                {
+                    var s = await store.SnapshotAsync(id, ct).ConfigureAwait(false);
+                    if (!s.Files.TryGetValue(path, out var text))
+                    {
+                        return new Problem(StatusCodes.Status404NotFound, "Source.NotFound", $"{path} is not a landscape file.");
+                    }
+
+                    http.Response.Headers.ETag = $"\"{s.Revision}\"";
+                    return TypedResults.Text(text, "text/plain; charset=utf-8");
+                }))
+            .Produces<string>(contentType: "text/plain").WithSummary("A file of the session; the ETag is the revision to save against");
+        drafts.MapPut("/{id}/files/{**path}", (HttpContext http, string id, string path, DraftStore store, CancellationToken ct) =>
+                Run(async () =>
+                {
+                    using var reader = new StreamReader(http.Request.Body);
+                    var text = await reader.ReadToEndAsync(ct).ConfigureAwait(false);
+                    var baseRevision = http.Request.Headers.IfMatch.ToString().Trim('"', ' ', 'W', '/') is { Length: > 0 } b ? b : null;
+                    var result = await store.SaveFileAsync(id, path, text, baseRevision, User(http), ct).ConfigureAwait(false);
+                    return TypedResults.Json(result, DraftJson.Default.EditResponse);
+                }))
+            .AddEndpointFilter(AuthSetup.RequireEditor)
+            .Accepts<string>("text/plain")
+            .Produces<EditResponse>(contentType: "application/json")
+            .Produces<FileConflict>(StatusCodes.Status409Conflict, "application/json")
+            .WithSummary("Save a file (If-Match: the revision it was loaded at; others' changes are merged)");
+        drafts.MapGet("/{id}/impact", (string id, DraftStore store, CancellationToken ct) =>
+                Run(async () => TypedResults.Json(await store.ImpactAsync(id, ct).ConfigureAwait(false), DraftJson.Default.ImpactResponse)))
+            .Produces<ImpactResponse>(contentType: "application/json")
+            .WithSummary("What the session changes compared with main: changes, findings, security, affected systems, change risk");
+        drafts.MapGet("/{id}/events", Events).ExcludeFromDescription();
+        return api;
+    }
+
+    private static AtlasUser User(HttpContext http) =>
+        AtlasUser.From(http.User) ?? throw new DraftException(StatusCodes.Status401Unauthorized, "Auth.LoginRequired", "Log in to edit.");
+
+    /// <summary>Runs a handler; a refused draft operation becomes its problem (or its conflict body).</summary>
+    internal static async Task<IResult> Run(Func<Task<IResult>> handler)
+    {
+        try
+        {
+            return await handler().ConfigureAwait(false);
+        }
+        catch (DraftException e)
+        {
+            return ProblemOf(e);
+        }
+        catch (Sources.SourceException e)
+        {
+            return new Problem(StatusCodes.Status502BadGateway, "Git.Failed", e.Message);
+        }
+    }
+
+    internal static IResult ProblemOf(DraftException e) => e.Body switch
+    {
+        FileConflict c => TypedResults.Json(c, DraftJson.Default.FileConflict, statusCode: e.Status),
+        EditConflict c => TypedResults.Json(c, DraftJson.Default.EditConflict, statusCode: e.Status),
+        _ => new Problem(e.Status, e.Code, e.Message),
+    };
+
+    /// <summary>Server-sent events of one draft: <c>changed</c>, <c>presence</c>, <c>status</c>. Holding it open is presence.</summary>
+    private static async Task Events(HttpContext http, string id, DraftStore store, DraftEvents events, CancellationToken ct)
+    {
+        try
+        {
+            await store.GetAsync(id, ct).ConfigureAwait(false);
+        }
+        catch (DraftException e)
+        {
+            await ProblemOf(e).ExecuteAsync(http).ConfigureAwait(false);
+            return;
+        }
+
+        http.Response.ContentType = "text/event-stream";
+        http.Response.Headers.CacheControl = "no-cache";
+        http.Response.Headers["X-Accel-Buffering"] = "no";
+        var channel = System.Threading.Channels.Channel.CreateUnbounded<DraftEvent>();
+        using var subscription = events.Subscribe(id, AtlasUser.From(http.User), e => channel.Writer.TryWrite(e));
+        try
+        {
+            await http.Response.WriteAsync(": connected\n\n", ct).ConfigureAwait(false);
+            await http.Response.Body.FlushAsync(ct).ConfigureAwait(false);
+            while (!ct.IsCancellationRequested)
+            {
+                using var keepAlive = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                keepAlive.CancelAfter(TimeSpan.FromSeconds(25));
+                try
+                {
+                    var e = await channel.Reader.ReadAsync(keepAlive.Token).ConfigureAwait(false);
+                    var data = JsonSerializer.Serialize(e, DraftJson.Default.DraftEvent);
+                    await http.Response.WriteAsync($"event: {e.Type}\ndata: {data}\n\n", ct).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    await http.Response.WriteAsync(": keep-alive\n\n", ct).ConfigureAwait(false);
+                }
+
+                await http.Response.Body.FlushAsync(ct).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    /// <summary><c>GET /api/auth</c>: the provider's settings for the web app's login, and who is logged in.</summary>
+    internal static IResult Auth(HttpContext http, IOptions<AuthOptions> options, DraftStore drafts)
+    {
+        var o = options.Value;
+        return TypedResults.Json(new AuthInfo
+        {
+            Provider = o.Provider,
+            Authority = o.Enabled ? o.Authority : null,
+            ClientId = o.Enabled ? o.ClientId : null,
+            Scopes = o.Enabled ? o.Scopes : [],
+            User = AtlasUser.From(http.User),
+            Roles = o.Enabled || http.User.Identity?.IsAuthenticated == true ? AtlasPolicies.RolesOf(http.User, o) : ["viewer"],
+            Editing = drafts.Available,
+        }, DraftJson.Default.AuthInfo);
+    }
+}

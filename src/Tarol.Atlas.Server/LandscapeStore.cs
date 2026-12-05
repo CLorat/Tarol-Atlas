@@ -97,7 +97,7 @@ public sealed partial class LandscapeStore(TimeProvider time, ILogger<LandscapeS
         }
     }
 
-    private static async Task<Dictionary<string, string>> ReadAsync(string root, CancellationToken cancellationToken)
+    internal static async Task<Dictionary<string, string>> ReadAsync(string root, CancellationToken cancellationToken)
     {
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var rel in LandscapeLoader.FindFiles(root))
@@ -108,7 +108,7 @@ public sealed partial class LandscapeStore(TimeProvider time, ILogger<LandscapeS
         return files;
     }
 
-    private static byte[]? ReadAsset(string root, string rel)
+    internal static byte[]? ReadAsset(string root, string rel)
     {
         var prefix = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)) + Path.DirectorySeparatorChar;
         var full = Path.GetFullPath(Path.Combine(root, rel));

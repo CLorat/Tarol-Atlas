@@ -19,7 +19,8 @@ public sealed class Problem(int status, string code, string? detail = null) : IR
         ArgumentNullException.ThrowIfNull(httpContext);
         httpContext.Response.StatusCode = Status;
         httpContext.Response.ContentType = "application/problem+json";
-        var writer = new Utf8JsonWriter(httpContext.Response.BodyWriter);
+        // relaxed escaping: messages quote names in backticks and arrows; the body is JSON, never embedded in HTML
+        var writer = new Utf8JsonWriter(httpContext.Response.BodyWriter, new JsonWriterOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         await using (writer.ConfigureAwait(false))
         {
             writer.WriteStartObject();

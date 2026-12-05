@@ -22,9 +22,19 @@ internal sealed class AtlasHost : IAsyncDisposable
 
     public static string Example => Path.Combine(RepoRoot, "examples", "webshop-fra1");
 
-    public static async Task<AtlasHost> StartAsync(params string[] settings)
+    public static Task<AtlasHost> StartAsync(params string[] settings) => StartAsync(users: false, settings);
+
+    /// <summary>With <paramref name="users"/>, requests log in through <see cref="TestUsers"/> (header <c>X-Test-User</c>).</summary>
+    public static async Task<AtlasHost> StartAsync(bool users, params string[] settings)
     {
-        var app = AtlasServer.Build(["--environment", "Testing", .. settings], b => b.WebHost.UseTestServer());
+        var app = AtlasServer.Build(["--environment", "Testing", .. settings], b =>
+        {
+            b.WebHost.UseTestServer();
+            if (users)
+            {
+                TestUsers.Register(b.Services);
+            }
+        });
         await app.StartAsync();
         return new AtlasHost(app);
     }

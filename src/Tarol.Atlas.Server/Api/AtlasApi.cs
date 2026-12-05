@@ -20,6 +20,10 @@ public static class AtlasApi
     {
         ArgumentNullException.ThrowIfNull(app);
         var api = app.MapGroup("/api");
+        api.AddEndpointFilter(Auth.AuthSetup.RequireViewer);
+        api.MapGet("/auth", DraftApi.Auth).Produces<Auth.AuthInfo>(contentType: "application/json")
+            .WithSummary("Login settings for the web app and who is logged in, with the roles");
+        api.MapDraftApi();
 
         api.MapGet("/landscape", Landscape).Produces<LandscapeInfo>(contentType: "application/json")
             .WithSummary("What is loaded, from where, counts and the problems summary");
@@ -57,11 +61,12 @@ public static class AtlasApi
 
     /// <summary>The landscape's JSON for a snapshot, cached on it per request path and query, with an ETag.</summary>
     // Tarol.Results (a namespace) shadows ASP.NET's Results class inside Tarol.*; TypedResults has no such clash
-    private static IResult Cached(HttpContext http, LandscapeStore store, Func<Snapshot, byte[]> body, string contentType = Json)
+    private static async Task<IResult> Cached(HttpContext http, LandscapeStore store, Func<Snapshot, byte[]> body, string contentType = Json)
     {
-        if (store.Current is not { } s)
+        var (s, problem) = await ResolveAsync(http, store).ConfigureAwait(false);
+        if (s is null)
         {
-            return Problem.NotLoaded(store);
+            return problem!;
         }
 
         var key = http.Request.Path + http.Request.QueryString;
@@ -74,6 +79,24 @@ public static class AtlasApi
         }
 
         return TypedResults.Bytes(s.Response(key, () => body(s)), contentType);
+    }
+
+    /// <summary>The snapshot a read is about: main, or a draft with <c>?draft=&lt;id&gt;</c>.</summary>
+    private static async Task<(Snapshot? Snapshot, IResult? Problem)> ResolveAsync(HttpContext http, LandscapeStore store)
+    {
+        if (http.Request.Query["draft"].ToString() is { Length: > 0 } draft)
+        {
+            try
+            {
+                return (await http.RequestServices.GetRequiredService<Drafts.DraftStore>().SnapshotAsync(draft, http.RequestAborted).ConfigureAwait(false), null);
+            }
+            catch (Drafts.DraftException e)
+            {
+                return (null, DraftApi.ProblemOf(e));
+            }
+        }
+
+        return store.Current is { } s ? (s, null) : (null, Problem.NotLoaded(store));
     }
 
     internal static LandscapeInfo Info(LandscapeStore store, AtlasOptions options)
@@ -111,7 +134,7 @@ public static class AtlasApi
     private static JsonHttpResult<LandscapeInfo> Landscape(LandscapeStore store, IOptions<AtlasOptions> options) =>
         TypedResults.Json(Info(store, options.Value), ServerJson.Default.LandscapeInfo);
 
-    private static IResult Findings(HttpContext http, LandscapeStore store, string? severity, string? code, bool? accepted) =>
+    private static Task<IResult> Findings(HttpContext http, LandscapeStore store, string? severity, string? code, bool? accepted) =>
         Cached(http, store, s =>
         {
             var report = CheckReport.Of(s.Analysis);
@@ -124,11 +147,11 @@ public static class AtlasApi
             return JsonSerializer.SerializeToUtf8Bytes(report, AtlasJson.Default.CheckReport);
         });
 
-    private static IResult View(HttpContext http, LandscapeStore store, string kind, string? open)
+    private static Task<IResult> View(HttpContext http, LandscapeStore store, string kind, string? open)
     {
         if (kind is not ("network" or "systems" or "servers"))
         {
-            return new Problem(StatusCodes.Status404NotFound, "View.Unknown", "Views are network, systems and servers.");
+            return Task.FromResult<IResult>(new Problem(StatusCodes.Status404NotFound, "View.Unknown", "Views are network, systems and servers."));
         }
 
         return Cached(http, store, s =>
@@ -146,25 +169,31 @@ public static class AtlasApi
     private static List<RequiredFlow> Flows(Snapshot s, bool missing) =>
         [.. Views.RequiredFlows(s.Analysis).List.Where(f => f.Filtered && (!missing || f.Status != "allowed"))];
 
-    private static IResult Find(HttpContext http, LandscapeStore store, string? q, int? limit)
+    private static Task<IResult> Find(HttpContext http, LandscapeStore store, string? q, int? limit)
     {
         if (string.IsNullOrWhiteSpace(q))
         {
-            return new Problem(StatusCodes.Status400BadRequest, "Search.QueryMissing", "Give a search text: /api/search?q=…");
+            return Task.FromResult<IResult>(new Problem(StatusCodes.Status400BadRequest, "Search.QueryMissing", "Give a search text: /api/search?q=…"));
         }
 
         return Cached(http, store, s => JsonSerializer.SerializeToUtf8Bytes(Search.Find(s.Analysis, q, Math.Clamp(limit ?? 50, 1, 500)), AtlasJson.Default.ListSearchHit));
     }
 
-    private static IResult SourceFile(HttpContext http, LandscapeStore store, string path)
+    private static async Task<IResult> SourceFile(HttpContext http, LandscapeStore store, string path)
     {
         // only the files of the snapshot are served – never a path built from the request
-        if (store.Current is { } s && !s.Files.ContainsKey(path))
+        var (s, problem) = await ResolveAsync(http, store).ConfigureAwait(false);
+        if (s is null)
+        {
+            return problem!;
+        }
+
+        if (!s.Files.ContainsKey(path))
         {
             return new Problem(StatusCodes.Status404NotFound, "Source.NotFound", $"{path} is not a landscape file.");
         }
 
-        return Cached(http, store, s => Encoding.UTF8.GetBytes(s.Files[path]), "text/plain; charset=utf-8");
+        return await Cached(http, store, s => Encoding.UTF8.GetBytes(s.Files[path]), "text/plain; charset=utf-8").ConfigureAwait(false);
     }
 
     private static async Task Events(HttpContext http, LandscapeStore store, CancellationToken cancellationToken)

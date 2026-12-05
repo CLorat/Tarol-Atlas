@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using Tarol.Atlas.Analysis;
 using Tarol.Atlas.Server.Api;
+using Tarol.Atlas.Server.Auth;
 
 namespace Tarol.Atlas.Server;
 
@@ -21,10 +22,16 @@ public static class AtlasServer
         builder.Services.AddSingleton<LandscapeStore>();
         builder.Services.AddSingleton<SourceMonitor>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<SourceMonitor>());
+        builder.Services.AddOptions<Drafts.EditingOptions>().Bind(builder.Configuration.GetSection($"{AtlasOptions.Section}:Editing"));
+        builder.Services.AddSingleton<Drafts.DraftEvents>();
+        builder.Services.AddSingleton<Drafts.IDraftNotifier>(sp => sp.GetRequiredService<Drafts.DraftEvents>());
+        builder.Services.AddSingleton<Drafts.DraftStore>();
+        builder.AddAtlasAuth();
         builder.Services.ConfigureHttpJsonOptions(o =>
         {
             o.SerializerOptions.TypeInfoResolverChain.Insert(0, ServerJson.Default);
             o.SerializerOptions.TypeInfoResolverChain.Insert(1, AtlasJson.Default);
+            o.SerializerOptions.TypeInfoResolverChain.Insert(2, Drafts.DraftJson.Default);
         });
         builder.Services.AddOpenApi();
         configure?.Invoke(builder);
@@ -46,6 +53,8 @@ public static class AtlasServer
             app.UsePathBase(options.PathBase);
         }
 
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.UseDefaultFiles();
         app.UseStaticFiles();
         app.MapOpenApi();

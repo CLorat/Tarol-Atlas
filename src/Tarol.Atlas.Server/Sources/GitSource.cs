@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -11,7 +10,6 @@ namespace Tarol.Atlas.Server.Sources;
 /// </summary>
 public sealed class GitSource : ILandscapeSource
 {
-    private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(2);
     private readonly string _url;
     private readonly string? _branch;
     private readonly string _clone;
@@ -89,53 +87,20 @@ public sealed class GitSource : ILandscapeSource
             ? new UriBuilder(uri) { UserName = "", Password = "" }.Uri.ToString()
             : url;
 
-    private async Task<string> RunAsync(string? workingDirectory, IEnumerable<string> args, CancellationToken cancellationToken)
-    {
-        var start = new ProcessStartInfo("git")
-        {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            WorkingDirectory = workingDirectory ?? Environment.CurrentDirectory,
-        };
-        foreach (var a in _config.Concat(args))
-        {
-            start.ArgumentList.Add(a);
-        }
+    private GitRunner? _git;
 
-        start.Environment["GIT_TERMINAL_PROMPT"] = "0";   // never wait for a password on a server
-        using var process = new Process { StartInfo = start };
-        try
-        {
-            process.Start();
-        }
-        catch (System.ComponentModel.Win32Exception e)
-        {
-            throw new SourceException("git is not installed or not on PATH", e);
-        }
+    private Task<string> RunAsync(string? workingDirectory, IEnumerable<string> args, CancellationToken cancellationToken) =>
+        (_git ??= new GitRunner(_url, _config)).RunAsync(workingDirectory, args, cancellationToken);
 
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(Timeout);
-        var stdout = process.StandardOutput.ReadToEndAsync(timeout.Token);
-        var stderr = process.StandardError.ReadToEndAsync(timeout.Token);
-        try
-        {
-            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            process.Kill(entireProcessTree: true);
-            throw cancellationToken.IsCancellationRequested ? new OperationCanceledException(cancellationToken) : new SourceException($"git {start.ArgumentList[_config.Count]} timed out");
-        }
+    /// <summary>The URL git fetches from (a local path as file:// URL).</summary>
+    internal string FetchUrl => _fetchUrl;
 
-        var output = await stdout.ConfigureAwait(false);
-        var error = await stderr.ConfigureAwait(false);
-        if (process.ExitCode != 0)
-        {
-            // git prints the URL it was given; never show credentials
-            throw new SourceException($"git {start.ArgumentList[_config.Count]} failed: {error.Trim().Replace(_url, Redact(_url), StringComparison.Ordinal)}");
-        }
+    /// <summary>The <c>-c</c> options every git command gets (safe.directory for a local repository).</summary>
+    internal IReadOnlyList<string> Config => _config;
 
-        return output;
-    }
+    internal string Url => _url;
+
+    internal string? Branch => _branch;
+
+    internal string? SubPath => _subPath;
 }
