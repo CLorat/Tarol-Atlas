@@ -44,6 +44,41 @@ public static class DraftApi
             .AddEndpointFilter(AuthSetup.RequireEditor)
             .Produces<EditResponse>(contentType: "application/json")
             .WithSummary("Apply edit operations (set, add, remove, move); they are committed to the session's branch");
+        drafts.MapGet("/{id}/item", (string id, string? path, string? file, int? line, DraftStore store, CancellationToken ct) =>
+                Run(async () =>
+                {
+                    var s = await store.SnapshotAsync(id, ct).ConfigureAwait(false);
+                    var files = s.Files.Select(f => (f.Key, f.Value));
+                    Language.Editing.ItemDetails? item;
+                    if (path is { Length: > 0 })
+                    {
+                        Language.Editing.ItemPath parsed;
+                        try
+                        {
+                            parsed = Language.Editing.ItemPath.Parse(path);
+                        }
+                        catch (FormatException e)
+                        {
+                            return new Problem(StatusCodes.Status400BadRequest, "Item.InvalidPath", e.Message);
+                        }
+
+                        item = Language.Editing.ItemReader.Read(files, parsed);
+                    }
+                    else if (file is { Length: > 0 } && line is > 0)
+                    {
+                        item = Language.Editing.ItemReader.At(files, file, line.Value);
+                    }
+                    else
+                    {
+                        return new Problem(StatusCodes.Status400BadRequest, "Item.Missing", "Give path, or file and line.");
+                    }
+
+                    return item is null
+                        ? new Problem(StatusCodes.Status404NotFound, "Item.NotFound", $"There is no single item {path ?? $"at {file}:{line}"}.")
+                        : TypedResults.Json(item, DraftJson.Default.ItemDetails);
+                }))
+            .Produces<Language.Editing.ItemDetails>(contentType: "application/json")
+            .WithSummary("An item as written (path, or file and line): its declared values and the properties an edit can set");
         drafts.MapGet("/{id}/files", (string id, DraftStore store, CancellationToken ct) =>
                 Run(async () =>
                 {

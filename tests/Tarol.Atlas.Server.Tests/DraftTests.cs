@@ -262,6 +262,26 @@ public sealed class DraftTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task An_Item_Is_Read_As_Written_By_Path_Or_Line()
+    {
+        var host = await StartAsync();
+        var id = (await OpenAsync(host))["id"]!.GetValue<string>();
+
+        var web = await Ok(await Send(host, HttpMethod.Get, $"/api/drafts/{id}/item?path=element:web", TestUsers.Vera));
+        web["file"]!.GetValue<string>().ShouldBe("elements.atlas");
+        web["values"]!["owner"]![0]!.GetValue<string>().ShouldBe("team-web");
+        web["fields"]!.AsArray().ShouldContain(f => f!["property"]!.GetValue<string>() == "kind");
+
+        var line = web["line"]!.GetValue<int>();
+        var byLine = await Ok(await Send(host, HttpMethod.Get, $"/api/drafts/{id}/item?file=elements.atlas&line={line}", TestUsers.Vera));
+        byLine["path"]!.GetValue<string>().ShouldBe("element:web");
+
+        (await Send(host, HttpMethod.Get, $"/api/drafts/{id}/item?path=element:nope", TestUsers.Vera)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await Send(host, HttpMethod.Get, $"/api/drafts/{id}/item?path=nonsense", TestUsers.Vera)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await Send(host, HttpMethod.Get, $"/api/drafts/{id}/item", TestUsers.Vera)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task The_Impact_Compares_The_Session_With_Main()
     {
         var host = await StartAsync();

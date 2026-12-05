@@ -247,6 +247,7 @@ public sealed record ImpactResponse(ImpactReport Report, string Markdown, string
 [JsonSerializable(typeof(PullRequestPreview))]
 [JsonSerializable(typeof(LanguageRequest))]
 [JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(Language.Editing.ItemDetails))]
 [JsonSerializable(typeof(Analysis.CodeEditor.CompletionList))]
 [JsonSerializable(typeof(Analysis.CodeEditor.HoverInfo))]
 [JsonSerializable(typeof(Analysis.CodeEditor.SourceLocation))]
