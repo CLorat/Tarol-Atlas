@@ -17,8 +17,8 @@ public static partial class AtlasCli
         atlas – Tarol Atlas command line
 
           atlas check   [dir] [--strict] [--quiet] [--json] [--accepted] [--now YYYY-MM-DD] [--format text|gnu]
-          atlas rules   [dir] [--missing] [--csv]
-          atlas export  [dir] [--view network|systems|servers] [--open <system>] [-o file]
+          atlas rules   [dir] [--missing] [--csv] [--now YYYY-MM-DD]
+          atlas export  [dir] [--view network|systems|servers] [--open <system>] [--now YYYY-MM-DD] [-o file]
           atlas convert <dir|file.yaml> [-o out-dir]     YAML (prototype format) → .atlas
           atlas format  [dir|file.atlas] [--check]
 

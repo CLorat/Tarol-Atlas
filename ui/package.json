@@ -26,7 +26,8 @@
     "@clorat/tarol-components": "0.1.0-preview.6",
     "@clorat/tarol-design": "0.1.0-preview.6",
     "@clorat/tarol-svelte": "0.1.0-preview.6",
-    "elkjs": "0.12.2"
+    "elkjs": "0.12.2",
+    "lucide": "1.87.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

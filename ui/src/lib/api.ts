@@ -1,0 +1,62 @@
+// The server's REST API (src/Tarol.Atlas.Server/Api): reads through @clorat/tarol-client (ETag revalidation, problem
+// details as values), the live revision stream as server-sent events.
+import { createClient, type Result } from '@clorat/tarol-client';
+import type { Analysis, DiagramSpec } from './model/types';
+
+/** `GET /api/landscape` (Contracts.cs `LandscapeInfo`). */
+export interface LandscapeInfo {
+    configured: boolean;
+    exampleAvailable: boolean;
+    webhook: boolean;
+    source?: string;
+    revision?: string;
+    loadedAt?: string;
+    lastAttempt?: string;
+    /** Why the last reload failed; the last good snapshot stays served. */
+    loadError?: string;
+    asOf?: string;
+    title?: string;
+    files: string[];
+    counts?: { zones: number; elements: number; connections: number; rules: number; systems: number; risks: number };
+    summary?: { errors: number; warnings: number; infos: number; accepted: number };
+    diagram?: DiagramSpec;
+}
+
+export type ViewKind = 'network' | 'systems' | 'servers';
+
+/** The API's base URL, next to the page (the server may run under a path base). */
+export const apiBase = (): string => new URL('api', document.baseURI).href;
+
+const client = createClient({ baseUrl: apiBase() });
+
+export const landscapeInfo = (): Promise<Result<LandscapeInfo>> => client.read<LandscapeInfo>('/landscape');
+
+/** A view of the analysis: the network as modelled, the systems view (one system opened, or none), the servers view. */
+export const view = (kind: ViewKind, open?: string | null): Promise<Result<Analysis>> =>
+    client.read<Analysis>(`/views/${kind}`, open ? { query: { open } } : {});
+
+/** Loads the bundled example (only while no source is configured). */
+export const loadExample = (): Promise<Result<LandscapeInfo>> =>
+    client.change<LandscapeInfo>({ method: 'POST', path: '/example' });
+
+/** Calls `onRevision` for every published snapshot (and once at connect); the browser reconnects by itself. */
+export function revisions(onRevision: (revision: string) => void, onState: (open: boolean) => void): () => void {
+    const source = new EventSource(new URL('api/events', document.baseURI).href);
+    source.addEventListener('revision', (e) => {
+        try {
+            const data = JSON.parse((e as MessageEvent<string>).data) as { revision: string };
+            onRevision(data.revision);
+        } catch {
+            /* a malformed event is ignored; the next one reloads */
+        }
+    });
+    source.onopen = () => {
+        onState(true);
+    };
+    source.onerror = () => {
+        onState(false);
+    };
+    return () => {
+        source.close();
+    };
+}

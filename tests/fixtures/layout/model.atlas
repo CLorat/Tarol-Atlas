@@ -1,0 +1,26 @@
+// The prototype's layout test model (tests/layout.test.ts). ui/src/lib/view/layout.fixture.json is its analysis:
+// regenerate with `atlas export tests/fixtures/layout --now 2026-12-04 -o ui/src/lib/view/layout.fixture.json` (checked by LayoutFixtureTests).
+diagram { direction down; spacing compact }
+
+zone a { cidrs 10.1.0.0/24 }
+zone b { cidrs 10.2.0.0/24 }
+zone c { cidrs 10.3.0.0/24; layout { after b } }
+
+system shop
+system wms
+system old { layout { hidden } }
+
+element host {
+  kind host
+  zone a
+  element web { systems shop }
+  element pick { systems wms }
+}
+element db { zone b; systems shop, wms }
+element mon { zone c; layout { hidden; column first } }
+element legacy { zone c; systems old }
+element lonely { zone b; layout { after nope } }
+
+web -> db
+pick -> db
+mon -> web { type monitoring }

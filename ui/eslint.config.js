@@ -25,6 +25,9 @@ export default ts.config(
             '@typescript-eslint/consistent-type-imports': 'error',
             '@typescript-eslint/explicit-module-boundary-types': 'error',
             'no-console': 'error',
+            // numbers in template literals (coordinates, counts, ports) read better than String(x) everywhere; the rule's
+            // point – objects and undefined printed by accident – stays enforced
+            '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
         },
     },
     { files: ['**/*.svelte', '**/*.svelte.ts'], languageOptions: { parserOptions: { parser: ts.parser } } },
