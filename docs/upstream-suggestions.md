@@ -17,8 +17,16 @@ around inside the frameworks.
    would keep all Tarol apps consistent.
 4. **ETag helpers for read endpoints.** Atlas computes ETags per snapshot revision and query (`AtlasApi.Cached`); a small
    helper for read models would fit next to the change endpoints' concurrency tokens.
+5. **Application events to the UI without an event store** (milestone 2, ADR-003 §2). `Tarol.Messaging.SignalR` pushes only
+   contracts forwarded from the outbox of an event-store commit over a transport; an app without a store cannot announce
+   "edit applied in session X" to its users. Requested in parallel; the full prompt is
+   [upstream/tarol-app-events.md](upstream/tarol-app-events.md) (backend-defined typed events, an injectable publisher, keyed
+   topics with per-key authorization, `x-tarol-topics`, a Svelte keyed subscribe). Until it lands Atlas uses its server-sent
+   events (`/api/events`), extended per session, behind one interface so the switch is local.
 
 ## Tarol-Svelte
+
+0. **Keyed subscribe for application events** – the Svelte part of Tarol-Net item 5, same prompt.
 
 1. **Typed clients for plain REST endpoints.** `tarol-codegen` covers Tarol-Net's `x-tarol-kind` endpoints only; Atlas's
    read API is hand-typed in the UI (ADR-002).

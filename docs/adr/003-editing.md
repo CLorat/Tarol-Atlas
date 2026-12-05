@@ -80,9 +80,11 @@ start, not only in the pull request. The session bar shows the title; the reason
 * **Live updates** (decided: ideally Tarol messaging). Every applied edit is announced to everyone looking at the session
   (topic `atlas.session.<id>`, payload: revision, author, what changed); their viewer re-reads the changed parts and the
   code editor updates open files. Transport: `Tarol.Messaging.SignalR`'s authenticated hub if it can run without an event
-  store and a message transport, which Atlas does not have **[unverified – to be checked first in WP2]**; otherwise the
+  store and a message transport, which Atlas does not have **[verified by reading: not possible yet]**; otherwise the
   server-sent events Atlas already has (`/api/events`), extended per session, and the gap goes to the upstream
-  suggestions.
+  suggestions. Checked by reading Tarol-Net (2026-12-05): the hub only forwards outbox contracts, so the gap is real; the
+  owner has it added to Tarol in parallel ([prompt](../upstream/tarol-app-events.md)). Atlas starts with server-sent events
+  behind an `ISessionNotifier` and switches when the Tarol feature is released.
 * **Sessions** live until they are merged or discarded; an editor can be in several over time **[proposal]**.
 * **When `main` moves**, the draft is rebased automatically if git can do it without conflicts; otherwise the bar shows the
   conflicting files and the code editor opens them with both versions **[proposal]**.
