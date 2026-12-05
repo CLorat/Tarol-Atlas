@@ -1,0 +1,10 @@
+element pg-02 "pg-02 (physical)" {
+  kind host
+  zone db
+  tech "Dell R750, Rocky Linux 9"
+  vendor serverworks
+  support-by rhein-it
+  ip 10.0.130.12
+  aspects !soc-logging
+  meta { rack C13; note "SIEM agent pending, ticket SEC-501" }
+}

@@ -1,0 +1,112 @@
+// An application: the system and the elements that belong only to it (`systems webshop`).
+// Elements of several systems are shared services (services/); servers are in servers/.
+
+system webshop Webshop {
+  owner team-shop
+  criticality high
+  icon shopping-cart
+  color #2563eb
+}
+
+element ns-shop "namespace shop" {
+  kind namespace
+  runs-on k8s-prod
+  systems webshop
+
+  element storefront Storefront {
+    kind webapp
+    tech Next.js
+    owner team-shop
+    interface http { port 8080; app http; exposure internal }
+    -> checkout-api:https { type sync; encrypted; auth jwt }
+    -> redis:redis { type sync; encrypted; description "session cache" }
+    links { repo https://git.example.com/shop/storefront }
+  }
+
+  element checkout-api "Checkout API" {
+    kind service
+    tech "Kotlin / Spring Boot"
+    owner team-checkout
+    tags pci
+    interface https { port 8443; app https; exposure internal }
+    interface webhook { port 8444; app https; exposure internal }
+    -> orders-db:postgres { type sync; encrypted; auth password; data orders, pii }
+    -> rabbitmq:amqps { type async; encrypted; auth mtls; description "publishes OrderPlaced" }
+    -> web-proxy:proxy {
+      type sync
+      encrypted
+      auth api-key
+      data payment-token
+      description "Authorize / capture payments at the PSP (via proxy)"
+    }
+  }
+
+  element order-worker "Order Worker" {
+    kind service
+    tech Kotlin
+    owner team-checkout
+    -> rabbitmq:amqps { type async; encrypted; auth mtls; description "consumes OrderPlaced" }
+    -> orders-db:postgres { type sync; encrypted; auth password }
+    -> erp:api { type sync; encrypted; auth basic; description "creates invoices" }
+    -> sftp-gw:sftp { type data; encrypted; auth ssh-key; description "drops shipment files for logistics" }
+  }
+}
+
+element admin-ui "Backoffice UI" {
+  runs-on ns-ops
+  systems webshop
+  kind webapp
+  tech React
+  owner team-shop
+  interface https { port 8081; app https; exposure internal }
+  -> orders-db:postgres { type sync; encrypted; auth password }
+  -> dc-01:ldaps { type auth; encrypted; description "staff login against Active Directory" }
+}
+
+element orders-db "Orders DB (primary)" {
+  kind database
+  runs-on pg-01
+  systems webshop
+  tech "PostgreSQL 16 / Patroni"
+  owner team-checkout
+  ip 10.0.130.10
+  tags pii, pci
+  interface postgres { port 5432; app postgres; exposure internal; description "cluster VIP" }
+  meta { backup "pgBackRest daily full, WAL continuous"; rpo 5m }
+  -> orders-db-replica:postgres { type replication; encrypted; description "streaming replication" }
+  -> backup-nas:nfs { type backup; encrypted; description "pgBackRest repository (encrypted)" }
+}
+
+element orders-db-replica "Orders DB (replica)" {
+  kind database
+  runs-on pg-02
+  systems webshop
+  tech "PostgreSQL 16 / Patroni"
+  ip 10.0.130.12
+  interface postgres { port 5432; app postgres; exposure private }
+}
+
+element redis "Session Cache" {
+  kind cache
+  systems webshop
+  zone db
+  tech "Redis 7 Sentinel"
+  ip 10.0.130.30
+  interface redis { port 6379; app redis; exposure internal }
+}
+
+element reverse-proxy "Reverse Proxy" {
+  kind loadbalancer
+  systems webshop
+  zone dmz
+  runs-on esx-01
+  tech "HAProxy 2.8 on Debian 12 (VM)"
+  owner team-infra
+  ip 10.0.110.10
+  interface https { port 443; app https; exposure public; endpoint "https://shop.example.com → NAT 203.0.113.10" }
+  interface http { port 80; app http; exposure public; description "Redirects to https only" }
+  -> storefront:http { type sync; encrypted }
+  -> checkout-api:https { type sync; encrypted }
+  -> checkout-api:webhook { type async; encrypted; description "forwards PSP webhooks" }
+  -> dc-01:dns { type dns }
+}

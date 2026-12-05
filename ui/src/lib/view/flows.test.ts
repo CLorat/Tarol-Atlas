@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { Analysis } from '../model/types';
 import { filterFlows, flowsCsv } from './flows';
 
-// tests/fixtures/servers-view.json is the example's servers view (`atlas export examples/webshop-fra1 --view servers`)
+// tests/fixtures/servers-view.json is the servers view of the prototype's example, converted
+// (`atlas export tests/fixtures/prototype-atlas --view servers`)
 const repo = new URL('../../../../', import.meta.url);
 const servers = JSON.parse(readFileSync(new URL('tests/fixtures/servers-view.json', repo), 'utf8')) as Analysis;
 

@@ -1,0 +1,21 @@
+element monitoring "Monitoring Stack" {
+  kind system
+  zone mgmt
+  layout { collapsed }
+
+  element prometheus Prometheus {
+    kind monitoring
+    ip 10.0.190.30
+    interface http { port 9090; app http; exposure private }
+    -> storefront:http { type monitoring; encrypted no; description "scrape /metrics" }
+    -> checkout-api:https { type monitoring; encrypted; description "scrape /actuator/prometheus" }
+  }
+
+  element grafana Grafana {
+    kind monitoring
+    ip 10.0.190.31
+    interface http { port 3000; app http; exposure internal }
+    -> prometheus:http { type monitoring }
+    -> dc-01:ldaps { type auth; encrypted }
+  }
+}

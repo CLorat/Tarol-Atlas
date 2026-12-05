@@ -1,5 +1,3 @@
-// Security operations (VLAN 180): the tools the SOC works with.
-
 element siem SIEM {
   kind security
   zone sec
@@ -8,13 +6,4 @@ element siem SIEM {
   ip 10.0.180.10
   interface syslog { port 6514; app syslog-tls; exposure internal }
   interface https { port 443; app https; exposure internal; description "SOC analyst UI" }
-}
-
-element edr-cloud "EDR Cloud Console" {
-  kind saas
-  zone internet
-  icon shield-check
-  tech "EDR vendor SaaS"
-  vendor sentinel
-  interface https { port 443; app https; exposure public }
 }

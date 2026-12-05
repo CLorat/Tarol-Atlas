@@ -143,7 +143,7 @@ public sealed partial class CodeEditorTests
     [Fact]
     public void Every_Reference_In_The_Example_Is_Offered_At_Its_Place()
     {
-        var files = Directory.GetFiles(Example, "*.atlas").ToDictionary(f => Path.GetFileName(f), File.ReadAllText, StringComparer.Ordinal);
+        var files = Tarol.Atlas.Language.LandscapeLoader.FindFiles(Example).ToDictionary(f => f, f => File.ReadAllText(Path.Combine(Example, f)), StringComparer.Ordinal);
         var checkedCount = 0;
         foreach (var (path, text) in files)
         {

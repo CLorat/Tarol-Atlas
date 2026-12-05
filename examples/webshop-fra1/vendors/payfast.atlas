@@ -1,0 +1,11 @@
+vendor payfast "PayFast Payments" {
+  roles saas-provider
+  description "Payment service provider of the webshop"
+  owner team-checkout
+  contact "Partner management, partners@payfast.example"
+  support "24x7 hotline, P1 response 30 min"
+  url https://payfast.example
+  contract { id PF-2024-17; ends 2029-12-31; notice 6m; sla "99.95 %" }
+  dpa
+  certifications pci-dss, iso27001
+}

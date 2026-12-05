@@ -1,6 +1,6 @@
-// Network zones (VLANs) and global security policies.
-// Every connection between two different zones must be allowed by a firewall rule
-// (see firewall.atlas). Zones marked `microsegmented` also filter internally.
+// The webshop landscape, one file per app, server and vendor (see README.md):
+// apps/ and saas/ the applications, servers/ the hosts, VMs and clusters, services/ shared
+// services, network/ zones, firewalls and rules, vendors/ who we depend on outside the company.
 
 title "Webshop – On-Premise Datacenter FRA-1"
 
@@ -26,42 +26,4 @@ integrations {
       webapp "/d/apps/service-overview?var-service={id}"
     }
   }
-}
-
-zone internet Internet { trust untrusted; cidrs 0.0.0.0/0 }
-zone partner-net "Logistics Partner (site-to-site VPN)" { trust partner; cidrs 172.16.50.0/24 }
-zone office "Office LAN" { trust medium; cidrs 10.20.0.0/16 }
-
-zone dc "Datacenter FRA-1" {
-  icon building
-  trust medium
-  cidrs 10.0.0.0/16
-  meta { location "Frankfurt, Rack row C"; operator in-house }
-  zone dmz DMZ { vlan 110; trust low; cidrs 10.0.110.0/24 }
-  zone app Application { vlan 120; trust medium; cidrs 10.0.120.0/24 }
-  zone db Database { vlan 130; trust high; cidrs 10.0.130.0/24; microsegmented }
-  zone infra "Infrastructure Services" { vlan 140; trust high; cidrs 10.0.140.0/24 }
-  zone sec "Security Operations" { vlan 180; trust restricted; cidrs 10.0.180.0/24 }
-  zone backup Backup { vlan 150; trust restricted; cidrs 10.0.150.0/24; layout { after db } }
-  zone mgmt Management { vlan 190; trust restricted; cidrs 10.0.190.0/24 }
-}
-
-policy no-internet-to-db {
-  description "The database VLAN must never be reachable from the internet"
-  deny { from internet; to db }
-}
-
-policy no-dmz-to-db {
-  description "DMZ systems must go through the application tier"
-  deny { from dmz; to db }
-}
-
-policy no-dmz-to-mgmt {
-  description "Nothing in the DMZ may reach the management network"
-  deny { from dmz; to mgmt }
-}
-
-policy tls-from-outside {
-  description "Traffic from outside the datacenter must be encrypted"
-  require-encryption { from internet, partner-net; to any }
 }

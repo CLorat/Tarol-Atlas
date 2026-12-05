@@ -1,0 +1,10 @@
+element web-proxy "Outbound Web Proxy" {
+  kind proxy
+  zone dmz
+  runs-on esx-02
+  tech "Squid 6 (VM)"
+  owner team-infra
+  ip 10.0.110.20
+  interface proxy { port 3128; app http-proxy; exposure internal }
+  -> psp:api { type sync; encrypted; description "CONNECT tunnel for payment API calls" }
+}

@@ -1,0 +1,10 @@
+element mail-relay "Mail Relay" {
+  kind mail
+  zone dmz
+  runs-on esx-02
+  tech "Postfix (VM)"
+  owner team-infra
+  ip 10.0.110.25
+  interface smtp { port 25; app smtp; exposure internal }
+  -> internet-mx:smtp { type data; encrypted; description "outgoing order confirmations (STARTTLS)" }
+}

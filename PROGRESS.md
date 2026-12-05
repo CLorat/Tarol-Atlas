@@ -30,6 +30,19 @@ the graph and in a CodeMirror code editor with server-side completion. Design: [
 | 7 | **Code editor**: CodeMirror 6 chunk (size measured), `.atlas` highlighting, file tree, completion / diagnostics / hover / definition from the server | 2 | done: `Analysis/CodeEditor/LanguageService` + `POST /api/drafts/{id}/language/*` (tests in `CodeEditorTests`); `ui/src/lib/code/` – a stream language for highlighting, server completion, lint, hover and F12 / Ctrl-click definition, the session's files (`GET /api/drafts/{id}/files`), auto-save 2 s after typing or Ctrl/Cmd+S with three-way merge, conflicts with both versions. CodeMirror is its own chunk, loaded when the panel opens: 353 kB raw, 112.8 kB gzip, 97.0 kB brotli (all CodeMirror; measured from the source map) **[verified]** |
 | 8 | **Docs, skill, e2e**: operating (auth, git host), viewer (editing), language skill, e2e with Zitadel and a fake host, screenshots | all | done: `docs/viewer.md` *Editing* with three screenshots, the session API in `docs/operating.md`, rule 11 of the language skill (and its checklist row), README. The browser checks run in `eng/apphost.sh` against Zitadel (`eng/apphost-edit.cjs`: two people in one session, live update, completion, auto-save, no shortcut while typing, impact, discard; 21 checks pass, and a broken guard makes one fail) **[verified]**. The pull request hosts are tested against fake APIs in `PullRequestTests`, not in the browser: the AppHost has no host configured. The Playwright suite in `ui/e2e` runs without a provider, so it cannot edit (25 passed, 9 skipped, unchanged) |
 
+## Vendors, SaaS and one file per app (2026-12)
+
+The owner's request: every app, service and server in its own file, so the repository is easy to navigate; SaaS as an
+application; vendors and suppliers.
+
+| Work | Status |
+|---|---|
+| `vendor` construct (roles incl. supplier and contractor, contract, `dpa`), `vendor` / `support-by` on systems and elements; findings `saas-without-vendor`, `contract-notice`, `contract-expired`, `vendor-without-dpa` | done; tests in `VendorTests`, `FindingCodeTests`; impact names the systems a changed vendor affects **[verified]** |
+| SaaS as a system (`hosting saas`); without elements it is drawn and checked as one `saas` element | done **[verified]** |
+| Layout: `apps/`, `saas/`, `servers/` (VMs always), `services/`, `network/`, `external/`, `devices/`, `vendors/` ([docs/language/layout.md](docs/language/layout.md)); `atlas split [--check]`; the editor places new items by it | done; `LayoutTests`, `SplitCommandTests`; the example is split into 48 files and keeps the prototype's 31 findings **[verified]** |
+| Viewer: vendors panel, vendor / support rows, SaaS systems | next |
+| Edit-session live updates over Tarol's `AddUiEvents` (SignalR) instead of Atlas's own SSE | next |
+
 ## Known gaps
 
 * **Not built (by the brief, designed as extension points in `docs/extensions.md`):** live status (GLPI, Prometheus,

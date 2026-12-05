@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Tarol.Atlas.Cli.Tests;
 
@@ -21,7 +22,7 @@ public sealed class AnalysisCommandTests
         run.Exit.ShouldBe(AtlasCli.Ok, run.Error);
         run.Output.ShouldEndWith("0 error(s), 16 warning(s), 8 info, 7 accepted\n");
         run.Output.ShouldContain("cia-spof");
-        run.Output.ShouldContain("[warehouse.atlas:28:1]");
+        run.Output.ShouldContain("[apps/wms-legacy.atlas:9:1]", customMessage: "a path in a folder of the layout");
     }
 
     [Fact]
@@ -78,9 +79,15 @@ public sealed class AnalysisCommandTests
     [Fact]
     public async Task Rules_Csv_Is_The_Prototypes()
     {
-        var run = await CliRun.RunAsync("rules", Example, "--csv");
+        // the prototype's files, converted: byte for byte; the example, split into one file per app and server: the same rows
+        var prototype = File.ReadAllText(Path.Combine(CliRun.RepoRoot, "tests", "fixtures", "prototype-flows.csv"));
+        var run = await CliRun.RunAsync("rules", Path.Combine(CliRun.RepoRoot, "tests", "fixtures", "prototype-atlas"), "--csv");
         run.Exit.ShouldBe(AtlasCli.Ok);
-        run.Output.ShouldBe(File.ReadAllText(Path.Combine(CliRun.RepoRoot, "tests", "fixtures", "prototype-flows.csv")));
+        run.Output.ShouldBe(prototype);
+
+        var example = await CliRun.RunAsync("rules", Example, "--csv");
+        static List<string> Rows(string csv) => [.. csv.Split('\n').Select(l => Regex.Replace(l, @"#\d+", "#")).Order(StringComparer.Ordinal)];
+        Rows(example.Output).ShouldBe(Rows(prototype));
     }
 
     [Fact]

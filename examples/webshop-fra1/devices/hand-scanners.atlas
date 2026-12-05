@@ -1,0 +1,10 @@
+element hand-scanners "Handheld scanners (×40)" {
+  kind scanner
+  zone wh-devices
+  ip 10.40.10.64/26
+  tech "Android, Zebra TC52"
+  systems crossdock, wms-legacy, wms-new
+  -> wms-legacy:telnet { type sync; encrypted no; description "terminal emulation (legacy picking)" }
+  -> wms-api:https { type sync; encrypted; auth oidc; description "new picking app" }
+  -> crossdock-planner:https { type sync; encrypted; auth oidc; description "dock door scans" }
+}

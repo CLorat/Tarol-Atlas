@@ -96,7 +96,9 @@ public sealed class ApiTests : IAsyncLifetime
     public async Task Flows_Csv_Is_The_Prototypes()
     {
         var csv = await Client.Text("/api/flows.csv");
-        csv.ShouldBe(File.ReadAllText(Path.Combine(AtlasHost.RepoRoot, "tests", "fixtures", "prototype-flows.csv")));
+        // the same rows as the prototype's; their order follows the files, which the example splits differently
+        static List<string> Rows(string text) => [.. text.Split('\n').Select(l => System.Text.RegularExpressions.Regex.Replace(l, @"#\d+", "#")).Order(StringComparer.Ordinal)];
+        Rows(csv).ShouldBe(Rows(File.ReadAllText(Path.Combine(AtlasHost.RepoRoot, "tests", "fixtures", "prototype-flows.csv"))));
         var flows = (await _host.JsonAsync("/api/flows")).AsArray();
         flows.Count.ShouldBe(88);
         (await _host.JsonAsync("/api/flows?missing=true")).AsArray().Count.ShouldBe(0);
@@ -116,7 +118,7 @@ public sealed class ApiTests : IAsyncLifetime
     [Fact]
     public async Task Sources_Serves_Landscape_Files_Only()
     {
-        (await Client.Text("/api/sources/firewall.atlas")).ShouldContain("rule p-100");
+        (await Client.Text("/api/sources/network/firewall.atlas")).ShouldContain("rule p-100");
         (await Client.Get("/api/sources/..%2F..%2FTarol.Atlas.slnx")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         (await Client.Get("/api/sources/README.md")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }

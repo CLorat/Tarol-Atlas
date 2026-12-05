@@ -1,0 +1,23 @@
+system tms TMS {
+  description "Transport management – carriers, tours, shipping labels"
+  owner team-logistics
+  criticality high
+  icon truck
+  color #059669
+}
+
+element tms-app TMS {
+  kind service
+  redundancy active-passive
+  zone app
+  runs-on esx-01
+  tech "TMS on Windows Server 2019 (VM)"
+  ip 10.0.120.60
+  tags windows
+  aspects edr
+  systems tms
+  interface https { port 443; app https; exposure internal }
+  -> label-printers:raw { type data; encrypted no; description "shipping labels (ZPL)" }
+  -> sftp-gw:sftp { type data; encrypted; auth ssh-key; description "shipment notices for the carrier" }
+  -> erp:api { type sync; encrypted; description "freight costs" }
+}

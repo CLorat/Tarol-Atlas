@@ -1,0 +1,8 @@
+element fw-perimeter "Perimeter Firewall" {
+  kind firewall
+  zone mgmt
+  tech "FortiGate HA pair"
+  ip 10.0.190.1
+  vendor netshield
+  description "Internet / partner VPN ↔ DMZ. Rules with device fw-perimeter."
+}

@@ -1,0 +1,13 @@
+element logistics "Logistics Partner" {
+  kind external
+  zone partner-net
+  ip 172.16.50.10
+
+  -> sftp-gw:sftp {
+    type data
+    encrypted
+    auth ssh-key
+    data shipping-labels
+    description "Pulls shipment files every 15 min"
+  }
+}

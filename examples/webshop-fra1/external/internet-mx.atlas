@@ -1,0 +1,5 @@
+element internet-mx "Internet mail servers" {
+  kind external
+  zone internet
+  interface smtp { port 25; app smtp; exposure public }
+}

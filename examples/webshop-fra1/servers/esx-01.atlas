@@ -1,0 +1,10 @@
+element esx-01 esx-01 {
+  kind host
+  zone mgmt
+  tech "ESXi 8 on Dell R650"
+  vendor serverworks
+  support-by rhein-it
+  ip 10.0.190.21
+  meta { rack C10 }
+  interface mgmt { port 443; app https; exposure private }
+}

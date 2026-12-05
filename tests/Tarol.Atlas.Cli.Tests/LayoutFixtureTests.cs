@@ -29,10 +29,10 @@ public sealed class LayoutFixtureTests
     {
         using var dir = new TempDir();
         var output = Path.Combine(dir.Path, "s.json");
-        var example = Path.Combine(CliRun.RepoRoot, "examples", "webshop-fra1");
+        var example = Path.Combine(CliRun.RepoRoot, "tests", "fixtures", "prototype-atlas");
         (await CliRun.RunAsync("export", example, "--view", "servers", "--now", Day, "-o", output)).Exit.ShouldBe(AtlasCli.Ok);
         Normalized(output).ShouldBe(Normalized(Path.Combine(CliRun.RepoRoot, "tests", "fixtures", "servers-view.json")),
-            "regenerate: atlas export examples/webshop-fra1 --view servers --now 2026-12-04 -o tests/fixtures/servers-view.json");
+            "regenerate: atlas export tests/fixtures/prototype-atlas --view servers --now 2026-12-04 -o tests/fixtures/servers-view.json");
     }
 
     [Fact]

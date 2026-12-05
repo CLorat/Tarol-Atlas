@@ -8,7 +8,6 @@ rule p-101 { device fw-perimeter; from internet; to reverse-proxy; ports 80; com
 rule p-110 { device fw-perimeter; from 172.16.50.10; to sftp-gw; ports 22; comment "S2S VPN logistics"; ticket SEC-412 }
 rule p-200 { device fw-perimeter; from web-proxy; to psp; ports 443 }
 rule p-201 { device fw-perimeter; from mail-relay; to internet; ports 25 }
-
 // --- fw-core: DMZ ↔ App ---------------------------------------------------
 rule c-100 { device fw-core; from reverse-proxy; to storefront; ports 8080 }
 rule c-101 { device fw-core; from reverse-proxy; to checkout-api; ports 8443-8444 }
@@ -16,7 +15,6 @@ rule c-102 { device fw-core; from reverse-proxy; to dc-01; protocol udp; ports 5
 rule c-110 { device fw-core; from app; to web-proxy; ports 3128 }
 rule c-111 { device fw-core; from erp; to mail-relay; ports 25 }
 rule c-120 { device fw-core; from order-worker, tms-app; to sftp-gw; ports 22 }
-
 // --- fw-core: App ↔ DB / Infra -------------------------------------------
 rule c-200 { device fw-core; from app; to orders-db; ports 5432 }
 rule c-201 { device fw-core; from checkout-api, order-worker, wms-api; to rabbitmq; ports 5671 }
@@ -25,7 +23,6 @@ rule c-202 { device fw-core; from storefront; to redis; ports 6379 }
 rule c-203 { device fw-core; from orders-db; to orders-db-replica; ports 5432; comment "Patroni replication" }
 rule c-204 { device fw-core; from orders-db; to backup-nas; ports 2049 }
 rule c-210 { device fw-core; from admin-ui, grafana; to dc-01; ports 636 }
-
 // --- fw-core: Office / Management / Backup -------------------------------
 rule c-300 { device fw-core; from office, vpn-office; to admin-ui; ports 8081 }
 
@@ -42,11 +39,9 @@ rule c-303 { device fw-core; from office, vpn-office; to erp; ports 443; comment
 rule c-310 { device fw-core; from bastion; to k8s-prod; ports 6443 }
 rule c-320 { device fw-core; from monitoring; to app; ports 8080-8443 }
 rule c-330 { device fw-core; from veeam; to vcenter; ports 443 }
-
 // --- File shares ---------------------------------------------------------
 rule c-140 { device fw-core; from erp; to fs-01; ports 445 }
 rule c-141 { device fw-core; from office, vpn-office; to fs-01; ports 445 }
-
 // --- Cross-cutting: SOC, EDR, AD, monitoring -----------------------------
 rule c-600 { device fw-core; from dc; to siem; ports 6514; comment "log forwarding" }
 rule c-601 { device fw-core; from office, vpn-office; to siem; ports 443; comment "SOC analysts" }

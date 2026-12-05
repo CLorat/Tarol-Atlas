@@ -1,0 +1,18 @@
+system crossdock Crossdock {
+  description "Cross-docking process at the Hamburg site"
+  owner team-logistics
+  criticality medium
+  icon shuffle
+  color #7c3aed
+}
+
+element crossdock-planner "Crossdock Planner" {
+  kind webapp
+  runs-on ns-wms
+  tech Kotlin
+  owner team-logistics
+  systems crossdock
+  interface https { port 9444; app https; exposure internal }
+  -> wms-api:https { type sync; encrypted; auth jwt }
+  -> tms-app:https { type sync; encrypted; description "book outbound tours" }
+}

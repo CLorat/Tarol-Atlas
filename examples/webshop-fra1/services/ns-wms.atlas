@@ -1,0 +1,4 @@
+element ns-wms "namespace wms" {
+  kind namespace
+  runs-on k8s-prod
+}

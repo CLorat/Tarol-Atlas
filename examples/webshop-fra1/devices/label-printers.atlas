@@ -1,0 +1,7 @@
+element label-printers "Label printers (Zebra ×12)" {
+  kind printer
+  zone wh-devices
+  ip 10.40.10.16/28
+  systems tms, wms-new
+  interface raw { port 9100; app raw-print; exposure internal }
+}

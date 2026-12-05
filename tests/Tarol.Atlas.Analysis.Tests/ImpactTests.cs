@@ -171,4 +171,20 @@ public sealed class ImpactTests
         ]);
         report.Affected.Select(a => $"{a.Id}: {string.Join(", ", a.Why)}").ShouldBe(["shop: vendor maker changed", "wiki: vendor host changed", "sell: uses system shop"]);
     }
+
+    [Fact]
+    public void A_Connection_Added_In_An_Earlier_File_Does_Not_Renumber_The_Others()
+    {
+        // unnamed connections are numbered in load order: a.atlas is read before b.atlas
+        var b = ("b.atlas", Base.Replace("web -> api:http { encrypted; auth jwt }", "web -> api:http { auth jwt }", StringComparison.Ordinal));
+        var before = Checker.Analyze(Tarol.Atlas.Language.LandscapeLoader.LoadTexts([("a.atlas", ""), b]), new AnalyzeOptions { Now = AsOf });
+        var after = Checker.Analyze(Tarol.Atlas.Language.LandscapeLoader.LoadTexts([("a.atlas", "docs -> api:http { encrypted; auth jwt }\n"), b]), new AnalyzeOptions { Now = AsOf });
+        after.Landscape.Connections.Single(c => c.From == "web").Id.ShouldNotBe(before.Landscape.Connections.Single(c => c.From == "web").Id, "the precondition: the id changed");
+
+        var report = Impact.Compare(before, after);
+
+        report.Changes.Select(c => $"{c.Change} {c.Kind} {c.Id}").ShouldBe(["added connection docs->api:http"]);
+        report.ResolvedFindings.ShouldBeEmpty();
+        report.NewFindings.ShouldNotContain(f => f.Refs.Contains("web"));
+    }
 }

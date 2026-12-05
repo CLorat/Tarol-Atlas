@@ -26,6 +26,10 @@ description: >-
 11. Atlas's editor (edit sessions in the viewer) writes every file it changes in the `atlas format` layout and keeps
     comments. Format files you change by hand too, so a later edit in Atlas does not reformat them. While a session's
     pull request is open, change its files on its branch (`atlas/edit/<user>/<title>`), not on `main`.
+12. One file per thing: `apps/<system>.atlas` (the system and the elements only it uses), `saas/<system>.atlas`,
+    `servers/<id>.atlas` (host, vm, cluster – always), `services/<id>.atlas` (shared), `network/`, `external/`, `devices/`,
+    `vendors/<id>.atlas`. Write what runs on a server in its app's file with `runs-on <server>`. `atlas split --check`
+    reports anything out of place (docs/language/layout.md).
 
 ## Example
 

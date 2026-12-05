@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Tarol.Atlas.Language;
 using static Tarol.Atlas.Analysis.Tests.Support;
 
 namespace Tarol.Atlas.Analysis.Tests;
@@ -47,12 +48,14 @@ public sealed class PrototypeParityTests
         var dir = Directory.CreateTempSubdirectory("atlas-parity-").FullName;
         try
         {
-            foreach (var f in Directory.GetFiles(Example))
+            foreach (var f in LandscapeLoader.FindFiles(Example))
             {
-                File.Copy(f, Path.Combine(dir, Path.GetFileName(f)));
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(dir, f))!);
+                File.Copy(Path.Combine(Example, f), Path.Combine(dir, f));
             }
 
-            var firewall = Path.Combine(dir, "firewall.atlas");
+            var firewall = Directory.GetFiles(dir, "*.atlas", SearchOption.AllDirectories)
+                .Single(f => File.ReadAllLines(f).Any(l => l.StartsWith("rule c-200 ", StringComparison.Ordinal)));
             File.WriteAllLines(firewall, File.ReadAllLines(firewall).Where(l => !l.StartsWith("rule c-200 ", StringComparison.Ordinal)));
             Should.Throw<ShouldAssertException>(() => Compare(Lines(AnalyzeFolder(dir))));
         }
@@ -83,7 +86,7 @@ public sealed class PrototypeParityTests
                 actual[key]?.ToJsonString().ShouldBe(expected![key]?.ToJsonString(), $"{expected["id"]}.{key}");
             }
 
-            actual["findings"]!.ToJsonString().ShouldBe(expected!["findings"]!.ToJsonString(), $"{expected["id"]}.findings");
+            Unnumbered(actual["findings"]!.ToJsonString()).ShouldBe(Unnumbered(expected!["findings"]!.ToJsonString()), $"{expected["id"]}.findings");
         }
 
         json["exposed"]!.ToJsonString().ShouldBe(Prototype["exposed"]!.ToJsonString());

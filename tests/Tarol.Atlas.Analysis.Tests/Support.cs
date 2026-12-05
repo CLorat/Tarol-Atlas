@@ -40,9 +40,15 @@ internal static class Support
     public static string Line(JsonNode f)
     {
         var rating = f["rating"] is { } r ? $"{r["level"]}/{r["impact"]}/{string.Join("", r["dims"]!.AsArray().Select(d => d!.GetValue<string>()))}" : "-";
-        var refs = string.Join(",", f["refs"]!.AsArray().Select(x => x!.GetValue<string>()));
+        var refs = string.Join(",", f["refs"]!.AsArray().Select(x => Unnumbered(x!.GetValue<string>())));
         return $"{f["severity"]} {f["code"]} [{refs}] {rating} risk={f["risk"]} accepted={f["accepted"]} | {f["message"]}";
     }
+
+    /// <summary>
+    /// An unnamed connection's id without its number (<c>web->db#12</c> → <c>web->db#</c>): the number counts the connections in
+    /// load order, which depends on how the files are split, not on what the landscape says.
+    /// </summary>
+    public static string Unnumbered(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"((?:->|-\\u003E)[^,""\]]*)#\d+", "$1#");
 
     public static List<string> Lines(AnalysisResult a) =>
         [.. JsonNode.Parse(JsonSerializer.Serialize(a.Findings, AtlasJson.Default.ListFinding))!.AsArray().Select(f => Line(f!))];

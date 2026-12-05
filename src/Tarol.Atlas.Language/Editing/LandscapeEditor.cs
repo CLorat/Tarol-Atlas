@@ -598,11 +598,20 @@ public static class LandscapeEditor
         }
 
         /// <summary>
-        /// The file for a new top-level item: an element goes where most elements of its zone are; otherwise the file with most
-        /// items of the kind; else a new file named after the kind (<c>zones.atlas</c>). YAML files are never chosen.
+        /// The file for a new top-level item. In a landscape that uses <see cref="FileLayout"/>, a system, vendor or element
+        /// gets the file the layout gives it (its own, its app's, or a shared service's) and a connection goes to its source's
+        /// file. Otherwise, and for the constructs kept by topic: an element goes where most elements of its zone are; otherwise
+        /// the file with most items of the kind; else a new file named after the kind (<c>zones.atlas</c>, in the layout the
+        /// topic file). YAML files are never chosen.
         /// </summary>
         private string Choose(Field field, IReadOnlyList<PropertyValue> properties)
         {
+            var layout = FileLayout.IsUsed(_roots.Keys);
+            if (layout && InLayout(field, properties) is { } placed)
+            {
+                return placed;
+            }
+
             var zone = field.Key == "elements" ? properties.FirstOrDefault(p => p.Property == "zone")?.Value is [var z, ..] ? z : null : null;
             var best = _roots
                 .Where(r => r.Key.EndsWith(".atlas", StringComparison.OrdinalIgnoreCase))
@@ -619,7 +628,39 @@ public static class LandscapeEditor
                 return Choose(field, []);
             }
 
-            return best ?? field.Key + ".atlas";
+            return best ?? (layout ? FileLayout.TopicFile(KindOf(field)) : null) ?? field.Key + ".atlas";
+        }
+
+        private string? InLayout(Field field, IReadOnlyList<PropertyValue> properties)
+        {
+            var type = field.Type!;
+            IReadOnlyList<string> Values(string key) =>
+                properties.FirstOrDefault(p => p.Property == key || type.ByDsl(p.Property)?.Key == key)?.Value ?? [];
+            string? Value(string key) => Values(key) is [var v, ..] ? v : null;
+            var id = Value("id");
+            return (KindOf(field), id) switch
+            {
+                ("system", not null) => FileLayout.SystemFile(id, Value("hosting")),
+                ("vendor", not null) => FileLayout.VendorFile(id),
+                ("element", not null) => FileLayout.ElementHome(id, Value("kind"), Values("systems"), Hosting) ?? FileLayout.ServiceFile(id),
+                ("connection", _) => Value("from") is { } from ? FileOf("element", from.Split(':')[0]) : null,
+                _ => null,
+            };
+        }
+
+        private string? Hosting(string system) =>
+            _roots.Values.SelectMany(r => r.Items("systems")).FirstOrDefault(s => s.Str("id") == system)?.Str("hosting");
+
+        /// <summary>The .atlas file that declares an item (at any depth), if exactly one does.</summary>
+        private string? FileOf(string kind, string id)
+        {
+            var matches = new List<Found>();
+            foreach (var (file, root) in _roots)
+            {
+                Walk(file, root, Schema.File, new ItemKey(kind, id), matches);
+            }
+
+            return matches is [{ File: var f }] && f.EndsWith(".atlas", StringComparison.Ordinal) ? f : null;
         }
 
         private static bool ValidFileName(string file) =>

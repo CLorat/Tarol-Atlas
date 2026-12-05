@@ -1,0 +1,29 @@
+// Network zones (VLANs). Every connection between two different zones must be allowed by a
+// firewall rule (network/firewall.atlas). Zones marked `microsegmented` also filter internally.
+
+zone paw "Privileged Access Workstations" { icon shield-check; trust high; vlan 250; cidrs 10.21.0.0/24 }
+zone wh-clients "Warehouse PCs" { parent wh; vlan 420; trust medium; cidrs 10.40.20.0/24 }
+zone internet Internet { trust untrusted; cidrs 0.0.0.0/0 }
+zone partner-net "Logistics Partner (site-to-site VPN)" { trust partner; cidrs 172.16.50.0/24 }
+zone office "Office LAN" { trust medium; cidrs 10.20.0.0/16 }
+
+zone dc "Datacenter FRA-1" {
+  icon building
+  trust medium
+  cidrs 10.0.0.0/16
+  meta { location "Frankfurt, Rack row C"; operator in-house }
+  zone dmz DMZ { vlan 110; trust low; cidrs 10.0.110.0/24 }
+  zone app Application { vlan 120; trust medium; cidrs 10.0.120.0/24 }
+  zone db Database { vlan 130; trust high; cidrs 10.0.130.0/24; microsegmented }
+  zone infra "Infrastructure Services" { vlan 140; trust high; cidrs 10.0.140.0/24 }
+  zone sec "Security Operations" { vlan 180; trust restricted; cidrs 10.0.180.0/24 }
+  zone backup Backup { vlan 150; trust restricted; cidrs 10.0.150.0/24; layout { after db } }
+  zone mgmt Management { vlan 190; trust restricted; cidrs 10.0.190.0/24 }
+}
+
+zone wh "Warehouse Site Hamburg" {
+  icon warehouse
+  trust medium
+  cidrs 10.40.0.0/16
+  zone wh-devices "Scanners & Printers" { vlan 410; trust low; cidrs 10.40.10.0/24 }
+}

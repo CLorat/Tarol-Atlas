@@ -3,15 +3,11 @@
 //   roles      what people in a role may use – membership is the AD / Entra group
 //   profiles   groups of client devices configured the same way (Intune profile, VLAN, VPN pool)
 //   baselines  device controls required by the protection needs a device can reach
-//   vpns       remote access (point-to-site) and site links (site-to-site)
-//
+// //
 // A personal device gets the roles of its users; a shared device (warehouse PC, kiosk)
 // carries its role itself. Every role access becomes a connection that the firewall
 // checks cover. `atlas check` also reports what a device network can reach beyond
 // what its roles need.
-
-zone paw "Privileged Access Workstations" { icon shield-check; trust high; vlan 250; cidrs 10.21.0.0/24 }
-zone wh-clients "Warehouse PCs" { parent wh; vlan 420; trust medium; cidrs 10.40.20.0/24 }
 
 baseline normal edr, disk-encryption, patching
 baseline high mfa, no-local-admin
@@ -81,22 +77,4 @@ role warehouse-worker "Warehouse worker" {
   access wms-api:https { encrypted; auth oidc }
   access crossdock-planner:https { encrypted; auth oidc }
   access tms-app:https { encrypted; auth kerberos }
-}
-
-vpn remote-access "Remote access VPN" {
-  type point-to-site
-  gateway fw-perimeter
-  ike ikev2
-  proposal aes256gcm-prfsha384-ecp384
-  auth certificate, entra-mfa
-  pool office-laptop { cidr 10.99.20.0/24; zone vpn-office }
-  pool admin-workstation { cidr 10.99.10.0/24; zone vpn-admin }
-}
-
-vpn s2s-hamburg "Site-to-site Frankfurt – Hamburg" {
-  type site-to-site
-  ike ikev2
-  proposal aes256gcm-prfsha384-ecp384
-  site fw-perimeter { zones dc; networks 10.0.120.0/24 }
-  site fw-site-hh { zones wh; networks 10.40.0.0/16 }
 }

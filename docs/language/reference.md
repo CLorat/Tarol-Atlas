@@ -265,6 +265,10 @@ vpn vpn-office "Office VPN" { type point-to-site; gateway fw-perimeter; auth mfa
 atlas check <folder>        # diagnostics and findings, exit code 1 on errors
 atlas format <folder|file>  # rewrites files in the canonical layout; --check only reports
 atlas convert <yaml…> -o <folder>   # prototype YAML → .atlas, comments kept
+atlas split <folder>        # one file per app, server and vendor (layout.md); --check only lists the moves
 ```
+
+Files can be arranged freely: Atlas reads all `.atlas` files of the folder and its subfolders, and ids are global. The
+recommended arrangement, one file per app, server and vendor, is [layout.md](layout.md).
 
 Editor highlighting: [`editors/`](../../editors/README.md).

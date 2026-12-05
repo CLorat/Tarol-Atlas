@@ -1,0 +1,7 @@
+vendor rhein-it "Rhein IT Services" {
+  roles support, contractor
+  description "2nd-level operations of VMware, Kubernetes and the database servers"
+  contact "Service desk, +49 221 555 0100"
+  contract { id RIT-2023-9; ends 2031-12-31; notice 6m; sla "4h response" }
+  dpa
+}

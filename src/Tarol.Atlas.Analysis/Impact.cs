@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Tarol.Atlas.Analysis.Model;
 
 namespace Tarol.Atlas.Analysis;
@@ -67,7 +68,7 @@ public sealed class ImpactReport
 }
 
 /// <summary>Compares two analyses of the same landscape (ADR-003 §3).</summary>
-public static class Impact
+public static partial class Impact
 {
     /// <summary>The change risks from lowest to highest.</summary>
     public static readonly IReadOnlyList<string> RiskLevels = ["low", "medium", "high", "critical"];
@@ -75,7 +76,7 @@ public static class Impact
     /// <summary>Fields that are positions or derived values, not what an editor changes.</summary>
     private static readonly HashSet<string> Ignored = new(StringComparer.Ordinal)
     {
-        "source", "cia", "members", "processes", "display", "aspect",
+        "id", "source", "cia", "members", "processes", "display", "aspect",
     };
 
     public static ImpactReport Compare(AnalysisResult before, AnalysisResult after)
@@ -178,8 +179,8 @@ public static class Impact
         var result = new List<ItemChange>();
         foreach (var (kind, property) in Lists)
         {
-            var old = Items(a[property]);
-            var now = Items(b[property]);
+            var old = Items(a[property], property == "connections");
+            var now = Items(b[property], property == "connections");
             foreach (var (id, item) in now)
             {
                 if (!old.TryGetValue(id, out var was))
@@ -215,19 +216,48 @@ public static class Impact
         return result;
     }
 
-    private static SortedDictionary<string, JsonObject> Items(JsonNode? list)
+    private static SortedDictionary<string, JsonObject> Items(JsonNode? list, bool connections = false)
     {
         var map = new SortedDictionary<string, JsonObject>(StringComparer.Ordinal);
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var item in list?.AsArray().OfType<JsonObject>() ?? [])
         {
-            if (item["id"]?.GetValue<string>() is { } id)
+            if (item["id"]?.GetValue<string>() is not { } id)
             {
-                map.TryAdd(id, item);
+                continue;
             }
+
+            map.TryAdd(connections ? ConnectionKey(id, seen) : id, item);
         }
 
         return map;
     }
+
+    /// <summary>
+    /// The key a connection is compared by. An unnamed connection's id counts all connections in load order (web->db#12): one
+    /// added in an earlier file renumbers the rest, so it is compared as from->to and its place among the connections
+    /// between the two (<c>web->db (2)</c>). A named connection keeps its id.
+    /// </summary>
+    private static string ConnectionKey(string id, Dictionary<string, int> seen)
+    {
+        if (ConnectionNumber().Match(id) is not { Success: true } m)
+        {
+            return id;
+        }
+
+        var pair = m.Groups[1].Value;
+        var n = seen[pair] = seen.GetValueOrDefault(pair) + 1;
+        return n == 1 ? pair : $"{pair} ({n})";
+    }
+
+    private static List<(string Key, Connection Connection)> ConnectionKeys(List<Connection> list)
+    {
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        return list.Select(c => (ConnectionKey(c.Id, seen), c)).ToList();
+    }
+
+    [GeneratedRegex(@"^(.+->.+)#\d+$")]
+    private static partial Regex ConnectionNumber();
 
     private static string NameOf(JsonObject item, string id) =>
         item["name"]?.GetValue<string>() ?? item["title"]?.GetValue<string>() ?? id;
@@ -328,17 +358,25 @@ public static class Impact
 
     // ---- findings, exposure, flows, protection needs ---------------------------------------------------------------------
 
-    private static string FindingKey(Finding f) => f.Key ?? $"{f.Code}|{string.Join(",", f.Refs)}|{f.Message}";
-
     private static (List<FindingChange> New, List<FindingChange> Resolved) FindingChanges(AnalysisResult before, AnalysisResult after)
     {
         static List<Finding> Open(AnalysisResult r) => [.. r.Findings.Where(f => f.Accepted != true)];
-        var old = Open(before).Select(FindingKey).ToHashSet(StringComparer.Ordinal);
-        var now = Open(after).Select(FindingKey).ToHashSet(StringComparer.Ordinal);
+
+        // a finding is the same when its code, message and refs are, with connections compared by their stable key
+        static Func<Finding, string> KeyIn(AnalysisResult r)
+        {
+            var stable = ConnectionKeys(r.Landscape.Connections).ToDictionary(k => k.Connection.Id, k => k.Key, StringComparer.Ordinal);
+            return f => $"{f.Code}|{string.Join(",", f.Refs.Select(x => stable.GetValueOrDefault(x, x)))}|{f.Message}";
+        }
+
+        var oldKey = KeyIn(before);
+        var newKey = KeyIn(after);
+        var old = Open(before).Select(oldKey).ToHashSet(StringComparer.Ordinal);
+        var now = Open(after).Select(newKey).ToHashSet(StringComparer.Ordinal);
         static FindingChange Of(Finding f) => new(f.Severity, f.Code, f.Message, f.Refs, f.File, f.Line);
         return (
-            [.. Open(after).Where(f => !old.Contains(FindingKey(f))).OrderBy(f => Sev.Order(f.Severity)).Select(Of)],
-            [.. Open(before).Where(f => !now.Contains(FindingKey(f))).OrderBy(f => Sev.Order(f.Severity)).Select(Of)]);
+            [.. Open(after).Where(f => !old.Contains(newKey(f))).OrderBy(f => Sev.Order(f.Severity)).Select(Of)],
+            [.. Open(before).Where(f => !now.Contains(oldKey(f))).OrderBy(f => Sev.Order(f.Severity)).Select(Of)]);
     }
 
     private static string CiaText(Cia? c) => c is null ? "normal/normal/normal" : $"{c.C}/{c.I}/{c.A}";
@@ -415,8 +453,14 @@ public static class Impact
 
         var elements = before.Elements.Concat(after.Elements).GroupBy(e => e.Id, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.SelectMany(e => e.Systems).Distinct(StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
-        var connections = before.Connections.Concat(after.Connections).GroupBy(c => c.Id, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var connections = new Dictionary<string, Connection>(StringComparer.Ordinal);
+        foreach (var list in new[] { before.Connections, after.Connections })
+        {
+            foreach (var (key, conn) in ConnectionKeys(list))
+            {
+                connections.TryAdd(key, conn);
+            }
+        }
         foreach (var c in changes)
         {
             switch (c.Kind)

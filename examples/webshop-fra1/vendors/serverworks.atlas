@@ -1,0 +1,6 @@
+vendor serverworks ServerWorks {
+  roles vendor, supplier
+  description "Server hardware (R650, R750)"
+  support "Next business day, on site"
+  contract { id SW-2024-55; ends 2030-09-30; notice 3m; sla NBD }
+}
