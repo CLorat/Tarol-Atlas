@@ -71,6 +71,7 @@ Checklist (each item checked as stated):
 - [x] **Performance**: 500 elements and 2000 connections laid out in < 3 s. [verified] (`e2e/perf.spec.ts`, synthetic
   landscape from `e2e/perf-landscape.ts`): layouts 3277, 3111, 2330, 2643, 2306 ms, minimum 2306 ms (Chromium, this
   container, no GPU); first paint 4.2 s from navigation; select 248 ms, search 80 ms, zoom 707 ms (repaint of 2000 paths).
+  In CI (GitHub runner, 6c21b17): 2898, 2775, 2034, 2649, 2167 ms, minimum 2034 ms. [verified]
   How: above 600 edges the layout uses ELK's fast settings and reserves no space for edge labels (37 s → 3 s in Node,
   measured option by option); ELK runs in a web worker, so the page stays usable and a superseded layout is aborted.
 - [x] **Robustness**: elkjs 0.12.2 crashes on that landscape laid out DOWN or UP with fixed interface ports, with any of
