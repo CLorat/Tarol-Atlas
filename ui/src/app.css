@@ -44,7 +44,7 @@ code {
 .toolbar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     padding: 8px 12px;
     background: var(--panel);
     border-bottom: 1px solid var(--line);
@@ -63,7 +63,8 @@ code {
 }
 .search {
     flex: 1;
-    min-width: 180px;
+    /* shrinks before the toolbar wraps: the servers view has one button more */
+    min-width: 100px;
     max-width: 340px;
     padding: 6px 10px;
     border: 1px solid var(--line);

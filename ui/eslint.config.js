@@ -14,7 +14,8 @@ export default ts.config(
         languageOptions: {
             globals: { ...globals.browser, ...globals.node },
             parserOptions: {
-                projectService: true,
+                // the e2e server script is plain JavaScript run by node; it is linted with the default project
+                projectService: { allowDefaultProject: ['e2e/serve.mjs'] },
                 tsconfigRootDir: import.meta.dirname,
                 extraFileExtensions: ['.svelte'],
             },

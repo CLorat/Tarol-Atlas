@@ -9,16 +9,31 @@ How the work on Tarol Atlas stands. Updated at the end of every phase; if a sess
 | 2 | Language: parser, resolver, diagnostics, YAML converter, reference | done; the resolver (references, ids) is ported with phase 3 |
 | 3 | Analysis engine: checks and views ported | done (parity with the prototype) |
 | 4 | Server and CLI | done |
-| 5 | Viewer | next |
-| 6 | Product polish | – |
+| 5 | Viewer | done |
+| 6 | Product polish | next |
 | 7 | Documentation | – |
 
 ## Next
 
-Phase 5: the viewer in `ui/` (Svelte 5 on Tarol-Svelte, elkjs): network / systems / servers views on `/api/views/*`, zoom,
-pan, fit, collapse, search, sidebar, findings, risks, attack surface, CIA colouring, display presets, isolate, system filter,
-SVG export, deep links; the prototype's layout tests (`tests/layout.test.ts`) and its ELK lessons; Playwright e2e and
-screenshots in `docs/`.
+Phase 6: onboarding and error states (already in the viewer, to be checked), shortcuts, accessibility, and the performance
+target: 500 elements and 2000 connections laid out in < 3 s.
+
+## Phase 5: viewer [verified]
+
+* `ui/`: Svelte 5 on Tarol-Svelte (`ThemeRoot`, tokens) and elkjs; a port of the prototype's viewer (`graph.ts`,
+  `display.ts`, `theme.ts`, the canvas and the panels) on the server's API. Network, systems (C4-like drill-in with a
+  breadcrumb) and servers views; zoom, pan, fit, collapse, levels, search (names, tags, tech, IPs), sidebar, findings,
+  risk register, attack surface with hop counts, CIA colouring, display presets, isolate, system filter, cross-cutting
+  aspects, access panel, legend, needed firewall rules with CSV, SVG export, deep links, live reload over SSE.
+* The prototype's ELK lessons are kept as code and tests: the same layout options, hint edges for `layout` hints,
+  `graph.test.ts` ported from `tests/layout.test.ts`.
+* Tests: vitest (10), Playwright e2e on the real server and a copy of the example (17 in `ui/e2e/viewer.spec.ts`; the
+  live-reload test edits a file and writes a broken one). `pnpm e2e`; in CI the job *viewer end-to-end*. **[verified]**
+  locally: 17 passed.
+* Screenshots in `docs/screenshots/` (`SCREENSHOTS=1 pnpm e2e screenshots`, device scale 2).
+* New runtime dependency: `lucide` 1.87.0 (ISC), see `docs/port-notes.md` (icons) for the sizes. Bundle: main chunk
+  1 665 kB / 523 kB gzip, mostly elkjs; `lucide-all` 474 kB / 105.7 kB gzip, loaded only for unknown icon names.
+* Differences from the prototype: `docs/port-notes.md`, *Viewer differences*.
 
 ## Phase 4: server and CLI [verified]
 

@@ -15,8 +15,15 @@ deliberate difference.
   the JSON-schema case is replaced, see below). **[verified]**
 * `FindingCodeTests` triggers every code the prototype's tests do not, and checks that `docs/language/findings.md` lists
   exactly the codes the tests trigger. **[verified]**
-* `tests/layout.test.ts` (layout hints, system filter, isolate) is viewer behaviour and is ported with the viewer (phase 5).
-  `tests/status.test.ts` belongs to the live status, which is not ported (see below).
+* `ui/src/lib/view/graph.test.ts` is the prototype's `tests/layout.test.ts` (layout hints, system filter, isolate), run on
+  `layout.fixture.json`, which `LayoutFixtureTests` keeps equal to a fresh `atlas export` of
+  `tests/fixtures/layout/model.atlas`. Breaking the hint edges in `graph.ts` makes it fail. **[verified]**
+* `ui/src/lib/view/flows.test.ts`: the firewall-rule CSV is byte-equal to the prototype's
+  (`tests/fixtures/prototype-flows.csv`). **[verified]**
+* The viewer was compared with the prototype side by side on the example: the network layout is the same picture
+  (same ELK options and graph). **[verified]** by screenshots; the e2e suite (`ui/e2e/viewer.spec.ts`, 17 tests) drives
+  every feature of the brief on the real server.
+* `tests/status.test.ts` belongs to the live status, which is not ported (see below).
 
 ## Differences
 
@@ -36,3 +43,19 @@ deliberate difference.
 | Dates | `new Date()` in the local time zone | `DateOnly` (`--now`, `AnalyzeOptions.Now`), default today (UTC) | deterministic checks and tests |
 | JSON | the analysis object as is | camelCase, `null` omitted, source-generated (`AtlasJson`) | Native AOT; same field names as the prototype |
 | Views | `serverView` / `systemView` return the analysis with a `view` field | the same (`Views.ServerView`, `Views.SystemView`, `Views.RequiredFlows`, `Views.FlowsCsv`) | – |
+
+## Viewer differences
+
+| Area | Prototype | Tarol Atlas | Why |
+|---|---|---|---|
+| Data | Vite plugin reads the YAML and runs the analysis in the dev server | `/api/landscape` and `/api/views/{network,systems,servers}` from the server, through `@clorat/tarol-client` (ETags) | ADR-002: the server owns the analysis |
+| Reload | Vite HMR on a file change | server-sent events (`/api/events`, `revision`), the viewer reloads the views and keeps zoom, selection and filters | works in production, not only in development |
+| Load errors | the dev server's error overlay | an error card with "Try again"; a stale-data banner when the server cannot read the folder; syntax errors are findings with `file:line` | operators see what is wrong without a console |
+| Empty start | – | an onboarding card: configure `Atlas:Source:Path`, or load the example (`POST /api/example`, only when `Atlas:ExamplePath` is set) | first run |
+| Live status | status dots, GLPI / Prometheus / Alertmanager panels | not shown (no provider); an extension point (see above) | out of scope |
+| Framework | React (`src/viewer/*.tsx`) | Svelte 5 (runes) on Tarol-Svelte | ADR-002; the logic files (`graph.ts`, `display.ts`, `theme.ts`) are ported nearly unchanged, the components are rewritten |
+| Icons | `lucide-react` `icons`: the whole set in the main bundle | Lucide (`lucide@1.87.0`, ISC): the icons the viewer itself uses are bundled; any other `icon` name in a model loads the full set once, lazily (`lucide-all` chunk: 474 kB, 105.7 kB gzip) | the first paint does not wait for 1 600 unused icons |
+| Display settings | `localStorage` key `infra-viewer.display` | `tarol-atlas.display`; the prototype's `live` option is gone | product name; no live status |
+| Deep links | `view`, `focus` | `view`, `focus`, `select`, `aspect`, `q`, `exposure` | a link reproduces what one sees |
+| Keyboard | `Esc`, `f`, `/` | `/`, `Esc`, `f`, `+`/`-`, `1`/`2`/`3` (views), `a` (attack surface), `c` (checks), `r` (risks), `?` (help), arrows (pan); every box is a focusable button with `aria-label` and `aria-expanded`; panels are labelled regions | accessibility (phase 6) |
+| Collapse | double-click | double-click or the `−`/`+` button, which is keyboard-reachable | accessibility |

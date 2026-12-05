@@ -413,3 +413,4 @@ ui/dist/
 ui/test-results/
 ui/playwright-report/
 .atlas-data/
+ui/.e2e/
