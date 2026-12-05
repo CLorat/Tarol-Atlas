@@ -1,0 +1,338 @@
+{
+  "generator": "tarol",
+  "screens": [
+    {
+      "name": "SystemsScreen",
+      "context": "Landscape",
+      "route": "/systems",
+      "title": "screen.SystemsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Systems",
+          "request": "systems"
+        },
+        {
+          "kind": "view",
+          "operation": "SystemDetails",
+          "request": "systemDetails"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "PlanSystem",
+          "request": "planSystem",
+          "label": "command.PlanSystem"
+        },
+        {
+          "operation": "RenameSystem",
+          "request": "renameSystem",
+          "label": "command.RenameSystem"
+        },
+        {
+          "operation": "ChangeSystemOwner",
+          "request": "changeSystemOwner",
+          "label": "command.ChangeSystemOwner"
+        },
+        {
+          "operation": "DescribeSystem",
+          "request": "describeSystem",
+          "label": "command.DescribeSystem"
+        },
+        {
+          "operation": "ChangeSystemCriticality",
+          "request": "changeSystemCriticality",
+          "label": "command.ChangeSystemCriticality"
+        },
+        {
+          "operation": "PutSystemLive",
+          "request": "putSystemLive",
+          "label": "command.PutSystemLive"
+        },
+        {
+          "operation": "StartRetiringSystem",
+          "request": "startRetiringSystem",
+          "label": "command.StartRetiringSystem"
+        },
+        {
+          "operation": "RetireSystem",
+          "request": "retireSystem",
+          "label": "command.RetireSystem"
+        },
+        {
+          "operation": "LinkSystemDocumentation",
+          "request": "linkSystemDocumentation",
+          "label": "command.LinkSystemDocumentation"
+        },
+        {
+          "operation": "UnlinkSystemDocumentation",
+          "request": "unlinkSystemDocumentation",
+          "label": "command.UnlinkSystemDocumentation"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false
+      }
+    },
+    {
+      "name": "ComponentsScreen",
+      "context": "Landscape",
+      "route": "/components",
+      "title": "screen.ComponentsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Components",
+          "request": "components"
+        },
+        {
+          "kind": "view",
+          "operation": "ComponentDetails",
+          "request": "componentDetails"
+        },
+        {
+          "kind": "list",
+          "operation": "Links",
+          "request": "links"
+        },
+        {
+          "kind": "view",
+          "operation": "LinkDetails",
+          "request": "linkDetails"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "AddComponent",
+          "request": "addComponent",
+          "label": "command.AddComponent"
+        },
+        {
+          "operation": "RenameComponent",
+          "request": "renameComponent",
+          "label": "command.RenameComponent"
+        },
+        {
+          "operation": "DescribeComponent",
+          "request": "describeComponent",
+          "label": "command.DescribeComponent"
+        },
+        {
+          "operation": "ChangeComponentKind",
+          "request": "changeComponentKind",
+          "label": "command.ChangeComponentKind"
+        },
+        {
+          "operation": "MoveComponent",
+          "request": "moveComponent",
+          "label": "command.MoveComponent"
+        },
+        {
+          "operation": "UseFramework",
+          "request": "useFramework",
+          "label": "command.UseFramework"
+        },
+        {
+          "operation": "DropFramework",
+          "request": "dropFramework",
+          "label": "command.DropFramework"
+        },
+        {
+          "operation": "AddLink",
+          "request": "addLink",
+          "label": "command.AddLink"
+        },
+        {
+          "operation": "ChangeLink",
+          "request": "changeLink",
+          "label": "command.ChangeLink"
+        },
+        {
+          "operation": "RemoveLink",
+          "request": "removeLink",
+          "label": "command.RemoveLink"
+        },
+        {
+          "operation": "DecommissionComponent",
+          "request": "decommissionComponent",
+          "label": "command.DecommissionComponent"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false
+      }
+    },
+    {
+      "name": "FrameworksScreen",
+      "context": "Landscape",
+      "route": "/frameworks",
+      "title": "screen.FrameworksScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Frameworks",
+          "request": "frameworks"
+        },
+        {
+          "kind": "view",
+          "operation": "FrameworkDetails",
+          "request": "frameworkDetails"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "RegisterFramework",
+          "request": "registerFramework",
+          "label": "command.RegisterFramework"
+        },
+        {
+          "operation": "RenameFramework",
+          "request": "renameFramework",
+          "label": "command.RenameFramework"
+        },
+        {
+          "operation": "AddMajor",
+          "request": "addMajor",
+          "label": "command.AddMajor"
+        },
+        {
+          "operation": "SetEndOfSupport",
+          "request": "setEndOfSupport",
+          "label": "command.SetEndOfSupport"
+        },
+        {
+          "operation": "RemoveMajor",
+          "request": "removeMajor",
+          "label": "command.RemoveMajor"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false
+      }
+    }
+  ],
+  "access": {
+    "addComponent": {
+      "editor": "always"
+    },
+    "addLink": {
+      "editor": "always"
+    },
+    "addMajor": {
+      "editor": "always"
+    },
+    "changeComponentKind": {
+      "editor": "always"
+    },
+    "changeLink": {
+      "editor": "always"
+    },
+    "changeSystemCriticality": {
+      "editor": "always"
+    },
+    "changeSystemOwner": {
+      "editor": "always"
+    },
+    "componentDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "components": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "decommissionComponent": {
+      "editor": "always"
+    },
+    "describeComponent": {
+      "editor": "always"
+    },
+    "describeSystem": {
+      "editor": "always"
+    },
+    "dropFramework": {
+      "editor": "always"
+    },
+    "frameworkDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "frameworks": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "linkDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "links": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "linkSystemDocumentation": {
+      "editor": "always"
+    },
+    "moveComponent": {
+      "editor": "always"
+    },
+    "planSystem": {
+      "editor": "always"
+    },
+    "putSystemLive": {
+      "editor": "always"
+    },
+    "registerFramework": {
+      "editor": "always"
+    },
+    "removeLink": {
+      "editor": "always"
+    },
+    "removeMajor": {
+      "editor": "always"
+    },
+    "renameComponent": {
+      "editor": "always"
+    },
+    "renameFramework": {
+      "editor": "always"
+    },
+    "renameSystem": {
+      "editor": "always"
+    },
+    "retireSystem": {
+      "editor": "always"
+    },
+    "setEndOfSupport": {
+      "editor": "always"
+    },
+    "startRetiringSystem": {
+      "editor": "always"
+    },
+    "systemDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "systems": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "unlinkSystemDocumentation": {
+      "editor": "always"
+    },
+    "useFramework": {
+      "editor": "always"
+    }
+  }
+}

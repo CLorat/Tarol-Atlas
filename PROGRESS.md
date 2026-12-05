@@ -30,6 +30,18 @@ the graph and in a CodeMirror code editor with server-side completion. Design: [
 | 7 | **Code editor**: CodeMirror 6 chunk (size measured), `.atlas` highlighting, file tree, completion / diagnostics / hover / definition from the server | 2 | done: `Analysis/CodeEditor/LanguageService` + `POST /api/drafts/{id}/language/*` (tests in `CodeEditorTests`); `ui/src/lib/code/` – a stream language for highlighting, server completion, lint, hover and F12 / Ctrl-click definition, the session's files (`GET /api/drafts/{id}/files`), auto-save 2 s after typing or Ctrl/Cmd+S with three-way merge, conflicts with both versions. CodeMirror is its own chunk, loaded when the panel opens: 353 kB raw, 112.8 kB gzip, 97.0 kB brotli (all CodeMirror; measured from the source map) **[verified]** |
 | 8 | **Docs, skill, e2e**: operating (auth, git host), viewer (editing), language skill, e2e with Zitadel and a fake host, screenshots | all | done: `docs/viewer.md` *Editing* with three screenshots, the session API in `docs/operating.md`, rule 11 of the language skill (and its checklist row), README. The browser checks run in `eng/apphost.sh` against Zitadel (`eng/apphost-edit.cjs`: two people in one session, live update, completion, auto-save, no shortcut while typing, impact, discard; 21 checks pass, and a broken guard makes one fail) **[verified]**. The pull request hosts are tested against fake APIs in `PullRequestTests`, not in the browser: the AppHost has no host configured. The Playwright suite in `ui/e2e` runs without a provider, so it cannot edit (25 passed, 9 skipped, unchanged) |
 
+## Catalogue on Tarol (2026-12): apps first
+
+A new product in `catalogue/`: the landscape as an event-sourced model in the Tarol language, generated into Tarol-Net and
+Tarol-Svelte; no git storage. The prototype above stays as the functional reference. Design: `catalogue/docs/model.md`.
+
+| Step | Work | Status |
+|---|---|---|
+| 1 | Domain model (SoftwareSystem, Component, Framework, Link: its own aggregate keyed by source, target and kind) and the example landscape | done; Link decided by the owner; `tarol check` passes **[verified]** |
+| 2 | Generate, build and test backend and client; upstream requests | done: built against Tarol-Net 0.1.0-preview.10 (warnings as errors), 13 model tests pass, client generated `--strict`, every screen operation in it **[verified]**. Request Tarol-Language 01 implemented on its branch (owner's choice), waiting for merge; requests 02–05 and Tarol-Net 01 written, open (`catalogue/docs/model.md`) |
+| 3 | Lists (systems, components, frameworks by major, databases and shares with their users), CSV | not started |
+| 4 | System map, then system detail with neighbours, findings and history | not started |
+
 ## Vendors, SaaS and one file per app (2026-12)
 
 The owner's request: every app, service and server in its own file, so the repository is easy to navigate; SaaS as an

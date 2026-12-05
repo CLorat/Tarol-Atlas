@@ -1,0 +1,24 @@
+context Landscape
+
+screen SystemsScreen {
+  route "/systems"
+  title en "Systems" de "Systeme"
+  shows Systems, SystemDetails
+  actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ChangeSystemCriticality, PutSystemLive,
+    StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation
+}
+
+screen ComponentsScreen {
+  route "/components"
+  title en "Components" de "Komponenten"
+  shows Components, ComponentDetails, Links, LinkDetails
+  actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, UseFramework, DropFramework,
+    AddLink, ChangeLink, RemoveLink, DecommissionComponent
+}
+
+screen FrameworksScreen {
+  route "/frameworks"
+  title en "Frameworks" de "Frameworks"
+  shows Frameworks, FrameworkDetails
+  actions RegisterFramework, RenameFramework, AddMajor, SetEndOfSupport, RemoveMajor
+}

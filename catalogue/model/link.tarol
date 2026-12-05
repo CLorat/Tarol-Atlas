@@ -1,0 +1,81 @@
+context Landscape
+
+/// "Component source needs component target": a dependency, not a network flow. Its id is derived from source, target
+/// and kind, so the same link is always the same stream: a duplicate can't exist, and a removed link comes back as itself.
+aggregate Link {
+  key source, target, kind
+  source: Component
+  target: Component
+  kind: LinkKind
+  purpose: Purpose?
+  protocol: Protocol?
+
+  states
+    New initial en "New" de "Neu",
+    Active en "Active" de "Aktiv",
+    Removed en "Removed" de "Entfernt"
+
+  /// Written by Begin when AddLink finds no stream for the key; the link becomes active in the same commit.
+  event Started {
+    source: Component
+    target: Component
+    kind: LinkKind
+  }
+  event LinkAdded {
+    purpose: Purpose?
+    protocol: Protocol?
+    -> Active
+  }
+  event LinkChanged {
+    purpose: Purpose?
+    protocol: Protocol?
+  }
+  event LinkRemoved { -> Removed }
+
+  error SelfLink conflict en "A component can't need itself." de "Eine Komponente kann sich nicht selbst benötigen."
+  error LinkRemoved conflict en "The link is removed; add it again instead." de "Die Verbindung ist entfernt; bitte neu anlegen."
+}
+
+/// Source needs target. Both components must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed);
+/// a removed one becomes active again, with its history.
+command AddLink on Link key (input.source, input.target, input.kind) orStart {
+  source: Component
+  target: Component
+  kind: LinkKind
+  purpose: Purpose?
+  protocol: Protocol?
+  reads Component at input.source
+  reads Component at input.target
+  transitions New, Removed -> Active
+  guard notItself: input.source != input.target raises SelfLink
+  emits LinkAdded { purpose <- input.purpose  protocol <- input.protocol }
+}
+
+command ChangeLink on Link key (input.source, input.target, input.kind) {
+  source: Component
+  target: Component
+  kind: LinkKind
+  purpose: Purpose?
+  protocol: Protocol?
+  guard active: state == Active raises LinkRemoved
+  emits LinkChanged { purpose <- input.purpose  protocol <- input.protocol }
+}
+
+command RemoveLink on Link key (input.source, input.target, input.kind) {
+  source: Component
+  target: Component
+  kind: LinkKind
+  transitions Active -> Removed
+  emits LinkRemoved { }
+}
+
+/// A link with its purpose and protocol.
+view LinkDetails of Link {
+  shows all
+}
+
+/// Every link: what a component needs (filter source), what needs it (filter target), the edges of the system map.
+list Links of Link {
+  columns source, target, kind sort default, purpose, protocol, state
+  filter source, target, kind, state
+}

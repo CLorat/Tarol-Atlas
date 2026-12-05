@@ -1,0 +1,119 @@
+context Landscape
+
+/// A system goes through its lifecycle in order.
+test SystemLifecycle {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik at 2026-12-01T09:00 -> shop
+  given PutSystemLive on shop by erik
+  given StartRetiringSystem on shop by erik
+  when RetireSystem on shop by erik
+  then state Retired of shop
+}
+
+/// A planned system can't start retiring: it never went live.
+test NoRetiringBeforeLive {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik
+  when StartRetiringSystem by erik
+  then error "SoftwareSystemState.NotAllowed"
+}
+
+/// A retired system is history: it is not renamed.
+test RetiredSystemIsNotChanged {
+  given PlanSystem { name <- "Intranet" criticality <- Low } by erik
+  given RetireSystem by erik
+  when RenameSystem { name <- "Intranet 2" } by erik
+  then error SystemRetired
+}
+
+/// The same name again changes nothing.
+test SameNameAgainIsNoChange {
+  given PlanSystem { name <- "ERP" criticality <- High } by erik
+  when RenameSystem { name <- "ERP" } by erik
+  then ok
+  then emits nothing
+}
+
+/// A documentation address is linked once.
+test DocumentationLinkedOnce {
+  given PlanSystem { name <- "ERP" criticality <- High } by erik
+  given LinkSystemDocumentation { title <- "Wiki" url <- "https://wiki.example.org/erp" } by erik
+  when LinkSystemDocumentation { title <- "Runbook" url <- "https://wiki.example.org/erp" } by erik
+  then error DocumentationLinkExists
+}
+
+/// A major is added once per framework.
+test MajorAddedOnce {
+  given RegisterFramework { name <- ".NET" category <- Runtime } by erik -> dotnet
+  given AddMajor { version <- "8" endOfSupport <- 2026-11-10 } by erik
+  when AddMajor { version <- "8" } by erik
+  then error MajorExists
+}
+
+/// The end of support is set on an existing major only.
+test EndOfSupportOfAKnownMajor {
+  given RegisterFramework { name <- "Java" category <- Runtime } by erik
+  given AddMajor { version <- "21" } by erik
+  when SetEndOfSupport { version <- "21" endOfSupport <- 2031-09-30 } by erik
+  then emits SupportEndSet { version <- "21" }
+  when SetEndOfSupport { version <- "17" endOfSupport <- 2029-09-30 } by erik
+  then error UnknownMajor
+}
+
+/// A link exists once per source, target and kind: its key is its id.
+test LinkOncePerSourceTargetAndKind {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given AddLink { source <- api target <- db kind <- ReadsWrites protocol <- "TCP/5432" } by erik
+  when AddLink { source <- api target <- db kind <- ReadsWrites } by erik
+  then error "LinkState.NotAllowed"
+}
+
+/// A removed link comes back as itself.
+test RemovedLinkIsAddedAgain {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given AddLink { source <- api target <- db kind <- Reads } by erik
+  given RemoveLink { source <- api target <- db kind <- Reads } by erik
+  when AddLink { source <- api target <- db kind <- Reads purpose <- "orders" } by erik
+  then emits LinkAdded { purpose <- "orders" }
+}
+
+/// A removed link isn't changed.
+test RemovedLinkIsNotChanged {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given AddLink { source <- api target <- db kind <- Reads } by erik
+  given RemoveLink { source <- api target <- db kind <- Reads } by erik
+  when ChangeLink { source <- api target <- db kind <- Reads protocol <- "TCP/5432" } by erik
+  then error LinkRemoved
+}
+
+/// A component doesn't need itself.
+test NoSelfLink {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  when AddLink { source <- api target <- api kind <- Calls } by erik
+  then error SelfLink
+}
+
+/// A decommissioned component can't be renamed.
+test DecommissionedComponentIsNotChanged {
+  given PlanSystem { name <- "Archive" criticality <- Medium } by erik -> archive
+  given AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
+  given DecommissionComponent by erik
+  when RenameComponent { name <- "archive-ui" } by erik
+  then error ComponentDecommissioned
+}
+
+/// Using the same framework major twice is one use.
+test FrameworkUsedOnce {
+  given RegisterFramework { name <- ".NET" category <- Runtime } by erik -> dotnet
+  given PlanSystem { name <- "CRM" criticality <- High } by erik -> crm
+  given AddComponent { system <- crm name <- "crm-api" kind <- Service } by erik -> api
+  given UseFramework { framework <- dotnet major <- "6" } on api by erik
+  when UseFramework { framework <- dotnet major <- "6" } on api by erik
+  then ok
+  then emits nothing
+}
