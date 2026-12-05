@@ -1,0 +1,12 @@
+<Project>
+  <!-- The catalogue's package versions (central package management, as in the rest of Tarol-Atlas). Tarol stays at the
+       release its generated code is verified against (eng/verify-net.sh of Tarol-Language). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Tarol" Version="$(TarolVersion)" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
+  </ItemGroup>
+</Project>

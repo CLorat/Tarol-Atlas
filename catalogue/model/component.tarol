@@ -8,7 +8,7 @@ record FrameworkUse {
 
 /// A deployable part of exactly one system. What it needs and what needs it are Link aggregates.
 aggregate Component {
-  system: System
+  system: SoftwareSystem
   name: ComponentName
   kind: ComponentKind
   description: Description?
@@ -19,7 +19,7 @@ aggregate Component {
     Decommissioned en "Decommissioned" de "Stillgelegt"
 
   event Added {
-    system: System
+    system: SoftwareSystem
     name: ComponentName
     kind: ComponentKind
     description: Description?
@@ -28,7 +28,7 @@ aggregate Component {
   event Renamed { name: ComponentName }
   event Described { description: Description? }
   event KindChanged { kind: ComponentKind }
-  event Moved { system: System }
+  event Moved { system: SoftwareSystem }
   event FrameworkUsed {
     framework: Framework
     major: MajorVersion
@@ -46,11 +46,11 @@ aggregate Component {
 
 /// A new component of a system. The system must exist ([Read]); that it is not retired is reported, not refused (upstream L-01).
 command AddComponent creates Component {
-  system: System
+  system: SoftwareSystem
   name: ComponentName
   kind: ComponentKind
   description: Description?
-  reads System at input.system
+  reads SoftwareSystem at input.system
   emits Added {
     system <- input.system
     name <- input.name
@@ -81,8 +81,8 @@ command ChangeComponentKind on Component {
 
 /// The component belongs to another system from now on; its links stay.
 command MoveComponent on Component {
-  newSystem: System
-  reads System at input.newSystem
+  newSystem: SoftwareSystem
+  reads SoftwareSystem at input.newSystem
   skip when system == input.newSystem
   guard active: state == Active raises ComponentDecommissioned
   emits Moved { system <- input.newSystem }

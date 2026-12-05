@@ -1,0 +1,431 @@
+{
+  "events": {
+    "Landscape/component.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "ComponentKind",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/component.decommissioned": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/component.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/component.framework_dropped": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "framework",
+          "type": "Framework",
+          "pii": false
+        },
+        {
+          "name": "major",
+          "type": "MajorVersion",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/component.framework_used": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "framework",
+          "type": "Framework",
+          "pii": false
+        },
+        {
+          "name": "major",
+          "type": "MajorVersion",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/component.kind_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "ComponentKind",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/component.moved": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/component.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/framework.major_added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "version",
+          "type": "MajorVersion",
+          "pii": false
+        },
+        {
+          "name": "endOfSupport",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/framework.major_removed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "version",
+          "type": "MajorVersion",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/framework.registered": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "FrameworkName",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "FrameworkCategory",
+          "pii": false
+        },
+        {
+          "name": "website",
+          "type": "Url?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/framework.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "FrameworkName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/framework.support_end_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "version",
+          "type": "MajorVersion",
+          "pii": false
+        },
+        {
+          "name": "endOfSupport",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/link.link_added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "purpose",
+          "type": "Purpose?",
+          "pii": false
+        },
+        {
+          "name": "protocol",
+          "type": "Protocol?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/link.link_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "purpose",
+          "type": "Purpose?",
+          "pii": false
+        },
+        {
+          "name": "protocol",
+          "type": "Protocol?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/link.link_removed": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/link.started": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "source",
+          "type": "Component",
+          "pii": false
+        },
+        {
+          "name": "target",
+          "type": "Component",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "LinkKind",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.criticality_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "criticality",
+          "type": "Criticality",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.documentation_linked": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "title",
+          "type": "String",
+          "pii": false
+        },
+        {
+          "name": "url",
+          "type": "Url",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.documentation_unlinked": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "url",
+          "type": "Url",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "criticality",
+          "type": "Criticality",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/software_system.retirement_started": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/software_system.went_live": {
+      "version": 1,
+      "fields": []
+    }
+  },
+  "lists": {
+    "Landscape/Components": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "ComponentKind",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ComponentState",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/Frameworks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "FrameworkName",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "FrameworkCategory",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/Links": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "source",
+          "type": "Component",
+          "pii": false
+        },
+        {
+          "name": "target",
+          "type": "Component",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "LinkKind",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "Purpose?",
+          "pii": false
+        },
+        {
+          "name": "protocol",
+          "type": "Protocol?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "LinkState",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/Systems": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "criticality",
+          "type": "Criticality",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SoftwareSystemState",
+          "pii": false
+        }
+      ]
+    }
+  }
+}

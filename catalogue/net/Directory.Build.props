@@ -1,0 +1,13 @@
+<Project>
+  <!-- As a Tarol application builds (the catalogue pins the Tarol-Net release its generated code was verified against): warnings are errors, AOT-ready, no reflection-based JSON. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsAotCompatible Condition="'$(IsTestProject)' != 'true'">true</IsAotCompatible>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <TarolVersion>0.1.0-preview.10</TarolVersion>
+  </PropertyGroup>
+</Project>

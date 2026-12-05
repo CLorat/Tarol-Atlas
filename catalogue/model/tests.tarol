@@ -13,7 +13,7 @@ test SystemLifecycle {
 test NoRetiringBeforeLive {
   given PlanSystem { name <- "Webshop" criticality <- Critical } by erik
   when StartRetiringSystem by erik
-  then error "SystemState.NotAllowed"
+  then error "SoftwareSystemState.NotAllowed"
 }
 
 /// A retired system is history: it is not renamed.
