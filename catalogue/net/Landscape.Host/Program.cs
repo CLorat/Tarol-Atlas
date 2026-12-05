@@ -1,5 +1,6 @@
 using Landscape;
 using Landscape.Host;
+using Tarol.Audit;
 using Tarol.Changes;
 using Tarol.Changes.AspNetCore;
 using Tarol.Queries;
@@ -13,6 +14,9 @@ var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new 
     .UseInMemoryStore()
     .UseInMemoryReadModels()
     .AddProjections(p => p.AddModules())
+    // the history of every item: each event of the four aggregates, field by field (in memory like the store)
+    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>())
+    .UseInMemoryAudit()
     .AddSecurity(roles => { })
     .AddEndpoints();
 builder.Services.AddLandscapeRules();
@@ -26,7 +30,8 @@ else
 {
     builder.Services.AddAuthentication();
 }
-builder.Services.AddAuthorization();
+// the history: who may read the landscape may read how it came to be (the model's roles have no policy of their own yet)
+builder.Services.AddAuthorization(o => o.AddPolicy("history", p => p.RequireRole("viewer", "editor")));
 builder.Services.AddOpenApi(o => tarol.Modules.ConfigureOpenApi(o));
 
 var app = builder.Build();
@@ -35,6 +40,8 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.MapModules();
 app.MapTarolMe("/api/me");
+// not in the OpenAPI document (a RequestDelegate endpoint): the app reads it untyped, see ui/src/lib/history.ts
+app.MapAudit("/api/history", "history");
 
 if (args is ["openapi", var file])
 {

@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Tarol" />
+    <PackageReference Include="Tarol.Audit" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <ProjectReference Include="../Landscape/Landscape.csproj" />
   </ItemGroup>
