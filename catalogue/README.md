@@ -18,3 +18,20 @@ eng/client.sh <this folder> <Tarol-Svelte>      # OpenAPI → ui/src/lib/api.ts
 
 `net/` holds the generated context (`Landscape`, owned files listed in `tarol.generated.json`), its tests and a minimal host;
 the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.10 (`net/Directory.Build.props`).
+
+## Run it
+
+```bash
+cd net && ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5080 \
+  Catalogue__Seed=../seed/example-landscape.json dotnet run --project Landscape.Host
+cd ui && NODE_AUTH_TOKEN=<read:packages token> pnpm install && pnpm dev   # http://127.0.0.1:5174, /api proxied to the host
+```
+
+In Development the host signs every request in as `dev` with the roles `viewer,editor` (`Catalogue:Dev`, or the
+`X-Dev-Roles` header); elsewhere it needs a real authentication scheme. The store is in memory: a restart reloads the seed.
+
+`ui`: `pnpm verify` (format, lint, typecheck, unit tests, build); `pnpm e2e` starts the host and the built app and runs the
+Playwright tests (`PW_CHROMIUM=<chromium>` where Playwright's own browser is not installed). The lists are computed in the
+browser from the generated reads (`src/lib/landscape.ts`) until list columns can hold lists (Tarol-Language 04).
+Screenshots: [docs/screenshots](docs/screenshots).
+

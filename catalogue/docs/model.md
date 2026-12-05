@@ -87,5 +87,6 @@ in every file of the context, generated and hand-written. Commands, lists and sc
 | [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | open; blocks "frameworks by major" as a server-side list |
 | [Tarol-Language 05](upstream/tarol-language-05-reserved-names.md) | refuse type names that hide a .NET namespace | open; worked around by D-7 |
 | [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | generated contexts fixed by Tarol-Language D-27 (on its session branch, not merged yet); open for hand-written contexts and docs |
+| [Tarol-Svelte 01](upstream/tarol-svelte-01-list-screen.md) | a list screen: rows in memory, client sort, clearable filters, CSV | open; stop-gaps in `ui/src/lib` (`rows-list.ts`, `table.ts`, `ListScreen.svelte`) |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
 | Tarol-Svelte | a generic list screen (filter, sort, CSV); a graph component | to be written in steps 3 and 4, when the views are built |
