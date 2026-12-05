@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts Atlas with Zitadel and a local repository under Aspire (eng/AppHost, needs Docker) and checks login, roles and an
-# edit session over HTTP with Zitadel tokens and in a browser. ATLAS_STAY_UP=1 starts, checks readiness, prints the users
-# and stays up until Ctrl-C (docs/development.md).
+# edit session over HTTP with Zitadel tokens and in a browser, and editing by two people in a browser (eng/apphost-edit.cjs).
+# ATLAS_STAY_UP=1 starts, checks readiness, prints the users and stays up until Ctrl-C (docs/development.md).
 # usage: eng/apphost.sh
 set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -46,5 +46,20 @@ echo "$logins" | sed 's/^/     browser /'
 check "browser: jane logs in" "jane: JD Jane Doe Log out" "$(echo "$logins" | grep '^jane:')"
 check "browser: vera logs in" "vera: VV Vera Viewer Log out" "$(echo "$logins" | grep '^vera:')"
 check "browser: nora has no access" 1 "$(echo "$logins" | grep -c '^nora: No access to Tarol Atlas')"
+edits=$(node "$root/eng/apphost-edit.cjs" "$zt/users.txt" "$shots")
+echo "$edits" | sed 's/^/     browser /'
+edit() { echo "$edits" | grep "^$1: " | head -1 | sed "s/^$1: //"; }
+check "browser: the toolbar is one row at 1440 px" 1 "$(edit "toolbar rows")"
+check "browser: jane opens a session" yes "$(edit "session opened")"
+check "browser: vera joins read-only" true "$(edit "vera read-only")"
+check "browser: both are present" "Jane Doe, Vera Viewer" "$(edit present)"
+check "browser: vera sees jane's edit live" team-platform "$(edit "vera sees the owner")"
+check "browser: an interface is added" admin "$(edit "interface added")"
+check "browser: completion from the server" "redundancy (none | active-passive | active-active | cluster)" "$(edit completion)"
+check "browser: typing in the code editor fires no shortcut" false "$(edit "typing opened a panel")"
+check "browser: the code is auto-saved" "redundancy active-passive" "$(edit "code saved")"
+check "browser: the impact lists the interface" true "$(edit "impact lists the interface")"
+check "browser: no new error" 0 "$(edit errors)"
+check "browser: discard goes back to main" yes "$(edit discarded)"
 echo "$fails failed; screenshots in $shots"
 exit $((fails > 0))

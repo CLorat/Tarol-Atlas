@@ -44,9 +44,13 @@ in a private window to edit in the same session. The session branches land in `<
 * the viewer reads but cannot open a session;
 * the editor's name comes from userinfo;
 * a session's branch is pushed to the repository;
-* Jane, Vera and Nora log in through Zitadel's login page in a browser.
+* Jane, Vera and Nora log in through Zitadel's login page in a browser;
+* editing in the browser (`eng/apphost-edit.cjs`): Jane opens a session and Vera joins it read-only, both are shown as
+  present, Jane's field edit reaches Vera's sidebar without a reload, an interface is added, the code editor completes from
+  the server and saves by itself, typing in it fires no shortcut, the impact lists the change, no new error, discard goes
+  back to `main`.
 
-Its screenshots go to `artifacts/apphost/`. It needs Playwright's Chromium (`ui/node_modules`).
+Its screenshots go to `artifacts/apphost/`; the `editing-*.png` there are the ones in `docs/screenshots/`. It needs Playwright's Chromium (`ui/node_modules`).
 
 The AppHost is not in `Tarol.Atlas.slnx`, so the product's build does not restore Aspire. It builds with one warning,
 `ASPIRE010` (the Aspire CLI bundle is off), from Aspire's own build targets; Tarol-Net's sample AppHost has the same. It

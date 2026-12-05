@@ -23,6 +23,9 @@ description: >-
 8. `///` before a declaration is its description; `//` is a comment. `atlas format` keeps both.
 9. Ids are unique per kind and match `^[A-Za-z0-9][A-Za-z0-9_.-]*$`.
 10. Run `atlas check <folder>` after every change; fix all errors (exit code 1) before committing.
+11. Atlas's editor (edit sessions in the viewer) writes every file it changes in the `atlas format` layout and keeps
+    comments. Format files you change by hand too, so a later edit in Atlas does not reformat them. While a session's
+    pull request is open, change its files on its branch (`atlas/edit/<user>/<title>`), not on `main`.
 
 ## Example
 

@@ -59,8 +59,44 @@ The address bar always describes what you see, so a link shows the same picture 
 | `aspect=<id>` | the cross-cutting aspect shown |
 | `q=<text>` | the search |
 | `exposure=1` | attack surface on |
+| `draft=<id>` | an edit session instead of `main` |
 
 Example: `/?view=systems&focus=webshop&select=storefront`.
+
+## Editing
+
+With a login (the server has an identity provider) and a git repository as the source, the **Edit** panel on the left
+lists the open edit sessions. Anyone may open one to look at it; people with the editor role change it. Setting it up:
+[operating.md](operating.md#editing-and-pull-requests); the design: [ADR-003](adr/003-editing.md).
+
+![Editing a session](screenshots/editing-session.png)
+
+* **New edit session…** asks for a title and the reason of the change. Atlas creates a branch for it; everything you see is
+  now the session's landscape, with its findings. The bar at the top shows the title, the number of changes, who is in the
+  session (initials), and the pull request's status with a link once there is one. *Leave* goes back to `main`; the session
+  stays open for later or for others.
+* **Select** a box or a line: the sidebar starts with a form of what is *written* for it (not what it inherits: an element
+  nested in a host shows no zone). Change a field and leave it (`Tab`, a click elsewhere): it is saved and committed at
+  once. *More properties* has the ones not set yet; lists are comma-separated; a field with fixed values is a choice.
+  Clearing a field removes the property.
+* **＋ element / interface / connection / zone** adds one inside the selected item (an element in a zone gets `zone` set);
+  **Delete** removes the item with everything in it. A line that bundles several connections has no form: change them in
+  the code (each connection says where it is defined).
+* **Several editors** can work in one session. Their changes appear for the others as soon as they are saved. If someone changed the field you are
+  editing, your value is not saved and the field says what it is now.
+* **Code** opens the session's files in an editor: completion (`Ctrl+Space`, or while typing), checks underlined as you
+  type, hover for what a name is, `F12` or `Ctrl`/`Cmd`+click to go to a declaration. It saves 2 s after you stop typing
+  (or `Ctrl`/`Cmd`+`S`). If someone changed the same file meanwhile, both changes are merged; only when you both changed
+  the same lines does it show both versions to choose from. The `file:line` link above the form opens the item there. The editor loads only when it is opened (about 113 kB gzip).
+* **Impact** compares the session with `main`: the change risk and why, what changed, new and resolved findings, newly
+  exposed elements, firewall flows, protection needs and the affected systems with their owners.
+* **Save / PR…** asks how to roll the change back and lets you raise the change risk (never lower it), shows the pull
+  request as it will look, and opens it on GitHub or Azure DevOps. Later changes update it. When it is merged the session
+  closes; **Discard** deletes the branch.
+
+![The code editor](screenshots/editing-code.png)
+
+![The impact of a session](screenshots/editing-impact.png)
 
 ## Keyboard
 
@@ -76,6 +112,8 @@ Example: `/?view=systems&focus=webshop&select=storefront`.
 | `c` `r` | Checks, risk register |
 | `Tab`, `Enter` | Move between boxes, select one |
 | `?` | All of this, in the app |
+
+In the code editor the keys are text: the shortcuts above work outside it.
 
 Every box and button is reachable with the keyboard and named for screen readers; the app passes axe-core's WCAG 2.1 AA
 rules in its main states (`ui/e2e/a11y.spec.ts`).
@@ -93,6 +131,6 @@ bottom right. What helps with big landscapes:
 
 ## Browser
 
-A current Chrome, Edge, Firefox or Safari (ES2022, web workers, `EventSource`). The app is about 70 kB (gzip) to start; the
+A current Chrome, Edge, Firefox or Safari (ES2022, web workers, `EventSource`). The app is about 83 kB (gzip) to start; the
 layout engine (470 kB gzip) loads with the first diagram, the full icon set (104 kB gzip) only when a model uses an icon
-that is not built in.
+that is not built in, the code editor (113 kB gzip) when it is opened.

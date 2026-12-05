@@ -35,6 +35,9 @@ and an API; it re-checks on every change. A command line (`atlas`) runs the same
 * **Attack surface**: what the internet reaches, in how many hops.
 * Search (names, tags, IPs), details for everything, collapse, focus, isolate, CIA colouring, SVG export, links that
   reproduce the view, keyboard use, live reload. Guide: [docs/viewer.md](docs/viewer.md).
+* **Editing** (with a login: Zitadel, Microsoft Entra ID): edit sessions on a git branch, changed in the diagram's sidebar
+  or in a code editor with completion and checks from the server, by several editors at once; every edit is committed;
+  **Save / PR** opens a pull request on GitHub or Azure DevOps with the reason, the impact (change risk) and the rollback.
 
 ## Try it
 
@@ -100,5 +103,6 @@ contributors and agents: [AGENTS.md](AGENTS.md).
 
 ## Status
 
-Version 1 of the product: the language, the checks, the server, the CLI and the viewer are done; live status, login and
-editing are designed as extension points, not built. The licence is not decided yet (see [PROGRESS.md](PROGRESS.md)).
+Version 1 of the product (the language, the checks, the server, the CLI and the viewer) and milestone 2 (login, roles,
+editing, pull requests) are done; live status is an extension point, not built. Real GitHub, Azure DevOps and Entra ID are
+not tested yet (see [PROGRESS.md](PROGRESS.md)). The licence is not decided yet.

@@ -191,7 +191,14 @@ Errors are RFC 9457 problems with a `code` (`Landscape.NotLoaded`, `View.Unknown
 | `GET /api/sources/{file}` | the text of a landscape file |
 | `GET /api/events` | server-sent events: `revision` after every reload (with a provider the token goes in `?access_token=`, as `EventSource` cannot send headers; only `/events` paths accept it) |
 | `GET /api/auth` | the provider's login settings, the user and their roles, whether editing is possible |
-| `/api/drafts…` | edit sessions (editor role to change): see [ADR-003](adr/003-editing.md) |
+| `GET /api/drafts`, `POST /api/drafts`, `GET\|PATCH\|DELETE /api/drafts/{id}` | edit sessions: list, open (title, reason), read, change the title or reason, discard |
+| `POST /api/drafts/{id}/edits` | set / add / remove / move operations, committed together (a field's expected value: `409` with the current one) |
+| `GET /api/drafts/{id}/item?path=…` (or `?file=…&line=…`) | an item as written: its values, the properties an edit can set |
+| `GET /api/drafts/{id}/files`, `GET\|PUT /api/drafts/{id}/files/{file}` | the session's files; a file (ETag = revision; a save with `If-Match` merges others' changes, `409` with both versions on a real conflict) |
+| `POST /api/drafts/{id}/language/{complete\|hover\|definition\|check}` | the code editor's language service for an unsaved text |
+| `GET /api/drafts/{id}/impact`, `POST /api/drafts/{id}/pull-request[/preview]` | the impact against `main`; Save / PR |
+| `GET /api/drafts/{id}/events` | server-sent events of a session (`changed`, `presence`, `status`); holding it open is being present |
+| `?draft={id}` on `GET /api/model`, `/findings`, `/views/…`, `/flows`, `/flows.csv`, `/search`, `/sources/…` | a session's landscape instead of `main` |
 | `POST /api/webhook`, `POST /api/example` | reload now; load the example |
 | `GET /health/live`, `GET /health/ready` | liveness; readiness (a landscape is loaded) |
 

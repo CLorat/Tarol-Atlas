@@ -13,7 +13,7 @@ How the work on Tarol Atlas stands. Updated at the end of every phase; if a sess
 | 6 | Product polish | done |
 | 7 | Documentation | done |
 
-## Milestone 2: editing (ADR-003) – in progress
+## Milestone 2: editing (ADR-003) – done
 
 Roles (viewer, editor) with Zitadel locally and Entra ID in QA/prod; every edit auto-committed to the editor's draft branch;
 "Save / PR" opens a pull request (Azure DevOps or GitHub) with reason, impact analysis (change risk) and rollback; editing in
@@ -28,12 +28,16 @@ the graph and in a CodeMirror code editor with server-side completion. Design: [
 | 5 | **Pull requests**: `IPullRequestHost` for Azure DevOps and GitHub (and `none`), the description (reason, impact, rollback), status shown read-only with a link, fakes for tests | 2, 3 | done: `PullRequests/` (GitHub REST 2022-11-28, Azure DevOps REST 7.1, `none`; repository from the source URL; an existing request for the branch is updated), `POST /api/drafts/{id}/pull-request[/preview]`, the description (reason with ticket links, impact, raised risk, rollback with the flows to close, editors), `risk:<level>` labels, a status monitor (merged closes, abandoned reopens, later edits rewrite the description); tests in `PullRequestTests` against fake host APIs **[verified]**; real GitHub / Azure DevOps **[unverified]** (no credentials here) |
 | 6 | **Editing in the viewer**: draft bar, editable sidebar fields, add / delete, connections by drag, impact panel, Save / PR dialog | 2, 3, 4, 5 | done: `ui/src/lib/edit/` – the *Edit* rail panel (open sessions, a new one with title and reason), the session bar (changes, who is in it, PR status with link, Code, Impact, Save / PR, Discard, Leave; `?draft=` deep link), the sidebar form (`GET /api/drafts/{id}/item`: the values as written, allowed values, references; each field saved with the value it started from, a conflict shows the new value), add element / zone / interface / connection and delete, the impact panel, the Save / PR dialog (rollback, raise the risk, preview); live updates over the session's events. Connections are added with a form, **not by drag** (a deviation: drag needs ports on the canvas; later). The impact lists changed interfaces one by one. Driven in a browser against the AppHost as jane (session, field, interface, code with completion, impact, discard) **[verified]**; the main chunk grew 72.5 → 83.1 kB gzip |
 | 7 | **Code editor**: CodeMirror 6 chunk (size measured), `.atlas` highlighting, file tree, completion / diagnostics / hover / definition from the server | 2 | done: `Analysis/CodeEditor/LanguageService` + `POST /api/drafts/{id}/language/*` (tests in `CodeEditorTests`); `ui/src/lib/code/` – a stream language for highlighting, server completion, lint, hover and F12 / Ctrl-click definition, the session's files (`GET /api/drafts/{id}/files`), auto-save 2 s after typing or Ctrl/Cmd+S with three-way merge, conflicts with both versions. CodeMirror is its own chunk, loaded when the panel opens: 353 kB raw, 112.8 kB gzip, 97.0 kB brotli (all CodeMirror; measured from the source map) **[verified]** |
-| 8 | **Docs, skill, e2e**: operating (auth, git host), viewer (editing), language skill, e2e with Zitadel and a fake host, screenshots | all | – |
+| 8 | **Docs, skill, e2e**: operating (auth, git host), viewer (editing), language skill, e2e with Zitadel and a fake host, screenshots | all | done: `docs/viewer.md` *Editing* with three screenshots, the session API in `docs/operating.md`, rule 11 of the language skill (and its checklist row), README. The browser checks run in `eng/apphost.sh` against Zitadel (`eng/apphost-edit.cjs`: two people in one session, live update, completion, auto-save, no shortcut while typing, impact, discard; 21 checks pass, and a broken guard makes one fail) **[verified]**. The pull request hosts are tested against fake APIs in `PullRequestTests`, not in the browser: the AppHost has no host configured. The Playwright suite in `ui/e2e` runs without a provider, so it cannot edit (25 passed, 9 skipped, unchanged) |
 
 ## Known gaps
 
 * **Not built (by the brief, designed as extension points in `docs/extensions.md`):** live status (GLPI, Prometheus,
   Alertmanager), per-user visibility, more finding sources. Login and editing are milestone 2 (above).
+* **Milestone 2, not done:** connections drawn by drag in the diagram (added with a form instead); marking the file or
+  element someone else is editing (the bar shows who is in the session, not where); simultaneous typing in one file
+  (saves are merged three-way instead, as ADR-003 says). Real GitHub, Azure DevOps and Entra ID **[unverified]**: no
+  credentials here; Zitadel is verified under Aspire.
 * **Onboarding has no automated test**: it needs a second server without a source; checked by hand (phase 6).
 * **Large diagrams** are within the target, but close to it (2.3–3.3 s per layout for 500 / 2000 in this container; the
   test asserts the minimum of five). Port labels on lines are reserved no space above 600 edges. elkjs 0.12.2 crashes on
@@ -174,6 +178,7 @@ Checklist (each item checked as stated):
 | Allow the new VM to reach the database | `-> orders-db:postgres { encrypted }` plus a `rule` | `a->b` without spaces; forgetting the firewall rule |
 | Accept a finding as a risk | `risk <id> "<title>" { covers { code …; refs … }; status accepted; accepted-by; until }` | missing `until`; `covers` with a wrong code |
 | Fix `unknown-property` | use the suggested name | renaming in YAML style (`ciaReason`) |
+| Change a file of an open edit session | change it on `atlas/edit/<user>/<title>`, formatted with `atlas format` | editing `main` while the pull request is open; leaving it unformatted (Atlas reformats it on its next edit) |
 
 ## Open decisions (for the owner)
 
