@@ -1,6 +1,6 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch plus CLorat/Tarol-Language#4: D-29 JSON contexts, the null check, D-30 member names; switch back once it is merged), built against Tarol-Net 0.1.0-preview.10 with warnings as errors, its 13 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch plus CLorat/Tarol-Language#4: D-29 JSON contexts, the null check, D-30 member names; switch back once it is merged), built against Tarol-Net 0.1.0-preview.10 with warnings as errors, its 22 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
