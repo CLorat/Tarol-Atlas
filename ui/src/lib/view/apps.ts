@@ -1,7 +1,18 @@
 // The app page (a system read as a page instead of a diagram): its parts, where they run, every connection in and out with
 // the firewall rule that allows it, its findings and risks. Pure, so it is tested on its own (apps.test.ts).
 import { LandscapeIndex } from '../model/landscape-index';
-import type { Analysis, Connection, Element, Finding, Interface, Process, Risk, System } from '../model/types';
+import type {
+    Analysis,
+    Connection,
+    Element,
+    Finding,
+    Interface,
+    Location,
+    Process,
+    Risk,
+    System,
+} from '../model/types';
+import { locationPath } from './locations';
 
 export interface AppPart {
     element: Element;
@@ -9,6 +20,8 @@ export interface AppPart {
     runsOn: Element[];
     /** Zone names, outermost first, e.g. ["Datacenter FRA-1", "DMZ"]. */
     zones: string[];
+    /** Where it stands (site … rack), its own or that of what it runs on, outermost first. */
+    location: Location[];
     /** Its own interfaces (those added by a cross-cutting aspect are left out). */
     interfaces: Interface[];
 }
@@ -63,6 +76,7 @@ export function appReport(a: Analysis, systemId: string): AppReport | null {
             .zoneChain(e.zone)
             .reverse()
             .map((z) => ix.name(z)),
+        location: locationPath(a, e.id),
         interfaces: e.interfaces.filter((i) => !i.aspect),
     }));
 

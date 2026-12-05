@@ -84,6 +84,10 @@ export const KIND_COLOR: Partial<Record<ElementKind, string>> = {
     desktop: '#0f766e',
     smartphone: '#0f766e',
     tablet: '#0f766e',
+    camera: '#be185d',
+    plc: '#a16207',
+    sensor: '#0e7490',
+    'access-point': '#4338ca',
 };
 
 export const SEVERITY_COLOR = { error: '#dc2626', warning: '#d97706', info: '#0284c7' } as const;

@@ -256,7 +256,9 @@
                 <table class="grid">
                     <thead>
                         <tr>
-                            <th>Part</th><th>Kind</th><th>Runs on</th><th>Zone</th><th>Address</th><th>Interfaces</th>
+                            <th>Part</th><th>Kind</th><th>Runs on</th><th>Zone</th><th>Location</th><th>Address</th><th>
+                                Interfaces
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
@@ -278,6 +280,7 @@
                                     {#each p.runsOn as h, n (h.id)}{n ? ' › ' : ''}{@render elementLink(h.id)}{/each}
                                 </td>
                                 <td>{p.zones.join(' › ')}</td>
+                                <td>{p.location.map((l) => l.name).join(' › ')}</td>
                                 <td class="mono small">{[...e.ips, e.hostname].filter(Boolean).join(' ')}</td>
                                 <td class="small">
                                     {#each p.interfaces as i (i.id)}

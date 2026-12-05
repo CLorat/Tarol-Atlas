@@ -6,7 +6,7 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
     import { readable } from './contrast';
-    import type { LandscapeIndex } from '../model/landscape-index';
+    import { LandscapeIndex } from '../model/landscape-index';
     import { formatPorts } from '../model/net';
     import type { Analysis, Connection, Finding, FirewallRule, Meta, Risk } from '../model/types';
     import type { Selection } from './canvas';
@@ -17,6 +17,7 @@
     import Icon from './Icon.svelte';
     import { KIND_ICON, TRUST_ICON } from './icons.svelte';
     import RiskPill from './RiskPill.svelte';
+    import { locationPath, UNPLACED } from './locations';
     import { vendorsOf } from './vendors';
     import { CONNECTION_COLORS, CONNECTION_LABEL, EXPOSURE_STYLE, KIND_COLOR, TRUST_STYLE } from './theme';
 
@@ -53,6 +54,7 @@
     }: Props = $props();
 
     const baseEl = $derived(new Map(base.landscape.elements.map((e) => [e.id, e])));
+    const baseIx = $derived(new LandscapeIndex(base.landscape));
     const baseConn = $derived(new Map(base.landscape.connections.map((c) => [c.id, c])));
     const systems = $derived(new Map(base.landscape.systems.map((s) => [s.id, s])));
     const rules = $derived(new Map(analysis.landscape.firewall.map((r) => [r.id, r])));
@@ -242,6 +244,7 @@
         {@const members = analysis.landscape.elements.filter((e) => e.zone === z.id)}
         <h2>{z.name}</h2>
         <p class="muted small">{display.subtitle}</p>
+        {#if display.location?.description}<p>{display.location.description}</p>{/if}
         <div class="pills">{@render systemChips(display.systems)}</div>
         {#each display.systems as sid (sid)}
             {@const s = systems.get(sid)}
@@ -275,7 +278,7 @@
                 </div>
             {/if}
         {/each}
-        <h3>Parts ({members.length})</h3>
+        <h3>{display.location || z.id === UNPLACED ? 'Here' : 'Parts'} ({members.length})</h3>
         {#each members as m (m.id)}
             <div class="aspect-line">
                 <span class="html-tile" style:background={kindColor(m.kind)}>
@@ -335,6 +338,8 @@
         {@const outgoing = analysis.landscape.connections.filter((c) => c.from === e.id)}
         {@const incoming = analysis.landscape.connections.filter((c) => c.to === e.id)}
         {@const parents = ix.elementChain(e.id).slice(1)}
+        {@const place = locationPath(base, e.id)}
+        {@const netZone = baseEl.get(e.id)?.zone ?? e.zone}
         {@const children = ix.children.get(e.id) ?? []}
         {@const reach = analysis.reachability.filter((r) => r.element === e.id)}
         {@const fs = findingsByRef.get(e.id) ?? []}
@@ -449,12 +454,19 @@
             {@render vendorRows(e)}
             <dt>zone</dt>
             <dd>
-                {#if e.zone}
-                    {#each ix.zoneChain(e.zone).reverse() as zid, i (zid)}{i > 0 ? ' › ' : ''}{@render link(zid)}{/each}
+                {#if netZone}
+                    <!-- from the model as written: a derived view (locations) may have moved the element into another box -->
+                    {#each baseIx.zoneChain(netZone).reverse() as zid, i (zid)}{i > 0
+                            ? ' › '
+                            : ''}{#if ix.zone.has(zid)}{@render link(zid)}{:else}{baseIx.name(zid)}{/if}{/each}
                 {:else}
                     <span class="muted">none</span>
                 {/if}
             </dd>
+            {#if place.length > 0}
+                <dt>location</dt>
+                <dd>{place.map((l) => l.name).join(' › ')}</dd>
+            {/if}
             {#if parents.length > 0}
                 <dt>runs on</dt>
                 <dd>

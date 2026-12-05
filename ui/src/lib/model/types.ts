@@ -44,7 +44,11 @@ export type ElementKind =
     | 'laptop'
     | 'desktop'
     | 'smartphone'
-    | 'tablet';
+    | 'tablet'
+    | 'camera'
+    | 'plc'
+    | 'sensor'
+    | 'access-point';
 
 export type ConnectionType =
     | 'sync' // request/response (HTTP, gRPC, SQL ...)
@@ -615,7 +619,7 @@ export interface Zone {
     microsegmented: boolean;
     layout?: Layout;
     /** Set by derived views (system groups) – overrides the trust styling. */
-    display?: { color: string; subtitle: string; systems: string[] };
+    display?: { color: string; subtitle: string; systems: string[]; location?: Location };
     description?: string;
     meta: Meta;
     source: SourceRef;
@@ -671,6 +675,24 @@ export interface Element {
     vendor?: string;
     /** Vendor ids that support or operate it. */
     supportBy?: string[];
+    /** Physical location id (`site`, `building`, `floor`, `room`, `rack`); what runs on it inherits it. */
+    location?: string;
+}
+
+export type LocationLevel = 'site' | 'building' | 'floor' | 'room' | 'rack';
+
+/** A physical place: a site and the buildings, floors, rooms and racks in it. */
+export interface Location {
+    id: string;
+    name: string;
+    level: LocationLevel;
+    parent?: string;
+    address?: string;
+    description?: string;
+    icon?: string;
+    links?: Record<string, string>;
+    meta?: Meta;
+    source: SourceRef;
 }
 
 export interface Layout {
@@ -945,6 +967,8 @@ export interface Landscape {
     systems: System[];
     /** Absent in the prototype's JSON. */
     vendors?: Vendor[];
+    /** Physical locations, parents first (absent in the prototype's JSON). */
+    locations?: Location[];
     processes: Process[];
     risks: Risk[];
     roles: Role[];

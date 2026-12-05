@@ -17,7 +17,17 @@
         type ViewKind,
     } from './lib/api';
     import { LandscapeIndex } from './lib/model/landscape-index';
-    import type { Analysis, CiaDim, ConnectionType, Finding, Risk, Severity, Vendor } from './lib/model/types';
+    import type {
+        Analysis,
+        CiaDim,
+        ConnectionType,
+        Finding,
+        LocationLevel,
+        Risk,
+        Severity,
+        Vendor,
+    } from './lib/model/types';
+    import { LEVEL_LABEL, LEVELS, locationCollapsed, locationView } from './lib/view/locations';
     import AccessPanel from './lib/view/AccessPanel.svelte';
     import AspectsPanel from './lib/view/AspectsPanel.svelte';
     import AppPage from './lib/view/AppPage.svelte';
@@ -103,8 +113,10 @@
     // ------------------------------------------------------------------ the URL (deep links)
     const url = new URL(location.href);
     const param = (k: string) => url.searchParams.get(k);
-    const initialView: ViewKind =
-        (['network', 'systems', 'servers'] as const).find((v) => v === param('view')) ?? 'network';
+    /** The server's views, and the locations view the browser builds from the network view. */
+    type Mode = ViewKind | 'locations';
+    const initialView: Mode =
+        (['network', 'systems', 'servers', 'locations'] as const).find((v) => v === param('view')) ?? 'network';
 
     // ------------------------------------------------------------------ data
     let info = $state.raw<LandscapeInfo | null>(null);
@@ -133,7 +145,9 @@
     );
 
     // ------------------------------------------------------------------ view state
-    let viewMode = $state<ViewKind>(initialView);
+    let viewMode = $state<Mode>(initialView);
+    /** Locations view: the deepest level drawn as a box. */
+    let depth = $state<LocationLevel>(LEVELS.find((l) => l === param('depth')) ?? 'room');
     /** The app page (a system as a page, `?page=apps&app=<id>`) instead of the diagram. */
     let page = $state<'diagram' | 'apps'>(param('page') === 'apps' ? 'apps' : 'diagram');
     let appId = $state<string | null>(param('app'));
@@ -178,7 +192,10 @@
             : null,
     );
     const viewKey = $derived(viewMode === 'network' ? 'network:' : `${viewMode}:${openSystem ?? ''}`);
-    const analysis = $derived(viewMode === 'network' ? base : (views.get(viewKey) ?? null));
+    const located = $derived(viewMode === 'locations' && base ? locationView(base, depth) : null);
+    const analysis = $derived(
+        viewMode === 'network' ? base : viewMode === 'locations' ? located : (views.get(viewKey) ?? null),
+    );
 
     async function loadInfo(): Promise<void> {
         const r = await landscapeInfo();
@@ -215,7 +232,7 @@
         views = new Map();
         const a = await load('network', null);
         if (a) applyDefaults(a);
-        if (viewMode !== 'network') await load(viewMode, openSystem);
+        if (viewMode !== 'network' && viewMode !== 'locations') await load(viewMode, openSystem);
     }
 
     /** The model's viewer defaults, once per landscape (a reload keeps what the user changed). */
@@ -228,6 +245,7 @@
         filter = { ...filter, hidden: new Set(a.landscape.systems.filter((s) => s.hidden).map((s) => s.id)) };
         if (viewMode === 'network') collapsed = defaultCollapsed(a);
         else if (viewMode === 'servers') collapsed = new Set();
+        else if (viewMode === 'locations') collapsed = locationCollapsed(locationView(a, depth));
     }
 
     $effect(() => {
@@ -332,7 +350,7 @@
         initialView === 'systems' ? (param('focus') ?? null) : undefined,
     );
     $effect(() => {
-        if (!base || viewMode === 'network' || views.has(viewKey)) return;
+        if (!base || viewMode === 'network' || viewMode === 'locations' || views.has(viewKey)) return;
         const kind = viewMode;
         const open = openSystem;
         void load(kind, open);
@@ -456,6 +474,7 @@
             else u.searchParams.delete(k);
         };
         set('view', viewMode === 'network' ? null : viewMode);
+        set('depth', viewMode === 'locations' && depth !== 'room' ? depth : null);
         set('page', page === 'apps' ? 'apps' : null);
         set('app', page === 'apps' ? appId : null);
         set('focus', systemFocus);
@@ -477,12 +496,18 @@
     }
     const isSystemId = (id: string | null): id is string => !!id && !!base?.landscape.systems.some((s) => s.id === id);
 
-    function switchView(v: ViewKind): void {
+    function switchView(v: Mode): void {
         page = 'diagram';
         if (v === viewMode || !base) return;
         viewMode = v;
         if (v === 'systems') systemsCollapseFor = isSystemId(systemFocus) ? systemFocus : null;
-        else collapsed = v === 'network' ? defaultCollapsed(base) : new Set();
+        else
+            collapsed =
+                v === 'network'
+                    ? defaultCollapsed(base)
+                    : v === 'locations'
+                      ? locationCollapsed(locationView(base, depth))
+                      : new Set();
         requestRefit();
         selection = null;
         aspectFocus = null;
@@ -520,6 +545,13 @@
         selection = null;
         if (id) aspectsOn = new Set([...aspectsOn, id]);
         if (display.isolate) requestRefit();
+    }
+
+    /** Locations view: how deep the boxes go (site … rack); the hardware moves up into the deepest one shown. */
+    function setDepth(d: LocationLevel): void {
+        depth = d;
+        if (base) collapsed = locationCollapsed(locationView(base, d));
+        requestRefit();
     }
 
     function toggle(id: string): void {
@@ -668,6 +700,9 @@
                 switchView('servers');
             },
             '4': () => {
+                switchView('locations');
+            },
+            '5': () => {
                 page = 'apps';
             },
             a: () => {
@@ -858,12 +893,22 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         <Icon name="server" size={14} /> Servers
                     </button>
                     <button
+                        class:active={page === 'diagram' && viewMode === 'locations'}
+                        aria-pressed={page === 'diagram' && viewMode === 'locations'}
+                        onclick={() => {
+                            switchView('locations');
+                        }}
+                        title="Physical: hardware by site, building, floor, room and rack (4)"
+                    >
+                        <Icon name="map-pin" size={14} /> Locations
+                    </button>
+                    <button
                         class:active={page === 'apps'}
                         aria-pressed={page === 'apps'}
                         onclick={() => {
                             page = 'apps';
                         }}
-                        title="Each app as a page: its parts, where they run, every connection and its firewall rule (4)"
+                        title="Each app as a page: its parts, where they run, every connection and its firewall rule (5)"
                     >
                         <Icon name="app-window" size={14} /> Apps
                     </button>
@@ -879,7 +924,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                     >
                         {viewMode === 'systems' ? 'Overview' : 'Zones'}
                     </button>
-                    {#if viewMode === 'network'}
+                    {#if viewMode === 'network' || viewMode === 'locations'}
                         <button
                             onclick={() => {
                                 setLevel('systems');
@@ -898,6 +943,22 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         All
                     </button>
                 </div>
+                {#if viewMode === 'locations' && page === 'diagram'}
+                    <label
+                        class="group depth"
+                        title="How deep the location boxes go; the hardware sits in the deepest one"
+                    >
+                        Down to
+                        <select
+                            value={depth}
+                            onchange={(e) => {
+                                setDepth(e.currentTarget.value as LocationLevel);
+                            }}
+                        >
+                            {#each LEVELS as l (l)}<option value={l}>{LEVEL_LABEL[l]}</option>{/each}
+                        </select>
+                    </label>
+                {/if}
                 <div class="group">
                     <button
                         class:active={exposure}
@@ -1543,8 +1604,8 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                     <tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>Zoom in / out</td></tr>
                     <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move the view</td></tr>
                     <tr>
-                        <td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>
-                            Network, systems, servers view, apps
+                        <td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></td><td>
+                            Network, systems, servers, locations view, apps
                         </td>
                     </tr>
                     <tr><td><kbd>a</kbd></td><td>Attack surface on / off</td></tr>

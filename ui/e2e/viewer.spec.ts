@@ -209,7 +209,7 @@ test('apps: an app as a page, with its parts, connections and firewall rules, li
     page,
 }) => {
     await open(page);
-    await page.keyboard.press('4');
+    await page.keyboard.press('5');
     const list = page.getByRole('navigation', { name: 'Apps' });
     await list.getByRole('button', { name: 'Webshop' }).click();
     await expect(page).toHaveURL(/page=apps&app=webshop/);
