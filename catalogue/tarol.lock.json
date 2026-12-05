@@ -223,12 +223,22 @@
         }
       ]
     },
-    "Landscape/software_system.criticality_changed": {
+    "Landscape/software_system.classified": {
       "version": 1,
       "fields": [
         {
-          "name": "criticality",
-          "type": "Criticality",
+          "name": "confidentiality",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed",
           "pii": false
         }
       ]
@@ -297,8 +307,18 @@
           "pii": false
         },
         {
-          "name": "criticality",
-          "type": "Criticality",
+          "name": "confidentiality",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed",
           "pii": false
         }
       ]
@@ -416,8 +436,18 @@
           "pii": false
         },
         {
-          "name": "criticality",
-          "type": "Criticality",
+          "name": "confidentiality",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed",
           "pii": false
         },
         {

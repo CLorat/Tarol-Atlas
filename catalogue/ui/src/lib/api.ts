@@ -54,12 +54,14 @@ export interface ChangeLink {
   protocol: Protocol | null;
 }
 
-export interface ChangeSystemCriticality {
-  criticality: Criticality;
-}
-
 export interface ChangeSystemOwner {
   owner: Owner | null;
+}
+
+export interface ClassifySystem {
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
 }
 
 export interface ComponentDetails {
@@ -85,8 +87,6 @@ export interface ComponentsRow {
   kind: ComponentKind;
   state: ComponentState;
 }
-
-export type Criticality = "Low" | "Medium" | "High" | "Critical";
 
 export type DecommissionComponent = object;
 
@@ -185,8 +185,12 @@ export interface PlanSystem {
   name: SystemName;
   owner: Owner | null;
   description: Description | null;
-  criticality: Criticality;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
 }
+
+export type ProtectionNeed = "Normal" | "High" | "VeryHigh";
 
 export type Protocol = string;
 
@@ -238,7 +242,9 @@ export interface SystemDetails {
   name: SystemName;
   owner: Owner | null;
   description: Description | null;
-  criticality: Criticality;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
   documentation: DocLink[];
   state: SoftwareSystemState;
 }
@@ -249,7 +255,9 @@ export interface SystemsRow {
   id: string;
   name: string;
   owner: string | null;
-  criticality: Criticality;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
   state: SoftwareSystemState;
 }
 
@@ -294,17 +302,17 @@ export type ChangeLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 /** The input of ChangeLink. */
 export type ChangeLinkInput = ChangeLink;
 
-/** The codes ChangeSystemCriticality answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeSystemCriticalityCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
-
-/** The input of ChangeSystemCriticality. */
-export type ChangeSystemCriticalityInput = { readonly softwareSystem: SoftwareSystemId } & ChangeSystemCriticality;
-
 /** The codes ChangeSystemOwner answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSystemOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
 /** The input of ChangeSystemOwner. */
 export type ChangeSystemOwnerInput = { readonly softwareSystem: SoftwareSystemId } & ChangeSystemOwner;
+
+/** The codes ClassifySystem answers with, as the backend declares them (x-tarol-errors). */
+export type ClassifySystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of ClassifySystem. */
+export type ClassifySystemInput = { readonly softwareSystem: SoftwareSystemId } & ClassifySystem;
 
 /** The codes ComponentDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ComponentDetailsCode = "Auth.Forbidden" | "Component.NotFound";
@@ -486,8 +494,12 @@ export type SystemsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Systems. */
 export type SystemsQuery = {
-  /** Equal to the row's criticality; absent: any */
-  readonly criticality?: "Low" | "Medium" | "High" | "Critical" | undefined;
+  /** Equal to the row's confidentiality; absent: any */
+  readonly confidentiality?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's integrity; absent: any */
+  readonly integrity?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's availability; absent: any */
+  readonly availability?: "Normal" | "High" | "VeryHigh" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Planned" | "Live" | "Retiring" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -499,6 +511,9 @@ export type SystemsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
 };
+
+/** The codes TarolMe answers with, as the backend declares them (x-tarol-errors). */
+export type TarolMeCode = "Auth.Tenant" | "Auth.Required";
 
 /** The codes UnlinkSystemDocumentation answers with, as the backend declares them (x-tarol-errors). */
 export type UnlinkSystemDocumentationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
@@ -524,10 +539,10 @@ export const requests = {
   changeComponentKind: ({ component, ...body }: ChangeComponentKindInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/change-component-kind`, body }),
   /** POST /api/links/change-link */
   changeLink: (body: ChangeLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/change-link`, body }),
-  /** POST /api/software-systems/{softwareSystem}/change-system-criticality */
-  changeSystemCriticality: ({ softwareSystem, ...body }: ChangeSystemCriticalityInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/change-system-criticality`, body }),
   /** POST /api/software-systems/{softwareSystem}/change-system-owner */
   changeSystemOwner: ({ softwareSystem, ...body }: ChangeSystemOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/change-system-owner`, body }),
+  /** POST /api/software-systems/{softwareSystem}/classify-system */
+  classifySystem: ({ softwareSystem, ...body }: ClassifySystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/classify-system`, body }),
   /** GET /api/components/{component} */
   componentDetails: ({ component }: { readonly component: ComponentId }): ReadRequest => ({ path: `/api/components/${enc(component)}`, subject: component, stream: "Component" }),
   /** GET /api/components */
@@ -578,6 +593,8 @@ export const requests = {
   systemDetails: ({ softwareSystem }: { readonly softwareSystem: SoftwareSystemId }): ReadRequest => ({ path: `/api/software-systems/${enc(softwareSystem)}`, subject: softwareSystem, stream: "SoftwareSystem" }),
   /** GET /api/systems */
   systems: (query: SystemsQuery = {}): ReadRequest => ({ path: `/api/systems`, query }),
+  /** GET /api/me */
+  tarolMe: (): ReadRequest => ({ path: `/api/me` }),
   /** POST /api/software-systems/{softwareSystem}/unlink-system-documentation */
   unlinkSystemDocumentation: ({ softwareSystem, ...body }: UnlinkSystemDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/unlink-system-documentation`, body }),
   /** POST /api/components/{component}/use-framework */
@@ -612,11 +629,13 @@ export const rules = {
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "protocol": [{"rule":"Length","code":"Length","min":1,"max":30}],
   },
-  changeSystemCriticality: {
-    "criticality": [{"rule":"Required","code":"Required"}],
-  },
   changeSystemOwner: {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  classifySystem: {
+    "confidentiality": [{"rule":"Required","code":"Required"}],
+    "integrity": [{"rule":"Required","code":"Required"}],
+    "availability": [{"rule":"Required","code":"Required"}],
   },
   describeComponent: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -639,7 +658,9 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
-    "criticality": [{"rule":"Required","code":"Required"}],
+    "confidentiality": [{"rule":"Required","code":"Required"}],
+    "integrity": [{"rule":"Required","code":"Required"}],
+    "availability": [{"rule":"Required","code":"Required"}],
   },
   registerFramework: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":60}],
@@ -682,8 +703,8 @@ export const errors = {
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
-  changeSystemCriticality: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
   decommissionComponent: ["Auth.Forbidden", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -709,6 +730,7 @@ export const errors = {
   startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   systemDetails: ["Auth.Forbidden", "SoftwareSystem.NotFound"],
   systems: ["Auth.Forbidden", "Projection.Building"],
+  tarolMe: ["Auth.Tenant", "Auth.Required"],
   unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   useFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
 } as const;
@@ -732,12 +754,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/links/change-link */
       changeLink: (input: ChangeLinkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeLinkCode>> =>
         client.change(requests.changeLink(input), options) as Promise<Result<undefined, ChangeLinkCode>>,
-      /** POST /api/software-systems/{softwareSystem}/change-system-criticality */
-      changeSystemCriticality: (input: ChangeSystemCriticalityInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSystemCriticalityCode>> =>
-        client.change(requests.changeSystemCriticality(input), options) as Promise<Result<undefined, ChangeSystemCriticalityCode>>,
       /** POST /api/software-systems/{softwareSystem}/change-system-owner */
       changeSystemOwner: (input: ChangeSystemOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSystemOwnerCode>> =>
         client.change(requests.changeSystemOwner(input), options) as Promise<Result<undefined, ChangeSystemOwnerCode>>,
+      /** POST /api/software-systems/{softwareSystem}/classify-system */
+      classifySystem: (input: ClassifySystemInput, options?: ChangeOptions): Promise<Result<undefined, ClassifySystemCode>> =>
+        client.change(requests.classifySystem(input), options) as Promise<Result<undefined, ClassifySystemCode>>,
       /** POST /api/components/{component}/decommission-component */
       decommissionComponent: (input: DecommissionComponentInput, options?: ChangeOptions): Promise<Result<undefined, DecommissionComponentCode>> =>
         client.change(requests.decommissionComponent(input), options) as Promise<Result<undefined, DecommissionComponentCode>>,
@@ -836,6 +858,41 @@ export function tarol(client: TarolClient) {
       systems: (query?: SystemsQuery): Promise<Result<Page<SystemsRow>, SystemsCode>> => {
         const r = requests.systems(query);
         return client.read<Page<SystemsRow>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<SystemsRow>, SystemsCode>>;
+      },
+      /** GET /api/me */
+      tarolMe: (): Promise<Result<{
+  /** The subject claim */
+  subject: string | null;
+  actor: {
+  /** User, Service, System or Anonymous: what the caller's changes record */
+  kind: string;
+  id: string;
+};
+  tenant: string | null;
+  roles: string[];
+}, TarolMeCode>> => {
+        const r = requests.tarolMe();
+        return client.read<{
+  /** The subject claim */
+  subject: string | null;
+  actor: {
+  /** User, Service, System or Anonymous: what the caller's changes record */
+  kind: string;
+  id: string;
+};
+  tenant: string | null;
+  roles: string[];
+}>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<{
+  /** The subject claim */
+  subject: string | null;
+  actor: {
+  /** User, Service, System or Anonymous: what the caller's changes record */
+  kind: string;
+  id: string;
+};
+  tenant: string | null;
+  roles: string[];
+}, TarolMeCode>>;
       },
     },
   };

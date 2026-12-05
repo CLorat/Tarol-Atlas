@@ -16,10 +16,10 @@ export const access = {
   changeLink: {
     editor: "always"
   },
-  changeSystemCriticality: {
+  changeSystemOwner: {
     editor: "always"
   },
-  changeSystemOwner: {
+  classifySystem: {
     editor: "always"
   },
   componentDetails: {

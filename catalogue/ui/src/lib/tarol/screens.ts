@@ -42,9 +42,9 @@ export const screens = [
         label: "command.DescribeSystem"
       },
       {
-        operation: "ChangeSystemCriticality",
-        request: "changeSystemCriticality",
-        label: "command.ChangeSystemCriticality"
+        operation: "ClassifySystem",
+        request: "classifySystem",
+        label: "command.ClassifySystem"
       },
       {
         operation: "PutSystemLive",

@@ -7,7 +7,7 @@ role Viewer claim "viewer" en "Viewer" de "Lesende" {
 
 /// Changes the landscape. Every change is an event with its actor and time.
 role Editor claim "editor" en "Editor" de "Bearbeitende" {
-  can execute PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ChangeSystemCriticality
+  can execute PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem
   can execute PutSystemLive, StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation
   can execute AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent
   can execute UseFramework, DropFramework, AddLink, ChangeLink, RemoveLink, DecommissionComponent

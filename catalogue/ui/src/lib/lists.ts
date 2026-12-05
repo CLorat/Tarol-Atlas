@@ -13,6 +13,7 @@ import {
     type Support,
     type SystemRow,
 } from './landscape';
+import type { ProtectionNeed } from './api';
 import type { TableColumn, TableFilter, Tone } from './table';
 
 /** A list screen: its rows from the snapshot and how they are shown. */
@@ -26,7 +27,8 @@ export interface ListDefinition<T> {
     readonly rowKey: (row: T) => string;
 }
 
-const criticalityRank = { Low: 1, Medium: 2, High: 3, Critical: 4 } as const;
+const needRank: Record<ProtectionNeed, number> = { Normal: 1, High: 2, VeryHigh: 3 };
+const needTone: Record<ProtectionNeed, Tone | undefined> = { Normal: undefined, High: 'warn', VeryHigh: 'bad' };
 const lifecycle = ['Planned', 'Live', 'Retiring', 'Retired'] as const;
 const supportOrder: readonly Support[] = ['ended', 'ending', 'unknown', 'supported'];
 const supportTone: Record<Support, Tone> = { ended: 'bad', ending: 'warn', unknown: 'muted', supported: 'ok' };
@@ -44,7 +46,21 @@ export interface Lists {
 export function definitions(t: Translate, today: string): Lists {
     const neighbours = (ns: readonly Neighbour[]): string =>
         list(ns.map((n) => `${n.label} (${t(`enum.LinkKind.${n.kind}`)})`));
-    const criticality = (c: keyof typeof criticalityRank): string => t(`enum.Criticality.${c}`);
+    const need = (n: string): string => t(`enum.ProtectionNeed.${n}`);
+    // a protection need as a column (sorted highest first, high and very high marked) and as a filter
+    const needColumn = <R>(key: string, header: string, get: (r: R) => ProtectionNeed): TableColumn<R> => ({
+        key,
+        header,
+        text: (r) => need(get(r)),
+        sortBy: (r) => needRank[get(r)],
+        tone: (r) => needTone[get(r)],
+    });
+    const needFilter = <R>(key: string, label: string, get: (r: R) => ProtectionNeed): TableFilter<R> => ({
+        key,
+        label,
+        values: (r) => [get(r)],
+        textOf: need,
+    });
     const kind = (k: string): string => t(`enum.ComponentKind.${k}`);
 
     const systems: ListDefinition<SystemRow> = {
@@ -56,12 +72,9 @@ export function definitions(t: Translate, today: string): Lists {
         columns: [
             { key: 'name', header: t('col.name'), text: (r) => r.name, sortBy: (r) => r.name },
             { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
-            {
-                key: 'criticality',
-                header: t('col.criticality'),
-                text: (r) => criticality(r.criticality),
-                sortBy: (r) => criticalityRank[r.criticality],
-            },
+            needColumn<SystemRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
+            needColumn<SystemRow>('integrity', t('col.integrity'), (r) => r.integrity),
+            needColumn<SystemRow>('availability', t('col.availability'), (r) => r.availability),
             {
                 key: 'state',
                 header: t('col.lifecycle'),
@@ -79,12 +92,9 @@ export function definitions(t: Translate, today: string): Lists {
             { key: 'frameworks', header: t('col.frameworks'), text: (r) => list(r.frameworks), wrap: true },
         ],
         filters: [
-            {
-                key: 'criticality',
-                label: t('col.criticality'),
-                values: (r) => [r.criticality],
-                textOf: (v) => t(`enum.Criticality.${v}`),
-            },
+            needFilter<SystemRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
+            needFilter<SystemRow>('integrity', t('col.integrity'), (r) => r.integrity),
+            needFilter<SystemRow>('availability', t('col.availability'), (r) => r.availability),
             {
                 key: 'state',
                 label: t('col.lifecycle'),
@@ -198,6 +208,8 @@ export function definitions(t: Translate, today: string): Lists {
             { key: 'system', header: t('col.system'), text: (r) => r.system, sortBy: (r) => `${r.system}/${r.name}` },
             { key: 'name', header: t('col.name'), text: (r) => r.name, sortBy: (r) => r.name },
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
+            needColumn<StoreRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
+            needColumn<StoreRow>('integrity', t('col.integrity'), (r) => r.integrity),
             { key: 'engine', header: t('col.engine'), text: (r) => list(r.engine), wrap: true },
             {
                 key: 'users',
@@ -217,6 +229,7 @@ export function definitions(t: Translate, today: string): Lists {
         ],
         filters: [
             { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: kind },
+            needFilter<StoreRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
             { key: 'system', label: t('col.system'), values: (r) => [r.system] },
             { key: 'engine', label: t('col.engine'), values: (r) => r.engine },
             { key: 'user', label: t('col.otherSystems'), values: (r) => r.otherSystems },

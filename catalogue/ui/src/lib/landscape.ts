@@ -1,16 +1,16 @@
 // The rows of the catalogue's lists, computed in the browser from the generated reads. The server's list rows hold no
-// list-valued columns (a component's frameworks) and no joins (a link's component and system names) yet: Tarol-Language
-// request 04. Until then the app reads every row and every component's and framework's details once
-// (`load.ts`) and derives the lists here. Pure functions, so every column is unit-tested.
+// list-valued columns (a component's frameworks: Tarol-Language request 04) and no values of another aggregate (a link's
+// component and system names: Tarol-Net request 03). Until then the app reads every row and every component's and
+// framework's details once (`load.ts`) and derives the lists here. Pure functions, so every column is unit-tested.
 import type {
     ComponentDetails,
     ComponentKind,
     ComponentState,
-    Criticality,
     FrameworkCategory,
     FrameworkDetails,
     LinkKind,
     LinksRow,
+    ProtectionNeed,
     SoftwareSystemState,
     SystemsRow,
 } from './api';
@@ -35,7 +35,9 @@ export interface SystemRow {
     readonly id: string;
     readonly name: string;
     readonly owner: string;
-    readonly criticality: Criticality;
+    readonly confidentiality: ProtectionNeed;
+    readonly integrity: ProtectionNeed;
+    readonly availability: ProtectionNeed;
     readonly state: SoftwareSystemState;
     /** Active components. */
     readonly components: number;
@@ -79,6 +81,9 @@ export interface StoreRow {
     readonly name: string;
     readonly system: string;
     readonly kind: ComponentKind;
+    /** The protection needs of the store's system: its data needs them too. */
+    readonly confidentiality: ProtectionNeed;
+    readonly integrity: ProtectionNeed;
     /** The engine: the frameworks the store component uses. */
     readonly engine: readonly string[];
     /** Active components with an active link to the store, with how they use it. */
@@ -110,7 +115,7 @@ function index(s: Snapshot) {
     return { systems, components, label, uses, active };
 }
 
-/** The systems list: owner, criticality, lifecycle, number of components, frameworks. */
+/** The systems list: owner, protection needs (C, I, A), lifecycle, number of components, frameworks. */
 export function systemRows(s: Snapshot): SystemRow[] {
     const { uses } = index(s);
     return s.systems.map((x) => {
@@ -119,7 +124,9 @@ export function systemRows(s: Snapshot): SystemRow[] {
             id: x.id,
             name: x.name,
             owner: x.owner ?? '',
-            criticality: x.criticality,
+            confidentiality: x.confidentiality,
+            integrity: x.integrity,
+            availability: x.availability,
             state: x.state,
             components: own.length,
             frameworks: sorted(own.flatMap(uses)),
@@ -185,6 +192,7 @@ export function majorRows(s: Snapshot, today: string): MajorRow[] {
 export function storeRows(s: Snapshot): StoreRow[] {
     const rows = componentRows(s);
     const systemOf = new Map(rows.map((r) => [r.id, r.system]));
+    const systems = new Map(s.systems.map((x) => [x.id, x]));
     return rows
         .filter((r) => (r.kind === 'Database' || r.kind === 'Share') && r.state === 'Active')
         .map((r) => ({
@@ -192,6 +200,8 @@ export function storeRows(s: Snapshot): StoreRow[] {
             name: r.name,
             system: r.system,
             kind: r.kind,
+            confidentiality: systems.get(r.systemId)?.confidentiality ?? 'Normal',
+            integrity: systems.get(r.systemId)?.integrity ?? 'Normal',
             engine: r.frameworks,
             users: r.neededBy,
             otherSystems: sorted(

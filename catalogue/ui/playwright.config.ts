@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { resolve } from 'node:path';
 
 // End-to-end tests on the real backend: Landscape.Host on the in-memory store, seeded with the example landscape (the seed
 // runs before the host listens, so /api/me answering means the data is in), and the built app (`vite preview`, which
@@ -26,7 +27,7 @@ export default defineConfig({
             env: {
                 ASPNETCORE_ENVIRONMENT: 'Development',
                 ASPNETCORE_URLS: 'http://127.0.0.1:5080',
-                Catalogue__Seed: '../seed/example-landscape.json',
+                Catalogue__Seed: resolve(import.meta.dirname, '../seed/example-landscape.json'),
             },
             url: 'http://127.0.0.1:5080/api/me',
             timeout: 240_000,

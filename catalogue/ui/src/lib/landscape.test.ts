@@ -43,8 +43,24 @@ const framework = (id: string, name: string, majors: [string, string | null][]):
 
 const snapshot: Snapshot = {
     systems: [
-        { id: 'shop', name: 'Webshop', owner: 'Team Shop', criticality: 'High', state: 'Live' },
-        { id: 'erp', name: 'ERP', owner: null, criticality: 'Critical', state: 'Live' },
+        {
+            id: 'shop',
+            name: 'Webshop',
+            owner: 'Team Shop',
+            confidentiality: 'High',
+            integrity: 'High',
+            availability: 'VeryHigh',
+            state: 'Live',
+        },
+        {
+            id: 'erp',
+            name: 'ERP',
+            owner: null,
+            confidentiality: 'Normal',
+            integrity: 'VeryHigh',
+            availability: 'High',
+            state: 'Live',
+        },
     ],
     components: [
         component('web', 'shop', 'Webapp', [
@@ -80,7 +96,9 @@ describe('systems', () => {
                 id: 'shop',
                 name: 'Webshop',
                 owner: 'Team Shop',
-                criticality: 'High',
+                confidentiality: 'High',
+                integrity: 'High',
+                availability: 'VeryHigh',
                 state: 'Live',
                 components: 2,
                 frameworks: ['.NET 8', 'PostgreSQL 16'],
@@ -89,7 +107,9 @@ describe('systems', () => {
                 id: 'erp',
                 name: 'ERP',
                 owner: '',
-                criticality: 'Critical',
+                confidentiality: 'Normal',
+                integrity: 'VeryHigh',
+                availability: 'High',
                 state: 'Live',
                 components: 2,
                 frameworks: ['.NET 6'],
@@ -138,6 +158,15 @@ describe('databases and shares', () => {
         ).toEqual([
             ['db', 'Database', ['PostgreSQL 16'], ['ERP/api', 'Webshop/web'], ['ERP']],
             ['files', 'Share', [], ['Webshop/web'], ['Webshop']],
+        ]);
+    });
+});
+
+describe('protection needs', () => {
+    it("gives a store its system's confidentiality and integrity", () => {
+        expect(storeRows(snapshot).map((r) => [r.name, r.confidentiality, r.integrity])).toEqual([
+            ['db', 'High', 'High'],
+            ['files', 'Normal', 'VeryHigh'],
         ]);
     });
 });

@@ -7,15 +7,18 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     public SystemName Name { get; private set; }
     public Option<Owner> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
-    public Criticality Criticality { get; private set; }
+    /// <summary>Protection needs: what a breach of confidentiality, integrity or availability of the system's data and service costs.</summary>
+    public ProtectionNeed Confidentiality { get; private set; }
+    public ProtectionNeed Integrity { get; private set; }
+    public ProtectionNeed Availability { get; private set; }
     public IReadOnlyList<DocLink> Documentation { get; private set; } = [];
     public SoftwareSystemState State { get; private set; }
 
     /// <summary>A new system starts as planned; an existing one is put live right after.</summary>
-    public static Result<SoftwareSystem> PlanSystem(SystemName name, Option<Owner> owner, Option<Description> description, Criticality criticality, DateTimeOffset now)
+    public static Result<SoftwareSystem> PlanSystem(SystemName name, Option<Owner> owner, Option<Description> description, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, DateTimeOffset now)
     {
         var softwareSystem = new SoftwareSystem(Id<SoftwareSystem>.New(now));
-        softwareSystem.Raise(new Planned(name, owner, description, criticality));
+        softwareSystem.Raise(new Planned(name, owner, description, confidentiality, integrity, availability));
         return softwareSystem;
     }
 
@@ -38,11 +41,12 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
         return Raise(new Described(description));
     }
 
-    public Result ChangeSystemCriticality(Criticality criticality)
+    /// <summary>Sets the three protection needs together: they are judged together (a classification), not one at a time.</summary>
+    public Result ClassifySystem(ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability)
     {
-        if (Criticality == criticality) return Result.Success();
+        if (Confidentiality == confidentiality && Integrity == integrity && Availability == availability) return Result.Success();
         if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
-        return Raise(new CriticalityChanged(criticality));
+        return Raise(new Classified(confidentiality, integrity, availability));
     }
 
     public Result PutSystemLive()

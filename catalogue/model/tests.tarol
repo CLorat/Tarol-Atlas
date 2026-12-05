@@ -2,7 +2,7 @@ context Landscape
 
 /// A system goes through its lifecycle in order.
 test SystemLifecycle {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik at 2026-12-01T09:00 -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik at 2026-12-01T09:00 -> shop
   given PutSystemLive on shop by erik
   given StartRetiringSystem on shop by erik
   when RetireSystem on shop by erik
@@ -11,14 +11,14 @@ test SystemLifecycle {
 
 /// A planned system can't start retiring: it never went live.
 test NoRetiringBeforeLive {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik
   when StartRetiringSystem by erik
   then error "SoftwareSystemState.NotAllowed"
 }
 
 /// A retired system is history: it is not renamed.
 test RetiredSystemIsNotChanged {
-  given PlanSystem { name <- "Intranet" criticality <- Low } by erik
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
   given RetireSystem by erik
   when RenameSystem { name <- "Intranet 2" } by erik
   then error SystemRetired
@@ -26,7 +26,7 @@ test RetiredSystemIsNotChanged {
 
 /// The same name again changes nothing.
 test SameNameAgainIsNoChange {
-  given PlanSystem { name <- "ERP" criticality <- High } by erik
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik
   when RenameSystem { name <- "ERP" } by erik
   then ok
   then emits nothing
@@ -34,7 +34,7 @@ test SameNameAgainIsNoChange {
 
 /// A documentation address is linked once.
 test DocumentationLinkedOnce {
-  given PlanSystem { name <- "ERP" criticality <- High } by erik
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik
   given LinkSystemDocumentation { title <- "Wiki" url <- "https://wiki.example.org/erp" } by erik
   when LinkSystemDocumentation { title <- "Runbook" url <- "https://wiki.example.org/erp" } by erik
   then error DocumentationLinkExists
@@ -60,7 +60,7 @@ test EndOfSupportOfAKnownMajor {
 
 /// A link exists once per source, target and kind: its key is its id.
 test LinkOncePerSourceTargetAndKind {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddLink { source <- api target <- db kind <- ReadsWrites protocol <- "TCP/5432" } by erik
@@ -70,7 +70,7 @@ test LinkOncePerSourceTargetAndKind {
 
 /// A removed link comes back as itself.
 test RemovedLinkIsAddedAgain {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddLink { source <- api target <- db kind <- Reads } by erik
@@ -81,7 +81,7 @@ test RemovedLinkIsAddedAgain {
 
 /// A removed link isn't changed.
 test RemovedLinkIsNotChanged {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddLink { source <- api target <- db kind <- Reads } by erik
@@ -92,7 +92,7 @@ test RemovedLinkIsNotChanged {
 
 /// A component doesn't need itself.
 test NoSelfLink {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   when AddLink { source <- api target <- api kind <- Calls } by erik
   then error SelfLink
@@ -100,7 +100,7 @@ test NoSelfLink {
 
 /// A decommissioned component can't be renamed.
 test DecommissionedComponentIsNotChanged {
-  given PlanSystem { name <- "Archive" criticality <- Medium } by erik -> archive
+  given PlanSystem { name <- "Archive" confidentiality <- Normal integrity <- High availability <- Normal } by erik -> archive
   given AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
   given DecommissionComponent by erik
   when RenameComponent { name <- "archive-ui" } by erik
@@ -110,10 +110,33 @@ test DecommissionedComponentIsNotChanged {
 /// Using the same framework major twice is one use.
 test FrameworkUsedOnce {
   given RegisterFramework { name <- ".NET" category <- Runtime } by erik -> dotnet
-  given PlanSystem { name <- "CRM" criticality <- High } by erik -> crm
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- High } by erik -> crm
   given AddComponent { system <- crm name <- "crm-api" kind <- Service } by erik -> api
   given UseFramework { framework <- dotnet major <- "6" } on api by erik
   when UseFramework { framework <- dotnet major <- "6" } on api by erik
   then ok
   then emits nothing
+}
+
+/// A classification sets all three protection needs.
+test SystemClassified {
+  given PlanSystem { name <- "CRM" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  when ClassifySystem { confidentiality <- VeryHigh integrity <- High availability <- Normal } by erik
+  then emits Classified { confidentiality <- VeryHigh integrity <- High availability <- Normal }
+}
+
+/// The same classification again changes nothing; one dimension changed is a change.
+test SameClassificationIsNoChange {
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal } by erik
+  when ClassifySystem { confidentiality <- High integrity <- High availability <- Normal } by erik
+  then ok
+  then emits nothing
+}
+
+/// A retired system keeps the classification it had.
+test RetiredSystemIsNotClassified {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  given RetireSystem by erik
+  when ClassifySystem { confidentiality <- High integrity <- Normal availability <- Normal } by erik
+  then error SystemRetired
 }

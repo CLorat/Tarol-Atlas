@@ -7,7 +7,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name, owner?, description?, criticality, documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, ChangeCriticality, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name, owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name, kind, description?, frameworks (framework + major) | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Use/DropFramework, Decommission |
 | **Link** | source, target (components), kind, purpose?, protocol?; id derived from source + target + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
@@ -76,6 +76,14 @@ Expected on the seed: 2× component-of-retired-system, 3× component-of-retiring
 
 **D-7 The aggregate is `SoftwareSystem`, not `System`** (the C4 model's term): a C# type `System` hides the `System` namespace
 in every file of the context, generated and hand-written. Commands, lists and screens keep "System" (`PlanSystem`, `Systems`).
+
+**D-8 A system is classified by its protection needs, not by one criticality** (owner, 2026-12-05). Confidentiality,
+integrity and availability, each `Normal`, `High` or `VeryHigh`: the prototype's `cia { c …; i …; a … }` levels, so its
+findings (`cia-zone`, `cia-spof`, `vendor-without-dpa` …) port without a mapping. `ClassifySystem` sets all three: they are
+judged together. A database or share shows its system's confidentiality and integrity (its data needs them). Not yet: needs
+inherited from business processes and lowering them only with a reason (the prototype's `cia-reason`); they come with
+processes. The stored-shape lock was reset for this change: nothing is stored durably yet (in-memory store, no deployment).
+From the first deployment on, a change like this is a new event version with an upcast.
 
 ## Upstream requests (`upstream/`)
 

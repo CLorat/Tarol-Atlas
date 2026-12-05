@@ -40,9 +40,9 @@
           "label": "command.DescribeSystem"
         },
         {
-          "operation": "ChangeSystemCriticality",
-          "request": "changeSystemCriticality",
-          "label": "command.ChangeSystemCriticality"
+          "operation": "ClassifySystem",
+          "request": "classifySystem",
+          "label": "command.ClassifySystem"
         },
         {
           "operation": "PutSystemLive",
@@ -239,10 +239,10 @@
     "changeLink": {
       "editor": "always"
     },
-    "changeSystemCriticality": {
+    "changeSystemOwner": {
       "editor": "always"
     },
-    "changeSystemOwner": {
+    "classifySystem": {
       "editor": "always"
     },
     "componentDetails": {

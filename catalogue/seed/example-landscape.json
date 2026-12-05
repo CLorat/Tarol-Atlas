@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. References: components by \"System/component\", frameworks by \"Name major\".",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks by \"Name major\".",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -14,7 +14,7 @@
   ],
   "systems": [
     {
-      "name": "Webshop", "owner": "E-Commerce", "criticality": "Critical", "state": "Live",
+      "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
       "description": "The online shop: catalogue, basket, checkout.",
       "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
       "components": [
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "name": "ERP", "owner": "Finance IT", "criticality": "Critical", "state": "Live",
+      "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live",
       "components": [
         { "name": "erp-core", "kind": "Service", "frameworks": ["Java 17", "Spring Boot 3"],
           "needs": [{ "target": "ERP/erp-db", "kind": "ReadsWrites", "protocol": "JDBC" },
@@ -50,7 +50,7 @@
       ]
     },
     {
-      "name": "CRM", "owner": "Sales IT", "criticality": "High", "state": "Live",
+      "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live",
       "components": [
         { "name": "crm-web", "kind": "Webapp", "frameworks": [".NET 6"],
           "needs": [{ "target": "CRM/crm-api", "kind": "Calls", "protocol": "HTTPS" },
@@ -61,7 +61,7 @@
       ]
     },
     {
-      "name": "Warehouse", "owner": "Logistics IT", "criticality": "High", "state": "Live",
+      "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live",
       "components": [
         { "name": "wms-web", "kind": "Webapp", "frameworks": ["Angular 20"],
           "needs": [{ "target": "Warehouse/wms-api", "kind": "Calls", "protocol": "HTTPS" }] },
@@ -76,7 +76,7 @@
       ]
     },
     {
-      "name": "Integration Platform", "owner": "Platform Team", "criticality": "Critical", "state": "Live",
+      "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
       "components": [
         { "name": "broker", "kind": "Queue", "frameworks": ["RabbitMQ 3"] },
         { "name": "order-events", "kind": "Queue", "description": "Exchange order.events on the broker.",
@@ -86,7 +86,7 @@
       ]
     },
     {
-      "name": "Reporting", "owner": "BI Team", "criticality": "Medium", "state": "Live",
+      "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live",
       "components": [
         { "name": "reporting-etl", "kind": "Service", "description": "Nightly batch.", "frameworks": ["Python 3.12"],
           "needs": [{ "target": "ERP/erp-db", "kind": "Reads", "purpose": "invoices, stock", "protocol": "TCP/1521" },
@@ -98,7 +98,7 @@
       ]
     },
     {
-      "name": "Document Archive", "owner": "Finance IT", "criticality": "Medium", "state": "Retiring",
+      "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring",
       "description": "Replaced by the ERP's own archive in 2027.",
       "components": [
         { "name": "archive-web", "kind": "Webapp", "frameworks": ["Java 8"],
@@ -109,7 +109,7 @@
       ]
     },
     {
-      "name": "Legacy Intranet", "owner": "Workplace IT", "criticality": "Low", "state": "Retired",
+      "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired",
       "components": [
         { "name": "intranet-web", "kind": "Webapp", "frameworks": [".NET 6"] },
         { "name": "legacy-sso", "kind": "Service", "frameworks": [".NET 6"] }

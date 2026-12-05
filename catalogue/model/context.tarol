@@ -21,7 +21,8 @@ value Purpose: String (length 1..300) en "Purpose" de "Zweck"
 /// HTTPS, gRPC, JDBC, SMB, NFS, AMQP …: free text, so a new protocol needs no model change.
 value Protocol: String (length 1..30) en "Protocol" de "Protokoll"
 
-enum Criticality: Low en "Low" de "Niedrig", Medium en "Medium" de "Mittel", High en "High" de "Hoch", Critical en "Critical" de "Kritisch"
+/// A protection need (Schutzbedarf) of one dimension: confidentiality, integrity or availability. The prototype's levels.
+enum ProtectionNeed: Normal en "Normal" de "Normal", High en "High" de "Hoch", VeryHigh en "Very high" de "Sehr hoch"
 
 enum ComponentKind:
   Webapp en "Web app" de "Web-Anwendung",

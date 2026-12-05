@@ -11,7 +11,10 @@ aggregate SoftwareSystem {
   name: SystemName
   owner: Owner?
   description: Description?
-  criticality: Criticality
+  /// Protection needs: what a breach of confidentiality, integrity or availability of the system's data and service costs.
+  confidentiality: ProtectionNeed
+  integrity: ProtectionNeed
+  availability: ProtectionNeed
   documentation: List<DocLink>
 
   states
@@ -24,13 +27,15 @@ aggregate SoftwareSystem {
     name: SystemName
     owner: Owner?
     description: Description?
-    criticality: Criticality
+    confidentiality: ProtectionNeed
+    integrity: ProtectionNeed
+    availability: ProtectionNeed
     -> Planned
   }
   event Renamed { name: SystemName }
   event OwnerChanged { owner: Owner? }
   event Described { description: Description? }
-  event CriticalityChanged { criticality: Criticality }
+  event Classified { confidentiality: ProtectionNeed  integrity: ProtectionNeed  availability: ProtectionNeed }
   event WentLive { -> Live }
   event RetirementStarted { -> Retiring }
   event Retired { -> Retired }
@@ -53,12 +58,16 @@ command PlanSystem creates SoftwareSystem {
   name: SystemName
   owner: Owner?
   description: Description?
-  criticality: Criticality
+  confidentiality: ProtectionNeed
+  integrity: ProtectionNeed
+  availability: ProtectionNeed
   emits Planned {
     name <- input.name
     owner <- input.owner
     description <- input.description
-    criticality <- input.criticality
+    confidentiality <- input.confidentiality
+    integrity <- input.integrity
+    availability <- input.availability
   }
 }
 
@@ -81,11 +90,18 @@ command DescribeSystem on SoftwareSystem {
   emits Described { description <- input.description }
 }
 
-command ChangeSystemCriticality on SoftwareSystem {
-  criticality: Criticality
-  skip when criticality == input.criticality
+/// Sets the three protection needs together: they are judged together (a classification), not one at a time.
+command ClassifySystem on SoftwareSystem {
+  confidentiality: ProtectionNeed
+  integrity: ProtectionNeed
+  availability: ProtectionNeed
+  skip when confidentiality == input.confidentiality and integrity == input.integrity and availability == input.availability
   guard notRetired: state != Retired raises SystemRetired
-  emits CriticalityChanged { criticality <- input.criticality }
+  emits Classified {
+    confidentiality <- input.confidentiality
+    integrity <- input.integrity
+    availability <- input.availability
+  }
 }
 
 command PutSystemLive on SoftwareSystem {
@@ -126,6 +142,6 @@ view SystemDetails of SoftwareSystem {
 
 /// Every system of the landscape.
 list Systems of SoftwareSystem {
-  columns name sort default, owner, criticality, state
-  filter criticality, state
+  columns name sort default, owner, confidentiality, integrity, availability, state
+  filter confidentiality, integrity, availability, state
 }

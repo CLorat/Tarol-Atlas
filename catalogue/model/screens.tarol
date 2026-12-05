@@ -4,7 +4,7 @@ screen SystemsScreen {
   route "/systems"
   title en "Systems" de "Systeme"
   shows Systems, SystemDetails
-  actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ChangeSystemCriticality, PutSystemLive,
+  actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
     StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation
 }
 

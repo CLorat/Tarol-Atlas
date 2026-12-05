@@ -54,7 +54,7 @@ public static class LandscapeSeed
         {
             var name = s.GetProperty("name").GetString()!;
             var system = (Id<SoftwareSystem>)await Create(new PlanSystem(V(SystemName.Create(name)), Text(s, "owner", v => V(Owner.Create(v))),
-                Text(s, "description", v => V(Description.Create(v))), Enum.Parse<Criticality>(s.GetProperty("criticality").GetString()!)), name);
+                Text(s, "description", v => V(Description.Create(v))), Need(s, "c"), Need(s, "i"), Need(s, "a")), name);
             var state = s.GetProperty("state").GetString();
             if (state is "Live" or "Retiring") await Change(new PutSystemLive(system), name);
             if (state is "Retiring") await Change(new StartRetiringSystem(system), name);
@@ -98,6 +98,16 @@ public static class LandscapeSeed
                 Text(n, "purpose", v => V(Purpose.Create(v))), Text(n, "protocol", v => V(Protocol.Create(v)))), $"{where} -> {target}");
         }
     }
+
+    // protection needs as the Atlas language writes them: normal, high, very-high
+    private static ProtectionNeed Need(JsonElement system, string dimension)
+        => system.GetProperty("cia").GetProperty(dimension).GetString() switch
+        {
+            "normal" => ProtectionNeed.Normal,
+            "high" => ProtectionNeed.High,
+            "very-high" => ProtectionNeed.VeryHigh,
+            var other => throw new InvalidOperationException($"seed: protection need '{other}' is not normal, high or very-high"),
+        };
 
     private static Option<T> Text<T>(JsonElement e, string name, Func<string, T> make) where T : notnull
         => e.TryGetProperty(name, out var v) && v.GetString() is { Length: > 0 } s ? make(s) : Option.None;

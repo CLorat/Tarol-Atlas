@@ -22,7 +22,7 @@ public sealed class LandscapeModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, Criticality.Critical), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new PutSystemLive(shop), Actor.User("erik"));
@@ -38,7 +38,7 @@ public sealed class LandscapeModelTests
     public async Task NoRetiringBeforeLive()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, Criticality.Critical), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new StartRetiringSystem(softwareSystem), Actor.User("erik"));
@@ -51,7 +51,7 @@ public sealed class LandscapeModelTests
     public async Task RetiredSystemIsNotChanged()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, Criticality.Low), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
@@ -66,7 +66,7 @@ public sealed class LandscapeModelTests
     public async Task SameNameAgainIsNoChange()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, Criticality.High), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new RenameSystem(softwareSystem, new SystemName("ERP")), Actor.User("erik"));
@@ -79,7 +79,7 @@ public sealed class LandscapeModelTests
     public async Task DocumentationLinkedOnce()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, Criticality.High), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new LinkSystemDocumentation(softwareSystem, "Wiki", new Url("https://wiki.example.org/erp")), Actor.User("erik"));
@@ -127,7 +127,7 @@ public sealed class LandscapeModelTests
     public async Task LinkOncePerSourceTargetAndKind()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, Criticality.Critical), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
@@ -148,7 +148,7 @@ public sealed class LandscapeModelTests
     public async Task RemovedLinkIsAddedAgain()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, Criticality.Critical), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
@@ -171,7 +171,7 @@ public sealed class LandscapeModelTests
     public async Task RemovedLinkIsNotChanged()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, Criticality.Critical), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
@@ -194,7 +194,7 @@ public sealed class LandscapeModelTests
     public async Task NoSelfLink()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, Criticality.Critical), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -210,7 +210,7 @@ public sealed class LandscapeModelTests
     public async Task DecommissionedComponentIsNotChanged()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, Criticality.Medium), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(archive, new ComponentName("archive-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
@@ -231,7 +231,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new RegisterFramework(new FrameworkName(".NET"), FrameworkCategory.Runtime, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterFramework: {outcome1.Result}");
         var dotnet = (Id<Framework>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, Criticality.High), Actor.User("erik"));
+        var outcome2 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
         var crm = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AddComponent(crm, new ComponentName("crm-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -242,5 +242,48 @@ public sealed class LandscapeModelTests
         var outcome5 = await test.When(new UseFramework(api, dotnet, new MajorVersion("6")), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"{outcome5.Result}");
         Assert.Empty(outcome5.Events);
+    }
+
+    /// <summary>A classification sets all three protection needs.</summary>
+    [Fact]
+    public async Task SystemClassified()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
+        var classified2 = Assert.Single(outcome2.Events.OfType<SoftwareSystem.Classified>());
+        Assert.Equal(ProtectionNeed.VeryHigh, classified2.Confidentiality);
+        Assert.Equal(ProtectionNeed.High, classified2.Integrity);
+        Assert.Equal(ProtectionNeed.Normal, classified2.Availability);
+    }
+
+    /// <summary>The same classification again changes nothing; one dimension changed is a change.</summary>
+    [Fact]
+    public async Task SameClassificationIsNoChange()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"{outcome2.Result}");
+        Assert.Empty(outcome2.Events);
+    }
+
+    /// <summary>A retired system keeps the classification it had.</summary>
+    [Fact]
+    public async Task RetiredSystemIsNotClassified()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
+        var outcome3 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
+        Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
     }
 }

@@ -4994,12 +4994,12 @@
         ]
       }
     },
-    "/api/software-systems/{softwareSystem}/change-system-criticality": {
+    "/api/software-systems/{softwareSystem}/change-system-owner": {
       "post": {
         "tags": [
           "GeneratedEndpoints"
         ],
-        "operationId": "ChangeSystemCriticality",
+        "operationId": "ChangeSystemOwner",
         "parameters": [
           {
             "name": "softwareSystem",
@@ -5032,7 +5032,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChangeSystemCriticality"
+                "$ref": "#/components/schemas/ChangeSystemOwner"
               }
             }
           },
@@ -5205,12 +5205,12 @@
         ]
       }
     },
-    "/api/software-systems/{softwareSystem}/change-system-owner": {
+    "/api/software-systems/{softwareSystem}/classify-system": {
       "post": {
         "tags": [
           "GeneratedEndpoints"
         ],
-        "operationId": "ChangeSystemOwner",
+        "operationId": "ClassifySystem",
         "parameters": [
           {
             "name": "softwareSystem",
@@ -5243,7 +5243,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChangeSystemOwner"
+                "$ref": "#/components/schemas/ClassifySystem"
               }
             }
           },
@@ -6898,15 +6898,40 @@
         "operationId": "Systems",
         "parameters": [
           {
-            "name": "criticality",
+            "name": "confidentiality",
             "in": "query",
-            "description": "Equal to the row\u0027s criticality; absent: any",
+            "description": "Equal to the row\u0027s confidentiality; absent: any",
             "schema": {
               "enum": [
-                "Low",
-                "Medium",
+                "Normal",
                 "High",
-                "Critical"
+                "VeryHigh"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "integrity",
+            "in": "query",
+            "description": "Equal to the row\u0027s integrity; absent: any",
+            "schema": {
+              "enum": [
+                "Normal",
+                "High",
+                "VeryHigh"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "availability",
+            "in": "query",
+            "description": "Equal to the row\u0027s availability; absent: any",
+            "schema": {
+              "enum": [
+                "Normal",
+                "High",
+                "VeryHigh"
               ],
               "type": "string"
             }
@@ -7153,6 +7178,100 @@
           "Projection.Building"
         ]
       }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "MeEndpoint"
+        ],
+        "operationId": "TarolMe",
+        "responses": {
+          "200": {
+            "description": "Who the caller is to Tarol",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "subject",
+                    "actor",
+                    "tenant",
+                    "roles"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "subject": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "The subject claim"
+                    },
+                    "actor": {
+                      "required": [
+                        "kind",
+                        "id"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "description": "User, Service, System or Anonymous: what the caller\u0027s changes record"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "tenant": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "format": "uuid"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "me",
+        "x-tarol-errors": [
+          "Auth.Tenant",
+          "Auth.Required"
+        ]
+      }
     }
   },
   "components": {
@@ -7299,17 +7418,6 @@
           }
         }
       },
-      "ChangeSystemCriticality": {
-        "required": [
-          "criticality"
-        ],
-        "type": "object",
-        "properties": {
-          "criticality": {
-            "$ref": "#/components/schemas/Criticality"
-          }
-        }
-      },
       "ChangeSystemOwner": {
         "required": [
           "owner"
@@ -7325,6 +7433,25 @@
                 "$ref": "#/components/schemas/Owner"
               }
             ]
+          }
+        }
+      },
+      "ClassifySystem": {
+        "required": [
+          "confidentiality",
+          "integrity",
+          "availability"
+        ],
+        "type": "object",
+        "properties": {
+          "confidentiality": {
+            "$ref": "#/components/schemas/ProtectionNeed"
+          },
+          "integrity": {
+            "$ref": "#/components/schemas/ProtectionNeed"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/ProtectionNeed"
           }
         }
       },
@@ -7433,15 +7560,6 @@
             "$ref": "#/components/schemas/ComponentState"
           }
         }
-      },
-      "Criticality": {
-        "enum": [
-          "Low",
-          "Medium",
-          "High",
-          "Critical"
-        ],
-        "type": "string"
       },
       "DecommissionComponent": {
         "type": "object"
@@ -7827,7 +7945,9 @@
           "name",
           "owner",
           "description",
-          "criticality"
+          "confidentiality",
+          "integrity",
+          "availability"
         ],
         "type": "object",
         "properties": {
@@ -7854,10 +7974,24 @@
               }
             ]
           },
-          "criticality": {
-            "$ref": "#/components/schemas/Criticality"
+          "confidentiality": {
+            "$ref": "#/components/schemas/ProtectionNeed"
+          },
+          "integrity": {
+            "$ref": "#/components/schemas/ProtectionNeed"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/ProtectionNeed"
           }
         }
+      },
+      "ProtectionNeed": {
+        "enum": [
+          "Normal",
+          "High",
+          "VeryHigh"
+        ],
+        "type": "string"
       },
       "Protocol": {
         "maxLength": 30,
@@ -8017,7 +8151,9 @@
           "name",
           "owner",
           "description",
-          "criticality",
+          "confidentiality",
+          "integrity",
+          "availability",
           "documentation",
           "state"
         ],
@@ -8050,8 +8186,14 @@
               }
             ]
           },
-          "criticality": {
-            "$ref": "#/components/schemas/Criticality"
+          "confidentiality": {
+            "$ref": "#/components/schemas/ProtectionNeed"
+          },
+          "integrity": {
+            "$ref": "#/components/schemas/ProtectionNeed"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/ProtectionNeed"
           },
           "documentation": {
             "type": "array",
@@ -8082,7 +8224,9 @@
           "id",
           "name",
           "owner",
-          "criticality",
+          "confidentiality",
+          "integrity",
+          "availability",
           "state"
         ],
         "type": "object",
@@ -8100,8 +8244,14 @@
               "string"
             ]
           },
-          "criticality": {
-            "$ref": "#/components/schemas/Criticality"
+          "confidentiality": {
+            "$ref": "#/components/schemas/ProtectionNeed"
+          },
+          "integrity": {
+            "$ref": "#/components/schemas/ProtectionNeed"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/ProtectionNeed"
           },
           "state": {
             "$ref": "#/components/schemas/SoftwareSystemState"
@@ -8251,6 +8401,9 @@
   "tags": [
     {
       "name": "GeneratedEndpoints"
+    },
+    {
+      "name": "MeEndpoint"
     }
   ]
 }

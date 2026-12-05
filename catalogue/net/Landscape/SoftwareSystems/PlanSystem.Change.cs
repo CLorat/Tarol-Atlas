@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A new system starts as planned; an existing one is put live right after.</summary>
 [Endpoint("POST /api/software-systems")]
-public sealed partial record PlanSystem(SystemName Name, Option<Owner> Owner, Option<Description> Description, Criticality Criticality) : ICreation<SoftwareSystem>, IValidatable
+public sealed partial record PlanSystem(SystemName Name, Option<Owner> Owner, Option<Description> Description, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : ICreation<SoftwareSystem>, IValidatable
 {
-    public Result<SoftwareSystem> Execute(ChangeContext context) => SoftwareSystem.PlanSystem(Name, Owner, Description, Criticality, context.Now);
+    public Result<SoftwareSystem> Execute(ChangeContext context) => SoftwareSystem.PlanSystem(Name, Owner, Description, Confidentiality, Integrity, Availability, context.Now);
 }

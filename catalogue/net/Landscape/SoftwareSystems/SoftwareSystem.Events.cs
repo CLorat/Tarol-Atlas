@@ -3,13 +3,15 @@ namespace Landscape;
 
 public partial class SoftwareSystem
 {
-    public sealed record Planned(SystemName Name, Option<Owner> Owner, Option<Description> Description, Criticality Criticality) : Event;
+    public sealed record Planned(SystemName Name, Option<Owner> Owner, Option<Description> Description, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : Event;
     private void On(Planned e)
     {
         Name = e.Name;
         Owner = e.Owner;
         Description = e.Description;
-        Criticality = e.Criticality;
+        Confidentiality = e.Confidentiality;
+        Integrity = e.Integrity;
+        Availability = e.Availability;
         State = SoftwareSystemState.Planned;
     }
 
@@ -22,8 +24,13 @@ public partial class SoftwareSystem
     public sealed record Described(Option<Description> Description) : Event;
     private void On(Described e) => Description = e.Description;
 
-    public sealed record CriticalityChanged(Criticality Criticality) : Event;
-    private void On(CriticalityChanged e) => Criticality = e.Criticality;
+    public sealed record Classified(ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : Event;
+    private void On(Classified e)
+    {
+        Confidentiality = e.Confidentiality;
+        Integrity = e.Integrity;
+        Availability = e.Availability;
+    }
 
     public sealed record WentLive : Event;
     private void On(WentLive e) => State = SoftwareSystemState.Live;
