@@ -23,6 +23,9 @@ aggregate SoftwareSystem {
     Retiring en "Retiring" de "Wird abgelöst",
     Retired en "Retired" de "Abgelöst"
 
+  /// A name names one system, whatever its case, and stays taken when the system is retired: its history still uses it (D-13).
+  unique name ignoring case raises NameTaken
+
   event Planned {
     name: SystemName
     owner: Owner?
@@ -50,6 +53,7 @@ aggregate SoftwareSystem {
   }
 
   error SystemRetired conflict en "The system is retired; it can't be changed." de "Das System ist abgelöst und kann nicht mehr geändert werden."
+  error NameTaken conflict en "Another system has this name." de "Ein anderes System hat diesen Namen."
   error DocumentationLinkExists conflict en "The system already links to this address." de "Das System verweist schon auf diese Adresse."
 }
 

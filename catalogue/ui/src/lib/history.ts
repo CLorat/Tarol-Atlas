@@ -1,32 +1,15 @@
-// The history of an item: Tarol.Audit's change log (`GET /api/history`, mapped by Landscape.Host with MapAudit). The
-// endpoint is not in the OpenAPI document (Tarol-Net request 04), so it is read untyped through the client (`read`, with
-// its sign-in and cache) and its rows are typed here from Tarol.Audit's AuditEndpoints.
-import type { Result, TarolClient } from '@clorat/tarol-client';
+// The history of an item: Tarol.Audit's change log (`GET /api/history`, mapped by Landscape.Host with MapAudit), typed by the
+// generated client (`AuditRow`, read `tarolAudit`). Its query takes one target; the endpoint takes several as repeated keys
+// (`target=a&target=b`, at most 100), which the client can't send yet (Tarol-Svelte request 03), so the query is written here.
+import type { Page, TarolClient } from '@clorat/tarol-client';
+import { requests, type AuditRow } from './api';
 
-/** One row of the change log: one field of one event (or a read or denial). */
-export interface AuditRow {
-    readonly id: string;
-    readonly at: string;
-    readonly kind: 'Created' | 'Changed' | 'Removed' | 'Read' | 'Denied';
-    readonly actor: { readonly kind: string; readonly id: string; readonly onBehalfOf?: string };
-    /** `software_system`, `component`, `link`, `framework`. */
-    readonly streamType: string;
-    readonly target: string;
-    readonly stream: string;
-    /** The event's alias, `software_system.planned`. */
-    readonly event?: string;
-    readonly field?: string;
-    /** The member's value as the event stored it (JSON). */
-    readonly before?: unknown;
-    readonly after?: unknown;
-}
+export type { AuditRow };
 
-interface AuditPage {
-    readonly items: readonly AuditRow[];
-    readonly next: string | null;
-}
+/** The most targets one request of the change log takes (Tarol.Audit's AuditQuery.MaxTargets). */
+export const maxTargets = 100;
 
-/** One event as a person reads it: who, when, what, and the fields it set. */
+/** One event as a person reads it: who, when, what, and the fields it set (none for a lifecycle step: `retired`). */
 export interface Change {
     readonly at: string;
     readonly actor: string;
@@ -38,14 +21,20 @@ export interface Change {
     readonly fields: readonly { readonly field: string; readonly before: unknown; readonly after: unknown }[];
 }
 
-/** The rows of these targets, newest first; `more` when a target has more than one page (200 rows). */
+/** The rows of these targets, newest first, one request per 100 targets; `more` when there is more than one page (200 rows). */
 export async function readHistory(
     client: TarolClient,
     targets: readonly string[],
 ): Promise<{ rows: AuditRow[]; more: boolean }> {
+    const { path } = requests.tarolAudit();
+    const chunks = Array.from({ length: Math.ceil(targets.length / maxTargets) }, (_, i) =>
+        targets.slice(i * maxTargets, (i + 1) * maxTargets),
+    );
     const pages = await Promise.all(
-        targets.map((t): Promise<Result<AuditPage>> =>
-            client.read<AuditPage>(`/api/history?target=${encodeURIComponent(t)}&limit=200`),
+        chunks.map((chunk) =>
+            client.read<Page<AuditRow>>(
+                `${path}?${chunk.map((t) => `target=${encodeURIComponent(t)}`).join('&')}&limit=200`,
+            ),
         ),
     );
     const rows: AuditRow[] = [];
@@ -80,7 +69,7 @@ export function changes(rows: readonly AuditRow[]): Change[] {
                 created: group.some((r) => r.kind === 'Created'),
                 fields: group
                     .flatMap((r) =>
-                        r.field === undefined
+                        r.field === undefined || r.field === null
                             ? []
                             : [{ field: r.field, before: r.before ?? null, after: r.after ?? null }],
                     )

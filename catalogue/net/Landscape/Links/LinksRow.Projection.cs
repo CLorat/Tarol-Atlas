@@ -2,18 +2,27 @@
 namespace Landscape;
 
 /// <summary>Every link: what a component needs (filter source), what needs it (filter target), the edges of the system map.</summary>
-[Projection("links", Version = 1)]
-public sealed partial record LinksRow(Guid Id, Guid Source, Guid Target, [Sort] LinkKind Kind, string? Purpose, string? Protocol, LinkState State)
+[Projection("links", Version = 2)]
+public sealed partial record LinksRow(Guid Id, Guid Source, Guid Target, [Sort] LinkKind Kind, string? Purpose, string? Protocol, int? Port, Transport? Transport, Authentication? Authentication, string? Account, LinkState State)
 {
-    public static LinksRow Empty(RecordedEvent r) => new(r.StreamId, default, default, LinkKind.Calls, null, null, LinkState.New);
+    public static LinksRow Empty(RecordedEvent r) => new(r.StreamId, default, default, LinkKind.Calls, null, null, null, null, null, null, LinkState.New);
     public LinksRow When(Link.Started e) => this with { Source = e.Source.Value, Target = e.Target.Value, Kind = e.Kind };
-    public LinksRow When(Link.LinkAdded e) => this with { Purpose = e.Purpose.Map(static v => v.Value).ToNullable(), Protocol = e.Protocol.Map(static v => v.Value).ToNullable(), State = LinkState.Active };
-    public LinksRow When(Link.LinkChanged e) => this with { Purpose = e.Purpose.Map(static v => v.Value).ToNullable(), Protocol = e.Protocol.Map(static v => v.Value).ToNullable() };
+    public LinksRow When(Link.LinkAdded e) => this with { Purpose = e.Purpose.Map(static v => v.Value).ToNullable(), Protocol = e.Protocol.Map(static v => v.Value).ToNullable(), Port = e.Port.Map(static v => v.Value).ToNullable(), Transport = e.Transport.ToNullable(), Authentication = e.Authentication.ToNullable(), Account = e.Account.Map(static v => v.Value).ToNullable(), State = LinkState.Active };
+    public LinksRow When(Link.LinkChanged e) => this with { Purpose = e.Purpose.Map(static v => v.Value).ToNullable(), Protocol = e.Protocol.Map(static v => v.Value).ToNullable(), Port = e.Port.Map(static v => v.Value).ToNullable(), Transport = e.Transport.ToNullable(), Authentication = e.Authentication.ToNullable(), Account = e.Account.Map(static v => v.Value).ToNullable() };
     public LinksRow When(Link.LinkRemoved e) => this with { State = LinkState.Removed };
+
+    [From<ComponentsRow>(nameof(Source), nameof(ComponentsRow.Name))]
+    public string SourceName { get; init; } = "";
+    [From<ComponentsRow>(nameof(Source), nameof(ComponentsRow.SystemName))]
+    public string SourceSystem { get; init; } = "";
+    [From<ComponentsRow>(nameof(Target), nameof(ComponentsRow.Name))]
+    public string TargetName { get; init; } = "";
+    [From<ComponentsRow>(nameof(Target), nameof(ComponentsRow.SystemName))]
+    public string TargetSystem { get; init; } = "";
 }
 
 public enum LinksSort { Kind }
 
 /// <summary>Every link: what a component needs (filter source), what needs it (filter target), the edges of the system map.</summary>
 [Endpoint("GET /api/links")]
-public sealed record Links(Guid? Source, Guid? Target, LinkKind? Kind, LinkState? State, LinksSort Sort = LinksSort.Kind) : IQuery<LinksRow>;
+public sealed record Links(Guid? Source, Guid? Target, LinkKind? Kind, Transport? Transport, Authentication? Authentication, LinkState? State, LinksSort Sort = LinksSort.Kind) : IQuery<LinksRow>;

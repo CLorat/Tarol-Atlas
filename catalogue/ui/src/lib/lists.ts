@@ -1,4 +1,4 @@
-// The four lists of milestone 1: columns, filters and default sort over the derived rows (landscape.ts).
+// The lists: columns, filters and default sort over the derived rows (landscape.ts) and the links as the server lists them.
 import type { Translate } from '@clorat/tarol-design';
 import {
     componentRows,
@@ -14,7 +14,7 @@ import {
     type Support,
     type SystemRow,
 } from './landscape';
-import type { ProtectionNeed } from './api';
+import type { LinksRow, ProtectionNeed } from './api';
 import type { TableColumn, TableFilter, Tone } from './table';
 
 /** A list screen: its rows from the snapshot and how they are shown. */
@@ -36,12 +36,24 @@ const supportOrder: readonly Support[] = ['ended', 'ending', 'unknown', 'support
 const supportTone: Record<Support, Tone> = { ended: 'bad', ending: 'warn', unknown: 'muted', supported: 'ok' };
 const list = (values: readonly string[]): string => values.join(', ');
 
-/** The four lists. */
+/** A link with the system of its source, for the link to the system's page. */
+export interface LinkRow extends LinksRow {
+    readonly sourceSystemId: string;
+}
+
+/** The lists. */
 export interface Lists {
     readonly systems: ListDefinition<SystemRow>;
     readonly components: ListDefinition<ComponentRow>;
     readonly majors: ListDefinition<MajorRow>;
     readonly stores: ListDefinition<StoreRow>;
+    readonly links: ListDefinition<LinkRow>;
+}
+
+/** The links: the names of both ends are the list's copied columns (sourceSystem, sourceName, …: Tarol-Language D-34). */
+export function linkRows(s: Snapshot): LinkRow[] {
+    const systemOf = new Map(s.components.map((c) => [c.id, c.system]));
+    return s.links.map((l) => ({ ...l, sourceSystemId: systemOf.get(l.source) ?? '' }));
 }
 
 /** The lists with the app's texts; `today` (ISO date) decides a major's support. */
@@ -283,5 +295,74 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
-    return { systems, components, majors, stores };
+    // the links as a firewall reads them: who reaches what, on which port and transport, and how it authenticates
+    const end = (system: string | undefined, name: string | undefined): string => `${system ?? ''}/${name ?? ''}`;
+    const endpoint = (r: LinkRow): string =>
+        r.port === null ? '' : `${r.transport ? t(`enum.Transport.${r.transport}`) : ''} ${String(r.port)}`.trim();
+    const auth = (v: string): string => t(`enum.Authentication.${v}`);
+    const links: ListDefinition<LinkRow> = {
+        key: 'links',
+        title: t('list.links'),
+        rows: linkRows,
+        sort: 'source',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'source',
+                header: t('col.source'),
+                text: (r) => end(r.sourceSystem, r.sourceName),
+                sortBy: (r) => `${end(r.sourceSystem, r.sourceName)} ${end(r.targetSystem, r.targetName)}`,
+                href: (r) => `#/systems/${r.sourceSystemId}`,
+            },
+            { key: 'kind', header: t('col.kind'), text: (r) => t(`enum.LinkKind.${r.kind}`) },
+            {
+                key: 'target',
+                header: t('col.target'),
+                text: (r) => end(r.targetSystem, r.targetName),
+                sortBy: (r) => end(r.targetSystem, r.targetName),
+            },
+            {
+                key: 'protocol',
+                header: t('col.protocol'),
+                text: (r) => r.protocol ?? '',
+                sortBy: (r) => r.protocol ?? '',
+            },
+            { key: 'port', header: t('col.port'), text: endpoint, sortBy: (r) => r.port ?? 0, align: 'end' },
+            {
+                key: 'authentication',
+                header: t('col.authentication'),
+                text: (r) => (r.authentication ? auth(r.authentication) : ''),
+                sortBy: (r) => r.authentication ?? '',
+                tone: (r) => (r.authentication === 'Anonymous' ? 'warn' : undefined),
+            },
+            { key: 'account', header: t('col.account'), text: (r) => r.account ?? '', sortBy: (r) => r.account ?? '' },
+            { key: 'purpose', header: t('col.purpose'), text: (r) => r.purpose ?? '', wrap: true },
+            {
+                key: 'state',
+                header: t('col.state'),
+                text: (r) => t(`state.Link.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Removed' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'sourceSystem', label: t('col.sourceSystem'), values: (r) => [r.sourceSystem ?? ''] },
+            { key: 'targetSystem', label: t('col.targetSystem'), values: (r) => [r.targetSystem ?? ''] },
+            {
+                key: 'transport',
+                label: t('col.transport'),
+                values: (r) => (r.transport ? [r.transport] : []),
+                textOf: (v) => t(`enum.Transport.${v}`),
+            },
+            {
+                key: 'authentication',
+                label: t('col.authentication'),
+                values: (r) => [r.authentication ?? 'unknown'],
+                textOf: (v) => (v === 'unknown' ? t('auth.unknown') : auth(v)),
+            },
+            { key: 'state', label: t('col.state'), values: (r) => [r.state], textOf: (v) => t(`state.Link.${v}`) },
+        ],
+    };
+
+    return { systems, components, majors, stores, links };
 }

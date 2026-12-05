@@ -136,9 +136,9 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(api, db, LinkKind.ReadsWrites, Option.None, new Protocol("TCP/5432")), Actor.User("erik"));
+        var outcome4 = await test.When(new AddLink(api, db, LinkKind.ReadsWrites, Option.None, new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, null, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddLink: {outcome4.Result}");
-        var outcome5 = await test.When(new AddLink(api, db, LinkKind.ReadsWrites, Option.None, Option.None), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(api, db, LinkKind.ReadsWrites, Option.None, Option.None, Option.None, null, null, Option.None), Actor.User("erik"));
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error LinkState.NotAllowed");
         Assert.Equal("LinkState.NotAllowed", Assert.IsType<Error>(violation5).Code);
     }
@@ -157,11 +157,11 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(api, db, LinkKind.Reads, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddLink(api, db, LinkKind.Reads, Option.None, Option.None, Option.None, null, null, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddLink: {outcome4.Result}");
         var outcome5 = await test.When(new RemoveLink(api, db, LinkKind.Reads), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given RemoveLink: {outcome5.Result}");
-        var outcome6 = await test.When(new AddLink(api, db, LinkKind.Reads, new Purpose("orders"), Option.None), Actor.User("erik"));
+        var outcome6 = await test.When(new AddLink(api, db, LinkKind.Reads, new Purpose("orders"), Option.None, Option.None, null, null, Option.None), Actor.User("erik"));
         var linkAdded6 = Assert.Single(outcome6.Events.OfType<Link.LinkAdded>());
         Assert.Equal("orders", linkAdded6.Purpose.GetValueOrThrow().Value);
     }
@@ -180,11 +180,11 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(api, db, LinkKind.Reads, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddLink(api, db, LinkKind.Reads, Option.None, Option.None, Option.None, null, null, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddLink: {outcome4.Result}");
         var outcome5 = await test.When(new RemoveLink(api, db, LinkKind.Reads), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given RemoveLink: {outcome5.Result}");
-        var outcome6 = await test.When(new ChangeLink(api, db, LinkKind.Reads, Option.None, new Protocol("TCP/5432")), Actor.User("erik"));
+        var outcome6 = await test.When(new ChangeLink(api, db, LinkKind.Reads, Option.None, new Protocol("TCP/5432"), Option.None, null, null, Option.None), Actor.User("erik"));
         Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error LinkRemoved");
         Assert.Equal(LinkErrors.LinkRemoved, Assert.IsType<Error>(violation6).Code);
     }
@@ -200,7 +200,7 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddLink(api, api, LinkKind.Calls, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddLink(api, api, LinkKind.Calls, Option.None, Option.None, Option.None, null, null, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SelfLink");
         Assert.Equal(LinkErrors.SelfLink, Assert.IsType<Error>(violation3).Code);
     }
@@ -388,5 +388,108 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddComponent(archive, new ComponentName("archive-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
         var component = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
         Assert.True(outcome4.Result.IsSuccess, $"{outcome4.Result}");
+    }
+
+    /// <summary>A system's name is taken whatever its case (D-13).</summary>
+    [Fact]
+    public async Task SystemNameIsUnique()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(new SystemName("webshop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(SoftwareSystemErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+    }
+
+    /// <summary>A retired system keeps its name: its history uses it.</summary>
+    [Fact]
+    public async Task RetiredSystemKeepsItsName()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var old = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireSystem(old), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
+        var outcome3 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NameTaken");
+        Assert.Equal(SoftwareSystemErrors.NameTaken, Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A component's name is taken in its system, not in another one.</summary>
+    [Fact]
+    public async Task ComponentNameIsUniqueInItsSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var erp = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var component = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddComponent(erp, new ComponentName("api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var component2 = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddComponent(shop, new ComponentName("API"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error NameTakenInSystem");
+        Assert.Equal(ComponentErrors.NameTakenInSystem, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A decommissioned component gives its name up.</summary>
+    [Fact]
+    public async Task DecommissionedComponentFreesItsName()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var old = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DecommissionComponent(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DecommissionComponent: {outcome3.Result}");
+        var outcome4 = await test.When(new AddComponent(shop, new ComponentName("api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        var component = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        Assert.Equal(ComponentState.Active, test.Load(component).State);
+    }
+
+    /// <summary>A framework is registered once.</summary>
+    [Fact]
+    public async Task FrameworkNameIsUnique()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterFramework(new FrameworkName(".NET"), FrameworkCategory.Runtime, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterFramework: {outcome1.Result}");
+        var framework = (Id<Framework>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterFramework(new FrameworkName(".net"), FrameworkCategory.Runtime, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(FrameworkErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+    }
+
+    /// <summary>A link records where it reaches the target (port and transport) and how it authenticates (D-14).</summary>
+    [Fact]
+    public async Task LinkRecordsPortAndAuthentication()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddLink(api, db, LinkKind.ReadsWrites, Option.None, new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Authentication.ServiceAccount, new AccountName("svc-shop-api")), Actor.User("erik"));
+        var linkAdded4 = Assert.Single(outcome4.Events.OfType<Link.LinkAdded>());
+        Assert.Equal(5432, linkAdded4.Port.GetValueOrThrow().Value);
+        Assert.Equal(Transport.Tcp, linkAdded4.Transport);
+        Assert.Equal(Authentication.ServiceAccount, linkAdded4.Authentication);
+        Assert.Equal("svc-shop-api", linkAdded4.Account.GetValueOrThrow().Value);
     }
 }

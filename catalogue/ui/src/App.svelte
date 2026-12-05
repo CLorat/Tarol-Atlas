@@ -22,7 +22,7 @@
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today);
-    const routes = ['systems', 'components', 'majors', 'stores'] as const;
+    const routes = ['systems', 'components', 'majors', 'stores', 'links'] as const;
     type ListRoute = (typeof routes)[number];
     type Route = ListRoute | 'map' | `system:${string}`;
 
@@ -121,6 +121,18 @@
                     sort={d.sort}
                     rowKey={d.rowKey}
                     file="frameworks-by-major"
+                    {loading}
+                />
+            {:else if route === 'links'}
+                {@const d = lists.links}
+                <ListScreen
+                    title={d.title}
+                    rows={d.rows(s)}
+                    columns={d.columns}
+                    filters={d.filters}
+                    sort={d.sort}
+                    rowKey={d.rowKey}
+                    file="links"
                     {loading}
                 />
             {:else}

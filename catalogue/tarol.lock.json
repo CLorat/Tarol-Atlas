@@ -206,6 +206,26 @@
           "name": "protocol",
           "type": "Protocol?",
           "pii": false
+        },
+        {
+          "name": "port",
+          "type": "Port?",
+          "pii": false
+        },
+        {
+          "name": "transport",
+          "type": "Transport?",
+          "pii": false
+        },
+        {
+          "name": "authentication",
+          "type": "Authentication?",
+          "pii": false
+        },
+        {
+          "name": "account",
+          "type": "AccountName?",
+          "pii": false
         }
       ]
     },
@@ -220,6 +240,26 @@
         {
           "name": "protocol",
           "type": "Protocol?",
+          "pii": false
+        },
+        {
+          "name": "port",
+          "type": "Port?",
+          "pii": false
+        },
+        {
+          "name": "transport",
+          "type": "Transport?",
+          "pii": false
+        },
+        {
+          "name": "authentication",
+          "type": "Authentication?",
+          "pii": false
+        },
+        {
+          "name": "account",
+          "type": "AccountName?",
           "pii": false
         }
       ]
@@ -373,7 +413,7 @@
   },
   "lists": {
     "Landscape/Components": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -394,6 +434,12 @@
           "name": "state",
           "type": "ComponentState",
           "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from Systems"
         }
       ]
     },
@@ -413,7 +459,7 @@
       ]
     },
     "Landscape/Links": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "source",
@@ -441,9 +487,53 @@
           "pii": false
         },
         {
+          "name": "port",
+          "type": "Port?",
+          "pii": false
+        },
+        {
+          "name": "transport",
+          "type": "Transport?",
+          "pii": false
+        },
+        {
+          "name": "authentication",
+          "type": "Authentication?",
+          "pii": false
+        },
+        {
+          "name": "account",
+          "type": "AccountName?",
+          "pii": false
+        },
+        {
           "name": "state",
           "type": "LinkState",
           "pii": false
+        },
+        {
+          "name": "sourceName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "source.name from Components"
+        },
+        {
+          "name": "sourceSystem",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "source.systemName from Components"
+        },
+        {
+          "name": "targetName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "target.name from Components"
+        },
+        {
+          "name": "targetSystem",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "target.systemName from Components"
         }
       ]
     },

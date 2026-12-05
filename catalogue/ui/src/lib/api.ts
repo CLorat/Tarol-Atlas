@@ -22,6 +22,8 @@ export type SoftwareSystemId = Id<'SoftwareSystem'>;
 
 const enc = encodeURIComponent;
 
+export type AccountName = string;
+
 export interface AddComponent {
   system: IdOfSoftwareSystem;
   name: ComponentName;
@@ -35,6 +37,10 @@ export interface AddLink {
   kind: LinkKind;
   purpose: Purpose | null;
   protocol: Protocol | null;
+  port: Port | null;
+  transport: Transport | null;
+  authentication: Authentication | null;
+  account: AccountName | null;
 }
 
 export interface AddMajor {
@@ -51,6 +57,34 @@ export interface AssessComponent {
 
 export type AssessmentReason = string;
 
+export interface AuditActorView {
+  kind: string;
+  id: string;
+  onBehalfOf?: string | null;
+}
+
+export type AuditKind = "Created" | "Changed" | "Removed" | "Read" | "Denied";
+
+export interface AuditRow {
+  id: string;
+  at: string;
+  kind: AuditKind;
+  actor: AuditActorView;
+  streamType: string;
+  target: string;
+  stream: string;
+  before: JsonNode | null;
+  after: JsonNode | null;
+  event?: string | null;
+  field?: string | null;
+  capturedAt?: string | null;
+  device?: string | null;
+  view?: string | null;
+  code?: string | null;
+}
+
+export type Authentication = "ApiAccount" | "ServiceAccount" | "UserDelegation" | "Anonymous" | null;
+
 export interface ChangeComponentKind {
   kind: ComponentKind;
 }
@@ -61,6 +95,10 @@ export interface ChangeLink {
   kind: LinkKind;
   purpose: Purpose | null;
   protocol: Protocol | null;
+  port: Port | null;
+  transport: Transport | null;
+  authentication: Authentication | null;
+  account: AccountName | null;
 }
 
 export interface ChangeSystemOwner {
@@ -99,6 +137,7 @@ export interface ComponentsRow {
   system: string;
   kind: ComponentKind;
   state: ComponentState;
+  systemName?: string;
 }
 
 export type DecommissionComponent = object;
@@ -152,6 +191,9 @@ export type IdOfFramework = FrameworkId;
 
 export type IdOfSoftwareSystem = SoftwareSystemId;
 
+/** Any JSON value */
+export type JsonNode = string | number | boolean | object | JsonNode[];
+
 export interface LinkDetails {
   id: string;
   source: IdOfComponent;
@@ -159,6 +201,10 @@ export interface LinkDetails {
   kind: LinkKind;
   purpose: Purpose | null;
   protocol: Protocol | null;
+  port: Port | null;
+  transport: Transport | null;
+  authentication: Authentication | null;
+  account: AccountName | null;
   state: LinkState;
 }
 
@@ -178,7 +224,15 @@ export interface LinksRow {
   kind: LinkKind;
   purpose: string | null;
   protocol: string | null;
+  port: number | null;
+  transport: Transport | null;
+  authentication: Authentication | null;
+  account: string | null;
   state: LinkState;
+  sourceName?: string;
+  sourceSystem?: string;
+  targetName?: string;
+  targetSystem?: string;
 }
 
 export interface Major {
@@ -202,6 +256,8 @@ export interface PlanSystem {
   integrity: ProtectionNeed;
   availability: ProtectionNeed;
 }
+
+export type Port = number;
 
 export type ProtectionNeed = "Normal" | "High" | "VeryHigh";
 
@@ -274,6 +330,8 @@ export interface SystemsRow {
   state: SoftwareSystemState;
 }
 
+export type Transport = "Tcp" | "Udp" | null;
+
 export interface UnlinkSystemDocumentation {
   url: Url;
 }
@@ -286,7 +344,7 @@ export interface UseFramework {
 }
 
 /** The codes AddComponent answers with, as the backend declares them (x-tarol-errors). */
-export type AddComponentCode = "Auth.Forbidden" | "Component.SystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+export type AddComponentCode = "Auth.Forbidden" | "Component.NameTakenInSystem" | "Component.SystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
 
 /** The input of AddComponent. */
 export type AddComponentInput = AddComponent;
@@ -298,19 +356,19 @@ export type AddLinkCode = "Auth.Forbidden" | "Component.NotFound" | "Idempotency
 export type AddLinkInput = AddLink;
 
 /** The codes AddMajor answers with, as the backend declares them (x-tarol-errors). */
-export type AddMajorCode = "Auth.Forbidden" | "Framework.MajorExists" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type AddMajorCode = "Auth.Forbidden" | "Framework.MajorExists" | "Framework.NameTaken" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of AddMajor. */
 export type AddMajorInput = { readonly framework: FrameworkId } & AddMajor;
 
 /** The codes AssessComponent answers with, as the backend declares them (x-tarol-errors). */
-export type AssessComponentCode = "Auth.Forbidden" | "Component.AssessmentReasonMissing" | "Component.ComponentDecommissioned" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type AssessComponentCode = "Auth.Forbidden" | "Component.AssessmentReasonMissing" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of AssessComponent. */
 export type AssessComponentInput = { readonly component: ComponentId } & AssessComponent;
 
 /** The codes ChangeComponentKind answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeComponentKindCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type ChangeComponentKindCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of ChangeComponentKind. */
 export type ChangeComponentKindInput = { readonly component: ComponentId } & ChangeComponentKind;
@@ -322,13 +380,13 @@ export type ChangeLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 export type ChangeLinkInput = ChangeLink;
 
 /** The codes ChangeSystemOwner answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeSystemOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+export type ChangeSystemOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
 /** The input of ChangeSystemOwner. */
 export type ChangeSystemOwnerInput = { readonly softwareSystem: SoftwareSystemId } & ChangeSystemOwner;
 
 /** The codes ClassifySystem answers with, as the backend declares them (x-tarol-errors). */
-export type ClassifySystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+export type ClassifySystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
 /** The input of ClassifySystem. */
 export type ClassifySystemInput = { readonly softwareSystem: SoftwareSystemId } & ClassifySystem;
@@ -343,6 +401,8 @@ export type ComponentsCode = "Auth.Forbidden" | "Projection.Building";
 export type ComponentsQuery = {
   /** Equal to the row's system; absent: any */
   readonly system?: string | undefined;
+  /** Equal to the row's system_name; absent: any */
+  readonly systemName?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Webapp" | "Service" | "Database" | "Share" | "Queue" | "External" | undefined;
   /** Equal to the row's state; absent: any */
@@ -358,25 +418,25 @@ export type ComponentsQuery = {
 };
 
 /** The codes DecommissionComponent answers with, as the backend declares them (x-tarol-errors). */
-export type DecommissionComponentCode = "Auth.Forbidden" | "Component.NotFound" | "ComponentState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type DecommissionComponentCode = "Auth.Forbidden" | "Component.NameTakenInSystem" | "Component.NotFound" | "ComponentState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DecommissionComponent. */
 export type DecommissionComponentInput = { readonly component: ComponentId } & DecommissionComponent;
 
 /** The codes DescribeComponent answers with, as the backend declares them (x-tarol-errors). */
-export type DescribeComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type DescribeComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DescribeComponent. */
 export type DescribeComponentInput = { readonly component: ComponentId } & DescribeComponent;
 
 /** The codes DescribeSystem answers with, as the backend declares them (x-tarol-errors). */
-export type DescribeSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+export type DescribeSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
 /** The input of DescribeSystem. */
 export type DescribeSystemInput = { readonly softwareSystem: SoftwareSystemId } & DescribeSystem;
 
 /** The codes DropFramework answers with, as the backend declares them (x-tarol-errors). */
-export type DropFrameworkCode = "Auth.Forbidden" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type DropFrameworkCode = "Auth.Forbidden" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DropFramework. */
 export type DropFrameworkInput = { readonly component: ComponentId } & DropFramework;
@@ -405,7 +465,7 @@ export type FrameworksQuery = {
 export type LinkDetailsCode = "Auth.Forbidden" | "Link.NotFound";
 
 /** The codes LinkSystemDocumentation answers with, as the backend declares them (x-tarol-errors). */
-export type LinkSystemDocumentationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.DocumentationLinkExists" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+export type LinkSystemDocumentationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.DocumentationLinkExists" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
 /** The input of LinkSystemDocumentation. */
 export type LinkSystemDocumentationInput = { readonly softwareSystem: SoftwareSystemId } & LinkSystemDocumentation;
@@ -421,6 +481,10 @@ export type LinksQuery = {
   readonly target?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Calls" | "Reads" | "Writes" | "ReadsWrites" | "Mounts" | "Publishes" | "Consumes" | undefined;
+  /** Equal to the row's transport; absent: any */
+  readonly transport?: "Tcp" | "Udp" | undefined;
+  /** Equal to the row's authentication; absent: any */
+  readonly authentication?: "ApiAccount" | "ServiceAccount" | "UserDelegation" | "Anonymous" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "New" | "Active" | "Removed" | undefined;
   /** The order (default Kind); the id breaks ties */
@@ -434,25 +498,25 @@ export type LinksQuery = {
 };
 
 /** The codes MoveComponent answers with, as the backend declares them (x-tarol-errors). */
-export type MoveComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NotFound" | "Component.SystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+export type MoveComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Component.SystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
 
 /** The input of MoveComponent. */
 export type MoveComponentInput = { readonly component: ComponentId } & MoveComponent;
 
 /** The codes PlanSystem answers with, as the backend declares them (x-tarol-errors). */
-export type PlanSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type PlanSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "Stream.VersionConflict";
 
 /** The input of PlanSystem. */
 export type PlanSystemInput = PlanSystem;
 
 /** The codes PutSystemLive answers with, as the backend declares them (x-tarol-errors). */
-export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of PutSystemLive. */
 export type PutSystemLiveInput = { readonly softwareSystem: SoftwareSystemId } & PutSystemLive;
 
 /** The codes RegisterFramework answers with, as the backend declares them (x-tarol-errors). */
-export type RegisterFrameworkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type RegisterFrameworkCode = "Auth.Forbidden" | "Framework.NameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of RegisterFramework. */
 export type RegisterFrameworkInput = RegisterFramework;
@@ -464,43 +528,43 @@ export type RemoveLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 export type RemoveLinkInput = RemoveLink;
 
 /** The codes RemoveMajor answers with, as the backend declares them (x-tarol-errors). */
-export type RemoveMajorCode = "Auth.Forbidden" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type RemoveMajorCode = "Auth.Forbidden" | "Framework.NameTaken" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of RemoveMajor. */
 export type RemoveMajorInput = { readonly framework: FrameworkId } & RemoveMajor;
 
 /** The codes RenameComponent answers with, as the backend declares them (x-tarol-errors). */
-export type RenameComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type RenameComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of RenameComponent. */
 export type RenameComponentInput = { readonly component: ComponentId } & RenameComponent;
 
 /** The codes RenameFramework answers with, as the backend declares them (x-tarol-errors). */
-export type RenameFrameworkCode = "Auth.Forbidden" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type RenameFrameworkCode = "Auth.Forbidden" | "Framework.NameTaken" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of RenameFramework. */
 export type RenameFrameworkInput = { readonly framework: FrameworkId } & RenameFramework;
 
 /** The codes RenameSystem answers with, as the backend declares them (x-tarol-errors). */
-export type RenameSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+export type RenameSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
 /** The input of RenameSystem. */
 export type RenameSystemInput = { readonly softwareSystem: SoftwareSystemId } & RenameSystem;
 
 /** The codes RetireSystem answers with, as the backend declares them (x-tarol-errors). */
-export type RetireSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type RetireSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of RetireSystem. */
 export type RetireSystemInput = { readonly softwareSystem: SoftwareSystemId } & RetireSystem;
 
 /** The codes SetEndOfSupport answers with, as the backend declares them (x-tarol-errors). */
-export type SetEndOfSupportCode = "Auth.Forbidden" | "Framework.NotFound" | "Framework.UnknownMajor" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type SetEndOfSupportCode = "Auth.Forbidden" | "Framework.NameTaken" | "Framework.NotFound" | "Framework.UnknownMajor" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of SetEndOfSupport. */
 export type SetEndOfSupportInput = { readonly framework: FrameworkId } & SetEndOfSupport;
 
 /** The codes StartRetiringSystem answers with, as the backend declares them (x-tarol-errors). */
-export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of StartRetiringSystem. */
 export type StartRetiringSystemInput = { readonly softwareSystem: SoftwareSystemId } & StartRetiringSystem;
@@ -531,17 +595,42 @@ export type SystemsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes TarolAudit answers with, as the backend declares them (x-tarol-errors). */
+export type TarolAuditCode = "Auth.Forbidden" | "Auth.Tenant";
+
+/** The query-string parameters of TarolAudit. */
+export type TarolAuditQuery = {
+  /** One object's rows (the entity of an entity event, else the stream); repeat it for several objects in one list (at most 100) */
+  readonly target?: string | undefined;
+  /** One actor's rows (its id) */
+  readonly actor?: string | undefined;
+  /** One aggregate type's rows */
+  readonly streamType?: string | undefined;
+  /** One field's rows */
+  readonly field?: string | undefined;
+  /** One kind of row */
+  readonly kind?: "Created" | "Changed" | "Removed" | "Read" | "Denied" | undefined;
+  /** Rows recorded at or after this time (RFC 3339) */
+  readonly from?: string | undefined;
+  /** Rows recorded at or before this time (RFC 3339) */
+  readonly to?: string | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (1 to 200, default 50) */
+  readonly limit?: number | undefined;
+};
+
 /** The codes TarolMe answers with, as the backend declares them (x-tarol-errors). */
 export type TarolMeCode = "Auth.Tenant" | "Auth.Required";
 
 /** The codes UnlinkSystemDocumentation answers with, as the backend declares them (x-tarol-errors). */
-export type UnlinkSystemDocumentationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+export type UnlinkSystemDocumentationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
 
 /** The input of UnlinkSystemDocumentation. */
 export type UnlinkSystemDocumentationInput = { readonly softwareSystem: SoftwareSystemId } & UnlinkSystemDocumentation;
 
 /** The codes UseFramework answers with, as the backend declares them (x-tarol-errors). */
-export type UseFrameworkCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NotFound" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type UseFrameworkCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of UseFramework. */
 export type UseFrameworkInput = { readonly component: ComponentId } & UseFramework;
@@ -549,9 +638,9 @@ export type UseFrameworkInput = { readonly component: ComponentId } & UseFramewo
 /** Request builders: pass them to the runes (`list(() => requests.x(...))`, `changeForm(requests.y, …)`) or to the client. */
 export const requests = {
   /** POST /api/components */
-  addComponent: (body: AddComponentInput): ChangeRequest<Created> => ({ method: 'POST', path: `/api/components`, body }),
+  addComponent: (body: AddComponentInput): ChangeRequest<Created<ComponentId>> => ({ method: 'POST', path: `/api/components`, body }),
   /** POST /api/links/add-link */
-  addLink: (body: AddLinkInput): ChangeRequest<Created | undefined> => ({ method: 'POST', path: `/api/links/add-link`, body }),
+  addLink: (body: AddLinkInput): ChangeRequest<Created<LinkId> | undefined> => ({ method: 'POST', path: `/api/links/add-link`, body }),
   /** POST /api/frameworks/{framework}/add-major */
   addMajor: ({ framework, ...body }: AddMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/add-major`, body }),
   /** POST /api/components/{component}/assess-component */
@@ -589,11 +678,11 @@ export const requests = {
   /** POST /api/components/{component}/move-component */
   moveComponent: ({ component, ...body }: MoveComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/move-component`, body }),
   /** POST /api/software-systems */
-  planSystem: (body: PlanSystemInput): ChangeRequest<Created> => ({ method: 'POST', path: `/api/software-systems`, body }),
+  planSystem: (body: PlanSystemInput): ChangeRequest<Created<SoftwareSystemId>> => ({ method: 'POST', path: `/api/software-systems`, body }),
   /** POST /api/software-systems/{softwareSystem}/put-system-live */
   putSystemLive: ({ softwareSystem, ...body }: PutSystemLiveInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/put-system-live`, body }),
   /** POST /api/frameworks */
-  registerFramework: (body: RegisterFrameworkInput): ChangeRequest<Created> => ({ method: 'POST', path: `/api/frameworks`, body }),
+  registerFramework: (body: RegisterFrameworkInput): ChangeRequest<Created<FrameworkId>> => ({ method: 'POST', path: `/api/frameworks`, body }),
   /** POST /api/links/remove-link */
   removeLink: (body: RemoveLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/remove-link`, body }),
   /** POST /api/frameworks/{framework}/remove-major */
@@ -614,6 +703,8 @@ export const requests = {
   systemDetails: ({ softwareSystem }: { readonly softwareSystem: SoftwareSystemId }): ReadRequest => ({ path: `/api/software-systems/${enc(softwareSystem)}`, subject: softwareSystem, stream: "SoftwareSystem" }),
   /** GET /api/systems */
   systems: (query: SystemsQuery = {}): ReadRequest => ({ path: `/api/systems`, query }),
+  /** Policy: history */
+  tarolAudit: (query: TarolAuditQuery = {}): ReadRequest => ({ path: `/api/history`, query }),
   /** GET /api/me */
   tarolMe: (): ReadRequest => ({ path: `/api/me` }),
   /** POST /api/software-systems/{softwareSystem}/unlink-system-documentation */
@@ -636,6 +727,8 @@ export const rules = {
     "kind": [{"rule":"Required","code":"Required"}],
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "protocol": [{"rule":"Length","code":"Length","min":1,"max":30}],
+    "port": [{"rule":"Range","code":"Range","min":1,"max":65535}],
+    "account": [{"rule":"Length","code":"Length","min":1,"max":200}],
   },
   addMajor: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
@@ -652,6 +745,8 @@ export const rules = {
     "kind": [{"rule":"Required","code":"Required"}],
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "protocol": [{"rule":"Length","code":"Length","min":1,"max":30}],
+    "port": [{"rule":"Range","code":"Range","min":1,"max":65535}],
+    "account": [{"rule":"Length","code":"Length","min":1,"max":200}],
   },
   changeSystemOwner: {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
@@ -722,42 +817,43 @@ export const rules = {
 
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
 export const errors = {
-  addComponent: ["Auth.Forbidden", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  addComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addLink: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
-  addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
-  changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
-  classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
-  decommissionComponent: ["Auth.Forbidden", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
-  dropFramework: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  decommissionComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  dropFramework: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
   frameworks: ["Auth.Forbidden", "Projection.Building"],
   linkDetails: ["Auth.Forbidden", "Link.NotFound"],
-  linkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DocumentationLinkExists", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  linkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DocumentationLinkExists", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   links: ["Auth.Forbidden", "Projection.Building"],
-  moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
-  planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
-  registerFramework: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict"],
+  putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  registerFramework: ["Auth.Forbidden", "Framework.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
-  removeMajor: ["Auth.Forbidden", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  renameFramework: ["Auth.Forbidden", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  renameSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
-  retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
-  setEndOfSupport: ["Auth.Forbidden", "Framework.NotFound", "Framework.UnknownMajor", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  removeMajor: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameFramework: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  setEndOfSupport: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Framework.UnknownMajor", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   systemDetails: ["Auth.Forbidden", "SoftwareSystem.NotFound"],
   systems: ["Auth.Forbidden", "Projection.Building"],
+  tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
   tarolMe: ["Auth.Tenant", "Auth.Required"],
-  unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
-  useFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  useFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
 } as const;
 
 /** Typed calls over a client: `const api = tarol(client); await api.changes.createAuction({ reserve: 100 })`. */
@@ -765,11 +861,11 @@ export function tarol(client: TarolClient) {
   return {
     changes: {
       /** POST /api/components */
-      addComponent: (input: AddComponentInput, options?: ChangeOptions): Promise<Result<Created, AddComponentCode>> =>
-        client.change<Created>(requests.addComponent(input), options) as Promise<Result<Created, AddComponentCode>>,
+      addComponent: (input: AddComponentInput, options?: ChangeOptions): Promise<Result<Created<ComponentId>, AddComponentCode>> =>
+        client.change<Created<ComponentId>>(requests.addComponent(input), options) as Promise<Result<Created<ComponentId>, AddComponentCode>>,
       /** POST /api/links/add-link */
-      addLink: (input: AddLinkInput, options?: ChangeOptions): Promise<Result<Created | undefined, AddLinkCode>> =>
-        client.change<Created | undefined>(requests.addLink(input), options) as Promise<Result<Created | undefined, AddLinkCode>>,
+      addLink: (input: AddLinkInput, options?: ChangeOptions): Promise<Result<Created<LinkId> | undefined, AddLinkCode>> =>
+        client.change<Created<LinkId> | undefined>(requests.addLink(input), options) as Promise<Result<Created<LinkId> | undefined, AddLinkCode>>,
       /** POST /api/frameworks/{framework}/add-major */
       addMajor: (input: AddMajorInput, options?: ChangeOptions): Promise<Result<undefined, AddMajorCode>> =>
         client.change(requests.addMajor(input), options) as Promise<Result<undefined, AddMajorCode>>,
@@ -807,14 +903,14 @@ export function tarol(client: TarolClient) {
       moveComponent: (input: MoveComponentInput, options?: ChangeOptions): Promise<Result<undefined, MoveComponentCode>> =>
         client.change(requests.moveComponent(input), options) as Promise<Result<undefined, MoveComponentCode>>,
       /** POST /api/software-systems */
-      planSystem: (input: PlanSystemInput, options?: ChangeOptions): Promise<Result<Created, PlanSystemCode>> =>
-        client.change<Created>(requests.planSystem(input), options) as Promise<Result<Created, PlanSystemCode>>,
+      planSystem: (input: PlanSystemInput, options?: ChangeOptions): Promise<Result<Created<SoftwareSystemId>, PlanSystemCode>> =>
+        client.change<Created<SoftwareSystemId>>(requests.planSystem(input), options) as Promise<Result<Created<SoftwareSystemId>, PlanSystemCode>>,
       /** POST /api/software-systems/{softwareSystem}/put-system-live */
       putSystemLive: (input: PutSystemLiveInput, options?: ChangeOptions): Promise<Result<undefined, PutSystemLiveCode>> =>
         client.change(requests.putSystemLive(input), options) as Promise<Result<undefined, PutSystemLiveCode>>,
       /** POST /api/frameworks */
-      registerFramework: (input: RegisterFrameworkInput, options?: ChangeOptions): Promise<Result<Created, RegisterFrameworkCode>> =>
-        client.change<Created>(requests.registerFramework(input), options) as Promise<Result<Created, RegisterFrameworkCode>>,
+      registerFramework: (input: RegisterFrameworkInput, options?: ChangeOptions): Promise<Result<Created<FrameworkId>, RegisterFrameworkCode>> =>
+        client.change<Created<FrameworkId>>(requests.registerFramework(input), options) as Promise<Result<Created<FrameworkId>, RegisterFrameworkCode>>,
       /** POST /api/links/remove-link */
       removeLink: (input: RemoveLinkInput, options?: ChangeOptions): Promise<Result<undefined, RemoveLinkCode>> =>
         client.change(requests.removeLink(input), options) as Promise<Result<undefined, RemoveLinkCode>>,
@@ -886,6 +982,11 @@ export function tarol(client: TarolClient) {
       systems: (query?: SystemsQuery): Promise<Result<Page<SystemsRow>, SystemsCode>> => {
         const r = requests.systems(query);
         return client.read<Page<SystemsRow>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<SystemsRow>, SystemsCode>>;
+      },
+      /** Policy: history */
+      tarolAudit: (query?: TarolAuditQuery): Promise<Result<Page<AuditRow>, TarolAuditCode>> => {
+        const r = requests.tarolAudit(query);
+        return client.read<Page<AuditRow>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<AuditRow>, TarolAuditCode>>;
       },
       /** GET /api/me */
       tarolMe: (): Promise<Result<{

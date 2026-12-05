@@ -71,3 +71,18 @@ test('CSV holds exactly the rows shown', async ({ page }) => {
     expect(lines).toHaveLength(shown + 1);
     for (const line of lines.slice(1)) expect(line).toContain('File share');
 });
+
+test('links: where a link reaches its target and how it authenticates', async ({ page }) => {
+    await page.goto('/#/links');
+    await expect(rows(page)).toHaveCount(28);
+    await page.getByLabel('Authentication').selectOption({ label: 'None (anonymous)' });
+    await expect(rows(page)).toHaveCount(1);
+    // the names of both ends are the server list's copied columns
+    expect(await column(page, 1)).toEqual(['Webshop/shop-api']);
+    expect(await column(page, 3)).toEqual(['Webshop/shop-images']);
+    expect(await column(page, 5)).toEqual(['TCP 2049']);
+
+    await page.getByLabel('Authentication').selectOption({ label: 'Service account' });
+    await page.getByLabel('Search').fill('svc-reporting-etl');
+    await expect(rows(page)).toHaveCount(3);
+});

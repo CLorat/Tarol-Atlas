@@ -13,6 +13,9 @@ aggregate Framework {
   website: Url?
   majors: List<Major>
 
+  /// A framework is registered once, whatever the case of its name (D-13).
+  unique name ignoring case raises NameTaken
+
   event Registered {
     name: FrameworkName
     category: FrameworkCategory
@@ -34,6 +37,7 @@ aggregate Framework {
     remove majors where m => m.version == event.version
   }
 
+  error NameTaken conflict en "Another framework has this name." de "Ein anderes Framework hat diesen Namen."
   error MajorExists conflict en "The framework already has this major." de "Das Framework hat diese Hauptversion schon."
   error UnknownMajor notFound en "The framework has no such major." de "Das Framework hat diese Hauptversion nicht."
 }

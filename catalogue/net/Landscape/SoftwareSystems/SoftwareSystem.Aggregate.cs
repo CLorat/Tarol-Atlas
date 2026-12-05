@@ -2,6 +2,7 @@
 namespace Landscape;
 
 /// <summary>What the business talks about. It owns its components; their state lives in their own streams.</summary>
+[Unique(nameof(Name), Error = SoftwareSystemErrors.NameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase)]
 public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
 {
     public SystemName Name { get; private set; }

@@ -17,6 +17,10 @@ this folder: the specification, written from the catalogue's needs. The request 
 | 9 | Tarol-Net | 04 history | lifecycle steps in a system's history; a typed history read; one request per page | — |
 | 10 | Tarol-Svelte | 02 graph component | `graph.ts` and `SystemMap.svelte` leave the catalogue | — |
 
+**Status (2026-12-05):** all ten are done. Tarol-Net 0.1.0-preview.13 has 3, 4, 5 and 9; Tarol-Language's default branch
+has 1 and 2, and 7 and 8 are on its branch `claude/inspiring-newton-c8cinr` (D-33, D-34); Tarol-Svelte 0.1.0-preview.13 has 6
+and 10. Found on the way: Tarol-Svelte 03 (array query values) and Tarol-Net 05 (two OpenAPI details).
+
 1–6 touch different repositories, or different areas of one: they can run at the same time. 7 and 8 wait for their
 framework change. The catalogue keeps going meanwhile (step 4: system map and system detail). Each stop-gap stays until its
 request is merged and released, then goes in its own commit.

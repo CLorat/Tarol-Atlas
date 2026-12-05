@@ -98,27 +98,6 @@ export function findings(s: Snapshot, today: string): Finding[] {
         if (c.kind === 'Share') add('unused-share', 'warning', c, [], {});
     }
 
-    // the same name twice: two systems, or two components of one system (until unique names, Tarol-Net 01)
-    const twice = <T>(items: readonly T[], key: (x: T) => string): T[][] => {
-        const groups = new Map<string, T[]>();
-        for (const x of items) groups.set(key(x), [...(groups.get(key(x)) ?? []), x]);
-        return [...groups.values()].filter((g) => g.length > 1);
-    };
-    for (const group of twice(s.systems, (x) => x.name.toLowerCase())) {
-        for (const x of group)
-            out.push({
-                code: 'duplicate-name',
-                severity: 'warning',
-                system: x.id,
-                components: [],
-                values: { name: x.name },
-            });
-    }
-    for (const group of twice(s.components, (c) => `${c.system}/${c.name.toLowerCase()}`)) {
-        const [first, ...rest] = group as [ComponentDetails, ...ComponentDetails[]];
-        add('duplicate-name', 'warning', first, rest, { name: label(first) });
-    }
-
     const order = (f: Finding): string =>
         `${severityRank[f.severity]} ${systemName(f.system)} ${f.code} ${f.values['component'] ?? ''}`;
     return out.sort((a, b) => order(a).localeCompare(order(b), 'en'));

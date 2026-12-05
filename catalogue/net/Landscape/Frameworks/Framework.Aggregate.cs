@@ -2,6 +2,7 @@
 namespace Landscape;
 
 /// <summary>A technology components rely on, with its majors. Components name a major by its version.</summary>
+[Unique(nameof(Name), Error = FrameworkErrors.NameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase)]
 public partial class Framework : AggregateRoot<Framework>
 {
     public FrameworkName Name { get; private set; }

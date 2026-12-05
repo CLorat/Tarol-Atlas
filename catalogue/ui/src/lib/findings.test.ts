@@ -100,31 +100,6 @@ describe('findings', () => {
         ]);
     });
 
-    it('reports a name used twice: systems, and components of one system', () => {
-        const s: Snapshot = {
-            ...withComponents(
-                component('web2', 'shop', 'Service'),
-                component('web3', 'old', 'Service', [], 'Decommissioned'),
-            ),
-            systems: [...base.systems, system('shop2', 'webshop')],
-        };
-        // web2 is renamed "WEB": the same name as web, case ignored; web3 has the name in another system
-        const renamed: Snapshot = {
-            ...s,
-            components: s.components.map((c) =>
-                c.id === 'web2' ? { ...c, name: 'WEB' } : c.id === 'web3' ? { ...c, name: 'web' } : c,
-            ),
-            links: [...s.links, link('web2', 'db', 'Reads')],
-        };
-        const f = findings(renamed, today).filter((x) => x.code === 'duplicate-name');
-        expect(f.map((x) => [x.system, x.values['name']])).toEqual([
-            ['shop2', 'webshop'],
-            ['shop', 'Webshop'],
-            ['shop', 'Webshop/web'],
-        ]);
-        expect(f[2]!.components).toEqual(['web', 'web2']);
-    });
-
     it('counts per severity', () => {
         const list: Finding[] = findings(withComponents(component('a', 'old', 'Webapp', [['net', '9']])), today);
         expect(count(list)).toEqual({ error: 1, warning: 1, info: 0 });

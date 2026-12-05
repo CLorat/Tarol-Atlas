@@ -10,6 +10,14 @@ public enum ComponentKind { Webapp, Service, Database, Share, Queue, External }
 [JsonConverter(typeof(JsonStringEnumConverter<FrameworkCategory>))]
 public enum FrameworkCategory { Runtime, Library, DatabaseEngine, Broker, Product, OperatingSystem }
 
+/// <summary>The transport of a network flow, for a firewall rule.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Transport>))]
+public enum Transport { Tcp, Udp }
+
+/// <summary>How the source proves who it is to the target.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Authentication>))]
+public enum Authentication { ApiAccount, ServiceAccount, UserDelegation, Anonymous }
+
 [JsonConverter(typeof(JsonStringEnumConverter<LinkKind>))]
 public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Consumes }
 

@@ -4,6 +4,9 @@ namespace Landscape;
 /// <summary>The error codes of Framework: the API answers them, the UI's catalogue has a text for each.</summary>
 public static class FrameworkErrors
 {
+    /// <summary>Another framework has this name.</summary>
+    public const string NameTaken = "Framework.NameTaken";
+
     /// <summary>The framework already has this major.</summary>
     public const string MajorExists = "Framework.MajorExists";
 

@@ -22,6 +22,14 @@
             }
           },
           {
+            "name": "systemName",
+            "in": "query",
+            "description": "Equal to the row\u0027s system_name; absent: any",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "kind",
             "in": "query",
             "description": "Equal to the row\u0027s kind; absent: any",
@@ -356,7 +364,8 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "format": "uuid"
+                      "format": "uuid",
+                      "x-tarol-id": "Component"
                     },
                     "version": {
                       "type": "integer",
@@ -496,6 +505,7 @@
         "x-tarol-kind": "creation",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Component.NameTakenInSystem",
           "Component.SystemRetired",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -842,6 +852,7 @@
           "Auth.Forbidden",
           "Component.AssessmentReasonMissing",
           "Component.ComponentDecommissioned",
+          "Component.NameTakenInSystem",
           "Component.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -1053,6 +1064,7 @@
         "x-tarol-errors": [
           "Auth.Forbidden",
           "Component.ComponentDecommissioned",
+          "Component.NameTakenInSystem",
           "Component.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -1262,6 +1274,7 @@
         "x-tarol-kind": "change",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Component.NameTakenInSystem",
           "Component.NotFound",
           "ComponentState.NotAllowed",
           "Idempotency.DuplicateKey",
@@ -1474,6 +1487,7 @@
         "x-tarol-errors": [
           "Auth.Forbidden",
           "Component.ComponentDecommissioned",
+          "Component.NameTakenInSystem",
           "Component.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -1684,6 +1698,7 @@
         "x-tarol-kind": "change",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Component.NameTakenInSystem",
           "Component.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -1895,6 +1910,7 @@
         "x-tarol-errors": [
           "Auth.Forbidden",
           "Component.ComponentDecommissioned",
+          "Component.NameTakenInSystem",
           "Component.NotFound",
           "Component.SystemRetired",
           "Idempotency.DuplicateKey",
@@ -2108,6 +2124,7 @@
         "x-tarol-errors": [
           "Auth.Forbidden",
           "Component.ComponentDecommissioned",
+          "Component.NameTakenInSystem",
           "Component.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -2319,6 +2336,7 @@
         "x-tarol-errors": [
           "Auth.Forbidden",
           "Component.ComponentDecommissioned",
+          "Component.NameTakenInSystem",
           "Component.NotFound",
           "Framework.NotFound",
           "Idempotency.DuplicateKey",
@@ -2657,7 +2675,8 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "format": "uuid"
+                      "format": "uuid",
+                      "x-tarol-id": "Framework"
                     },
                     "version": {
                       "type": "integer",
@@ -2797,6 +2816,7 @@
         "x-tarol-kind": "creation",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Framework.NameTaken",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "Stream.VersionConflict"
@@ -3140,6 +3160,7 @@
         "x-tarol-errors": [
           "Auth.Forbidden",
           "Framework.MajorExists",
+          "Framework.NameTaken",
           "Framework.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -3350,6 +3371,7 @@
         "x-tarol-kind": "change",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Framework.NameTaken",
           "Framework.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -3560,6 +3582,7 @@
         "x-tarol-kind": "change",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Framework.NameTaken",
           "Framework.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -3770,6 +3793,7 @@
         "x-tarol-kind": "change",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Framework.NameTaken",
           "Framework.NotFound",
           "Framework.UnknownMajor",
           "Idempotency.DuplicateKey",
@@ -3816,6 +3840,32 @@
                 "Mounts",
                 "Publishes",
                 "Consumes"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "description": "Equal to the row\u0027s transport; absent: any",
+            "schema": {
+              "enum": [
+                "Tcp",
+                "Udp"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "authentication",
+            "in": "query",
+            "description": "Equal to the row\u0027s authentication; absent: any",
+            "schema": {
+              "enum": [
+                "ApiAccount",
+                "ServiceAccount",
+                "UserDelegation",
+                "Anonymous"
               ],
               "type": "string"
             }
@@ -4165,7 +4215,8 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "format": "uuid"
+                      "format": "uuid",
+                      "x-tarol-id": "Link"
                     },
                     "version": {
                       "type": "integer",
@@ -4929,7 +4980,8 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "format": "uuid"
+                      "format": "uuid",
+                      "x-tarol-id": "SoftwareSystem"
                     },
                     "version": {
                       "type": "integer",
@@ -5071,6 +5123,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NameTaken",
           "Stream.VersionConflict"
         ]
       }
@@ -5413,6 +5466,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystem.SystemRetired",
           "Stream.VersionConflict"
@@ -5624,6 +5678,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystem.SystemRetired",
           "Stream.VersionConflict"
@@ -5835,6 +5890,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystem.SystemRetired",
           "Stream.VersionConflict"
@@ -6047,6 +6103,7 @@
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "SoftwareSystem.DocumentationLinkExists",
+          "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystem.SystemRetired",
           "Stream.VersionConflict"
@@ -6257,6 +6314,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystemState.NotAllowed",
           "Stream.VersionConflict"
@@ -6468,6 +6526,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystem.SystemRetired",
           "Stream.VersionConflict"
@@ -6678,6 +6737,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystemState.NotAllowed",
           "Stream.VersionConflict"
@@ -6888,6 +6948,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystemState.NotAllowed",
           "Stream.VersionConflict"
@@ -7099,6 +7160,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "Stream.VersionConflict"
         ]
@@ -7486,10 +7548,298 @@
           "Auth.Required"
         ]
       }
+    },
+    "/api/history": {
+      "get": {
+        "tags": [
+          "AuditEndpoints"
+        ],
+        "description": "Policy: history",
+        "operationId": "Tarol.Audit",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "query",
+            "description": "One object\u0027s rows (the entity of an entity event, else the stream); repeat it for several objects in one list (at most 100)",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "description": "One actor\u0027s rows (its id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "streamType",
+            "in": "query",
+            "description": "One aggregate type\u0027s rows",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "field",
+            "in": "query",
+            "description": "One field\u0027s rows",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "One kind of row",
+            "schema": {
+              "enum": [
+                "Created",
+                "Changed",
+                "Removed",
+                "Read",
+                "Denied"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Rows recorded at or after this time (RFC 3339)",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Rows recorded at or before this time (RFC 3339)",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The cursor of the previous page (its next)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The page size (1 to 200, default 50)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Tarol-Read-After",
+            "in": "header",
+            "description": "Wait until the list contains the change that answered this Tarol-Position (bounded; then Tarol-Stale: true)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of the list",
+            "headers": {
+              "ETag": {
+                "description": "A weak ETag of the page, for If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The position read: every change at or before it is in the answer",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Stale": {
+                "description": "true when Tarol-Read-After timed out",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "items",
+                    "next"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AuditRow"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "The cursor of the next page (after); null on the last"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "With count=true: the rows of the filters",
+                      "format": "int64"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (If-None-Match)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The projection is being built (a new version); Retry-After says when to ask again",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "list",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Auth.Tenant"
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccountName": {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string",
+        "x-tarol-rules": [
+          {
+            "rule": "Length",
+            "code": "Length",
+            "min": 1,
+            "max": 200
+          }
+        ]
+      },
       "AddComponent": {
         "required": [
           "system",
@@ -7526,7 +7876,11 @@
           "target",
           "kind",
           "purpose",
-          "protocol"
+          "protocol",
+          "port",
+          "transport",
+          "authentication",
+          "account"
         ],
         "type": "object",
         "properties": {
@@ -7556,6 +7910,46 @@
               },
               {
                 "$ref": "#/components/schemas/Protocol"
+              }
+            ]
+          },
+          "port": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Port"
+              }
+            ]
+          },
+          "transport": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Transport"
+              }
+            ]
+          },
+          "authentication": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Authentication"
+              }
+            ]
+          },
+          "account": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AccountName"
               }
             ]
           }
@@ -7644,6 +8038,144 @@
           }
         ]
       },
+      "AuditActorView": {
+        "required": [
+          "kind",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "onBehalfOf": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AuditKind": {
+        "enum": [
+          "Created",
+          "Changed",
+          "Removed",
+          "Read",
+          "Denied"
+        ],
+        "type": "string"
+      },
+      "AuditRow": {
+        "required": [
+          "id",
+          "at",
+          "kind",
+          "actor",
+          "streamType",
+          "target",
+          "stream",
+          "before",
+          "after"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AuditKind"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/AuditActorView"
+          },
+          "streamType": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stream": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "before": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonNode"
+              }
+            ]
+          },
+          "after": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonNode"
+              }
+            ]
+          },
+          "event": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "field": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "capturedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "device": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "view": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "Authentication": {
+        "enum": [
+          "ApiAccount",
+          "ServiceAccount",
+          "UserDelegation",
+          "Anonymous",
+          null
+        ]
+      },
       "ChangeComponentKind": {
         "required": [
           "kind"
@@ -7661,7 +8193,11 @@
           "target",
           "kind",
           "purpose",
-          "protocol"
+          "protocol",
+          "port",
+          "transport",
+          "authentication",
+          "account"
         ],
         "type": "object",
         "properties": {
@@ -7691,6 +8227,46 @@
               },
               {
                 "$ref": "#/components/schemas/Protocol"
+              }
+            ]
+          },
+          "port": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Port"
+              }
+            ]
+          },
+          "transport": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Transport"
+              }
+            ]
+          },
+          "authentication": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Authentication"
+              }
+            ]
+          },
+          "account": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AccountName"
               }
             ]
           }
@@ -7880,6 +8456,9 @@
           },
           "state": {
             "$ref": "#/components/schemas/ComponentState"
+          },
+          "systemName": {
+            "type": "string"
           }
         }
       },
@@ -8077,6 +8656,29 @@
         "format": "uuid",
         "x-tarol-id": "SoftwareSystem"
       },
+      "JsonNode": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "object"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonNode"
+            }
+          }
+        ],
+        "description": "Any JSON value"
+      },
       "LinkDetails": {
         "required": [
           "id",
@@ -8085,6 +8687,10 @@
           "kind",
           "purpose",
           "protocol",
+          "port",
+          "transport",
+          "authentication",
+          "account",
           "state"
         ],
         "type": "object",
@@ -8119,6 +8725,46 @@
               },
               {
                 "$ref": "#/components/schemas/Protocol"
+              }
+            ]
+          },
+          "port": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Port"
+              }
+            ]
+          },
+          "transport": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Transport"
+              }
+            ]
+          },
+          "authentication": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Authentication"
+              }
+            ]
+          },
+          "account": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AccountName"
               }
             ]
           },
@@ -8170,6 +8816,10 @@
           "kind",
           "purpose",
           "protocol",
+          "port",
+          "transport",
+          "authentication",
+          "account",
           "state"
         ],
         "type": "object",
@@ -8201,8 +8851,53 @@
               "string"
             ]
           },
+          "port": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "transport": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Transport"
+              }
+            ]
+          },
+          "authentication": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Authentication"
+              }
+            ]
+          },
+          "account": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/LinkState"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "targetName": {
+            "type": "string"
+          },
+          "targetSystem": {
+            "type": "string"
           }
         }
       },
@@ -8306,6 +9001,20 @@
             "$ref": "#/components/schemas/ProtectionNeed"
           }
         }
+      },
+      "Port": {
+        "maximum": 65535,
+        "minimum": 1,
+        "type": "integer",
+        "format": "int32",
+        "x-tarol-rules": [
+          {
+            "rule": "Range",
+            "code": "Range",
+            "min": 1,
+            "max": 65535
+          }
+        ]
       },
       "ProtectionNeed": {
         "enum": [
@@ -8673,6 +9382,13 @@
         },
         "description": "RFC 9457 problem details: code for an error, errors for invalid input"
       },
+      "Transport": {
+        "enum": [
+          "Tcp",
+          "Udp",
+          null
+        ]
+      },
       "UnlinkSystemDocumentation": {
         "required": [
           "url"
@@ -8721,6 +9437,9 @@
     }
   },
   "tags": [
+    {
+      "name": "AuditEndpoints"
+    },
     {
       "name": "GeneratedEndpoints"
     },

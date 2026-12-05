@@ -20,6 +20,10 @@ value Url: String (length 1..500, pattern "^https?://") en "Address" de "Adresse
 value Purpose: String (length 1..300) en "Purpose" de "Zweck"
 /// HTTPS, gRPC, JDBC, SMB, NFS, AMQP …: free text, so a new protocol needs no model change.
 value Protocol: String (length 1..30) en "Protocol" de "Protokoll"
+/// The port the target listens on: with the transport, what a firewall rule opens.
+value Port: Int (range 1..65535) en "Port" de "Port"
+/// The account a link authenticates with: an API account, a service account, an app registration.
+value AccountName: String (length 1..200) en "Account" de "Konto"
 
 /// A protection need (Schutzbedarf) of one dimension: confidentiality, integrity or availability. The prototype's levels.
 /// Why a component's own assessment differs from what it inherits.
@@ -42,6 +46,16 @@ enum FrameworkCategory:
   Broker en "Message broker" de "Message Broker",
   Product en "Product" de "Produkt",
   OperatingSystem en "Operating system" de "Betriebssystem"
+
+/// The transport of a network flow, for a firewall rule.
+enum Transport: Tcp en "TCP" de "TCP", Udp en "UDP" de "UDP"
+
+/// How the source proves who it is to the target.
+enum Authentication:
+  ApiAccount en "API account" de "API-Konto",
+  ServiceAccount en "Service account" de "Dienstkonto",
+  UserDelegation en "On behalf of the user" de "Im Auftrag des Benutzers",
+  Anonymous en "None (anonymous)" de "Keine (anonym)"
 
 enum LinkKind:
   Calls en "calls" de "ruft auf",

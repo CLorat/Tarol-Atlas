@@ -43,4 +43,6 @@ test('lists link to the detail', async ({ page }) => {
     await page.getByRole('link', { name: 'Legacy Intranet' }).click();
     await expect(page.getByRole('heading', { name: 'Legacy Intranet', level: 1 })).toBeVisible();
     await expect(page.locator('.finding', { hasText: 'component-of-retired-system' })).toHaveCount(2);
+    // a lifecycle step has no fields, and is in the history all the same (Tarol-Net 0.1.0-preview.13)
+    await expect(page.locator('ol.history > li', { hasText: /Legacy Intranet\s+retired/ })).toHaveCount(1);
 });

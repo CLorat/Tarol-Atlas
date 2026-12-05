@@ -107,7 +107,10 @@ public static class LandscapeSeed
             var target = n.GetProperty("target").GetString()!;
             if (!components.TryGetValue(target, out var to)) throw new InvalidOperationException($"{where}: unknown target {target}");
             await Change(new AddLink(source, to, Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
-                Text(n, "purpose", v => V(Purpose.Create(v))), Text(n, "protocol", v => V(Protocol.Create(v)))), $"{where} -> {target}");
+                Text(n, "purpose", v => V(Purpose.Create(v))), Text(n, "protocol", v => V(Protocol.Create(v))),
+                n.TryGetProperty("port", out var port) ? V(Port.Create(port.GetInt32())) : Option.None,
+                Enumerated<Transport>(n, "transport"), Enumerated<Authentication>(n, "authentication"),
+                Text(n, "account", v => V(AccountName.Create(v)))), $"{where} -> {target}");
         }
     }
 
@@ -126,6 +129,10 @@ public static class LandscapeSeed
             "very-high" => ProtectionNeed.VeryHigh,
             var other => throw new InvalidOperationException($"seed: protection need '{other}' is not normal, high or very-high"),
         };
+
+    // an enum by its name, case ignored ("tcp", "ServiceAccount")
+    private static T? Enumerated<T>(JsonElement e, string name) where T : struct, Enum
+        => e.TryGetProperty(name, out var v) ? Enum.Parse<T>(v.GetString()!, ignoreCase: true) : null;
 
     private static Option<T> Text<T>(JsonElement e, string name, Func<string, T> make) where T : notnull
         => e.TryGetProperty(name, out var v) && v.GetString() is { Length: > 0 } s ? make(s) : Option.None;

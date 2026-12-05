@@ -1,15 +1,15 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch plus CLorat/Tarol-Language#4: D-31 JSON contexts, the null check, D-32 member names; switch back once it is merged), built against Tarol-Net 0.1.0-preview.10 with warnings as errors, its 22 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch, which has CLorat/Tarol-Language#4, plus D-33 `unique` and D-34 copied columns; switch back once they are merged), built against Tarol-Net 0.1.0-preview.13 with warnings as errors, its 29 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name, owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
-| **Component** | system, name, kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
-| **Link** | source, target (components), kind, purpose?, protocol?; id derived from source + target + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
+| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
+| **Link** | source, target (components), kind, purpose?, protocol?, port?, transport?, authentication?, account?; id derived from source + target + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
 
 Roles: **Viewer** reads everything, **Editor** runs every command. Every command is an event with actor and time; the
@@ -55,7 +55,8 @@ is decided first and the findings drive the clean-up.
 
 Refused, inside one aggregate: a change to a retired system or a decommissioned component; a duplicate documentation
 address or framework major (`UseFramework` again is no change); an active link added again (`LinkState.NotAllowed`); a
-link from a component to itself; a change to a removed link; an unknown major; a lifecycle step out of order; a reference
+link from a component to itself; a change to a removed link; a name taken (D-13: a system's in the landscape, a
+component's in its system, a framework's; claimed in the commit, case ignored); an unknown major; a lifecycle step out of order; a reference
 to a system, component or framework that doesn't exist (`reads … at input.x`: the pipeline loads it). Reading another
 aggregate: a new component in a retired system, or one moved into it (D-12).
 
@@ -73,7 +74,6 @@ Reported (computed over the read models, application code):
 | `unknown-major` | error | a component uses a major its framework doesn't list |
 | `unused-database`, `unused-share` | warning | an active database or share no active component needs |
 | `database-without-engine` | info | a database uses no framework of category database engine |
-| `duplicate-name` | warning | two systems, or two components of one system, share a name (stop-gap until L-02) |
 
 On the seed (2026-12-05): 2× component-of-retired-system, 3× component-of-retiring-system, 1× link-to-retired,
 1× link-to-retiring, 12× major-out-of-support, 1× unused-share **[verified]**: `ui/src/lib/findings.ts` over the seeded
@@ -122,18 +122,43 @@ lifecycle steps. Two aggregates now declare `SystemRetired`; Tarol-Language reso
 system's own guards raised the component's code. Fixed there (its D-32, CLorat/Tarol-Language#4); the model's tests name
 `SoftwareSystem.SystemRetired` and `Component.SystemRetired`.
 
+**D-13 Names are unique, case ignored** (owner, 2026-12-05: Tarol-Language request 03 and Tarol-Net request 01).
+`unique name ignoring case` on the system and the framework, `unique (system, name) ignoring case … released in
+Decommissioned` on the component (Tarol-Language D-33 → Tarol-Net `[Unique]`, claimed in the commit with the events). A
+retired system keeps its name: its history and the findings about its components still use it; a decommissioned component
+gives its name up, so a replacement can take it. The `duplicate-name` finding is gone. Answer: 409
+`SoftwareSystem.NameTaken`, `Component.NameTakenInSystem`, `Framework.NameTaken` **[verified in the running host and by
+model tests]**.
+
+**D-14 A link says where it reaches the target and how it authenticates** (owner, 2026-12-05: "links should also contain
+the port they target and … tcp, udp … a link may reference a service account, or what it uses for auth; user delegation
+would also be possible, but most of the time API accounts"). Optional, because a mount or a library use is no network flow:
+`port` (1–65535) and `transport` (TCP, UDP) are what a firewall rule opens; `protocol` stays the application protocol
+(HTTPS, PostgreSQL, AMQP) and no longer carries `TCP/5432`. `authentication` is an API account, a service account, user
+delegation or none (anonymous); `account` names the account as the organisation does (`svc-webshop`), a value for now. A
+service account as its own aggregate (owner, rotation, the links that use it) is the next step once accounts need their own
+facts; the value then becomes a reference. The seed's 28 links have them. The Links list shows them, with the copied names
+of both ends (below), and filters by transport and authentication.
+
+**Copied names (Tarol-Language D-34).** The server's lists carry the referenced names: components `systemName`, links
+`sourceName`, `sourceSystem` (a copy of the component list's copy), `targetName`, `targetSystem`; a rename re-copies them in
+the same batch **[verified: renaming CRM shows "CRM Online" on its components' rows]**. The browser still derives most rows
+from its snapshot, because protection inheritance and the findings need the whole graph; the Links list uses the copies.
+
 ## Upstream requests (`upstream/`)
 
 | Request | Need | Status here |
 |---|---|---|
 | [Tarol-Language 01](upstream/tarol-language-01-references.md) | enum keys, reference columns, reads, test events | **done**: merged in CLorat/Tarol-Language#1 |
 | [Tarol-Language 02](upstream/tarol-language-02-read-fields-in-guards.md) | guards read a `reads` aggregate's fields | **done**: merged in CLorat/Tarol-Language#3; used by D-12 |
-| [Tarol-Net 01](upstream/tarol-net-01-unique-keys.md), [Tarol-Language 03](upstream/tarol-language-03-unique.md) | unique names | open; `duplicate-name` finding meanwhile (goes when done) |
-| [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | open as CLorat/Tarol-Language#5; blocks "frameworks by major" as a server-side list |
+| [Tarol-Net 01](upstream/tarol-net-01-unique-keys.md), [Tarol-Language 03](upstream/tarol-language-03-unique.md) | unique names | **done**: Tarol-Net 0.1.0-preview.13 `[Unique]`, Tarol-Language D-33; D-13 here, `duplicate-name` finding removed |
+| [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | **done**: merged in CLorat/Tarol-Language#5, set filters from the request with Tarol-Net 0.1.0-preview.13; "frameworks by major" is still derived in the browser |
 | [Tarol-Language 05](upstream/tarol-language-05-reserved-names.md) | refuse type names that hide a .NET namespace | **done**: merged in CLorat/Tarol-Language#2; D-7 stays (`SoftwareSystem`) |
-| [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | generated contexts fixed by Tarol-Language D-31 (open as CLorat/Tarol-Language#4); open for hand-written contexts and docs |
+| [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | **done**: TVAL011 in Tarol-Net 0.1.0-preview.13, generated contexts by Tarol-Language D-31 |
 | [Tarol-Svelte 01](upstream/tarol-svelte-01-list-screen.md) | a list screen: rows in memory, client sort, clearable filters, CSV | merged in CLorat/Tarol-Svelte#73, not released yet; stop-gaps in `ui/src/lib` (`rows-list.ts`, `table.ts`, `ListScreen.svelte`) until the next pre-release |
-| [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | open; the browser joins the lists (`ui/src/lib/landscape.ts`) |
+| [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | **done**: `[From<TRow>]` in Tarol-Net 0.1.0-preview.13, `system.name` in Tarol-Language D-34; used by the Links list |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
-| [Tarol-Net 04](upstream/tarol-net-04-history.md) | the change log shows memberless events (lifecycle steps), is in the OpenAPI document, takes several targets | open; the history misses lifecycle steps, `ui/src/lib/history.ts` types the rows by hand and reads one target per request |
+| [Tarol-Net 04](upstream/tarol-net-04-history.md) | the change log shows memberless events (lifecycle steps), is in the OpenAPI document, takes several targets | **done** in Tarol-Net 0.1.0-preview.13: lifecycle steps in the history, rows typed by the generated `AuditRow`, one request for up to 100 targets (written by hand: Tarol-Svelte 03, Tarol-Net 05) |
+| [Tarol-Svelte 03](upstream/tarol-svelte-03-array-query.md) | an array query value sent as repeated keys | open; `history.ts` writes `target=a&target=b` itself, set filters can't be sent |
+| [Tarol-Net 05](upstream/tarol-net-05-openapi-details.md) | the history's `target` as an array, a copied column required in the row schema | open; small |
 | [Tarol-Svelte 02](upstream/tarol-svelte-02-graph.md) | a graph component: layered layout, boxes as links, arrows as a list | open; `ui/src/lib/graph.ts` and `SystemMap.svelte` |

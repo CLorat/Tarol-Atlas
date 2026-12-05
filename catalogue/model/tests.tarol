@@ -63,7 +63,7 @@ test LinkOncePerSourceTargetAndKind {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddLink { source <- api target <- db kind <- ReadsWrites protocol <- "TCP/5432" } by erik
+  given AddLink { source <- api target <- db kind <- ReadsWrites protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik
   when AddLink { source <- api target <- db kind <- ReadsWrites } by erik
   then error "LinkState.NotAllowed"
 }
@@ -191,4 +191,54 @@ test ComponentInRetiringSystem {
   given StartRetiringSystem on archive by erik
   when AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
   then ok
+}
+
+/// A system's name is taken whatever its case (D-13).
+test SystemNameIsUnique {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik
+  when PlanSystem { name <- "webshop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  then error SoftwareSystem.NameTaken
+}
+
+/// A retired system keeps its name: its history uses it.
+test RetiredSystemKeepsItsName {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> old
+  given RetireSystem on old by erik
+  when PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  then error SoftwareSystem.NameTaken
+}
+
+/// A component's name is taken in its system, not in another one.
+test ComponentNameIsUniqueInItsSystem {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik -> shop
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik -> erp
+  given AddComponent { system <- shop name <- "api" kind <- Service } by erik
+  given AddComponent { system <- erp name <- "api" kind <- Service } by erik
+  when AddComponent { system <- shop name <- "API" kind <- Webapp } by erik
+  then error Component.NameTakenInSystem
+}
+
+/// A decommissioned component gives its name up.
+test DecommissionedComponentFreesItsName {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik -> shop
+  given AddComponent { system <- shop name <- "api" kind <- Service } by erik -> old
+  given DecommissionComponent on old by erik
+  when AddComponent { system <- shop name <- "api" kind <- Service } by erik
+  then state Active
+}
+
+/// A framework is registered once.
+test FrameworkNameIsUnique {
+  given RegisterFramework { name <- ".NET" category <- Runtime } by erik
+  when RegisterFramework { name <- ".net" category <- Runtime } by erik
+  then error Framework.NameTaken
+}
+
+/// A link records where it reaches the target (port and transport) and how it authenticates (D-14).
+test LinkRecordsPortAndAuthentication {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  when AddLink { source <- api target <- db kind <- ReadsWrites protocol <- "PostgreSQL" port <- 5432 transport <- Tcp authentication <- ServiceAccount account <- "svc-shop-api" } by erik
+  then emits LinkAdded { port <- 5432 transport <- Tcp authentication <- ServiceAccount account <- "svc-shop-api" }
 }

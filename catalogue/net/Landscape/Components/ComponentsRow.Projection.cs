@@ -2,7 +2,7 @@
 namespace Landscape;
 
 /// <summary>Every component of the landscape.</summary>
-[Projection("components", Version = 1)]
+[Projection("components", Version = 2)]
 public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid System, ComponentKind Kind, ComponentState State)
 {
     public static ComponentsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, ComponentKind.Webapp, ComponentState.Active);
@@ -11,10 +11,13 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
     public ComponentsRow When(Component.KindChanged e) => this with { Kind = e.Kind };
     public ComponentsRow When(Component.Moved e) => this with { System = e.System.Value };
     public ComponentsRow When(Component.Decommissioned e) => this with { State = ComponentState.Decommissioned };
+
+    [From<SystemsRow>(nameof(System), nameof(SystemsRow.Name))]
+    public string SystemName { get; init; } = "";
 }
 
 public enum ComponentsSort { Name }
 
 /// <summary>Every component of the landscape.</summary>
 [Endpoint("GET /api/components")]
-public sealed record Components(Guid? System, ComponentKind? Kind, ComponentState? State, ComponentsSort Sort = ComponentsSort.Name) : IQuery<ComponentsRow>;
+public sealed record Components(Guid? System, string? SystemName, ComponentKind? Kind, ComponentState? State, ComponentsSort Sort = ComponentsSort.Name) : IQuery<ComponentsRow>;

@@ -2,6 +2,7 @@
 namespace Landscape;
 
 /// <summary>A deployable part of exactly one system. What it needs and what needs it are Link aggregates.</summary>
+[Unique(nameof(System), nameof(Name), Error = ComponentErrors.NameTakenInSystem, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(ComponentState.Decommissioned)])]
 public partial class Component : AggregateRoot<Component>
 {
     public Id<SoftwareSystem> System { get; private set; }

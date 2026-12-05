@@ -28,11 +28,12 @@ public sealed class EventJsonTests
     [Fact]
     public void An_optional_value_object_is_stored_as_its_value_or_null_and_read_back()
     {
-        var added = new Link.LinkAdded(Option.None, Protocol.Create("HTTPS").GetValueOrThrow());
+        var added = new Link.LinkAdded(Option.None, Protocol.Create("HTTPS").GetValueOrThrow(), Port.Create(443).GetValueOrThrow(),
+            Transport.Tcp, Option.None, AccountName.Create("svc-webshop").GetValueOrThrow());
 
         var json = JsonSerializer.Serialize(added, Options);
 
-        Assert.Equal("""{"purpose":null,"protocol":"HTTPS"}""", json);
+        Assert.Equal("""{"purpose":null,"protocol":"HTTPS","port":443,"transport":"Tcp","authentication":null,"account":"svc-webshop"}""", json);
         Assert.Equal(added, JsonSerializer.Deserialize<Link.LinkAdded>(json, Options));
     }
 }

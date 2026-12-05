@@ -19,15 +19,15 @@
       "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
       "components": [
         { "name": "shop-web", "kind": "Webapp", "frameworks": ["Angular 20"],
-          "needs": [{ "target": "Webshop/shop-api", "kind": "Calls", "protocol": "HTTPS" }] },
+          "needs": [{ "target": "Webshop/shop-api", "kind": "Calls", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "UserDelegation" }] },
         { "name": "shop-api", "kind": "Service", "frameworks": [".NET 10"],
           "needs": [
-            { "target": "Webshop/shop-db", "kind": "ReadsWrites", "protocol": "TCP/5432" },
-            { "target": "Webshop/shop-search", "kind": "Calls", "protocol": "HTTPS" },
-            { "target": "Webshop/payflow", "kind": "Calls", "purpose": "card payments", "protocol": "HTTPS" },
-            { "target": "Webshop/shop-images", "kind": "Reads", "protocol": "NFS" },
-            { "target": "Integration Platform/order-events", "kind": "Publishes", "purpose": "orders placed", "protocol": "AMQP" },
-            { "target": "CRM/crm-api", "kind": "Calls", "purpose": "customer accounts", "protocol": "HTTPS" }
+            { "target": "Webshop/shop-db", "kind": "ReadsWrites", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-shop-api" },
+            { "target": "Webshop/shop-search", "kind": "Calls", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "ApiAccount", "account": "shop-api" },
+            { "target": "Webshop/payflow", "kind": "Calls", "purpose": "card payments", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "ApiAccount", "account": "payflow-merchant-4711" },
+            { "target": "Webshop/shop-images", "kind": "Reads", "protocol": "NFS", "port": 2049, "transport": "tcp", "authentication": "Anonymous" },
+            { "target": "Integration Platform/order-events", "kind": "Publishes", "purpose": "orders placed", "protocol": "AMQP", "port": 5672, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-shop-api" },
+            { "target": "CRM/crm-api", "kind": "Calls", "purpose": "customer accounts", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "ApiAccount", "account": "svc-webshop" }
           ] },
         { "name": "shop-search", "kind": "Service", "frameworks": ["Elasticsearch 8"] },
         { "name": "shop-db", "kind": "Database", "frameworks": ["PostgreSQL 16"] },
@@ -39,13 +39,13 @@
       "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live",
       "components": [
         { "name": "erp-core", "kind": "Service", "frameworks": ["Java 17", "Spring Boot 3"],
-          "needs": [{ "target": "ERP/erp-db", "kind": "ReadsWrites", "protocol": "JDBC" },
-                    { "target": "Integration Platform/order-events", "kind": "Consumes", "purpose": "orders to invoice", "protocol": "AMQP" }] },
+          "needs": [{ "target": "ERP/erp-db", "kind": "ReadsWrites", "protocol": "Oracle Net", "port": 1521, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-erp-core" },
+                    { "target": "Integration Platform/order-events", "kind": "Consumes", "purpose": "orders to invoice", "protocol": "AMQP", "port": 5672, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-erp-core" }] },
         { "name": "erp-batch", "kind": "Service", "description": "Nightly invoicing and the invoice export.", "frameworks": ["Java 17"],
-          "needs": [{ "target": "ERP/erp-db", "kind": "ReadsWrites", "protocol": "JDBC" },
-                    { "target": "Document Archive/archive-share", "kind": "Mounts", "purpose": "invoice PDFs", "protocol": "SMB" }] },
+          "needs": [{ "target": "ERP/erp-db", "kind": "ReadsWrites", "protocol": "Oracle Net", "port": 1521, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-erp-batch" },
+                    { "target": "Document Archive/archive-share", "kind": "Mounts", "purpose": "invoice PDFs", "protocol": "SMB", "port": 445, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-erp-batch" }] },
         { "name": "erp-ui", "kind": "Webapp", "frameworks": ["Angular 18"],
-          "needs": [{ "target": "ERP/erp-core", "kind": "Calls", "protocol": "HTTPS" }] },
+          "needs": [{ "target": "ERP/erp-core", "kind": "Calls", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "UserDelegation" }] },
         { "name": "erp-db", "kind": "Database", "description": "Shared: read by reporting too.", "frameworks": ["Oracle Database 19"] }
       ]
     },
@@ -53,10 +53,10 @@
       "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live",
       "components": [
         { "name": "crm-web", "kind": "Webapp", "frameworks": [".NET 6"],
-          "needs": [{ "target": "CRM/crm-api", "kind": "Calls", "protocol": "HTTPS" },
-                    { "target": "Legacy Intranet/legacy-sso", "kind": "Calls", "purpose": "staff login", "protocol": "HTTPS" }] },
+          "needs": [{ "target": "CRM/crm-api", "kind": "Calls", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "UserDelegation" },
+                    { "target": "Legacy Intranet/legacy-sso", "kind": "Calls", "purpose": "staff login", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "UserDelegation" }] },
         { "name": "crm-api", "kind": "Service", "frameworks": [".NET 6"],
-          "needs": [{ "target": "CRM/crm-db", "kind": "ReadsWrites", "protocol": "TDS" }] },
+          "needs": [{ "target": "CRM/crm-db", "kind": "ReadsWrites", "protocol": "TDS", "port": 1433, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-crm-api" }] },
         { "name": "crm-db", "kind": "Database", "frameworks": ["SQL Server 2019"] }
       ]
     },
@@ -64,13 +64,13 @@
       "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live",
       "components": [
         { "name": "wms-web", "kind": "Webapp", "frameworks": ["Angular 20"],
-          "needs": [{ "target": "Warehouse/wms-api", "kind": "Calls", "protocol": "HTTPS" }] },
+          "needs": [{ "target": "Warehouse/wms-api", "kind": "Calls", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "UserDelegation" }] },
         { "name": "wms-api", "kind": "Service", "frameworks": [".NET 8"],
-          "needs": [{ "target": "Warehouse/wms-db", "kind": "ReadsWrites", "protocol": "TCP/5432" },
-                    { "target": "Integration Platform/order-events", "kind": "Consumes", "purpose": "orders to pick", "protocol": "AMQP" },
-                    { "target": "ERP/erp-core", "kind": "Calls", "purpose": "stock bookings", "protocol": "HTTPS" }] },
+          "needs": [{ "target": "Warehouse/wms-db", "kind": "ReadsWrites", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-wms-api" },
+                    { "target": "Integration Platform/order-events", "kind": "Consumes", "purpose": "orders to pick", "protocol": "AMQP", "port": 5672, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-wms-api" },
+                    { "target": "ERP/erp-core", "kind": "Calls", "purpose": "stock bookings", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "ApiAccount", "account": "svc-wms" }] },
         { "name": "wms-scanner-gateway", "kind": "Service", "frameworks": [".NET 8"],
-          "needs": [{ "target": "Warehouse/wms-api", "kind": "Calls", "protocol": "HTTPS" }] },
+          "needs": [{ "target": "Warehouse/wms-api", "kind": "Calls", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "ApiAccount", "account": "scanner-gateway" }] },
         { "name": "wms-db", "kind": "Database", "frameworks": ["PostgreSQL 16"] },
         { "name": "scan-inbox", "kind": "Share", "description": "Scanned delivery notes. Nothing reads it any more." }
       ]
@@ -82,19 +82,19 @@
         { "name": "order-events", "kind": "Queue", "description": "Exchange order.events on the broker.",
           "needs": [{ "target": "Integration Platform/broker", "kind": "Calls", "purpose": "hosted on", "protocol": "AMQP" }] },
         { "name": "integration-hub", "kind": "Service", "frameworks": ["Java 21", "Spring Boot 3"],
-          "needs": [{ "target": "Integration Platform/order-events", "kind": "Publishes", "protocol": "AMQP" }] }
+          "needs": [{ "target": "Integration Platform/order-events", "kind": "Publishes", "protocol": "AMQP", "port": 5672, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-integration-hub" }] }
       ]
     },
     {
       "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live",
       "components": [
         { "name": "reporting-etl", "kind": "Service", "description": "Nightly batch.", "frameworks": ["Python 3.12"],
-          "needs": [{ "target": "ERP/erp-db", "kind": "Reads", "purpose": "invoices, stock", "protocol": "TCP/1521" },
-                    { "target": "CRM/crm-db", "kind": "Reads", "purpose": "customers", "protocol": "TDS" },
-                    { "target": "Reporting/dwh", "kind": "Writes", "protocol": "TCP/5432" }] },
+          "needs": [{ "target": "ERP/erp-db", "kind": "Reads", "purpose": "invoices, stock", "protocol": "Oracle Net", "port": 1521, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-reporting-etl" },
+                    { "target": "CRM/crm-db", "kind": "Reads", "purpose": "customers", "protocol": "TDS", "port": 1433, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-reporting-etl" },
+                    { "target": "Reporting/dwh", "kind": "Writes", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-reporting-etl" }] },
         { "name": "dwh", "kind": "Database", "frameworks": ["PostgreSQL 14"] },
         { "name": "reporting-portal", "kind": "Webapp", "frameworks": ["Python 3.12"],
-          "needs": [{ "target": "Reporting/dwh", "kind": "Reads", "protocol": "TCP/5432" }] }
+          "needs": [{ "target": "Reporting/dwh", "kind": "Reads", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-reporting-portal" }] }
       ]
     },
     {
@@ -102,8 +102,8 @@
       "description": "Replaced by the ERP's own archive in 2027.",
       "components": [
         { "name": "archive-web", "kind": "Webapp", "frameworks": ["Java 8"],
-          "needs": [{ "target": "Document Archive/archive-db", "kind": "ReadsWrites", "protocol": "TCP/5432" },
-                    { "target": "Document Archive/archive-share", "kind": "Reads", "protocol": "SMB" }] },
+          "needs": [{ "target": "Document Archive/archive-db", "kind": "ReadsWrites", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-archive-web" },
+                    { "target": "Document Archive/archive-share", "kind": "Reads", "protocol": "SMB", "port": 445, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-archive-web" }] },
         { "name": "archive-share", "kind": "Share", "cia": { "a": "normal" }, "cia-reason": "ERP mounts it for the nightly import only; a day without it delays the import, nothing else." },
         { "name": "archive-db", "kind": "Database", "frameworks": ["PostgreSQL 12"] }
       ]

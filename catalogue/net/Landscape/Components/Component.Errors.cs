@@ -10,6 +10,9 @@ public static class ComponentErrors
     /// <summary>The system is retired; it gets no new components.</summary>
     public const string SystemRetired = "Component.SystemRetired";
 
+    /// <summary>The system has a component of this name.</summary>
+    public const string NameTakenInSystem = "Component.NameTakenInSystem";
+
     /// <summary>The component is decommissioned; it can't be changed.</summary>
     public const string ComponentDecommissioned = "Component.ComponentDecommissioned";
 }

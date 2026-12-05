@@ -12,6 +12,12 @@ public partial class Link : AggregateRoot<Link>
     public LinkKind Kind { get; private set; }
     public Option<Purpose> Purpose { get; private set; }
     public Option<Protocol> Protocol { get; private set; }
+    /// <summary>Where the flow goes on the target, for a firewall rule; empty for a link that is no network flow (a mount, a library).</summary>
+    public Option<Port> Port { get; private set; }
+    public Option<Transport> Transport { get; private set; }
+    /// <summary>How the source authenticates, and with which account (D-14).</summary>
+    public Option<Authentication> Authentication { get; private set; }
+    public Option<AccountName> Account { get; private set; }
     public LinkState State { get; private set; }
 
     /// <summary>The stream id of Link for its key: the same key gives the same stream on every device.</summary>
@@ -29,17 +35,17 @@ public partial class Link : AggregateRoot<Link>
     /// Source needs target. Both components must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed);
     /// a removed one becomes active again, with its history.
     /// </summary>
-    public Result AddLink(Id<Component> source, Id<Component> target, Option<Purpose> purpose, Option<Protocol> protocol)
+    public Result AddLink(Id<Component> source, Id<Component> target, Option<Purpose> purpose, Option<Protocol> protocol, Option<Port> port, Transport? transport, Authentication? authentication, Option<AccountName> account)
     {
         if (State.RequireTransitionTo(LinkState.Active).TryGetValue(out Violation? notAllowed)) return notAllowed;
         if (source == target) return Error.Conflict(LinkErrors.SelfLink);
-        return Raise(new LinkAdded(purpose, protocol));
+        return Raise(new LinkAdded(purpose, protocol, port, transport.ToOption(), authentication.ToOption(), account));
     }
 
-    public Result ChangeLink(Option<Purpose> purpose, Option<Protocol> protocol)
+    public Result ChangeLink(Option<Purpose> purpose, Option<Protocol> protocol, Option<Port> port, Transport? transport, Authentication? authentication, Option<AccountName> account)
     {
         if (State != LinkState.Active) return Error.Conflict(LinkErrors.LinkRemoved);
-        return Raise(new LinkChanged(purpose, protocol));
+        return Raise(new LinkChanged(purpose, protocol, port, transport.ToOption(), authentication.ToOption(), account));
     }
 
     public Result RemoveLink()

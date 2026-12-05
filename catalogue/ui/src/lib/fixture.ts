@@ -34,6 +34,10 @@ export const link = (
     kind,
     purpose: null,
     protocol: null,
+    port: null,
+    transport: null,
+    authentication: null,
+    account: null,
     state,
 });
 export const framework = (id: string, name: string, majors: [string, string | null][]): FrameworkDetails => ({
