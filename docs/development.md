@@ -47,6 +47,13 @@ The build prints one warning, `ASPIRE010` (below); it does not stop anything. Th
 its object files read-only, so the AppHost and the server clear that before they delete a repository from an earlier run.
 If a process from the last run still holds a file there, the AppHost says so: stop it and run again.
 
+On Windows, start the terminal or the IDE **without** "Run as administrator". Elevated, Aspire 13.6.1 and later cannot start
+its orchestrator (DCP): it waits two minutes and fails with `TimeoutRejectedException` in `EnsureKubernetesAsync`, and DCP's
+log says `restricted file path traverses a reparse point` for every path
+([microsoft/dcp#296](https://github.com/microsoft/dcp/issues/296),
+[microsoft/aspire#20845](https://github.com/microsoft/aspire/issues/20845); fixed in DCP, not yet in an Aspire release).
+Moving `TEMP` does not help.
+
 The ports are fixed: `5173` and `5080` are the login's redirect URIs and `8080` is the issuer. Stop another process on
 them first.
 

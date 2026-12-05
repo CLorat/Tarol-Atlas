@@ -1,7 +1,7 @@
 <Project Sdk="Aspire.AppHost.Sdk/13.6.5">
   <!--
-    Development only: Atlas with login and editing on one machine (docs/development.md): PostgreSQL and Zitadel containers,
-    the Zitadel setup, a local git repository seeded with the example, and the Atlas server. Needs Docker. Not in
+    Development only: Atlas on one machine (docs/development.md): the server and Vite, and with login PostgreSQL and
+    Zitadel containers (Docker), the Zitadel setup and a local git repository seeded with the landscape. Not in
     Tarol.Atlas.slnx, so the product's build does not restore Aspire.
   -->
   <PropertyGroup>
