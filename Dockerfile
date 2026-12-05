@@ -17,7 +17,7 @@ RUN pnpm build
 # --- server ------------------------------------------------------------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS server
 WORKDIR /src
-COPY global.json nuget.config Directory.Build.props Directory.Packages.props Tarol.Atlas.slnx ./
+COPY global.json nuget.config Directory.Build.props Directory.Packages.props Tarol.Atlas.slnx .editorconfig ./
 COPY eng/ eng/
 RUN eng/tarol-feed.sh
 COPY src/ src/
