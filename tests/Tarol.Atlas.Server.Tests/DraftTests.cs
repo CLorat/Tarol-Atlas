@@ -376,6 +376,32 @@ public sealed class DraftTests : IAsyncDisposable
         throw new InvalidOperationException($"the stream ended before a {type} event");
     }
 
+    [Fact]
+    public async Task The_Code_Editor_Gets_Completion_Hover_And_Checks_On_Unsaved_Text()
+    {
+        var host = await StartAsync();
+        var id = (await OpenAsync(host))["id"]!.GetValue<string>();
+        string Body(string text, int offset, string path = "elements.atlas") =>
+            new JsonObject { ["path"] = path, ["text"] = text, ["offset"] = offset }.ToJsonString();
+        var text = Elements + "element cache {\n  zone \n}\n";
+        var cursor = text.IndexOf("zone \n}", StringComparison.Ordinal) + 5;
+
+        var completion = await Ok(await Send(host, HttpMethod.Post, $"/api/drafts/{id}/language/complete", TestUsers.Vera, Body(text, cursor)));
+        completion["from"]!.GetValue<int>().ShouldBe(cursor);
+        completion["items"]!.AsArray().Select(i => i!["label"]!.GetValue<string>()).ShouldBe(["dmz", "app"]);
+
+        var hover = await Ok(await Send(host, HttpMethod.Post, $"/api/drafts/{id}/language/hover", TestUsers.Vera, Body(text, text.IndexOf("zone app", StringComparison.Ordinal) + 6)));
+        hover["markdown"]!.GetValue<string>().ShouldStartWith("**zone `app`**");
+        hover["definition"]!["file"]!.GetValue<string>().ShouldBe("zones.atlas");
+        (await Send(host, HttpMethod.Post, $"/api/drafts/{id}/language/hover", TestUsers.Vera, Body(text, text.IndexOf("\n\n", StringComparison.Ordinal) + 1)))
+            .StatusCode.ShouldBe(HttpStatusCode.NoContent, "an empty line");
+
+        var problems = await Ok(await Send(host, HttpMethod.Post, $"/api/drafts/{id}/language/check", TestUsers.Vera, Body(text, 0)));
+        problems.AsArray().ShouldContain(p => p!["message"]!.GetValue<string>().Contains("cache", StringComparison.Ordinal));
+        (await Send(host, HttpMethod.Post, $"/api/drafts/{id}/language/check", TestUsers.Vera, Body(text, 0, "../etc/passwd.atlas"))).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await Send(host, HttpMethod.Post, $"/api/drafts/{id}/language/check", null, Body(text, 0))).StatusCode.ShouldBe(HttpStatusCode.OK, "no provider in these tests: everyone reads");
+    }
+
     private static async Task WaitUntil(Func<bool> condition, string what) => await WaitUntilAsync(() => Task.FromResult(condition()), what);
 
     private static async Task WaitUntilAsync(Func<Task<bool>> condition, string what)

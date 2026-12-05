@@ -85,9 +85,55 @@ public static class DraftApi
             .AddEndpointFilter(AuthSetup.RequireEditor)
             .Produces<DraftInfo>(contentType: "application/json")
             .WithSummary("Save / PR: push the branch and open (or update) the pull request; the session is then submitted");
+        MapLanguage(drafts);
         drafts.MapGet("/{id}/events", Events).ExcludeFromDescription();
         return api;
     }
+
+    /// <summary>
+    /// The code editor's language service on a session (ADR-003 §5): the editor's unsaved text of one file with the session's
+    /// other files. Nothing is changed, so the viewer role is enough.
+    /// </summary>
+    private static void MapLanguage(RouteGroupBuilder drafts)
+    {
+        var language = drafts.MapGroup("/{id}/language");
+        language.MapPost("/complete", (string id, DraftStore store, LanguageRequest body, CancellationToken ct) =>
+                WithFiles(id, store, body, files => TypedResults.Json(
+                    Analysis.CodeEditor.LanguageService.Complete(files, body.Path, body.Text, body.Offset), DraftJson.Default.CompletionList), ct))
+            .Produces<Analysis.CodeEditor.CompletionList>(contentType: "application/json")
+            .WithSummary("Completion at the cursor: properties, values and the ids of the landscape's items");
+        language.MapPost("/hover", (string id, DraftStore store, LanguageRequest body, CancellationToken ct) =>
+                WithFiles(id, store, body, files => Analysis.CodeEditor.LanguageService.Hover(files, body.Path, body.Text, body.Offset) is { } hover
+                    ? TypedResults.Json(hover, DraftJson.Default.HoverInfo)
+                    : TypedResults.NoContent(), ct))
+            .Produces<Analysis.CodeEditor.HoverInfo>(contentType: "application/json").Produces(StatusCodes.Status204NoContent)
+            .WithSummary("What the word at the cursor is: a property, or the item a reference names");
+        language.MapPost("/definition", (string id, DraftStore store, LanguageRequest body, CancellationToken ct) =>
+                WithFiles(id, store, body, files => Analysis.CodeEditor.LanguageService.Definition(files, body.Path, body.Text, body.Offset) is { } at
+                    ? TypedResults.Json(at, DraftJson.Default.SourceLocation)
+                    : TypedResults.NoContent(), ct))
+            .Produces<Analysis.CodeEditor.SourceLocation>(contentType: "application/json").Produces(StatusCodes.Status204NoContent)
+            .WithSummary("Where the item named at the cursor is declared");
+        language.MapPost("/check", (string id, DraftStore store, TimeProvider time, LanguageRequest body, CancellationToken ct) =>
+                WithFiles(id, store, body, files => TypedResults.Json(
+                    Analysis.CodeEditor.LanguageService.Check(files, body.Path, body.Text, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime)),
+                    DraftJson.Default.ListFileProblem), ct))
+            .Produces<List<Analysis.CodeEditor.FileProblem>>(contentType: "application/json")
+            .WithSummary("Syntax errors and findings of the unsaved file, checked with the whole landscape");
+    }
+
+    private static Task<IResult> WithFiles(string id, DraftStore store, LanguageRequest body,
+        Func<IReadOnlyDictionary<string, string>, IResult> handler, CancellationToken ct) =>
+        Run(async () =>
+        {
+            if (string.IsNullOrWhiteSpace(body.Path) || !Language.LandscapeLoader.IsLandscapeFile(body.Path) || body.Path.Contains("..", StringComparison.Ordinal))
+            {
+                return new Problem(StatusCodes.Status400BadRequest, "Source.InvalidPath", $"{body.Path} is not a landscape file name.");
+            }
+
+            var snapshot = await store.SnapshotAsync(id, ct).ConfigureAwait(false);
+            return handler(snapshot.Files);
+        });
 
     private static AtlasUser User(HttpContext http) =>
         AtlasUser.From(http.User) ?? throw new DraftException(StatusCodes.Status401Unauthorized, "Auth.LoginRequired", "Log in to edit.");

@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Tarol.Atlas.Analysis.Model;
 using Tarol.Atlas.Language;
+using Tarol.Atlas.Language.Services;
 
 namespace Tarol.Atlas.Analysis;
 
@@ -23,21 +24,14 @@ public static partial class Resolver
     [GeneratedRegex(@"\{(\w+)\}")]
     private static partial Regex PlaceholderRe();
 
-    private static readonly string[] Trust = ["untrusted", "partner", "low", "medium", "high", "restricted"];
-    private static readonly string[] ExposureValues = ["public", "partner", "internal", "private"];
-    private static readonly string[] Protocols = ["tcp", "udp", "icmp", "any"];
-
-    internal static readonly string[] Kinds =
-    [
-        "person", "external", "system", "service", "webapp", "database", "queue", "cache", "storage",
-        "loadbalancer", "gateway", "firewall", "host", "vm", "cluster", "namespace", "container", "function", "saas",
-        "fileshare", "directory", "security", "monitoring", "backup", "mail", "proxy", "router", "switch", "vpn",
-        "printer", "scanner", "device", "laptop", "desktop", "smartphone", "tablet",
-    ];
-
-    private static readonly string[] DeviceKinds = ["laptop", "desktop", "smartphone", "tablet", "scanner", "device"];
+    // the allowed values live in the language's vocabulary (completion offers the same lists)
+    private static readonly IReadOnlyList<string> Trust = Vocabulary.Trust;
+    private static readonly IReadOnlyList<string> ExposureValues = Vocabulary.Exposure;
+    private static readonly IReadOnlyList<string> Protocols = Vocabulary.Protocols;
+    internal static readonly IReadOnlyList<string> Kinds = Vocabulary.ElementKinds;
+    private static readonly IReadOnlyList<string> DeviceKinds = Vocabulary.DeviceKinds;
     private static readonly string[] SystemPalette = ["#2563eb", "#db2777", "#059669", "#d97706", "#7c3aed", "#0891b2", "#dc2626", "#4f46e5", "#65a30d", "#c2410c"];
-    private static readonly string[] ConnectionTypes = ["sync", "async", "data", "replication", "management", "monitoring", "auth", "dns", "backup"];
+    private static readonly IReadOnlyList<string> ConnectionTypes = Vocabulary.ConnectionTypes;
     private static readonly string[] RiskStatus = ["open", "mitigating", "accepted", "closed"];
     private static readonly string[] RiskLevels = ["low", "medium", "high", "critical"];
     private static readonly string[] Redundancies = ["none", "active-passive", "active-active", "cluster"];

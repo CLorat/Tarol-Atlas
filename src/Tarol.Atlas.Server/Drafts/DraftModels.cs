@@ -220,6 +220,12 @@ public sealed record SubmitDraft(string? Rollback, string? Risk = null);
 /// <summary>What Save / PR would send: the host, the title, the description and the change risk.</summary>
 public sealed record PullRequestPreview(string Host, string Title, string Description, string Risk, List<string> Labels);
 
+/// <summary>
+/// <c>POST /api/drafts/{id}/language/{complete|hover|definition|check}</c>: a file of the session as the code editor holds it
+/// (unsaved), and the cursor (a UTF-16 offset).
+/// </summary>
+public sealed record LanguageRequest(string Path, string Text, int Offset = 0);
+
 /// <summary><c>GET /api/drafts/{id}/impact</c>.</summary>
 public sealed record ImpactResponse(ImpactReport Report, string Markdown, string Base, string Revision);
 
@@ -239,4 +245,9 @@ public sealed record ImpactResponse(ImpactReport Report, string Markdown, string
 [JsonSerializable(typeof(AuthInfo))]
 [JsonSerializable(typeof(SubmitDraft))]
 [JsonSerializable(typeof(PullRequestPreview))]
+[JsonSerializable(typeof(LanguageRequest))]
+[JsonSerializable(typeof(Analysis.CodeEditor.CompletionList))]
+[JsonSerializable(typeof(Analysis.CodeEditor.HoverInfo))]
+[JsonSerializable(typeof(Analysis.CodeEditor.SourceLocation))]
+[JsonSerializable(typeof(List<Analysis.CodeEditor.FileProblem>))]
 public sealed partial class DraftJson : JsonSerializerContext;
