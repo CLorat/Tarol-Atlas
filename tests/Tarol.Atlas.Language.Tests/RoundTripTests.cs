@@ -102,4 +102,45 @@ public sealed class RoundTripTests
         Printer.Word(value).ShouldBe(written);
         ParseClean($"element e {{ description {written} }}").Items("elements")[0].Str("description").ShouldBe(value);
     }
+
+    private static string Constructs => Path.Combine(RepoRoot, "tests", "fixtures", "constructs");
+
+    [Fact]
+    public void Formatter_Leaves_The_Other_Constructs_Unchanged()
+    {
+        foreach (var path in Directory.GetFiles(Constructs, "*.atlas"))
+        {
+            var text = File.ReadAllText(path);
+            Printer.Print(ParseClean(text)).ShouldBe(text);
+        }
+    }
+
+    /// <summary>The example and tests/fixtures/constructs together declare every construct, so the formatter tests cover each.</summary>
+    [Fact]
+    public void The_Example_And_Fixtures_Use_Every_Construct()
+    {
+        var seen = new HashSet<TypeDef>();
+        foreach (var file in LandscapeLoader.LoadFolder(Example).Files.Concat(LandscapeLoader.LoadFolder(Constructs).Files))
+        {
+            Visit(file.Root, Schema.File, seen);
+        }
+
+        var all = typeof(Schema).GetProperties().Where(p => p.PropertyType == typeof(TypeDef)).Select(p => (TypeDef)p.GetValue(null)!);
+        all.Where(t => !seen.Contains(t)).Select(t => t.Name).ShouldBeEmpty();
+
+        static void Visit(MapNode map, TypeDef type, HashSet<TypeDef> seen)
+        {
+            seen.Add(type);
+            foreach (var e in map.Entries)
+            {
+                if (type.ByKey(e.Key) is { Type: { } inner })
+                {
+                    foreach (var m in e.Value is ListNode l ? l.Items.OfType<MapNode>() : e.Value is MapNode one ? [one] : [])
+                    {
+                        Visit(m, inner, seen);
+                    }
+                }
+            }
+        }
+    }
 }
