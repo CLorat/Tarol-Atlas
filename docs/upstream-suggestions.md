@@ -23,6 +23,10 @@ around inside the frameworks.
    [upstream/tarol-app-events.md](upstream/tarol-app-events.md) (backend-defined typed events, an injectable publisher, keyed
    topics with per-key authorization, `x-tarol-topics`, a Svelte keyed subscribe). Until it lands Atlas uses its server-sent
    events (`/api/events`), extended per session, behind one interface so the switch is local.
+6. **Token claims for display names.** Zitadel's JWT access tokens carry `sub` and the roles but no `name`/`email`; an app
+   that records who changed something must call userinfo. Atlas does it once per user with a ten-minute cache
+   (`Auth/UserInfo.cs`, on `JwtBearerEvents.OnTokenValidated`). If `Tarol.Security.Zitadel` resolves the user's display
+   name, Atlas would use that instead.
 
 ## Tarol-Svelte
 
@@ -38,3 +42,14 @@ around inside the frameworks.
    `#0284c7`, green `#16a34a`) are below 4.5:1 as text on white; Atlas darkens them only where they are text
    (`ui/src/lib/view/contrast.ts`). If the design tokens define status colours, a text variant of each with ≥ 4.5:1 would
    save every app this step. [unverified] whether Tarol-Svelte's tokens have the same issue – not measured.
+4. **An Entra ID preset in `@clorat/tarol-oidc`** (milestone 2). The package has a Zitadel preset (scopes, roles claim);
+   Microsoft Entra ID needs the API scope `api://<app>/.default` and reads app roles from `roles`. Atlas passes the scopes
+   from `GET /api/auth` to the generic `createOidc` (`ui/src/lib/auth.ts`). Suggestion: `entra({ tenant, clientId,
+   apiScope })` next to `zitadel()`.
+5. **`restore()`'s reachability probe shows as a console error.** Before the silent `prompt=none` redirect, `restore()` sends
+   a bare `HEAD` to the authorization endpoint; Zitadel answers `400`, which is "reachable" for the library but logged by the
+   browser as "Failed to load resource" on every reload. [verified] in the Atlas AppHost (eng/apphost.sh). Suggestion: probe
+   the discovery document (already fetched, answers `200`) or send the probe with `mode: 'no-cors'`.
+6. **The Zitadel preset asks for no `profile`/`email` scope.** Zitadel's access tokens carry no name; a backend that shows
+   who changed something reads it from userinfo, which answers only what the token's scopes allow. Atlas adds `profile` and
+   `email` through the preset's `scopes` option. Suggestion: mention it in the preset's docs (or a `profile: true` option).

@@ -19,7 +19,7 @@
     });
 </script>
 
-{#if auth?.kind === 'ready'}
+{#if auth?.kind === 'ready' && auth.info.roles.length > 0}
     <App {auth} />
 {:else}
     <ThemeRoot theme="light">
@@ -37,6 +37,17 @@
                         >
                             Try again
                         </button>
+                    </div>
+                {:else if auth?.kind === 'ready'}
+                    {@const ready = auth}
+                    <div class="card" role="alert">
+                        <h1>No access to Tarol Atlas</h1>
+                        <p>
+                            You are logged in as <strong>{ready.info.user?.name ?? 'unknown'}</strong>, but your account
+                            has neither the viewer nor the editor role. Ask your administrator for one, then log in
+                            again.
+                        </p>
+                        {#if ready.logout}<button class="primary" onclick={ready.logout}>Log out</button>{/if}
                     </div>
                 {:else if auth?.kind === 'login'}
                     <div class="card">

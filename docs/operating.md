@@ -49,6 +49,55 @@ another user (a mounted volume).
 If the source cannot be read (network, credentials, missing folder), the last good state stays served and `GET
 /api/landscape` reports `loadError`; the web app shows it. Errors *in* the files are findings, not load errors.
 
+## Login and roles
+
+Without an identity provider (`Atlas:Auth:Provider` = `none`, the default) everyone who reaches the server reads the landscape
+and nobody edits. With one, **nothing is readable without a login** (ADR-003): every `/api` call needs a token with the viewer
+or the editor role; only `GET /api/auth` (what the web app needs to log in), `POST /api/webhook` (its own secret) and the
+health endpoints are open. The web app logs in with the authorization code flow and PKCE; it is a public client, so there is
+no client secret anywhere. Tokens stay in the browser's memory.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Atlas:Auth:Provider` | `none` | `none`, `zitadel` or `entra`. Anything else stops the start. |
+| `Atlas:Auth:Authority` | – | The issuer, exactly as in the tokens: Zitadel's URL, or `https://login.microsoftonline.com/<tenant>/v2.0`. |
+| `Atlas:Auth:Audience` | – | The API's audience: Zitadel's project id; Entra's application id URI (`api://atlas`) or client id. |
+| `Atlas:Auth:ProjectFile` | – | Zitadel: a file holding the project id, used when `Audience` is empty (a setup step writes it). |
+| `Atlas:Auth:ClientId` | – | The web app's client id. |
+| `Atlas:Auth:Scopes` | – | Extra scopes the web app asks for; Entra: `api://atlas/.default`. |
+| `Atlas:Auth:Roles:Viewer` / `:Editor` | `viewer` / `editor` | The role values that mean viewer and editor. |
+| `Atlas:Auth:AllowHttp` | `false` | Accept an issuer on plain http. Local development only. |
+
+The roles are read from the `roles` or `role` claim (a value or an array) and from Zitadel's
+`urn:zitadel:iam:org:project:<id>:roles` claim. An editor is also a viewer. A logged-in user without either role sees "No
+access" and gets `403 Auth.NoRole` from the API. The name shown in commits and in an edit session comes from the token's
+`name` claim; Zitadel's access tokens have none, so Atlas asks the provider's userinfo endpoint once per user (cached for ten
+minutes).
+
+**Zitadel**: a project with the roles `viewer` and `editor` and "assert roles on authentication" on; an application of type
+*User Agent* (PKCE, authentication method *none*) with JWT access tokens, "add user roles to the access token" on, and the
+app's URL (e.g. `https://atlas.example.com/`, with the path base if any) as redirect and post-logout URI. Grant users the
+roles in the project. `Audience` is the project id.
+
+**Microsoft Entra ID**: one app registration for the API and the web app is enough:
+1. *Expose an API*: application id URI `api://atlas` (or keep the default `api://<client id>`).
+2. *App roles*: `Atlas.Viewer` and `Atlas.Editor`, allowed member types *Users/Groups*; assign them to users or groups under
+   *Enterprise applications → Users and groups*. Turn on *Assignment required* there so nobody else can sign in.
+3. *Authentication*: platform *Single-page application*, redirect URI the app's URL (`https://atlas.example.com/`).
+4. *Manifest*: `"accessTokenAcceptedVersion": 2`, so the issuer is the v2.0 endpoint configured as authority.
+
+```bash
+Atlas__Auth__Provider=entra
+Atlas__Auth__Authority=https://login.microsoftonline.com/<tenant id>/v2.0
+Atlas__Auth__Audience=<client id>          # v2 tokens carry the client id as audience
+Atlas__Auth__ClientId=<client id>
+Atlas__Auth__Scopes__0=api://atlas/.default
+Atlas__Auth__Roles__Viewer=Atlas.Viewer
+Atlas__Auth__Roles__Editor=Atlas.Editor
+```
+
+To try login and editing on one machine, see [development.md](development.md) (Zitadel under Aspire).
+
 ## Running it
 
 ### Container
@@ -105,7 +154,9 @@ Errors are RFC 9457 problems with a `code` (`Landscape.NotLoaded`, `View.Unknown
 | `GET /api/flows[?missing=true]`, `GET /api/flows.csv` | required firewall flows |
 | `GET /api/search?q=` | search by id, name, tag, technology, owner, IP address, network |
 | `GET /api/sources/{file}` | the text of a landscape file |
-| `GET /api/events` | server-sent events: `revision` after every reload |
+| `GET /api/events` | server-sent events: `revision` after every reload (with a provider the token goes in `?access_token=`, as `EventSource` cannot send headers; only `/events` paths accept it) |
+| `GET /api/auth` | the provider's login settings, the user and their roles, whether editing is possible |
+| `/api/drafts…` | edit sessions (editor role to change): see [ADR-003](adr/003-editing.md) |
 | `POST /api/webhook`, `POST /api/example` | reload now; load the example |
 | `GET /health/live`, `GET /health/ready` | liveness; readiness (a landscape is loaded) |
 

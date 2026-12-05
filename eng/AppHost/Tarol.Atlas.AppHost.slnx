@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Tarol.Atlas.AppHost.csproj" />
+  <Project Path="../ZitadelSetup/Tarol.Atlas.ZitadelSetup.csproj" />
+  <Project Path="../../src/Tarol.Atlas.Server/Tarol.Atlas.Server.csproj" />
+  <Project Path="../../src/Tarol.Atlas.Analysis/Tarol.Atlas.Analysis.csproj" />
+  <Project Path="../../src/Tarol.Atlas.Language/Tarol.Atlas.Language.csproj" />
+</Solution>

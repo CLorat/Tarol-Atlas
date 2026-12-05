@@ -34,6 +34,8 @@ public static class AuthSetup
         }
 
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme);
+        builder.Services.AddHttpClient(UserInfo.Client, c => c.Timeout = TimeSpan.FromSeconds(10));
+        builder.Services.AddSingleton<UserInfo>();
         authentication.AddJwtBearer(o =>
         {
             o.Authority = options.Authority;
@@ -59,6 +61,7 @@ public static class AuthSetup
 
                     return Task.CompletedTask;
                 },
+                OnTokenValidated = ctx => ctx.HttpContext.RequestServices.GetRequiredService<UserInfo>().EnrichAsync(ctx),
             };
         });
     }

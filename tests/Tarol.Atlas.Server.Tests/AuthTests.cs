@@ -22,6 +22,7 @@ public sealed class AuthTests : IAsyncDisposable
     private static readonly RsaSecurityKey Key = new(RSA.Create(2048)) { KeyId = "test" };
     private static readonly string[] EditorRoles = ["Atlas.Editor"];
     private static readonly System.Collections.Concurrent.ConcurrentBag<string> Failures = [];
+    private int _userInfoCalls;
     private WebApplication? _app;
     private HttpClient? _client;
 
@@ -50,7 +51,7 @@ public sealed class AuthTests : IAsyncDisposable
             b.Services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, o =>
             {
                 // the provider's metadata (issuer, signing keys) replaced by the local key; never fetched
-                o.Configuration = new OpenIdConnectConfiguration { Issuer = Issuer };
+                o.Configuration = new OpenIdConnectConfiguration { Issuer = Issuer, UserInfoEndpoint = "http://localhost/test/userinfo" };
                 o.ConfigurationManager = null;
                 o.TokenValidationParameters.IssuerSigningKey = Key;
                 o.Events.OnAuthenticationFailed = ctx =>
@@ -59,19 +60,23 @@ public sealed class AuthTests : IAsyncDisposable
                     return Task.CompletedTask;
                 };
             });
+            // the provider's userinfo endpoint, as Zitadel answers it for a token without a name
+            b.Services.AddHttpClient(Tarol.Atlas.Server.Auth.UserInfo.Client).ConfigurePrimaryHttpMessageHandler(() => new FakeUserInfo(this));
         });
         await _app.StartAsync(Token);
         _client = _app.GetTestClient();
         return _client;
     }
 
-    private static string Jwt(string audience, Dictionary<string, object> claims, string issuer = Issuer) =>
+    private static string Jwt(string audience, Dictionary<string, object> claims, string issuer = Issuer, bool named = true) =>
         new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = issuer,
             Audience = audience,
             Expires = DateTime.UtcNow.AddMinutes(5),
-            Claims = new Dictionary<string, object>(claims) { ["sub"] = "u1", ["name"] = "Jane Doe", ["email"] = "jane@example.com" },
+            Claims = named
+                ? new Dictionary<string, object>(claims) { ["sub"] = "u1", ["name"] = "Jane Doe", ["email"] = "jane@example.com" }
+                : new Dictionary<string, object>(claims) { ["sub"] = "u1" },
             SigningCredentials = new SigningCredentials(Key, SecurityAlgorithms.RsaSha256),
         });
 
@@ -128,6 +133,24 @@ public sealed class AuthTests : IAsyncDisposable
         };
         post.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         (await client.SendAsync(post, Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task A_Token_Without_A_Name_Is_Named_From_Userinfo_Once()
+    {
+        var client = await StartAsync("zitadel", "atlas-project");
+        var token = Jwt("atlas-project", ZitadelRoles("atlas-project", "editor"), named: false);
+
+        for (var i = 0; i < 3; i++)
+        {
+            var auth = JsonNode.Parse(await (await Get(client, "/api/auth", token)).Body())!;
+            auth["user"]!["name"]!.GetValue<string>().ShouldBe("Max Mustermann");
+            auth["user"]!["email"]!.GetValue<string>().ShouldBe("max@example.com");
+        }
+
+        _userInfoCalls.ShouldBe(1, "kept per user");
+        (await Get(client, "/api/auth", Jwt("atlas-project", [], named: true))).StatusCode.ShouldBe(HttpStatusCode.OK);
+        _userInfoCalls.ShouldBe(1, "a token with a name is not looked up");
     }
 
     [Fact]
@@ -192,5 +215,20 @@ public sealed class AuthTests : IAsyncDisposable
             .Message.ShouldContain("none, zitadel or entra");
         Should.Throw<InvalidOperationException>(() => AtlasServer.Build(["--Atlas:Auth:Provider=entra"]))
             .Message.ShouldContain("Authority");
+    }
+
+    private sealed class FakeUserInfo(AuthTests test) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref test._userInfoCalls);
+            var ok = request.RequestUri == new Uri("http://localhost/test/userinfo") && request.Headers.Authorization?.Scheme == "Bearer";
+            return Task.FromResult(ok
+                ? new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""{"sub":"u1","given_name":"Max","family_name":"Mustermann","preferred_username":"max","email":"max@example.com"}""", System.Text.Encoding.UTF8, "application/json"),
+                }
+                : new HttpResponseMessage(HttpStatusCode.Unauthorized));
+        }
     }
 }

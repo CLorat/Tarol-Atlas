@@ -29,6 +29,14 @@ export type AuthState =
     | { kind: 'ready'; info: AuthInfo; logout?: () => Promise<void> }
     | { kind: 'login'; info: AuthInfo; login: () => Promise<void>; error?: string };
 
+/** What a `prompt=none` request answers when the provider has no session or must ask the user (OIDC Core §3.1.2.6). */
+const SILENT_ERRORS = new Set([
+    'login_required',
+    'interaction_required',
+    'consent_required',
+    'account_selection_required',
+]);
+
 async function fetchInfo(token?: string | null): Promise<AuthInfo> {
     const response = await fetch(new URL('api/auth', document.baseURI), {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -42,13 +50,19 @@ async function oidcFor(info: AuthInfo): Promise<Oidc> {
     const common = {
         issuer: info.authority ?? '',
         clientId: info.clientId ?? '',
-        redirectUri: new URL('auth/callback', document.baseURI).href,
+        // the app itself is the callback (a URL with state and code or error): it works under any path base, and a deeper
+        // path would break the app's relative asset URLs
+        redirectUri: new URL('.', document.baseURI).href,
         postLogoutRedirectUri: new URL('.', document.baseURI).href,
         allowHttp: info.allowHttp === true,
     };
     if (info.provider === 'zitadel') {
         const { zitadel } = await import('@clorat/tarol-oidc/zitadel');
-        return createOidc(zitadel({ ...common, projectId: info.projectId ?? '' }));
+        // profile and email: the server reads the name for commits and presence from userinfo (Zitadel's access tokens
+        // carry none), and userinfo answers only what the token's scopes allow
+        return createOidc(
+            zitadel({ ...common, projectId: info.projectId ?? '', scopes: ['profile', 'email', ...info.scopes] }),
+        );
     }
     // Microsoft Entra ID: the API's scope (api://<app>/.default) gives an access token for the API with its app roles
     return createOidc({ ...common, scopes: ['openid', 'profile', 'email', 'offline_access', ...info.scopes] });
@@ -66,7 +80,15 @@ export async function startAuth(): Promise<AuthState> {
     const login = (): Promise<void> => oidc.login(location.pathname + location.search);
     const result = await oidc.handleRedirect();
     if (result.kind === 'signed-in') history.replaceState(null, '', result.returnTo);
-    if (result.kind === 'signed-out') return { kind: 'login', info, login, error: result.error };
+    if (result.kind === 'signed-out') {
+        // the silent attempt after a reload found no session at the provider: go on to its login page; other errors
+        // (access_denied, a broken callback) stay on the app's own login card, so there is no redirect loop
+        if (SILENT_ERRORS.has(result.error)) {
+            await oidc.login(result.returnTo);
+            return new Promise(() => undefined);
+        }
+        return { kind: 'login', info, login, error: result.error };
+    }
     if (!oidc.session()) {
         // tokens live in memory: after a reload ask the provider silently, once
         const restored = await oidc.restore(location.pathname + location.search);
