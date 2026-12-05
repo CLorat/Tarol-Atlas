@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <PackageReference Include="Aspire.Hosting.JavaScript" />
     <ProjectReference Include="../../src/Tarol.Atlas.Server/Tarol.Atlas.Server.csproj" />
     <ProjectReference Include="../ZitadelSetup/Tarol.Atlas.ZitadelSetup.csproj" />
   </ItemGroup>

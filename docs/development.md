@@ -3,7 +3,70 @@
 How to work on Atlas itself. Building and testing: [AGENTS.md](../AGENTS.md) and the CI workflow; running it in production:
 [operating.md](operating.md).
 
-## The web app against a server
+## Running it locally (Aspire)
+
+`eng/AppHost` starts everything with one command and shows it in the Aspire dashboard (`http://localhost:18888`): the
+server, the web app with hot reload and, with login, Zitadel. Everything starts fresh on each run.
+
+Once, before the first run (in Git Bash on Windows):
+
+```bash
+eng/tarol-feed.sh                            # the Tarol-Net packages Atlas uses, into artifacts/tarol-feed
+cd ui && corepack enable && pnpm install     # needs NODE_AUTH_TOKEN with read:packages (Tarol-Svelte is on GitHub Packages)
+```
+
+Then one of these (or F5 in Visual Studio or Rider with the profile `login` or `no-login`, or `aspire run` in `eng/AppHost`):
+
+```bash
+dotnet run --project eng/AppHost --launch-profile no-login     # no Docker: read-only, no login
+```
+
+```bash
+dotnet run --project eng/AppHost --launch-profile login        # login and editing with Zitadel (needs Docker)
+```
+
+```bash
+dotnet run --project eng/AppHost --launch-profile no-login -- --landscape ../my-landscape   # your own landscape folder
+```
+
+| Option | Default | What |
+|---|---|---|
+| `--login true\|false` | `true` | with login: PostgreSQL and Zitadel as containers, the Zitadel setup, a local git repository seeded with the landscape, Atlas with editing on; without: no containers, Atlas reads the folder in place and reloads when a file changes |
+| `--landscape <folder>` | `examples/webshop-fra1` | the landscape; with login it is copied into the repository, so your folder is never changed |
+| `--ui false` | | no Vite dev server; the server serves the web app as `pnpm build` wrote it (the automated check uses this) |
+
+| URL | What |
+|---|---|
+| `http://localhost:5173` | the web app (Vite, hot reload; proxies `/api` and `/tarol` to Atlas) – open this one |
+| `http://localhost:5080` | Atlas: the API, and the built web app if `pnpm build` ran |
+| `http://localhost:8080` | Zitadel (login only) |
+| `http://localhost:18888` | the Aspire dashboard: resources, logs, traces |
+
+The ports are fixed: `5173` and `5080` are the login's redirect URIs and `8080` is the issuer. Stop another process on
+them first.
+
+### With login
+
+| Resource | What |
+|---|---|
+| `postgres` | Zitadel's database |
+| `zitadel` | Zitadel v4.20.3 at `http://localhost:8080` (the issuer) |
+| `zitadel-setup` | `eng/ZitadelSetup`: the project with the roles `viewer` and `editor`, the web app (PKCE, redirects to `:5080` and `:5173`), test users, two machine users for scripts |
+| `atlas` | the server at `http://localhost:5080` with Zitadel and a local bare repository seeded with the landscape as its source |
+| `ui` | Vite at `http://localhost:5173` |
+
+| User | Roles |
+|---|---|
+| `jane`, `max` | viewer, editor |
+| `vera` | viewer |
+| `nora` | none (sees "No access") |
+
+Passwords are generated on each run, in `<temp>/tarol-atlas-dev/zitadel/users.txt` (`eng/apphost.sh` with
+`ATLAS_STAY_UP=1` also prints them). Open `http://localhost:5173`, log in, and open an edit session as Jane; log in as Max
+in a private window to edit in the same session. The session branches land in `<temp>/tarol-atlas-dev/landscape.git`
+(`git --git-dir=… log --all --oneline`).
+
+### Without Aspire
 
 ```bash
 dotnet run --project src/Tarol.Atlas.Server -- --urls http://localhost:5080 --Atlas:Source:Path=examples/webshop-fra1
@@ -12,34 +75,9 @@ cd ui && pnpm dev            # http://localhost:5173, /api proxied to :5080
 
 Without an identity provider everyone reads and nobody edits.
 
-## Login and editing on one machine (Aspire)
+## The automated check
 
-`eng/AppHost` starts what editing needs, fresh on every run (needs Docker and the .NET SDK):
-
-| Resource | What |
-|---|---|
-| `postgres` | Zitadel's database |
-| `zitadel` | Zitadel v4.20.3 at `http://localhost:8080` (the issuer) |
-| `zitadel-setup` | `eng/ZitadelSetup`: the project with the roles `viewer` and `editor`, the web app (PKCE, redirects to `:5080` and `:5173`), test users, two machine users for scripts |
-| `atlas` | the server at `http://localhost:5080` with Zitadel, the web app from `src/Tarol.Atlas.Server/wwwroot`, and a local bare repository seeded with the example as its source |
-
-```bash
-(cd ui && pnpm build)                        # the web app the server serves
-ATLAS_STAY_UP=1 eng/apphost.sh               # starts, waits, prints the users and passwords; Ctrl-C stops everything
-```
-
-| User | Roles |
-|---|---|
-| `jane`, `max` | viewer, editor |
-| `vera` | viewer |
-| `nora` | none (sees "No access") |
-
-Passwords are generated on each run and printed (also in `<temp>/tarol-atlas-dev/zitadel/users.txt`). Open
-`http://localhost:5080` (or `pnpm dev` for `http://localhost:5173`), log in, and open an edit session as Jane; log in as Max
-in a private window to edit in the same session. The session branches land in `<temp>/tarol-atlas-dev/landscape.git`
-(`git --git-dir=… log --all --oneline`). The Aspire dashboard is at `http://localhost:18888`.
-
-`eng/apphost.sh` without `ATLAS_STAY_UP` is the automated check. It tests these:
+`eng/apphost.sh` runs the AppHost with login and without Vite (`--ui false`, after `cd ui && pnpm build`) and tests these:
 * without a login, the API answers 401;
 * the viewer reads but cannot open a session;
 * the editor's name comes from userinfo;

@@ -97,8 +97,18 @@ cd ui && corepack enable && pnpm install && pnpm verify
 cd ui && pnpm e2e                        # Playwright on the real server and a copy of the example
 ```
 
-`pnpm dev` in `ui/` serves the app with hot reload and proxies `/api` to a server on port 5080. Login and editing with a
-local Zitadel under Aspire: `ATLAS_STAY_UP=1 eng/apphost.sh` ([docs/development.md](docs/development.md)). Conventions for
+Run it locally with one command (Aspire; the server, the web app with hot reload at <http://localhost:5173> and the
+dashboard at <http://localhost:18888>):
+
+```bash
+dotnet run --project eng/AppHost --launch-profile no-login     # read-only, no Docker
+```
+
+```bash
+dotnet run --project eng/AppHost --launch-profile login        # login and editing with a local Zitadel (Docker)
+```
+
+`-- --landscape <folder>` shows your own landscape; details in [docs/development.md](docs/development.md). Conventions for
 contributors and agents: [AGENTS.md](AGENTS.md).
 
 ## Status

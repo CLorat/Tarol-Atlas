@@ -11,7 +11,7 @@ export ASPNETCORE_URLS=http://localhost:18888 ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOIN
 dotnet build "$root/eng/AppHost/Tarol.Atlas.AppHost.csproj" -v q -nologo || exit 1
 [ -f "$root/src/Tarol.Atlas.Server/wwwroot/index.html" ] || { echo "build the web app first: (cd ui && pnpm build)"; exit 1; }
 limit=600; [ "${ATLAS_STAY_UP:-}" = 1 ] && limit=0
-( cd "$root/artifacts/bin/Tarol.Atlas.AppHost/debug" && exec timeout "$limit" dotnet Tarol.Atlas.AppHost.dll > "$log" 2>&1 ) &
+( cd "$root/artifacts/bin/Tarol.Atlas.AppHost/debug" && exec timeout "$limit" dotnet Tarol.Atlas.AppHost.dll --ui false > "$log" 2>&1 ) &
 apphost=$!
 trap 'kill $apphost 2>/dev/null; wait $apphost 2>/dev/null' EXIT
 for i in $(seq 1 300); do curl -sf http://localhost:5080/health/ready >/dev/null && break; sleep 1; done
