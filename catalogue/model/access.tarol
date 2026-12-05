@@ -2,7 +2,7 @@ context Landscape
 
 /// Reads the whole landscape and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read System, Component, Framework
+  can read System, Component, Framework, Link
 }
 
 /// Changes the landscape. Every change is an event with its actor and time.
@@ -12,5 +12,5 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent
   can execute UseFramework, DropFramework, AddLink, ChangeLink, RemoveLink, DecommissionComponent
   can execute RegisterFramework, RenameFramework, AddMajor, SetEndOfSupport, RemoveMajor
-  can read System, Component, Framework
+  can read System, Component, Framework, Link
 }

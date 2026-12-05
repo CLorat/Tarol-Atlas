@@ -37,8 +37,8 @@ Tarol-Svelte; no git storage. The prototype above stays as the functional refere
 
 | Step | Work | Status |
 |---|---|---|
-| 1 | Domain model (System, Component, Framework; links as records of the needing component) and the example landscape | proposed, waiting for the owner's review; `tarol check` passes **[verified]** |
-| 2 | Generate, build and test backend and client; write the upstream requests (L-01 … L-05, S-01, S-02) | not started |
+| 1 | Domain model (System, Component, Framework, Link: its own aggregate keyed by source, target and kind) and the example landscape | Link decided by the owner; `tarol check` passes **[verified]**; a trial generation found L-03 … L-05 |
+| 2 | Generate, build and test backend and client; write the upstream requests (L-01 … L-06, S-01, S-02) | not started |
 | 3 | Lists (systems, components, frameworks by major, databases and shares with their users), CSV | not started |
 | 4 | System map, then system detail with neighbours, findings and history | not started |
 

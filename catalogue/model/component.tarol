@@ -6,22 +6,13 @@ record FrameworkUse {
   major: MajorVersion
 }
 
-/// "This component needs that one": the needing component owns it. One link per target and kind.
-record Link {
-  target: Component
-  kind: LinkKind
-  purpose: Purpose?
-  protocol: Protocol?
-}
-
-/// A deployable part of exactly one system. Its links are what it needs; what needs it is read from the others' links.
+/// A deployable part of exactly one system. What it needs and what needs it are Link aggregates.
 aggregate Component {
   system: System
   name: ComponentName
   kind: ComponentKind
   description: Description?
   frameworks: List<FrameworkUse>
-  links: List<Link>
 
   states
     Active initial en "Active" de "Aktiv",
@@ -48,34 +39,9 @@ aggregate Component {
     major: MajorVersion
     remove frameworks where f => f.framework == event.framework and f.major == event.major
   }
-  /// linkKind, not kind: a same-name field would set the component's own kind.
-  event LinkAdded {
-    target: Component
-    linkKind: LinkKind
-    purpose: Purpose?
-    protocol: Protocol?
-    add links { target <- event.target  kind <- event.linkKind  purpose <- event.purpose  protocol <- event.protocol }
-  }
-  event LinkChanged {
-    target: Component
-    linkKind: LinkKind
-    purpose: Purpose?
-    protocol: Protocol?
-    update links where l => l.target == event.target and l.kind == event.linkKind {
-      purpose <- event.purpose
-      protocol <- event.protocol
-    }
-  }
-  event LinkRemoved {
-    target: Component
-    linkKind: LinkKind
-    remove links where l => l.target == event.target and l.kind == event.linkKind
-  }
   event Decommissioned { -> Decommissioned }
 
   error ComponentDecommissioned conflict en "The component is decommissioned; it can't be changed." de "Die Komponente ist stillgelegt und kann nicht mehr geändert werden."
-  error LinkExists conflict en "The component already has this link; change it instead." de "Die Komponente hat diese Verbindung schon; bitte ändern."
-  error UnknownLink notFound en "The component has no such link." de "Die Komponente hat diese Verbindung nicht."
 }
 
 /// A new component of a system. The system must exist ([Read]); that it is not retired is reported, not refused (upstream L-01).
@@ -139,52 +105,13 @@ command DropFramework on Component {
   emits FrameworkDropped { framework <- input.framework  major <- input.major }
 }
 
-/// This component needs the target. The target must exist ([Read]).
-command AddLink on Component {
-  target: Component
-  linkKind: LinkKind
-  purpose: Purpose?
-  protocol: Protocol?
-  reads Component at input.target
-  guard active: state == Active raises ComponentDecommissioned
-  guard newLink: not any(links, l => l.target == input.target and l.kind == input.linkKind) raises LinkExists
-  emits LinkAdded {
-    target <- input.target
-    linkKind <- input.linkKind
-    purpose <- input.purpose
-    protocol <- input.protocol
-  }
-}
-
-command ChangeLink on Component {
-  target: Component
-  linkKind: LinkKind
-  purpose: Purpose?
-  protocol: Protocol?
-  guard active: state == Active raises ComponentDecommissioned
-  guard known: any(links, l => l.target == input.target and l.kind == input.linkKind) raises UnknownLink
-  emits LinkChanged {
-    target <- input.target
-    linkKind <- input.linkKind
-    purpose <- input.purpose
-    protocol <- input.protocol
-  }
-}
-
-command RemoveLink on Component {
-  target: Component
-  linkKind: LinkKind
-  skip when not any(links, l => l.target == input.target and l.kind == input.linkKind)
-  emits LinkRemoved { target <- input.target  linkKind <- input.linkKind }
-}
-
-/// The component is switched off. Its links and frameworks stay in its history; links to it are reported.
+/// The component is switched off. Its frameworks stay in its history; its links, and links to it, are reported until removed.
 command DecommissionComponent on Component {
   transitions Active -> Decommissioned
   emits Decommissioned { }
 }
 
-/// A component with its frameworks and links.
+/// A component with its frameworks.
 view ComponentDetails of Component {
   shows all
 }

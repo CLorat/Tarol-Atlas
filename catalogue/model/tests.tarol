@@ -58,25 +58,52 @@ test EndOfSupportOfAKnownMajor {
   then error UnknownMajor
 }
 
-/// A link is declared once per target and kind; changing it needs it to exist.
-test LinkOncePerTargetAndKind {
+/// A link exists once per source, target and kind: its key is its id.
+test LinkOncePerSourceTargetAndKind {
   given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddLink { target <- db linkKind <- ReadsWrites protocol <- "TCP/5432" } on api by erik
-  when AddLink { target <- db linkKind <- ReadsWrites } on api by erik
-  then error LinkExists
-  when ChangeLink { target <- db linkKind <- Reads } on api by erik
-  then error UnknownLink
+  given AddLink { source <- api target <- db kind <- ReadsWrites protocol <- "TCP/5432" } by erik
+  when AddLink { source <- api target <- db kind <- ReadsWrites } by erik
+  then error "LinkState.NotAllowed"
 }
 
-/// A decommissioned component takes no new links.
+/// A removed link comes back as itself.
+test RemovedLinkIsAddedAgain {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given AddLink { source <- api target <- db kind <- Reads } by erik
+  given RemoveLink { source <- api target <- db kind <- Reads } by erik
+  when AddLink { source <- api target <- db kind <- Reads purpose <- "orders" } by erik
+  then emits LinkAdded { purpose <- "orders" }
+}
+
+/// A removed link isn't changed.
+test RemovedLinkIsNotChanged {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given AddLink { source <- api target <- db kind <- Reads } by erik
+  given RemoveLink { source <- api target <- db kind <- Reads } by erik
+  when ChangeLink { source <- api target <- db kind <- Reads protocol <- "TCP/5432" } by erik
+  then error LinkRemoved
+}
+
+/// A component doesn't need itself.
+test NoSelfLink {
+  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  when AddLink { source <- api target <- api kind <- Calls } by erik
+  then error SelfLink
+}
+
+/// A decommissioned component can't be renamed.
 test DecommissionedComponentIsNotChanged {
   given PlanSystem { name <- "Archive" criticality <- Medium } by erik -> archive
-  given AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik -> web
-  given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik -> share
-  given DecommissionComponent on web by erik
-  when AddLink { target <- share linkKind <- Mounts } on web by erik
+  given AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
+  given DecommissionComponent by erik
+  when RenameComponent { name <- "archive-ui" } by erik
   then error ComponentDecommissioned
 }
 
