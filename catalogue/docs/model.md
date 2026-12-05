@@ -117,7 +117,7 @@ detail.
 | [Tarol-Net 01](upstream/tarol-net-01-unique-keys.md), [Tarol-Language 03](upstream/tarol-language-03-unique.md) | unique names | open; `duplicate-name` finding meanwhile (goes when done) |
 | [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | open; blocks "frameworks by major" as a server-side list |
 | [Tarol-Language 05](upstream/tarol-language-05-reserved-names.md) | refuse type names that hide a .NET namespace | open; worked around by D-7 |
-| [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | generated contexts fixed by Tarol-Language D-27 (on its session branch, not merged yet); open for hand-written contexts and docs |
+| [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | generated contexts fixed by Tarol-Language D-29 (open as CLorat/Tarol-Language#4); open for hand-written contexts and docs |
 | [Tarol-Svelte 01](upstream/tarol-svelte-01-list-screen.md) | a list screen: rows in memory, client sort, clearable filters, CSV | open; stop-gaps in `ui/src/lib` (`rows-list.ts`, `table.ts`, `ListScreen.svelte`) |
 | [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | open; the browser joins the lists (`ui/src/lib/landscape.ts`) |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
