@@ -278,7 +278,7 @@ CodeMirror is imported here, so it only loads when an editor opens the panel.
         width: min(820px, calc(100% - 100px));
         display: flex;
         flex-direction: column;
-        z-index: 5;
+        z-index: 7; /* above the zoom buttons */
     }
     .code-body {
         flex: 1;

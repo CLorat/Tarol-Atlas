@@ -1068,6 +1068,8 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                 {#if session}
                     <SessionBar
                         draft={session}
+                        left={54 + (leftOpen ? 342 : 0)}
+                        right={selection ? 412 : 0}
                         readOnly={sessionReadOnly}
                         host={auth.info.pullRequests}
                         codeOpen={showCode}

@@ -11,6 +11,9 @@ status (read-only, with its link), and the actions: code, impact, Save / PR, dis
         readOnly: boolean;
         /** Where Save / PR opens the pull request (`none`: nowhere). */
         host: string;
+        /** Space kept free on the left (the rail and its panels) and on the right (the sidebar). */
+        left?: number;
+        right?: number;
         codeOpen: boolean;
         impactOpen: boolean;
         oncode: () => void;
@@ -19,8 +22,20 @@ status (read-only, with its link), and the actions: code, impact, Save / PR, dis
         ondiscard: () => void;
         onleave: () => void;
     }
-    let { draft, readOnly, host, codeOpen, impactOpen, oncode, onimpact, onsubmit, ondiscard, onleave }: Props =
-        $props();
+    let {
+        draft,
+        readOnly,
+        host,
+        left = 54,
+        right = 0,
+        codeOpen,
+        impactOpen,
+        oncode,
+        onimpact,
+        onsubmit,
+        ondiscard,
+        onleave,
+    }: Props = $props();
 
     const pr = $derived(draft.pullRequest);
     const closed = $derived(draft.status === 'merged' || draft.status === 'discarded');
@@ -40,7 +55,7 @@ status (read-only, with its link), and the actions: code, impact, Save / PR, dis
     };
 </script>
 
-<div class="session-bar" role="region" aria-label="Edit session">
+<div class="session-bar" role="region" aria-label="Edit session" style:left="{left}px" style:right="{right}px">
     <span class="session-title" title={draft.reason}>
         ✎ <b>{draft.title}</b>
         <span class="muted small">
@@ -99,8 +114,6 @@ status (read-only, with its link), and the actions: code, impact, Save / PR, dis
     .session-bar {
         position: absolute;
         top: 8px;
-        left: 0;
-        right: 0;
         margin: 0 auto;
         width: fit-content;
         z-index: 5;
@@ -112,7 +125,6 @@ status (read-only, with its link), and the actions: code, impact, Save / PR, dis
         border-radius: 10px;
         padding: 6px 10px;
         box-shadow: 0 6px 24px rgba(15, 23, 42, 0.1);
-        max-width: calc(100% - 120px);
         flex-wrap: wrap;
     }
     .session-title {
