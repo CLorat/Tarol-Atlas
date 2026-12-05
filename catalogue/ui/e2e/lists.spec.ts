@@ -1,0 +1,54 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+// The lists on the seeded example landscape (catalogue/seed/example-landscape.json).
+const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
+const column = async (page: Page, index: number): Promise<string[]> =>
+    (await rows(page).locator(`td:nth-child(${index})`).allTextContents()).map((s) => s.trim());
+
+test('systems: filter by criticality, sort by components', async ({ page }) => {
+    await page.goto('/#/systems');
+    await expect(rows(page)).toHaveCount(8);
+    await page.getByLabel('Criticality').selectOption({ label: 'Critical' });
+    await expect(page.getByText('3 of 8')).toBeVisible();
+    expect(await column(page, 1)).toEqual(['ERP', 'Integration Platform', 'Webshop']);
+
+    await page.getByRole('button', { name: 'Components' }).click();
+    expect(await column(page, 1)).toEqual(['Webshop', 'ERP', 'Integration Platform']);
+
+    await page.getByLabel('Criticality').selectOption({ label: 'All' });
+    await expect(rows(page)).toHaveCount(8);
+});
+
+test('components: what a component needs and what needs it', async ({ page }) => {
+    await page.goto('/#/components');
+    await expect(rows(page)).toHaveCount(29);
+    await page.getByLabel('Search').fill('shop-db');
+    // shop-api needs shop-db, so the search finds both rows
+    await expect(rows(page)).toHaveCount(2);
+    const row = rows(page).filter({ has: page.getByRole('gridcell', { name: 'shop-db', exact: true }) });
+    await expect(row).toContainText('PostgreSQL 16');
+    await expect(row).toContainText('Webshop/shop-api (reads and writes)');
+});
+
+test('frameworks by major: ended support first', async ({ page }) => {
+    await page.goto('/#/majors');
+    await expect(rows(page).first()).toContainText('Ended');
+    await page.getByLabel('Support').selectOption({ label: 'Ended' });
+    for (const support of await column(page, 5)) expect(support).toBe('Ended');
+});
+
+test('CSV holds exactly the rows shown', async ({ page }) => {
+    await page.goto('/#/stores');
+    await page.getByLabel('Kind').selectOption({ label: 'File share' });
+    const shown = await rows(page).count();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download CSV' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('databases-and-shares.csv');
+    const text = (await readFile(await file.path(), 'utf8')).replace(/^\uFEFF/, '');
+    const lines = text.trimEnd().split('\r\n');
+    expect(lines[0]).toBe('System,Name,Kind,Engine,Used by,Other systems');
+    expect(lines).toHaveLength(shown + 1);
+    for (const line of lines.slice(1)) expect(line).toContain('File share');
+});
