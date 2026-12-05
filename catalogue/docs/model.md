@@ -1,13 +1,14 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Status: **proposed**, checked with `tarol check` (no errors) **[verified]**, not yet
-generated.
+Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (request
+01), built against Tarol-Net 0.1.0-preview.10 with warnings as errors, its 13 model tests pass through the change pipeline,
+and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **System** | name, owner?, description?, criticality, documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, ChangeCriticality, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name, owner?, description?, criticality, documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, ChangeCriticality, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name, kind, description?, frameworks (framework + major) | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Use/DropFramework, Decommission |
 | **Link** | source, target (components), kind, purpose?, protocol?; id derived from source + target + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
@@ -74,16 +75,17 @@ Reported (computed over the read models, application code):
 Expected on the seed: 2× component-of-retired-system, 3× component-of-retiring-system, 1× link-to-retired,
 1× link-to-retiring, 12× major-out-of-support (as of 2026-12-05), 1× unused-share **[unverified]**: counted by hand.
 
-## Upstream candidates (checked against the code; requests are written in step 2 when generation confirms them)
+**D-7 The aggregate is `SoftwareSystem`, not `System`** (the C4 model's term): a C# type `System` hides the `System` namespace
+in every file of the context, generated and hand-written. Commands, lists and screens keep "System" (`PlanSystem`, `Systems`).
 
-| # | Repo | Need | Check |
-|---|---|---|---|
-| L-01 | Tarol-Language | guards read a `reads` aggregate's fields (`guard: System.state != Retired`) | `reads` exists; the guard scope doesn't include it (`build.ts`) **[verified by reading]**; "reading another aggregate's fields" is listed as not yet in the language |
-| L-02 | Tarol-Language + Tarol-Net | unique names (`unique name raises …`) | planned (`framework-changes.md` N-7); no `Unique` in Tarol-Net **[verified by reading]** |
-| L-03 | Tarol-Language | an aggregate reference in a list row is a `Guid` column (filter `source`, `target`, `system`) | the row gets `Id<Component>`, which Tarol.Queries maps to no column (`Discovery.Column`), so it stays in the JSON and the filter can't work **[verified by reading]** |
-| L-04 | Tarol-Language (or Tarol-Net `IdPart`) | an enum in a key (`key source, target, kind`) | the generator writes `Id<Link>.Derive("link", source.Value, target.Value, kind)`; `IdPart` converts Guid, string, int, long, DateOnly, no enum: won't compile **[verified by reading]**. The enum's name, not its number, keeps ids stable when members are reordered |
-| L-05 | Tarol-Language | `then emits Added` in a test resolves to another aggregate's event of the same name; `tarol check` passes, `generate` crashes | reproduced with Link.Added and Component.Added **[verified]**; Link's events are named `LinkAdded` … meanwhile |
-| L-06 | Tarol-Language | the frameworks a component uses as a list column (Tarol-Net has array columns with set filters), for "frameworks by major" | refused today: "a column holds one value" **[verified by reading]** |
-| N-8 | Tarol-Net + Tarol-Language | fan-out: `Component.Decommissioned` removes its links | planned in `framework-changes.md` |
-| S-01 | Tarol-Svelte | a generic list screen: filter, sort, CSV (its S-3 `AutoTable`) | open in Tarol-Language's `framework-changes.md` |
-| S-02 | Tarol-Svelte | a generic graph component (boxes, nested boxes, rolled-up edges, ELK in a worker) | none in Tarol-Svelte yet; the prototype's viewer is the reference |
+## Upstream requests (`upstream/`)
+
+| Request | Need | Status here |
+|---|---|---|
+| [Tarol-Language 01](upstream/tarol-language-01-references.md) | enum keys, reference columns, reads, test events | **implemented** on Tarol-Language's session branch (`1b37db1`), waiting for merge |
+| [Tarol-Language 02](upstream/tarol-language-02-read-fields-in-guards.md) | guards read a `reads` aggregate's fields | open; "no new component in a retired system" is a finding meanwhile |
+| [Tarol-Net 01](upstream/tarol-net-01-unique-keys.md), [Tarol-Language 03](upstream/tarol-language-03-unique.md) | unique names | open; `duplicate-name` finding meanwhile (goes when done) |
+| [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | open; blocks "frameworks by major" as a server-side list |
+| [Tarol-Language 05](upstream/tarol-language-05-reserved-names.md) | refuse type names that hide a .NET namespace | open; worked around by D-7 |
+| Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
+| Tarol-Svelte | a generic list screen (filter, sort, CSV); a graph component | to be written in steps 3 and 4, when the views are built |

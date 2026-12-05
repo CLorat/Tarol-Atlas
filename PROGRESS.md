@@ -37,8 +37,8 @@ Tarol-Svelte; no git storage. The prototype above stays as the functional refere
 
 | Step | Work | Status |
 |---|---|---|
-| 1 | Domain model (System, Component, Framework, Link: its own aggregate keyed by source, target and kind) and the example landscape | Link decided by the owner; `tarol check` passes **[verified]**; a trial generation found L-03 … L-05 |
-| 2 | Generate, build and test backend and client; write the upstream requests (L-01 … L-06, S-01, S-02) | not started |
+| 1 | Domain model (SoftwareSystem, Component, Framework, Link: its own aggregate keyed by source, target and kind) and the example landscape | done; Link decided by the owner; `tarol check` passes **[verified]** |
+| 2 | Generate, build and test backend and client; upstream requests | done: built against Tarol-Net 0.1.0-preview.10 (warnings as errors), 13 model tests pass, client generated `--strict`, every screen operation in it **[verified]**. Request Tarol-Language 01 implemented on its branch (owner's choice), waiting for merge; requests 02–05 and Tarol-Net 01 written, open (`catalogue/docs/model.md`) |
 | 3 | Lists (systems, components, frameworks by major, databases and shares with their users), CSV | not started |
 | 4 | System map, then system detail with neighbours, findings and history | not started |
 
