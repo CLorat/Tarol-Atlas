@@ -232,7 +232,7 @@ public static class Impact
     private static string NameOf(JsonObject item, string id) =>
         item["name"]?.GetValue<string>() ?? item["title"]?.GetValue<string>() ?? id;
 
-    private static List<FieldChange> Fields(JsonObject before, JsonObject after)
+    private static List<FieldChange> Fields(JsonObject before, JsonObject after, string prefix = "")
     {
         var keys = before.Select(p => p.Key).Union(after.Select(p => p.Key)).Where(k => !Ignored.Contains(k)).Order(StringComparer.Ordinal);
         var result = new List<FieldChange>();
@@ -240,14 +240,72 @@ public static class Impact
         {
             var x = before[key];
             var y = after[key];
-            if (!JsonNode.DeepEquals(Empty(x) ? null : x, Empty(y) ? null : y))
+            if (JsonNode.DeepEquals(Empty(x) ? null : x, Empty(y) ? null : y))
             {
-                result.Add(new FieldChange(key, Text(x), Text(y)));
+                continue;
             }
+
+            if (Keyed(x) is { } xs && Keyed(y) is { } ys)
+            {
+                // a list of items (interfaces …): one change per item, not the whole list as JSON
+                result.AddRange(ItemChanges(prefix + key, xs, ys));
+                continue;
+            }
+
+            result.Add(new FieldChange(prefix + key, Text(x), Text(y)));
         }
 
         return result;
     }
+
+    private static IEnumerable<FieldChange> ItemChanges(string name, SortedDictionary<string, JsonObject> before, SortedDictionary<string, JsonObject> after)
+    {
+        foreach (var id in before.Keys.Union(after.Keys).Order(StringComparer.Ordinal))
+        {
+            var was = before.GetValueOrDefault(id);
+            var now = after.GetValueOrDefault(id);
+            if (was is null)
+            {
+                yield return new FieldChange($"{name} {id}", null, Summary(now!));
+            }
+            else if (now is null)
+            {
+                yield return new FieldChange($"{name} {id}", Summary(was), null);
+            }
+            else
+            {
+                foreach (var f in Fields(was, now, $"{name} {id}."))
+                {
+                    yield return f;
+                }
+            }
+        }
+    }
+
+    /// <summary>A list whose entries all have an id, by id; an absent or empty list is an empty one; null for other values.</summary>
+    private static SortedDictionary<string, JsonObject>? Keyed(JsonNode? n)
+    {
+        if (Empty(n))
+        {
+            return new(StringComparer.Ordinal);
+        }
+
+        return n is JsonArray arr && arr.All(i => i is JsonObject o && o["id"] is JsonValue v && v.TryGetValue<string>(out _)) ? Items(arr) : null;
+    }
+
+    /// <summary>An item in one line: its values without the id, a name equal to the id, and meta.</summary>
+    private static string Summary(JsonObject item)
+    {
+        var id = item["id"]?.GetValue<string>();
+        return string.Join("; ", item
+            .Where(p => p.Key is not ("id" or "meta") && !Empty(p.Value) && !(p.Key == "name" && Text(p.Value) == id))
+            .Select(p => $"{p.Key} {Text(p.Value)}"));
+    }
+
+    private static bool IsRange(JsonNode? n) => n is JsonObject o && o.Count == 2 && o["from"] is JsonValue && o["to"] is JsonValue;
+
+    private static string Range(JsonNode n) =>
+        n["from"]!.ToJsonString() == n["to"]!.ToJsonString() ? n["from"]!.ToJsonString() : $"{n["from"]!.ToJsonString()}-{n["to"]!.ToJsonString()}";
 
     /// <summary>An empty list or object counts as absent (the model fills defaults).</summary>
     private static bool Empty(JsonNode? n) => n is null || n is JsonArray { Count: 0 } || n is JsonObject { Count: 0 };
@@ -256,6 +314,8 @@ public static class Impact
     {
         JsonValue v when v.TryGetValue<string>(out var s) => s,
         JsonArray arr when arr.All(i => i is JsonValue iv && iv.TryGetValue<string>(out _)) => string.Join(", ", arr.Select(i => i!.GetValue<string>())),
+        JsonArray arr when arr.All(IsRange) => string.Join(", ", arr.Select(i => Range(i!))),
+        JsonObject o when IsRange(o) => Range(o),
         _ => n!.ToJsonString(),
     };
 

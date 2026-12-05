@@ -52,6 +52,21 @@ public sealed class ImpactTests
     }
 
     [Fact]
+    public void Changed_Interfaces_Are_Listed_One_By_One_Not_As_Json()
+    {
+        var after = Base.Replace("element docs { kind service; zone app; ip 10.0.2.20; systems wiki; interface http { port 8080 } }",
+            "element docs { kind service; zone app; ip 10.0.2.20; systems wiki; interface http { port 8081 }; interface admin { port 9000-9010; app https } }",
+            StringComparison.Ordinal);
+
+        var change = Compare(Base, after).Changes.ShouldHaveSingleItem();
+
+        change.Fields.ShouldBe([
+            new FieldChange("interfaces admin", null, "protocol tcp; ports 9000-9010; app https; exposure internal"),
+            new FieldChange("interfaces http.ports", "8080", "8081"),
+        ]);
+    }
+
+    [Fact]
     public void Touching_A_Critical_System_Is_Medium_And_Names_Its_Processes()
     {
         var report = Compare(Base, Base.Replace("element api { kind service;", "element api { kind service; tech Kotlin;", StringComparison.Ordinal));
