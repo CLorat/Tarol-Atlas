@@ -13,6 +13,7 @@ The web app at the server's address shows the landscape the server has loaded. I
 | **Network** (`1`) | zones (VLANs, sites) with the elements in them, hosts with what runs on them, every connection | **Zones** (only zones), **Hosts** (elements, but nothing that runs on them), **All** |
 | **Systems** (`2`) | one box per system (C4 style); click a box to open it: its parts and, as boxes, the systems they talk to; the breadcrumb goes back | **Overview**, **All** |
 | **Servers** (`3`) | the machines that run things, and the firewall rules the connections between them need (**Needed rules**, with a CSV export) | **Zones**, **All** |
+| **Apps** (`4`) | not a diagram: one app (system) as a page – what it is (owner, vendor, protection needs, processes), its parts with what they run on, zone, address and interfaces, every incoming, outgoing and internal connection with port, security and the firewall rule that allows it, its findings and risks. A part opens in the network diagram; **Open in the diagram** opens the system | – |
 
 Every line on an element starts and ends at a connector. It leaves at the **outbound** dot in the box's header and enters
 at the **interface** it uses (the square at that interface's row, on the left, or on the right when the line comes from the
@@ -71,6 +72,7 @@ The address bar always describes what you see, so a link shows the same picture 
 | Parameter | Meaning |
 |---|---|
 | `view=network\|systems\|servers` | the view |
+| `page=apps&app=<system>` | the app page of a system |
 | `focus=<system>` | the system opened in the systems view, or highlighted |
 | `select=<id>` | the selected element (zoomed to) |
 | `aspect=<id>` | the cross-cutting aspect shown |
@@ -124,7 +126,7 @@ lists the open edit sessions. Anyone may open one to look at it; people with the
 | `f` | Fit the diagram to the window |
 | `+` `-` | Zoom in / out |
 | arrows | Move the view |
-| `1` `2` `3` | Network, systems, servers view |
+| `1` `2` `3` `4` | Network, systems, servers view, apps |
 | `a` | Attack surface on / off |
 | `c` `r` `v` | Checks, risk register, vendors |
 | `Tab`, `Enter` | Move between boxes, select one |

@@ -205,6 +205,32 @@ test('servers view: the needed firewall rules, exported as CSV', async ({ page }
     await expect(page.getByRole('complementary')).toContainText('allowed by');
 });
 
+test('apps: an app as a page, with its parts, connections and firewall rules, linked to the diagram', async ({
+    page,
+}) => {
+    await open(page);
+    await page.keyboard.press('4');
+    const list = page.getByRole('navigation', { name: 'Apps' });
+    await list.getByRole('button', { name: 'Webshop' }).click();
+    await expect(page).toHaveURL(/page=apps&app=webshop/);
+    const app = page.getByRole('article', { name: 'App Webshop' });
+    await expect(app).toContainText('Parts (10)');
+    // the payment webhook comes in from the PSP, through the perimeter firewall
+    const row = app.locator('tr', { hasText: 'Payment Service Provider' });
+    await expect(row).toContainText('tcp/443');
+    await expect(row).toContainText('p-100 @ fw-perimeter');
+    // the diagram under the page is out of reach
+    await expect(page.locator('.stage')).toHaveAttribute('inert', '');
+    // a part opens in the network diagram, selected
+    await app.getByRole('button', { name: 'Checkout API' }).first().click();
+    await expect(page).toHaveURL(/select=checkout-api/);
+    await expect(page.getByRole('complementary')).toContainText('Checkout API');
+    await expect(page.getByRole('button', { name: /Network/ })).toHaveAttribute('aria-pressed', 'true');
+    // a deep link opens the page again
+    await page.goto('/?page=apps&app=office-suite');
+    await expect(page.getByRole('article', { name: 'App Office suite' })).toContainText('saas');
+});
+
 test('display presets, CIA colouring and direction', async ({ page }) => {
     await open(page);
     await expect(page.locator('.iface')).toHaveCount(0);

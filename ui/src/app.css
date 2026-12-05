@@ -1146,3 +1146,8 @@ main {
         white-space: nowrap;
     }
 }
+
+/* the diagram's part of <main>; inert under the app page */
+.stage {
+    display: contents;
+}

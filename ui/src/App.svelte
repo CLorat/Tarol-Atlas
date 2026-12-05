@@ -20,6 +20,7 @@
     import type { Analysis, CiaDim, ConnectionType, Finding, Risk, Severity, Vendor } from './lib/model/types';
     import AccessPanel from './lib/view/AccessPanel.svelte';
     import AspectsPanel from './lib/view/AspectsPanel.svelte';
+    import AppPage from './lib/view/AppPage.svelte';
     import Canvas from './lib/view/Canvas.svelte';
     import type { CanvasApi, Selection } from './lib/view/canvas';
     import { toggled, without, withEntry } from './lib/immutable';
@@ -133,6 +134,9 @@
 
     // ------------------------------------------------------------------ view state
     let viewMode = $state<ViewKind>(initialView);
+    /** The app page (a system as a page, `?page=apps&app=<id>`) instead of the diagram. */
+    let page = $state<'diagram' | 'apps'>(param('page') === 'apps' ? 'apps' : 'diagram');
+    let appId = $state<string | null>(param('app'));
     let systemFocus = $state<string | null>(param('focus'));
     let aspectFocus = $state<string | null>(param('aspect'));
     let bottom = $state<Bottom>(initialView === 'servers' ? 'flows' : null);
@@ -452,6 +456,8 @@
             else u.searchParams.delete(k);
         };
         set('view', viewMode === 'network' ? null : viewMode);
+        set('page', page === 'apps' ? 'apps' : null);
+        set('app', page === 'apps' ? appId : null);
         set('focus', systemFocus);
         set('aspect', aspectFocus);
         set('select', selection?.kind === 'node' ? selection.id : null);
@@ -472,6 +478,7 @@
     const isSystemId = (id: string | null): id is string => !!id && !!base?.landscape.systems.some((s) => s.id === id);
 
     function switchView(v: ViewKind): void {
+        page = 'diagram';
         if (v === viewMode || !base) return;
         viewMode = v;
         if (v === 'systems') systemsCollapseFor = isSystemId(systemFocus) ? systemFocus : null;
@@ -543,6 +550,25 @@
             requestRefit();
         }
         selection = sel;
+    }
+
+    /** From the app page: an element in the network diagram. */
+    function showInNetwork(id: string): void {
+        systemFocus = null;
+        aspectFocus = null;
+        switchView('network');
+        focusOn(id);
+    }
+
+    /** From the app page: the system opened in the systems diagram. */
+    function showSystem(id: string): void {
+        if (viewMode === 'systems') {
+            page = 'diagram';
+            focusSystem(id);
+            return;
+        }
+        systemFocus = id;
+        switchView('systems');
     }
 
     function focusOn(id: string): void {
@@ -640,6 +666,9 @@
             },
             '3': () => {
                 switchView('servers');
+            },
+            '4': () => {
+                page = 'apps';
             },
             a: () => {
                 exposure = !exposure;
@@ -799,8 +828,8 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                 />
                 <div class="group views" role="group" aria-label="View">
                     <button
-                        class:active={viewMode === 'network'}
-                        aria-pressed={viewMode === 'network'}
+                        class:active={page === 'diagram' && viewMode === 'network'}
+                        aria-pressed={page === 'diagram' && viewMode === 'network'}
                         onclick={() => {
                             switchView('network');
                         }}
@@ -809,8 +838,8 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         <Icon name="network" size={14} /> Network
                     </button>
                     <button
-                        class:active={viewMode === 'systems'}
-                        aria-pressed={viewMode === 'systems'}
+                        class:active={page === 'diagram' && viewMode === 'systems'}
+                        aria-pressed={page === 'diagram' && viewMode === 'systems'}
                         onclick={() => {
                             switchView('systems');
                         }}
@@ -819,14 +848,24 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         <Icon name="layout-grid" size={14} /> Systems
                     </button>
                     <button
-                        class:active={viewMode === 'servers'}
-                        aria-pressed={viewMode === 'servers'}
+                        class:active={page === 'diagram' && viewMode === 'servers'}
+                        aria-pressed={page === 'diagram' && viewMode === 'servers'}
                         onclick={() => {
                             switchView('servers');
                         }}
                         title="Server-to-server traffic and the firewall rules it needs (3)"
                     >
                         <Icon name="server" size={14} /> Servers
+                    </button>
+                    <button
+                        class:active={page === 'apps'}
+                        aria-pressed={page === 'apps'}
+                        onclick={() => {
+                            page = 'apps';
+                        }}
+                        title="Each app as a page: its parts, where they run, every connection and its firewall rule (4)"
+                    >
+                        <Icon name="app-window" size={14} /> Apps
                     </button>
                 </div>
                 <div class="group" role="group" aria-label="Level of detail">
@@ -1068,408 +1107,427 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
             </header>
 
             <main>
-                <Canvas
-                    bind:this={canvas}
-                    {analysis}
-                    {tree}
-                    layout={elk}
-                    {edges}
-                    {collapsed}
-                    {selection}
-                    emphasis={emph}
-                    severityByRef={findings.severityByRef}
-                    {badges}
-                    {tint}
-                    {display}
-                    insetRight={selection ? 400 : 0}
-                    insetLeft={54 + (leftOpen ? 342 : 0)}
-                    fitKey={viewMode}
-                    onSelect={selectNode}
-                    onToggle={toggle}
-                />
+                <!-- the diagram stays laid out under the app page, out of reach while the page is open -->
+                <div class="stage" inert={page === 'apps'}>
+                    <Canvas
+                        bind:this={canvas}
+                        {analysis}
+                        {tree}
+                        layout={elk}
+                        {edges}
+                        {collapsed}
+                        {selection}
+                        emphasis={emph}
+                        severityByRef={findings.severityByRef}
+                        {badges}
+                        {tint}
+                        {display}
+                        insetRight={selection ? 400 : 0}
+                        insetLeft={54 + (leftOpen ? 342 : 0)}
+                        fitKey={viewMode}
+                        onSelect={selectNode}
+                        onToggle={toggle}
+                    />
 
-                {#if failure !== null || !!info?.loadError || live === 'offline'}
-                    <div class="banner error" role="alert">
-                        <div>
-                            <b>{statusText || 'The landscape could not be read again.'}</b>
-                            {#if info?.loadError}<pre>{info.loadError}</pre>{/if}
-                            {#if failure}<div class="small">
-                                    {failure.detail ?? failure.code}{failure.requestId
-                                        ? ` · request ${failure.requestId}`
-                                        : ''}
-                                </div>{/if}
+                    {#if failure !== null || !!info?.loadError || live === 'offline'}
+                        <div class="banner error" role="alert">
+                            <div>
+                                <b>{statusText || 'The landscape could not be read again.'}</b>
+                                {#if info?.loadError}<pre>{info.loadError}</pre>{/if}
+                                {#if failure}<div class="small">
+                                        {failure.detail ?? failure.code}{failure.requestId
+                                            ? ` · request ${failure.requestId}`
+                                            : ''}
+                                    </div>{/if}
+                            </div>
                         </div>
-                    </div>
-                {/if}
+                    {/if}
 
-                {#if session}
-                    <SessionBar
-                        draft={session}
-                        {present}
-                        left={54 + (leftOpen ? 342 : 0)}
-                        right={selection ? 412 : 0}
-                        readOnly={sessionReadOnly}
-                        host={auth.info.pullRequests}
-                        codeOpen={showCode}
-                        impactOpen={bottom === 'impact'}
-                        oncode={() => {
-                            showCode = !showCode;
-                        }}
-                        onimpact={() => {
-                            bottom = bottom === 'impact' ? null : 'impact';
-                        }}
-                        onsubmit={() => {
-                            showSubmit = true;
-                        }}
-                        ondiscard={() => void discard()}
-                        onleave={() => {
-                            showSession(null);
-                        }}
-                    />
-                {/if}
-                {#if session && bottom === 'impact'}
-                    <ImpactPanel
-                        draft={session}
-                        left={64 + (leftOpen ? 342 : 0)}
-                        onclose={() => {
-                            bottom = null;
-                        }}
-                    />
-                {/if}
-                {#if session && showSubmit}
-                    <SubmitDialog
-                        draft={session}
-                        onsubmitted={(d: Draft) => {
-                            session = d;
-                        }}
-                        onclose={() => {
-                            showSubmit = false;
-                        }}
-                    />
-                {/if}
-                {#if session && showCode}
-                    <!-- CodeMirror is in its own chunk: it loads only when the code editor opens -->
-                    {#await import('./lib/code/CodePanel.svelte') then { default: CodePanel }}
-                        <CodePanel
+                    {#if session}
+                        <SessionBar
                             draft={session}
-                            remote={sessionEvent}
+                            {present}
+                            left={54 + (leftOpen ? 342 : 0)}
+                            right={selection ? 412 : 0}
                             readOnly={sessionReadOnly}
-                            open={codeAt}
-                            onsaved={(d: Draft) => {
+                            host={auth.info.pullRequests}
+                            codeOpen={showCode}
+                            impactOpen={bottom === 'impact'}
+                            oncode={() => {
+                                showCode = !showCode;
+                            }}
+                            onimpact={() => {
+                                bottom = bottom === 'impact' ? null : 'impact';
+                            }}
+                            onsubmit={() => {
+                                showSubmit = true;
+                            }}
+                            ondiscard={() => void discard()}
+                            onleave={() => {
+                                showSession(null);
+                            }}
+                        />
+                    {/if}
+                    {#if session && bottom === 'impact'}
+                        <ImpactPanel
+                            draft={session}
+                            left={64 + (leftOpen ? 342 : 0)}
+                            onclose={() => {
+                                bottom = null;
+                            }}
+                        />
+                    {/if}
+                    {#if session && showSubmit}
+                        <SubmitDialog
+                            draft={session}
+                            onsubmitted={(d: Draft) => {
                                 session = d;
                             }}
                             onclose={() => {
-                                showCode = false;
+                                showSubmit = false;
                             }}
                         />
-                    {/await}
-                {/if}
-
-                {#if focus !== null || (viewMode === 'systems' && isSystemId(systemFocus))}
-                    <div class="filter-banner focus" role="status">
-                        {#if viewMode === 'systems' && isSystemId(systemFocus)}
-                            <button
-                                class="link"
-                                onclick={() => {
-                                    focusSystem(null);
+                    {/if}
+                    {#if session && showCode}
+                        <!-- CodeMirror is in its own chunk: it loads only when the code editor opens -->
+                        {#await import('./lib/code/CodePanel.svelte') then { default: CodePanel }}
+                            <CodePanel
+                                draft={session}
+                                remote={sessionEvent}
+                                readOnly={sessionReadOnly}
+                                open={codeAt}
+                                onsaved={(d: Draft) => {
+                                    session = d;
                                 }}
-                            >
-                                All systems
-                            </button>
-                            › <b>{focusLabel(systemFocus)}</b>
-                        {:else if focusKey}
-                            Showing only <b>{focusLabel(focusKey)}</b>
-                        {/if}
-                        {#if focus}
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    checked={filter.neighbours}
-                                    onchange={() => {
-                                        setFilter({ ...filter, neighbours: !filter.neighbours });
-                                    }}
-                                />
-                                with neighbours
-                            </label>
-                        {/if}
-                        <button class="link" onclick={clearFocus}>show everything</button>
-                    </div>
-                {/if}
-                {#if !focus && (filterActive || markedHidden > 0)}
-                    <div class="filter-banner" role="status">
-                        {#if filter.only.size > 0}
-                            Only <b>{[...filter.only].map(sysName).join(', ')}</b>
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    checked={filter.neighbours}
-                                    onchange={() => {
-                                        setFilter({ ...filter, neighbours: !filter.neighbours });
-                                    }}
-                                />
-                                with neighbours
-                            </label>
-                        {:else if filter.hidden.size > 0}
-                            Hidden: <b>{[...filter.hidden].map(sysName).join(', ')}</b>
-                        {/if}
-                        {#if markedHidden > 0}
-                            <label title="Elements marked “layout &#123; hidden &#125;” in the model">
-                                <input
-                                    type="checkbox"
-                                    checked={filter.showHidden}
-                                    onchange={() => {
-                                        setFilter({ ...filter, showHidden: !filter.showHidden });
-                                    }}
-                                />
-                                show {markedHidden} hidden
-                            </label>
-                        {/if}
-                        {#if filter.only.size > 0 || filter.hidden.size > 0}
-                            <button class="link" onclick={resetFilter}>show all</button>
-                        {/if}
-                    </div>
-                {/if}
+                                onclose={() => {
+                                    showCode = false;
+                                }}
+                            />
+                        {/await}
+                    {/if}
 
-                <nav class="rail" aria-label="Panels">
-                    {#if l.systems.length > 0}
-                        <button
-                            onclick={() => {
-                                showSystems = !showSystems;
-                            }}
-                            class:active={showSystems}
-                            aria-pressed={showSystems}
-                            title="Systems and business processes"
-                        >
-                            <Icon name="layout-grid" size={16} /><span>Systems</span>
-                        </button>
-                    {/if}
-                    {#if base.landscape.roles.length > 0}
-                        <button
-                            onclick={() => {
-                                showAccess = !showAccess;
-                            }}
-                            class:active={showAccess}
-                            aria-pressed={showAccess}
-                            title="Roles and device profiles"
-                        >
-                            <Icon name="users" size={16} /><span>Access</span>
-                        </button>
-                    {/if}
-                    {#if l.aspects.length > 0}
-                        <button
-                            onclick={() => {
-                                showAspects = !showAspects;
-                            }}
-                            class:active={showAspects}
-                            aria-pressed={showAspects}
-                            title="SOC, AD, monitoring, backup … – concerns that touch many systems"
-                        >
-                            <Icon name="layers" size={16} /><span>Cross</span>
-                        </button>
-                    {/if}
-                    <button
-                        onclick={() => {
-                            showLegend = !showLegend;
-                        }}
-                        class:active={showLegend}
-                        aria-pressed={showLegend}
-                        title="Legend and connection-type filter"
-                    >
-                        <Icon name="info" size={16} /><span>Legend</span>
-                    </button>
-                    {#if auth.info.editing && user}
-                        <button
-                            onclick={() => {
-                                showSessions = !showSessions;
-                            }}
-                            class:active={showSessions}
-                            aria-pressed={showSessions}
-                            title="Edit sessions: change the landscape on a branch, then open a pull request"
-                        >
-                            <Icon name="pencil" size={16} /><span>Edit</span>
-                        </button>
-                    {/if}
-                    <button class="rail-bottom" onclick={() => help?.showModal()} title="Keyboard shortcuts (?)">
-                        <Icon name="keyboard" size={16} /><span>Keys</span>
-                    </button>
-                </nav>
-                <div class="zoom-ctl" style:right={selection ? '414px' : undefined} role="group" aria-label="Zoom">
-                    <button onclick={() => canvas?.zoom(1 / 1.25)} title="Zoom out (-)" aria-label="Zoom out">−</button>
-                    <button onclick={() => canvas?.zoom(1.25)} title="Zoom in (+)" aria-label="Zoom in">+</button>
-                    <button onclick={() => canvas?.fit()} title="Fit to screen (F)" aria-label="Fit to screen">
-                        ⤢
-                    </button>
-                </div>
-                {#if layoutBusy || layoutError}
-                    <div class="layout-busy" role="status" style:right={selection ? '460px' : undefined}>
-                        {layoutError ? `Layout failed: ${layoutError}` : 'Laying out…'}
-                    </div>
-                {:else if layoutNote}
-                    <div class="layout-note" role="note" style:right={selection ? '460px' : undefined}>
-                        {layoutNote}
-                    </div>
-                {/if}
-                <div class="left-panels">
-                    {#if showSessions}
-                        <SessionsPanel
-                            {canEdit}
-                            current={session}
-                            onjoin={showSession}
-                            onclose={() => {
-                                showSessions = false;
-                            }}
-                        />
-                    {/if}
-                    {#if showSystems && l.systems.length > 0}
-                        <SystemsPanel
-                            {base}
-                            focus={systemFocus}
-                            {filter}
-                            onfocus={focusSystem}
-                            ontoggle={toggleSystem}
-                            onclose={() => {
-                                showSystems = false;
-                            }}
-                        />
-                    {/if}
-                    {#if showAccess && base.landscape.roles.length > 0}
-                        <AccessPanel
-                            {base}
-                            focus={systemFocus}
-                            onfocus={focusSystem}
-                            onclose={() => {
-                                showAccess = false;
-                            }}
-                        />
-                    {/if}
-                    {#if showAspects && l.aspects.length > 0}
-                        <AspectsPanel
-                            aspects={l.aspects}
-                            {ix}
-                            focus={aspectFocus}
-                            drawn={aspectsOn}
-                            onfocus={focusAspect}
-                            ondraw={(id: string) => {
-                                aspectsOn = toggled(aspectsOn, id);
-                            }}
-                            onclose={() => {
-                                showAspects = false;
-                            }}
-                        />
-                    {/if}
-                    {#if showLegend}
-                        <LegendPanel
-                            kinds={[...new Set(l.elements.map((e) => e.kind))].sort()}
-                            {types}
-                            ontype={(t: ConnectionType) => {
-                                types = toggled(types, t);
-                            }}
-                            onclose={() => {
-                                showLegend = false;
-                            }}
-                        />
-                    {/if}
-                </div>
-
-                {#if bottom === 'flows' && analysis.view?.flows}
-                    <FlowsPanel
-                        {analysis}
-                        {base}
-                        filter={flowFilter}
-                        onfilter={(f: FlowFilter) => {
-                            flowFilter = f;
-                        }}
-                        onclose={() => {
-                            bottom = null;
-                        }}
-                        onpick={(flowId: string) => {
-                            const e = edges.find((x) => x.connections.some((c) => c.id === flowId));
-                            if (e) {
-                                selection = { kind: 'edge', id: e.id };
-                                pendingFocus = e.target;
-                            }
-                        }}
-                    />
-                {/if}
-                {#if bottom === 'risks'}
-                    <RisksPanel
-                        analysis={base}
-                        onclose={() => {
-                            bottom = null;
-                        }}
-                        onpick={(r: Risk) => {
-                            focusSystem(systemFocus === 'risk:' + r.id ? null : 'risk:' + r.id);
-                        }}
-                    />
-                {/if}
-                {#if bottom === 'vendors'}
-                    <VendorsPanel
-                        analysis={base}
-                        focus={systemFocus}
-                        onclose={() => {
-                            bottom = null;
-                        }}
-                        onpick={(v: Vendor) => {
-                            focusSystem(systemFocus === 'vendor:' + v.id ? null : 'vendor:' + v.id);
-                        }}
-                    />
-                {/if}
-                {#if bottom === 'checks'}
-                    <section class="panel findings-panel" aria-label="Checks">
-                        <div class="panel-head">
-                            <h4>Checks</h4>
-                            {#each ['error', 'warning', 'info'] as Severity[] as s (s)}
-                                <label class="small">
+                    {#if focus !== null || (viewMode === 'systems' && isSystemId(systemFocus))}
+                        <div class="filter-banner focus" role="status">
+                            {#if viewMode === 'systems' && isSystemId(systemFocus)}
+                                <button
+                                    class="link"
+                                    onclick={() => {
+                                        focusSystem(null);
+                                    }}
+                                >
+                                    All systems
+                                </button>
+                                › <b>{focusLabel(systemFocus)}</b>
+                            {:else if focusKey}
+                                Showing only <b>{focusLabel(focusKey)}</b>
+                            {/if}
+                            {#if focus}
+                                <label>
                                     <input
                                         type="checkbox"
-                                        checked={sevFilter.has(s)}
+                                        checked={filter.neighbours}
                                         onchange={() => {
-                                            sevFilter = toggled(sevFilter, s);
+                                            setFilter({ ...filter, neighbours: !filter.neighbours });
                                         }}
                                     />
-                                    <span style:color={readable(SEVERITY_COLOR[s])}>{s} ({findings.counts[s]})</span>
-                                </label>
-                            {/each}
-                            {#if acceptedCount > 0}
-                                <label class="small" title="Findings covered by an accepted risk">
-                                    <input type="checkbox" bind:checked={showAccepted} />
-                                    <span class="ok-text">accepted ({acceptedCount})</span>
+                                    with neighbours
                                 </label>
                             {/if}
-                            <button
-                                class="close"
-                                aria-label="Close the checks"
-                                onclick={() => {
-                                    bottom = null;
-                                }}
-                            >
-                                ✕
-                            </button>
+                            <button class="link" onclick={clearFocus}>show everything</button>
                         </div>
-                        {#if visibleFindings.length === 0}
-                            <p class="muted small">Nothing to show 🎉</p>
-                        {:else}
-                            <FindingList findings={visibleFindings} risks={riskMap} onpick={onFinding} />
-                        {/if}
-                    </section>
-                {/if}
+                    {/if}
+                    {#if !focus && (filterActive || markedHidden > 0)}
+                        <div class="filter-banner" role="status">
+                            {#if filter.only.size > 0}
+                                Only <b>{[...filter.only].map(sysName).join(', ')}</b>
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        checked={filter.neighbours}
+                                        onchange={() => {
+                                            setFilter({ ...filter, neighbours: !filter.neighbours });
+                                        }}
+                                    />
+                                    with neighbours
+                                </label>
+                            {:else if filter.hidden.size > 0}
+                                Hidden: <b>{[...filter.hidden].map(sysName).join(', ')}</b>
+                            {/if}
+                            {#if markedHidden > 0}
+                                <label title="Elements marked “layout &#123; hidden &#125;” in the model">
+                                    <input
+                                        type="checkbox"
+                                        checked={filter.showHidden}
+                                        onchange={() => {
+                                            setFilter({ ...filter, showHidden: !filter.showHidden });
+                                        }}
+                                    />
+                                    show {markedHidden} hidden
+                                </label>
+                            {/if}
+                            {#if filter.only.size > 0 || filter.hidden.size > 0}
+                                <button class="link" onclick={resetFilter}>show all</button>
+                            {/if}
+                        </div>
+                    {/if}
 
-                {#if selection}
-                    <Sidebar
-                        {analysis}
-                        {ix}
-                        {selection}
-                        edges={edgeMap}
-                        findingsByRef={findings.byRef}
-                        onfocus={focusOn}
-                        onfocusaspect={focusAspect}
-                        onfocussystem={focusSystem}
+                    <nav class="rail" aria-label="Panels">
+                        {#if l.systems.length > 0}
+                            <button
+                                onclick={() => {
+                                    showSystems = !showSystems;
+                                }}
+                                class:active={showSystems}
+                                aria-pressed={showSystems}
+                                title="Systems and business processes"
+                            >
+                                <Icon name="layout-grid" size={16} /><span>Systems</span>
+                            </button>
+                        {/if}
+                        {#if base.landscape.roles.length > 0}
+                            <button
+                                onclick={() => {
+                                    showAccess = !showAccess;
+                                }}
+                                class:active={showAccess}
+                                aria-pressed={showAccess}
+                                title="Roles and device profiles"
+                            >
+                                <Icon name="users" size={16} /><span>Access</span>
+                            </button>
+                        {/if}
+                        {#if l.aspects.length > 0}
+                            <button
+                                onclick={() => {
+                                    showAspects = !showAspects;
+                                }}
+                                class:active={showAspects}
+                                aria-pressed={showAspects}
+                                title="SOC, AD, monitoring, backup … – concerns that touch many systems"
+                            >
+                                <Icon name="layers" size={16} /><span>Cross</span>
+                            </button>
+                        {/if}
+                        <button
+                            onclick={() => {
+                                showLegend = !showLegend;
+                            }}
+                            class:active={showLegend}
+                            aria-pressed={showLegend}
+                            title="Legend and connection-type filter"
+                        >
+                            <Icon name="info" size={16} /><span>Legend</span>
+                        </button>
+                        {#if auth.info.editing && user}
+                            <button
+                                onclick={() => {
+                                    showSessions = !showSessions;
+                                }}
+                                class:active={showSessions}
+                                aria-pressed={showSessions}
+                                title="Edit sessions: change the landscape on a branch, then open a pull request"
+                            >
+                                <Icon name="pencil" size={16} /><span>Edit</span>
+                            </button>
+                        {/if}
+                        <button class="rail-bottom" onclick={() => help?.showModal()} title="Keyboard shortcuts (?)">
+                            <Icon name="keyboard" size={16} /><span>Keys</span>
+                        </button>
+                    </nav>
+                    <div class="zoom-ctl" style:right={selection ? '414px' : undefined} role="group" aria-label="Zoom">
+                        <button onclick={() => canvas?.zoom(1 / 1.25)} title="Zoom out (-)" aria-label="Zoom out">
+                            −
+                        </button>
+                        <button onclick={() => canvas?.zoom(1.25)} title="Zoom in (+)" aria-label="Zoom in">+</button>
+                        <button onclick={() => canvas?.fit()} title="Fit to screen (F)" aria-label="Fit to screen">
+                            ⤢
+                        </button>
+                    </div>
+                    {#if layoutBusy || layoutError}
+                        <div class="layout-busy" role="status" style:right={selection ? '460px' : undefined}>
+                            {layoutError ? `Layout failed: ${layoutError}` : 'Laying out…'}
+                        </div>
+                    {:else if layoutNote}
+                        <div class="layout-note" role="note" style:right={selection ? '460px' : undefined}>
+                            {layoutNote}
+                        </div>
+                    {/if}
+                    <div class="left-panels">
+                        {#if showSessions}
+                            <SessionsPanel
+                                {canEdit}
+                                current={session}
+                                onjoin={showSession}
+                                onclose={() => {
+                                    showSessions = false;
+                                }}
+                            />
+                        {/if}
+                        {#if showSystems && l.systems.length > 0}
+                            <SystemsPanel
+                                {base}
+                                focus={systemFocus}
+                                {filter}
+                                onfocus={focusSystem}
+                                ontoggle={toggleSystem}
+                                onclose={() => {
+                                    showSystems = false;
+                                }}
+                            />
+                        {/if}
+                        {#if showAccess && base.landscape.roles.length > 0}
+                            <AccessPanel
+                                {base}
+                                focus={systemFocus}
+                                onfocus={focusSystem}
+                                onclose={() => {
+                                    showAccess = false;
+                                }}
+                            />
+                        {/if}
+                        {#if showAspects && l.aspects.length > 0}
+                            <AspectsPanel
+                                aspects={l.aspects}
+                                {ix}
+                                focus={aspectFocus}
+                                drawn={aspectsOn}
+                                onfocus={focusAspect}
+                                ondraw={(id: string) => {
+                                    aspectsOn = toggled(aspectsOn, id);
+                                }}
+                                onclose={() => {
+                                    showAspects = false;
+                                }}
+                            />
+                        {/if}
+                        {#if showLegend}
+                            <LegendPanel
+                                kinds={[...new Set(l.elements.map((e) => e.kind))].sort()}
+                                {types}
+                                ontype={(t: ConnectionType) => {
+                                    types = toggled(types, t);
+                                }}
+                                onclose={() => {
+                                    showLegend = false;
+                                }}
+                            />
+                        {/if}
+                    </div>
+
+                    {#if bottom === 'flows' && analysis.view?.flows}
+                        <FlowsPanel
+                            {analysis}
+                            {base}
+                            filter={flowFilter}
+                            onfilter={(f: FlowFilter) => {
+                                flowFilter = f;
+                            }}
+                            onclose={() => {
+                                bottom = null;
+                            }}
+                            onpick={(flowId: string) => {
+                                const e = edges.find((x) => x.connections.some((c) => c.id === flowId));
+                                if (e) {
+                                    selection = { kind: 'edge', id: e.id };
+                                    pendingFocus = e.target;
+                                }
+                            }}
+                        />
+                    {/if}
+                    {#if bottom === 'risks'}
+                        <RisksPanel
+                            analysis={base}
+                            onclose={() => {
+                                bottom = null;
+                            }}
+                            onpick={(r: Risk) => {
+                                focusSystem(systemFocus === 'risk:' + r.id ? null : 'risk:' + r.id);
+                            }}
+                        />
+                    {/if}
+                    {#if bottom === 'vendors'}
+                        <VendorsPanel
+                            analysis={base}
+                            focus={systemFocus}
+                            onclose={() => {
+                                bottom = null;
+                            }}
+                            onpick={(v: Vendor) => {
+                                focusSystem(systemFocus === 'vendor:' + v.id ? null : 'vendor:' + v.id);
+                            }}
+                        />
+                    {/if}
+                    {#if bottom === 'checks'}
+                        <section class="panel findings-panel" aria-label="Checks">
+                            <div class="panel-head">
+                                <h4>Checks</h4>
+                                {#each ['error', 'warning', 'info'] as Severity[] as s (s)}
+                                    <label class="small">
+                                        <input
+                                            type="checkbox"
+                                            checked={sevFilter.has(s)}
+                                            onchange={() => {
+                                                sevFilter = toggled(sevFilter, s);
+                                            }}
+                                        />
+                                        <span style:color={readable(SEVERITY_COLOR[s])}>
+                                            {s} ({findings.counts[s]})
+                                        </span>
+                                    </label>
+                                {/each}
+                                {#if acceptedCount > 0}
+                                    <label class="small" title="Findings covered by an accepted risk">
+                                        <input type="checkbox" bind:checked={showAccepted} />
+                                        <span class="ok-text">accepted ({acceptedCount})</span>
+                                    </label>
+                                {/if}
+                                <button
+                                    class="close"
+                                    aria-label="Close the checks"
+                                    onclick={() => {
+                                        bottom = null;
+                                    }}
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                            {#if visibleFindings.length === 0}
+                                <p class="muted small">Nothing to show 🎉</p>
+                            {:else}
+                                <FindingList findings={visibleFindings} risks={riskMap} onpick={onFinding} />
+                            {/if}
+                        </section>
+                    {/if}
+
+                    {#if selection}
+                        <Sidebar
+                            {analysis}
+                            {ix}
+                            {selection}
+                            edges={edgeMap}
+                            findingsByRef={findings.byRef}
+                            onfocus={focusOn}
+                            onfocusaspect={focusAspect}
+                            onfocussystem={focusSystem}
+                            risks={riskMap}
+                            {base}
+                            onclose={() => {
+                                selection = null;
+                            }}
+                            editor={session && editTarget(selection) ? itemEditor : undefined}
+                        />
+                    {/if}
+                </div>
+                {#if page === 'apps' && base}
+                    <AppPage
+                        analysis={base}
+                        app={appId}
                         risks={riskMap}
-                        {base}
-                        onclose={() => {
-                            selection = null;
+                        onapp={(id: string) => {
+                            appId = id;
                         }}
-                        editor={session && editTarget(selection) ? itemEditor : undefined}
+                        onshow={showInNetwork}
+                        onshowsystem={showSystem}
                     />
                 {/if}
                 <span class="sr-only" role="status" data-layout-ms={lastLayoutMs}>{statusText}</span>
@@ -1484,7 +1542,11 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                     <tr><td><kbd>f</kbd></td><td>Fit the diagram to the window</td></tr>
                     <tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>Zoom in / out</td></tr>
                     <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move the view</td></tr>
-                    <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Network, systems, servers view</td></tr>
+                    <tr>
+                        <td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>
+                            Network, systems, servers view, apps
+                        </td>
+                    </tr>
                     <tr><td><kbd>a</kbd></td><td>Attack surface on / off</td></tr>
                     <tr><td><kbd>c</kbd> <kbd>r</kbd> <kbd>v</kbd></td><td>Checks, risk register, vendors</td></tr>
                     <tr><td><kbd>Tab</kbd>, <kbd>Enter</kbd></td><td>Move between boxes, select one</td></tr>
