@@ -40,6 +40,8 @@ public static class AuthSetup
             o.RequireHttpsMetadata = !options.AllowHttp;
             o.MapInboundClaims = false;   // keep "sub", "name", "roles" as issued
             o.TokenValidationParameters.NameClaimType = "name";
+            // the issuer must be the configured authority (Zitadel's URL; Entra's v2.0 endpoint of the tenant)
+            o.TokenValidationParameters.ValidIssuers = [options.Authority, options.Authority.TrimEnd('/')];
             o.TokenValidationParameters.RoleClaimType = options.Provider == "entra" ? "roles" : "role";
             var audience = Audience(options);
             o.TokenValidationParameters.ValidateAudience = audience is not null;
@@ -62,7 +64,7 @@ public static class AuthSetup
     }
 
     /// <summary>The audience to validate: configured, or (Zitadel) the project id in <see cref="AuthOptions.ProjectFile"/>.</summary>
-    private static string? Audience(AuthOptions options)
+    internal static string? Audience(AuthOptions options)
     {
         if (!string.IsNullOrWhiteSpace(options.Audience))
         {

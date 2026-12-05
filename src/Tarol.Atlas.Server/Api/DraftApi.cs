@@ -161,6 +161,8 @@ public static class DraftApi
             Authority = o.Enabled ? o.Authority : null,
             ClientId = o.Enabled ? o.ClientId : null,
             Scopes = o.Enabled ? o.Scopes : [],
+            ProjectId = o.Provider == "zitadel" ? AuthSetup.Audience(o) : null,
+            AllowHttp = o.Enabled && o.AllowHttp,
             User = AtlasUser.From(http.User),
             Roles = o.Enabled || http.User.Identity?.IsAuthenticated == true ? AtlasPolicies.RolesOf(http.User, o) : ["viewer"],
             Editing = drafts.Available,

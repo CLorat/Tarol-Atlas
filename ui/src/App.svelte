@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
     import { readable } from './lib/view/contrast';
+    import type { AuthState } from './lib/auth';
     import { ThemeRoot } from '@clorat/tarol-design';
     import type { ElkNode } from 'elkjs/lib/elk-api';
     import {
@@ -67,6 +68,10 @@
 
     type Bottom = 'checks' | 'flows' | 'risks' | null;
     const ALL_TYPES = Object.keys(CONNECTION_LABEL) as ConnectionType[];
+
+    // ------------------------------------------------------------------ who is logged in (Root.svelte)
+    let { auth }: { auth: Extract<AuthState, { kind: 'ready' }> } = $props();
+    const user = $derived(auth.info.user ?? null);
 
     // ------------------------------------------------------------------ the URL (deep links)
     const url = new URL(location.href);
@@ -883,6 +888,13 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                             {acceptedCount}<span class="sr-only"> accepted</span>
                         </span>{/if}
                 </button>
+                {#if user}
+                    <span class="user small" title={user.email ?? user.name}>
+                        <Icon name="user" size={14} />
+                        <span>{user.name}</span>
+                        {#if auth.logout}<button class="link" onclick={auth.logout}>Log out</button>{/if}
+                    </span>
+                {/if}
             </header>
 
             <main>

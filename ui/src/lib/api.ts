@@ -1,6 +1,6 @@
 // The server's REST API (src/Tarol.Atlas.Server/Api): reads through @clorat/tarol-client (ETag revalidation, problem
 // details as values), the live revision stream as server-sent events.
-import { createClient, type Result } from '@clorat/tarol-client';
+import { createClient, type Result, type TokenProvider } from '@clorat/tarol-client';
 import type { Analysis, DiagramSpec } from './model/types';
 
 /** `GET /api/landscape` (Contracts.cs `LandscapeInfo`). */
@@ -27,7 +27,30 @@ export type ViewKind = 'network' | 'systems' | 'servers';
 /** The API's base URL, next to the page (the server may run under a path base). */
 export const apiBase = (): string => new URL('api', document.baseURI).href;
 
-const client = createClient({ baseUrl: apiBase() });
+let tokens: TokenProvider | undefined;
+let client = createClient({ baseUrl: apiBase() });
+
+/** After a login: every request carries the token (and is repeated once after a refresh on 401). */
+export function useTokens(provider: TokenProvider): void {
+    tokens = provider;
+    client = createClient({ baseUrl: apiBase(), tokens: provider });
+}
+
+/** The API client (for other modules: drafts, the code editor). */
+export const api = (): typeof client => client;
+
+/** The current access token, for what cannot send headers (EventSource) and for plain fetches. */
+export async function accessToken(): Promise<string | null> {
+    return tokens ? await tokens.token() : null;
+}
+
+/** A URL of a server-sent event stream; EventSource cannot send headers, so the token goes in the query. */
+export async function streamUrl(path: string): Promise<string> {
+    const url = new URL(`api/${path}`, document.baseURI);
+    const token = await accessToken();
+    if (token) url.searchParams.set('access_token', token);
+    return url.href;
+}
 
 export const landscapeInfo = (): Promise<Result<LandscapeInfo>> => client.read<LandscapeInfo>('/landscape');
 
@@ -41,22 +64,32 @@ export const loadExample = (): Promise<Result<LandscapeInfo>> =>
 
 /** Calls `onRevision` for every published snapshot (and once at connect); the browser reconnects by itself. */
 export function revisions(onRevision: (revision: string) => void, onState: (open: boolean) => void): () => void {
-    const source = new EventSource(new URL('api/events', document.baseURI).href);
-    source.addEventListener('revision', (e) => {
-        try {
-            const data = JSON.parse((e as MessageEvent<string>).data) as { revision: string };
-            onRevision(data.revision);
-        } catch {
-            /* a malformed event is ignored; the next one reloads */
-        }
+    let source: EventSource | null = null;
+    let closed = false;
+    void streamUrl('events').then((url) => {
+        if (closed) return;
+        source = new EventSource(url);
+        listen(source);
     });
-    source.onopen = () => {
-        onState(true);
-    };
-    source.onerror = () => {
-        onState(false);
-    };
     return () => {
-        source.close();
+        closed = true;
+        source?.close();
     };
+
+    function listen(source: EventSource): void {
+        source.addEventListener('revision', (e) => {
+            try {
+                const data = JSON.parse((e as MessageEvent<string>).data) as { revision: string };
+                onRevision(data.revision);
+            } catch {
+                /* a malformed event is ignored; the next one reloads */
+            }
+        });
+        source.onopen = () => {
+            onState(true);
+        };
+        source.onerror = () => {
+            onState(false);
+        };
+    }
 }

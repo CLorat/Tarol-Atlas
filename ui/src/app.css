@@ -1046,3 +1046,19 @@ main {
     margin-top: auto;
     margin-bottom: 8px;
 }
+
+/* the logged-in user at the end of the toolbar */
+.toolbar .user {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+}
+.toolbar .user button.link {
+    border: none;
+    background: none;
+    padding: 0 2px;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}

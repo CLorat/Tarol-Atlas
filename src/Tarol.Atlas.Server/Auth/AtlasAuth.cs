@@ -78,6 +78,12 @@ public sealed class AuthInfo
 
     public List<string> Scopes { get; init; } = [];
 
+    /// <summary>Zitadel: the project id (the web app asks for it as audience).</summary>
+    public string? ProjectId { get; init; }
+
+    /// <summary>The issuer is on plain http (local development).</summary>
+    public bool AllowHttp { get; init; }
+
     public AtlasUser? User { get; init; }
 
     /// <summary><c>viewer</c>, <c>editor</c>; empty when not logged in.</summary>
