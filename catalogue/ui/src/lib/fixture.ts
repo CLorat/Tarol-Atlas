@@ -1,5 +1,16 @@
 // Builders for the unit tests' snapshots (test-only; nothing in the app imports it).
-import type { ComponentDetails, FrameworkDetails, FrameworkId, LinksRow, SoftwareSystemId, SystemsRow } from './api';
+import type {
+    AccountsRow,
+    CertificatesRow,
+    ComponentDetails,
+    FrameworkDetails,
+    FrameworkId,
+    LinksRow,
+    SoftwareSystemId,
+    SystemsRow,
+    VendorId,
+    VendorsRow,
+} from './api';
 
 const sys = (id: string) => id as SoftwareSystemId;
 const fw = (id: string) => id as FrameworkId;
@@ -20,6 +31,7 @@ export const component = (
     integrity: null,
     availability: null,
     assessmentReason: null,
+    vendor: null,
     state,
 });
 export const link = (
@@ -55,5 +67,56 @@ export const system = (id: string, name: string, state: SystemsRow['state'] = 'L
     confidentiality: 'Normal',
     integrity: 'Normal',
     availability: 'Normal',
+    vendor: null,
+    supportBy: [],
     state,
 });
+export const account = (
+    id: string,
+    system: string | null,
+    kind: AccountsRow['kind'] = 'Service',
+    more: Partial<AccountsRow> = {},
+): AccountsRow => ({
+    id,
+    name: id,
+    kind,
+    system,
+    directory: null,
+    owner: null,
+    credential: 'Password',
+    certificate: null,
+    rotationDays: null,
+    rotatedOn: null,
+    state: 'Active',
+    ...more,
+});
+export const certificate = (
+    id: string,
+    expires: string,
+    installedOn: string[],
+    more: Partial<CertificatesRow> = {},
+): CertificatesRow => ({
+    id,
+    subject: id,
+    kind: 'Server',
+    issuer: null,
+    expires,
+    renewal: 'Manual',
+    owner: null,
+    installedOn,
+    state: 'Active',
+    ...more,
+});
+export const vendor = (id: string, roles: VendorsRow['roles'], more: Partial<VendorsRow> = {}): VendorsRow => ({
+    id,
+    name: id,
+    roles,
+    owner: null,
+    contractEnds: null,
+    notice: null,
+    dpa: false,
+    certifications: [],
+    state: 'Active',
+    ...more,
+});
+export const vendorId = (id: string): VendorId => id as VendorId;

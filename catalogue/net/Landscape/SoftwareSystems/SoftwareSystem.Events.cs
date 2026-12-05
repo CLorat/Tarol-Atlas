@@ -44,6 +44,13 @@ public partial class SoftwareSystem
     public sealed record DocumentationLinked(string Title, Url Url) : Event;
     private void On(DocumentationLinked e) => Documentation = [.. Documentation, new DocLink(e.Title, e.Url)];
 
+    public sealed record VendorsSet(Option<Id<Vendor>> Vendor, IReadOnlyList<Id<Vendor>> SupportBy) : Event;
+    private void On(VendorsSet e)
+    {
+        Vendor = e.Vendor;
+        SupportBy = e.SupportBy;
+    }
+
     public sealed record DocumentationUnlinked(Url Url) : Event;
     private void On(DocumentationUnlinked e) => Documentation = [.. Documentation.Where(d => !(d.Url == e.Url))];
 }

@@ -3,6 +3,9 @@ import { component, framework, link, system } from './fixture';
 import { componentRows, majorRows, storeRows, support, systemRows, type Snapshot } from './landscape';
 
 const snapshot: Snapshot = {
+    accounts: [],
+    certificates: [],
+    vendors: [],
     systems: [
         {
             id: 'shop',
@@ -11,6 +14,8 @@ const snapshot: Snapshot = {
             confidentiality: 'High',
             integrity: 'High',
             availability: 'VeryHigh',
+            vendor: null,
+            supportBy: [],
             state: 'Live',
         },
         {
@@ -20,6 +25,8 @@ const snapshot: Snapshot = {
             confidentiality: 'Normal',
             integrity: 'VeryHigh',
             availability: 'High',
+            vendor: null,
+            supportBy: [],
             state: 'Live',
         },
     ],
@@ -187,6 +194,9 @@ describe('protection needs of any component (D-10)', () => {
 describe('protection needs along chains of links (D-11)', () => {
     // A (availability very high) -> B's service -> B's database; B itself needs little
     const chain: Snapshot = {
+        accounts: [],
+        certificates: [],
+        vendors: [],
         systems: [
             { ...system('a', 'Shop'), availability: 'VeryHigh', confidentiality: 'High' },
             system('b', 'Backend'),

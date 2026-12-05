@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A link with its purpose, protocol, port and authentication.</summary>
 [Endpoint("GET /api/links/{link}")]
-public sealed record LinkDetails(Guid Id, Id<Component> Source, Id<Component> Target, LinkKind Kind, Option<Purpose> Purpose, Option<Protocol> Protocol, Option<Port> Port, Option<Transport> Transport, Option<Authentication> Authentication, Option<AccountName> Account, LinkState State) : IView<Link, LinkDetails>
+public sealed record LinkDetails(Guid Id, Id<Component> Source, Id<Component> Target, LinkKind Kind, Option<Purpose> Purpose, Option<Protocol> Protocol, Option<Port> Port, Option<Transport> Transport, Option<Authentication> Authentication, Option<Id<Account>> Account, LinkState State) : IView<Link, LinkDetails>
 {
     public static LinkDetails From(Link link) => new(link.Id.Value, link.Source, link.Target, link.Kind, link.Purpose, link.Protocol, link.Port, link.Transport, link.Authentication, link.Account, link.State);
 }

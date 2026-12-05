@@ -76,6 +76,8 @@ describe('history', () => {
         expect(valueText('c1', (id) => names.get(id))).toBe('Webshop/web');
         expect(valueText('High', (id) => names.get(id))).toBe('High');
         expect(valueText(null, () => undefined)).toBe('—');
-        expect(valueText([{ version: '8' }], () => undefined)).toBe('[{"version":"8"}]');
+        expect(valueText([{ version: '8' }], () => undefined)).toBe('{"version":"8"}');
+        expect(valueText(['c1', 'x'], (id) => names.get(id))).toBe('Webshop/web, x');
+        expect(valueText([], () => undefined)).toBe('—');
     });
 });

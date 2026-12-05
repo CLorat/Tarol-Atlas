@@ -70,6 +70,11 @@ export const screens = [
         operation: "UnlinkSystemDocumentation",
         request: "unlinkSystemDocumentation",
         label: "command.UnlinkSystemDocumentation"
+      },
+      {
+        operation: "SetSystemVendors",
+        request: "setSystemVendors",
+        label: "command.SetSystemVendors"
       }
     ],
     roles: [
@@ -149,6 +154,11 @@ export const screens = [
         label: "command.DropFramework"
       },
       {
+        operation: "SetComponentVendor",
+        request: "setComponentVendor",
+        label: "command.SetComponentVendor"
+      },
+      {
         operation: "AddLink",
         request: "addLink",
         label: "command.AddLink"
@@ -219,6 +229,187 @@ export const screens = [
         operation: "RemoveMajor",
         request: "removeMajor",
         label: "command.RemoveMajor"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false
+    }
+  },
+  {
+    name: "AccountsScreen",
+    context: "Landscape",
+    route: "/accounts",
+    title: "screen.AccountsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Accounts",
+        request: "accounts"
+      },
+      {
+        kind: "view",
+        operation: "AccountDetails",
+        request: "accountDetails"
+      }
+    ],
+    actions: [
+      {
+        operation: "CreateAccount",
+        request: "createAccount",
+        label: "command.CreateAccount"
+      },
+      {
+        operation: "RenameAccount",
+        request: "renameAccount",
+        label: "command.RenameAccount"
+      },
+      {
+        operation: "ChangeAccount",
+        request: "changeAccount",
+        label: "command.ChangeAccount"
+      },
+      {
+        operation: "SetAccountCredential",
+        request: "setAccountCredential",
+        label: "command.SetAccountCredential"
+      },
+      {
+        operation: "RotateAccountCredential",
+        request: "rotateAccountCredential",
+        label: "command.RotateAccountCredential"
+      },
+      {
+        operation: "DisableAccount",
+        request: "disableAccount",
+        label: "command.DisableAccount"
+      },
+      {
+        operation: "EnableAccount",
+        request: "enableAccount",
+        label: "command.EnableAccount"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false
+    }
+  },
+  {
+    name: "CertificatesScreen",
+    context: "Landscape",
+    route: "/certificates",
+    title: "screen.CertificatesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Certificates",
+        request: "certificates"
+      },
+      {
+        kind: "view",
+        operation: "CertificateDetails",
+        request: "certificateDetails"
+      }
+    ],
+    actions: [
+      {
+        operation: "RegisterCertificate",
+        request: "registerCertificate",
+        label: "command.RegisterCertificate"
+      },
+      {
+        operation: "ChangeCertificate",
+        request: "changeCertificate",
+        label: "command.ChangeCertificate"
+      },
+      {
+        operation: "RenewCertificate",
+        request: "renewCertificate",
+        label: "command.RenewCertificate"
+      },
+      {
+        operation: "SetCertificateInstallations",
+        request: "setCertificateInstallations",
+        label: "command.SetCertificateInstallations"
+      },
+      {
+        operation: "WithdrawCertificate",
+        request: "withdrawCertificate",
+        label: "command.WithdrawCertificate"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false
+    }
+  },
+  {
+    name: "VendorsScreen",
+    context: "Landscape",
+    route: "/vendors",
+    title: "screen.VendorsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Vendors",
+        request: "vendors"
+      },
+      {
+        kind: "view",
+        operation: "VendorDetails",
+        request: "vendorDetails"
+      }
+    ],
+    actions: [
+      {
+        operation: "RegisterVendor",
+        request: "registerVendor",
+        label: "command.RegisterVendor"
+      },
+      {
+        operation: "RenameVendor",
+        request: "renameVendor",
+        label: "command.RenameVendor"
+      },
+      {
+        operation: "ChangeVendor",
+        request: "changeVendor",
+        label: "command.ChangeVendor"
+      },
+      {
+        operation: "SetVendorContract",
+        request: "setVendorContract",
+        label: "command.SetVendorContract"
+      },
+      {
+        operation: "SetDataProcessingAgreement",
+        request: "setDataProcessingAgreement",
+        label: "command.SetDataProcessingAgreement"
+      },
+      {
+        operation: "SetVendorCertifications",
+        request: "setVendorCertifications",
+        label: "command.SetVendorCertifications"
+      },
+      {
+        operation: "EndVendor",
+        request: "endVendor",
+        label: "command.EndVendor"
+      },
+      {
+        operation: "ResumeVendor",
+        request: "resumeVendor",
+        label: "command.ResumeVendor"
       }
     ],
     roles: [

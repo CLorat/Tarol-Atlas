@@ -11,6 +11,10 @@ export interface ReadRequest {
   readonly stream?: string;
 }
 
+/** The id of a Account (a UUID string). */
+export type AccountId = Id<'Account'>;
+/** The id of a Certificate (a UUID string). */
+export type CertificateId = Id<'Certificate'>;
 /** The id of a Component (a UUID string). */
 export type ComponentId = Id<'Component'>;
 /** The id of a Framework (a UUID string). */
@@ -19,10 +23,46 @@ export type FrameworkId = Id<'Framework'>;
 export type LinkId = Id<'Link'>;
 /** The id of a SoftwareSystem (a UUID string). */
 export type SoftwareSystemId = Id<'SoftwareSystem'>;
+/** The id of a Vendor (a UUID string). */
+export type VendorId = Id<'Vendor'>;
 
 const enc = encodeURIComponent;
 
+export interface AccountDetails {
+  id: string;
+  name: AccountName;
+  kind: AccountKind;
+  system: IdOfSoftwareSystem | null;
+  directory: DirectoryName | null;
+  owner: Owner | null;
+  description: Description | null;
+  credential: Credential | null;
+  certificate: IdOfCertificate | null;
+  rotationDays: RotationDays | null;
+  rotatedOn: string | null;
+  state: AccountState;
+}
+
+export type AccountKind = "Service" | "Api";
+
 export type AccountName = string;
+
+export type AccountState = "Active" | "Disabled";
+
+export interface AccountsRow {
+  id: string;
+  name: string;
+  kind: AccountKind;
+  system: string | null;
+  directory: string | null;
+  owner: string | null;
+  credential: Credential | null;
+  certificate: string | null;
+  rotationDays: number | null;
+  rotatedOn: string | null;
+  state: AccountState;
+  systemName?: string;
+}
 
 export interface AddComponent {
   system: IdOfSoftwareSystem;
@@ -40,7 +80,7 @@ export interface AddLink {
   port: Port | null;
   transport: Transport | null;
   authentication: Authentication | null;
-  account: AccountName | null;
+  account: IdOfAccount | null;
 }
 
 export interface AddMajor {
@@ -85,6 +125,55 @@ export interface AuditRow {
 
 export type Authentication = "ApiAccount" | "ServiceAccount" | "UserDelegation" | "Anonymous" | null;
 
+export interface CertificateDetails {
+  id: string;
+  subject: CertificateSubject;
+  kind: CertificateKind;
+  issuer: IssuerName | null;
+  serial: SerialNumber | null;
+  expires: string;
+  renewal: Renewal;
+  owner: Owner | null;
+  installedOn: IdOfComponent[];
+  state: CertificateState;
+}
+
+export type CertificateKind = "Server" | "Client" | "Signing" | "Authority";
+
+export type CertificateState = "Active" | "Withdrawn";
+
+export type CertificateSubject = string;
+
+export interface CertificatesRow {
+  id: string;
+  subject: string;
+  kind: CertificateKind;
+  issuer: string | null;
+  expires: string;
+  renewal: Renewal;
+  owner: string | null;
+  installedOn: string[];
+  state: CertificateState;
+}
+
+export type Certification = string;
+
+export interface ChangeAccount {
+  kind: AccountKind;
+  system: IdOfSoftwareSystem | null;
+  directory: DirectoryName | null;
+  owner: Owner | null;
+  description: Description | null;
+}
+
+export interface ChangeCertificate {
+  subject: CertificateSubject;
+  kind: CertificateKind;
+  issuer: IssuerName | null;
+  renewal: Renewal;
+  owner: Owner | null;
+}
+
 export interface ChangeComponentKind {
   kind: ComponentKind;
 }
@@ -98,11 +187,19 @@ export interface ChangeLink {
   port: Port | null;
   transport: Transport | null;
   authentication: Authentication | null;
-  account: AccountName | null;
+  account: IdOfAccount | null;
 }
 
 export interface ChangeSystemOwner {
   owner: Owner | null;
+}
+
+export interface ChangeVendor {
+  roles: VendorRole[];
+  owner: Owner | null;
+  contact: Contact | null;
+  support: SupportTerms | null;
+  website: Url | null;
 }
 
 export interface ClassifySystem {
@@ -122,6 +219,7 @@ export interface ComponentDetails {
   integrity: ProtectionNeed | null;
   availability: ProtectionNeed | null;
   assessmentReason: AssessmentReason | null;
+  vendor: IdOfVendor | null;
   state: ComponentState;
 }
 
@@ -140,6 +238,21 @@ export interface ComponentsRow {
   systemName?: string;
 }
 
+export type Contact = string;
+
+export type ContractId = string;
+
+export interface CreateAccount {
+  name: AccountName;
+  kind: AccountKind;
+  system: IdOfSoftwareSystem | null;
+  directory: DirectoryName | null;
+  owner: Owner | null;
+  description: Description | null;
+}
+
+export type Credential = "Password" | "Secret" | "Certificate" | "Keytab" | "ManagedIdentity" | null;
+
 export type DecommissionComponent = object;
 
 export interface DescribeComponent {
@@ -152,6 +265,10 @@ export interface DescribeSystem {
 
 export type Description = string;
 
+export type DirectoryName = string;
+
+export type DisableAccount = object;
+
 export interface DocLink {
   title: string;
   url: Url;
@@ -161,6 +278,10 @@ export interface DropFramework {
   framework: IdOfFramework;
   major: MajorVersion;
 }
+
+export type EnableAccount = object;
+
+export type EndVendor = object;
 
 export type FrameworkCategory = "Runtime" | "Library" | "DatabaseEngine" | "Broker" | "Product" | "OperatingSystem";
 
@@ -185,11 +306,19 @@ export interface FrameworksRow {
   category: FrameworkCategory;
 }
 
+export type IdOfAccount = AccountId;
+
+export type IdOfCertificate = CertificateId;
+
 export type IdOfComponent = ComponentId;
 
 export type IdOfFramework = FrameworkId;
 
 export type IdOfSoftwareSystem = SoftwareSystemId;
+
+export type IdOfVendor = VendorId;
+
+export type IssuerName = string;
 
 /** Any JSON value */
 export type JsonNode = string | number | boolean | object | JsonNode[];
@@ -204,7 +333,7 @@ export interface LinkDetails {
   port: Port | null;
   transport: Transport | null;
   authentication: Authentication | null;
-  account: AccountName | null;
+  account: IdOfAccount | null;
   state: LinkState;
 }
 
@@ -233,6 +362,7 @@ export interface LinksRow {
   sourceSystem?: string;
   targetName?: string;
   targetSystem?: string;
+  accountName?: string;
 }
 
 export interface Major {
@@ -245,6 +375,8 @@ export type MajorVersion = string;
 export interface MoveComponent {
   newSystem: IdOfSoftwareSystem;
 }
+
+export type NoticePeriod = string;
 
 export type Owner = string;
 
@@ -267,9 +399,28 @@ export type Purpose = string;
 
 export type PutSystemLive = object;
 
+export interface RegisterCertificate {
+  subject: CertificateSubject;
+  kind: CertificateKind;
+  issuer: IssuerName | null;
+  serial: SerialNumber | null;
+  expires: string;
+  renewal: Renewal;
+  owner: Owner | null;
+}
+
 export interface RegisterFramework {
   name: FrameworkName;
   category: FrameworkCategory;
+  website: Url | null;
+}
+
+export interface RegisterVendor {
+  name: VendorName;
+  roles: VendorRole[];
+  owner: Owner | null;
+  contact: Contact | null;
+  support: SupportTerms | null;
   website: Url | null;
 }
 
@@ -281,6 +432,10 @@ export interface RemoveLink {
 
 export interface RemoveMajor {
   version: MajorVersion;
+}
+
+export interface RenameAccount {
+  name: AccountName;
 }
 
 export interface RenameComponent {
@@ -295,16 +450,75 @@ export interface RenameSystem {
   name: SystemName;
 }
 
+export interface RenameVendor {
+  name: VendorName;
+}
+
+export interface RenewCertificate {
+  serial: SerialNumber | null;
+  expires: string;
+}
+
+export type Renewal = "Manual" | "Automatic";
+
+export type ResumeVendor = object;
+
 export type RetireSystem = object;
+
+export interface RotateAccountCredential {
+  rotatedOn: string;
+}
+
+export type RotationDays = number;
+
+export type SerialNumber = string;
+
+export type ServiceLevel = string;
+
+export interface SetAccountCredential {
+  credential: Credential;
+  certificate: IdOfCertificate | null;
+  rotationDays: RotationDays | null;
+}
+
+export interface SetCertificateInstallations {
+  installedOn: IdOfComponent[];
+}
+
+export interface SetComponentVendor {
+  vendor: IdOfVendor | null;
+}
+
+export interface SetDataProcessingAgreement {
+  dpa: boolean;
+}
 
 export interface SetEndOfSupport {
   version: MajorVersion;
   endOfSupport: string | null;
 }
 
+export interface SetSystemVendors {
+  vendor: IdOfVendor | null;
+  supportBy: IdOfVendor[];
+}
+
+export interface SetVendorCertifications {
+  certifications: Certification[];
+}
+
+export interface SetVendorContract {
+  contractId: ContractId | null;
+  contractEnds: string | null;
+  notice: NoticePeriod | null;
+  sla: ServiceLevel | null;
+}
+
 export type SoftwareSystemState = "Planned" | "Live" | "Retiring" | "Retired";
 
 export type StartRetiringSystem = object;
+
+export type SupportTerms = string;
 
 export interface SystemDetails {
   id: string;
@@ -315,6 +529,8 @@ export interface SystemDetails {
   integrity: ProtectionNeed;
   availability: ProtectionNeed;
   documentation: DocLink[];
+  vendor: IdOfVendor | null;
+  supportBy: IdOfVendor[];
   state: SoftwareSystemState;
 }
 
@@ -327,7 +543,10 @@ export interface SystemsRow {
   confidentiality: ProtectionNeed;
   integrity: ProtectionNeed;
   availability: ProtectionNeed;
+  vendor: string | null;
+  supportBy: string[];
   state: SoftwareSystemState;
+  vendorName?: string;
 }
 
 export type Transport = "Tcp" | "Udp" | null;
@@ -342,6 +561,69 @@ export interface UseFramework {
   framework: IdOfFramework;
   major: MajorVersion;
 }
+
+export interface VendorDetails {
+  id: string;
+  name: VendorName;
+  roles: VendorRole[];
+  owner: Owner | null;
+  contact: Contact | null;
+  support: SupportTerms | null;
+  website: Url | null;
+  contractId: ContractId | null;
+  contractEnds: string | null;
+  notice: NoticePeriod | null;
+  sla: ServiceLevel | null;
+  dpa: boolean;
+  certifications: Certification[];
+  state: VendorState;
+}
+
+export type VendorName = string;
+
+export type VendorRole = "Maker" | "SaasProvider" | "Hosting" | "Support" | "Supplier" | "Contractor";
+
+export type VendorState = "Active" | "Former";
+
+export interface VendorsRow {
+  id: string;
+  name: string;
+  roles: VendorRole[];
+  owner: string | null;
+  contractEnds: string | null;
+  notice: string | null;
+  dpa: boolean;
+  certifications: string[];
+  state: VendorState;
+}
+
+export type WithdrawCertificate = object;
+
+/** The codes AccountDetails answers with, as the backend declares them (x-tarol-errors). */
+export type AccountDetailsCode = "Account.NotFound" | "Auth.Forbidden";
+
+/** The codes Accounts answers with, as the backend declares them (x-tarol-errors). */
+export type AccountsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Accounts. */
+export type AccountsQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Service" | "Api" | undefined;
+  /** Equal to the row's system; absent: any */
+  readonly system?: string | undefined;
+  /** Equal to the row's credential; absent: any */
+  readonly credential?: "Password" | "Secret" | "Certificate" | "Keytab" | "ManagedIdentity" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Disabled" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes AddComponent answers with, as the backend declares them (x-tarol-errors). */
 export type AddComponentCode = "Auth.Forbidden" | "Component.NameTakenInSystem" | "Component.SystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
@@ -367,6 +649,42 @@ export type AssessComponentCode = "Auth.Forbidden" | "Component.AssessmentReason
 /** The input of AssessComponent. */
 export type AssessComponentInput = { readonly component: ComponentId } & AssessComponent;
 
+/** The codes CertificateDetails answers with, as the backend declares them (x-tarol-errors). */
+export type CertificateDetailsCode = "Auth.Forbidden" | "Certificate.NotFound";
+
+/** The codes Certificates answers with, as the backend declares them (x-tarol-errors). */
+export type CertificatesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Certificates. */
+export type CertificatesQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Server" | "Client" | "Signing" | "Authority" | undefined;
+  /** Equal to the row's renewal; absent: any */
+  readonly renewal?: "Manual" | "Automatic" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Withdrawn" | undefined;
+  /** The order (default Expires); the id breaks ties */
+  readonly sort?: "Subject" | "Expires" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes ChangeAccount answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeAccount. */
+export type ChangeAccountInput = { readonly account: AccountId } & ChangeAccount;
+
+/** The codes ChangeCertificate answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeCertificateCode = "Auth.Forbidden" | "Certificate.CertificateWithdrawn" | "Certificate.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeCertificate. */
+export type ChangeCertificateInput = { readonly certificate: CertificateId } & ChangeCertificate;
+
 /** The codes ChangeComponentKind answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeComponentKindCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -384,6 +702,12 @@ export type ChangeSystemOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of ChangeSystemOwner. */
 export type ChangeSystemOwnerInput = { readonly softwareSystem: SoftwareSystemId } & ChangeSystemOwner;
+
+/** The codes ChangeVendor answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound" | "Vendor.VendorFormer";
+
+/** The input of ChangeVendor. */
+export type ChangeVendorInput = { readonly vendor: VendorId } & ChangeVendor;
 
 /** The codes ClassifySystem answers with, as the backend declares them (x-tarol-errors). */
 export type ClassifySystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
@@ -417,6 +741,12 @@ export type ComponentsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes CreateAccount answers with, as the backend declares them (x-tarol-errors). */
+export type CreateAccountCode = "Account.NameTaken" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of CreateAccount. */
+export type CreateAccountInput = CreateAccount;
+
 /** The codes DecommissionComponent answers with, as the backend declares them (x-tarol-errors). */
 export type DecommissionComponentCode = "Auth.Forbidden" | "Component.NameTakenInSystem" | "Component.NotFound" | "ComponentState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -435,11 +765,29 @@ export type DescribeSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" |
 /** The input of DescribeSystem. */
 export type DescribeSystemInput = { readonly softwareSystem: SoftwareSystemId } & DescribeSystem;
 
+/** The codes DisableAccount answers with, as the backend declares them (x-tarol-errors). */
+export type DisableAccountCode = "Account.NameTaken" | "Account.NotFound" | "AccountState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DisableAccount. */
+export type DisableAccountInput = { readonly account: AccountId } & DisableAccount;
+
 /** The codes DropFramework answers with, as the backend declares them (x-tarol-errors). */
 export type DropFrameworkCode = "Auth.Forbidden" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DropFramework. */
 export type DropFrameworkInput = { readonly component: ComponentId } & DropFramework;
+
+/** The codes EnableAccount answers with, as the backend declares them (x-tarol-errors). */
+export type EnableAccountCode = "Account.NameTaken" | "Account.NotFound" | "AccountState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of EnableAccount. */
+export type EnableAccountInput = { readonly account: AccountId } & EnableAccount;
+
+/** The codes EndVendor answers with, as the backend declares them (x-tarol-errors). */
+export type EndVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound" | "VendorState.NotAllowed";
+
+/** The input of EndVendor. */
+export type EndVendorInput = { readonly vendor: VendorId } & EndVendor;
 
 /** The codes FrameworkDetails answers with, as the backend declares them (x-tarol-errors). */
 export type FrameworkDetailsCode = "Auth.Forbidden" | "Framework.NotFound";
@@ -485,6 +833,8 @@ export type LinksQuery = {
   readonly transport?: "Tcp" | "Udp" | undefined;
   /** Equal to the row's authentication; absent: any */
   readonly authentication?: "ApiAccount" | "ServiceAccount" | "UserDelegation" | "Anonymous" | undefined;
+  /** Equal to the row's account; absent: any */
+  readonly account?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "New" | "Active" | "Removed" | undefined;
   /** The order (default Kind); the id breaks ties */
@@ -515,11 +865,23 @@ export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 /** The input of PutSystemLive. */
 export type PutSystemLiveInput = { readonly softwareSystem: SoftwareSystemId } & PutSystemLive;
 
+/** The codes RegisterCertificate answers with, as the backend declares them (x-tarol-errors). */
+export type RegisterCertificateCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RegisterCertificate. */
+export type RegisterCertificateInput = RegisterCertificate;
+
 /** The codes RegisterFramework answers with, as the backend declares them (x-tarol-errors). */
 export type RegisterFrameworkCode = "Auth.Forbidden" | "Framework.NameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of RegisterFramework. */
 export type RegisterFrameworkInput = RegisterFramework;
+
+/** The codes RegisterVendor answers with, as the backend declares them (x-tarol-errors). */
+export type RegisterVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken";
+
+/** The input of RegisterVendor. */
+export type RegisterVendorInput = RegisterVendor;
 
 /** The codes RemoveLink answers with, as the backend declares them (x-tarol-errors). */
 export type RemoveLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Link.NotFound" | "LinkState.NotAllowed" | "Stream.VersionConflict";
@@ -532,6 +894,12 @@ export type RemoveMajorCode = "Auth.Forbidden" | "Framework.NameTaken" | "Framew
 
 /** The input of RemoveMajor. */
 export type RemoveMajorInput = { readonly framework: FrameworkId } & RemoveMajor;
+
+/** The codes RenameAccount answers with, as the backend declares them (x-tarol-errors). */
+export type RenameAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameAccount. */
+export type RenameAccountInput = { readonly account: AccountId } & RenameAccount;
 
 /** The codes RenameComponent answers with, as the backend declares them (x-tarol-errors). */
 export type RenameComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -551,17 +919,83 @@ export type RenameSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 /** The input of RenameSystem. */
 export type RenameSystemInput = { readonly softwareSystem: SoftwareSystemId } & RenameSystem;
 
+/** The codes RenameVendor answers with, as the backend declares them (x-tarol-errors). */
+export type RenameVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound";
+
+/** The input of RenameVendor. */
+export type RenameVendorInput = { readonly vendor: VendorId } & RenameVendor;
+
+/** The codes RenewCertificate answers with, as the backend declares them (x-tarol-errors). */
+export type RenewCertificateCode = "Auth.Forbidden" | "Certificate.CertificateWithdrawn" | "Certificate.ExpiryNotLater" | "Certificate.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenewCertificate. */
+export type RenewCertificateInput = { readonly certificate: CertificateId } & RenewCertificate;
+
+/** The codes ResumeVendor answers with, as the backend declares them (x-tarol-errors). */
+export type ResumeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound" | "VendorState.NotAllowed";
+
+/** The input of ResumeVendor. */
+export type ResumeVendorInput = { readonly vendor: VendorId } & ResumeVendor;
+
 /** The codes RetireSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RetireSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of RetireSystem. */
 export type RetireSystemInput = { readonly softwareSystem: SoftwareSystemId } & RetireSystem;
 
+/** The codes RotateAccountCredential answers with, as the backend declares them (x-tarol-errors). */
+export type RotateAccountCredentialCode = "Account.AccountDisabled" | "Account.NameTaken" | "Account.NotFound" | "Account.RotationInFuture" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RotateAccountCredential. */
+export type RotateAccountCredentialInput = { readonly account: AccountId } & RotateAccountCredential;
+
+/** The codes SetAccountCredential answers with, as the backend declares them (x-tarol-errors). */
+export type SetAccountCredentialCode = "Account.CertificateMissing" | "Account.CertificateNotUsed" | "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetAccountCredential. */
+export type SetAccountCredentialInput = { readonly account: AccountId } & SetAccountCredential;
+
+/** The codes SetCertificateInstallations answers with, as the backend declares them (x-tarol-errors). */
+export type SetCertificateInstallationsCode = "Auth.Forbidden" | "Certificate.CertificateWithdrawn" | "Certificate.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetCertificateInstallations. */
+export type SetCertificateInstallationsInput = { readonly certificate: CertificateId } & SetCertificateInstallations;
+
+/** The codes SetComponentVendor answers with, as the backend declares them (x-tarol-errors). */
+export type SetComponentVendorCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetComponentVendor. */
+export type SetComponentVendorInput = { readonly component: ComponentId } & SetComponentVendor;
+
+/** The codes SetDataProcessingAgreement answers with, as the backend declares them (x-tarol-errors). */
+export type SetDataProcessingAgreementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound";
+
+/** The input of SetDataProcessingAgreement. */
+export type SetDataProcessingAgreementInput = { readonly vendor: VendorId } & SetDataProcessingAgreement;
+
 /** The codes SetEndOfSupport answers with, as the backend declares them (x-tarol-errors). */
 export type SetEndOfSupportCode = "Auth.Forbidden" | "Framework.NameTaken" | "Framework.NotFound" | "Framework.UnknownMajor" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of SetEndOfSupport. */
 export type SetEndOfSupportInput = { readonly framework: FrameworkId } & SetEndOfSupport;
+
+/** The codes SetSystemVendors answers with, as the backend declares them (x-tarol-errors). */
+export type SetSystemVendorsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of SetSystemVendors. */
+export type SetSystemVendorsInput = { readonly softwareSystem: SoftwareSystemId } & SetSystemVendors;
+
+/** The codes SetVendorCertifications answers with, as the backend declares them (x-tarol-errors). */
+export type SetVendorCertificationsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound";
+
+/** The input of SetVendorCertifications. */
+export type SetVendorCertificationsInput = { readonly vendor: VendorId } & SetVendorCertifications;
+
+/** The codes SetVendorContract answers with, as the backend declares them (x-tarol-errors). */
+export type SetVendorContractCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound" | "Vendor.VendorFormer";
+
+/** The input of SetVendorContract. */
+export type SetVendorContractInput = { readonly vendor: VendorId } & SetVendorContract;
 
 /** The codes StartRetiringSystem answers with, as the backend declares them (x-tarol-errors). */
 export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
@@ -583,6 +1017,8 @@ export type SystemsQuery = {
   readonly integrity?: "Normal" | "High" | "VeryHigh" | undefined;
   /** Equal to the row's availability; absent: any */
   readonly availability?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Planned" | "Live" | "Retiring" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -635,8 +1071,40 @@ export type UseFrameworkCode = "Auth.Forbidden" | "Component.ComponentDecommissi
 /** The input of UseFramework. */
 export type UseFrameworkInput = { readonly component: ComponentId } & UseFramework;
 
+/** The codes VendorDetails answers with, as the backend declares them (x-tarol-errors). */
+export type VendorDetailsCode = "Auth.Forbidden" | "Vendor.NotFound";
+
+/** The codes Vendors answers with, as the backend declares them (x-tarol-errors). */
+export type VendorsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Vendors. */
+export type VendorsQuery = {
+  /** Equal to the row's dpa; absent: any */
+  readonly dpa?: boolean | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Former" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes WithdrawCertificate answers with, as the backend declares them (x-tarol-errors). */
+export type WithdrawCertificateCode = "Auth.Forbidden" | "Certificate.NotFound" | "CertificateState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of WithdrawCertificate. */
+export type WithdrawCertificateInput = { readonly certificate: CertificateId } & WithdrawCertificate;
+
 /** Request builders: pass them to the runes (`list(() => requests.x(...))`, `changeForm(requests.y, …)`) or to the client. */
 export const requests = {
+  /** GET /api/accounts/{account} */
+  accountDetails: ({ account }: { readonly account: AccountId }): ReadRequest => ({ path: `/api/accounts/${enc(account)}`, subject: account, stream: "Account" }),
+  /** GET /api/accounts */
+  accounts: (query: AccountsQuery = {}): ReadRequest => ({ path: `/api/accounts`, query }),
   /** POST /api/components */
   addComponent: (body: AddComponentInput): ChangeRequest<Created<ComponentId>> => ({ method: 'POST', path: `/api/components`, body }),
   /** POST /api/links/add-link */
@@ -645,26 +1113,44 @@ export const requests = {
   addMajor: ({ framework, ...body }: AddMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/add-major`, body }),
   /** POST /api/components/{component}/assess-component */
   assessComponent: ({ component, ...body }: AssessComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assess-component`, body }),
+  /** GET /api/certificates/{certificate} */
+  certificateDetails: ({ certificate }: { readonly certificate: CertificateId }): ReadRequest => ({ path: `/api/certificates/${enc(certificate)}`, subject: certificate, stream: "Certificate" }),
+  /** GET /api/certificates */
+  certificates: (query: CertificatesQuery = {}): ReadRequest => ({ path: `/api/certificates`, query }),
+  /** POST /api/accounts/{account}/change-account */
+  changeAccount: ({ account, ...body }: ChangeAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/change-account`, body }),
+  /** POST /api/certificates/{certificate}/change-certificate */
+  changeCertificate: ({ certificate, ...body }: ChangeCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/change-certificate`, body }),
   /** POST /api/components/{component}/change-component-kind */
   changeComponentKind: ({ component, ...body }: ChangeComponentKindInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/change-component-kind`, body }),
   /** POST /api/links/change-link */
   changeLink: (body: ChangeLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/change-link`, body }),
   /** POST /api/software-systems/{softwareSystem}/change-system-owner */
   changeSystemOwner: ({ softwareSystem, ...body }: ChangeSystemOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/change-system-owner`, body }),
+  /** POST /api/vendors/{vendor}/change-vendor */
+  changeVendor: ({ vendor, ...body }: ChangeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor`, body }),
   /** POST /api/software-systems/{softwareSystem}/classify-system */
   classifySystem: ({ softwareSystem, ...body }: ClassifySystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/classify-system`, body }),
   /** GET /api/components/{component} */
   componentDetails: ({ component }: { readonly component: ComponentId }): ReadRequest => ({ path: `/api/components/${enc(component)}`, subject: component, stream: "Component" }),
   /** GET /api/components */
   components: (query: ComponentsQuery = {}): ReadRequest => ({ path: `/api/components`, query }),
+  /** POST /api/accounts */
+  createAccount: (body: CreateAccountInput): ChangeRequest<Created<AccountId>> => ({ method: 'POST', path: `/api/accounts`, body }),
   /** POST /api/components/{component}/decommission-component */
   decommissionComponent: ({ component, ...body }: DecommissionComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/decommission-component`, body }),
   /** POST /api/components/{component}/describe-component */
   describeComponent: ({ component, ...body }: DescribeComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/describe-component`, body }),
   /** POST /api/software-systems/{softwareSystem}/describe-system */
   describeSystem: ({ softwareSystem, ...body }: DescribeSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/describe-system`, body }),
+  /** POST /api/accounts/{account}/disable-account */
+  disableAccount: ({ account, ...body }: DisableAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/disable-account`, body }),
   /** POST /api/components/{component}/drop-framework */
   dropFramework: ({ component, ...body }: DropFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/drop-framework`, body }),
+  /** POST /api/accounts/{account}/enable-account */
+  enableAccount: ({ account, ...body }: EnableAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/enable-account`, body }),
+  /** POST /api/vendors/{vendor}/end-vendor */
+  endVendor: ({ vendor, ...body }: EndVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/end-vendor`, body }),
   /** GET /api/frameworks/{framework} */
   frameworkDetails: ({ framework }: { readonly framework: FrameworkId }): ReadRequest => ({ path: `/api/frameworks/${enc(framework)}`, subject: framework, stream: "Framework" }),
   /** GET /api/frameworks */
@@ -681,22 +1167,50 @@ export const requests = {
   planSystem: (body: PlanSystemInput): ChangeRequest<Created<SoftwareSystemId>> => ({ method: 'POST', path: `/api/software-systems`, body }),
   /** POST /api/software-systems/{softwareSystem}/put-system-live */
   putSystemLive: ({ softwareSystem, ...body }: PutSystemLiveInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/put-system-live`, body }),
+  /** POST /api/certificates */
+  registerCertificate: (body: RegisterCertificateInput): ChangeRequest<Created<CertificateId>> => ({ method: 'POST', path: `/api/certificates`, body }),
   /** POST /api/frameworks */
   registerFramework: (body: RegisterFrameworkInput): ChangeRequest<Created<FrameworkId>> => ({ method: 'POST', path: `/api/frameworks`, body }),
+  /** POST /api/vendors */
+  registerVendor: (body: RegisterVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
   /** POST /api/links/remove-link */
   removeLink: (body: RemoveLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/remove-link`, body }),
   /** POST /api/frameworks/{framework}/remove-major */
   removeMajor: ({ framework, ...body }: RemoveMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/remove-major`, body }),
+  /** POST /api/accounts/{account}/rename-account */
+  renameAccount: ({ account, ...body }: RenameAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/rename-account`, body }),
   /** POST /api/components/{component}/rename-component */
   renameComponent: ({ component, ...body }: RenameComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/rename-component`, body }),
   /** POST /api/frameworks/{framework}/rename-framework */
   renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
   /** POST /api/software-systems/{softwareSystem}/rename-system */
   renameSystem: ({ softwareSystem, ...body }: RenameSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/rename-system`, body }),
+  /** POST /api/vendors/{vendor}/rename-vendor */
+  renameVendor: ({ vendor, ...body }: RenameVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/rename-vendor`, body }),
+  /** POST /api/certificates/{certificate}/renew-certificate */
+  renewCertificate: ({ certificate, ...body }: RenewCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/renew-certificate`, body }),
+  /** POST /api/vendors/{vendor}/resume-vendor */
+  resumeVendor: ({ vendor, ...body }: ResumeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/resume-vendor`, body }),
   /** POST /api/software-systems/{softwareSystem}/retire-system */
   retireSystem: ({ softwareSystem, ...body }: RetireSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/retire-system`, body }),
+  /** POST /api/accounts/{account}/rotate-account-credential */
+  rotateAccountCredential: ({ account, ...body }: RotateAccountCredentialInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/rotate-account-credential`, body }),
+  /** POST /api/accounts/{account}/set-account-credential */
+  setAccountCredential: ({ account, ...body }: SetAccountCredentialInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/set-account-credential`, body }),
+  /** POST /api/certificates/{certificate}/set-certificate-installations */
+  setCertificateInstallations: ({ certificate, ...body }: SetCertificateInstallationsInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/set-certificate-installations`, body }),
+  /** POST /api/components/{component}/set-component-vendor */
+  setComponentVendor: ({ component, ...body }: SetComponentVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/set-component-vendor`, body }),
+  /** POST /api/vendors/{vendor}/set-data-processing-agreement */
+  setDataProcessingAgreement: ({ vendor, ...body }: SetDataProcessingAgreementInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-data-processing-agreement`, body }),
   /** POST /api/frameworks/{framework}/set-end-of-support */
   setEndOfSupport: ({ framework, ...body }: SetEndOfSupportInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/set-end-of-support`, body }),
+  /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
+  setSystemVendors: ({ softwareSystem, ...body }: SetSystemVendorsInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-vendors`, body }),
+  /** POST /api/vendors/{vendor}/set-vendor-certifications */
+  setVendorCertifications: ({ vendor, ...body }: SetVendorCertificationsInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-vendor-certifications`, body }),
+  /** POST /api/vendors/{vendor}/set-vendor-contract */
+  setVendorContract: ({ vendor, ...body }: SetVendorContractInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-vendor-contract`, body }),
   /** POST /api/software-systems/{softwareSystem}/start-retiring-system */
   startRetiringSystem: ({ softwareSystem, ...body }: StartRetiringSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/start-retiring-system`, body }),
   /** GET /api/software-systems/{softwareSystem} */
@@ -711,6 +1225,12 @@ export const requests = {
   unlinkSystemDocumentation: ({ softwareSystem, ...body }: UnlinkSystemDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/unlink-system-documentation`, body }),
   /** POST /api/components/{component}/use-framework */
   useFramework: ({ component, ...body }: UseFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/use-framework`, body }),
+  /** GET /api/vendors/{vendor} */
+  vendorDetails: ({ vendor }: { readonly vendor: VendorId }): ReadRequest => ({ path: `/api/vendors/${enc(vendor)}`, subject: vendor, stream: "Vendor" }),
+  /** GET /api/vendors */
+  vendors: (query: VendorsQuery = {}): ReadRequest => ({ path: `/api/vendors`, query }),
+  /** POST /api/certificates/{certificate}/withdraw-certificate */
+  withdrawCertificate: ({ certificate, ...body }: WithdrawCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/withdraw-certificate`, body }),
 };
 
 /** Validation rules per change and field path (`lines[].quantity`), with the backend's codes: `changeForm(…, { rules })`. */
@@ -728,13 +1248,25 @@ export const rules = {
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "protocol": [{"rule":"Length","code":"Length","min":1,"max":30}],
     "port": [{"rule":"Range","code":"Range","min":1,"max":65535}],
-    "account": [{"rule":"Length","code":"Length","min":1,"max":200}],
   },
   addMajor: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
   },
   assessComponent: {
     "reason": [{"rule":"Length","code":"Length","min":1,"max":500}],
+  },
+  changeAccount: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "directory": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeCertificate: {
+    "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":300}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "issuer": [{"rule":"Length","code":"Length","min":1,"max":200}],
+    "renewal": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
   changeComponentKind: {
     "kind": [{"rule":"Required","code":"Required"}],
@@ -746,15 +1278,28 @@ export const rules = {
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "protocol": [{"rule":"Length","code":"Length","min":1,"max":30}],
     "port": [{"rule":"Range","code":"Range","min":1,"max":65535}],
-    "account": [{"rule":"Length","code":"Length","min":1,"max":200}],
   },
   changeSystemOwner: {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  changeVendor: {
+    "roles": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "contact": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "support": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "website": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
   classifySystem: {
     "confidentiality": [{"rule":"Required","code":"Required"}],
     "integrity": [{"rule":"Required","code":"Required"}],
     "availability": [{"rule":"Required","code":"Required"}],
+  },
+  createAccount: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "directory": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   describeComponent: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -781,9 +1326,26 @@ export const rules = {
     "integrity": [{"rule":"Required","code":"Required"}],
     "availability": [{"rule":"Required","code":"Required"}],
   },
+  registerCertificate: {
+    "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":300}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "issuer": [{"rule":"Length","code":"Length","min":1,"max":200}],
+    "serial": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "expires": [{"rule":"Required","code":"Required"}],
+    "renewal": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   registerFramework: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":60}],
     "category": [{"rule":"Required","code":"Required"}],
+    "website": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+  },
+  registerVendor: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "roles": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "contact": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "support": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "website": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
   removeLink: {
@@ -794,6 +1356,9 @@ export const rules = {
   removeMajor: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
   },
+  renameAccount: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+  },
   renameComponent: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -803,8 +1368,39 @@ export const rules = {
   renameSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  renameVendor: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  renewCertificate: {
+    "serial": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "expires": [{"rule":"Required","code":"Required"}],
+  },
+  rotateAccountCredential: {
+    "rotatedOn": [{"rule":"Required","code":"Required"}],
+  },
+  setAccountCredential: {
+    "credential": [{"rule":"Required","code":"Required"}],
+    "rotationDays": [{"rule":"Range","code":"Range","min":1,"max":3650}],
+  },
+  setCertificateInstallations: {
+    "installedOn": [{"rule":"Required","code":"Required"}],
+  },
+  setDataProcessingAgreement: {
+    "dpa": [{"rule":"Required","code":"Required"}],
+  },
   setEndOfSupport: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
+  },
+  setSystemVendors: {
+    "supportBy": [{"rule":"Required","code":"Required"}],
+  },
+  setVendorCertifications: {
+    "certifications": [{"rule":"Required","code":"Required"}],
+  },
+  setVendorContract: {
+    "contractId": [{"rule":"Length","code":"Length","min":1,"max":60}],
+    "notice": [{"rule":"Length","code":"Length","min":2,"max":6}, {"rule":"Pattern","code":"Pattern","pattern":"^[0-9]+[dwmy]$"}],
+    "sla": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
   unlinkSystemDocumentation: {
     "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
@@ -817,20 +1413,31 @@ export const rules = {
 
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
 export const errors = {
+  accountDetails: ["Account.NotFound", "Auth.Forbidden"],
+  accounts: ["Auth.Forbidden", "Projection.Building"],
   addComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addLink: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],
+  certificates: ["Auth.Forbidden", "Projection.Building"],
+  changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
+  createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   decommissionComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  disableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   dropFramework: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  enableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
   frameworks: ["Auth.Forbidden", "Projection.Building"],
   linkDetails: ["Auth.Forbidden", "Link.NotFound"],
@@ -839,14 +1446,28 @@ export const errors = {
   moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict"],
   putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerFramework: ["Auth.Forbidden", "Framework.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  registerVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
   removeMajor: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
+  renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setAccountCredential: ["Account.CertificateMissing", "Account.CertificateNotUsed", "Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setCertificateInstallations: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setComponentVendor: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setDataProcessingAgreement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setEndOfSupport: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Framework.UnknownMajor", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  setVendorCertifications: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
+  setVendorContract: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   systemDetails: ["Auth.Forbidden", "SoftwareSystem.NotFound"],
   systems: ["Auth.Forbidden", "Projection.Building"],
@@ -854,6 +1475,9 @@ export const errors = {
   tarolMe: ["Auth.Tenant", "Auth.Required"],
   unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   useFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
+  vendors: ["Auth.Forbidden", "Projection.Building"],
+  withdrawCertificate: ["Auth.Forbidden", "Certificate.NotFound", "CertificateState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
 } as const;
 
 /** Typed calls over a client: `const api = tarol(client); await api.changes.createAuction({ reserve: 100 })`. */
@@ -872,6 +1496,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/assess-component */
       assessComponent: (input: AssessComponentInput, options?: ChangeOptions): Promise<Result<undefined, AssessComponentCode>> =>
         client.change(requests.assessComponent(input), options) as Promise<Result<undefined, AssessComponentCode>>,
+      /** POST /api/accounts/{account}/change-account */
+      changeAccount: (input: ChangeAccountInput, options?: ChangeOptions): Promise<Result<undefined, ChangeAccountCode>> =>
+        client.change(requests.changeAccount(input), options) as Promise<Result<undefined, ChangeAccountCode>>,
+      /** POST /api/certificates/{certificate}/change-certificate */
+      changeCertificate: (input: ChangeCertificateInput, options?: ChangeOptions): Promise<Result<undefined, ChangeCertificateCode>> =>
+        client.change(requests.changeCertificate(input), options) as Promise<Result<undefined, ChangeCertificateCode>>,
       /** POST /api/components/{component}/change-component-kind */
       changeComponentKind: (input: ChangeComponentKindInput, options?: ChangeOptions): Promise<Result<undefined, ChangeComponentKindCode>> =>
         client.change(requests.changeComponentKind(input), options) as Promise<Result<undefined, ChangeComponentKindCode>>,
@@ -881,9 +1511,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/change-system-owner */
       changeSystemOwner: (input: ChangeSystemOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSystemOwnerCode>> =>
         client.change(requests.changeSystemOwner(input), options) as Promise<Result<undefined, ChangeSystemOwnerCode>>,
+      /** POST /api/vendors/{vendor}/change-vendor */
+      changeVendor: (input: ChangeVendorInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVendorCode>> =>
+        client.change(requests.changeVendor(input), options) as Promise<Result<undefined, ChangeVendorCode>>,
       /** POST /api/software-systems/{softwareSystem}/classify-system */
       classifySystem: (input: ClassifySystemInput, options?: ChangeOptions): Promise<Result<undefined, ClassifySystemCode>> =>
         client.change(requests.classifySystem(input), options) as Promise<Result<undefined, ClassifySystemCode>>,
+      /** POST /api/accounts */
+      createAccount: (input: CreateAccountInput, options?: ChangeOptions): Promise<Result<Created<AccountId>, CreateAccountCode>> =>
+        client.change<Created<AccountId>>(requests.createAccount(input), options) as Promise<Result<Created<AccountId>, CreateAccountCode>>,
       /** POST /api/components/{component}/decommission-component */
       decommissionComponent: (input: DecommissionComponentInput, options?: ChangeOptions): Promise<Result<undefined, DecommissionComponentCode>> =>
         client.change(requests.decommissionComponent(input), options) as Promise<Result<undefined, DecommissionComponentCode>>,
@@ -893,9 +1529,18 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/describe-system */
       describeSystem: (input: DescribeSystemInput, options?: ChangeOptions): Promise<Result<undefined, DescribeSystemCode>> =>
         client.change(requests.describeSystem(input), options) as Promise<Result<undefined, DescribeSystemCode>>,
+      /** POST /api/accounts/{account}/disable-account */
+      disableAccount: (input: DisableAccountInput, options?: ChangeOptions): Promise<Result<undefined, DisableAccountCode>> =>
+        client.change(requests.disableAccount(input), options) as Promise<Result<undefined, DisableAccountCode>>,
       /** POST /api/components/{component}/drop-framework */
       dropFramework: (input: DropFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, DropFrameworkCode>> =>
         client.change(requests.dropFramework(input), options) as Promise<Result<undefined, DropFrameworkCode>>,
+      /** POST /api/accounts/{account}/enable-account */
+      enableAccount: (input: EnableAccountInput, options?: ChangeOptions): Promise<Result<undefined, EnableAccountCode>> =>
+        client.change(requests.enableAccount(input), options) as Promise<Result<undefined, EnableAccountCode>>,
+      /** POST /api/vendors/{vendor}/end-vendor */
+      endVendor: (input: EndVendorInput, options?: ChangeOptions): Promise<Result<undefined, EndVendorCode>> =>
+        client.change(requests.endVendor(input), options) as Promise<Result<undefined, EndVendorCode>>,
       /** POST /api/software-systems/{softwareSystem}/link-system-documentation */
       linkSystemDocumentation: (input: LinkSystemDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, LinkSystemDocumentationCode>> =>
         client.change(requests.linkSystemDocumentation(input), options) as Promise<Result<undefined, LinkSystemDocumentationCode>>,
@@ -908,15 +1553,24 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/put-system-live */
       putSystemLive: (input: PutSystemLiveInput, options?: ChangeOptions): Promise<Result<undefined, PutSystemLiveCode>> =>
         client.change(requests.putSystemLive(input), options) as Promise<Result<undefined, PutSystemLiveCode>>,
+      /** POST /api/certificates */
+      registerCertificate: (input: RegisterCertificateInput, options?: ChangeOptions): Promise<Result<Created<CertificateId>, RegisterCertificateCode>> =>
+        client.change<Created<CertificateId>>(requests.registerCertificate(input), options) as Promise<Result<Created<CertificateId>, RegisterCertificateCode>>,
       /** POST /api/frameworks */
       registerFramework: (input: RegisterFrameworkInput, options?: ChangeOptions): Promise<Result<Created<FrameworkId>, RegisterFrameworkCode>> =>
         client.change<Created<FrameworkId>>(requests.registerFramework(input), options) as Promise<Result<Created<FrameworkId>, RegisterFrameworkCode>>,
+      /** POST /api/vendors */
+      registerVendor: (input: RegisterVendorInput, options?: ChangeOptions): Promise<Result<Created<VendorId>, RegisterVendorCode>> =>
+        client.change<Created<VendorId>>(requests.registerVendor(input), options) as Promise<Result<Created<VendorId>, RegisterVendorCode>>,
       /** POST /api/links/remove-link */
       removeLink: (input: RemoveLinkInput, options?: ChangeOptions): Promise<Result<undefined, RemoveLinkCode>> =>
         client.change(requests.removeLink(input), options) as Promise<Result<undefined, RemoveLinkCode>>,
       /** POST /api/frameworks/{framework}/remove-major */
       removeMajor: (input: RemoveMajorInput, options?: ChangeOptions): Promise<Result<undefined, RemoveMajorCode>> =>
         client.change(requests.removeMajor(input), options) as Promise<Result<undefined, RemoveMajorCode>>,
+      /** POST /api/accounts/{account}/rename-account */
+      renameAccount: (input: RenameAccountInput, options?: ChangeOptions): Promise<Result<undefined, RenameAccountCode>> =>
+        client.change(requests.renameAccount(input), options) as Promise<Result<undefined, RenameAccountCode>>,
       /** POST /api/components/{component}/rename-component */
       renameComponent: (input: RenameComponentInput, options?: ChangeOptions): Promise<Result<undefined, RenameComponentCode>> =>
         client.change(requests.renameComponent(input), options) as Promise<Result<undefined, RenameComponentCode>>,
@@ -926,12 +1580,45 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/rename-system */
       renameSystem: (input: RenameSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameSystemCode>> =>
         client.change(requests.renameSystem(input), options) as Promise<Result<undefined, RenameSystemCode>>,
+      /** POST /api/vendors/{vendor}/rename-vendor */
+      renameVendor: (input: RenameVendorInput, options?: ChangeOptions): Promise<Result<undefined, RenameVendorCode>> =>
+        client.change(requests.renameVendor(input), options) as Promise<Result<undefined, RenameVendorCode>>,
+      /** POST /api/certificates/{certificate}/renew-certificate */
+      renewCertificate: (input: RenewCertificateInput, options?: ChangeOptions): Promise<Result<undefined, RenewCertificateCode>> =>
+        client.change(requests.renewCertificate(input), options) as Promise<Result<undefined, RenewCertificateCode>>,
+      /** POST /api/vendors/{vendor}/resume-vendor */
+      resumeVendor: (input: ResumeVendorInput, options?: ChangeOptions): Promise<Result<undefined, ResumeVendorCode>> =>
+        client.change(requests.resumeVendor(input), options) as Promise<Result<undefined, ResumeVendorCode>>,
       /** POST /api/software-systems/{softwareSystem}/retire-system */
       retireSystem: (input: RetireSystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireSystemCode>> =>
         client.change(requests.retireSystem(input), options) as Promise<Result<undefined, RetireSystemCode>>,
+      /** POST /api/accounts/{account}/rotate-account-credential */
+      rotateAccountCredential: (input: RotateAccountCredentialInput, options?: ChangeOptions): Promise<Result<undefined, RotateAccountCredentialCode>> =>
+        client.change(requests.rotateAccountCredential(input), options) as Promise<Result<undefined, RotateAccountCredentialCode>>,
+      /** POST /api/accounts/{account}/set-account-credential */
+      setAccountCredential: (input: SetAccountCredentialInput, options?: ChangeOptions): Promise<Result<undefined, SetAccountCredentialCode>> =>
+        client.change(requests.setAccountCredential(input), options) as Promise<Result<undefined, SetAccountCredentialCode>>,
+      /** POST /api/certificates/{certificate}/set-certificate-installations */
+      setCertificateInstallations: (input: SetCertificateInstallationsInput, options?: ChangeOptions): Promise<Result<undefined, SetCertificateInstallationsCode>> =>
+        client.change(requests.setCertificateInstallations(input), options) as Promise<Result<undefined, SetCertificateInstallationsCode>>,
+      /** POST /api/components/{component}/set-component-vendor */
+      setComponentVendor: (input: SetComponentVendorInput, options?: ChangeOptions): Promise<Result<undefined, SetComponentVendorCode>> =>
+        client.change(requests.setComponentVendor(input), options) as Promise<Result<undefined, SetComponentVendorCode>>,
+      /** POST /api/vendors/{vendor}/set-data-processing-agreement */
+      setDataProcessingAgreement: (input: SetDataProcessingAgreementInput, options?: ChangeOptions): Promise<Result<undefined, SetDataProcessingAgreementCode>> =>
+        client.change(requests.setDataProcessingAgreement(input), options) as Promise<Result<undefined, SetDataProcessingAgreementCode>>,
       /** POST /api/frameworks/{framework}/set-end-of-support */
       setEndOfSupport: (input: SetEndOfSupportInput, options?: ChangeOptions): Promise<Result<undefined, SetEndOfSupportCode>> =>
         client.change(requests.setEndOfSupport(input), options) as Promise<Result<undefined, SetEndOfSupportCode>>,
+      /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
+      setSystemVendors: (input: SetSystemVendorsInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemVendorsCode>> =>
+        client.change(requests.setSystemVendors(input), options) as Promise<Result<undefined, SetSystemVendorsCode>>,
+      /** POST /api/vendors/{vendor}/set-vendor-certifications */
+      setVendorCertifications: (input: SetVendorCertificationsInput, options?: ChangeOptions): Promise<Result<undefined, SetVendorCertificationsCode>> =>
+        client.change(requests.setVendorCertifications(input), options) as Promise<Result<undefined, SetVendorCertificationsCode>>,
+      /** POST /api/vendors/{vendor}/set-vendor-contract */
+      setVendorContract: (input: SetVendorContractInput, options?: ChangeOptions): Promise<Result<undefined, SetVendorContractCode>> =>
+        client.change(requests.setVendorContract(input), options) as Promise<Result<undefined, SetVendorContractCode>>,
       /** POST /api/software-systems/{softwareSystem}/start-retiring-system */
       startRetiringSystem: (input: StartRetiringSystemInput, options?: ChangeOptions): Promise<Result<undefined, StartRetiringSystemCode>> =>
         client.change(requests.startRetiringSystem(input), options) as Promise<Result<undefined, StartRetiringSystemCode>>,
@@ -941,8 +1628,31 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/use-framework */
       useFramework: (input: UseFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, UseFrameworkCode>> =>
         client.change(requests.useFramework(input), options) as Promise<Result<undefined, UseFrameworkCode>>,
+      /** POST /api/certificates/{certificate}/withdraw-certificate */
+      withdrawCertificate: (input: WithdrawCertificateInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawCertificateCode>> =>
+        client.change(requests.withdrawCertificate(input), options) as Promise<Result<undefined, WithdrawCertificateCode>>,
     },
     queries: {
+      /** GET /api/accounts/{account} */
+      accountDetails: (p: { readonly account: AccountId }): Promise<Result<AccountDetails, AccountDetailsCode>> => {
+        const r = requests.accountDetails(p);
+        return client.read<AccountDetails>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<AccountDetails, AccountDetailsCode>>;
+      },
+      /** GET /api/accounts */
+      accounts: (query?: AccountsQuery): Promise<Result<Page<AccountsRow>, AccountsCode>> => {
+        const r = requests.accounts(query);
+        return client.read<Page<AccountsRow>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<AccountsRow>, AccountsCode>>;
+      },
+      /** GET /api/certificates/{certificate} */
+      certificateDetails: (p: { readonly certificate: CertificateId }): Promise<Result<CertificateDetails, CertificateDetailsCode>> => {
+        const r = requests.certificateDetails(p);
+        return client.read<CertificateDetails>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<CertificateDetails, CertificateDetailsCode>>;
+      },
+      /** GET /api/certificates */
+      certificates: (query?: CertificatesQuery): Promise<Result<Page<CertificatesRow>, CertificatesCode>> => {
+        const r = requests.certificates(query);
+        return client.read<Page<CertificatesRow>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<CertificatesRow>, CertificatesCode>>;
+      },
       /** GET /api/components/{component} */
       componentDetails: (p: { readonly component: ComponentId }): Promise<Result<ComponentDetails, ComponentDetailsCode>> => {
         const r = requests.componentDetails(p);
@@ -1022,6 +1732,16 @@ export function tarol(client: TarolClient) {
   tenant: string | null;
   roles: string[];
 }, TarolMeCode>>;
+      },
+      /** GET /api/vendors/{vendor} */
+      vendorDetails: (p: { readonly vendor: VendorId }): Promise<Result<VendorDetails, VendorDetailsCode>> => {
+        const r = requests.vendorDetails(p);
+        return client.read<VendorDetails>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<VendorDetails, VendorDetailsCode>>;
+      },
+      /** GET /api/vendors */
+      vendors: (query?: VendorsQuery): Promise<Result<Page<VendorsRow>, VendorsCode>> => {
+        const r = requests.vendors(query);
+        return client.read<Page<VendorsRow>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<VendorsRow>, VendorsCode>>;
       },
     },
   };

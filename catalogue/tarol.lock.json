@@ -1,5 +1,217 @@
 {
   "events": {
+    "Landscape/account.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "AccountKind",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "SoftwareSystem?",
+          "pii": false
+        },
+        {
+          "name": "directory",
+          "type": "DirectoryName?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/account.created": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "AccountKind",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "SoftwareSystem?",
+          "pii": false
+        },
+        {
+          "name": "directory",
+          "type": "DirectoryName?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/account.credential_rotated": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "rotatedOn",
+          "type": "Date",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/account.credential_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "credential",
+          "type": "Credential?",
+          "pii": false
+        },
+        {
+          "name": "certificate",
+          "type": "Certificate?",
+          "pii": false
+        },
+        {
+          "name": "rotationDays",
+          "type": "RotationDays?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/account.disabled": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/account.enabled": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/account.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/certificate.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "subject",
+          "type": "CertificateSubject",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "CertificateKind",
+          "pii": false
+        },
+        {
+          "name": "issuer",
+          "type": "IssuerName?",
+          "pii": false
+        },
+        {
+          "name": "renewal",
+          "type": "Renewal",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/certificate.installations_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "installedOn",
+          "type": "List<Component>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/certificate.registered": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "subject",
+          "type": "CertificateSubject",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "CertificateKind",
+          "pii": false
+        },
+        {
+          "name": "issuer",
+          "type": "IssuerName?",
+          "pii": false
+        },
+        {
+          "name": "serial",
+          "type": "SerialNumber?",
+          "pii": false
+        },
+        {
+          "name": "expires",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "renewal",
+          "type": "Renewal",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/certificate.renewed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "serial",
+          "type": "SerialNumber?",
+          "pii": false
+        },
+        {
+          "name": "expires",
+          "type": "Date",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/certificate.withdrawn": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/component.added": {
       "version": 1,
       "fields": [
@@ -124,6 +336,16 @@
         }
       ]
     },
+    "Landscape/component.vendor_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/framework.major_added": {
       "version": 1,
       "fields": [
@@ -224,7 +446,7 @@
         },
         {
           "name": "account",
-          "type": "AccountName?",
+          "type": "Account?",
           "pii": false
         }
       ]
@@ -259,7 +481,7 @@
         },
         {
           "name": "account",
-          "type": "AccountName?",
+          "type": "Account?",
           "pii": false
         }
       ]
@@ -406,12 +628,262 @@
       "version": 1,
       "fields": []
     },
+    "Landscape/software_system.vendors_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "supportBy",
+          "type": "List<Vendor>",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/software_system.went_live": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/vendor.certifications_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "certifications",
+          "type": "List<Certification>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/vendor.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "roles",
+          "type": "List<VendorRole>",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "contact",
+          "type": "Contact?",
+          "pii": false
+        },
+        {
+          "name": "support",
+          "type": "SupportTerms?",
+          "pii": false
+        },
+        {
+          "name": "website",
+          "type": "Url?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/vendor.contract_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "contractId",
+          "type": "ContractId?",
+          "pii": false
+        },
+        {
+          "name": "contractEnds",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "notice",
+          "type": "NoticePeriod?",
+          "pii": false
+        },
+        {
+          "name": "sla",
+          "type": "ServiceLevel?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/vendor.data_processing_agreement_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "dpa",
+          "type": "Bool",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/vendor.ended": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/vendor.registered": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "VendorName",
+          "pii": false
+        },
+        {
+          "name": "roles",
+          "type": "List<VendorRole>",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "contact",
+          "type": "Contact?",
+          "pii": false
+        },
+        {
+          "name": "support",
+          "type": "SupportTerms?",
+          "pii": false
+        },
+        {
+          "name": "website",
+          "type": "Url?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/vendor.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "VendorName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/vendor.resumed": {
       "version": 1,
       "fields": []
     }
   },
   "lists": {
+    "Landscape/Accounts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "AccountKind",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "SoftwareSystem?",
+          "pii": false
+        },
+        {
+          "name": "directory",
+          "type": "DirectoryName?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "credential",
+          "type": "Credential?",
+          "pii": false
+        },
+        {
+          "name": "certificate",
+          "type": "Certificate?",
+          "pii": false
+        },
+        {
+          "name": "rotationDays",
+          "type": "RotationDays?",
+          "pii": false
+        },
+        {
+          "name": "rotatedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "AccountState",
+          "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from Systems"
+        }
+      ]
+    },
+    "Landscape/Certificates": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "CertificateSubject",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "CertificateKind",
+          "pii": false
+        },
+        {
+          "name": "issuer",
+          "type": "IssuerName?",
+          "pii": false
+        },
+        {
+          "name": "expires",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "renewal",
+          "type": "Renewal",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "installedOn",
+          "type": "List<Component>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "CertificateState",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/Components": {
       "version": 2,
       "columns": [
@@ -459,7 +931,7 @@
       ]
     },
     "Landscape/Links": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "source",
@@ -503,7 +975,7 @@
         },
         {
           "name": "account",
-          "type": "AccountName?",
+          "type": "Account?",
           "pii": false
         },
         {
@@ -534,11 +1006,17 @@
           "type": "SystemName",
           "pii": false,
           "copied": "target.systemName from Components"
+        },
+        {
+          "name": "accountName",
+          "type": "AccountName",
+          "pii": false,
+          "copied": "account.name from Accounts"
         }
       ]
     },
     "Landscape/Systems": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -566,8 +1044,72 @@
           "pii": false
         },
         {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "supportBy",
+          "type": "List<Vendor>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
           "name": "state",
           "type": "SoftwareSystemState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        }
+      ]
+    },
+    "Landscape/Vendors": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "VendorName",
+          "pii": false
+        },
+        {
+          "name": "roles",
+          "type": "List<VendorRole>",
+          "pii": false,
+          "column": "int[]"
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "contractEnds",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "notice",
+          "type": "NoticePeriod?",
+          "pii": false
+        },
+        {
+          "name": "dpa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "certifications",
+          "type": "List<Certification>",
+          "pii": false,
+          "column": "text[]"
+        },
+        {
+          "name": "state",
+          "type": "VendorState",
           "pii": false
         }
       ]

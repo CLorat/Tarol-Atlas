@@ -15,7 +15,7 @@ var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new 
     .UseInMemoryReadModels()
     .AddProjections(p => p.AddModules())
     // the history of every item: each event of the four aggregates, field by field (in memory like the store)
-    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>())
+    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>())
     .UseInMemoryAudit()
     .AddSecurity(roles => { })
     .AddEndpoints();

@@ -9,8 +9,8 @@ test('map: every system, an arrow per pair of systems, findings per system', asy
     await expect(nodes).toHaveCount(8);
     const arrows = map.locator('details li');
     await expect(arrows).toHaveCount(9);
-    await expect(nodes.filter({ hasText: 'Document Archive' })).toContainText('5 findings');
-    await expect(nodes.filter({ hasText: 'Webshop' })).toContainText('1 finding');
+    await expect(nodes.filter({ hasText: 'Document Archive' })).toContainText('6 findings');
+    await expect(nodes.filter({ hasText: 'Webshop' })).toContainText('2 findings');
 
     await map.getByText('The arrows as a list').click();
     await expect(arrows.getByText(/^ERP → Document Archive: erp-batch → archive-share \(mounts\)$/)).toBeVisible();
@@ -31,7 +31,14 @@ test('detail: protection needs, neighbours, findings and history of a system', a
     await expect(share.locator('td').nth(5)).toHaveText('Document Archive, ERP');
 
     await expect(page.getByText('erp-batch → archive-share (mounts)')).toBeVisible();
-    await expect(page.locator('.finding')).toHaveCount(5);
+    await expect(page.locator('.finding')).toHaveCount(6);
+    await expect(page.locator('.finding', { hasText: 'certificate-expired' })).toHaveCount(1);
+
+    // its vendor, its accounts and the certificates on its components
+    await expect(page.getByRole('heading', { name: 'Vendors' })).toBeVisible();
+    await expect(page.locator('dl', { hasText: 'Makes or provides it' })).toContainText('Archivium');
+    await expect(page.getByText('svc-archive-web', { exact: true })).toBeVisible();
+    await expect(page.getByText('archive.corp.example', { exact: true })).toBeVisible();
     await expect(page.locator('.finding', { hasText: 'major-out-of-support' })).toHaveCount(2);
 
     // the history: the assessment, with its fields named
@@ -41,6 +48,10 @@ test('detail: protection needs, neighbours, findings and history of a system', a
 
     await page.getByRole('link', { name: 'ERP' }).click();
     await expect(page.getByRole('heading', { name: 'ERP', level: 1 })).toBeVisible();
+    // a link's account is named in the history, not shown as its id
+    await expect(
+        page.locator('ol.history > li', { hasText: 'reporting-etl → ERP/erp-db (reads) link added' }),
+    ).toContainText('Account: — → svc-reporting-etl');
 });
 
 test('lists link to the detail', async ({ page }) => {

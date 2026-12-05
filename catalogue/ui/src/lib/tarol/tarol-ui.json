@@ -68,6 +68,11 @@
           "operation": "UnlinkSystemDocumentation",
           "request": "unlinkSystemDocumentation",
           "label": "command.UnlinkSystemDocumentation"
+        },
+        {
+          "operation": "SetSystemVendors",
+          "request": "setSystemVendors",
+          "label": "command.SetSystemVendors"
         }
       ],
       "roles": [
@@ -145,6 +150,11 @@
           "operation": "DropFramework",
           "request": "dropFramework",
           "label": "command.DropFramework"
+        },
+        {
+          "operation": "SetComponentVendor",
+          "request": "setComponentVendor",
+          "label": "command.SetComponentVendor"
         },
         {
           "operation": "AddLink",
@@ -226,9 +236,198 @@
       "navigation": {
         "hidden": false
       }
+    },
+    {
+      "name": "AccountsScreen",
+      "context": "Landscape",
+      "route": "/accounts",
+      "title": "screen.AccountsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Accounts",
+          "request": "accounts"
+        },
+        {
+          "kind": "view",
+          "operation": "AccountDetails",
+          "request": "accountDetails"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "CreateAccount",
+          "request": "createAccount",
+          "label": "command.CreateAccount"
+        },
+        {
+          "operation": "RenameAccount",
+          "request": "renameAccount",
+          "label": "command.RenameAccount"
+        },
+        {
+          "operation": "ChangeAccount",
+          "request": "changeAccount",
+          "label": "command.ChangeAccount"
+        },
+        {
+          "operation": "SetAccountCredential",
+          "request": "setAccountCredential",
+          "label": "command.SetAccountCredential"
+        },
+        {
+          "operation": "RotateAccountCredential",
+          "request": "rotateAccountCredential",
+          "label": "command.RotateAccountCredential"
+        },
+        {
+          "operation": "DisableAccount",
+          "request": "disableAccount",
+          "label": "command.DisableAccount"
+        },
+        {
+          "operation": "EnableAccount",
+          "request": "enableAccount",
+          "label": "command.EnableAccount"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false
+      }
+    },
+    {
+      "name": "CertificatesScreen",
+      "context": "Landscape",
+      "route": "/certificates",
+      "title": "screen.CertificatesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Certificates",
+          "request": "certificates"
+        },
+        {
+          "kind": "view",
+          "operation": "CertificateDetails",
+          "request": "certificateDetails"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "RegisterCertificate",
+          "request": "registerCertificate",
+          "label": "command.RegisterCertificate"
+        },
+        {
+          "operation": "ChangeCertificate",
+          "request": "changeCertificate",
+          "label": "command.ChangeCertificate"
+        },
+        {
+          "operation": "RenewCertificate",
+          "request": "renewCertificate",
+          "label": "command.RenewCertificate"
+        },
+        {
+          "operation": "SetCertificateInstallations",
+          "request": "setCertificateInstallations",
+          "label": "command.SetCertificateInstallations"
+        },
+        {
+          "operation": "WithdrawCertificate",
+          "request": "withdrawCertificate",
+          "label": "command.WithdrawCertificate"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false
+      }
+    },
+    {
+      "name": "VendorsScreen",
+      "context": "Landscape",
+      "route": "/vendors",
+      "title": "screen.VendorsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Vendors",
+          "request": "vendors"
+        },
+        {
+          "kind": "view",
+          "operation": "VendorDetails",
+          "request": "vendorDetails"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "RegisterVendor",
+          "request": "registerVendor",
+          "label": "command.RegisterVendor"
+        },
+        {
+          "operation": "RenameVendor",
+          "request": "renameVendor",
+          "label": "command.RenameVendor"
+        },
+        {
+          "operation": "ChangeVendor",
+          "request": "changeVendor",
+          "label": "command.ChangeVendor"
+        },
+        {
+          "operation": "SetVendorContract",
+          "request": "setVendorContract",
+          "label": "command.SetVendorContract"
+        },
+        {
+          "operation": "SetDataProcessingAgreement",
+          "request": "setDataProcessingAgreement",
+          "label": "command.SetDataProcessingAgreement"
+        },
+        {
+          "operation": "SetVendorCertifications",
+          "request": "setVendorCertifications",
+          "label": "command.SetVendorCertifications"
+        },
+        {
+          "operation": "EndVendor",
+          "request": "endVendor",
+          "label": "command.EndVendor"
+        },
+        {
+          "operation": "ResumeVendor",
+          "request": "resumeVendor",
+          "label": "command.ResumeVendor"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false
+      }
     }
   ],
   "access": {
+    "accountDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "accounts": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "addComponent": {
       "editor": "always"
     },
@@ -241,6 +440,20 @@
     "assessComponent": {
       "editor": "always"
     },
+    "certificateDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "certificates": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "changeAccount": {
+      "editor": "always"
+    },
+    "changeCertificate": {
+      "editor": "always"
+    },
     "changeComponentKind": {
       "editor": "always"
     },
@@ -248,6 +461,9 @@
       "editor": "always"
     },
     "changeSystemOwner": {
+      "editor": "always"
+    },
+    "changeVendor": {
       "editor": "always"
     },
     "classifySystem": {
@@ -261,6 +477,9 @@
       "viewer": "always",
       "editor": "always"
     },
+    "createAccount": {
+      "editor": "always"
+    },
     "decommissionComponent": {
       "editor": "always"
     },
@@ -270,7 +489,16 @@
     "describeSystem": {
       "editor": "always"
     },
+    "disableAccount": {
+      "editor": "always"
+    },
     "dropFramework": {
+      "editor": "always"
+    },
+    "enableAccount": {
+      "editor": "always"
+    },
+    "endVendor": {
       "editor": "always"
     },
     "frameworkDetails": {
@@ -301,13 +529,22 @@
     "putSystemLive": {
       "editor": "always"
     },
+    "registerCertificate": {
+      "editor": "always"
+    },
     "registerFramework": {
+      "editor": "always"
+    },
+    "registerVendor": {
       "editor": "always"
     },
     "removeLink": {
       "editor": "always"
     },
     "removeMajor": {
+      "editor": "always"
+    },
+    "renameAccount": {
       "editor": "always"
     },
     "renameComponent": {
@@ -319,10 +556,43 @@
     "renameSystem": {
       "editor": "always"
     },
+    "renameVendor": {
+      "editor": "always"
+    },
+    "renewCertificate": {
+      "editor": "always"
+    },
+    "resumeVendor": {
+      "editor": "always"
+    },
     "retireSystem": {
       "editor": "always"
     },
+    "rotateAccountCredential": {
+      "editor": "always"
+    },
+    "setAccountCredential": {
+      "editor": "always"
+    },
+    "setCertificateInstallations": {
+      "editor": "always"
+    },
+    "setComponentVendor": {
+      "editor": "always"
+    },
+    "setDataProcessingAgreement": {
+      "editor": "always"
+    },
     "setEndOfSupport": {
+      "editor": "always"
+    },
+    "setSystemVendors": {
+      "editor": "always"
+    },
+    "setVendorCertifications": {
+      "editor": "always"
+    },
+    "setVendorContract": {
       "editor": "always"
     },
     "startRetiringSystem": {
@@ -340,6 +610,17 @@
       "editor": "always"
     },
     "useFramework": {
+      "editor": "always"
+    },
+    "vendorDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "vendors": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "withdrawCertificate": {
       "editor": "always"
     }
   }

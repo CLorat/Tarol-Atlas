@@ -1,8 +1,8 @@
 <!--
   @component
   One system: its facts and protection needs (from the generated SystemDetails read), its components with the needs they
-  inherit, the systems it needs and that need it, its findings and its history (the system's, its components' and their
-  links'). Everything but the facts comes from the snapshot the lists use.
+  inherit, the systems it needs and that need it, its vendors, accounts and certificates, its findings and its history (the
+  system's, its components' and their links'). Everything but the facts comes from the snapshot the lists use.
 -->
 <script lang="ts">
     import type { TarolClient } from '@clorat/tarol-client';
@@ -15,6 +15,7 @@
     import { systemMap, type MapEdge } from './graph';
     import { changes, readHistory, valueText, type Change } from './history';
     import { componentRows, needRank, type Need, type Snapshot } from './landscape';
+    import { accountRows, certificateRows } from './parties';
 
     interface Props {
         id: string;
@@ -28,18 +29,28 @@
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
     const rows = $derived(componentRows(snapshot).filter((r) => r.systemId === id));
+    const today = new Date().toISOString().slice(0, 10);
+    const vendorNames = $derived(new Map(snapshot.vendors.map((v) => [v.id, v.name])));
+    const row = $derived(snapshot.systems.find((x) => x.id === id));
+    const accounts = $derived(accountRows(snapshot).filter((a) => a.systemId === id));
+    const certificates = $derived(
+        certificateRows(snapshot, today).filter((c) => row !== undefined && c.systems.includes(row.name)),
+    );
     const map = $derived(systemMap(snapshot));
     const names = $derived(new Map(snapshot.systems.map((x) => [x.id, x.name])));
     const needs = $derived(map.edges.filter((e) => e.source === id));
     const neededBy = $derived(map.edges.filter((e) => e.target === id));
     const own = $derived(findings.filter((f) => f.system === id));
 
-    // ids in the history by their names: systems, components (System/name), frameworks
+    // ids in the history by their names: systems, components (System/name), frameworks, accounts, certificates, vendors
     const labels = $derived(
         new Map<string, string>([
             ...snapshot.systems.map((x): [string, string] => [x.id, x.name]),
             ...snapshot.components.map((c): [string, string] => [c.id, `${names.get(c.system) ?? c.system}/${c.name}`]),
             ...snapshot.frameworks.map((f): [string, string] => [f.id, f.name]),
+            ...snapshot.accounts.map((a): [string, string] => [a.id, a.name]),
+            ...snapshot.certificates.map((c): [string, string] => [c.id, c.subject]),
+            ...snapshot.vendors.map((v): [string, string] => [v.id, v.name]),
         ]),
     );
     const linkLabels = $derived(
@@ -159,6 +170,46 @@
                 </section>
             </div>
 
+            <h2>{t('detail.vendors')}</h2>
+            <dl class="cia">
+                <dt>{t('detail.vendor')}</dt>
+                <dd>{row?.vendor ? vendorNames.get(row.vendor) : t('detail.none')}</dd>
+                <dt>{t('detail.supportBy')}</dt>
+                <dd>
+                    {row && row.supportBy.length > 0
+                        ? row.supportBy.map((v) => vendorNames.get(v) ?? v).join(', ')
+                        : t('detail.none')}
+                </dd>
+            </dl>
+
+            <div class="neighbours">
+                <section>
+                    <h2>{t('detail.accounts')}</h2>
+                    {#each accounts as a (a.id)}
+                        <p class:muted={a.state !== 'Active'}>
+                            <strong>{a.name}</strong>
+                            {t(`enum.AccountKind.${a.kind}`)}{a.credential
+                                ? `, ${t(`enum.Credential.${a.credential}`)}`
+                                : ''}{a.rotationDue ? ` · ${t('col.rotationDue')} ${a.rotationDue}` : ''}
+                        </p>
+                    {:else}
+                        <p class="muted">{t('detail.none')}</p>
+                    {/each}
+                </section>
+                <section>
+                    <h2>{t('detail.certificates')}</h2>
+                    {#each certificates as c (c.id)}
+                        <p class:muted={c.state !== 'Active'}>
+                            <strong>{c.subject}</strong>
+                            {t('col.expires')}
+                            {c.expires} · {c.installedOn.join(', ')}
+                        </p>
+                    {:else}
+                        <p class="muted">{t('detail.none')}</p>
+                    {/each}
+                </section>
+            </div>
+
             {#if d.documentation.length > 0}
                 <h2>{t('detail.documentation')}</h2>
                 <ul>
@@ -186,7 +237,6 @@
                 {#if historyFailure}
                     <p role="alert">{t(historyFailure)}</p>
                 {:else if history}
-                    <p class="muted small">{t('detail.historyGap')}</p>
                     <ol class="history">
                         {#each history.changes as c (`${c.at}${c.target}${c.event}`)}
                             <li>

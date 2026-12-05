@@ -20,6 +20,10 @@ for (const [path, name] of [
     ['#/majors', 'majors'],
     ['#/stores', 'stores'],
     ['#/links', 'links'],
+    ['#/accounts', 'accounts'],
+    ['#/certificates', 'certificates'],
+    ['#/vendors', 'vendors'],
+    ['#/findings', 'findings'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);

@@ -5,6 +5,9 @@ import type { Snapshot } from './landscape';
 
 const today = '2026-12-05';
 const base: Snapshot = {
+    accounts: [],
+    certificates: [],
+    vendors: [],
     systems: [system('shop', 'Webshop'), system('old', 'Intranet', 'Retired'), system('arc', 'Archive', 'Retiring')],
     components: [
         component('web', 'shop', 'Webapp', [['net', '10']]),

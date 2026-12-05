@@ -86,3 +86,38 @@ test('links: where a link reaches its target and how it authenticates', async ({
     await page.getByLabel('Search').fill('svc-reporting-etl');
     await expect(rows(page)).toHaveCount(3);
 });
+
+test('accounts: whose an account is, what uses it, when its secret is due', async ({ page }) => {
+    await page.goto('/#/accounts');
+    await expect(rows(page)).toHaveCount(15);
+    await page.getByLabel('Search').fill('svc-wms');
+    await expect(rows(page)).toHaveCount(2);
+    await expect(rows(page).filter({ hasText: 'svc-wms-api' })).toContainText('Warehouse/wms-api → Warehouse/wms-db');
+    // a secret changed on 2026-04-01 every 180 days was due on 2026-09-28
+    await expect(rows(page).filter({ hasNotText: 'svc-wms-api' })).toContainText('2026-09-28');
+});
+
+test('certificates: soonest expiry first, where each is installed', async ({ page }) => {
+    await page.goto('/#/certificates');
+    await expect(rows(page)).toHaveCount(6);
+    expect((await column(page, 1)).slice(0, 2)).toEqual(['archive.corp.example', '*.corp.example']);
+    await page.getByLabel('Kind').selectOption({ label: 'TLS client' });
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText('svc-erp-batch');
+});
+
+test('vendors: notice dates and data processing agreements', async ({ page }) => {
+    await page.goto('/#/vendors');
+    await expect(rows(page)).toHaveCount(6);
+    await expect(rows(page).filter({ hasText: 'Rhein IT Services' })).toContainText('2026-12-31 (1m)');
+    await page.getByLabel('DPA').selectOption({ label: 'No' });
+    expect(await column(page, 1)).toEqual(['Kundenwerk', 'Rhein IT Services']);
+});
+
+test('findings: every finding in one list, worst first', async ({ page }) => {
+    await page.goto('/#/findings');
+    await expect(rows(page).first().locator('td').nth(2)).toHaveText('certificate-expired');
+    await page.getByLabel('Code').selectOption('vendor-without-dpa');
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText('Rhein IT Services sees confidential data (CRM, ERP)');
+});

@@ -16,3 +16,12 @@ schema), not from memory.
 
 The OpenAPI document of a host with `MapAudit` has `target` as an array; a row with `[From]` lists the copy as required (a
 snapshot test each, failing today).
+
+3. **A list of ids has no `items`** (found with the accounts, certificates and vendors, D-15 … D-17). A command input or row
+   member `IReadOnlyList<Id<X>>` (a certificate's `installedOn`, a system's `supportBy`) was written as `{ "type": "array" }`;
+   tarol-codegen refuses an array without items, also without `--strict` **[verified]**. **Fixed** on Tarol-Net's branch
+   `claude/inspiring-newton-c8cinr` ("openapi: describe the items of a list of ids", test
+   `EdgeTests.A_list_of_ids_describes_its_items`, failing without the fix **[verified]**), not released. The catalogue's
+   `ui/openapi.json` and `ui/src/lib/api.ts` were generated from a host built against a local pack of that branch
+   (`0.1.0-preview.13.1`); the committed `TarolVersion` stays `0.1.0-preview.13`, which runs the same at runtime. Regenerate
+   with the release that carries the fix.

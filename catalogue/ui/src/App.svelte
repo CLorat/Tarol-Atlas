@@ -22,7 +22,17 @@
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today);
-    const routes = ['systems', 'components', 'majors', 'stores', 'links'] as const;
+    const routes = [
+        'systems',
+        'components',
+        'majors',
+        'stores',
+        'links',
+        'accounts',
+        'certificates',
+        'vendors',
+        'findings',
+    ] as const;
     type ListRoute = (typeof routes)[number];
     type Route = ListRoute | 'map' | `system:${string}`;
 
@@ -130,6 +140,50 @@
                     sort={d.sort}
                     rowKey={d.rowKey}
                     file="links"
+                />
+            {:else if route === 'accounts'}
+                {@const d = lists.accounts}
+                <LandscapeList
+                    title={d.title}
+                    rows={d.rows(s)}
+                    columns={d.columns}
+                    filters={d.filters}
+                    sort={d.sort}
+                    rowKey={d.rowKey}
+                    file="accounts"
+                />
+            {:else if route === 'certificates'}
+                {@const d = lists.certificates}
+                <LandscapeList
+                    title={d.title}
+                    rows={d.rows(s)}
+                    columns={d.columns}
+                    filters={d.filters}
+                    sort={d.sort}
+                    rowKey={d.rowKey}
+                    file="certificates"
+                />
+            {:else if route === 'vendors'}
+                {@const d = lists.vendors}
+                <LandscapeList
+                    title={d.title}
+                    rows={d.rows(s)}
+                    columns={d.columns}
+                    filters={d.filters}
+                    sort={d.sort}
+                    rowKey={d.rowKey}
+                    file="vendors"
+                />
+            {:else if route === 'findings'}
+                {@const d = lists.findings}
+                <LandscapeList
+                    title={d.title}
+                    rows={d.rows(s)}
+                    columns={d.columns}
+                    filters={d.filters}
+                    sort={d.sort}
+                    rowKey={d.rowKey}
+                    file="findings"
                 />
             {:else}
                 {@const d = lists.stores}

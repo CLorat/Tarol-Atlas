@@ -9,8 +9,9 @@ using Tarol.StronglyTypedId;
 namespace Landscape.Host;
 
 /// <summary>
-/// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: frameworks and
-/// their majors, systems with their components and frameworks, the systems' lifecycle steps, then the links. Every step is an event
+/// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
+/// contracts, frameworks and their majors, systems with their vendors, components and frameworks, certificates and where they
+/// are installed, accounts and their credentials, the systems' lifecycle steps, then the links. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
 public static class LandscapeSeed
@@ -34,6 +35,26 @@ public static class LandscapeSeed
         async Task Change<T>(IChange<T> change, string what) where T : AggregateRoot<T>, IAggregateRoot<T>
             => Check(await pipeline.Run(change, context, cancellationToken: cancellationToken), what);
 
+        var vendors = new Dictionary<string, Id<Vendor>>(StringComparer.Ordinal);
+        foreach (var v in root.GetProperty("vendors").EnumerateArray())
+        {
+            var name = v.GetProperty("name").GetString()!;
+            var id = (Id<Vendor>)await Create(new RegisterVendor(V(VendorName.Create(name)), Strings(v, "roles", r => Enum.Parse<VendorRole>(r)),
+                Text(v, "owner", x => V(Owner.Create(x))), Text(v, "contact", x => V(Contact.Create(x))),
+                Text(v, "support", x => V(SupportTerms.Create(x))), Text(v, "website", x => V(Url.Create(x)))), name);
+            vendors[name] = id;
+            if (v.TryGetProperty("contract", out var contract))
+            {
+                await Change(new SetVendorContract(id, Text(contract, "id", x => V(ContractId.Create(x))), Day(contract, "ends"),
+                    Text(contract, "notice", x => V(NoticePeriod.Create(x))), Text(contract, "sla", x => V(ServiceLevel.Create(x)))), name);
+            }
+            if (v.TryGetProperty("dpa", out var dpa) && dpa.GetBoolean()) await Change(new SetDataProcessingAgreement(id, true), name);
+            if (v.TryGetProperty("certifications", out _))
+                await Change(new SetVendorCertifications(id, Strings(v, "certifications", x => V(Certification.Create(x)))), name);
+        }
+        Id<Vendor> VendorOf(string name, string where)
+            => vendors.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown vendor {name}");
+
         var frameworks = new Dictionary<string, Id<Framework>>(StringComparer.Ordinal);
         foreach (var f in root.GetProperty("frameworks").EnumerateArray())
         {
@@ -51,12 +72,18 @@ public static class LandscapeSeed
         var components = new Dictionary<string, Id<Component>>(StringComparer.Ordinal);
         var needs = new List<(Id<Component> Source, JsonElement Need, string Where)>();
         var lifecycles = new List<(Id<SoftwareSystem> System, string? State, string Name)>();
+        var systems = new Dictionary<string, Id<SoftwareSystem>>(StringComparer.Ordinal);
         foreach (var s in root.GetProperty("systems").EnumerateArray())
         {
             var name = s.GetProperty("name").GetString()!;
             var system = (Id<SoftwareSystem>)await Create(new PlanSystem(V(SystemName.Create(name)), Text(s, "owner", v => V(Owner.Create(v))),
                 Text(s, "description", v => V(Description.Create(v))), Need(s, "c"), Need(s, "i"), Need(s, "a")), name);
             lifecycles.Add((system, s.GetProperty("state").GetString(), name));
+            systems[name] = system;
+            if (s.TryGetProperty("vendor", out _) || s.TryGetProperty("support-by", out _))
+            {
+                await Change(new SetSystemVendors(system, Text(s, "vendor", v => VendorOf(v, name)), Strings(s, "support-by", v => VendorOf(v, name))), name);
+            }
             if (s.TryGetProperty("documentation", out var docs))
             {
                 foreach (var d in docs.EnumerateArray())
@@ -69,6 +96,8 @@ public static class LandscapeSeed
                 var component = (Id<Component>)await Create(new AddComponent(system, V(ComponentName.Create(cname)),
                     Enum.Parse<ComponentKind>(c.GetProperty("kind").GetString()!), Text(c, "description", v => V(Description.Create(v)))), where);
                 components[where] = component;
+                if (c.TryGetProperty("vendor", out var maker))
+                    await Change(new SetComponentVendor(component, VendorOf(maker.GetString()!, where)), where);
                 if (c.TryGetProperty("frameworks", out var uses))
                 {
                     foreach (var u in uses.EnumerateArray())
@@ -94,6 +123,47 @@ public static class LandscapeSeed
             }
         }
 
+        var certificates = new Dictionary<string, Id<Certificate>>(StringComparer.Ordinal);
+        foreach (var c in root.GetProperty("certificates").EnumerateArray())
+        {
+            var subject = c.GetProperty("subject").GetString()!;
+            var id = (Id<Certificate>)await Create(new RegisterCertificate(V(CertificateSubject.Create(subject)), Enum.Parse<CertificateKind>(c.GetProperty("kind").GetString()!),
+                Text(c, "issuer", x => V(IssuerName.Create(x))), Text(c, "serial", x => V(SerialNumber.Create(x))), Day(c, "expires")!.Value,
+                Enum.Parse<Renewal>(c.GetProperty("renewal").GetString()!), Text(c, "owner", x => V(Owner.Create(x)))), subject);
+            certificates[subject] = id;
+            if (c.TryGetProperty("installed-on", out _))
+            {
+                await Change(new SetCertificateInstallations(id, Strings(c, "installed-on",
+                    x => components.TryGetValue(x, out var on) ? on : throw new InvalidOperationException($"{subject}: unknown component {x}"))), subject);
+            }
+        }
+
+        var accounts = new Dictionary<string, Id<Account>>(StringComparer.Ordinal);
+        foreach (var a in root.GetProperty("accounts").EnumerateArray())
+        {
+            var name = a.GetProperty("name").GetString()!;
+            var id = (Id<Account>)await Create(new CreateAccount(V(AccountName.Create(name)), Enum.Parse<AccountKind>(a.GetProperty("kind").GetString()!),
+                Text(a, "system", x => systems.TryGetValue(x, out var sys) ? sys : throw new InvalidOperationException($"{name}: unknown system {x}")),
+                Text(a, "directory", x => V(DirectoryName.Create(x))), Text(a, "owner", x => V(Owner.Create(x))),
+                Text(a, "description", x => V(Description.Create(x)))), name);
+            accounts[name] = id;
+            if (Enumerated<Credential>(a, "credential") is { } credential)
+            {
+                await Change(new SetAccountCredential(id, credential,
+                    Text(a, "certificate", x => certificates.TryGetValue(x, out var cert) ? cert : throw new InvalidOperationException($"{name}: unknown certificate {x}")),
+                    a.TryGetProperty("rotation-days", out var days) ? V(RotationDays.Create(days.GetInt32())) : Option.None), name);
+            }
+            if (Day(a, "rotated-on") is { } rotated) await Change(new RotateAccountCredential(id, rotated), name);
+            if (a.TryGetProperty("state", out var state) && state.GetString() == "Disabled") await Change(new DisableAccount(id), name);
+        }
+
+        // a former vendor last: its contract and DPA were recorded while it was active
+        foreach (var v in root.GetProperty("vendors").EnumerateArray())
+        {
+            if (v.TryGetProperty("state", out var state) && state.GetString() == "Former")
+                await Change(new EndVendor(vendors[v.GetProperty("name").GetString()!]), v.GetProperty("name").GetString()!);
+        }
+
         // the lifecycle last: a retired system gets no new components (D-12), so its components are added while it is planned
         foreach (var (system, state, name) in lifecycles)
         {
@@ -110,7 +180,8 @@ public static class LandscapeSeed
                 Text(n, "purpose", v => V(Purpose.Create(v))), Text(n, "protocol", v => V(Protocol.Create(v))),
                 n.TryGetProperty("port", out var port) ? V(Port.Create(port.GetInt32())) : Option.None,
                 Enumerated<Transport>(n, "transport"), Enumerated<Authentication>(n, "authentication"),
-                Text(n, "account", v => V(AccountName.Create(v)))), $"{where} -> {target}");
+                Text(n, "account", v => accounts.TryGetValue(v, out var account) ? account : throw new InvalidOperationException($"{where}: unknown account {v}"))),
+                $"{where} -> {target}");
         }
     }
 
@@ -133,6 +204,16 @@ public static class LandscapeSeed
     // an enum by its name, case ignored ("tcp", "ServiceAccount")
     private static T? Enumerated<T>(JsonElement e, string name) where T : struct, Enum
         => e.TryGetProperty(name, out var v) ? Enum.Parse<T>(v.GetString()!, ignoreCase: true) : null;
+
+    // a list of strings, each made into a value ("roles": ["Support", "Hosting"]); missing: empty
+    private static T[] Strings<T>(JsonElement e, string name, Func<string, T> make)
+        => e.TryGetProperty(name, out var v) ? [.. v.EnumerateArray().Select(x => make(x.GetString()!))] : [];
+
+    // a day as the file writes it: 2026-12-05
+    private static DateOnly? Day(JsonElement e, string name)
+        => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
+            ? DateOnly.Parse(v.GetString()!, System.Globalization.CultureInfo.InvariantCulture)
+            : null;
 
     private static Option<T> Text<T>(JsonElement e, string name, Func<string, T> make) where T : notnull
         => e.TryGetProperty(name, out var v) && v.GetString() is { Length: > 0 } s ? make(s) : Option.None;

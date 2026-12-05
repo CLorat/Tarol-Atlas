@@ -6,7 +6,7 @@ namespace Landscape;
 /// a removed one becomes active again, with its history.
 /// </summary>
 [Endpoint("POST /api/links/add-link")]
-public sealed partial record AddLink([Read] Id<Component> Source, [Read] Id<Component> Target, LinkKind Kind, Option<Purpose> Purpose, Option<Protocol> Protocol, Option<Port> Port, Transport? Transport, Authentication? Authentication, Option<AccountName> Account) : ILoads<Link>, IValidatable
+public sealed partial record AddLink([Read] Id<Component> Source, [Read] Id<Component> Target, LinkKind Kind, Option<Purpose> Purpose, Option<Protocol> Protocol, Option<Port> Port, Transport? Transport, Authentication? Authentication, Option<Id<Account>> Account) : ILoads<Link>, IValidatable
 {
     public async ValueTask<Result<Link>> Load(IAggregateReader reader, ChangeContext context, CancellationToken cancellationToken)
     {

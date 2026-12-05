@@ -1,6 +1,6 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch, which has CLorat/Tarol-Language#4, plus D-33 `unique` and D-34 copied columns; switch back once they are merged), built against Tarol-Net 0.1.0-preview.13 with warnings as errors, its 29 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch, which has CLorat/Tarol-Language#4, plus D-33 `unique` and D-34 copied columns; switch back once they are merged), built against Tarol-Net 0.1.0-preview.13 with warnings as errors, its 37 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
@@ -11,12 +11,18 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Link** | source, target (components), kind, purpose?, protocol?, port?, transport?, authentication?, account?; id derived from source + target + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
+| **Account** (D-15) | name (unique), kind (service, API), system?, directory?, owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
+| **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
+| **Vendor** (D-17) | name (unique), roles, owner?, contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
+
+A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
+vendor (`SetComponentVendor`), a link its account.
 
 Roles: **Viewer** reads everything, **Editor** runs every command. Every command is an event with actor and time; the
-history of an item is its stream, shown through Tarol.Audit: the host audits the four aggregates (`AddAudit`,
+history of an item is its stream, shown through Tarol.Audit: the host audits the seven aggregates (`AddAudit`,
 `UseInMemoryAudit`) and maps `GET /api/history` (`MapAudit`) for the policy `history` (role `viewer` or `editor`, written in
 the host: the model's roles name no policy). A system's page reads the history of the system, its components and their
-links. Lifecycle steps are missing from it: an event without members writes no row (Tarol-Net 04).
+links (with the account, certificate and vendor names, not their ids).
 
 ## Decisions
 
@@ -74,10 +80,28 @@ Reported (computed over the read models, application code):
 | `unknown-major` | error | a component uses a major its framework doesn't list |
 | `unused-database`, `unused-share` | warning | an active database or share no active component needs |
 | `database-without-engine` | info | a database uses no framework of category database engine |
+| `account-rotation-overdue` | warning | an active account's last change plus its rotation days is past |
+| `account-unused` | info | an active account no active link uses |
+| `shared-account` | warning | active links of more than one system use the same account |
+| `link-with-disabled-account` | warning | an active link names a disabled account |
+| `account-kind-mismatch` | info | a link says "API account" for a service account or the other way round |
+| `certificate-expired` | error | an active certificate is past its expiry; one per system it is installed in |
+| `certificate-expiring` | warning (manual renewal), info (automatic) | … within 30 days |
+| `certificate-unused` | info | an active certificate, not an authority, installed nowhere and used by no account |
+| `contract-expired` | warning | an active vendor's contract has ended |
+| `contract-notice` | warning | the last day to give notice (end minus notice period, calendar months like the prototype) is within 90 days |
+| `vendor-without-dpa` | warning | a vendor that sees data (SaaS, hosting, support, contractor, or no role given) of a system or component with high or very high confidentiality has no data processing agreement |
+| `vendor-former` | warning | a live system or active component still names a former vendor |
+| `saas-without-vendor` | warning | an active external component has no vendor, and neither has its system |
 
 On the seed (2026-12-05): 2× component-of-retired-system, 3× component-of-retiring-system, 1× link-to-retired,
 1× link-to-retiring, 12× major-out-of-support, 1× unused-share **[verified]**: `ui/src/lib/findings.ts` over the seeded
-host gives exactly the counts written here by hand before. Each rule has a unit test (`findings.test.ts`). The findings are
+host gives exactly the counts written here by hand before. Each rule has a unit test (`findings.test.ts`). With D-15 … D-17
+the seed adds 2× account-rotation-overdue (`svc-shop-api`, `svc-wms`), 1× certificate-expired (`archive.corp.example`),
+4× certificate-expiring (`*.corp.example` on CRM, ERP, Reporting, Warehouse), 1× contract-expired (Archivium),
+2× contract-notice (Payflow, Rhein IT Services), 1× vendor-without-dpa (Rhein IT Services: CRM, ERP), 1× vendor-former
+(Klartext Consulting on Reporting) **[verified in the running app]**; their rules are tested in `parties.test.ts`. All
+findings are also one list (Findings). The findings are
 shown on the system map (a count per system) and on a system's page.
 
 **D-7 The aggregate is `SoftwareSystem`, not `System`** (the C4 model's term): a C# type `System` hides the `System` namespace
@@ -140,6 +164,26 @@ service account as its own aggregate (owner, rotation, the links that use it) is
 facts; the value then becomes a reference. The seed's 28 links have them. The Links list shows them, with the copied names
 of both ends (below), and filters by transport and authentication.
 
+**D-15 A service or API account is its own item** (owner, 2026-12-05: "make service accounts their own item"). It answers
+whose it is (its system and owner), where it lives (directory), how it proves itself (password, secret, certificate,
+keytab, managed identity) and when the secret was last changed and must be again (rotation days). A link's `account` is a
+reference now (D-14's value is gone); a certificate credential names its certificate and no other credential does
+(`CertificateMissing`, `CertificateNotUsed`); a rotation is recorded on the day it happened, never ahead
+(`RotationInFuture`), and not on a disabled account. The secret is never stored. The stored shape of `link_added` and
+`link_changed` changed (`account` from a value to an id): the lock was reset as for D-8, nothing is stored durably yet.
+
+**D-16 A certificate is its own item** (owner, same request): subject, kind, issuer, expiry, how it is renewed and the
+components it is installed on, so one wildcard certificate on four systems expires once and is reported on each.
+`RenewCertificate` must move the expiry later (`ExpiryNotLater`); a withdrawn certificate is installed nowhere.
+
+**D-17 A vendor (supplier) is its own item** (owner, same request), as the prototype's vendor: roles (maker, SaaS provider,
+hosting, support, supplier, contractor), the contract (end, notice period as `30d`/`6w`/`3m`/`1y`, SLA), whether a data
+processing agreement is signed, certifications. A former vendor keeps its history. Which systems and components a vendor
+makes or supports is on the system and the component, so the vendor's list derives it.
+
+None of the new references is checked to exist when written: `[Read]` takes only a required id (Tarol-Net N-21,
+[request 06](upstream/tarol-net-06-read-optional.md)). The UI shows an unknown id as it is.
+
 **Copied names (Tarol-Language D-34).** The server's lists carry the referenced names: components `systemName`, links
 `sourceName`, `sourceSystem` (a copy of the component list's copy), `targetName`, `targetSystem`; a rename re-copies them in
 the same batch **[verified: renaming CRM shows "CRM Online" on its components' rows]**. The browser still derives most rows
@@ -159,6 +203,7 @@ from its snapshot, because protection inheritance and the findings need the whol
 | [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | **done**: `[From<TRow>]` in Tarol-Net 0.1.0-preview.13, `system.name` in Tarol-Language D-34; used by the Links list |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
 | [Tarol-Net 04](upstream/tarol-net-04-history.md) | the change log shows memberless events (lifecycle steps), is in the OpenAPI document, takes several targets | **done** in Tarol-Net 0.1.0-preview.13: lifecycle steps in the history, rows typed by the generated `AuditRow`, one request for up to 100 targets (written by hand: Tarol-Svelte 03, Tarol-Net 05) |
-| [Tarol-Svelte 03](upstream/tarol-svelte-03-array-query.md) | an array query value sent as repeated keys | open; `history.ts` writes `target=a&target=b` itself, set filters can't be sent |
-| [Tarol-Net 05](upstream/tarol-net-05-openapi-details.md) | the history's `target` as an array, a copied column required in the row schema | open; small |
+| [Tarol-Svelte 03](upstream/tarol-svelte-03-array-query.md) | an array query value sent as repeated keys | open; `history.ts` writes `target=a&target=b` itself, set filters can't be sent; the generated client doesn't typecheck an array filter member, so the server lists have no filter on `roles`, `supportBy`, `installedOn` (the browser filters them) |
+| [Tarol-Net 05](upstream/tarol-net-05-openapi-details.md) | the history's `target` as an array, a copied column required in the row schema, items of a list of ids | open; the list-of-ids items are fixed on Tarol-Net's branch (unreleased), the client was generated from a local pack of it |
+| [Tarol-Net 06](upstream/tarol-net-06-read-optional.md) (N-21) | `[Read]` on an optional reference | open; the new references (account, vendor, certificate, an account's system) are not checked to exist |
 | [Tarol-Svelte 02](upstream/tarol-svelte-02-graph.md) | a graph component: layered layout, boxes as links, arrows as a list | **done**: `Graph` and `graphLayout` in Tarol-Svelte 0.1.0-preview.13; `graph.ts` keeps only what an arrow stands for, the layout is gone. A box's border no longer shows its worst finding (the findings count is coloured instead) |

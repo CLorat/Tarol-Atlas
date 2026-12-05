@@ -15,9 +15,9 @@ public partial class Link : AggregateRoot<Link>
     /// <summary>Where the flow goes on the target, for a firewall rule; empty for a link that is no network flow (a mount, a library).</summary>
     public Option<Port> Port { get; private set; }
     public Option<Transport> Transport { get; private set; }
-    /// <summary>How the source authenticates, and with which account (D-14).</summary>
+    /// <summary>How the source authenticates, and with which account (D-14, D-15).</summary>
     public Option<Authentication> Authentication { get; private set; }
-    public Option<AccountName> Account { get; private set; }
+    public Option<Id<Account>> Account { get; private set; }
     public LinkState State { get; private set; }
 
     /// <summary>The stream id of Link for its key: the same key gives the same stream on every device.</summary>
@@ -35,14 +35,14 @@ public partial class Link : AggregateRoot<Link>
     /// Source needs target. Both components must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed);
     /// a removed one becomes active again, with its history.
     /// </summary>
-    public Result AddLink(Id<Component> source, Id<Component> target, Option<Purpose> purpose, Option<Protocol> protocol, Option<Port> port, Transport? transport, Authentication? authentication, Option<AccountName> account)
+    public Result AddLink(Id<Component> source, Id<Component> target, Option<Purpose> purpose, Option<Protocol> protocol, Option<Port> port, Transport? transport, Authentication? authentication, Option<Id<Account>> account)
     {
         if (State.RequireTransitionTo(LinkState.Active).TryGetValue(out Violation? notAllowed)) return notAllowed;
         if (source == target) return Error.Conflict(LinkErrors.SelfLink);
         return Raise(new LinkAdded(purpose, protocol, port, transport.ToOption(), authentication.ToOption(), account));
     }
 
-    public Result ChangeLink(Option<Purpose> purpose, Option<Protocol> protocol, Option<Port> port, Transport? transport, Authentication? authentication, Option<AccountName> account)
+    public Result ChangeLink(Option<Purpose> purpose, Option<Protocol> protocol, Option<Port> port, Transport? transport, Authentication? authentication, Option<Id<Account>> account)
     {
         if (State != LinkState.Active) return Error.Conflict(LinkErrors.LinkRemoved);
         return Raise(new LinkChanged(purpose, protocol, port, transport.ToOption(), authentication.ToOption(), account));

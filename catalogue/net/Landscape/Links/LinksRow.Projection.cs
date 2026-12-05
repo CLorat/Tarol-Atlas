@@ -2,8 +2,8 @@
 namespace Landscape;
 
 /// <summary>Every link: what a component needs (filter source), what needs it (filter target), the edges of the system map.</summary>
-[Projection("links", Version = 2)]
-public sealed partial record LinksRow(Guid Id, Guid Source, Guid Target, [Sort] LinkKind Kind, string? Purpose, string? Protocol, int? Port, Transport? Transport, Authentication? Authentication, string? Account, LinkState State)
+[Projection("links", Version = 3)]
+public sealed partial record LinksRow(Guid Id, Guid Source, Guid Target, [Sort] LinkKind Kind, string? Purpose, string? Protocol, int? Port, Transport? Transport, Authentication? Authentication, Guid? Account, LinkState State)
 {
     public static LinksRow Empty(RecordedEvent r) => new(r.StreamId, default, default, LinkKind.Calls, null, null, null, null, null, null, LinkState.New);
     public LinksRow When(Link.Started e) => this with { Source = e.Source.Value, Target = e.Target.Value, Kind = e.Kind };
@@ -19,10 +19,12 @@ public sealed partial record LinksRow(Guid Id, Guid Source, Guid Target, [Sort] 
     public string TargetName { get; init; } = "";
     [From<ComponentsRow>(nameof(Target), nameof(ComponentsRow.SystemName))]
     public string TargetSystem { get; init; } = "";
+    [From<AccountsRow>(nameof(Account), nameof(AccountsRow.Name))]
+    public string AccountName { get; init; } = "";
 }
 
 public enum LinksSort { Kind }
 
 /// <summary>Every link: what a component needs (filter source), what needs it (filter target), the edges of the system map.</summary>
 [Endpoint("GET /api/links")]
-public sealed record Links(Guid? Source, Guid? Target, LinkKind? Kind, Transport? Transport, Authentication? Authentication, LinkState? State, LinksSort Sort = LinksSort.Kind) : IQuery<LinksRow>;
+public sealed record Links(Guid? Source, Guid? Target, LinkKind? Kind, Transport? Transport, Authentication? Authentication, Guid? Account, LinkState? State, LinksSort Sort = LinksSort.Kind) : IQuery<LinksRow>;

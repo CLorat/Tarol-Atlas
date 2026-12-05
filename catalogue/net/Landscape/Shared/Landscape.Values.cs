@@ -18,6 +18,25 @@ public enum Transport { Tcp, Udp }
 [JsonConverter(typeof(JsonStringEnumConverter<Authentication>))]
 public enum Authentication { ApiAccount, ServiceAccount, UserDelegation, Anonymous }
 
+/// <summary>What kind of technical identity an account is.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<AccountKind>))]
+public enum AccountKind { Service, Api }
+
+/// <summary>What an account proves itself with.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Credential>))]
+public enum Credential { Password, Secret, Certificate, Keytab, ManagedIdentity }
+
+[JsonConverter(typeof(JsonStringEnumConverter<CertificateKind>))]
+public enum CertificateKind { Server, Client, Signing, Authority }
+
+/// <summary>Who renews a certificate: a person, or a protocol (ACME, auto-enrolment).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Renewal>))]
+public enum Renewal { Manual, Automatic }
+
+/// <summary>What a vendor is to the landscape (the prototype's roles; `Maker` is its `vendor`). Without a role it is all of them.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<VendorRole>))]
+public enum VendorRole { Maker, SaasProvider, Hosting, Support, Supplier, Contractor }
+
 [JsonConverter(typeof(JsonStringEnumConverter<LinkKind>))]
 public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Consumes }
 

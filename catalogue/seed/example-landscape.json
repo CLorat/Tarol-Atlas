@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks by \"Name major\".",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks by \"Name major\", vendors, accounts and certificates by name. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -11,6 +11,20 @@
     { "name": "Oracle Database", "category": "DatabaseEngine", "majors": { "19": "2029-12-31" } },
     { "name": "RabbitMQ", "category": "Broker", "majors": { "3": null } },
     { "name": "Elasticsearch", "category": "Product", "majors": { "8": null } }
+  ],
+  "vendors": [
+    { "name": "Payflow", "roles": ["SaasProvider"], "owner": "E-Commerce", "contact": "Merchant support, merchants@payflow.example",
+      "support": "24x7 portal, P1 response 30 min", "website": "https://payflow.example",
+      "contract": { "id": "PF-2024-118", "ends": "2027-06-30", "notice": "4m", "sla": "99.95 %" }, "dpa": true, "certifications": ["pci-dss", "iso27001"] },
+    { "name": "Nordwerk Software", "roles": ["Maker"], "owner": "Finance IT", "contact": "Account team, erp@nordwerk.example",
+      "contract": { "id": "NW-2019-007", "ends": "2028-12-31", "notice": "6m" }, "dpa": true, "certifications": ["iso27001"] },
+    { "name": "Rhein IT Services", "roles": ["Support", "Hosting"], "owner": "IT Operations", "contact": "Service desk, +49 221 0000-0",
+      "support": "Mon-Fri 7-19, P1 response 2h", "contract": { "id": "RIT-2023-31", "ends": "2027-01-31", "notice": "1m", "sla": "99.5 %" },
+      "dpa": false },
+    { "name": "Archivium", "roles": ["Maker", "Support"], "owner": "Finance IT", "contract": { "id": "AR-2016-02", "ends": "2026-09-30", "notice": "3m" },
+      "dpa": true },
+    { "name": "Kundenwerk", "roles": ["Maker"], "owner": "Sales IT", "website": "https://kundenwerk.example", "dpa": false },
+    { "name": "Klartext Consulting", "roles": ["Contractor"], "owner": "BI Team", "dpa": true, "state": "Former" }
   ],
   "systems": [
     {
@@ -32,11 +46,12 @@
         { "name": "shop-search", "kind": "Service", "frameworks": ["Elasticsearch 8"] },
         { "name": "shop-db", "kind": "Database", "frameworks": ["PostgreSQL 16"] },
         { "name": "shop-images", "kind": "Share", "description": "Product images, NFS." },
-        { "name": "payflow", "kind": "External", "description": "PayFlow payment API (SaaS)." }
+        { "name": "payflow", "kind": "External", "description": "PayFlow payment API (SaaS).", "vendor": "Payflow" }
       ]
     },
     {
       "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live",
+      "vendor": "Nordwerk Software", "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "erp-core", "kind": "Service", "frameworks": ["Java 17", "Spring Boot 3"],
           "needs": [{ "target": "ERP/erp-db", "kind": "ReadsWrites", "protocol": "Oracle Net", "port": 1521, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-erp-core" },
@@ -51,6 +66,7 @@
     },
     {
       "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live",
+      "vendor": "Kundenwerk", "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "crm-web", "kind": "Webapp", "frameworks": [".NET 6"],
           "needs": [{ "target": "CRM/crm-api", "kind": "Calls", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "UserDelegation" },
@@ -62,6 +78,7 @@
     },
     {
       "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live",
+      "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "wms-web", "kind": "Webapp", "frameworks": ["Angular 20"],
           "needs": [{ "target": "Warehouse/wms-api", "kind": "Calls", "protocol": "HTTPS", "port": 443, "transport": "tcp", "authentication": "UserDelegation" }] },
@@ -87,6 +104,7 @@
     },
     {
       "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live",
+      "support-by": ["Klartext Consulting"],
       "components": [
         { "name": "reporting-etl", "kind": "Service", "description": "Nightly batch.", "frameworks": ["Python 3.12"],
           "needs": [{ "target": "ERP/erp-db", "kind": "Reads", "purpose": "invoices, stock", "protocol": "Oracle Net", "port": 1521, "transport": "tcp", "authentication": "ServiceAccount", "account": "svc-reporting-etl" },
@@ -99,6 +117,7 @@
     },
     {
       "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring",
+      "vendor": "Archivium", "support-by": ["Archivium"],
       "description": "Replaced by the ERP's own archive in 2027.",
       "components": [
         { "name": "archive-web", "kind": "Webapp", "frameworks": ["Java 8"],
@@ -115,5 +134,35 @@
         { "name": "legacy-sso", "kind": "Service", "frameworks": [".NET 6"] }
       ]
     }
+  ],
+  "certificates": [
+    { "subject": "shop.example.com", "kind": "Server", "issuer": "Let's Encrypt R11", "expires": "2027-01-20", "renewal": "Automatic",
+      "owner": "E-Commerce", "installed-on": ["Webshop/shop-web", "Webshop/shop-api"] },
+    { "subject": "*.corp.example", "kind": "Server", "issuer": "Corp Issuing CA 2", "serial": "3A:9F:11", "expires": "2026-12-28", "renewal": "Manual",
+      "owner": "IT Operations", "installed-on": ["ERP/erp-ui", "CRM/crm-web", "Warehouse/wms-web", "Reporting/reporting-portal"] },
+    { "subject": "archive.corp.example", "kind": "Server", "issuer": "Corp Issuing CA 2", "expires": "2026-11-15", "renewal": "Manual",
+      "owner": "Finance IT", "installed-on": ["Document Archive/archive-web"] },
+    { "subject": "broker.corp.example", "kind": "Server", "issuer": "Corp Issuing CA 2", "expires": "2027-03-31", "renewal": "Automatic",
+      "owner": "Platform Team", "installed-on": ["Integration Platform/broker"] },
+    { "subject": "CN=svc-erp-batch", "kind": "Client", "issuer": "Corp Issuing CA 2", "expires": "2027-08-31", "renewal": "Manual",
+      "owner": "Finance IT", "installed-on": ["ERP/erp-batch"] },
+    { "subject": "Corp Issuing CA 2", "kind": "Authority", "issuer": "Corp Root CA", "expires": "2031-05-01", "renewal": "Manual", "owner": "IT Security" }
+  ],
+  "accounts": [
+    { "name": "svc-shop-api", "kind": "Service", "system": "Webshop", "directory": "Active Directory corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2025-10-01" },
+    { "name": "shop-api", "kind": "Api", "system": "Webshop", "directory": "shop-search", "credential": "Secret", "rotation-days": 180, "rotated-on": "2026-09-01" },
+    { "name": "payflow-merchant-4711", "kind": "Api", "system": "Webshop", "directory": "Payflow merchant portal", "owner": "E-Commerce", "credential": "Secret", "rotation-days": 365, "rotated-on": "2026-03-15" },
+    { "name": "svc-webshop", "kind": "Api", "system": "Webshop", "directory": "Entra ID", "credential": "Secret", "rotation-days": 365, "rotated-on": "2026-06-01" },
+    { "name": "svc-erp-core", "kind": "Service", "system": "ERP", "directory": "Active Directory corp", "credential": "Keytab", "rotation-days": 365, "rotated-on": "2026-02-01" },
+    { "name": "svc-erp-batch", "kind": "Service", "system": "ERP", "directory": "Active Directory corp", "credential": "Certificate", "certificate": "CN=svc-erp-batch" },
+    { "name": "svc-crm-api", "kind": "Service", "system": "CRM", "directory": "Active Directory corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-07-01" },
+    { "name": "svc-wms-api", "kind": "Service", "system": "Warehouse", "directory": "Active Directory corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-05-10" },
+    { "name": "svc-wms", "kind": "Api", "system": "Warehouse", "directory": "Entra ID", "credential": "Secret", "rotation-days": 180, "rotated-on": "2026-04-01" },
+    { "name": "scanner-gateway", "kind": "Api", "system": "Warehouse", "directory": "wms-api", "credential": "Secret" },
+    { "name": "svc-integration-hub", "kind": "Service", "system": "Integration Platform", "directory": "Entra ID", "credential": "ManagedIdentity" },
+    { "name": "svc-reporting-etl", "kind": "Service", "system": "Reporting", "directory": "Active Directory corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-01-15" },
+    { "name": "svc-reporting-portal", "kind": "Service", "system": "Reporting", "directory": "Active Directory corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-08-01" },
+    { "name": "svc-archive-web", "kind": "Service", "system": "Document Archive", "directory": "Active Directory corp", "credential": "Password" },
+    { "name": "svc-legacy-sso", "kind": "Service", "system": "Legacy Intranet", "directory": "Active Directory corp", "credential": "Password", "state": "Disabled" }
   ]
 }

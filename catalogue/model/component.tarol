@@ -19,6 +19,8 @@ aggregate Component {
   integrity: ProtectionNeed?
   availability: ProtectionNeed?
   assessmentReason: AssessmentReason?
+  /// Who makes or provides it: the provider of an external service, the maker of a product (D-17).
+  vendor: Vendor?
 
   states
     Active initial en "Active" de "Aktiv",
@@ -49,6 +51,7 @@ aggregate Component {
     remove frameworks where f => f.framework == event.framework and f.major == event.major
   }
   event Decommissioned { -> Decommissioned }
+  event VendorSet { vendor: Vendor? }
   event Assessed {
     confidentiality: ProtectionNeed?
     integrity: ProtectionNeed?
@@ -129,6 +132,12 @@ command DropFramework on Component {
 command DecommissionComponent on Component {
   transitions Active -> Decommissioned
   emits Decommissioned { }
+}
+
+command SetComponentVendor on Component {
+  vendor: Vendor?
+  guard active: state == Active raises ComponentDecommissioned
+  emits VendorSet { vendor <- input.vendor }
 }
 
 /// A component with its frameworks.

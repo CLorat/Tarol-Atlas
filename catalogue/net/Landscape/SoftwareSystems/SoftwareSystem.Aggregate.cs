@@ -13,6 +13,10 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     public ProtectionNeed Integrity { get; private set; }
     public ProtectionNeed Availability { get; private set; }
     public IReadOnlyList<DocLink> Documentation { get; private set; } = [];
+    /// <summary>Who makes or provides it (D-17).</summary>
+    public Option<Id<Vendor>> Vendor { get; private set; }
+    /// <summary>Who supports or operates it under contract.</summary>
+    public IReadOnlyList<Id<Vendor>> SupportBy { get; private set; } = [];
     public SoftwareSystemState State { get; private set; }
 
     /// <summary>A new system starts as planned; an existing one is put live right after.</summary>
@@ -81,5 +85,12 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     {
         if (!Documentation.Any(d => d.Url == url)) return Result.Success();
         return Raise(new DocumentationUnlinked(url));
+    }
+
+    /// <summary>Who makes or provides the system and who supports it (the prototype's `vendor` and `support-by`).</summary>
+    public Result SetSystemVendors(Option<Id<Vendor>> vendor, IReadOnlyList<Id<Vendor>> supportBy)
+    {
+        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        return Raise(new VendorsSet(vendor, supportBy));
     }
 }

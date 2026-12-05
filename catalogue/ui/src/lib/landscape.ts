@@ -3,6 +3,8 @@
 // component and system names: Tarol-Net request 03). Until then the app reads every row and every component's and
 // framework's details once (`load.ts`) and derives the lists here. Pure functions, so every column is unit-tested.
 import type {
+    AccountsRow,
+    CertificatesRow,
     ComponentDetails,
     ComponentKind,
     ComponentState,
@@ -13,6 +15,7 @@ import type {
     ProtectionNeed,
     SoftwareSystemState,
     SystemsRow,
+    VendorsRow,
 } from './api';
 
 /** Everything the lists are computed from. */
@@ -21,6 +24,9 @@ export interface Snapshot {
     readonly components: readonly ComponentDetails[];
     readonly frameworks: readonly FrameworkDetails[];
     readonly links: readonly LinksRow[];
+    readonly accounts: readonly AccountsRow[];
+    readonly certificates: readonly CertificatesRow[];
+    readonly vendors: readonly VendorsRow[];
 }
 
 /** One end of a link, as a list shows it. */

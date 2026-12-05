@@ -2,6 +2,7 @@
 // browser over the snapshot, like the lists (landscape.ts says why). Pure, so every rule is unit-tested.
 import type { ComponentDetails, LinksRow } from './api';
 import { support, type Snapshot } from './landscape';
+import { partyFindings } from './parties';
 
 export type Severity = 'error' | 'warning' | 'info';
 
@@ -9,8 +10,8 @@ export type Severity = 'error' | 'warning' | 'info';
 export interface Finding {
     readonly code: string;
     readonly severity: Severity;
-    /** The system the finding belongs to, for the system detail and the map. */
-    readonly system: string;
+    /** The system the finding belongs to, for the system detail and the map; null for a vendor's or an unused item's. */
+    readonly system: string | null;
     /** The components it names (ids), first the one it is about. */
     readonly components: readonly string[];
     /** Values for the message (`findings.<code>` in the app's texts). */
@@ -98,8 +99,11 @@ export function findings(s: Snapshot, today: string): Finding[] {
         if (c.kind === 'Share') add('unused-share', 'warning', c, [], {});
     }
 
+    out.push(...partyFindings(s, today));
+    const about = (f: Finding): string =>
+        f.values['component'] ?? f.values['account'] ?? f.values['certificate'] ?? f.values['vendor'] ?? '';
     const order = (f: Finding): string =>
-        `${severityRank[f.severity]} ${systemName(f.system)} ${f.code} ${f.values['component'] ?? ''}`;
+        `${severityRank[f.severity]} ${f.system ? systemName(f.system) : '~'} ${f.code} ${about(f)}`;
     return out.sort((a, b) => order(a).localeCompare(order(b), 'en'));
 }
 

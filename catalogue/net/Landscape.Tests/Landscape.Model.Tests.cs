@@ -471,7 +471,7 @@ public sealed class LandscapeModelTests
         Assert.Equal(FrameworkErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
     }
 
-    /// <summary>A link records where it reaches the target (port and transport) and how it authenticates (D-14).</summary>
+    /// <summary>A link records where it reaches the target (port and transport) and how it authenticates, with which account (D-14, D-15).</summary>
     [Fact]
     public async Task LinkRecordsPortAndAuthentication()
     {
@@ -479,17 +479,154 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
-        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
-        var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new CreateAccount(new AccountName("svc-shop-api"), AccountKind.Service, shop, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given CreateAccount: {outcome2.Result}");
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
-        var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(api, db, LinkKind.ReadsWrites, Option.None, new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Authentication.ServiceAccount, new AccountName("svc-shop-api")), Actor.User("erik"));
-        var linkAdded4 = Assert.Single(outcome4.Events.OfType<Link.LinkAdded>());
-        Assert.Equal(5432, linkAdded4.Port.GetValueOrThrow().Value);
-        Assert.Equal(Transport.Tcp, linkAdded4.Transport);
-        Assert.Equal(Authentication.ServiceAccount, linkAdded4.Authentication);
-        Assert.Equal("svc-shop-api", linkAdded4.Account.GetValueOrThrow().Value);
+        var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddLink(api, db, LinkKind.ReadsWrites, Option.None, new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Authentication.ServiceAccount, account), Actor.User("erik"));
+        var linkAdded5 = Assert.Single(outcome5.Events.OfType<Link.LinkAdded>());
+        Assert.Equal(5432, linkAdded5.Port.GetValueOrThrow().Value);
+        Assert.Equal(Transport.Tcp, linkAdded5.Transport);
+        Assert.Equal(Authentication.ServiceAccount, linkAdded5.Authentication);
+        Assert.Equal(account, linkAdded5.Account);
+    }
+
+    /// <summary>An account is named once, whatever the case (D-15).</summary>
+    [Fact]
+    public async Task AccountNameIsUnique()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new CreateAccount(new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given CreateAccount: {outcome1.Result}");
+        var account = (Id<Account>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new CreateAccount(new AccountName("SVC-Shop-API"), AccountKind.Api, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(AccountErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+    }
+
+    /// <summary>A certificate credential names its certificate; a password names none.</summary>
+    [Fact]
+    public async Task CertificateCredentialNamesItsCertificate()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterCertificate(new CertificateSubject("CN=svc-erp-batch"), CertificateKind.Client, Option.None, Option.None, new DateOnly(2027, 6, 30), Renewal.Manual, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterCertificate: {outcome1.Result}");
+        var cert = (Id<Certificate>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new CreateAccount(new AccountName("svc-erp-batch"), AccountKind.Service, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given CreateAccount: {outcome2.Result}");
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetAccountCredential(account, Credential.Certificate, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error CertificateMissing");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == AccountErrors.CertificateMissing);
+        var outcome4 = await test.When(new SetAccountCredential(account, Credential.Password, cert, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error CertificateNotUsed");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == AccountErrors.CertificateNotUsed);
+        var outcome5 = await test.When(new SetAccountCredential(account, Credential.Certificate, cert, new RotationDays(365)), Actor.User("erik"));
+        var credentialSet5 = Assert.Single(outcome5.Events.OfType<Account.CredentialSet>());
+        Assert.Equal(cert, credentialSet5.Certificate);
+    }
+
+    /// <summary>A rotation is recorded when it happened, not ahead of time; a disabled account records none.</summary>
+    [Fact]
+    public async Task RotationIsRecordedWhenItHappened()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new CreateAccount(new AccountName("svc-crm-api"), AccountKind.Service, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given CreateAccount: {outcome1.Result}");
+        var account = (Id<Account>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RotateAccountCredential(account, new DateOnly(2027, 1, 1)), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error RotationInFuture");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == AccountErrors.RotationInFuture);
+        test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RotateAccountCredential(account, new DateOnly(2026, 11, 30)), Actor.User("erik"));
+        var credentialRotated3 = Assert.Single(outcome3.Events.OfType<Account.CredentialRotated>());
+        Assert.Equal(new DateOnly(2026, 11, 30), credentialRotated3.RotatedOn);
+        var outcome4 = await test.When(new DisableAccount(account), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DisableAccount: {outcome4.Result}");
+        test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
+        var outcome5 = await test.When(new RotateAccountCredential(account, new DateOnly(2026, 11, 30)), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error AccountDisabled");
+        Assert.Equal(AccountErrors.AccountDisabled, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A renewal expires later than the certificate it replaces (D-16).</summary>
+    [Fact]
+    public async Task RenewalExpiresLater()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterCertificate(new CertificateSubject("shop.example.com"), CertificateKind.Server, Option.None, Option.None, new DateOnly(2027, 3, 1), Renewal.Automatic, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterCertificate: {outcome1.Result}");
+        var cert = (Id<Certificate>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RenewCertificate(cert, Option.None, new DateOnly(2027, 2, 1)), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error ExpiryNotLater");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == CertificateErrors.ExpiryNotLater);
+        var outcome3 = await test.When(new RenewCertificate(cert, new SerialNumber("04:AF"), new DateOnly(2027, 6, 1)), Actor.User("erik"));
+        var renewed3 = Assert.Single(outcome3.Events.OfType<Certificate.Renewed>());
+        Assert.Equal(new DateOnly(2027, 6, 1), renewed3.Expires);
+    }
+
+    /// <summary>A withdrawn certificate is not installed anywhere new.</summary>
+    [Fact]
+    public async Task WithdrawnCertificateIsNotInstalled()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var web = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterCertificate(new CertificateSubject("shop.example.com"), CertificateKind.Server, Option.None, Option.None, new DateOnly(2027, 3, 1), Renewal.Automatic, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterCertificate: {outcome3.Result}");
+        var cert = (Id<Certificate>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new WithdrawCertificate(cert), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given WithdrawCertificate: {outcome4.Result}");
+        var outcome5 = await test.When(new SetCertificateInstallations(cert, new Id<Component>[] { web }), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error CertificateWithdrawn");
+        Assert.Equal(CertificateErrors.CertificateWithdrawn, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A vendor is named once (D-17); a former vendor's contract is not changed.</summary>
+    [Fact]
+    public async Task VendorNameIsUniqueAndAFormerVendorIsHistory()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterVendor(new VendorName("Payflow"), new VendorRole[] { VendorRole.SaasProvider }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterVendor: {outcome1.Result}");
+        var payflow = (Id<Vendor>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterVendor(new VendorName("PAYFLOW"), new VendorRole[] { }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(VendorErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+        var outcome3 = await test.When(new EndVendor(payflow), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EndVendor: {outcome3.Result}");
+        var outcome4 = await test.When(new SetVendorContract(payflow, Option.None, new DateOnly(2028, 6, 30), new NoticePeriod("3m"), Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error VendorFormer");
+        Assert.Equal(VendorErrors.VendorFormer, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>A system names who makes it and who supports it.</summary>
+    [Fact]
+    public async Task SystemNamesItsVendors()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterVendor(new VendorName("Oracle"), new VendorRole[] { VendorRole.Maker }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterVendor: {outcome1.Result}");
+        var oracle = (Id<Vendor>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterVendor(new VendorName("Rhein IT"), new VendorRole[] { VendorRole.Support, VendorRole.Hosting }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterVendor: {outcome2.Result}");
+        var rhein = (Id<Vendor>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given PlanSystem: {outcome3.Result}");
+        var erp = (Id<SoftwareSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetSystemVendors(erp, oracle, new Id<Vendor>[] { rhein }), Actor.User("erik"));
+        var vendorsSet4 = Assert.Single(outcome4.Events.OfType<SoftwareSystem.VendorsSet>());
+        Assert.Equal(oracle, vendorsSet4.Vendor);
     }
 }

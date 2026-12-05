@@ -12,9 +12,9 @@ aggregate Link {
   /// Where the flow goes on the target, for a firewall rule; empty for a link that is no network flow (a mount, a library).
   port: Port?
   transport: Transport?
-  /// How the source authenticates, and with which account (D-14).
+  /// How the source authenticates, and with which account (D-14, D-15).
   authentication: Authentication?
-  account: AccountName?
+  account: Account?
 
   states
     New initial en "New" de "Neu",
@@ -33,7 +33,7 @@ aggregate Link {
     port: Port?
     transport: Transport?
     authentication: Authentication?
-    account: AccountName?
+    account: Account?
     -> Active
   }
   event LinkChanged {
@@ -42,7 +42,7 @@ aggregate Link {
     port: Port?
     transport: Transport?
     authentication: Authentication?
-    account: AccountName?
+    account: Account?
   }
   event LinkRemoved { -> Removed }
 
@@ -61,7 +61,7 @@ command AddLink on Link key (input.source, input.target, input.kind) orStart {
   port: Port?
   transport: Transport?
   authentication: Authentication?
-  account: AccountName?
+  account: Account?
   reads Component at input.source
   reads Component at input.target
   transitions New, Removed -> Active
@@ -85,7 +85,7 @@ command ChangeLink on Link key (input.source, input.target, input.kind) {
   port: Port?
   transport: Transport?
   authentication: Authentication?
-  account: AccountName?
+  account: Account?
   guard active: state == Active raises LinkRemoved
   emits LinkChanged {
     purpose <- input.purpose
@@ -111,8 +111,9 @@ view LinkDetails of Link {
 }
 
 /// Every link: what a component needs (filter source), what needs it (filter target), the edges of the system map.
-list Links of Link version 2 {
+list Links of Link version 3 {
   columns source, source.name as sourceName, source.systemName as sourceSystem, target, target.name as targetName,
-    target.systemName as targetSystem, kind sort default, purpose, protocol, port, transport, authentication, account, state
-  filter source, target, kind, transport, authentication, state
+    target.systemName as targetSystem, kind sort default, purpose, protocol, port, transport, authentication, account,
+    account.name as accountName, state
+  filter source, target, kind, transport, authentication, account, state
 }

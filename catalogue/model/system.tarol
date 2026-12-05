@@ -16,6 +16,10 @@ aggregate SoftwareSystem {
   integrity: ProtectionNeed
   availability: ProtectionNeed
   documentation: List<DocLink>
+  /// Who makes or provides it (D-17).
+  vendor: Vendor?
+  /// Who supports or operates it under contract.
+  supportBy: List<Vendor>
 
   states
     Planned initial en "Planned" de "Geplant",
@@ -47,6 +51,7 @@ aggregate SoftwareSystem {
     url: Url
     add documentation { title <- event.title  url <- event.url }
   }
+  event VendorsSet { vendor: Vendor?  supportBy: List<Vendor> }
   event DocumentationUnlinked {
     url: Url
     remove documentation where d => d.url == event.url
@@ -139,13 +144,21 @@ command UnlinkSystemDocumentation on SoftwareSystem {
   emits DocumentationUnlinked { url <- input.url }
 }
 
+/// Who makes or provides the system and who supports it (the prototype's `vendor` and `support-by`).
+command SetSystemVendors on SoftwareSystem {
+  vendor: Vendor?
+  supportBy: List<Vendor>
+  guard notRetired: state != Retired raises SystemRetired
+  emits VendorsSet { vendor <- input.vendor  supportBy <- input.supportBy }
+}
+
 /// A system with its documentation links.
 view SystemDetails of SoftwareSystem {
   shows all
 }
 
 /// Every system of the landscape.
-list Systems of SoftwareSystem {
-  columns name sort default, owner, confidentiality, integrity, availability, state
-  filter confidentiality, integrity, availability, state
+list Systems of SoftwareSystem version 2 {
+  columns name sort default, owner, confidentiality, integrity, availability, vendor, vendor.name, supportBy, state
+  filter confidentiality, integrity, availability, vendor, state
 }

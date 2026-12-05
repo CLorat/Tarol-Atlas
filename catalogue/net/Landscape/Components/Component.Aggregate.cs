@@ -18,6 +18,8 @@ public partial class Component : AggregateRoot<Component>
     public Option<ProtectionNeed> Integrity { get; private set; }
     public Option<ProtectionNeed> Availability { get; private set; }
     public Option<AssessmentReason> AssessmentReason { get; private set; }
+    /// <summary>Who makes or provides it: the provider of an external service, the maker of a product (D-17).</summary>
+    public Option<Id<Vendor>> Vendor { get; private set; }
     public ComponentState State { get; private set; }
 
     /// <summary>A new component of a system. The system must exist ([Read]) and not be retired (D-12).</summary>
@@ -77,6 +79,12 @@ public partial class Component : AggregateRoot<Component>
     {
         if (State.RequireTransitionTo(ComponentState.Decommissioned).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Decommissioned());
+    }
+
+    public Result SetComponentVendor(Option<Id<Vendor>> vendor)
+    {
+        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        return Raise(new VendorSet(vendor));
     }
 
     /// <summary>The component's own protection needs. A need left empty is inherited; all empty removes the assessment.</summary>

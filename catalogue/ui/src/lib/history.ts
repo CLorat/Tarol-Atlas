@@ -85,5 +85,6 @@ export function valueText(value: unknown, label: (id: string) => string | undefi
     if (value === null || value === undefined) return '—';
     if (typeof value === 'string') return label(value) ?? value;
     if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+    if (Array.isArray(value)) return value.length === 0 ? '—' : value.map((v) => valueText(v, label)).join(', ');
     return JSON.stringify(value);
 }

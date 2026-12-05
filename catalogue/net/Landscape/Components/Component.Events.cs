@@ -34,6 +34,9 @@ public partial class Component
     public sealed record Decommissioned : Event;
     private void On(Decommissioned e) => State = ComponentState.Decommissioned;
 
+    public sealed record VendorSet(Option<Id<Vendor>> Vendor) : Event;
+    private void On(VendorSet e) => Vendor = e.Vendor;
+
     public sealed record Assessed(Option<ProtectionNeed> Confidentiality, Option<ProtectionNeed> Integrity, Option<ProtectionNeed> Availability, Option<AssessmentReason> AssessmentReason) : Event;
     private void On(Assessed e)
     {
