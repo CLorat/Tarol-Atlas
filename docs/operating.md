@@ -173,7 +173,9 @@ Copy `artifacts/publish/win-x64`, then run `deploy/install-windows-service.ps1 -
 Run Atlas on `127.0.0.1` and let the proxy terminate TLS and add authentication (SSO) – Atlas has no login of its own
 (ADR-002). Set `Atlas:KnownProxies` to the proxy's address so client addresses and schemes are right, and
 `Atlas:PathBase` when it is published on a sub-path. Server-sent events (`/api/events`) must not be buffered
-(nginx: `proxy_buffering off` for that location; Atlas sends `X-Accel-Buffering: no`).
+(nginx: `proxy_buffering off` for that location; Atlas sends `X-Accel-Buffering: no`). The message hub `/tarol/messages`
+(edit sessions) needs WebSockets passed through (nginx: `proxy_http_version 1.1` and the `Upgrade` / `Connection` headers);
+without them SignalR falls back to long polling.
 
 ## API
 
@@ -197,7 +199,7 @@ Errors are RFC 9457 problems with a `code` (`Landscape.NotLoaded`, `View.Unknown
 | `GET /api/drafts/{id}/files`, `GET\|PUT /api/drafts/{id}/files/{file}` | the session's files; a file (ETag = revision; a save with `If-Match` merges others' changes, `409` with both versions on a real conflict) |
 | `POST /api/drafts/{id}/language/{complete\|hover\|definition\|check}` | the code editor's language service for an unsaved text |
 | `GET /api/drafts/{id}/impact`, `POST /api/drafts/{id}/pull-request[/preview]` | the impact against `main`; Save / PR |
-| `GET /api/drafts/{id}/events` | server-sent events of a session (`changed`, `presence`, `status`); holding it open is being present |
+| `/tarol/messages` | Tarol's message hub (SignalR, Tarol.Messaging.SignalR), for viewers and editors: `atlas.session-changed` keyed by the session's id (`changed`, `status`; subscribing is being present) and `atlas.session-presence` (who is in it; watching it is not being present). The token goes in `?access_token=` for the WebSocket. Replaces `GET /api/drafts/{id}/events` |
 | `?draft={id}` on `GET /api/model`, `/findings`, `/views/…`, `/flows`, `/flows.csv`, `/search`, `/sources/…` | a session's landscape instead of `main` |
 | `POST /api/webhook`, `POST /api/example` | reload now; load the example |
 | `GET /health/live`, `GET /health/ready` | liveness; readiness (a landscape is loaded) |

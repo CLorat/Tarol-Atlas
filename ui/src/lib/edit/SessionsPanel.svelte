@@ -4,7 +4,7 @@ for editors a new session, opened with its title and the reason of the change (t
 -->
 <script lang="ts">
     import { track } from './track';
-    import { listDrafts, openDraft, type Draft } from '../drafts';
+    import { draftPresence, listDrafts, openDraft, type Draft } from '../drafts';
 
     interface Props {
         canEdit: boolean;
@@ -34,6 +34,19 @@ for editors a new session, opened with its title and the reason of the change (t
     $effect(() => {
         track(currentId, currentChanges);
         void refresh();
+    });
+
+    // who is in each listed session, live (watching does not count as being in it)
+    let inIt = $state<Record<string, number>>({});
+    $effect(() => {
+        const closes = (drafts ?? []).map((d) =>
+            draftPresence(d.id, (users) => {
+                inIt[d.id] = users.length;
+            }),
+        );
+        return () => {
+            for (const close of closes) close();
+        };
     });
 
     async function create(): Promise<void> {
@@ -90,7 +103,7 @@ for editors a new session, opened with its title and the reason of the change (t
                         <span class="muted small">
                             {d.createdBy.name} · {d.changes} change{d.changes === 1 ? '' : 's'}{d.pullRequest
                                 ? ` · PR ${d.pullRequest.status}`
-                                : ''}{d.present.length ? ` · ${String(d.present.length)} in it` : ''}
+                                : ''}{inIt[d.id] ? ` · ${String(inIt[d.id])} in it` : ''}
                         </span>
                     </button>
                 </li>

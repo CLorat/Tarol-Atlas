@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Tarol.Atlas.Server.Auth;
 using Tarol.Atlas.Server.Drafts;
@@ -128,7 +127,6 @@ public static class DraftApi
             .Produces<DraftInfo>(contentType: "application/json")
             .WithSummary("Save / PR: push the branch and open (or update) the pull request; the session is then submitted");
         MapLanguage(drafts);
-        drafts.MapGet("/{id}/events", Events).ExcludeFromDescription();
         return api;
     }
 
@@ -203,51 +201,6 @@ public static class DraftApi
         EditConflict c => TypedResults.Json(c, DraftJson.Default.EditConflict, statusCode: e.Status),
         _ => new Problem(e.Status, e.Code, e.Message),
     };
-
-    /// <summary>Server-sent events of one draft: <c>changed</c>, <c>presence</c>, <c>status</c>. Holding it open is presence.</summary>
-    private static async Task Events(HttpContext http, string id, DraftStore store, DraftEvents events, CancellationToken ct)
-    {
-        try
-        {
-            await store.GetAsync(id, ct).ConfigureAwait(false);
-        }
-        catch (DraftException e)
-        {
-            await ProblemOf(e).ExecuteAsync(http).ConfigureAwait(false);
-            return;
-        }
-
-        http.Response.ContentType = "text/event-stream";
-        http.Response.Headers.CacheControl = "no-cache";
-        http.Response.Headers["X-Accel-Buffering"] = "no";
-        var channel = System.Threading.Channels.Channel.CreateUnbounded<DraftEvent>();
-        using var subscription = events.Subscribe(id, AtlasUser.From(http.User), e => channel.Writer.TryWrite(e));
-        try
-        {
-            await http.Response.WriteAsync(": connected\n\n", ct).ConfigureAwait(false);
-            await http.Response.Body.FlushAsync(ct).ConfigureAwait(false);
-            while (!ct.IsCancellationRequested)
-            {
-                using var keepAlive = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                keepAlive.CancelAfter(TimeSpan.FromSeconds(25));
-                try
-                {
-                    var e = await channel.Reader.ReadAsync(keepAlive.Token).ConfigureAwait(false);
-                    var data = JsonSerializer.Serialize(e, DraftJson.Default.DraftEvent);
-                    await http.Response.WriteAsync($"event: {e.Type}\ndata: {data}\n\n", ct).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-                {
-                    await http.Response.WriteAsync(": keep-alive\n\n", ct).ConfigureAwait(false);
-                }
-
-                await http.Response.Body.FlushAsync(ct).ConfigureAwait(false);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-        }
-    }
 
     /// <summary><c>GET /api/auth</c>: the provider's settings for the web app's login, and who is logged in.</summary>
     internal static IResult Auth(HttpContext http, IOptions<AuthOptions> options, DraftStore drafts)

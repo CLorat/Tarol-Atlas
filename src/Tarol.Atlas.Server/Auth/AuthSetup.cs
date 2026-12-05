@@ -50,10 +50,12 @@ public static class AuthSetup
             o.Audience = audience;
             o.Events = new JwtBearerEvents
             {
-                // EventSource cannot send headers: the live-update streams take the token from the query string
+                // EventSource and WebSockets cannot send headers: the revision stream and the message hub take the token from
+                // the query string
                 OnMessageReceived = ctx =>
                 {
-                    if (ctx.Request.Path.Value?.EndsWith("/events", StringComparison.Ordinal) == true
+                    var path = ctx.Request.Path.Value ?? "";
+                    if ((path.EndsWith("/events", StringComparison.Ordinal) || path.StartsWith("/tarol/messages", StringComparison.Ordinal))
                         && ctx.Request.Query["access_token"].ToString() is { Length: > 0 } token)
                     {
                         ctx.Token = token;

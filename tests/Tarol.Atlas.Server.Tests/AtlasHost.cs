@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.TestHost;
+using Tarol.Messaging.SignalR;
 
 namespace Tarol.Atlas.Server.Tests;
 
@@ -42,6 +44,20 @@ internal sealed class AtlasHost : IAsyncDisposable
         });
         await app.StartAsync();
         return new AtlasHost(app);
+    }
+
+    /// <summary>A started client of the message hub, logged in as <paramref name="user"/> (long polling: the test server has no sockets).</summary>
+    public async Task<MessagePushClient> PushAsync(string user, CancellationToken cancellationToken)
+    {
+        var server = _app.GetTestServer();
+        var push = MessagePushClient.Connect(new Uri(server.BaseAddress, "/tarol/messages"), configure: o =>
+        {
+            o.HttpMessageHandlerFactory = _ => server.CreateHandler();
+            o.Transports = HttpTransportType.LongPolling;
+            o.Headers["X-Test-User"] = user;
+        });
+        await push.Start(cancellationToken);
+        return push;
     }
 
     public T Service<T>()

@@ -9,7 +9,7 @@ namespace Tarol.Atlas.Server.PullRequests;
 /// rollback, and keeps the pull request's status. More edits after Save / PR update the description; a merged pull request
 /// closes the session, an abandoned one opens it again.
 /// </summary>
-public sealed partial class PullRequestService(DraftStore drafts, IPullRequestHost host, IOptions<EditingOptions> options, ILogger<PullRequestService> logger)
+public sealed partial class PullRequestService(DraftStore drafts, IPullRequestHost host, IOptions<EditingOptions> options, TimeProvider time, ILogger<PullRequestService> logger)
 {
     public string Host => host.Name;
 
@@ -81,7 +81,7 @@ public sealed partial class PullRequestService(DraftStore drafts, IPullRequestHo
                 var now = await host.StatusAsync(pr, ct).ConfigureAwait(false);
                 now.Revision = request is null ? pr.Revision : draft.Revision;
                 now.Risk = request is null ? pr.Risk : risk;
-                now.CheckedAt = DateTimeOffset.UtcNow;
+                now.CheckedAt = time.GetUtcNow();
                 var status = now.Status switch
                 {
                     PullRequestStatus.Merged => DraftStatus.Merged,

@@ -1,6 +1,8 @@
 // The server's REST API (src/Tarol.Atlas.Server/Api): reads through @clorat/tarol-client (ETag revalidation, problem
-// details as values), the live revision stream as server-sent events.
+// details as values), the live revision stream as server-sent events, and Tarol's message hub (/tarol/messages) for the
+// edit sessions' live updates.
 import { createClient, type Result, type TokenProvider } from '@clorat/tarol-client';
+import { connectPush, type PushClient } from '@clorat/tarol-client/push';
 import type { Analysis, DiagramSpec } from './model/types';
 
 /** `GET /api/landscape` (Contracts.cs `LandscapeInfo`). */
@@ -34,6 +36,16 @@ let client = createClient({ baseUrl: apiBase() });
 export function useTokens(provider: TokenProvider): void {
     tokens = provider;
     client = createClient({ baseUrl: apiBase(), tokens: provider });
+    hub?.close(); // connects again, with the token, when it is used next
+    hub = null;
+}
+
+let hub: PushClient | null = null;
+
+/** The message hub (Tarol.Messaging.SignalR), connected on first use; it reconnects and resubscribes by itself. */
+export function push(): PushClient {
+    hub ??= connectPush({ url: new URL('tarol/messages', document.baseURI).href, ...(tokens ? { tokens } : {}) });
+    return hub;
 }
 
 /** The API client (for other modules: drafts, the code editor). */

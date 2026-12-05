@@ -124,10 +124,9 @@ public sealed partial class DraftStore : IDisposable
         return new ImpactResponse(report, Impact.ToMarkdown(report), main.Revision, snapshot.Revision);
     }
 
-    private DraftInfo View(Draft d)
+    private static DraftInfo View(Draft d)
     {
         var view = d.Info.Copy();
-        view.Present = _notifier.Present(d.Info.Id);
         view.Summary = d.Snapshot is { } s ? CheckReport.Of(s.Analysis).Summary : null;
         return view;
     }
@@ -233,7 +232,7 @@ public sealed partial class DraftStore : IDisposable
         }
 
         await SaveAsync(ct).ConfigureAwait(false);
-        _notifier.Publish(new DraftEvent("status", id) { Status = d.Info.Status, Revision = d.Info.Revision });
+        await _notifier.PublishAsync(new DraftEvent("status", id) { Status = d.Info.Status, Revision = d.Info.Revision }, CancellationToken.None).ConfigureAwait(false);
         return View(d);
     }
 
@@ -284,7 +283,7 @@ public sealed partial class DraftStore : IDisposable
             }
 
             var items = request.Operations.Select(o => o.Item ?? (o.Parent is null ? o.Kind : $"{o.Parent}/{o.Kind}")).OfType<string>().Distinct().ToList();
-            _notifier.Publish(new DraftEvent("changed", id) { Revision = d.Info.Revision, Author = user, Items = items, Files = files });
+            await _notifier.PublishAsync(new DraftEvent("changed", id) { Revision = d.Info.Revision, Author = user, Items = items, Files = files }, CancellationToken.None).ConfigureAwait(false);
             return new EditResponse(View(d), files);
         }
         finally
@@ -334,7 +333,7 @@ public sealed partial class DraftStore : IDisposable
                 files.Add(path);
             }
 
-            _notifier.Publish(new DraftEvent("changed", id) { Revision = d.Info.Revision, Author = user, Files = files, Items = [] });
+            await _notifier.PublishAsync(new DraftEvent("changed", id) { Revision = d.Info.Revision, Author = user, Files = files, Items = [] }, CancellationToken.None).ConfigureAwait(false);
             return new EditResponse(View(d), files);
         }
         finally
@@ -437,7 +436,7 @@ public sealed partial class DraftStore : IDisposable
         }
 
         await SaveAsync(ct).ConfigureAwait(false);
-        _notifier.Publish(new DraftEvent("status", id) { Status = d.Info.Status, Revision = d.Info.Revision });
+        await _notifier.PublishAsync(new DraftEvent("status", id) { Status = d.Info.Status, Revision = d.Info.Revision }, CancellationToken.None).ConfigureAwait(false);
     }
 
     private async Task CloseAsync(Workspace ws, Draft d, string status, CancellationToken ct)
@@ -449,7 +448,7 @@ public sealed partial class DraftStore : IDisposable
         d.Info.UpdatedAt = _time.GetUtcNow();
         d.Snapshot = null;
         await SaveAsync(ct).ConfigureAwait(false);
-        _notifier.Publish(new DraftEvent("status", d.Info.Id) { Status = status });
+        await _notifier.PublishAsync(new DraftEvent("status", d.Info.Id) { Status = status }, CancellationToken.None).ConfigureAwait(false);
     }
 
     // ---- git ------------------------------------------------------------------------------------------------------------------
@@ -628,7 +627,7 @@ public sealed partial class DraftStore : IDisposable
         }
 
         await SaveAsync(ct).ConfigureAwait(false);
-        _notifier.Publish(new DraftEvent("changed", d.Info.Id) { Revision = d.Info.Revision, Items = [], Files = [] });
+        await _notifier.PublishAsync(new DraftEvent("changed", d.Info.Id) { Revision = d.Info.Revision, Items = [], Files = [] }, CancellationToken.None).ConfigureAwait(false);
     }
 
     // ---- set-up and persistence ---------------------------------------------------------------------------------------------

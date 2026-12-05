@@ -70,9 +70,12 @@ builder.Build().Run();
 static string SeedRepository(string root, string example)
 {
     var work = Directory.CreateDirectory(Path.Combine(root, "seed")).FullName;
-    foreach (var file in Directory.GetFiles(example))
+    // with its folders (apps/, servers/, vendors/ …: docs/language/layout.md)
+    foreach (var file in Directory.GetFiles(example, "*", SearchOption.AllDirectories))
     {
-        File.Copy(file, Path.Combine(work, Path.GetFileName(file)));
+        var target = Path.Combine(work, Path.GetRelativePath(example, file));
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(file, target);
     }
 
     var bare = Path.Combine(root, "landscape.git");

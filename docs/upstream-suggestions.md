@@ -21,8 +21,20 @@ around inside the frameworks.
    contracts forwarded from the outbox of an event-store commit over a transport; an app without a store cannot announce
    "edit applied in session X" to its users. Requested in parallel; the full prompt is
    [upstream/tarol-app-events.md](upstream/tarol-app-events.md) (backend-defined typed events, an injectable publisher, keyed
-   topics with per-key authorization, `x-tarol-topics`, a Svelte keyed subscribe). Until it lands Atlas uses its server-sent
-   events (`/api/events`), extended per session, behind one interface so the switch is local.
+   topics with per-key authorization, `x-tarol-topics`, a Svelte keyed subscribe). **Delivered** in 0.1.0-preview.12
+   (`AddUiEvents`, `Keyed`, `Presence`, `ITopicKeyAuthorizer`; `@clorat/tarol-client/push`): Atlas's edit sessions use it
+   (`Drafts/DraftEvents.cs`, `ui/src/lib/drafts.ts`) and their own server-sent events are gone. What is still missing:
+   * **Presence on the server.** The hub's presence is only a topic; the server cannot ask who is in a key
+     (`UiPresenceTracker` is internal). Atlas listed it in `GET /api/drafts` (`present`); now the sessions panel subscribes to
+     the presence of every listed session. A read API (`IUiPresence.Current(topic, key, tenant)`) would let a list endpoint
+     answer it in one request.
+   * **Anonymous subscribers.** The hub is `[Authorize]` and every rule needs an authenticated user. Atlas without an identity
+     provider is read-only for everyone, and its landscape-reloaded event (`/api/events`) has to reach those anonymous
+     viewers, so it stays a server-sent event stream. A rule that allows anonymous subscribers to a topic (for an app that
+     configures no authentication) would let it move too.
+   * **The Kernel analyzer comes with it.** Referencing Tarol.Messaging.SignalR brings Tarol.Kernel's analyzers (TKRN001 on
+     `DateTime.UtcNow`) into the app; Atlas fixed its two places (a `TimeProvider`), which was right, but a README line
+     saying so would avoid the surprise.
 6. **Token claims for display names.** Zitadel's JWT access tokens carry `sub` and the roles but no `name`/`email`; an app
    that records who changed something must call userinfo. Atlas does it once per user with a ten-minute cache
    (`Auth/UserInfo.cs`, on `JwtBearerEvents.OnTokenValidated`). If `Tarol.Security.Zitadel` resolves the user's display

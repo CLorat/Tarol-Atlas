@@ -1,7 +1,7 @@
 // Edit sessions (ADR-003; src/Tarol.Atlas.Server/Api/DraftApi.cs): opening, edits, files, the impact, Save / PR, live
-// updates and the code editor's language service. Plain fetch with the login's token: file saves send an ETag revision and
+// updates (Tarol's application events, keyed by the session) and the code editor's language service. Plain fetch with the login's token: file saves send an ETag revision and
 // get conflict bodies back, which the Tarol client's change calls (versions, problem mapping) do not model.
-import { accessToken, streamUrl } from './api';
+import { accessToken, push } from './api';
 import type { AtlasUser } from './auth';
 
 export type DraftStatus = 'open' | 'submitted' | 'merged' | 'discarded';
@@ -34,7 +34,6 @@ export interface Draft {
     conflicts: string[];
     tickets: string[];
     editors: AtlasUser[];
-    present: AtlasUser[];
     pullRequest?: PullRequestInfo;
     rollback?: string;
     raisedRisk?: Risk;
@@ -211,38 +210,44 @@ export const submitPullRequest = (id: string, rollback: string | null, risk: Ris
     call('POST', `drafts/${enc(id)}/pull-request`, { json: { rollback, risk } });
 
 /** A live update of a session (`DraftEvent`). */
+/** `DraftEvent` (Drafts/DraftModels.cs): the application event `atlas.session-changed`, keyed by the session's id. */
 export interface DraftEvent {
-    type: 'changed' | 'presence' | 'status';
+    type: 'changed' | 'status';
     draft: string;
     revision?: string;
     author?: AtlasUser;
     items?: string[];
     files?: string[];
-    users?: AtlasUser[];
     status?: DraftStatus;
 }
 
-/** Live updates of one session; holding the stream open is being present in it. Returns the close function. */
-export function draftEvents(id: string, onEvent: (e: DraftEvent) => void): () => void {
-    let source: EventSource | null = null;
-    let closed = false;
-    void streamUrl(`drafts/${enc(id)}/events`).then((url) => {
-        if (closed) return;
-        source = new EventSource(url);
-        for (const type of ['changed', 'presence', 'status'] as const) {
-            source.addEventListener(type, (e) => {
-                try {
-                    onEvent(JSON.parse((e as MessageEvent<string>).data) as DraftEvent);
-                } catch {
-                    /* ignored: the next event or a reload brings the state */
-                }
-            });
-        }
+/** Someone in a session (the hub's `UiPresenceUser`: the token's `sub` and name). */
+export interface PresentUser {
+    id: string;
+    name?: string | null;
+}
+
+/**
+ * Live updates of one session; following them is being present in it. `onReconnect` runs after the connection was lost
+ * and is back (events in between are not replayed: reload). Returns the close function.
+ */
+export function draftEvents(id: string, onEvent: (e: DraftEvent) => void, onReconnect: () => void): () => void {
+    const hub = push();
+    const unsubscribe = hub.subscribe<DraftEvent>('atlas.session-changed', id, (m) => {
+        onEvent(m.data);
     });
+    const unlisten = hub.onReconnect(onReconnect);
     return () => {
-        closed = true;
-        source?.close();
+        unsubscribe();
+        unlisten();
     };
+}
+
+/** Who is in a session, now and on every change; watching does not make one present. Returns the close function. */
+export function draftPresence(id: string, onUsers: (users: PresentUser[]) => void): () => void {
+    return push().subscribe<{ users: PresentUser[] }>('atlas.session-presence', id, (m) => {
+        onUsers(m.data.users);
+    });
 }
 
 // ---- the code editor's language service ------------------------------------------------------------------------------

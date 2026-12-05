@@ -84,7 +84,10 @@ start, not only in the pull request. The session bar shows the title; the reason
   server-sent events Atlas already has (`/api/events`), extended per session, and the gap goes to the upstream
   suggestions. Checked by reading Tarol-Net (2026-12-05): the hub only forwards outbox contracts, so the gap is real; the
   owner has it added to Tarol in parallel ([prompt](../upstream/tarol-app-events.md)). Atlas starts with server-sent events
-  behind an `ISessionNotifier` and switches when the Tarol feature is released.
+  behind an `ISessionNotifier` and switches when the Tarol feature is released. **Switched (2026-12-05):** Tarol
+  0.1.0-preview.12 has application events (`AddUiEvents`); the sessions use the keyed topic `atlas.session-changed` and the
+  hub's presence `atlas.session-presence` (docs/operating.md); the landscape's reload stream stays a server-sent event
+  stream, because the hub needs a logged-in user (docs/upstream-suggestions.md §5).
 * **Sessions** live until they are merged or discarded; an editor can be in several over time **[proposal]**.
 * **When `main` moves**, the draft is rebased automatically if git can do it without conflicts; otherwise the bar shows the
   conflicting files and the code editor opens them with both versions **[proposal]**.

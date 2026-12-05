@@ -1,6 +1,11 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading.Channels;
+using Microsoft.AspNetCore.SignalR;
+using Tarol.Atlas.Server.Drafts;
+using Tarol.Messaging.SignalR;
 
 namespace Tarol.Atlas.Server.Tests;
 
@@ -355,19 +360,51 @@ public sealed class DraftTests : IAsyncDisposable
     {
         var host = await StartAsync();
         var id = (await OpenAsync(host))["id"]!.GetValue<string>();
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri($"/api/drafts/{id}/events", UriKind.Relative));
-        request.Headers.Add("X-Test-User", TestUsers.Vera);
-        using var response = await host.Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, Token);
-        using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(Token));
+        await using var vera = await host.PushAsync(TestUsers.Vera, Token);
+        var presence = Channel.CreateUnbounded<UiPresence>();
+        var changes = Channel.CreateUnbounded<DraftEvent>();
 
-        var presence = await ReadEventAsync(reader, "presence");
-        presence["users"]!.AsArray().Single()!["name"]!.GetValue<string>().ShouldBe("Vera Viewer");
-        (await Ok(await Send(host, HttpMethod.Get, $"/api/drafts/{id}", TestUsers.Jane)))["present"]!.AsArray().Count.ShouldBe(1);
+        // watching who is in it does not put Vera in it; following its changes does
+        await using var who = await vera.Subscribe("atlas.session-presence", id, (m, _) =>
+            Write(presence, m.Data.Deserialize(SignalRJson.Default.UiPresence)!), Token);
+        (await Next(presence)).Users.ShouldBeEmpty();
+        var changed = await vera.Subscribe("atlas.session-changed", id, (m, _) =>
+            Write(changes, m.Data.Deserialize(DraftJson.Default.DraftEvent)!), Token);
+        (await Next(presence)).Users.ShouldBe([new UiPresenceUser("u3", "Vera Viewer")]);
 
         await Ok(await Send(host, HttpMethod.Post, $"/api/drafts/{id}/edits", TestUsers.Jane, Set("element:web", "owner", "team-a")));
-        var changed = await ReadEventAsync(reader, "changed");
-        changed["author"]!["name"]!.GetValue<string>().ShouldBe("Jane Doe");
-        changed["items"]!.AsArray().Single()!.GetValue<string>().ShouldBe("element:web");
+        var e = await Next(changes);
+        e.Type.ShouldBe("changed");
+        e.Author!.Name.ShouldBe("Jane Doe");
+        e.Items.ShouldBe(["element:web"]);
+
+        await changed.DisposeAsync();
+        (await Next(presence)).Users.ShouldBeEmpty("leaving the session is announced");
+    }
+
+    [Fact]
+    public async Task Only_Viewers_And_Editors_Follow_A_Session_And_Only_One_That_Exists()
+    {
+        var host = await StartAsync();
+        var id = (await OpenAsync(host))["id"]!.GetValue<string>();
+        static ValueTask Ignore(PushedMessage m, CancellationToken ct) => ValueTask.CompletedTask;
+
+        await using var nobody = await host.PushAsync(TestUsers.Header("u9", "No Role", null), Token);
+        var refused = await Should.ThrowAsync<HubException>(() => nobody.Subscribe("atlas.session-changed", id, Ignore, Token));
+        HubErrors.CodeOf(refused.Message).ShouldBe(HubErrors.Forbidden);
+
+        await using var vera = await host.PushAsync(TestUsers.Vera, Token);
+        await Should.ThrowAsync<HubException>(() => vera.Subscribe("atlas.session-changed", "no-such-session", Ignore, Token));
+        await using var allowed = await vera.Subscribe("atlas.session-changed", id, Ignore, Token);
+    }
+
+    private static ValueTask Write<T>(Channel<T> channel, T item) => channel.Writer.WriteAsync(item, Token);
+
+    private static async Task<T> Next<T>(Channel<T> channel)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        return await channel.Reader.ReadAsync(timeout.Token);
     }
 
     [Fact]
@@ -382,26 +419,6 @@ public sealed class DraftTests : IAsyncDisposable
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         (await response.Body()).ShouldContain("Editing.NoRepository");
         (await host.JsonAsync("/api/auth"))["editing"]!.GetValue<bool>().ShouldBeFalse();
-    }
-
-    private static async Task<JsonNode> ReadEventAsync(StreamReader reader, string type)
-    {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Token);
-        timeout.CancelAfter(TimeSpan.FromSeconds(10));
-        string? eventType = null;
-        while (await reader.ReadLineAsync(timeout.Token) is { } line)
-        {
-            if (line.StartsWith("event: ", StringComparison.Ordinal))
-            {
-                eventType = line["event: ".Length..];
-            }
-            else if (line.StartsWith("data: ", StringComparison.Ordinal) && eventType == type)
-            {
-                return JsonNode.Parse(line["data: ".Length..])!;
-            }
-        }
-
-        throw new InvalidOperationException($"the stream ended before a {type} event");
     }
 
     [Fact]
@@ -434,7 +451,7 @@ public sealed class DraftTests : IAsyncDisposable
 
     private static async Task WaitUntilAsync(Func<Task<bool>> condition, string what)
     {
-        var until = DateTime.UtcNow.AddSeconds(15);
+        var waited = System.Diagnostics.Stopwatch.StartNew();
         while (true)
         {
             try
@@ -449,7 +466,7 @@ public sealed class DraftTests : IAsyncDisposable
                 // not there yet (git show of a file not pushed yet)
             }
 
-            if (DateTime.UtcNow > until)
+            if (waited.Elapsed > TimeSpan.FromSeconds(15))
             {
                 throw new TimeoutException(what);
             }

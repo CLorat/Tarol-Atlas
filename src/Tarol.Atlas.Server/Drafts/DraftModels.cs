@@ -126,9 +126,6 @@ public sealed class DraftInfo
     /// <summary>Everyone who edited, in order of their first edit.</summary>
     public List<AtlasUser> Editors { get; set; } = [];
 
-    /// <summary>Who has the session open now (not stored).</summary>
-    public List<AtlasUser> Present { get; set; } = [];
-
     public PullRequestInfo? PullRequest { get; set; }
 
     /// <summary>How to roll the change back, as the editor wrote it at Save / PR; kept for later updates of the description.</summary>
@@ -143,7 +140,10 @@ public sealed class DraftInfo
     internal DraftInfo Copy() => (DraftInfo)MemberwiseClone();
 }
 
-/// <summary>A live update about a draft: <c>changed</c>, <c>presence</c> or <c>status</c>.</summary>
+/// <summary>
+/// A live update about a draft, <c>changed</c> or <c>status</c>: the application event <c>atlas.session-changed</c>, keyed by the
+/// draft's id. Who is in the session is the hub's presence topic <c>atlas.session-presence</c>.
+/// </summary>
 public sealed record DraftEvent(string Type, string Draft)
 {
     public string? Revision { get; init; }
@@ -154,8 +154,6 @@ public sealed record DraftEvent(string Type, string Draft)
     public List<string>? Items { get; init; }
 
     public List<string>? Files { get; init; }
-
-    public List<AtlasUser>? Users { get; init; }
 
     public string? Status { get; init; }
 }

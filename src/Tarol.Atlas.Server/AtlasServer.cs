@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Tarol.Atlas.Analysis;
 using Tarol.Atlas.Server.Api;
 using Tarol.Atlas.Server.Auth;
+using Tarol.Messaging.SignalR;
 
 namespace Tarol.Atlas.Server;
 
@@ -23,8 +24,7 @@ public static class AtlasServer
         builder.Services.AddSingleton<SourceMonitor>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<SourceMonitor>());
         builder.Services.AddOptions<Drafts.EditingOptions>().Bind(builder.Configuration.GetSection($"{AtlasOptions.Section}:Editing"));
-        builder.Services.AddSingleton<Drafts.DraftEvents>();
-        builder.Services.AddSingleton<Drafts.IDraftNotifier>(sp => sp.GetRequiredService<Drafts.DraftEvents>());
+        Drafts.DraftEvents.Register(builder.Services);
         builder.Services.AddSingleton<Drafts.DraftStore>();
         builder.Services.AddHttpClient(PullRequests.PullRequestHosts.Client, c => c.Timeout = TimeSpan.FromSeconds(30));
         builder.Services.AddSingleton(sp => PullRequests.PullRequestHosts.Create(
@@ -67,6 +67,7 @@ public static class AtlasServer
         app.UseStaticFiles();
         app.MapOpenApi();
         app.MapAtlasApi();
+        app.MapMessageHub();   // /tarol/messages: the edit sessions' live updates (Tarol.Messaging.SignalR)
         // the web app's own routes (deep links) all serve index.html
         app.MapFallbackToFile("index.html");
         return app;

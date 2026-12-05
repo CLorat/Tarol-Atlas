@@ -8,6 +8,8 @@
   <ItemGroup Label="Tarol (local feed, eng/tarol-feed.sh)">
     <PackageVersion Include="Tarol.Results" Version="$(TarolVersion)" />
     <PackageVersion Include="Tarol.Options" Version="$(TarolVersion)" />
+    <!-- live updates of edit sessions: AddUiEvents, keyed topics and presence -->
+    <PackageVersion Include="Tarol.Messaging.SignalR" Version="$(TarolVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="Runtime">

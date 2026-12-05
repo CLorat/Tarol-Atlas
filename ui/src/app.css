@@ -1133,3 +1133,16 @@ main {
 .toolbar .user .icon-btn:hover {
     color: var(--fg);
 }
+
+/* below 1600 px the toolbar keeps one row: the risk and vendor buttons show their icon and count; the label stays the
+   button's accessible name and is in its title */
+@media (max-width: 1599px) {
+    .narrow-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

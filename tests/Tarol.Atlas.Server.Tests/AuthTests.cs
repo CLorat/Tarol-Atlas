@@ -73,7 +73,7 @@ public sealed class AuthTests : IAsyncDisposable
         {
             Issuer = issuer,
             Audience = audience,
-            Expires = DateTime.UtcNow.AddMinutes(5),
+            Expires = TimeProvider.System.GetUtcNow().UtcDateTime.AddMinutes(5),   // the server checks it against its clock
             Claims = named
                 ? new Dictionary<string, object>(claims) { ["sub"] = "u1", ["name"] = "Jane Doe", ["email"] = "jane@example.com" }
                 : new Dictionary<string, object>(claims) { ["sub"] = "u1" },

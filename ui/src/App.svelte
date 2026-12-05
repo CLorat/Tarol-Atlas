@@ -70,9 +70,11 @@
     import {
         discardDraft,
         draftEvents,
+        draftPresence,
         getDraft,
         type Draft,
         type DraftEvent,
+        type PresentUser,
         type SourceLocation,
     } from './lib/drafts';
     import ImpactPanel from './lib/edit/ImpactPanel.svelte';
@@ -270,22 +272,34 @@
         });
     }
 
-    // live updates of the session; holding the stream open is being present in it
+    // live updates of the session (Tarol's application events); following them is being present in it
     $effect(() => {
         const id = sessionId;
         if (!id) return;
-        return draftEvents(id, (e) => {
-            sessionEvent = e;
-            if (e.type === 'presence' && e.users && session) session = { ...session, present: e.users };
-            else if (e.type === 'status' && e.status === 'discarded')
-                showSession(null); // discarded by someone: main again
-            else {
-                void refreshSession();
-                if (e.type === 'changed') {
-                    views = new Map();
-                    void reload();
-                }
-            }
+        const changedLately = (): void => {
+            void refreshSession();
+            views = new Map();
+            void reload();
+        };
+        return draftEvents(
+            id,
+            (e) => {
+                sessionEvent = e;
+                if (e.type === 'status' && e.status === 'discarded')
+                    showSession(null); // discarded by someone: main again
+                else if (e.type === 'changed') changedLately();
+                else void refreshSession();
+            },
+            changedLately, // the connection was lost: what happened meanwhile is not replayed
+        );
+    });
+    let present = $state.raw<PresentUser[]>([]);
+    $effect(() => {
+        const id = sessionId;
+        present = [];
+        if (!id) return;
+        return draftPresence(id, (users) => {
+            present = users;
         });
     });
 
@@ -991,7 +1005,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         }}
                         title="Risk register (r)"
                     >
-                        <Icon name="shield-exclamation-point" size={14} /> Risks
+                        <Icon name="shield-exclamation-point" size={14} /> <span class="narrow-label">Risks</span>
                         {#if openRisks > 0}<span class="gap-count" aria-label="{openRisks} not accepted">
                                 {openRisks}
                             </span>{/if}
@@ -1007,7 +1021,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         }}
                         title="Vendors, contracts and data processing agreements (v)"
                     >
-                        <Icon name="handshake" size={14} /> Vendors
+                        <Icon name="handshake" size={14} /> <span class="narrow-label">Vendors</span>
                         {#if vendorIssues > 0}<span class="gap-count" aria-label="{vendorIssues} findings">
                                 {vendorIssues}
                             </span>{/if}
@@ -1091,6 +1105,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                 {#if session}
                     <SessionBar
                         draft={session}
+                        {present}
                         left={54 + (leftOpen ? 342 : 0)}
                         right={selection ? 412 : 0}
                         readOnly={sessionReadOnly}

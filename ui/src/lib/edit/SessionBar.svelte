@@ -3,11 +3,13 @@
 status (read-only, with its link), and the actions: code, impact, Save / PR, discard, leave.
 -->
 <script lang="ts">
-    import type { Draft } from '../drafts';
+    import type { Draft, PresentUser } from '../drafts';
     import RiskPill from '../view/RiskPill.svelte';
 
     interface Props {
         draft: Draft;
+        /** Who is in the session (the hub's presence). */
+        present: PresentUser[];
         readOnly: boolean;
         /** Where Save / PR opens the pull request (`none`: nowhere). */
         host: string;
@@ -24,6 +26,7 @@ status (read-only, with its link), and the actions: code, impact, Save / PR, dis
     }
     let {
         draft,
+        present,
         readOnly,
         host,
         left = 54,
@@ -39,6 +42,7 @@ status (read-only, with its link), and the actions: code, impact, Save / PR, dis
 
     const pr = $derived(draft.pullRequest);
     const closed = $derived(draft.status === 'merged' || draft.status === 'discarded');
+    const nameOf = (u: PresentUser): string => u.name ?? u.id;
     const initials = (name: string): string =>
         name
             .split(/\s+/)
@@ -64,9 +68,9 @@ status (read-only, with its link), and the actions: code, impact, Save / PR, dis
                 : ''}
         </span>
     </span>
-    <span class="present" aria-label="In the session: {draft.present.map((u) => u.name).join(', ') || 'nobody else'}">
-        {#each draft.present as u (u.id)}
-            <span class="avatar" title={u.name}>{initials(u.name)}</span>
+    <span class="present" aria-label="In the session: {present.map(nameOf).join(', ') || 'nobody else'}">
+        {#each present as u (u.id)}
+            <span class="avatar" title={nameOf(u)}>{initials(nameOf(u))}</span>
         {/each}
     </span>
     {#if draft.conflicts.length > 0}

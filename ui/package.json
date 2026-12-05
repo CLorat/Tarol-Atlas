@@ -22,11 +22,11 @@
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
-    "@clorat/tarol-client": "0.1.0-preview.6",
-    "@clorat/tarol-components": "0.1.0-preview.6",
-    "@clorat/tarol-design": "0.1.0-preview.6",
-    "@clorat/tarol-oidc": "0.1.0-preview.6",
-    "@clorat/tarol-svelte": "0.1.0-preview.6",
+    "@clorat/tarol-client": "0.1.0-preview.12",
+    "@clorat/tarol-components": "0.1.0-preview.12",
+    "@clorat/tarol-design": "0.1.0-preview.12",
+    "@clorat/tarol-oidc": "0.1.0-preview.12",
+    "@clorat/tarol-svelte": "0.1.0-preview.12",
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.2",
     "@codemirror/language": "6.13.1",
