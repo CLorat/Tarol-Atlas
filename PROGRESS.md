@@ -11,11 +11,43 @@ How the work on Tarol Atlas stands. Updated at the end of every phase; if a sess
 | 4 | Server and CLI | done |
 | 5 | Viewer | done |
 | 6 | Product polish | done |
-| 7 | Documentation | next |
+| 7 | Documentation | done |
 
-## Next
+## Known gaps
 
-Phase 7: README, language reference, operating guide and extension points brought up to date with phases 5 and 6.
+* **Not built (by the brief, designed as extension points in `docs/extensions.md`):** live status (GLPI, Prometheus,
+  Alertmanager), login and per-user visibility, editing in the UI, more finding sources.
+* **Onboarding has no automated test**: it needs a second server without a source; checked by hand (phase 6).
+* **Large diagrams** are within the target, but close to it (2.3–3.3 s per layout for 500 / 2000 in this container; the
+  test asserts the minimum of five). Port labels on lines are reserved no space above 600 edges. elkjs 0.12.2 crashes on
+  vertical layouts of such graphs with fixed ports; the viewer falls back to free ports and says so.
+* **Not verified here:** the systemd unit (systemd is not PID 1 in this container), the Windows service script (no
+  Windows), brotli sizes (no brotli tool). The full `docker build` runs in CI only (green since 6c21b17).
+* **Search** is a text match; a network (CIDR) does not find the addresses in it.
+* The prototype's live-status UI (status dots, panels) is not ported (see `docs/port-notes.md`).
+
+## Next steps (suggested)
+
+1. Decide the licence and create `main` (open decisions below).
+2. An `IStatusProvider` for GLPI and Prometheus (the prototype's `status.ts` is the reference; codes are reserved).
+3. Run the layout of large landscapes once on the server and cache it per revision (`LayoutEngine` is the seam), so
+   every browser does not repeat it.
+4. Network-aware search (an address finds its zone and the rules that cover it).
+5. The upstream suggestions for Tarol-Net and Tarol-Svelte (`docs/upstream-suggestions.md`).
+
+## Phase 7: documentation [verified by reading]
+
+* `README.md`: what Atlas is, a screenshot, an excerpt of the language, what it checks and shows, trying it with Docker,
+  CI use, the documentation map, development, status. The language excerpt parses (`atlas check`: only references to
+  elements outside the excerpt); the example is offered in the image without extra settings (the server's project
+  copies it to `example/`).
+* `docs/viewer.md` (new): views, finding things, panels, display, links, keyboard, large landscapes, browser support.
+* `docs/extensions.md`: section 6, what the viewer offers today (icons, colours, the layout engine seam, theme, presets).
+* `docs/language/reference.md`, `docs/operating.md`: still current (checked against the code: `diagram`, `layout`, every
+  setting, every endpoint).
+* `docs/upstream-suggestions.md`: `ThemeRoot` height, text variants of status colours.
+* Fixed on the way: the container build failed since phase 4 (CS1591; `.editorconfig` was not copied into the build
+  stage) – CI job *container image* green again at 6c21b17.
 
 ## Phase 6: polish [verified]
 
@@ -86,7 +118,8 @@ Checklist (each item checked as stated):
     deep links); the runtime image built from the published files, run as `app` against a mounted git repository, webhook
     pull, health check `healthy`. Found and fixed on the way: git's "dubious ownership" for mounted repositories, the health
     check needing bash.
-  * **[unverified]** the full multi-stage `docker build` (Docker Hub rate limit for `node:22` here; runs in CI); the systemd
+  * **[unverified]** the full multi-stage `docker build` here (Docker Hub rate limit for `node:22`); in CI it failed from
+    this phase until 6c21b17 (see phase 7) and is green since; the systemd
     unit (systemd is not PID 1 here); the Windows service script (no Windows here).
 * Docs: `docs/operating.md`, `docs/extensions.md`, `docs/upstream-suggestions.md`.
 

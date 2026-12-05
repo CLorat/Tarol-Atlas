@@ -2,8 +2,9 @@
 
 Atlas checks what the landscape files *intend*. Comparing it with what *is* (live status, inventory, alerts), authorising
 users, and adding findings from other tools are out of scope for this version. This page fixes where those extensions plug
-in, so they can be added without changing the language, the engine's findings or the API's shape. None of the interfaces
-below exists in the code yet **[design]**; the hooks they need are marked.
+in, so they can be added without changing the language, the engine's findings or the API's shape. Sections 1–5 are
+**[design]**: none of those interfaces exists in the code yet; the hooks they need are marked. Section 6 lists what exists
+in the viewer today **[verified by reading]**.
 
 ## 1. `IStatusProvider` – live status
 
@@ -93,3 +94,21 @@ Hook: `AtlasApi.Cached` keys responses by path and query only; with a policy, th
 Edits through the UI would become git commits on a branch (and a merge request), never a second source of truth – the
 repository stays the landscape. The printer (`atlas format`) already writes canonical `.atlas` text, which keeps such
 commits small.
+
+## 6. Viewer: what can be changed today
+
+* **Icons.** An `icon` in the model is any [Lucide](https://lucide.dev/icons) name or an image file next to the `.atlas` file
+  (inlined by the server as a data URI). The names the viewer itself uses are in the main bundle (`BUILT_IN` in
+  `ui/src/lib/view/icons.svelte.ts`); any other Lucide name loads the full set once, lazily. Default icons per element kind
+  and zone trust: `KIND_ICON`, `TRUST_ICON` there.
+* **Colours.** Per element kind (`KIND_COLOR`), zone trust (`TRUST_STYLE`) and connection type in `ui/src/lib/view/theme.ts`; system
+  and aspect colours come from the model (`color`). Text in a status colour is darkened to 4.5:1 by `readable()`
+  (`contrast.ts`), so a new colour stays readable as text without a second palette.
+* **Layout engine.** `layout()` in `ui/src/lib/view/graph.ts` takes a `LayoutEngine` (`layout(graph: ElkNode):
+  Promise<ElkNode>`): the app passes `WorkerLayout` (ELK in a web worker, `elk-engine.ts`), the tests the bundled ELK. A
+  server-side layout or a cache would plug in there. The ELK options and the threshold for large diagrams
+  (`LARGE_GRAPH_EDGES`) are next to it.
+* **Theme.** The app runs inside Tarol-Svelte's `ThemeRoot` with `@clorat/tarol-design` tokens; its own styles are in
+  `ui/src/app.css` and take the font and the focus colour from the tokens (`--t-font-sans`, `--t-color-focus`); the rest
+  of the palette is still the prototype's.
+* **Display presets.** `PRESETS` in `ui/src/lib/view/display.ts`; the model chooses the default (`diagram { detail … }`).

@@ -22,3 +22,11 @@ around inside the frameworks.
 
 1. **Typed clients for plain REST endpoints.** `tarol-codegen` covers Tarol-Net's `x-tarol-kind` endpoints only; Atlas's
    read API is hand-typed in the UI (ADR-002).
+2. **`ThemeRoot` fills no height.** It renders `<div class="t-root">` without a height, so a full-window app inside it
+   collapses to zero height and an SVG canvas with `height: 100%` is blank. Atlas adds `#app > .t-root { height: 100% }`
+   (`ui/src/app.css`). Suggestion: a `fill` prop or a documented class for full-viewport apps. [verified] (blank canvas
+   without the rule).
+3. **Accessible colours for status text.** The status colours Atlas took from the prototype (amber `#d97706`, sky
+   `#0284c7`, green `#16a34a`) are below 4.5:1 as text on white; Atlas darkens them only where they are text
+   (`ui/src/lib/view/contrast.ts`). If the design tokens define status colours, a text variant of each with ≥ 4.5:1 would
+   save every app this step. [unverified] whether Tarol-Svelte's tokens have the same issue – not measured.
