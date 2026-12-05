@@ -276,6 +276,12 @@ public static class Views
             copy.Members = Mapped(s.Members);
             return copy;
         })];
+        landscape.Vendors = [.. a.Landscape.Vendors.Select(v =>
+        {
+            var copy = v.Copy();
+            copy.Elements = Mapped(v.Elements);
+            return copy;
+        })];
 
         var result = a.Copy();
         result.Landscape = landscape;

@@ -19,7 +19,7 @@ process accounting "Financial accounting" {
   cia { c high; i very-high; a normal }
   rto 1d
   rpo 1h
-  systems erp
+  systems erp, office-suite
 }
 
 process outbound-shipping "Outbound shipping" {

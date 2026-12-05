@@ -7,10 +7,15 @@ deliberate difference.
 
 ## How parity is checked
 
-* `PrototypeParityTests` loads the example (`examples/webshop-fra1/*.atlas`) and the prototype's original YAML
-  (`tests/fixtures/prototype-yaml/`) and compares the findings, risks and exposure with the prototype's output, frozen in
+* `PrototypeParityTests` loads the example (`examples/webshop-fra1`, which has grown since the port: vendors, a SaaS
+  system, one file per app and server) and the prototype's original YAML (`tests/fixtures/prototype-yaml/`) and compares
+  the findings, risks and exposure with the prototype's output, frozen in
   `tests/fixtures/prototype-findings.json` (`check --now 2026-12-04` on the prototype: 31 findings, 0 errors, 16 warnings,
-  8 info, 7 accepted). A negative test removes firewall rule `c-200` and expects the findings to change. **[verified]**
+  8 info, 7 accepted). The codes of Atlas's own vendor checks are left out of the comparison (the prototype's files name no
+  vendors, so its `psp` and `edr-cloud` give `saas-without-vendor`; the test expects exactly those two). A negative test
+  removes firewall rule `c-200` and expects the findings to change. **[verified]**
+* `RoundTripTests`: the prototype's YAML and its plain conversion, frozen in `tests/fixtures/prototype-atlas/`, give the
+  same model file by file. **[verified]**
 * `PrototypeTests` is the prototype's `tests/check.test.ts`, one C# test per vitest case (53 of 54;
   the JSON-schema case is replaced, see below). **[verified]**
 * `FindingCodeTests` triggers every code the prototype's tests do not, and checks that `docs/language/findings.md` lists
@@ -43,6 +48,10 @@ deliberate difference.
 | Dates | `new Date()` in the local time zone | `DateOnly` (`--now`, `AnalyzeOptions.Now`), default today (UTC) | deterministic checks and tests |
 | JSON | the analysis object as is | camelCase, `null` omitted, source-generated (`AtlasJson`) | Native AOT; same field names as the prototype |
 | Views | `serverView` / `systemView` return the analysis with a `view` field | the same (`Views.ServerView`, `Views.SystemView`, `Views.RequiredFlows`, `Views.FlowsCsv`) | – |
+| Vendors | – | `vendor` construct (roles `vendor`, `saas-provider`, `hosting`, `support`, `supplier`, `contractor`; contract, `dpa`), `vendor` / `support-by` on systems and elements; codes `saas-without-vendor`, `contract-notice`, `contract-expired`, `vendor-without-dpa` | the owner's request (2026-12): who the landscape depends on outside the company |
+| SaaS | an element of kind `saas` | also a system with `hosting saas`; without elements of its own it is drawn and checked as one `saas` element with the system's id | the owner's request: a SaaS is an application, not only a box in the internet |
+| `cia-zone` | reported for every element in a low, partner or untrusted zone | not for elements of kind `saas`: they run in the internet by nature; `vendor-without-dpa` checks what protects their data | otherwise every confidential SaaS is a finding nobody can fix |
+| Impact of nested values | – (no impact analysis) | a changed nested value is listed per field (`contract.ends`, `cia.c`), not as JSON | readable pull request descriptions |
 
 ## Viewer differences
 

@@ -22,7 +22,7 @@ public static class RiskRules
         "ambiguous-interface", "cycle", "no-zone", "unknown-kind", "missing-icon", "empty-system", "cia-lowered", "cia-missing",
         "system-without-process", "process-without-systems", "redundancy-unknown", "role-without-device", "shared-device-without-role", "vpn-crypto-unknown",
         "inventory-missing", "inventory-ip-mismatch", "inventory-inactive", "inventory-stale", "inventory-unmodelled", "profile-count",
-        "monitoring-unmodelled", "status-stale",
+        "monitoring-unmodelled", "status-stale", "saas-without-vendor", "contract-expired", "contract-notice",
 
         // the language's own codes (Atlas): problems in the files, not in the landscape
         "syntax-error", "yaml-syntax", "unknown-property", "duplicate-property", "invalid-aspect",
@@ -37,7 +37,7 @@ public static class RiskRules
     {
         "unencrypted-crossing", "encryption-unknown", "cia-encryption-unknown", "cia-plaintext", "cia-zone", "cia-no-auth", "no-auth",
         "over-exposed", "exposure-violation", "any-any-rule", "any-port-rule", "overbroad-rule", "overbroad-ports", "broad-source",
-        "undeclared-port", "unused-rule", "public-in-trusted-zone", "policy-violation",
+        "undeclared-port", "unused-rule", "public-in-trusted-zone", "policy-violation", "vendor-without-dpa",
         "role-overreach", "privileged-target-reachable", "privileged-shared-device", "device-baseline", "unmanaged-device",
         "vpn-weak-crypto", "vpn-no-mfa", "vpn-pool-overlap", "vpn-selector-broad", "vpn-selector-unused",
     };
@@ -117,7 +117,8 @@ public static class RiskRules
             }
 
             var trust = ix.TrustOf(e);
-            if (CiaRules.Rank(own.C) >= CiaRules.Rank("high") && trust is "low" or "untrusted" or "partner")
+            // a SaaS runs in the internet by nature: what protects its data is the vendor's agreement (vendor-without-dpa)
+            if (CiaRules.Rank(own.C) >= CiaRules.Rank("high") && trust is "low" or "untrusted" or "partner" && e.Kind != "saas")
             {
                 sink.Warn("cia-zone", $"{e.Id} needs confidentiality {CiaRules.Label(own.C)} ({Origin(own.Why.C)}) but runs in {trust}-trust zone {e.Zone}", [e.Id], e.Span);
             }

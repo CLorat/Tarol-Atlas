@@ -45,3 +45,15 @@ system crossdock Crossdock {
   icon shuffle
   color #7c3aed
 }
+
+system office-suite "Office suite" {
+  description "Mail, calendar and documents, used by every team; invoices go out by mail"
+  owner team-workplace
+  criticality high
+  hosting saas
+  vendor officecloud
+  zone internet
+  tech "OfficeCloud (SaaS)"
+  icon mail
+  interface https { port 443; app https; exposure public }
+}

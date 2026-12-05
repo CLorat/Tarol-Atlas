@@ -221,6 +221,7 @@
     "roles": [],
     "profiles": [],
     "vpns": [],
+    "vendors": [],
     "baselines": {},
     "integrations": {},
     "diagram": { "direction": "down", "spacing": "compact" }

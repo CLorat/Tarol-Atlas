@@ -1,0 +1,23 @@
+// Vendors and a SaaS system (the example has them too, in vendors/ and saas/).
+
+vendor cloudmail "Cloud Mail Inc." {
+  roles saas-provider, support
+  owner team-workplace
+  contact accounts@cloudmail.example
+  support "24x7, P1 within 1h"
+  url https://cloudmail.example
+  contract { id CM-7; ends 2029-06-30; notice 3m; sla "99.9 %" }
+  dpa
+  certifications iso27001
+}
+
+system mail Mail {
+  hosting saas
+  vendor cloudmail
+  support-by cloudmail
+  zone outside
+  tech "Mail and calendar"
+  interface https { port 443; app https; exposure public }
+}
+
+zone outside Outside { trust untrusted; cidrs 0.0.0.0/0 }

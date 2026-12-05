@@ -78,6 +78,17 @@ public sealed class FindingCodeTests
         { "invalid-aspect", "aspects: [{ id: 'n', target: 'api', direction: 'pull', members: { ids: ['db'] } }]", Rules },
         { "invalid-id", "elements: [{ id: 'Bad Id!', zone: 'app' }]", Rules },
         { "invalid-value", "elements: [{ id: 'x', zone: 'app', layout: { column: 'middle' } }]", Rules },
+
+        // Atlas only: vendors and SaaS (not in the prototype)
+        { "saas-without-vendor", "systems: [{ id: 'mail', hosting: 'saas', zone: 'internet' }]", Rules },
+        { "contract-expired", "vendors: [{ id: 'v', contract: { ends: '2026-01-31' } }]", Rules },
+        { "contract-notice", "vendors: [{ id: 'v', contract: { ends: '2027-03-31', notice: '3m' } }]", Rules },
+        { "vendor-without-dpa", """
+            systems: [{ id: 's', supportBy: ['v'] }]
+            processes: [{ id: 'p', cia: { c: 'high', i: 'normal', a: 'normal' }, systems: ['s'] }]
+            elements: [{ id: 'x', zone: 'app', systems: ['s'] }]
+            vendors: [{ id: 'v', roles: ['support'] }]
+            """, Rules },
     };
 
     [Theory]

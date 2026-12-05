@@ -34,7 +34,7 @@ public sealed class SourceTests
         (await host.Client.Get("/health/ready")).StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
 
         var loaded = JsonNode.Parse(await (await host.Client.Post("/api/example")).Body())!;
-        loaded["counts"]!["elements"]!.GetValue<int>().ShouldBe(51);
+        loaded["counts"]!["elements"]!.GetValue<int>().ShouldBe(52);
         (await host.Client.Get("/health/ready")).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 

@@ -99,6 +99,8 @@ public static class Schema
     public static TypeDef Vpn { get; } = new("vpn");
     public static TypeDef Pool { get; } = new("pool");
     public static TypeDef Site { get; } = new("site");
+    public static TypeDef Vendor { get; } = new("vendor");
+    public static TypeDef Contract { get; } = new("contract");
 
     /// <summary>The DSL name of the property (kebab-case of the YAML key).</summary>
     public static string Kebab(string key)
@@ -155,7 +157,7 @@ public static class Schema
 
         Element.Define(["id", "name"], false,
             T("id"), T("name"), T("kind"), T("icon"), T("zone"), T("parent", "runs-on"), T("tech"), T("owner"),
-            T("description"), L("ip"), L("tags"), L("systems"), L("aspects"), T("redundancy"), O("cia", Cia), T("ciaReason"),
+            T("description"), T("vendor"), L("supportBy"), L("ip"), L("tags"), L("systems"), L("aspects"), T("redundancy"), O("cia", Cia), T("ciaReason"),
             T("hostname"), L("inventory"), L("monitor"), O("layout", Layout), F("links"), F("meta"),
             I("interfaces", "interface", Interface), I("connections", "->", InlineConnection), I("children", "element", Element));
 
@@ -173,8 +175,14 @@ public static class Schema
             B("encrypted"), T("auth"), T("severity"), O("interface", Interface), O("members", Selector), O("expect", Selector));
 
         System.Define(["id", "name"], false,
-            T("id"), T("name"), T("description"), T("owner"), T("criticality"), T("icon"), T("color"), O("cia", Cia),
-            T("ciaReason"), O("layout", Layout), F("links"), F("meta"));
+            T("id"), T("name"), T("description"), T("owner"), T("criticality"), T("hosting"), T("vendor"), L("supportBy"),
+            T("zone"), T("tech"), T("icon"), T("color"), O("cia", Cia), T("ciaReason"), O("layout", Layout), F("links"),
+            F("meta"), I("interfaces", "interface", Interface));
+
+        Contract.Define([], true, T("id"), T("ends"), T("notice"), T("sla"));
+        Vendor.Define(["id", "name"], false,
+            T("id"), T("name"), L("roles"), T("description"), T("owner"), T("contact"), T("support"), T("url"),
+            O("contract", Contract), B("dpa"), L("certifications"), F("links"), F("meta"));
 
         Process.Define(["id", "name"], false,
             T("id"), T("name"), T("description"), T("owner"), T("hours"), O("cia", Cia), T("rto"), T("rpo"), L("systems"),
@@ -206,7 +214,7 @@ public static class Schema
             I("zones", "zone", Zone), I("systems", "system", System), I("processes", "process", Process),
             I("elements", "element", Element), I("connections", "->", Connection), I("firewall", "rule", Rule),
             I("policies", "policy", Policy), I("aspects", "aspect", Aspect), I("profiles", "profile", Profile),
-            I("roles", "role", Role), I("vpns", "vpn", Vpn), I("risks", "risk", Risk));
+            I("roles", "role", Role), I("vpns", "vpn", Vpn), I("risks", "risk", Risk), I("vendors", "vendor", Vendor));
     }
 
     /// <summary>The closest of <paramref name="candidates"/> to a misspelt <paramref name="word"/>, if any is close.</summary>

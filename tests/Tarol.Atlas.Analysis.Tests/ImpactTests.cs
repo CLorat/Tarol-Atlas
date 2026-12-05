@@ -155,4 +155,20 @@ public sealed class ImpactTests
         var after = AnalyzeFolder(Example);
         Impact.Compare(before, after).Empty.ShouldBeTrue("the same landscape twice must not show changes (derived values are ignored)");
     }
+
+    [Fact]
+    public void A_Changed_Vendor_Affects_The_Systems_It_Provides_Or_Supports()
+    {
+        var vendors = Base + "vendor host Hosting { roles support; dpa; contract { ends 2030-01-31 } }\nvendor maker Maker\n";
+        var before = vendors.Replace("system wiki Wiki { owner team-docs }", "system wiki Wiki { owner team-docs; support-by host }", StringComparison.Ordinal)
+            .Replace("element api { kind service;", "element api { kind service; vendor maker;", StringComparison.Ordinal);
+        var report = Compare(before, before.Replace("ends 2030-01-31", "ends 2031-01-31", StringComparison.Ordinal)
+            .Replace("vendor maker Maker", "vendor maker Maker { url https://maker.example }", StringComparison.Ordinal));
+
+        report.Changes.Select(c => $"{c.Kind} {c.Id} {string.Join(", ", c.Fields.Select(f => $"{f.Field}: {f.Before} → {f.After}"))}").ShouldBe([
+            "vendor host contract.ends: 2030-01-31 → 2031-01-31",
+            "vendor maker url:  → https://maker.example",
+        ]);
+        report.Affected.Select(a => $"{a.Id}: {string.Join(", ", a.Why)}").ShouldBe(["shop: vendor maker changed", "wiki: vendor host changed", "sell: uses system shop"]);
+    }
 }

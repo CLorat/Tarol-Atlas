@@ -22,6 +22,9 @@ public static class Vocabulary
     public static readonly IReadOnlyList<string> DeviceKinds = ["laptop", "desktop", "smartphone", "tablet", "scanner", "device"];
     public static readonly IReadOnlyList<string> ConnectionTypes = ["sync", "async", "data", "replication", "management", "monitoring", "auth", "dns", "backup"];
 
+    public static readonly IReadOnlyList<string> VendorRoles = ["vendor", "saas-provider", "hosting", "support", "supplier", "contractor"];
+    public static readonly IReadOnlyList<string> Hosting = ["on-prem", "hosted", "saas"];
+
     /// <summary>The values of a property: (construct, node key) → values.</summary>
     public static IReadOnlyList<string> ValuesOf(TypeDef type, string key)
     {
@@ -48,20 +51,22 @@ public static class Vocabulary
             ("layout", "column") => ["first", "last"],
             ("profile", "kind") => DeviceKinds,
             ("vpn", "type") => ["site-to-site", "point-to-site"],
+            ("vendor", "roles") => VendorRoles,
+            ("system", "hosting") => Hosting,
             _ => [],
         };
     }
 
     /// <summary>
     /// The kinds of items a reference property names: (construct, node key) → <c>zone</c>, <c>element</c>, <c>interface</c>
-    /// (<c>element:interface</c>), <c>system</c>, <c>aspect</c>, <c>profile</c>, <c>role</c>.
+    /// (<c>element:interface</c>), <c>system</c>, <c>aspect</c>, <c>profile</c>, <c>role</c>, <c>vendor</c>.
     /// </summary>
     public static IReadOnlyList<string> ReferencesOf(TypeDef type, string key)
     {
         ArgumentNullException.ThrowIfNull(type);
         return (type.Name, key) switch
         {
-            ("zone", "parent") or ("element" or "profile" or "pool", "zone") or ("site" or "selector", "zones") => ["zone"],
+            ("zone", "parent") or ("element" or "profile" or "pool" or "system", "zone") or ("site" or "selector", "zones") => ["zone"],
             ("element", "parent") or ("rule" or "vpn" or "site", "device" or "gateway") or ("risk", "elements") => ["element"],
             ("selector", "ids" or "exclude" or "runsOn") or ("covers", "refs") => ["element"],
             ("connection" or "access", "to") => ["element", "interface"],
@@ -72,6 +77,7 @@ public static class Vocabulary
             ("element", "aspects") => ["aspect"],
             ("role", "profiles") or ("pool", "profile") => ["profile"],
             ("profile", "roles") => ["role"],
+            ("system" or "element", "vendor" or "supportBy") => ["vendor"],
             _ => [],
         };
     }

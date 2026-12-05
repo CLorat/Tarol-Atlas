@@ -5,6 +5,7 @@ element k8s-prod "Kubernetes prod" {
   zone app
   tech "RKE2 on 3 VMs (k8s-node-01..03)"
   owner team-platform
+  support-by rhein-it
   ip 10.0.120.11, 10.0.120.12, 10.0.120.13
   interface api { port 6443; app https; exposure internal; description "Kubernetes API server" }
 

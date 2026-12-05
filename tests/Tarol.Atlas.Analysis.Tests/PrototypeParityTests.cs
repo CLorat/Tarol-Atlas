@@ -13,13 +13,24 @@ public sealed class PrototypeParityTests
     private static readonly JsonNode Prototype =
         JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot, "tests", "fixtures", "prototype-findings.json")))!;
 
+    /// <summary>Codes of Atlas's own checks (vendors, SaaS): the prototype has no such constructs, so they are left out.</summary>
+    internal static readonly string[] AtlasOnly = ["saas-without-vendor", "contract-expired", "contract-notice", "vendor-without-dpa"];
+
+    private static List<string> Prototypes(List<string> lines) =>
+        [.. lines.Where(l => !AtlasOnly.Any(c => l.Contains($" {c} [", StringComparison.Ordinal)))];
+
     private static List<string> Expected => [.. Prototype["findings"]!.AsArray().Select(f => Line(f!))];
 
     [Fact]
-    public void Dsl_Example_Gives_The_Prototypes_Findings() => Compare(Lines(AnalyzeFolder(Example)));
+    public void Dsl_Example_Gives_The_Prototypes_Findings() => Compare(Prototypes(Lines(AnalyzeFolder(Example))));
 
     [Fact]
-    public void Yaml_Example_Gives_The_Prototypes_Findings() => Compare(Lines(AnalyzeFolder(PrototypeYaml)));
+    public void Yaml_Example_Gives_The_Prototypes_Findings()
+    {
+        var all = Lines(AnalyzeFolder(PrototypeYaml));
+        all.Count(l => l.Contains(" saas-without-vendor [", StringComparison.Ordinal)).ShouldBe(2, "psp and edr-cloud name no vendor in the prototype's files");
+        Compare(Prototypes(all));
+    }
 
     [Fact]
     public void Fixture_Holds_The_Prototypes_31_Findings()

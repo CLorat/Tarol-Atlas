@@ -26,6 +26,8 @@ element esx-01 esx-01 {
   kind host
   zone mgmt
   tech "ESXi 8 on Dell R650"
+  vendor serverworks
+  support-by rhein-it
   ip 10.0.190.21
   meta { rack C10 }
   interface mgmt { port 443; app https; exposure private }
@@ -35,6 +37,8 @@ element esx-02 esx-02 {
   kind host
   zone mgmt
   tech "ESXi 8 on Dell R650"
+  vendor serverworks
+  support-by rhein-it
   ip 10.0.190.22
   meta { rack C11 }
   interface mgmt { port 443; app https; exposure private }
@@ -45,6 +49,7 @@ element fw-perimeter "Perimeter Firewall" {
   zone mgmt
   tech "FortiGate HA pair"
   ip 10.0.190.1
+  vendor netshield
   description "Internet / partner VPN ↔ DMZ. Rules with device fw-perimeter."
 }
 
@@ -53,6 +58,7 @@ element fw-core "Core Firewall" {
   zone mgmt
   tech "FortiGate HA pair"
   ip 10.0.190.2
+  vendor netshield
   description "Routes and filters between all internal VLANs. Rules with device fw-core."
 }
 

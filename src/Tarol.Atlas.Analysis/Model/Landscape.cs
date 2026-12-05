@@ -230,6 +230,12 @@ public sealed class Element
 
     public string? Description { get; set; }
 
+    /// <summary>Who makes or sells it (a <c>vendor</c> id).</summary>
+    public string? Vendor { get; set; }
+
+    /// <summary>Who supports or operates it under contract (<c>vendor</c> ids); <c>null</c> when nobody.</summary>
+    public List<string>? SupportBy { get; set; }
+
     public List<string> Ips { get; set; } = [];
 
     public List<string> Tags { get; set; } = [];
@@ -574,6 +580,13 @@ public sealed class SystemInfo
 
     public string? Criticality { get; set; }
 
+    /// <summary><c>on-prem</c>, <c>hosted</c> or <c>saas</c>; not given: unknown.</summary>
+    public string? Hosting { get; set; }
+
+    public string? Vendor { get; set; }
+
+    public List<string>? SupportBy { get; set; }
+
     public Dictionary<string, string> Links { get; set; } = [];
 
     public JsonObject Meta { get; set; } = [];
@@ -596,6 +609,69 @@ public sealed class SystemInfo
     public string? Rto { get; set; }
 
     public string? Rpo { get; set; }
+
+    [JsonIgnore]
+    internal SourceSpan Span { get; set; }
+}
+
+/// <summary>A contract with a vendor: when it ends and how long before that it must be cancelled.</summary>
+public sealed class Contract
+{
+    public string? Id { get; set; }
+
+    /// <summary>The end date, <c>yyyy-MM-dd</c>.</summary>
+    public string? Ends { get; set; }
+
+    /// <summary>The notice period: <c>3m</c>, <c>6w</c>, <c>30d</c>, <c>1y</c>.</summary>
+    public string? Notice { get; set; }
+
+    public string? Sla { get; set; }
+
+    /// <summary>The last day to give notice (<see cref="Ends"/> minus <see cref="Notice"/>), when both are given.</summary>
+    public string? NoticeBy { get; set; }
+}
+
+/// <summary>A vendor, supplier, SaaS provider, hoster or contractor: who the landscape depends on outside the company.</summary>
+public sealed class Vendor
+{
+    internal Vendor Copy() => (Vendor)MemberwiseClone();
+
+    public required string Id { get; set; }
+
+    public required string Name { get; set; }
+
+    /// <summary><c>vendor</c>, <c>saas-provider</c>, <c>hosting</c>, <c>support</c>, <c>supplier</c>, <c>contractor</c>.</summary>
+    public List<string> Roles { get; set; } = [];
+
+    public string? Description { get; set; }
+
+    /// <summary>Who in the company manages the relationship.</summary>
+    public string? Owner { get; set; }
+
+    public string? Contact { get; set; }
+
+    public string? Support { get; set; }
+
+    public string? Url { get; set; }
+
+    public Contract? Contract { get; set; }
+
+    /// <summary>A data processing agreement exists (<c>true</c>), does not (<c>false</c>) or is not known.</summary>
+    public bool? Dpa { get; set; }
+
+    public List<string> Certifications { get; set; } = [];
+
+    public Dictionary<string, string> Links { get; set; } = [];
+
+    public JsonObject Meta { get; set; } = [];
+
+    /// <summary>The systems it makes, provides or supports.</summary>
+    public List<string> Systems { get; set; } = [];
+
+    /// <summary>The elements it makes or supports (directly, not through a system).</summary>
+    public List<string> Elements { get; set; } = [];
+
+    public required SourceRef Source { get; set; }
 
     [JsonIgnore]
     internal SourceSpan Span { get; set; }
@@ -727,6 +803,8 @@ public sealed class Landscape
     public List<DeviceProfile> Profiles { get; set; } = [];
 
     public List<Vpn> Vpns { get; set; } = [];
+
+    public List<Vendor> Vendors { get; set; } = [];
 
     /// <summary>Required device controls per protection level.</summary>
     public Dictionary<string, List<string>> Baselines { get; set; } = [];

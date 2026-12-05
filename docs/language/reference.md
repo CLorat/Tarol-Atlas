@@ -38,7 +38,7 @@ rule c-120 {
 | `title <text>` | Title of the landscape (one per landscape). |
 | `diagram { direction right\|down; spacing compact\|normal\|wide; detail simple\|detailed }` | Viewer defaults. |
 | `integrations { … }` | Where live data will come from (free block, no secrets). See [extensions](../extensions.md). |
-| `zone`, `element`, `system`, `process`, `rule`, `policy`, `aspect`, `risk`, `role`, `profile`, `vpn` | Declarations below. |
+| `zone`, `element`, `system`, `process`, `rule`, `policy`, `aspect`, `risk`, `role`, `profile`, `vpn`, `vendor` | Declarations below. |
 | `<from> -> <to> { … }` | A connection between two elements (see Connections). |
 | `baseline <level> <control>, …` | Device controls required at protection level `normal`, `high` or `very-high`. |
 
@@ -94,6 +94,7 @@ element k8s-prod "Kubernetes prod" {
 | `systems` | Business systems the element belongs to (list; inherited by nested elements). |
 | `aspects` | Opt in to an aspect (`soc-logging`) or out of it (`"!soc-logging"`). |
 | `tags`, `tech`, `owner`, `hostname` | Descriptive; `tags` are used by selectors. |
+| `vendor`, `support-by` | Who makes or sells it (one vendor id); who supports or operates it under contract (list of vendor ids). |
 | `redundancy` | `none`, `active-passive`, `active-active`, `cluster`. |
 | `cia { c …; i …; a … }`, `cia-reason` | Protection needs `normal`, `high`, `very-high`; lowering inherited needs requires `cia-reason`. |
 | `inventory`, `monitor` | Asset names / monitoring instances for live status; `false` when the element is not inventoried / monitored. |
@@ -162,6 +163,56 @@ process order-to-cash "Order to cash" { owner "Head of Sales"; hours 24x7; cia {
 
 Protection needs flow down: process → its systems → their elements → what they run on. A system's `cia` raises (or, with
 `cia-reason`, lowers) them; `layout { hidden }` starts a system's parts hidden. `criticality low|medium|high|critical`.
+
+A system is an application or service as the business sees it. `hosting on-prem|hosted|saas` says where it runs,
+`vendor` who makes or provides it and `support-by` who supports or operates it (vendor ids, see `vendor`).
+
+**SaaS.** A system with `hosting saas` that no element belongs to is drawn and checked as one element of kind `saas`, with
+the system's id: write its `zone` (usually the internet), `tech` and `interface`s on the system, and connect to it like to
+any element. Give a SaaS made of several parts its own elements instead (`systems` on each); then `zone`, `tech` and
+`interface` on the system are reported (`invalid-value`). A SaaS system or element names a vendor (`saas-without-vendor`).
+
+```atlas
+system office "Office suite" {
+  owner team-workplace
+  criticality high
+  hosting saas
+  vendor officecloud
+  zone internet
+  tech "Mail, calendar, documents"
+  interface https { port 443; app https; exposure public }
+}
+```
+
+## vendor
+
+Vendors, suppliers, SaaS providers, hosters, support partners and contractors: everyone the landscape depends on outside
+the company. One construct; `roles` says what they are.
+
+```atlas
+vendor officecloud "OfficeCloud" {
+  roles saas-provider
+  owner team-workplace
+  contact "Account team, accounts@officecloud.example"
+  support "24x7 portal, P1 response 1h"
+  url https://officecloud.example
+  contract { id OC-2025-041; ends 2028-06-30; notice 3m; sla "99.9 %" }
+  dpa
+  certifications iso27001, soc2
+}
+```
+
+| Property | Value |
+|---|---|
+| `roles` | `vendor` (makes it), `saas-provider`, `hosting`, `support`, `supplier` (delivers goods), `contractor` (works for us). |
+| `owner`, `contact`, `support`, `url`, `description` | Who manages the relationship, whom to call, how support is reached. |
+| `contract { id; ends; notice; sla }` | `ends` a date (`2028-06-30`), `notice` a period (`30d`, `6w`, `3m`, `1y`): `contract-notice` warns 90 days before `ends` minus `notice`, `contract-expired` after `ends`. |
+| `dpa` | Flag: a data processing agreement exists. A vendor that sees the data (no roles, or `saas-provider`, `hosting`, `support`, `contractor`) of something that needs confidentiality high or more needs one (`vendor-without-dpa`). |
+| `certifications` | List, e.g. `iso27001`. |
+| `links`, `meta` | See Common properties. |
+
+Systems and elements name vendors with `vendor` and `support-by`; the viewer lists what each vendor makes, provides or
+supports. Vendor ids are separate from element ids, like system ids.
 
 ## risk
 

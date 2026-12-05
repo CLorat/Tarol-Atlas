@@ -34,6 +34,7 @@ public static partial class Resolver
     private static readonly IReadOnlyList<string> ConnectionTypes = Vocabulary.ConnectionTypes;
     private static readonly string[] RiskStatus = ["open", "mitigating", "accepted", "closed"];
     private static readonly string[] RiskLevels = ["low", "medium", "high", "critical"];
+    private static readonly string[] SaasOnly = ["zone", "tech"];
     private static readonly string[] Redundancies = ["none", "active-passive", "active-active", "cluster"];
 
     /// <summary>The resolved landscape and the findings resolving produced.</summary>
@@ -154,6 +155,10 @@ public static partial class Resolver
 
         public string? Description { get; init; }
 
+        public string? Vendor { get; init; }
+
+        public List<string> SupportBy { get; init; } = [];
+
         public List<string> Ip { get; init; } = [];
 
         public List<string> Tags { get; init; } = [];
@@ -198,6 +203,8 @@ public static partial class Resolver
             Tech = e.Str("tech"),
             Owner = e.Str("owner"),
             Description = e.Str("description"),
+            Vendor = e.Str("vendor"),
+            SupportBy = [.. e.Strs("supportBy")],
             Ip = [.. e.Strs("ip")],
             Tags = [.. e.Strs("tags")],
             Interfaces = e.Items("interfaces"),
@@ -325,6 +332,8 @@ public static partial class Resolver
         private readonly List<ConnSpec> _connSpecs = [];
         private readonly List<(string Ref, List<string> Ids, SourceSpan Span)> _layoutRefs = [];
         private readonly Dictionary<string, string> _ids = new(StringComparer.Ordinal);
+        private readonly List<(SystemInfo System, MapNode Spec)> _systemSpecs = [];
+        private readonly HashSet<string> _madeForSaas = new(StringComparer.Ordinal);
 
         private void Err(string code, string message, List<string> refs, SourceSpan span) => F.Error(code, message, refs, span);
 
@@ -551,6 +560,8 @@ public static partial class Resolver
                 Tech = e.Tech,
                 Owner = e.Owner,
                 Description = e.Description,
+                Vendor = e.Vendor,
+                SupportBy = e.SupportBy.Count > 0 ? e.SupportBy : null,
                 Ips = e.Ip,
                 Tags = e.Tags,
                 Interfaces = interfaces,
@@ -659,7 +670,14 @@ public static partial class Resolver
                         continue;
                     }
 
-                    L.Systems.Add(new SystemInfo
+                    var hosting = s.Str("hosting");
+                    if (hosting is not null && !Vocabulary.Hosting.Contains(hosting))
+                    {
+                        Warn("invalid-value", $"system {sid}: hosting must be on-prem, hosted or saas", [], s.Span);
+                        hosting = null;
+                    }
+
+                    var system = new SystemInfo
                     {
                         Id = sid,
                         Name = s.Str("name") ?? sid,
@@ -668,6 +686,9 @@ public static partial class Resolver
                         Icon = s.Str("icon"),
                         Color = s.Str("color") ?? SystemPalette[L.Systems.Count % SystemPalette.Length],
                         Criticality = s.Str("criticality"),
+                        Hosting = hosting,
+                        Vendor = s.Str("vendor"),
+                        SupportBy = s.Has("supportBy") ? [.. s.Strs("supportBy")] : null,
                         Links = Links(s["links"]),
                         Meta = Meta(s["meta"]),
                         Source = SourceRef.Of(s.Span),
@@ -675,7 +696,14 @@ public static partial class Resolver
                         CiaOverride = CiaOf(s.Obj("cia"), $"system {sid}"),
                         CiaReason = s.Str("ciaReason"),
                         Hidden = s.Obj("layout")?.Str("hidden") == "true",
-                    });
+                    };
+                    L.Systems.Add(system);
+                    _systemSpecs.Add((system, s));
+                }
+
+                foreach (var v in data.Items("vendors"))
+                {
+                    AddVendor(v);
                 }
 
                 foreach (var p in data.Items("processes"))
@@ -757,6 +785,7 @@ public static partial class Resolver
                 }
             }
 
+            AddSaasElements();
             ResolveProfiles(profileSpecs);
             ResolveVpns(vpnSpecs);
             var zoneById = L.Zones.ToDictionary(z => z.Id);
@@ -851,6 +880,7 @@ public static partial class Resolver
             }
 
             ResolveSystems(elById);
+            ResolveVendors();
             ResolveAspects(zoneById, elById, aspectSpecs);
             ResolveRoles(roleSpecs);
             ResolveConnections(elById);
@@ -1036,6 +1066,202 @@ public static partial class Resolver
                 }
 
                 L.Vpns.Add(vpn);
+            }
+        }
+
+        private void AddVendor(MapNode v)
+        {
+            // vendors have their own id namespace, like systems
+            var id = v.Str("id");
+            var duplicate = L.Vendors.Exists(x => x.Id == id);
+            if (id is null || !IdRe().IsMatch(id) || duplicate)
+            {
+                Err(duplicate ? "duplicate-id" : "invalid-id", $"vendor with invalid or duplicate id {Q(id)}", [], v.Span);
+                return;
+            }
+
+            var roles = v.Strs("roles").ToList();
+            foreach (var role in roles.Where(r => !Vocabulary.VendorRoles.Contains(r)))
+            {
+                Warn("invalid-value", $"vendor {id}: unknown role \"{role}\" ({string.Join(", ", Vocabulary.VendorRoles)})", [], v.Span);
+            }
+
+            L.Vendors.Add(new Vendor
+            {
+                Id = id,
+                Name = v.Str("name") ?? id,
+                Roles = [.. roles.Where(Vocabulary.VendorRoles.Contains)],
+                Description = v.Str("description"),
+                Owner = v.Str("owner"),
+                Contact = v.Str("contact"),
+                Support = v.Str("support"),
+                Url = v.Str("url"),
+                Contract = ContractOf(v.Obj("contract"), id),
+                Dpa = Flag(v, "dpa"),
+                Certifications = [.. v.Strs("certifications")],
+                Links = Links(v["links"]),
+                Meta = Meta(v["meta"]),
+                Source = SourceRef.Of(v.Span),
+                Span = v.Span,
+            });
+        }
+
+        private Contract? ContractOf(MapNode? c, string vendor)
+        {
+            if (c is null)
+            {
+                return null;
+            }
+
+            var ends = c.Str("ends");
+            var notice = c.Str("notice");
+            DateOnly? end = null;
+            if (ends is not null)
+            {
+                if (DateRe().IsMatch(ends) && DateOnly.TryParseExact(ends, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
+                {
+                    end = d;
+                }
+                else
+                {
+                    Warn("invalid-value", $"vendor {vendor}: contract ends must be a date (yyyy-MM-dd)", [], c.Span);
+                }
+            }
+
+            string? noticeBy = null;
+            if (notice is not null)
+            {
+                if (Period(notice) is not { } subtract)
+                {
+                    Warn("invalid-value", $"vendor {vendor}: contract notice must look like 30d, 6w, 3m or 1y", [], c.Span);
+                }
+                else if (end is { } e)
+                {
+                    noticeBy = subtract(e).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                }
+            }
+
+            return new Contract { Id = c.Str("id"), Ends = end is null ? null : ends, Notice = notice, Sla = c.Str("sla"), NoticeBy = noticeBy };
+        }
+
+        /// <summary>A period (<c>30d</c>, <c>6w</c>, <c>3m</c>, <c>1y</c>) as a function that goes back that far from a date.</summary>
+        private static Func<DateOnly, DateOnly>? Period(string text)
+        {
+            if (text.Length < 2 || Int(text[..^1]) is not { } n || n < 0)
+            {
+                return null;
+            }
+
+            return text[^1] switch
+            {
+                'd' => d => d.AddDays(-n),
+                'w' => d => d.AddDays(-7 * n),
+                'm' => d => d.AddMonths(-n),
+                'y' => d => d.AddYears(-n),
+                _ => null,
+            };
+        }
+
+        /// <summary>
+        /// A SaaS system (<c>hosting saas</c>) that no element belongs to gets one, with the system's id, so it is drawn, can
+        /// be connected to and carries its protection needs; its zone, technology and interfaces are written on the system.
+        /// </summary>
+        private void AddSaasElements()
+        {
+            var used = L.Elements.SelectMany(e => e.Systems).ToHashSet(StringComparer.Ordinal);
+            foreach (var (system, spec) in _systemSpecs)
+            {
+                var own = SaasOnly.Where(spec.Has).Concat(spec.Items("interfaces").Count > 0 ? ["interface"] : []).ToList();
+                if (system.Hosting != "saas" || used.Contains(system.Id))
+                {
+                    if (own.Count > 0)
+                    {
+                        Warn("invalid-value", $"system {system.Id}: {string.Join(", ", own)} only apply to a SaaS system without elements (hosting saas) – write them on its elements", [], spec.Span);
+                    }
+
+                    continue;
+                }
+
+                if (_ids.TryGetValue(system.Id, out var taken))
+                {
+                    Err("duplicate-id", $"SaaS system {system.Id} has no elements and its id is already used by {taken} – add `systems {system.Id}` to that element or rename one of them", [system.Id], spec.Span);
+                    continue;
+                }
+
+                _madeForSaas.Add(system.Id);
+                AddElement(new ElementInput
+                {
+                    Id = system.Id,
+                    Name = system.Name,
+                    Kind = "saas",
+                    Icon = system.Icon,
+                    Systems = [system.Id],
+                    Zone = spec.Str("zone"),
+                    ZoneSpan = spec.Text("zone")?.Span ?? spec.Span,
+                    Tech = spec.Str("tech"),
+                    Owner = system.Owner,
+                    Description = system.Description,
+                    Vendor = system.Vendor,
+                    SupportBy = system.SupportBy ?? [],
+                    Interfaces = spec.Items("interfaces"),
+                    Span = spec.Span,
+                });
+            }
+        }
+
+        private void ResolveVendors()
+        {
+            var byId = L.Vendors.ToDictionary(v => v.Id, StringComparer.Ordinal);
+            List<Vendor> Known(string what, string? vendor, List<string>? supportBy, SourceSpan span, List<string> refs)
+            {
+                var result = new List<Vendor>();
+                foreach (var id in (vendor is null ? supportBy ?? [] : [vendor, .. supportBy ?? []]).Distinct(StringComparer.Ordinal))
+                {
+                    if (byId.TryGetValue(id, out var v))
+                    {
+                        result.Add(v);
+                    }
+                    else
+                    {
+                        Err("unknown-ref", $"{what}: unknown vendor \"{id}\"", refs, span);
+                    }
+                }
+
+                return result;
+            }
+
+            List<string>? Keep(List<string>? ids) => ids?.Where(byId.ContainsKey).ToList() is { Count: > 0 } kept ? kept : null;
+            foreach (var s in L.Systems)
+            {
+                foreach (var v in Known($"system {s.Id}", s.Vendor, s.SupportBy, s.Span, []))
+                {
+                    v.Systems.Add(s.Id);
+                }
+
+                s.Vendor = s.Vendor is not null && byId.ContainsKey(s.Vendor) ? s.Vendor : null;
+                s.SupportBy = Keep(s.SupportBy);
+                if (s.Hosting == "saas" && s.Vendor is null && s.SupportBy is null)
+                {
+                    Warn("saas-without-vendor", $"SaaS system {s.Id} names no vendor – who provides it, under which contract?", [], s.Span);
+                }
+            }
+
+            var systemById = L.Systems.ToDictionary(s => s.Id, StringComparer.Ordinal);
+            foreach (var e in L.Elements)
+            {
+                var made = _madeForSaas.Contains(e.Id);
+                foreach (var v in made ? [] : Known($"element {e.Id}", e.Vendor, e.SupportBy, e.Span, [e.Id]))
+                {
+                    v.Elements.Add(e.Id);
+                }
+
+                e.Vendor = e.Vendor is not null && byId.ContainsKey(e.Vendor) ? e.Vendor : null;
+                e.SupportBy = Keep(e.SupportBy);
+                if (e.Kind == "saas" && !made && e.Vendor is null && e.SupportBy is null
+                    && !e.Systems.Exists(s => systemById[s] is { } sys && (sys.Vendor is not null || sys.SupportBy is not null)))
+                {
+                    Warn("saas-without-vendor", $"SaaS element {e.Id} names no vendor, nor does a system it belongs to", [e.Id], e.Span);
+                }
             }
         }
 

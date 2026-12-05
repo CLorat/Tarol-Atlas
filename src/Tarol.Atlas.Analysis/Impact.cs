@@ -168,7 +168,7 @@ public static class Impact
     [
         ("zone", "zones"), ("element", "elements"), ("connection", "connections"), ("rule", "firewall"), ("policy", "policies"),
         ("aspect", "aspects"), ("system", "systems"), ("process", "processes"), ("risk", "risks"), ("role", "roles"),
-        ("profile", "profiles"), ("vpn", "vpns"),
+        ("profile", "profiles"), ("vpn", "vpns"), ("vendor", "vendors"),
     ];
 
     private static List<ItemChange> ModelChanges(Landscape before, Landscape after)
@@ -242,6 +242,13 @@ public static class Impact
             var y = after[key];
             if (JsonNode.DeepEquals(Empty(x) ? null : x, Empty(y) ? null : y))
             {
+                continue;
+            }
+
+            if ((x is null or JsonObject) && (y is null or JsonObject) && (x ?? y) is not null)
+            {
+                // a nested object (contract, cia, meta …): one change per field, dotted
+                result.AddRange(Fields(x as JsonObject ?? [], y as JsonObject ?? [], $"{prefix}{key}."));
                 continue;
             }
 
@@ -430,6 +437,17 @@ public static class Impact
                     break;
                 case "system":
                     Mark(c.Id, $"system {c.Change}");
+                    break;
+                case "vendor":
+                    // a changed contract or provider touches what the vendor makes, provides or supports
+                    foreach (var v in before.Vendors.Concat(after.Vendors).Where(v => v.Id == c.Id))
+                    {
+                        foreach (var sid in v.Systems.Concat(v.Elements.SelectMany(e => elements.GetValueOrDefault(e) ?? [])))
+                        {
+                            Mark(sid, $"vendor {c.Id} {c.Change}");
+                        }
+                    }
+
                     break;
             }
         }

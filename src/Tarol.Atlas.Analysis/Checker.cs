@@ -7,7 +7,7 @@ namespace Tarol.Atlas.Analysis;
 /// <summary>Options of an analysis.</summary>
 public sealed class AnalyzeOptions
 {
-    /// <summary>Reference date for the expiry of risk acceptances.</summary>
+    /// <summary>Reference date for the expiry of risk acceptances and of vendor contracts.</summary>
     public DateOnly? Now { get; init; }
 }
 
@@ -348,6 +348,7 @@ public static class Checker
         AccessRules.Check(landscape, ix, Filtered, sink);
         RiskRules.CiaChecks(landscape, ix, connectionFiltered, sink);
         var now = options?.Now ?? DateOnly.FromDateTime(DateTime.UtcNow);
+        VendorRules.Check(landscape, now, sink);
         var findings = sink.Items;
         foreach (var f in findings)
         {

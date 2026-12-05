@@ -2,7 +2,7 @@
 name: tarol-atlas-language
 description: >-
   Use when writing or changing a Tarol Atlas landscape (*.atlas files): zones, elements, connections, firewall rules,
-  policies, aspects, systems, processes, risks, roles, device profiles, VPNs. Covers the statement syntax, every construct,
+  policies, aspects, systems (also SaaS), processes, risks, roles, device profiles, VPNs, vendors. Covers the statement syntax, every construct,
   and the diagnostics `atlas check` reports. Do not guess property names from YAML or other tools; use the names below and
   run `atlas check`.
 ---
@@ -58,13 +58,14 @@ rule c-100 { device fw-core; from reverse-proxy; to storefront; ports 8080 }
 | Construct | Properties |
 |---|---|
 | `zone` | `trust untrusted\|partner\|low\|medium\|high\|restricted`, `cidrs`, `vlan`, `microsegmented`, `parent`, `zone`, `icon`, `description`, `layout`, `meta` |
-| `element` | `kind`, `zone`, `runs-on`, `ip`, `systems`, `aspects`, `tags`, `tech`, `owner`, `hostname`, `redundancy`, `cia { c; i; a }`, `cia-reason`, `inventory`, `monitor`, `interface`, `->`, `element`, `icon`, `description`, `layout`, `links`, `meta` |
+| `element` | `kind`, `zone`, `runs-on`, `ip`, `systems`, `aspects`, `tags`, `tech`, `owner`, `hostname`, `redundancy`, `cia { c; i; a }`, `cia-reason`, `inventory`, `monitor`, `vendor`, `support-by`, `interface`, `->`, `element`, `icon`, `description`, `layout`, `links`, `meta` |
 | `interface` | `protocol tcp\|udp\|icmp\|any`, `port`, `app`, `exposure public\|partner\|internal\|private`, `endpoint`, `description`, `meta` |
 | connection | `type`, `protocol`, `port`, `app`, `encrypted`, `auth`, `access read\|write\|read-write`, `data`, `id`, `description`, `meta` |
 | `rule` | `from`, `to` (zones, elements, CIDRs, `any`), `ports`, `protocol`, `action allow\|deny`, `device`, `ticket`, `comment` |
 | `policy` | `deny { from; to; ports }`, `require-encryption { from; to }`, `severity`, `description` |
 | `aspect` | `target`, `direction push\|pull`, `interface`, `members { … }`, `expect { … }` (selectors: `ids kinds zones tags systems runs-on exclude`), `type`, `encrypted`, `auth`, `severity` |
-| `system` | `owner`, `criticality`, `cia`, `cia-reason`, `icon`, `color`, `layout { hidden }`, `links`, `meta` |
+| `system` | `owner`, `criticality`, `hosting on-prem\|hosted\|saas`, `vendor`, `support-by`, `cia`, `cia-reason`, `icon`, `color`, `layout { hidden }`, `links`, `meta`; for a SaaS without elements also `zone`, `tech`, `interface` |
+| `vendor` | `roles vendor\|saas-provider\|hosting\|support\|supplier\|contractor`, `owner`, `contact`, `support`, `url`, `contract { id; ends; notice; sla }`, `dpa`, `certifications`, `description`, `links`, `meta` |
 | `process` | `owner`, `hours`, `cia`, `rto`, `rpo`, `systems`, `links`, `meta` |
 | `risk` | `covers { code; refs; from; to; message }`, `owner`, `status open\|mitigating\|accepted\|closed`, `accepted-by`, `accepted-on`, `until`, `reason`, `level`, `systems`, `elements`, `treatment`, `change` |
 | `role` | `group`, `privileged`, `profiles`, `software`, `access <to> { … }` |
@@ -86,5 +87,10 @@ rule c-100 { device fw-core; from reverse-proxy; to storefront; ports 8080 }
 | `zone a b c` | `syntax-error`: too many values: write `zone <id> <name> { … }` |
 | A connection between zones without a `rule` | finding `missing-firewall-rule` from `atlas check` |
 | `-> db` when `db` has several interfaces | finding `ambiguous-interface`: write `-> db:postgres` |
+| A SaaS as `element … { kind saas }` with no system | it is not an app: write `system <id> { hosting saas; vendor …; zone internet }` |
+| `system m365 { hosting saas }` and also `element m365` | `duplicate-id`: SaaS system m365 has no elements and its id is already used – add `systems m365` to the element |
+| `zone`/`tech` on a system that has elements | `invalid-value`: … only apply to a SaaS system without elements |
+| `supplier acme`, `contractor acme` on an element | `unknown-property`: it is `vendor acme` or `support-by acme`; the role goes on the `vendor` |
+| `contract { ends 31.12.2027 }` | `invalid-value`: contract ends must be a date (yyyy-MM-dd) |
 
 See `docs/language/reference.md` for the full reference and `docs/language/diagnostics.md` for every code.

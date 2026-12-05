@@ -88,7 +88,7 @@ The language's own diagnostics (`syntax-error`, `unknown-property`, `duplicate-p
 |---|---|---|
 | `cia-encryption-unknown` | warning | a filtered connection to or from something with confidentiality or integrity high or more declares no encryption |
 | `cia-plaintext` | warning | an unfiltered connection inside a zone is unencrypted but needs very high confidentiality or integrity |
-| `cia-zone` | warning | something that needs confidentiality high or more runs in a low, partner or untrusted zone |
+| `cia-zone` | warning | something that needs confidentiality high or more runs in a low, partner or untrusted zone (not a SaaS element: it runs in the internet by nature, see `vendor-without-dpa`) |
 | `cia-spof` | warning | a system needs availability very high and one of its parts has `redundancy none` |
 | `cia-no-auth` | info | a filtered connection to something with integrity high or more declares no authentication |
 
@@ -107,6 +107,17 @@ The language's own diagnostics (`syntax-error`, `unknown-property`, `duplicate-p
 | `vpn-not-covered` | error | a connection through a site-to-site VPN is outside the tunnel's networks – it will not pass |
 | `vpn-selector-unused` | warning | a tunnel network is used by no connection between the sites |
 | `vpn-selector-broad` | info | a tunnel network also covers zones no connection between the sites needs |
+
+## Vendors and SaaS (Atlas only)
+
+Not in the prototype. The contract checks compare with the analysis date (`atlas check --now`, today by default).
+
+| Code | Severity | Reported when |
+|---|---|---|
+| `saas-without-vendor` | warning | a SaaS system (`hosting saas`), or an element of kind `saas` whose systems name no vendor either, names no `vendor` or `support-by` (not rated) |
+| `contract-notice` | warning | a vendor's contract must be cancelled within 90 days (`ends` minus `notice`), or ends within 90 days when no `notice` is given (not rated) |
+| `contract-expired` | warning | a vendor's contract `ends` date has passed (not rated) |
+| `vendor-without-dpa` | warning | a vendor that sees the data (no roles, or `saas-provider`, `hosting`, `support`, `contractor`) makes, provides or supports a system or element that needs confidentiality high or more, and has no `dpa`; rated by the confidentiality of what it handles |
 
 ## Risk register
 

@@ -10,6 +10,7 @@ element customer Customer {
 element psp "Payment Service Provider" {
   kind saas
   zone internet
+  vendor payfast
   tech "REST API"
   interface api { port 443; app https; exposure public; endpoint https://api.psp.example }
   -> reverse-proxy:https { type async; encrypted; auth hmac-signature; description "Payment status webhooks" }
