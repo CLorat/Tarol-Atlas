@@ -26,6 +26,15 @@ public static partial class AtlasCli
         Exit codes: 0 ok · 1 check failed · 2 usage error.
         """;
 
+    private static readonly Dictionary<string, string[]> Allowed = new(StringComparer.Ordinal)
+    {
+        ["check"] = ["--strict", "--quiet", "--json", "--accepted", "--now", "--format"],
+        ["rules"] = ["--missing", "--csv", "--now"],
+        ["export"] = ["--view", "--open", "--now", "-o", "--out"],
+        ["convert"] = ["-o", "--out"],
+        ["format"] = ["--check"],
+    };
+
     public static async Task<int> RunAsync(string[] args, TextWriter output, TextWriter error)
     {
         ArgumentNullException.ThrowIfNull(args);
@@ -45,6 +54,19 @@ public static partial class AtlasCli
         catch (ArgumentException e)
         {
             await error.WriteLineAsync(e.Message).ConfigureAwait(false);
+            return Usage;
+        }
+
+        if (options.Has("--help") || options.Has("-h"))
+        {
+            await output.WriteLineAsync(Help).ConfigureAwait(false);
+            return Ok;
+        }
+
+        if (Allowed.TryGetValue(args[0], out var allowed) && options.Names.FirstOrDefault(n => !allowed.Contains(n)) is { } unknown)
+        {
+            // an option the command does not know is a mistake, not something to ignore (atlas format --chek would rewrite files)
+            await error.WriteLineAsync($"atlas {args[0]} has no option {unknown} – see atlas --help").ConfigureAwait(false);
             return Usage;
         }
 

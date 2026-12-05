@@ -14,6 +14,9 @@ internal sealed class Options
 
     public string? Value(string key) => _values.GetValueOrDefault(key);
 
+    /// <summary>Every flag and option given (<c>--strict</c>, <c>--now</c>).</summary>
+    public IEnumerable<string> Names => _flags.Concat(_values.Keys);
+
     public static Options Parse(string[] args)
     {
         var o = new Options();

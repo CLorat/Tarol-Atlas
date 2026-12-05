@@ -117,6 +117,7 @@ Errors are RFC 9457 problems with a `code` (`Landscape.NotLoaded`, `View.Unknown
 atlas check landscape/ --strict --format gnu
 ```
 
-Exit codes: `0` ok, `1` the check failed (errors; warnings with `--strict`; flows not allowed for `atlas rules`), `2` usage.
+Exit codes: `0` ok, `1` the check failed (errors; warnings with `--strict`; flows not allowed for `atlas rules`), `2` usage
+(also an option the command does not know, so a typo such as `atlas format --chek` never rewrites files).
 `--format gnu` prints `file:line:column: severity: message [code]`, which most CI systems and editors turn into
 annotations. See `atlas --help`.

@@ -14,6 +14,37 @@ public sealed class LanguageCommandTests
     public async Task Unknown_Command_Is_A_Usage_Error() => (await CliRun.RunAsync("frobnicate")).Exit.ShouldBe(AtlasCli.Usage);
 
     [Fact]
+    public async Task Help_After_A_Command_Prints_Help_And_Does_Nothing_Else()
+    {
+        var dir = Directory.CreateTempSubdirectory("atlas-cli-");
+        try
+        {
+            var file = Path.Combine(dir.FullName, "a.atlas");
+            await File.WriteAllTextAsync(file, "zone   a\n", TestContext.Current.CancellationToken);
+            var run = await CliRun.RunAsync("format", dir.FullName, "--help");
+            run.Exit.ShouldBe(AtlasCli.Ok);
+            run.Output.ShouldContain("atlas format");
+            (await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken)).ShouldBe("zone   a\n");
+        }
+        finally
+        {
+            dir.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("format", "--chek")]
+    [InlineData("check", "--missing")]
+    [InlineData("rules", "--strict")]
+    [InlineData("convert", "--now", "2026-01-01")]
+    public async Task An_Option_The_Command_Does_Not_Know_Is_A_Usage_Error(params string[] args)
+    {
+        var run = await CliRun.RunAsync([args[0], Path.Combine(CliRun.RepoRoot, "examples", "webshop-fra1"), .. args[1..]]);
+        run.Exit.ShouldBe(AtlasCli.Usage);
+        run.Error.ShouldContain($"has no option {args[1]}");
+    }
+
+    [Fact]
     public async Task Format_Check_Passes_On_The_Example()
     {
         var run = await CliRun.RunAsync("format", Path.Combine(CliRun.RepoRoot, "examples", "webshop-fra1"), "--check");
