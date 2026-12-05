@@ -26,7 +26,7 @@ dotnet run --project eng/AppHost --launch-profile login        # login and editi
 ```
 
 ```bash
-dotnet run --project eng/AppHost --launch-profile no-login -- --landscape ../my-landscape   # your own landscape folder
+dotnet run --project eng/AppHost --launch-profile no-login -- --landscape <folder>   # your own landscape; without it, the example
 ```
 
 | Option | Default | What |

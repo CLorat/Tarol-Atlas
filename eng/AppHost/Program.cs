@@ -26,7 +26,9 @@ var repoRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..
 var landscape = Path.GetFullPath(builder.Configuration["landscape"] is { Length: > 0 } l ? l : Path.Combine("examples", "webshop-fra1"), repoRoot);
 if (!Directory.Exists(landscape))
 {
-    throw new DirectoryNotFoundException($"--landscape: {landscape} does not exist");
+    throw new DirectoryNotFoundException(
+        $"--landscape: {landscape} does not exist. Give a folder with .atlas files, absolute or relative to {repoRoot}, " +
+        "or leave --landscape out for the example (examples/webshop-fra1).");
 }
 
 var root = Path.Combine(Path.GetTempPath(), "tarol-atlas-dev");
