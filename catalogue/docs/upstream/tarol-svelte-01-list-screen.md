@@ -41,3 +41,9 @@ the table (`DataTable`) but not the screen. The app's stop-gaps are in `catalogu
 * `toCsv`: quotes, separators, line breaks, a cell starting with `=`, `-`, `+`, `@`.
 * The caller's `onchange` on `Select` runs.
 * Bundle size of `DataTable` before and after (gzip and brotli).
+
+## Status
+
+Done: `ListScreen` (with `ListFilter`, `csv`, `sortBy`/`sortFirst`, the design texts `ui.any` and `ui.count`) is in
+Tarol-Svelte 0.1.0-preview.13. The catalogue uses it through `catalogue/ui/src/lib/LandscapeList.svelte`; `rows-list.ts`,
+`ListScreen.svelte` and their tests are removed.

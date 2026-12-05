@@ -11,7 +11,7 @@
     import { findings as findingsOf } from './lib/findings';
     import type { Snapshot } from './lib/landscape';
     import { definitions } from './lib/lists';
-    import ListScreen from './lib/ListScreen.svelte';
+    import LandscapeList from './lib/LandscapeList.svelte';
     import { LoadError, loadSnapshot } from './lib/load';
     import SystemDetail from './lib/SystemDetail.svelte';
     import SystemMap from './lib/SystemMap.svelte';
@@ -89,7 +89,7 @@
                 <SystemDetail id={route.slice('system:'.length)} snapshot={s} {findings} {client} {t} />
             {:else if route === 'systems'}
                 {@const d = lists.systems}
-                <ListScreen
+                <LandscapeList
                     title={d.title}
                     rows={d.rows(s)}
                     columns={d.columns}
@@ -97,11 +97,10 @@
                     sort={d.sort}
                     rowKey={d.rowKey}
                     file="systems"
-                    {loading}
                 />
             {:else if route === 'components'}
                 {@const d = lists.components}
-                <ListScreen
+                <LandscapeList
                     title={d.title}
                     rows={d.rows(s)}
                     columns={d.columns}
@@ -109,11 +108,10 @@
                     sort={d.sort}
                     rowKey={d.rowKey}
                     file="components"
-                    {loading}
                 />
             {:else if route === 'majors'}
                 {@const d = lists.majors}
-                <ListScreen
+                <LandscapeList
                     title={d.title}
                     rows={d.rows(s)}
                     columns={d.columns}
@@ -121,11 +119,10 @@
                     sort={d.sort}
                     rowKey={d.rowKey}
                     file="frameworks-by-major"
-                    {loading}
                 />
             {:else if route === 'links'}
                 {@const d = lists.links}
-                <ListScreen
+                <LandscapeList
                     title={d.title}
                     rows={d.rows(s)}
                     columns={d.columns}
@@ -133,11 +130,10 @@
                     sort={d.sort}
                     rowKey={d.rowKey}
                     file="links"
-                    {loading}
                 />
             {:else}
                 {@const d = lists.stores}
-                <ListScreen
+                <LandscapeList
                     title={d.title}
                     rows={d.rows(s)}
                     columns={d.columns}
@@ -145,7 +141,6 @@
                     sort={d.sort}
                     rowKey={d.rowKey}
                     file="databases-and-shares"
-                    {loading}
                 />
             {/if}
         {/key}

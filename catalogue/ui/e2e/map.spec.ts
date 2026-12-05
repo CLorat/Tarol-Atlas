@@ -4,19 +4,24 @@ import { expect, test } from '@playwright/test';
 
 test('map: every system, an arrow per pair of systems, findings per system', async ({ page }) => {
     await page.goto('/');
-    const nodes = page.locator('svg a.node');
+    const map = page.getByRole('figure', { name: 'System map' });
+    const nodes = map.getByRole('link');
     await expect(nodes).toHaveCount(8);
-    await expect(page.locator('svg path.edge')).toHaveCount(9);
+    const arrows = map.locator('details li');
+    await expect(arrows).toHaveCount(9);
     await expect(nodes.filter({ hasText: 'Document Archive' })).toContainText('5 findings');
     await expect(nodes.filter({ hasText: 'Webshop' })).toContainText('1 finding');
 
-    await page.getByText('The map as a list').click();
-    await expect(page.getByText(/^ERP → Document Archive: erp-batch → archive-share \(mounts\)$/)).toBeVisible();
+    await map.getByText('The arrows as a list').click();
+    await expect(arrows.getByText(/^ERP → Document Archive: erp-batch → archive-share \(mounts\)$/)).toBeVisible();
 });
 
 test('detail: protection needs, neighbours, findings and history of a system', async ({ page }) => {
     await page.goto('/');
-    await page.locator('svg a.node', { hasText: 'Document Archive' }).click();
+    await page
+        .getByRole('figure', { name: 'System map' })
+        .getByRole('link', { name: /^Document Archive/ })
+        .click();
     await expect(page.getByRole('heading', { name: 'Document Archive', level: 1 })).toBeVisible();
 
     // archive-share serves ERP too: confidentiality inherited, availability lowered by its own assessment

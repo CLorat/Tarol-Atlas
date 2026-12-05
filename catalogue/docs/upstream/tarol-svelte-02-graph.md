@@ -36,3 +36,9 @@ needs the same picture, and the hard parts are generic:
 
 * Layout: layers, a cycle, ordering by barycentre, the same output twice.
 * The component: names and links, the list of arrows, keyboard focus order (Playwright or the repository's component tests).
+
+## Status
+
+Done: `Graph` and `graphLayout` are in Tarol-Svelte 0.1.0-preview.13 (layout 2.3 KB gzip, no library). The catalogue's
+`SystemMap.svelte` draws with it; `graph.ts` only joins component links into one edge per pair of systems, and its tests
+run `graphLayout` over that.

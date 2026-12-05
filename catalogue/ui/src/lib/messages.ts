@@ -61,8 +61,6 @@ export const appEn: Readonly<Record<string, string>> = {
     'map.hint':
         'Who needs what: an arrow from a system to a system one of its components needs. Select a system for its detail.',
     'map.components': '{count} components',
-    'map.links': '{source} → {target}: {links}',
-    'map.edgeList': 'The map as a list',
     'map.finding': '1 finding',
     'map.findings': '{count} findings',
     'detail.back': 'Back to the systems',

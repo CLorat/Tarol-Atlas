@@ -67,6 +67,7 @@ export function definitions(t: Translate, today: string): Lists {
         header,
         text: (r) => need(get(r)),
         sortBy: (r) => needRank[get(r)],
+        sortFirst: 'descending',
         tone: (r) => needTone[get(r)],
     });
     const needFilter = <R>(key: string, label: string, get: (r: R) => ProtectionNeed): TableFilter<R> => ({
@@ -88,6 +89,7 @@ export function definitions(t: Translate, today: string): Lists {
                 ? t('need.local', { need: need(r.protection[key].need) })
                 : need(r.protection[key].need),
         sortBy: (r) => needRank[r.protection[key].need],
+        sortFirst: 'descending',
         tone: (r) => needTone[r.protection[key].need],
     });
     const isAssessed = (r: Protected): boolean =>
@@ -102,6 +104,7 @@ export function definitions(t: Translate, today: string): Lists {
             text: (r) => list(r.protection.servedSystems),
             wrap: true,
             sortBy: (r) => r.protection.servedSystems.length,
+            sortFirst: 'descending',
         },
         { key: 'reason', header: t('col.assessment'), text: (r) => r.protection.reason ?? '', wrap: true },
     ];
@@ -148,6 +151,7 @@ export function definitions(t: Translate, today: string): Lists {
                 header: t('col.components'),
                 text: (r) => String(r.components),
                 sortBy: (r) => r.components,
+                sortFirst: 'descending',
                 align: 'end',
             },
             { key: 'frameworks', header: t('col.frameworks'), text: (r) => list(r.frameworks), wrap: true },
@@ -199,6 +203,7 @@ export function definitions(t: Translate, today: string): Lists {
                 text: (r) => neighbours(r.needs),
                 wrap: true,
                 sortBy: (r) => r.needs.length,
+                sortFirst: 'descending',
             },
             {
                 key: 'neededBy',
@@ -206,6 +211,7 @@ export function definitions(t: Translate, today: string): Lists {
                 text: (r) => neighbours(r.neededBy),
                 wrap: true,
                 sortBy: (r) => r.neededBy.length,
+                sortFirst: 'descending',
             },
         ],
         filters: [
@@ -250,6 +256,7 @@ export function definitions(t: Translate, today: string): Lists {
                 header: t('col.components'),
                 text: (r) => String(r.usedBy.length),
                 sortBy: (r) => r.usedBy.length,
+                sortFirst: 'descending',
                 align: 'end',
             },
             { key: 'usedBy', header: t('col.usedBy'), text: (r) => list(r.usedBy), wrap: true },
@@ -286,6 +293,7 @@ export function definitions(t: Translate, today: string): Lists {
                 text: (r) => neighbours(r.users),
                 wrap: true,
                 sortBy: (r) => r.users.length,
+                sortFirst: 'descending',
             },
         ],
         filters: [
