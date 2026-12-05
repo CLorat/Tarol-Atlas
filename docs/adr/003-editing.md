@@ -7,6 +7,10 @@
   pull requests on Azure DevOps and GitHub; CodeMirror 6 (or something as small that fits).
 * Decided by the owner (2026-12-05): an editor **opens an edit session** before changing anything; opening it creates the
   branch and asks for the **reason of the change** right away.
+* Decided by the owner (2026-12-05), answers to the open questions: with an identity provider nobody reads without
+  logging in; several editors can work in the same edit session, like developers on one branch, and see each other's
+  changes live (ideally through Tarol messaging); the change-risk rule of §3 is accepted; the session bar shows the pull
+  request's status read-only with a link to it.
 * Everything else below is a proposal of this ADR, marked **[proposal]** where the owner has not decided it.
 
 ## Context
@@ -29,9 +33,9 @@ Zitadel preset. Neither has an Entra ID preset.
 | `viewer` | everything the app does today: read, search, export |
 | `editor` | in addition: drafts (create, edit, discard), Save / PR |
 
-Without a login nobody is an editor. **[proposal]** A deployment without an identity provider stays read-only and works as
-today, so the example and a quick start need no IdP. With an IdP, every API call needs a token; `viewer` is required to read
-(configurable: `Atlas:Auth:AnonymousRead`, default false once an IdP is set).
+Without a login nobody is an editor. A deployment without an identity provider stays read-only and works as today, so the
+example and a quick start need no IdP **[proposal]**. With an IdP every API call needs a token and the `viewer` role (or
+`editor`) – nothing is readable anonymously (decided). Only `/health/*` stays open.
 
 Roles come from the token, per provider:
 
@@ -61,10 +65,25 @@ start, not only in the pull request. The session bar shows the title; the reason
 * **Auto-save.** Every edit (a field in the sidebar, a node added in the graph, a file saved in the code editor) is applied
   to the draft's files, checked, committed and pushed. Commits are **[proposal]** batched: edits within 2 s become one commit,
   so typing in a field does not make a commit per key. Author = the user (name and e-mail from the token), committer = Atlas.
-* **What the editor sees.** In a draft the viewer shows the draft's landscape and its findings, live, with a bar "Draft
-  *name* – n changes – Save / PR – Discard". Viewers and other editors see `main` unless they open the draft (read-only
-  for others **[proposal]**).
-* **One draft per editor at a time**, several over time; a draft lives until it is merged or discarded **[proposal]**.
+* **What the editor sees.** In a session the viewer shows the session's landscape and its findings, live, with a bar
+  "*title* – n changes – who is in it – Save / PR – Discard". Viewers see `main`; they can open a session read-only.
+* **Several editors in one session** (decided), like developers sharing a branch. Any editor can join an open session
+  from the list. Edits are serialised per session on the server: each edit operation is applied to the latest state,
+  checked, and committed with its author, so two editors never overwrite each other's files.
+  * *Same field*: an edit carries the value it started from; if someone changed that field meanwhile, the edit is
+    refused (`409`) with the new value, and the field shows "changed by *name*" instead of silently overwriting
+    **[proposal]**.
+  * *Code editor*: saving a file that someone changed meanwhile merges both changes (`git merge-file`, three-way); only a
+    real conflict is shown, with both versions **[proposal]**. Simultaneous typing in one file (character by character,
+    like Google Docs) is not part of this milestone.
+  * *Presence*: the bar lists who is in the session; a file or element someone else is editing is marked.
+* **Live updates** (decided: ideally Tarol messaging). Every applied edit is announced to everyone looking at the session
+  (topic `atlas.session.<id>`, payload: revision, author, what changed); their viewer re-reads the changed parts and the
+  code editor updates open files. Transport: `Tarol.Messaging.SignalR`'s authenticated hub if it can run without an event
+  store and a message transport, which Atlas does not have **[unverified – to be checked first in WP2]**; otherwise the
+  server-sent events Atlas already has (`/api/events`), extended per session, and the gap goes to the upstream
+  suggestions.
+* **Sessions** live until they are merged or discarded; an editor can be in several over time **[proposal]**.
 * **When `main` moves**, the draft is rebased automatically if git can do it without conflicts; otherwise the bar shows the
   conflicting files and the code editor opens them with both versions **[proposal]**.
 * A **folder source** (`Atlas:Source:Path`) cannot be edited: there is no branch to commit to. Editing needs
@@ -145,10 +164,9 @@ end-of-line) are kept. If a file is not canonical, the first Atlas edit reformat
 * Tests: Zitadel and a GitHub/Azure DevOps fake for integration tests; the pull request APIs are faked (no real
   repositories in tests); Entra is configured but not exercised in CI **[proposal]** (no test tenant).
 
-## Open questions for the owner
+## Pull request status
 
-1. Read without login once an IdP is configured (`AnonymousRead`)? Proposed: no.
-2. Should other editors be able to edit someone else's draft (pairing), or only view it? Proposed: only view.
-3. Change-risk rule (§3) – fine as a start?
-4. Who may merge stays in Azure DevOps / GitHub (branch policies). Should Atlas show the pull request's status (approved,
-   merged) in the draft bar? Proposed: yes, read-only.
+Who may merge stays in Azure DevOps / GitHub (branch policies). After Save / PR the session bar shows the pull request's
+status read-only – open, approved, changes requested, merged, abandoned – with a link to it (decided). Atlas polls the host
+(and takes its webhook where configured); a merged pull request closes the session, and `main` is re-read. Further edits
+after Save / PR go on the same branch and update the pull request, including a refreshed impact analysis **[proposal]**.
