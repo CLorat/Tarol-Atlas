@@ -46,10 +46,7 @@ public sealed class GitSource : ILandscapeSource
     {
         if (!Directory.Exists(Path.Combine(_clone, ".git")))
         {
-            if (Directory.Exists(_clone))
-            {
-                Directory.Delete(_clone, recursive: true);
-            }
+            DeleteTree(_clone);
 
             Directory.CreateDirectory(Path.GetDirectoryName(_clone)!);
             List<string> clone = ["clone", "--quiet", "--depth", "1", "--no-tags"];
@@ -86,6 +83,22 @@ public sealed class GitSource : ILandscapeSource
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.UserInfo.Length > 0 && uri.Scheme is "http" or "https"
             ? new UriBuilder(uri) { UserName = "", Password = "" }.Uri.ToString()
             : url;
+
+    /// <summary>Deletes a folder with a git repository in it: git marks its object files read-only, which Windows refuses to delete.</summary>
+    internal static void DeleteTree(string dir)
+    {
+        if (!Directory.Exists(dir))
+        {
+            return;
+        }
+
+        foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
+        {
+            File.SetAttributes(file, FileAttributes.Normal);
+        }
+
+        Directory.Delete(dir, recursive: true);
+    }
 
     private GitRunner? _git;
 

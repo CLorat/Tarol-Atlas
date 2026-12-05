@@ -32,7 +32,7 @@ dotnet run --project eng/AppHost --launch-profile no-login -- --landscape ../my-
 | Option | Default | What |
 |---|---|---|
 | `--login true\|false` | `true` | with login: PostgreSQL and Zitadel as containers, the Zitadel setup, a local git repository seeded with the landscape, Atlas with editing on; without: no containers, Atlas reads the folder in place and reloads when a file changes |
-| `--landscape <folder>` | `examples/webshop-fra1` | the landscape; with login it is copied into the repository, so your folder is never changed |
+| `--landscape <folder>` | `examples/webshop-fra1` | the landscape, absolute or relative to the repository; with login it is copied into the repository, so your folder is never changed |
 | `--ui false` | | no Vite dev server; the server serves the web app as `pnpm build` wrote it (the automated check uses this) |
 
 | URL | What |
@@ -41,6 +41,11 @@ dotnet run --project eng/AppHost --launch-profile no-login -- --landscape ../my-
 | `http://localhost:5080` | Atlas: the API, and the built web app if `pnpm build` ran |
 | `http://localhost:8080` | Zitadel (login only) |
 | `http://localhost:18888` | the Aspire dashboard: resources, logs, traces |
+
+The build prints one warning, `ASPIRE010` (below); it does not stop anything. The profile `no-login` sets the variable
+`login=false` rather than an argument, because arguments after `--` replace a profile's arguments. On Windows, git marks
+its object files read-only, so the AppHost and the server clear that before they delete a repository from an earlier run.
+If a process from the last run still holds a file there, the AppHost says so: stop it and run again.
 
 The ports are fixed: `5173` and `5080` are the login's redirect URIs and `8080` is the issuer. Stop another process on
 them first.

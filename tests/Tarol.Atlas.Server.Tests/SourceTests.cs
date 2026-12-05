@@ -21,6 +21,21 @@ public sealed class SourceTests
     private static int Errors(JsonNode info) => info["summary"]!["errors"]!.GetValue<int>();
 
     [Fact]
+    public void A_Clone_With_Read_Only_Files_Is_Deleted()
+    {
+        // git writes its objects read-only; Directory.Delete alone refuses them on Windows
+        var dir = Directory.CreateTempSubdirectory("atlas-delete-").FullName;
+        var objects = Directory.CreateDirectory(Path.Combine(dir, ".git", "objects", "55")).FullName;
+        var file = Path.Combine(objects, "16d5672cbc3738d352870cde8013891ec2c1");
+        File.WriteAllText(file, "x");
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+
+        GitSource.DeleteTree(dir);
+
+        Assert.False(Directory.Exists(dir));
+    }
+
+    [Fact]
     public async Task Without_A_Source_The_Example_Can_Be_Loaded()
     {
         await using var host = await AtlasHost.StartAsync($"--Atlas:ExamplePath={AtlasHost.Example}");

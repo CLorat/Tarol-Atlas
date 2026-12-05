@@ -8,8 +8,9 @@ using System.Diagnostics;
 //                           seeded with the landscape, and Atlas with Zitadel and editing on.
 //   --login false           no containers and no Docker: Atlas reads the landscape folder itself and reloads on every change;
 //                           no login, read-only.
-//   --landscape <folder>    the landscape to show (default: examples/webshop-fra1). With login it is copied into the repository;
+//   --landscape <folder>    the landscape to show (default: examples/webshop-fra1; relative to the repository). With login it is copied into the repository;
 //                           without, Atlas reads it in place, so editing the files there updates the viewer.
+//   (the profile no-login sets the variable login=false, not an argument: `dotnet run -- …` replaces a profile's arguments)
 //   --ui false              no Vite dev server (the automated check, eng/apphost.sh, uses the built web app).
 //
 //   web app    http://localhost:5173        (Vite with hot reload, proxies /api and /tarol to Atlas)
@@ -21,17 +22,15 @@ var builder = DistributedApplication.CreateBuilder(args);
 var login = !string.Equals(builder.Configuration["login"], "false", StringComparison.OrdinalIgnoreCase);
 var withUi = !string.Equals(builder.Configuration["ui"], "false", StringComparison.OrdinalIgnoreCase);
 var repoRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", ".."));
-var landscape = Path.GetFullPath(builder.Configuration["landscape"] is { Length: > 0 } l ? l : Path.Combine(repoRoot, "examples", "webshop-fra1"));
+// a relative folder is relative to the repository: `dotnet run` and F5 start the AppHost in eng/AppHost
+var landscape = Path.GetFullPath(builder.Configuration["landscape"] is { Length: > 0 } l ? l : Path.Combine("examples", "webshop-fra1"), repoRoot);
 if (!Directory.Exists(landscape))
 {
     throw new DirectoryNotFoundException($"--landscape: {landscape} does not exist");
 }
 
 var root = Path.Combine(Path.GetTempPath(), "tarol-atlas-dev");
-if (Directory.Exists(root))
-{
-    Directory.Delete(root, recursive: true);
-}
+DeleteTree(root);
 
 var atlas = builder.AddProject<Projects.Tarol_Atlas_Server>("atlas", launchProfileName: null)
     .WithHttpEndpoint(port: 5080, name: "http", isProxied: false)
@@ -128,8 +127,33 @@ static string SeedRepository(string root, string landscape)
     Git(work, "-c", "user.name=Atlas", "-c", "user.email=atlas@localhost", "add", "-A");
     Git(work, "-c", "user.name=Atlas", "-c", "user.email=atlas@localhost", "commit", "-q", "-m", "The example landscape");
     Git(root, "clone", "-q", "--bare", work, bare);
-    Directory.Delete(work, recursive: true);
+    DeleteTree(work);
     return bare;
+}
+
+// git marks its object files read-only, and on Windows Directory.Delete refuses read-only files
+static void DeleteTree(string dir)
+{
+    if (!Directory.Exists(dir))
+    {
+        return;
+    }
+
+    try
+    {
+        foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
+        {
+            File.SetAttributes(file, FileAttributes.Normal);
+        }
+
+        Directory.Delete(dir, recursive: true);
+    }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    {
+        throw new InvalidOperationException(
+            $"Cannot delete {dir} from the last run: a process of it still uses a file there (Atlas, or the zitadel container). " +
+            "Stop it and run again.", e);
+    }
 }
 
 static void Git(string dir, params string[] args)
