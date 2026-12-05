@@ -105,7 +105,7 @@ export interface Protection {
     readonly confidentiality: Need;
     readonly integrity: Need;
     readonly availability: Need;
-    /** The systems it serves, whose highest needs it inherits: its own and those of its active users, sorted. */
+    /** The systems it serves: its own and those of every active component that uses it, directly or through others, sorted. */
     readonly servedSystems: readonly string[];
     /** Why its own assessment differs, if it has one. */
     readonly reason: string | null;
@@ -115,6 +115,15 @@ export interface Protection {
 export const needRank: Record<ProtectionNeed, number> = { Normal: 1, High: 2, VeryHigh: 3 };
 const highest = (needs: readonly ProtectionNeed[]): ProtectionNeed =>
     needs.reduce<ProtectionNeed>((a, b) => (needRank[b] > needRank[a] ? b : a), 'Normal');
+
+const normal: Need = { need: 'Normal', local: false, inherited: 'Normal' };
+const emptyProtection: Protection = {
+    confidentiality: normal,
+    integrity: normal,
+    availability: normal,
+    servedSystems: [],
+    reason: null,
+};
 
 /** A major ends within this many days: `ending`. */
 export const endingWithinDays = 180;
@@ -160,7 +169,8 @@ export function systemRows(s: Snapshot): SystemRow[] {
 
 /** The components list: system, kind, frameworks, protection needs, what it needs and what needs it. */
 export function componentRows(s: Snapshot): ComponentRow[] {
-    const { systems, components, label, uses, active } = index(s);
+    const { systems, label, uses, active } = index(s);
+    const protection = protections(s, systems, active);
     const neighbour = (component: string, kind: LinkKind): Neighbour => ({ component, label: label(component), kind });
     const byLabel = (a: Neighbour, b: Neighbour): number => byText(a.label, b.label);
     return s.components.map((c) => {
@@ -176,7 +186,7 @@ export function componentRows(s: Snapshot): ComponentRow[] {
             kind: c.kind,
             state: c.state,
             frameworks: uses(c),
-            protection: protection(c, neededBy, systems, components),
+            protection: protection.get(c.id) ?? emptyProtection,
             needs: active
                 .filter((l) => l.source === c.id)
                 .map((l) => neighbour(l.target, l.kind))
@@ -186,31 +196,81 @@ export function componentRows(s: Snapshot): ComponentRow[] {
     });
 }
 
-// D-9, D-10: the systems a component serves are its own and those of its active users (active links); per dimension the
-// highest need of those systems counts, unless the component's own assessment sets it
-function protection(
-    c: ComponentDetails,
-    users: readonly Neighbour[],
+type Dimension = 'confidentiality' | 'integrity' | 'availability';
+const dimensions: readonly Dimension[] = ['confidentiality', 'integrity', 'availability'];
+
+// D-9, D-10, D-11: a component inherits, per dimension, the highest of its own system's need and the effective needs of the
+// active components that use it (active links), so a need travels down every chain of links: what a very-highly available
+// system needs through three hops is very highly available too. Its own assessment replaces what it inherits, and what it
+// passes on. Cycles: the needs only rise and have three levels, so repeating until nothing changes ends.
+function protections(
+    s: Snapshot,
     systems: ReadonlyMap<string, SystemsRow>,
-    components: ReadonlyMap<string, ComponentDetails>,
-): Protection {
-    const served = [
-        ...new Set([c.system as string, ...users.map((u) => components.get(u.component)?.system ?? c.system)]),
-    ]
-        .map((id) => systems.get(id))
-        .filter((x) => x !== undefined);
-    const need = (dimension: 'confidentiality' | 'integrity' | 'availability'): Need => {
-        const inherited = highest(served.map((x) => x[dimension]));
-        const local = c[dimension];
-        return local !== null ? { need: local, local: true, inherited } : { need: inherited, local: false, inherited };
+    active: readonly LinksRow[],
+): Map<string, Protection> {
+    const users = new Map<string, string[]>();
+    for (const l of active) users.set(l.target, [...(users.get(l.target) ?? []), l.source]);
+    const own = (c: ComponentDetails, d: Dimension): ProtectionNeed => systems.get(c.system)?.[d] ?? 'Normal';
+    const effective = new Map(
+        s.components.map((c) => [
+            c.id,
+            Object.fromEntries(dimensions.map((d) => [d, c[d] ?? own(c, d)])) as Record<Dimension, ProtectionNeed>,
+        ]),
+    );
+    const inherited = (c: ComponentDetails, d: Dimension): ProtectionNeed =>
+        highest([own(c, d), ...(users.get(c.id) ?? []).map((u) => effective.get(u)?.[d] ?? 'Normal')]);
+    for (let changed = true; changed;) {
+        changed = false;
+        for (const c of s.components) {
+            const e = effective.get(c.id);
+            if (!e) continue;
+            for (const d of dimensions) {
+                const next = c[d] ?? inherited(c, d);
+                if (next !== e[d]) {
+                    e[d] = next;
+                    changed = true;
+                }
+            }
+        }
+    }
+    // the systems it serves: its own and those of everything that uses it, directly or through other components
+    const components = new Map(s.components.map((c) => [c.id, c]));
+    const served = (id: string): Set<string> => {
+        const seen = new Set<string>([id]);
+        const out = new Set<string>();
+        for (const next = [id]; next.length > 0;) {
+            const at = next.pop() ?? id;
+            const system = components.get(at)?.system;
+            if (system) out.add(system);
+            for (const u of users.get(at) ?? []) {
+                if (seen.has(u)) continue;
+                seen.add(u);
+                next.push(u);
+            }
+        }
+        return out;
     };
-    return {
-        confidentiality: need('confidentiality'),
-        integrity: need('integrity'),
-        availability: need('availability'),
-        servedSystems: sorted(served.map((x) => x.name)),
-        reason: c.assessmentReason,
-    };
+    return new Map(
+        s.components.map((c): [string, Protection] => {
+            const need = (d: Dimension): Need => {
+                const from = inherited(c, d);
+                const local = c[d];
+                return local !== null
+                    ? { need: local, local: true, inherited: from }
+                    : { need: from, local: false, inherited: from };
+            };
+            return [
+                c.id,
+                {
+                    confidentiality: need('confidentiality'),
+                    integrity: need('integrity'),
+                    availability: need('availability'),
+                    servedSystems: sorted([...served(c.id)].map((id) => systems.get(id)?.name ?? id)),
+                    reason: c.assessmentReason,
+                },
+            ];
+        }),
+    );
 }
 
 /** Support of a major with this end of support (ISO date or null) on `today` (ISO date). */

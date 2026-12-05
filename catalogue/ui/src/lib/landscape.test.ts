@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { component, framework, link } from './fixture';
+import { component, framework, link, system } from './fixture';
 import { componentRows, majorRows, storeRows, support, systemRows, type Snapshot } from './landscape';
 
 const snapshot: Snapshot = {
@@ -181,5 +181,43 @@ describe('protection needs of any component (D-10)', () => {
             'VeryHigh',
         ]);
         expect(p.servedSystems).toEqual(['ERP', 'Webshop']);
+    });
+});
+
+describe('protection needs along chains of links (D-11)', () => {
+    // A (availability very high) -> B's service -> B's database; B itself needs little
+    const chain: Snapshot = {
+        systems: [
+            { ...system('a', 'Shop'), availability: 'VeryHigh', confidentiality: 'High' },
+            system('b', 'Backend'),
+        ],
+        components: [component('a1', 'a', 'Webapp'), component('b1', 'b', 'Service'), component('b2', 'b', 'Database')],
+        frameworks: [],
+        links: [link('a1', 'b1', 'Calls'), link('b1', 'b2', 'ReadsWrites')],
+    };
+    const of = (s: Snapshot, id: string) => componentRows(s).find((r) => r.id === id)!.protection;
+
+    it('passes a need down every link, not only the first', () => {
+        const p = of(chain, 'b2');
+        expect([p.confidentiality.need, p.integrity.need, p.availability.need]).toEqual(['High', 'Normal', 'VeryHigh']);
+        expect(p.servedSystems).toEqual(['Backend', 'Shop']);
+    });
+
+    it("passes on a user's own assessment instead of what it inherits", () => {
+        const lowered: Snapshot = {
+            ...chain,
+            components: chain.components.map((c) =>
+                c.id === 'b1' ? { ...c, availability: 'Normal', assessmentReason: 'batch only' } : c,
+            ),
+        };
+        expect(of(lowered, 'b1').availability).toEqual({ need: 'Normal', local: true, inherited: 'VeryHigh' });
+        expect(of(lowered, 'b2').availability).toEqual({ need: 'Normal', local: false, inherited: 'Normal' });
+        expect(of(lowered, 'b2').confidentiality.need).toBe('High');
+    });
+
+    it('ends on a cycle', () => {
+        const cyclic = { ...chain, links: [...chain.links, link('b2', 'a1', 'Calls')] };
+        expect(of(cyclic, 'a1').availability.need).toBe('VeryHigh');
+        expect(of(cyclic, 'b2').servedSystems).toEqual(['Backend', 'Shop']);
     });
 });
