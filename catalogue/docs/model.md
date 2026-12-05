@@ -86,5 +86,6 @@ in every file of the context, generated and hand-written. Commands, lists and sc
 | [Tarol-Net 01](upstream/tarol-net-01-unique-keys.md), [Tarol-Language 03](upstream/tarol-language-03-unique.md) | unique names | open; `duplicate-name` finding meanwhile (goes when done) |
 | [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | open; blocks "frameworks by major" as a server-side list |
 | [Tarol-Language 05](upstream/tarol-language-05-reserved-names.md) | refuse type names that hide a .NET namespace | open; worked around by D-7 |
+| [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | generated contexts fixed by Tarol-Language D-27 (on its session branch, not merged yet); open for hand-written contexts and docs |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
 | Tarol-Svelte | a generic list screen (filter, sort, CSV); a graph component | to be written in steps 3 and 4, when the views are built |

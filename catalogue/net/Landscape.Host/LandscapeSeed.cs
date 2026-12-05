@@ -1,0 +1,111 @@
+using System.Text.Json;
+using Tarol.Changes;
+using Tarol.Kernel;
+using Tarol.Options;
+using Tarol.Primitives;
+using Tarol.Results;
+using Tarol.StronglyTypedId;
+
+namespace Landscape.Host;
+
+/// <summary>
+/// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: frameworks and
+/// their majors, systems through their lifecycle, components with their frameworks, then the links. Every step is an event
+/// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
+/// </summary>
+public static class LandscapeSeed
+{
+    /// <summary>Runs the file's commands in the tenant.</summary>
+    /// <param name="services">The host's services.</param>
+    /// <param name="path">The landscape file.</param>
+    /// <param name="tenant">The tenant to fill.</param>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns>A task.</returns>
+    public static async Task Run(IServiceProvider services, string path, Guid tenant, CancellationToken cancellationToken)
+    {
+        using var scope = services.CreateScope();
+        var pipeline = scope.ServiceProvider.GetRequiredService<ChangePipeline>();
+        var context = OperationContext.Start(Actor.System("Seed"), (Id<ITenant>)tenant, TimeProvider.System);
+        using var file = JsonDocument.Parse(await File.ReadAllBytesAsync(path, cancellationToken));
+        var root = file.RootElement;
+
+        async Task<Guid> Create<T>(ICreation<T> creation, string what) where T : AggregateRoot<T>, IAggregateRoot<T>
+            => Check(await pipeline.Run(creation, context, cancellationToken: cancellationToken), what).StreamId;
+        async Task Change<T>(IChange<T> change, string what) where T : AggregateRoot<T>, IAggregateRoot<T>
+            => Check(await pipeline.Run(change, context, cancellationToken: cancellationToken), what);
+
+        var frameworks = new Dictionary<string, Id<Framework>>(StringComparer.Ordinal);
+        foreach (var f in root.GetProperty("frameworks").EnumerateArray())
+        {
+            var name = f.GetProperty("name").GetString()!;
+            var id = (Id<Framework>)await Create(new RegisterFramework(V(FrameworkName.Create(name)), Enum.Parse<FrameworkCategory>(f.GetProperty("category").GetString()!),
+                Option.None), name);
+            frameworks[name] = id;
+            foreach (var major in f.GetProperty("majors").EnumerateObject())
+            {
+                DateOnly? end = major.Value.ValueKind == JsonValueKind.String ? DateOnly.Parse(major.Value.GetString()!, System.Globalization.CultureInfo.InvariantCulture) : null;
+                await Change(new AddMajor(id, V(MajorVersion.Create(major.Name)), end), $"{name} {major.Name}");
+            }
+        }
+
+        var components = new Dictionary<string, Id<Component>>(StringComparer.Ordinal);
+        var needs = new List<(Id<Component> Source, JsonElement Need, string Where)>();
+        foreach (var s in root.GetProperty("systems").EnumerateArray())
+        {
+            var name = s.GetProperty("name").GetString()!;
+            var system = (Id<SoftwareSystem>)await Create(new PlanSystem(V(SystemName.Create(name)), Text(s, "owner", v => V(Owner.Create(v))),
+                Text(s, "description", v => V(Description.Create(v))), Enum.Parse<Criticality>(s.GetProperty("criticality").GetString()!)), name);
+            var state = s.GetProperty("state").GetString();
+            if (state is "Live" or "Retiring") await Change(new PutSystemLive(system), name);
+            if (state is "Retiring") await Change(new StartRetiringSystem(system), name);
+            if (state is "Retired") await Change(new RetireSystem(system), name);
+            if (s.TryGetProperty("documentation", out var docs))
+            {
+                foreach (var d in docs.EnumerateArray())
+                    await Change(new LinkSystemDocumentation(system, d.GetProperty("title").GetString()!, V(Url.Create(d.GetProperty("url").GetString()!))), name);
+            }
+            foreach (var c in s.GetProperty("components").EnumerateArray())
+            {
+                var cname = c.GetProperty("name").GetString()!;
+                var where = $"{name}/{cname}";
+                var component = (Id<Component>)await Create(new AddComponent(system, V(ComponentName.Create(cname)),
+                    Enum.Parse<ComponentKind>(c.GetProperty("kind").GetString()!), Text(c, "description", v => V(Description.Create(v)))), where);
+                components[where] = component;
+                if (c.TryGetProperty("frameworks", out var uses))
+                {
+                    foreach (var u in uses.EnumerateArray())
+                    {
+                        // "Spring Boot 3": the name, a space, the major
+                        var text = u.GetString()!;
+                        var cut = text.LastIndexOf(' ');
+                        if (!frameworks.TryGetValue(text[..cut], out var framework))
+                            throw new InvalidOperationException($"{where}: unknown framework {text[..cut]}");
+                        await Change(new UseFramework(component, framework, V(MajorVersion.Create(text[(cut + 1)..]))), where);
+                    }
+                }
+                if (c.TryGetProperty("needs", out var list))
+                {
+                    foreach (var n in list.EnumerateArray()) needs.Add((component, n, where));
+                }
+            }
+        }
+
+        foreach (var (source, n, where) in needs)
+        {
+            var target = n.GetProperty("target").GetString()!;
+            if (!components.TryGetValue(target, out var to)) throw new InvalidOperationException($"{where}: unknown target {target}");
+            await Change(new AddLink(source, to, Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
+                Text(n, "purpose", v => V(Purpose.Create(v))), Text(n, "protocol", v => V(Protocol.Create(v)))), $"{where} -> {target}");
+        }
+    }
+
+    private static Option<T> Text<T>(JsonElement e, string name, Func<string, T> make) where T : notnull
+        => e.TryGetProperty(name, out var v) && v.GetString() is { Length: > 0 } s ? make(s) : Option.None;
+
+    // a value from the file, through its rules (a value the rules refuse stops the seed with the refusal)
+    private static T V<T>(Result<T> value) where T : notnull
+        => value.TryGetValue(out T? v) ? v : throw new InvalidOperationException($"seed: {value}");
+
+    private static ChangeOutcome Check(Result<ChangeOutcome> result, string what)
+        => result.TryGetValue(out ChangeOutcome outcome) ? outcome : throw new InvalidOperationException($"seed: {what}: {result}");
+}

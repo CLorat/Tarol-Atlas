@@ -2,7 +2,7 @@
 namespace Landscape;
 
 /// <summary>The JSON types of Landscape: events, stored state, inputs, views, rows.</summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true)]
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true, GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(FrameworkUse))]
 [JsonSerializable(typeof(Major))]
 [JsonSerializable(typeof(DocLink))]
