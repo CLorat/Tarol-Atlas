@@ -870,7 +870,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         }}
                         title="Where everything runs: zones / VLANs, hosts, components (1)"
                     >
-                        <Icon name="network" size={14} /> Network
+                        <Icon name="network" size={14} /> <span class="short-label">Network</span>
                     </button>
                     <button
                         class:active={page === 'diagram' && viewMode === 'systems'}
@@ -880,7 +880,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         }}
                         title="Logical: systems and their components, shared parts in their own box (2)"
                     >
-                        <Icon name="layout-grid" size={14} /> Systems
+                        <Icon name="layout-grid" size={14} /> <span class="short-label">Systems</span>
                     </button>
                     <button
                         class:active={page === 'diagram' && viewMode === 'servers'}
@@ -890,7 +890,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         }}
                         title="Server-to-server traffic and the firewall rules it needs (3)"
                     >
-                        <Icon name="server" size={14} /> Servers
+                        <Icon name="server" size={14} /> <span class="short-label">Servers</span>
                     </button>
                     <button
                         class:active={page === 'diagram' && viewMode === 'locations'}
@@ -900,7 +900,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         }}
                         title="Physical: hardware by site, building, floor, room and rack (4)"
                     >
-                        <Icon name="map-pin" size={14} /> Locations
+                        <Icon name="map-pin" size={14} /> <span class="short-label">Locations</span>
                     </button>
                     <button
                         class:active={page === 'apps'}
@@ -910,7 +910,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         }}
                         title="Each app as a page: its parts, where they run, every connection and its firewall rule (5)"
                     >
-                        <Icon name="app-window" size={14} /> Apps
+                        <Icon name="app-window" size={14} /> <span class="short-label">Apps</span>
                     </button>
                 </div>
                 <div class="group" role="group" aria-label="Level of detail">
@@ -944,20 +944,17 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                     </button>
                 </div>
                 {#if viewMode === 'locations' && page === 'diagram'}
-                    <label
-                        class="group depth"
+                    <select
+                        class="depth"
+                        aria-label="Location boxes down to"
                         title="How deep the location boxes go; the hardware sits in the deepest one"
+                        value={depth}
+                        onchange={(e) => {
+                            setDepth(e.currentTarget.value as LocationLevel);
+                        }}
                     >
-                        Down to
-                        <select
-                            value={depth}
-                            onchange={(e) => {
-                                setDepth(e.currentTarget.value as LocationLevel);
-                            }}
-                        >
-                            {#each LEVELS as l (l)}<option value={l}>{LEVEL_LABEL[l]}</option>{/each}
-                        </select>
-                    </label>
+                        {#each LEVELS as l (l)}<option value={l}>down to {LEVEL_LABEL[l].toLowerCase()}</option>{/each}
+                    </select>
                 {/if}
                 <div class="group">
                     <button
@@ -969,7 +966,7 @@ Atlas__Source__Repository=https://git…/landscape.git   # or a git repository</
                         }}
                         title="Highlight what is reachable from the internet and what those elements talk to (a)"
                     >
-                        🌐 Attack surface
+                        🌐 <span class="narrow-label">Attack surface</span>
                     </button>
                 </div>
                 <div class="group display-menu">

@@ -222,6 +222,7 @@
     "profiles": [],
     "vpns": [],
     "vendors": [],
+    "locations": [],
     "baselines": {},
     "integrations": {},
     "diagram": { "direction": "down", "spacing": "compact" }

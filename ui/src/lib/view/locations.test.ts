@@ -43,6 +43,15 @@ describe('locations view', () => {
         expect(tree.has('lonely')).toBe(false);
     });
 
+    it('leaves out locations with no hardware in them', () => {
+        const a = placed();
+        a.landscape.locations = [...(a.landscape.locations ?? []), loc('empty', 'room', 'fra-a0'), loc('hq', 'site')];
+        const ids = locationView(a, 'rack').landscape.zones.map((z) => z.id);
+        expect(ids).toContain('fra-a0');
+        expect(ids).not.toContain('empty');
+        expect(ids).not.toContain('hq');
+    });
+
     it('down to a level: deeper locations are left out, their hardware moves up', () => {
         const v = locationView(placed(), 'building');
         expect(v.landscape.zones.map((z) => z.id).filter((z) => z !== UNPLACED)).toEqual(['fra', 'fra-a']);

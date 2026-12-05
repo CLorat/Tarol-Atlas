@@ -67,7 +67,7 @@ export function locationPath(a: Analysis, elementId: string): Location[] {
 
 /**
  * The network analysis rearranged by location, down to `depth`: locations deeper than that are left out and their
- * hardware moves up into the nearest shown level. Elements that have no location and do not run on something that has
+ * hardware moves up into the nearest shown level; a location with no hardware is left out. Elements that have no location and do not run on something that has
  * one are left out, unless they are physical (then they go into "Without location"). Connections stay; the diagram
  * rolls up those of collapsed boxes as everywhere else.
  */
@@ -144,9 +144,19 @@ export function locationView(a: Analysis, depth: LocationLevel): Analysis {
             meta: {},
             source: { file: '' },
         });
+    // a location with no hardware in it (nor in the locations inside it) is left out
+    const used = new Set(elements.map((e) => e.zone).filter((z): z is string => !!z));
+    const zoneById = new Map(zones.map((z) => [z.id, z]));
+    for (const id of [...used]) {
+        let z = zoneById.get(id);
+        for (let n = 0; z?.parent && n < 64; n++) {
+            used.add(z.parent);
+            z = zoneById.get(z.parent);
+        }
+    }
     const order = new Map(a.landscape.elements.map((e, i) => [e.id, i]));
     elements.sort((x, y) => (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0));
-    return { ...a, landscape: { ...a.landscape, zones, elements } };
+    return { ...a, landscape: { ...a.landscape, zones: zones.filter((z) => used.has(z.id)), elements } };
 }
 
 /** By default the hardware is shown and what runs on it is folded in. */

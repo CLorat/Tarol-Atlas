@@ -21,7 +21,7 @@ const face = (page: Page, id: string) => node(page, id).locator('.face').first()
 test('shows the landscape with its title, counts and problems', async ({ page }) => {
     await open(page);
     await expect(page.locator('.toolbar .title b')).toHaveText('Webshop – On-Premise Datacenter FRA-1');
-    await expect(page.locator('.toolbar .title')).toContainText('52 elements · 108 connections · 37 rules');
+    await expect(page.locator('.toolbar .title')).toContainText('54 elements · 109 connections · 37 rules');
     await expect(page.getByRole('button', { name: /Checks: 0 errors, 16 warnings, 8 infos/ })).toBeVisible();
     await expect(node(page, 'storefront')).toBeVisible();
     expect(await page.locator('.edge').count()).toBeGreaterThan(20);
@@ -229,6 +229,30 @@ test('apps: an app as a page, with its parts, connections and firewall rules, li
     // a deep link opens the page again
     await page.goto('/?page=apps&app=office-suite');
     await expect(page.getByRole('article', { name: 'App Office suite' })).toContainText('saas');
+});
+
+test('locations view: hardware by site, building, floor, room and rack', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('4');
+    await expect(page).toHaveURL(/view=locations/);
+    // by default down to rooms: esx-01 stands in server room 0.12 (rack C10 not drawn), the camera in the dock area
+    await expect(node(page, 'fra1-sr1')).toBeVisible();
+    expect(await node(page, 'fra1-c10').count()).toBe(0);
+    await expect(node(page, 'esx-01')).toBeVisible();
+    await expect(node(page, 'cam-dock')).toBeVisible();
+    // the head office has no hardware: not drawn
+    expect(await node(page, 'hq').count()).toBe(0);
+    await face(page, 'esx-01').click();
+    await expect(page.getByRole('complementary')).toContainText('Datacenter FRA-1 › Building A');
+    const depth = page.getByRole('combobox', { name: 'Location boxes down to' });
+    await depth.selectOption('rack');
+    await expect(node(page, 'fra1-c10')).toBeVisible();
+    // only sites: the rooms and racks go, the hardware moves up into the site
+    await depth.selectOption('site');
+    await expect(page).toHaveURL(/depth=site/);
+    await expect(node(page, 'fra1')).toBeVisible();
+    expect(await node(page, 'fra1-c10').count()).toBe(0);
+    await expect(node(page, 'esx-01')).toBeVisible();
 });
 
 test('display presets, CIA colouring and direction', async ({ page }) => {

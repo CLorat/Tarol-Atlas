@@ -1134,10 +1134,22 @@ main {
     color: var(--fg);
 }
 
-/* below 1600 px the toolbar keeps one row: the risk and vendor buttons show their icon and count; the label stays the
+/* below 1800 px the toolbar keeps one row: attack surface, risks and vendors show their icon (and count); the label stays the
    button's accessible name and is in its title */
-@media (max-width: 1599px) {
+@media (max-width: 1799px) {
     .narrow-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* below 1500 px the view buttons show only their icon; the name stays the accessible name and is in the title */
+@media (max-width: 1499px) {
+    .short-label {
         position: absolute;
         width: 1px;
         height: 1px;

@@ -76,6 +76,16 @@ test('servers view with the firewall rules', async ({ page }) => {
     await shot(page, '/?view=servers', 'servers');
 });
 
+test('locations view', async ({ page }) => {
+    await shot(page, '/?view=locations', 'locations');
+});
+
+test('an app as a page', async ({ page }) => {
+    await page.goto('/?page=apps&app=webshop');
+    await expect(page.getByRole('article', { name: 'App Webshop' })).toContainText('Incoming');
+    await page.screenshot({ path: join(out, 'apps.png') });
+});
+
 test('availability colouring', async ({ page }) => {
     await shot(page, '/', 'cia-availability', async () => {
         await page.getByRole('button', { name: /Display/ }).click();
