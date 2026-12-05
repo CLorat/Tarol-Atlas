@@ -20,7 +20,7 @@ for (const [path, name] of [
     ['#/majors', 'majors'],
     ['#/stores', 'stores'],
     ['#/links', 'links'],
-]) {
+] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);
     });
@@ -35,7 +35,7 @@ test('map', async ({ page }) => {
 for (const [system, name] of [
     ['ERP', 'system-erp'],
     ['Document Archive', 'system-document-archive'],
-]) {
+] as const) {
     test(`detail ${system}`, async ({ page }) => {
         await page.goto('/');
         await page
