@@ -1,49 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { ComponentDetails, FrameworkDetails, FrameworkId, LinksRow, SoftwareSystemId } from './api';
+import { component, framework, link } from './fixture';
 import { componentRows, majorRows, storeRows, support, systemRows, type Snapshot } from './landscape';
-
-const sys = (id: string) => id as SoftwareSystemId;
-const fw = (id: string) => id as FrameworkId;
-const component = (
-    id: string,
-    system: string,
-    kind: ComponentDetails['kind'],
-    uses: [string, string][] = [],
-    state: ComponentDetails['state'] = 'Active',
-): ComponentDetails => ({
-    id,
-    system: sys(system),
-    name: id,
-    kind,
-    description: null,
-    frameworks: uses.map(([framework, major]) => ({ framework: fw(framework), major })),
-    confidentiality: null,
-    integrity: null,
-    availability: null,
-    assessmentReason: null,
-    state,
-});
-const link = (
-    source: string,
-    target: string,
-    kind: LinksRow['kind'],
-    state: LinksRow['state'] = 'Active',
-): LinksRow => ({
-    id: `${source}>${target}`,
-    source: source,
-    target: target,
-    kind,
-    purpose: null,
-    protocol: null,
-    state,
-});
-const framework = (id: string, name: string, majors: [string, string | null][]): FrameworkDetails => ({
-    id,
-    name,
-    category: 'Runtime',
-    website: null,
-    majors: majors.map(([version, endOfSupport]) => ({ version, endOfSupport })),
-});
 
 const snapshot: Snapshot = {
     systems: [
@@ -174,9 +131,9 @@ describe('protection needs of a store', () => {
 
     it("inherits the highest need of the systems it serves: its own and its users'", () => {
         expect(need('db')).toEqual([
-            { need: 'High', local: false },
-            { need: 'VeryHigh', local: false },
-            { need: 'VeryHigh', local: false },
+            { need: 'High', local: false, inherited: 'High' },
+            { need: 'VeryHigh', local: false, inherited: 'VeryHigh' },
+            { need: 'VeryHigh', local: false, inherited: 'VeryHigh' },
             ['ERP', 'Webshop'],
             null,
         ]);
@@ -184,9 +141,9 @@ describe('protection needs of a store', () => {
 
     it('takes a need its own assessment sets, and inherits the others', () => {
         expect(need('files')).toEqual([
-            { need: 'High', local: false },
-            { need: 'VeryHigh', local: false },
-            { need: 'Normal', local: true },
+            { need: 'High', local: false, inherited: 'High' },
+            { need: 'VeryHigh', local: false, inherited: 'VeryHigh' },
+            { need: 'Normal', local: true, inherited: 'VeryHigh' },
             ['ERP', 'Webshop'],
             'nightly import only',
         ]);
@@ -197,7 +154,7 @@ describe('protection needs of a store', () => {
         const without = { ...snapshot, links: snapshot.links.filter((l) => l.source !== 'api') };
         const p = storeRows(without).find((r) => r.name === 'db')!.protection;
         expect(p.servedSystems).toEqual(['Webshop']);
-        expect(p.integrity).toEqual({ need: 'High', local: false });
+        expect(p.integrity).toEqual({ need: 'High', local: false, inherited: 'High' });
     });
 });
 
@@ -207,9 +164,9 @@ describe('protection needs of any component (D-10)', () => {
     it('inherits only its own system while nothing active uses it', () => {
         // web -> api is removed
         expect(of(snapshot, 'api')).toEqual({
-            confidentiality: { need: 'Normal', local: false },
-            integrity: { need: 'VeryHigh', local: false },
-            availability: { need: 'High', local: false },
+            confidentiality: { need: 'Normal', local: false, inherited: 'Normal' },
+            integrity: { need: 'VeryHigh', local: false, inherited: 'VeryHigh' },
+            availability: { need: 'High', local: false, inherited: 'High' },
             servedSystems: ['ERP'],
             reason: null,
         });

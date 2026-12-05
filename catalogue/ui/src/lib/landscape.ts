@@ -96,6 +96,8 @@ export interface Need {
     readonly need: ProtectionNeed;
     /** `true`: the component's own assessment set it (raised or lowered). */
     readonly local: boolean;
+    /** The highest need of the systems it serves: what it would be without its own assessment. */
+    readonly inherited: ProtectionNeed;
 }
 
 /** The protection needs of a component. */
@@ -109,7 +111,8 @@ export interface Protection {
     readonly reason: string | null;
 }
 
-const needRank: Record<ProtectionNeed, number> = { Normal: 1, High: 2, VeryHigh: 3 };
+/** Normal < High < VeryHigh. */
+export const needRank: Record<ProtectionNeed, number> = { Normal: 1, High: 2, VeryHigh: 3 };
 const highest = (needs: readonly ProtectionNeed[]): ProtectionNeed =>
     needs.reduce<ProtectionNeed>((a, b) => (needRank[b] > needRank[a] ? b : a), 'Normal');
 
@@ -197,10 +200,9 @@ function protection(
         .map((id) => systems.get(id))
         .filter((x) => x !== undefined);
     const need = (dimension: 'confidentiality' | 'integrity' | 'availability'): Need => {
+        const inherited = highest(served.map((x) => x[dimension]));
         const local = c[dimension];
-        return local !== null
-            ? { need: local, local: true }
-            : { need: highest(served.map((x) => x[dimension])), local: false };
+        return local !== null ? { need: local, local: true, inherited } : { need: inherited, local: false, inherited };
     };
     return {
         confidentiality: need('confidentiality'),
