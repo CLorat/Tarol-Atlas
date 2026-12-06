@@ -96,7 +96,7 @@
             {#if route === 'map'}
                 <SystemMap snapshot={s} {findings} {t} />
             {:else if route.startsWith('system:')}
-                <SystemDetail id={route.slice('system:'.length)} snapshot={s} {findings} {client} {t} />
+                <SystemDetail id={route.slice('system:'.length)} snapshot={s} {findings} {t} />
             {:else if route === 'systems'}
                 {@const d = lists.systems}
                 <LandscapeList

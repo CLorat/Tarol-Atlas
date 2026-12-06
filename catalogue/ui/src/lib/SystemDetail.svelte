@@ -5,26 +5,23 @@
   system's, its components' and their links'). Everything but the facts comes from the snapshot the lists use.
 -->
 <script lang="ts">
-    import type { TarolClient } from '@clorat/tarol-client';
-    import { DetailLayout } from '@clorat/tarol-components';
+    import { ChangeHistory, DetailLayout } from '@clorat/tarol-components';
     import type { Translate } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import { appEn } from './messages';
-    import { requests, type SoftwareSystemId, type SystemDetails } from './api';
+    import { changeHistory, query } from '@clorat/tarol-svelte';
+    import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
     import type { Finding } from './findings';
     import { systemMap, type MapEdge } from './graph';
-    import { changes, readHistory, valueText, type Change } from './history';
     import { componentRows, needRank, type Need, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
+    import { fieldEnums } from './tarol/messages';
 
     interface Props {
         id: string;
         snapshot: Snapshot;
         findings: readonly Finding[];
-        client: TarolClient;
         t: Translate;
     }
-    const { id, snapshot, findings, client, t }: Props = $props();
+    const { id, snapshot, findings, t }: Props = $props();
 
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
@@ -62,23 +59,14 @@
         ),
     );
 
-    let history = $state.raw<{ changes: Change[]; more: boolean } | null>(null);
-    let historyFailure = $state<string | null>(null);
-    $effect(() => {
+    // the history of the system, its components and their links, in one list (Tarol.Audit through the generated read)
+    const targets = $derived.by(() => {
         const mine = new Set(snapshot.components.filter((c) => c.system === id).map((c) => c.id));
         const links = snapshot.links.filter((l) => mine.has(l.source) || mine.has(l.target)).map((l) => l.id);
-        let current = true;
-        readHistory(client, [id, ...mine, ...links])
-            .then((h) => {
-                if (current) history = { changes: changes(h.rows), more: h.more };
-            })
-            .catch((e: unknown) => {
-                if (current) historyFailure = e instanceof Error ? e.message : 'error.generic';
-            });
-        return () => {
-            current = false;
-        };
+        return [id, ...mine, ...links];
     });
+    const history = changeHistory(requests.tarolAudit, () => targets, { limits: limits.tarolAudit });
+    const label = (target: string): string | undefined => labels.get(target) ?? linkLabels.get(target);
 
     const need = (n: string): string => t(`enum.ProtectionNeed.${n}`);
     // inherited: the need alone (the systems it serves are their own column); own: marked, with what it would inherit
@@ -90,10 +78,6 @@
     const lowered = (n: Need): boolean => n.local && needRank[n.need] < needRank[n.inherited];
     const edgeText = (e: MapEdge): string =>
         e.links.map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`).join(', ');
-    // a field the app has no text for keeps its JSON name (an event member added to the model later)
-    const fieldName = (field: string): string =>
-        `history.field.${field}` in appEn ? t(`history.field.${field}`) : field;
-    const time = (at: string): string => at.slice(0, 16).replace('T', ' ');
 </script>
 
 <p><a href="#/systems">{t('detail.back')}</a></p>
@@ -234,39 +218,7 @@
             </section>
             <section aria-labelledby="history">
                 <h2 id="history">{t('detail.history')}</h2>
-                {#if historyFailure}
-                    <p role="alert">{t(historyFailure)}</p>
-                {:else if history}
-                    <ol class="history">
-                        {#each history.changes as c (`${c.at}${c.target}${c.event}`)}
-                            <li>
-                                <div class="when">{time(c.at)} · {c.actor}</div>
-                                <div>
-                                    <strong>{labels.get(c.target) ?? linkLabels.get(c.target) ?? c.streamType}</strong>
-                                    {c.created ? t('history.created') : c.event.replaceAll('_', ' ')}
-                                </div>
-                                {#if !c.created}
-                                    <ul>
-                                        {#each c.fields as f (f.field)}
-                                            <li>
-                                                {t('history.change', {
-                                                    field: fieldName(f.field),
-                                                    before: valueText(f.before, (v) => labels.get(v)),
-                                                    after: valueText(f.after, (v) => labels.get(v)),
-                                                })}
-                                            </li>
-                                        {/each}
-                                    </ul>
-                                {/if}
-                            </li>
-                        {:else}
-                            <li class="muted">{t('detail.historyNone')}</li>
-                        {/each}
-                    </ol>
-                    {#if history.more}<p class="muted small">{t('detail.historyMore')}</p>{/if}
-                {:else}
-                    <p aria-busy="true">{t('app.loading')}</p>
-                {/if}
+                <ChangeHistory {history} {label} enums={fieldEnums} showTarget title={t('detail.history')} />
             </section>
         {/snippet}
     </DetailLayout>
@@ -330,20 +282,6 @@
         border-color: var(--t-color-warning);
     }
     .finding code {
-        color: var(--t-color-fg-muted);
-        font-size: var(--t-text-sm);
-    }
-    .history {
-        list-style: none;
-        padding: 0;
-        display: grid;
-        gap: var(--t-space-3);
-    }
-    .history ul {
-        margin: var(--t-space-1) 0 0;
-        padding-inline-start: var(--t-space-4);
-    }
-    .when {
         color: var(--t-color-fg-muted);
         font-size: var(--t-text-sm);
     }

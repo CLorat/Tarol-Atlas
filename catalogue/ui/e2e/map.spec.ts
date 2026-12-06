@@ -37,21 +37,32 @@ test('detail: protection needs, neighbours, findings and history of a system', a
     // its vendor, its accounts and the certificates on its components
     await expect(page.getByRole('heading', { name: 'Vendors' })).toBeVisible();
     await expect(page.locator('dl', { hasText: 'Makes or provides it' })).toContainText('Archivium');
-    await expect(page.getByText('svc-archive-web', { exact: true })).toBeVisible();
-    await expect(page.getByText('archive.corp.example', { exact: true })).toBeVisible();
+    const section = (name: string) =>
+        page.locator('section', { has: page.getByRole('heading', { name, exact: true }) });
+    await expect(section('Accounts').getByText('svc-archive-web', { exact: true })).toBeVisible();
+    await expect(section('Certificates').getByText('archive.corp.example', { exact: true })).toBeVisible();
     await expect(page.locator('.finding', { hasText: 'major-out-of-support' })).toHaveCount(2);
 
-    // the history: the assessment, with its fields named
-    const assessed = page.locator('ol.history > li', { hasText: 'assessed' });
-    await expect(assessed).toContainText('Availability: — → Normal');
-    await expect(page.locator('ol.history')).not.toContainText('Something went wrong');
+    // the history (tarol-components' ChangeHistory): the assessment, its fields and enum values named by the messages
+    const history = page.getByRole('list', { name: 'History' });
+    const change = (what: string | RegExp) =>
+        history.getByRole('listitem').filter({ has: page.locator('strong', { hasText: what }) });
+    await expect(change('archive-share: Assessed')).toContainText(/Availability:\s*—.*Normal/);
+    // the link's account is named, not shown as its id
+    await expect(change('archive-web → Document Archive/archive-share (reads): Link added')).toContainText(
+        /Account:\s*—.*svc-archive-web/,
+    );
+    await expect(page.getByRole('region', { name: 'History' })).not.toContainText('Something went wrong');
 
     await page.getByRole('link', { name: 'ERP' }).click();
     await expect(page.getByRole('heading', { name: 'ERP', level: 1 })).toBeVisible();
-    // a link's account is named in the history, not shown as its id
+    // a link of another system's component that uses ERP is in ERP's history, its account named
     await expect(
-        page.locator('ol.history > li', { hasText: 'reporting-etl → ERP/erp-db (reads) link added' }),
-    ).toContainText('Account: — → svc-reporting-etl');
+        page
+            .getByRole('list', { name: 'History' })
+            .getByRole('listitem')
+            .filter({ has: page.locator('strong', { hasText: 'reporting-etl → ERP/erp-db (reads): Link added' }) }),
+    ).toContainText(/Account:\s*—.*svc-reporting-etl/);
 });
 
 test('lists link to the detail', async ({ page }) => {
@@ -60,5 +71,7 @@ test('lists link to the detail', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Legacy Intranet', level: 1 })).toBeVisible();
     await expect(page.locator('.finding', { hasText: 'component-of-retired-system' })).toHaveCount(2);
     // a lifecycle step has no fields, and is in the history all the same (Tarol-Net 0.1.0-preview.13)
-    await expect(page.locator('ol.history > li', { hasText: /Legacy Intranet\s+retired/ })).toHaveCount(1);
+    await expect(
+        page.getByRole('list', { name: 'History' }).locator('strong', { hasText: /^Legacy Intranet: Retired$/ }),
+    ).toHaveCount(1);
 });
