@@ -6,8 +6,8 @@ namespace Landscape;
 public sealed partial record LinkWithDisabledAccountFindingRow(Guid Id, Guid? Account, Guid Source, Guid Target)
 {
     public static LinkWithDisabledAccountFindingRow Empty(RecordedEvent r) => new(r.StreamId, null, default, default);
-    public LinkWithDisabledAccountFindingRow When(Link.Started e) => this with { Source = e.Source.Value, Target = e.Target.Value };
-    public LinkWithDisabledAccountFindingRow When(Link.LinkAdded e) => this with { Account = e.Account.Map(static v => v.Value).ToNullable() };
+    public LinkWithDisabledAccountFindingRow When(Link.Started e) => this with { Source = e.Source.Value };
+    public LinkWithDisabledAccountFindingRow When(Link.LinkAdded e) => this with { Account = e.Account.Map(static v => v.Value).ToNullable(), Target = e.Target.Value };
     public LinkWithDisabledAccountFindingRow When(Link.LinkChanged e) => this with { Account = e.Account.Map(static v => v.Value).ToNullable() };
 
     /// <summary>The finding's condition without the clock: (l.account != null) and (l.account.state == Account.Disabled).</summary>

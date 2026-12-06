@@ -5,5 +5,5 @@ namespace Landscape;
 public static class LandscapeFindings
 {
     /// <summary>Every finding of the context, in the model's order.</summary>
-    public static IReadOnlyList<FindingRule> Rules { get; } = [ComponentOfRetiredSystemFinding.Rule, ComponentOfRetiringSystemFinding.Rule, LinkOfDecommissionedFinding.Rule, LinkToRetiredFinding.Rule, LinkToRetiringFinding.Rule, LinkWithDisabledAccountFinding.Rule, AccountKindMismatchFinding.Rule, AccountRotationOverdueFinding.Rule, ContractExpiredFinding.Rule, VendorFormerFinding.Rule];
+    public static IReadOnlyList<FindingRule> Rules { get; } = [ComponentOfRetiredSystemFinding.Rule, ComponentOfRetiringSystemFinding.Rule, LinkOfDecommissionedFinding.Rule, LinkToRetiredFinding.Rule, LinkToRetiringFinding.Rule, LinkToRemovedInterfaceFinding.Rule, LinkWithDisabledAccountFinding.Rule, AccountKindMismatchFinding.Rule, AccountRotationOverdueFinding.Rule, ContractExpiredFinding.Rule, VendorFormerFinding.Rule];
 }

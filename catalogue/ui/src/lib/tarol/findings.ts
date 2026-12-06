@@ -67,6 +67,21 @@ export const findings = {
       "target"
     ]
   },
+  "link-to-removed-interface": {
+    context: "Landscape",
+    aggregate: "Link",
+    severities: [
+      "warning"
+    ],
+    message: "finding.link-to-removed-interface",
+    values: [
+      "system",
+      "component",
+      "targetSystem",
+      "target",
+      "interface"
+    ]
+  },
   "link-with-disabled-account": {
     context: "Landscape",
     aggregate: "Link",

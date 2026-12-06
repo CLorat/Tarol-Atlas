@@ -11,9 +11,9 @@ screen SystemsScreen {
 screen ComponentsScreen {
   route "/components"
   title en "Components" de "Komponenten"
-  shows Components, ComponentDetails, Links, LinkDetails
+  shows Components, ComponentDetails, Interfaces, InterfaceDetails, Links, LinkDetails
   actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, AssessComponent, UseFramework, DropFramework,
-    SetComponentVendor,
+    SetComponentVendor, AddInterface, ChangeInterface, RemoveInterface,
     AddLink, ChangeLink, RemoveLink, DecommissionComponent
 }
 

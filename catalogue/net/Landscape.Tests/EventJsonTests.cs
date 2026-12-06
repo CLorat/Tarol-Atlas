@@ -29,12 +29,17 @@ public sealed class EventJsonTests
     [Fact]
     public void An_optional_value_object_or_reference_is_stored_as_its_value_or_null_and_read_back()
     {
-        var added = new Link.LinkAdded(Option.None, Protocol.Create("HTTPS").GetValueOrThrow(), Port.Create(443).GetValueOrThrow(),
-            Transport.Tcp, Option.None, (Id<Account>)Guid.Parse("0193c1a0-0000-7000-8000-000000000001"));
+        var component = (Id<Component>)Guid.Parse("0193c1a0-0000-7000-8000-000000000002");
+        var offered = new Interface.InterfaceAdded(component, InterfaceName.Create("https").GetValueOrThrow(),
+            Protocol.Create("HTTPS").GetValueOrThrow(), Port.Create(443).GetValueOrThrow(), Transport.Tcp, Option.None);
+        var added = new Link.LinkAdded(component, Option.None, Option.None, (Id<Account>)Guid.Parse("0193c1a0-0000-7000-8000-000000000001"));
 
-        var json = JsonSerializer.Serialize(added, Options);
+        var offeredJson = JsonSerializer.Serialize(offered, Options);
+        var addedJson = JsonSerializer.Serialize(added, Options);
 
-        Assert.Equal("""{"purpose":null,"protocol":"HTTPS","port":443,"transport":"Tcp","authentication":null,"account":"0193c1a0-0000-7000-8000-000000000001"}""", json);
-        Assert.Equal(added, JsonSerializer.Deserialize<Link.LinkAdded>(json, Options));
+        Assert.Equal("""{"component":"0193c1a0-0000-7000-8000-000000000002","name":"https","protocol":"HTTPS","port":443,"transport":"Tcp","description":null}""", offeredJson);
+        Assert.Equal(offered, JsonSerializer.Deserialize<Interface.InterfaceAdded>(offeredJson, Options));
+        Assert.Equal("""{"target":"0193c1a0-0000-7000-8000-000000000002","purpose":null,"authentication":null,"account":"0193c1a0-0000-7000-8000-000000000001"}""", addedJson);
+        Assert.Equal(added, JsonSerializer.Deserialize<Link.LinkAdded>(addedJson, Options));
     }
 }

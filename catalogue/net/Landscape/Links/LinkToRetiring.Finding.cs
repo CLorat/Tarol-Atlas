@@ -6,8 +6,8 @@ namespace Landscape;
 public sealed partial record LinkToRetiringFindingRow(Guid Id, LinkState State, Guid Source, Guid Target)
 {
     public static LinkToRetiringFindingRow Empty(RecordedEvent r) => new(r.StreamId, LinkState.New, default, default);
-    public LinkToRetiringFindingRow When(Link.Started e) => this with { Source = e.Source.Value, Target = e.Target.Value };
-    public LinkToRetiringFindingRow When(Link.LinkAdded e) => this with { State = LinkState.Active };
+    public LinkToRetiringFindingRow When(Link.Started e) => this with { Source = e.Source.Value };
+    public LinkToRetiringFindingRow When(Link.LinkAdded e) => this with { Target = e.Target.Value, State = LinkState.Active };
     public LinkToRetiringFindingRow When(Link.LinkRemoved e) => this with { State = LinkState.Removed };
 
     /// <summary>The finding's condition without the clock: ((((l.state == Link.Active) and (l.source.state != Component.Decommissioned)) and (l.target.state != Component.Decommissioned)) and (l.target.system.state == SoftwareSystem.Retiring)) and (l.target.system != l.source.system).</summary>

@@ -133,6 +133,20 @@ export const screens = [
       },
       {
         kind: "list",
+        operation: "Interfaces",
+        request: "interfaces",
+        aggregate: "Interface",
+        route: "/components/interfaces"
+      },
+      {
+        kind: "view",
+        operation: "InterfaceDetails",
+        request: "interfaceDetails",
+        aggregate: "Interface",
+        route: "/components/interface-details/:id"
+      },
+      {
+        kind: "list",
         operation: "Links",
         request: "links",
         aggregate: "Link",
@@ -208,6 +222,27 @@ export const screens = [
         request: "setComponentVendor",
         label: "command.SetComponentVendor",
         aggregate: "Component",
+        kind: "change"
+      },
+      {
+        operation: "AddInterface",
+        request: "addInterface",
+        label: "command.AddInterface",
+        aggregate: "Interface",
+        kind: "create"
+      },
+      {
+        operation: "ChangeInterface",
+        request: "changeInterface",
+        label: "command.ChangeInterface",
+        aggregate: "Interface",
+        kind: "change"
+      },
+      {
+        operation: "RemoveInterface",
+        request: "removeInterface",
+        label: "command.RemoveInterface",
+        aggregate: "Interface",
         kind: "change"
       },
       {
@@ -657,11 +692,40 @@ export const reads = {
       "category"
     ]
   },
+  interfaceDetails: {
+    kind: "view",
+    aggregate: "Interface",
+    references: {
+      component: "Component"
+    }
+  },
+  interfaces: {
+    kind: "list",
+    aggregate: "Interface",
+    columns: [
+      "name",
+      "component",
+      "componentName",
+      "systemName",
+      "protocol",
+      "port",
+      "transport",
+      "state"
+    ],
+    references: {
+      component: "Component"
+    },
+    copies: {
+      componentName: "component",
+      systemName: "component"
+    }
+  },
   linkDetails: {
     kind: "view",
     aggregate: "Link",
     references: {
       account: "Account",
+      interface: "Interface",
       source: "Component",
       target: "Component"
     }
@@ -676,11 +740,13 @@ export const reads = {
       "target",
       "targetName",
       "targetSystem",
-      "kind",
-      "purpose",
+      "interface",
+      "interfaceName",
       "protocol",
       "port",
       "transport",
+      "kind",
+      "purpose",
       "authentication",
       "account",
       "accountName",
@@ -688,15 +754,20 @@ export const reads = {
     ],
     references: {
       account: "Account",
+      interface: "Interface",
       source: "Component",
       target: "Component"
     },
     copies: {
       accountName: "account",
+      interfaceName: "interface",
+      port: "interface",
+      protocol: "interface",
       sourceName: "source",
       sourceSystem: "source",
       targetName: "target",
-      targetSystem: "target"
+      targetSystem: "target",
+      transport: "interface"
     }
   },
   systemDetails: {
@@ -767,6 +838,10 @@ export const pickers = {
     list: "frameworks",
     label: "name"
   },
+  Interface: {
+    list: "interfaces",
+    label: "name"
+  },
   Link: {
     list: "links",
     label: "sourceName"
@@ -786,7 +861,13 @@ export const hints = {
   addComponent: {
     description: "multiline"
   },
+  addInterface: {
+    description: "multiline"
+  },
   changeAccount: {
+    description: "multiline"
+  },
+  changeInterface: {
     description: "multiline"
   },
   createAccount: {

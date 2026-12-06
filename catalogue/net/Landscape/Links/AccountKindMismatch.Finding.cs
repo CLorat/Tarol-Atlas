@@ -6,8 +6,8 @@ namespace Landscape;
 public sealed partial record AccountKindMismatchFindingRow(Guid Id, Guid? Account, Authentication? Authentication, Guid Source, Guid Target)
 {
     public static AccountKindMismatchFindingRow Empty(RecordedEvent r) => new(r.StreamId, null, null, default, default);
-    public AccountKindMismatchFindingRow When(Link.Started e) => this with { Source = e.Source.Value, Target = e.Target.Value };
-    public AccountKindMismatchFindingRow When(Link.LinkAdded e) => this with { Account = e.Account.Map(static v => v.Value).ToNullable(), Authentication = e.Authentication.ToNullable() };
+    public AccountKindMismatchFindingRow When(Link.Started e) => this with { Source = e.Source.Value };
+    public AccountKindMismatchFindingRow When(Link.LinkAdded e) => this with { Account = e.Account.Map(static v => v.Value).ToNullable(), Authentication = e.Authentication.ToNullable(), Target = e.Target.Value };
     public AccountKindMismatchFindingRow When(Link.LinkChanged e) => this with { Account = e.Account.Map(static v => v.Value).ToNullable(), Authentication = e.Authentication.ToNullable() };
 
     /// <summary>The finding's condition without the clock: ((l.account != null) and (l.account.state != Account.Disabled)) and (((l.account.kind == AccountKind.Service) and ((l.authentication == null) or (l.authentication != Authentication.ServiceAccount))) or ((l.account.kind != AccountKind.Service) and ((l.authentication == null) or (l.authentication != Authentication.ApiAccount)))).</summary>

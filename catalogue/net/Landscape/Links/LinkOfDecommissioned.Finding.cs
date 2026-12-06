@@ -6,8 +6,8 @@ namespace Landscape;
 public sealed partial record LinkOfDecommissionedFindingRow(Guid Id, LinkState State, Guid Source, Guid Target)
 {
     public static LinkOfDecommissionedFindingRow Empty(RecordedEvent r) => new(r.StreamId, LinkState.New, default, default);
-    public LinkOfDecommissionedFindingRow When(Link.Started e) => this with { Source = e.Source.Value, Target = e.Target.Value };
-    public LinkOfDecommissionedFindingRow When(Link.LinkAdded e) => this with { State = LinkState.Active };
+    public LinkOfDecommissionedFindingRow When(Link.Started e) => this with { Source = e.Source.Value };
+    public LinkOfDecommissionedFindingRow When(Link.LinkAdded e) => this with { Target = e.Target.Value, State = LinkState.Active };
     public LinkOfDecommissionedFindingRow When(Link.LinkRemoved e) => this with { State = LinkState.Removed };
 
     /// <summary>The finding's condition without the clock: (l.state == Link.Active) and (l.source.state == Component.Decommissioned).</summary>

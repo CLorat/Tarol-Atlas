@@ -416,17 +416,22 @@
         }
       ]
     },
-    "Landscape/link.link_added": {
+    "Landscape/interface.interface_added": {
       "version": 1,
       "fields": [
         {
-          "name": "purpose",
-          "type": "Purpose?",
+          "name": "component",
+          "type": "Component",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "InterfaceName",
           "pii": false
         },
         {
           "name": "protocol",
-          "type": "Protocol?",
+          "type": "Protocol",
           "pii": false
         },
         {
@@ -437,6 +442,60 @@
         {
           "name": "transport",
           "type": "Transport?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/interface.interface_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "protocol",
+          "type": "Protocol",
+          "pii": false
+        },
+        {
+          "name": "port",
+          "type": "Port?",
+          "pii": false
+        },
+        {
+          "name": "transport",
+          "type": "Transport?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/interface.interface_removed": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/link.link_added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "target",
+          "type": "Component",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "Purpose?",
           "pii": false
         },
         {
@@ -457,21 +516,6 @@
         {
           "name": "purpose",
           "type": "Purpose?",
-          "pii": false
-        },
-        {
-          "name": "protocol",
-          "type": "Protocol?",
-          "pii": false
-        },
-        {
-          "name": "port",
-          "type": "Port?",
-          "pii": false
-        },
-        {
-          "name": "transport",
-          "type": "Transport?",
           "pii": false
         },
         {
@@ -499,8 +543,8 @@
           "pii": false
         },
         {
-          "name": "target",
-          "type": "Component",
+          "name": "interface",
+          "type": "Interface",
           "pii": false
         },
         {
@@ -936,8 +980,55 @@
         }
       ]
     },
+    "Landscape/Interfaces": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "component",
+          "type": "Component",
+          "pii": false
+        },
+        {
+          "name": "protocol",
+          "type": "Protocol",
+          "pii": false
+        },
+        {
+          "name": "port",
+          "type": "Port?",
+          "pii": false
+        },
+        {
+          "name": "transport",
+          "type": "Transport?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        },
+        {
+          "name": "componentName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "component.name from Components"
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "component.systemName from Components"
+        }
+      ]
+    },
     "Landscape/Links": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "source",
@@ -950,6 +1041,11 @@
           "pii": false
         },
         {
+          "name": "interface",
+          "type": "Interface",
+          "pii": false
+        },
+        {
           "name": "kind",
           "type": "LinkKind",
           "pii": false
@@ -957,21 +1053,6 @@
         {
           "name": "purpose",
           "type": "Purpose?",
-          "pii": false
-        },
-        {
-          "name": "protocol",
-          "type": "Protocol?",
-          "pii": false
-        },
-        {
-          "name": "port",
-          "type": "Port?",
-          "pii": false
-        },
-        {
-          "name": "transport",
-          "type": "Transport?",
           "pii": false
         },
         {
@@ -1012,6 +1093,30 @@
           "type": "SystemName",
           "pii": false,
           "copied": "target.systemName from Components"
+        },
+        {
+          "name": "interfaceName",
+          "type": "InterfaceName",
+          "pii": false,
+          "copied": "interface.name from Interfaces"
+        },
+        {
+          "name": "protocol",
+          "type": "Protocol",
+          "pii": false,
+          "copied": "interface.protocol from Interfaces"
+        },
+        {
+          "name": "port",
+          "type": "Port?",
+          "pii": false,
+          "copied": "interface.port from Interfaces"
+        },
+        {
+          "name": "transport",
+          "type": "Transport?",
+          "pii": false,
+          "copied": "interface.transport from Interfaces"
         },
         {
           "name": "accountName",
@@ -1387,6 +1492,73 @@
           "type": "Bool",
           "pii": false,
           "derived": "l.state == Link.Active and l.source.state == Component.Decommissioned"
+        }
+      ]
+    },
+    "Landscape/link-to-removed-interface": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "LinkState",
+          "pii": false
+        },
+        {
+          "name": "interface",
+          "type": "Interface",
+          "pii": false
+        },
+        {
+          "name": "source",
+          "type": "Component",
+          "pii": false
+        },
+        {
+          "name": "target",
+          "type": "Component",
+          "pii": false
+        },
+        {
+          "name": "interfaceState",
+          "type": "InterfaceState",
+          "pii": false,
+          "copied": "interface.state from Interfaces"
+        },
+        {
+          "name": "sourceSystemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "source.systemName from Components"
+        },
+        {
+          "name": "sourceName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "source.name from Components"
+        },
+        {
+          "name": "targetSystemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "target.systemName from Components"
+        },
+        {
+          "name": "targetName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "target.name from Components"
+        },
+        {
+          "name": "interfaceName",
+          "type": "InterfaceName",
+          "pii": false,
+          "copied": "interface.name from Interfaces"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "l.state == Link.Active and l.interface.state == Interface.Removed"
         }
       ]
     },

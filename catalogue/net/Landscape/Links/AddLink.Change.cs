@@ -2,17 +2,17 @@
 namespace Landscape;
 
 /// <summary>
-/// Source needs target. Both components must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed);
-/// a removed one becomes active again, with its history.
+/// Source needs target at one of its active interfaces. Both components must exist ([Read]). Adding an active link again is
+/// refused (LinkState.NotAllowed); a removed one becomes active again, with its history.
 /// </summary>
 [Endpoint("POST /api/links/add-link")]
-public sealed partial record AddLink([Read] Option<Id<Account>> Account, [Read] Id<Component> Source, [Read] Id<Component> Target, LinkKind Kind, Option<Purpose> Purpose, Option<Protocol> Protocol, Option<Port> Port, Transport? Transport, Authentication? Authentication) : ILoads<Link>, IValidatable
+public sealed partial record AddLink([Read] Option<Id<Account>> Account, [Read] Id<Component> Source, [Read] Id<Component> Target, [Read] Id<Interface> Interface, LinkKind Kind, Option<Purpose> Purpose, Authentication? Authentication) : ILoads<Link>, IValidatable
 {
     public async ValueTask<Result<Link>> Load(IAggregateReader reader, ChangeContext context, CancellationToken cancellationToken)
     {
-        var found = await reader.Load(Link.IdOf(Source, Target, Kind), context.Operation, cancellationToken);
-        return found.TryGetValue(out Link? existing) ? existing : Link.Begin(Source, Target, Kind);
+        var found = await reader.Load(Link.IdOf(Source, Interface, Kind), context.Operation, cancellationToken);
+        return found.TryGetValue(out Link? existing) ? existing : Link.Begin(Source, Interface, Kind);
     }
 
-    public Result Execute(Link link, ChangeContext context) => link.AddLink(Source, Target, Purpose, Protocol, Port, Transport, Authentication, Account);
+    public Result Execute(Link link, ChangeContext context) => link.AddLink(Source, Target, Purpose, Authentication, Account, context.Read<Interface>());
 }

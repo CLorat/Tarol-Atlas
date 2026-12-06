@@ -32,6 +32,13 @@ finding link-to-retiring info about Link l
   names l.source.system.name as system, l.source.name as component, l.target.system.name as targetSystem, l.target.name as target
   en "{system}/{component} needs {targetSystem}/{target}, whose system is retiring."
 
+/// The link attaches to an interface its target no longer offers: the firewall rule opens a port nothing listens on.
+finding link-to-removed-interface warning about Link l
+  when l.state == Active and l.interface.state == Removed
+  names l.source.system.name as system, l.source.name as component, l.target.system.name as targetSystem, l.target.name as target,
+    l.interface.name as interface
+  en "{system}/{component} needs {targetSystem}/{target} at its interface {interface}, which is removed."
+
 /// Any link, removed ones too: the prototype reports the account wherever it is still named.
 finding link-with-disabled-account warning about Link l
   when l.account != null and l.account.state == Disabled
