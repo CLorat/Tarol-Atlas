@@ -57,6 +57,7 @@ aggregate SoftwareSystem {
     remove documentation where d => d.url == event.url
   }
 
+  frozen in Retired raises SystemRetired
   error SystemRetired conflict en "The system is retired; it can't be changed." de "Das System ist abgelöst und kann nicht mehr geändert werden."
   error NameTaken conflict en "Another system has this name." de "Ein anderes System hat diesen Namen."
   error DocumentationLinkExists conflict en "The system already links to this address." de "Das System verweist schon auf diese Adresse."
@@ -83,19 +84,16 @@ command PlanSystem creates SoftwareSystem {
 command RenameSystem on SoftwareSystem {
   name: SystemName
   skip when name == input.name
-  guard notRetired: state != Retired raises SystemRetired
   emits Renamed { name <- input.name }
 }
 
 command ChangeSystemOwner on SoftwareSystem {
   owner: Owner?
-  guard notRetired: state != Retired raises SystemRetired
   emits OwnerChanged { owner <- input.owner }
 }
 
 command DescribeSystem on SoftwareSystem {
   description: Description?
-  guard notRetired: state != Retired raises SystemRetired
   emits Described { description <- input.description }
 }
 
@@ -105,7 +103,6 @@ command ClassifySystem on SoftwareSystem {
   integrity: ProtectionNeed
   availability: ProtectionNeed
   skip when confidentiality == input.confidentiality and integrity == input.integrity and availability == input.availability
-  guard notRetired: state != Retired raises SystemRetired
   emits Classified {
     confidentiality <- input.confidentiality
     integrity <- input.integrity
@@ -133,7 +130,6 @@ command RetireSystem on SoftwareSystem {
 command LinkSystemDocumentation on SoftwareSystem {
   title: String
   url: Url
-  guard notRetired: state != Retired raises SystemRetired
   guard newAddress: not any(documentation, d => d.url == input.url) raises DocumentationLinkExists
   emits DocumentationLinked { title <- input.title  url <- input.url }
 }
@@ -149,7 +145,6 @@ command SetSystemVendors on SoftwareSystem {
   vendor: Vendor?
   reads Vendor at input.vendor
   supportBy: List<Vendor>
-  guard notRetired: state != Retired raises SystemRetired
   emits VendorsSet { vendor <- input.vendor  supportBy <- input.supportBy }
 }
 

@@ -29,33 +29,34 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
 
     public Result RenameSystem(SystemName name)
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (Name == name) return Result.Success();
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new Renamed(name));
     }
 
     public Result ChangeSystemOwner(Option<Owner> owner)
     {
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result DescribeSystem(Option<Description> description)
     {
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new Described(description));
     }
 
     /// <summary>Sets the three protection needs together: they are judged together (a classification), not one at a time.</summary>
     public Result ClassifySystem(ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability)
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (Confidentiality == confidentiality && Integrity == integrity && Availability == availability) return Result.Success();
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new Classified(confidentiality, integrity, availability));
     }
 
     public Result PutSystemLive()
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(SoftwareSystemState.Live).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new WentLive());
     }
@@ -63,6 +64,7 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     /// <summary>A replacement is under way: the system still runs, but nothing new should depend on it.</summary>
     public Result StartRetiringSystem()
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(SoftwareSystemState.Retiring).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new RetirementStarted());
     }
@@ -70,19 +72,21 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     /// <summary>The system is switched off (or a plan is dropped). Its components are reported until they are decommissioned.</summary>
     public Result RetireSystem()
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(SoftwareSystemState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
     }
 
     public Result LinkSystemDocumentation(string title, Url url)
     {
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (Documentation.Any(d => d.Url == url)) return Error.Conflict(SoftwareSystemErrors.DocumentationLinkExists);
         return Raise(new DocumentationLinked(title, url));
     }
 
     public Result UnlinkSystemDocumentation(Url url)
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (!Documentation.Any(d => d.Url == url)) return Result.Success();
         return Raise(new DocumentationUnlinked(url));
     }
@@ -90,7 +94,7 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     /// <summary>Who makes or provides the system and who supports it (the prototype's `vendor` and `support-by`).</summary>
     public Result SetSystemVendors(Option<Id<Vendor>> vendor, IReadOnlyList<Id<Vendor>> supportBy)
     {
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new VendorsSet(vendor, supportBy));
     }
 }

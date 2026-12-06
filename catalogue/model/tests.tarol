@@ -24,6 +24,14 @@ test RetiredSystemIsNotChanged {
   then error SoftwareSystem.SystemRetired
 }
 
+/// A retired system is frozen: even a change that would skip is refused, before anything else runs.
+test RetiredSystemIsFrozen {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  given RetireSystem by erik
+  when UnlinkSystemDocumentation { url <- "https://wiki.example.org/intranet" } by erik
+  then error SoftwareSystem.SystemRetired
+}
+
 /// The same name again changes nothing.
 test SameNameAgainIsNoChange {
   given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik

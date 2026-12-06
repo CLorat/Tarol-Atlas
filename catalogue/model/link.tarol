@@ -46,13 +46,14 @@ aggregate Link {
   }
   event LinkRemoved { -> Removed }
 
+  frozen in Removed raises LinkRemoved
   error SelfLink conflict en "A component can't need itself." de "Eine Komponente kann sich nicht selbst benötigen."
   error LinkRemoved conflict en "The link is removed; add it again instead." de "Die Verbindung ist entfernt; bitte neu anlegen."
 }
 
 /// Source needs target. Both components must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed);
 /// a removed one becomes active again, with its history.
-command AddLink on Link key (input.source, input.target, input.kind) orStart {
+command AddLink on Link key (input.source, input.target, input.kind) orStart unfreezes {
   source: Component
   target: Component
   kind: LinkKind
@@ -88,7 +89,6 @@ command ChangeLink on Link key (input.source, input.target, input.kind) {
   authentication: Authentication?
   account: Account?
   reads Account at input.account
-  guard active: state == Active raises LinkRemoved
   emits LinkChanged {
     purpose <- input.purpose
     protocol <- input.protocol

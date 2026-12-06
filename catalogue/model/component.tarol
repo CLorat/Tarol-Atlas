@@ -59,6 +59,7 @@ aggregate Component {
     assessmentReason: AssessmentReason?
   }
 
+  frozen in Decommissioned raises ComponentDecommissioned
   error AssessmentReasonMissing invalid en "Say why the component's own assessment differs from what it inherits." de "Begründen Sie, warum die eigene Einschätzung vom geerbten Schutzbedarf abweicht."
   error SystemRetired conflict en "The system is retired; it gets no new components." de "Das System ist abgelöst und bekommt keine neuen Komponenten."
   error NameTakenInSystem conflict en "The system has a component of this name." de "Das System hat schon eine Komponente dieses Namens."
@@ -84,20 +85,17 @@ command AddComponent creates Component {
 command RenameComponent on Component {
   name: ComponentName
   skip when name == input.name
-  guard active: state == Active raises ComponentDecommissioned
   emits Renamed { name <- input.name }
 }
 
 command DescribeComponent on Component {
   description: Description?
-  guard active: state == Active raises ComponentDecommissioned
   emits Described { description <- input.description }
 }
 
 command ChangeComponentKind on Component {
   kind: ComponentKind
   skip when kind == input.kind
-  guard active: state == Active raises ComponentDecommissioned
   emits KindChanged { kind <- input.kind }
 }
 
@@ -106,7 +104,6 @@ command MoveComponent on Component {
   newSystem: SoftwareSystem
   reads SoftwareSystem at input.newSystem
   skip when system == input.newSystem
-  guard active: state == Active raises ComponentDecommissioned
   guard systemNotRetired: SoftwareSystem.state != Retired raises SystemRetired
   emits Moved { system <- input.newSystem }
 }
@@ -117,7 +114,6 @@ command UseFramework on Component {
   major: MajorVersion
   reads Framework at input.framework
   skip when any(frameworks, f => f.framework == input.framework and f.major == input.major)
-  guard active: state == Active raises ComponentDecommissioned
   emits FrameworkUsed { framework <- input.framework  major <- input.major }
 }
 
@@ -137,7 +133,6 @@ command DecommissionComponent on Component {
 command SetComponentVendor on Component {
   vendor: Vendor?
   reads Vendor at input.vendor
-  guard active: state == Active raises ComponentDecommissioned
   emits VendorSet { vendor <- input.vendor }
 }
 
@@ -158,7 +153,6 @@ command AssessComponent on Component {
   integrity: ProtectionNeed?
   availability: ProtectionNeed?
   reason: AssessmentReason?
-  guard active: state == Active raises ComponentDecommissioned
   guard reasoned: (input.confidentiality == null and input.integrity == null and input.availability == null) or input.reason != null raises AssessmentReasonMissing at reason
   emits Assessed {
     confidentiality <- input.confidentiality

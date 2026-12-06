@@ -33,29 +33,29 @@ public partial class Component : AggregateRoot<Component>
 
     public Result RenameComponent(ComponentName name)
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (Name == name) return Result.Success();
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         return Raise(new Renamed(name));
     }
 
     public Result DescribeComponent(Option<Description> description)
     {
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         return Raise(new Described(description));
     }
 
     public Result ChangeComponentKind(ComponentKind kind)
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (Kind == kind) return Result.Success();
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         return Raise(new KindChanged(kind));
     }
 
     /// <summary>The component belongs to another system from now on, not a retired one (D-12); its links stay.</summary>
     public Result MoveComponent(Id<SoftwareSystem> newSystem, SoftwareSystem softwareSystem)
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (System == newSystem) return Result.Success();
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (softwareSystem.State == SoftwareSystemState.Retired) return Error.Conflict(ComponentErrors.SystemRetired);
         return Raise(new Moved(newSystem));
     }
@@ -63,13 +63,14 @@ public partial class Component : AggregateRoot<Component>
     /// <summary>The framework must exist ([Read]); that it has this major is reported, not refused (upstream L-01).</summary>
     public Result UseFramework(Id<Framework> framework, MajorVersion major)
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (Frameworks.Any(f => f.Framework == framework && f.Major == major)) return Result.Success();
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         return Raise(new FrameworkUsed(framework, major));
     }
 
     public Result DropFramework(Id<Framework> framework, MajorVersion major)
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (!Frameworks.Any(f => f.Framework == framework && f.Major == major)) return Result.Success();
         return Raise(new FrameworkDropped(framework, major));
     }
@@ -77,20 +78,21 @@ public partial class Component : AggregateRoot<Component>
     /// <summary>The component is switched off. Its frameworks stay in its history; its links, and links to it, are reported until removed.</summary>
     public Result DecommissionComponent()
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (State.RequireTransitionTo(ComponentState.Decommissioned).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Decommissioned());
     }
 
     public Result SetComponentVendor(Option<Id<Vendor>> vendor)
     {
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         return Raise(new VendorSet(vendor));
     }
 
     /// <summary>The component's own protection needs. A need left empty is inherited; all empty removes the assessment.</summary>
     public Result AssessComponent(ProtectionNeed? confidentiality, ProtectionNeed? integrity, ProtectionNeed? availability, Option<AssessmentReason> reason)
     {
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (!(confidentiality is null && integrity is null && availability is null || reason.IsSome)) return Invalid.Field("reason", ComponentErrors.AssessmentReasonMissing);
         return Raise(new Assessed(confidentiality.ToOption(), integrity.ToOption(), availability.ToOption(), reason));
     }

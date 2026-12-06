@@ -61,6 +61,21 @@ public sealed class LandscapeModelTests
         Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
     }
 
+    /// <summary>A retired system is frozen: even a change that would skip is refused, before anything else runs.</summary>
+    [Fact]
+    public async Task RetiredSystemIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
+        var outcome3 = await test.When(new UnlinkSystemDocumentation(softwareSystem, new Url("https://wiki.example.org/intranet")), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
+        Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
+    }
+
     /// <summary>The same name again changes nothing.</summary>
     [Fact]
     public async Task SameNameAgainIsNoChange()

@@ -66,6 +66,13 @@ component's in its system, a framework's; claimed in the commit, case ignored); 
 to a system, component or framework that doesn't exist (`reads … at input.x`: the pipeline loads it). Reading another
 aggregate: a new component in a retired system, or one moved into it (D-12).
 
+A retired system, a decommissioned component, a withdrawn certificate and a removed link are **frozen** (Tarol-Language
+D-35): `frozen in Retired raises SystemRetired` refuses every command there first, before a skip or a transition, so a
+command added later can't forget it. `AddLink` re-adds a removed link and says so (`unfreezes`). This replaced 17
+per-command state guards; `UnlinkSystemDocumentation` and `DropFramework`, which had none, are now refused there too
+(`RetiredSystemIsFrozen`). A disabled account and a former vendor are not frozen: they may still be renamed and edited,
+only rotating a credential or changing a contract is refused **[verified by model tests]**.
+
 Reported (computed over the read models, application code):
 
 | Code | Severity | When |

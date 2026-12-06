@@ -44,12 +44,13 @@ public partial class Link : AggregateRoot<Link>
 
     public Result ChangeLink(Option<Purpose> purpose, Option<Protocol> protocol, Option<Port> port, Transport? transport, Authentication? authentication, Option<Id<Account>> account)
     {
-        if (State != LinkState.Active) return Error.Conflict(LinkErrors.LinkRemoved);
+        if (State is LinkState.Removed) return Error.Conflict(LinkErrors.LinkRemoved);
         return Raise(new LinkChanged(purpose, protocol, port, transport.ToOption(), authentication.ToOption(), account));
     }
 
     public Result RemoveLink()
     {
+        if (State is LinkState.Removed) return Error.Conflict(LinkErrors.LinkRemoved);
         if (State.RequireTransitionTo(LinkState.Removed).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new LinkRemoved());
     }

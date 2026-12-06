@@ -27,14 +27,14 @@ public partial class Certificate : AggregateRoot<Certificate>
 
     public Result ChangeCertificate(CertificateSubject subject, CertificateKind kind, Option<IssuerName> issuer, Renewal renewal, Option<Owner> owner)
     {
-        if (State != CertificateState.Active) return Error.Conflict(CertificateErrors.CertificateWithdrawn);
+        if (State is CertificateState.Withdrawn) return Error.Conflict(CertificateErrors.CertificateWithdrawn);
         return Raise(new Changed(subject, kind, issuer, renewal, owner));
     }
 
     /// <summary>The certificate was replaced by one that expires later, on the same components.</summary>
     public Result RenewCertificate(Option<SerialNumber> serial, DateOnly expires)
     {
-        if (State != CertificateState.Active) return Error.Conflict(CertificateErrors.CertificateWithdrawn);
+        if (State is CertificateState.Withdrawn) return Error.Conflict(CertificateErrors.CertificateWithdrawn);
         if (expires <= Expires) return Invalid.Field("expires", CertificateErrors.ExpiryNotLater);
         return Raise(new Renewed(serial, expires));
     }
@@ -42,13 +42,14 @@ public partial class Certificate : AggregateRoot<Certificate>
     /// <summary>The components it is installed on, all of them: an editor picks them from the components list (Tarol-Language 05).</summary>
     public Result SetCertificateInstallations(IReadOnlyList<Id<Component>> installedOn)
     {
-        if (State != CertificateState.Active) return Error.Conflict(CertificateErrors.CertificateWithdrawn);
+        if (State is CertificateState.Withdrawn) return Error.Conflict(CertificateErrors.CertificateWithdrawn);
         return Raise(new InstallationsSet(installedOn));
     }
 
     /// <summary>Revoked, or no longer used. Accounts that still name it are reported.</summary>
     public Result WithdrawCertificate()
     {
+        if (State is CertificateState.Withdrawn) return Error.Conflict(CertificateErrors.CertificateWithdrawn);
         if (State.RequireTransitionTo(CertificateState.Withdrawn).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Withdrawn());
     }

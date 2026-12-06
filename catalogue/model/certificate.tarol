@@ -38,6 +38,7 @@ aggregate Certificate {
   event InstallationsSet { installedOn: List<Component> }
   event Withdrawn { -> Withdrawn }
 
+  frozen in Withdrawn raises CertificateWithdrawn
   error CertificateWithdrawn conflict en "The certificate is withdrawn; it can't be changed." de "Das Zertifikat ist zurückgezogen und kann nicht mehr geändert werden."
   error ExpiryNotLater invalid en "A renewal expires later than the certificate it replaces." de "Eine Erneuerung läuft später ab als das Zertifikat, das sie ersetzt."
 }
@@ -67,7 +68,6 @@ command ChangeCertificate on Certificate {
   issuer: IssuerName?
   renewal: Renewal
   owner: Owner?
-  guard active: state == Active raises CertificateWithdrawn
   emits Changed {
     subject <- input.subject
     kind <- input.kind
@@ -81,7 +81,6 @@ command ChangeCertificate on Certificate {
 command RenewCertificate on Certificate {
   serial: SerialNumber?
   expires: Date
-  guard active: state == Active raises CertificateWithdrawn
   guard later: input.expires > expires raises ExpiryNotLater at expires
   emits Renewed { serial <- input.serial  expires <- input.expires }
 }
@@ -89,7 +88,6 @@ command RenewCertificate on Certificate {
 /// The components it is installed on, all of them: an editor picks them from the components list (Tarol-Language 05).
 command SetCertificateInstallations on Certificate {
   installedOn: List<Component>
-  guard active: state == Active raises CertificateWithdrawn
   emits InstallationsSet { installedOn <- input.installedOn }
 }
 
