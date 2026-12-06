@@ -750,7 +750,7 @@ export type CreateAccountCode = "Account.NameTaken" | "Auth.Forbidden" | "Idempo
 export type CreateAccountInput = CreateAccount;
 
 /** The codes DecommissionComponent answers with, as the backend declares them (x-tarol-errors). */
-export type DecommissionComponentCode = "Auth.Forbidden" | "Component.NameTakenInSystem" | "Component.NotFound" | "ComponentState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type DecommissionComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "ComponentState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DecommissionComponent. */
 export type DecommissionComponentInput = { readonly component: ComponentId } & DecommissionComponent;
@@ -774,7 +774,7 @@ export type DisableAccountCode = "Account.NameTaken" | "Account.NotFound" | "Acc
 export type DisableAccountInput = { readonly account: AccountId } & DisableAccount;
 
 /** The codes DropFramework answers with, as the backend declares them (x-tarol-errors). */
-export type DropFrameworkCode = "Auth.Forbidden" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type DropFrameworkCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DropFramework. */
 export type DropFrameworkInput = { readonly component: ComponentId } & DropFramework;
@@ -862,7 +862,7 @@ export type PlanSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 export type PlanSystemInput = PlanSystem;
 
 /** The codes PutSystemLive answers with, as the backend declares them (x-tarol-errors). */
-export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of PutSystemLive. */
 export type PutSystemLiveInput = { readonly softwareSystem: SoftwareSystemId } & PutSystemLive;
@@ -886,7 +886,7 @@ export type RegisterVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" |
 export type RegisterVendorInput = RegisterVendor;
 
 /** The codes RemoveLink answers with, as the backend declares them (x-tarol-errors). */
-export type RemoveLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Link.NotFound" | "LinkState.NotAllowed" | "Stream.VersionConflict";
+export type RemoveLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Link.LinkRemoved" | "Link.NotFound" | "LinkState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of RemoveLink. */
 export type RemoveLinkInput = RemoveLink;
@@ -940,7 +940,7 @@ export type ResumeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 export type ResumeVendorInput = { readonly vendor: VendorId } & ResumeVendor;
 
 /** The codes RetireSystem answers with, as the backend declares them (x-tarol-errors). */
-export type RetireSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type RetireSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of RetireSystem. */
 export type RetireSystemInput = { readonly softwareSystem: SoftwareSystemId } & RetireSystem;
@@ -1000,7 +1000,7 @@ export type SetVendorContractCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 export type SetVendorContractInput = { readonly vendor: VendorId } & SetVendorContract;
 
 /** The codes StartRetiringSystem answers with, as the backend declares them (x-tarol-errors). */
-export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of StartRetiringSystem. */
 export type StartRetiringSystemInput = { readonly softwareSystem: SoftwareSystemId } & StartRetiringSystem;
@@ -1041,7 +1041,7 @@ export type TarolAuditCode = "Auth.Forbidden" | "Auth.Tenant";
 /** The query-string parameters of TarolAudit. */
 export type TarolAuditQuery = {
   /** One object's rows (the entity of an entity event, else the stream); repeat it for several objects in one list (at most 100) */
-  readonly target?: string | undefined;
+  readonly target?: readonly string[] | undefined;
   /** One actor's rows (its id) */
   readonly actor?: string | undefined;
   /** One aggregate type's rows */
@@ -1064,7 +1064,7 @@ export type TarolAuditQuery = {
 export type TarolMeCode = "Auth.Tenant" | "Auth.Required";
 
 /** The codes UnlinkSystemDocumentation answers with, as the backend declares them (x-tarol-errors). */
-export type UnlinkSystemDocumentationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+export type UnlinkSystemDocumentationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
 /** The input of UnlinkSystemDocumentation. */
 export type UnlinkSystemDocumentationInput = { readonly softwareSystem: SoftwareSystemId } & UnlinkSystemDocumentation;
@@ -1100,10 +1100,1974 @@ export type VendorsQuery = {
 };
 
 /** The codes WithdrawCertificate answers with, as the backend declares them (x-tarol-errors). */
-export type WithdrawCertificateCode = "Auth.Forbidden" | "Certificate.NotFound" | "CertificateState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type WithdrawCertificateCode = "Auth.Forbidden" | "Certificate.CertificateWithdrawn" | "Certificate.NotFound" | "CertificateState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of WithdrawCertificate. */
 export type WithdrawCertificateInput = { readonly certificate: CertificateId } & WithdrawCertificate;
+
+/**
+ * The shapes of the inputs and reads as data, for default screens and forms (`ScreenApp`, `CommandForm` of
+ * `@clorat/tarol-components`): per change its path values and body fields, per view, row and list its fields, a list's
+ * filters and sort members, and the enums by name. Unused, it is left out of the bundle.
+ */
+export const shapes = {
+  enums: {
+    AccountKind: ["Service", "Api"],
+    AccountState: ["Active", "Disabled"],
+    AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
+    Authentication: ["ApiAccount", "ServiceAccount", "UserDelegation", "Anonymous"],
+    CertificateKind: ["Server", "Client", "Signing", "Authority"],
+    CertificateState: ["Active", "Withdrawn"],
+    ComponentKind: ["Webapp", "Service", "Database", "Share", "Queue", "External"],
+    ComponentState: ["Active", "Decommissioned"],
+    Credential: ["Password", "Secret", "Certificate", "Keytab", "ManagedIdentity"],
+    FrameworkCategory: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
+    LinkKind: ["Calls", "Reads", "Writes", "ReadsWrites", "Mounts", "Publishes", "Consumes"],
+    LinkState: ["New", "Active", "Removed"],
+    ProtectionNeed: ["Normal", "High", "VeryHigh"],
+    Renewal: ["Manual", "Automatic"],
+    SoftwareSystemState: ["Planned", "Live", "Retiring", "Retired"],
+    Transport: ["Tcp", "Udp"],
+    VendorRole: ["Maker", "SaasProvider", "Hosting", "Support", "Supplier", "Contractor"],
+    VendorState: ["Active", "Former"],
+  },
+  changes: {
+    addComponent: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "ComponentKind",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addLink: {
+      kind: "change",
+      params: {},
+      fields: {
+        account: {
+          type: "id",
+          id: "Account",
+          nullable: true,
+        },
+        source: {
+          type: "id",
+          id: "Component",
+        },
+        target: {
+          type: "id",
+          id: "Component",
+        },
+        kind: {
+          type: "enum",
+          enum: "LinkKind",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        protocol: {
+          type: "text",
+          nullable: true,
+        },
+        port: {
+          type: "integer",
+          nullable: true,
+        },
+        transport: {
+          type: "enum",
+          enum: "Transport",
+          nullable: true,
+        },
+        authentication: {
+          type: "enum",
+          enum: "Authentication",
+          nullable: true,
+        },
+      },
+    },
+    addMajor: {
+      kind: "change",
+      params: {
+        framework: {
+          type: "id",
+          id: "Framework",
+        },
+      },
+      fields: {
+        version: {
+          type: "text",
+        },
+        endOfSupport: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
+    assessComponent: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        reason: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeAccount: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+          nullable: true,
+        },
+        kind: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        directory: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeCertificate: {
+      kind: "change",
+      params: {
+        certificate: {
+          type: "id",
+          id: "Certificate",
+        },
+      },
+      fields: {
+        subject: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "CertificateKind",
+        },
+        issuer: {
+          type: "text",
+          nullable: true,
+        },
+        renewal: {
+          type: "enum",
+          enum: "Renewal",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeComponentKind: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        kind: {
+          type: "enum",
+          enum: "ComponentKind",
+        },
+      },
+    },
+    changeLink: {
+      kind: "change",
+      params: {},
+      fields: {
+        account: {
+          type: "id",
+          id: "Account",
+          nullable: true,
+        },
+        source: {
+          type: "id",
+          id: "Component",
+        },
+        target: {
+          type: "id",
+          id: "Component",
+        },
+        kind: {
+          type: "enum",
+          enum: "LinkKind",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        protocol: {
+          type: "text",
+          nullable: true,
+        },
+        port: {
+          type: "integer",
+          nullable: true,
+        },
+        transport: {
+          type: "enum",
+          enum: "Transport",
+          nullable: true,
+        },
+        authentication: {
+          type: "enum",
+          enum: "Authentication",
+          nullable: true,
+        },
+      },
+    },
+    changeSystemOwner: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeVendor: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {
+        roles: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "VendorRole",
+          },
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        contact: {
+          type: "text",
+          nullable: true,
+        },
+        support: {
+          type: "text",
+          nullable: true,
+        },
+        website: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    classifySystem: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+      },
+    },
+    createAccount: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        directory: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    decommissionComponent: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {},
+    },
+    describeComponent: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    describeSystem: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    disableAccount: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {},
+    },
+    dropFramework: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        framework: {
+          type: "id",
+          id: "Framework",
+        },
+        major: {
+          type: "text",
+        },
+      },
+    },
+    enableAccount: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {},
+    },
+    endVendor: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {},
+    },
+    linkSystemDocumentation: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        title: {
+          type: "text",
+        },
+        url: {
+          type: "text",
+        },
+      },
+    },
+    moveComponent: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        newSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+    },
+    planSystem: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+      },
+    },
+    putSystemLive: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {},
+    },
+    registerCertificate: {
+      kind: "creation",
+      params: {},
+      fields: {
+        subject: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "CertificateKind",
+        },
+        issuer: {
+          type: "text",
+          nullable: true,
+        },
+        serial: {
+          type: "text",
+          nullable: true,
+        },
+        expires: {
+          type: "date",
+        },
+        renewal: {
+          type: "enum",
+          enum: "Renewal",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    registerFramework: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        category: {
+          type: "enum",
+          enum: "FrameworkCategory",
+        },
+        website: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    registerVendor: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "VendorRole",
+          },
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        contact: {
+          type: "text",
+          nullable: true,
+        },
+        support: {
+          type: "text",
+          nullable: true,
+        },
+        website: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    removeLink: {
+      kind: "change",
+      params: {},
+      fields: {
+        source: {
+          type: "id",
+          id: "Component",
+        },
+        target: {
+          type: "id",
+          id: "Component",
+        },
+        kind: {
+          type: "enum",
+          enum: "LinkKind",
+        },
+      },
+    },
+    removeMajor: {
+      kind: "change",
+      params: {
+        framework: {
+          type: "id",
+          id: "Framework",
+        },
+      },
+      fields: {
+        version: {
+          type: "text",
+        },
+      },
+    },
+    renameAccount: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameComponent: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameFramework: {
+      kind: "change",
+      params: {
+        framework: {
+          type: "id",
+          id: "Framework",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameSystem: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameVendor: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renewCertificate: {
+      kind: "change",
+      params: {
+        certificate: {
+          type: "id",
+          id: "Certificate",
+        },
+      },
+      fields: {
+        serial: {
+          type: "text",
+          nullable: true,
+        },
+        expires: {
+          type: "date",
+        },
+      },
+    },
+    resumeVendor: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {},
+    },
+    retireSystem: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {},
+    },
+    rotateAccountCredential: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        rotatedOn: {
+          type: "date",
+        },
+      },
+    },
+    setAccountCredential: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        certificate: {
+          type: "id",
+          id: "Certificate",
+          nullable: true,
+        },
+        credential: {
+          type: "enum",
+          enum: "Credential",
+        },
+        rotationDays: {
+          type: "integer",
+          nullable: true,
+        },
+      },
+    },
+    setCertificateInstallations: {
+      kind: "change",
+      params: {
+        certificate: {
+          type: "id",
+          id: "Certificate",
+        },
+      },
+      fields: {
+        installedOn: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Component",
+          },
+        },
+      },
+    },
+    setComponentVendor: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+      },
+    },
+    setDataProcessingAgreement: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {
+        dpa: {
+          type: "boolean",
+        },
+      },
+    },
+    setEndOfSupport: {
+      kind: "change",
+      params: {
+        framework: {
+          type: "id",
+          id: "Framework",
+        },
+      },
+      fields: {
+        version: {
+          type: "text",
+        },
+        endOfSupport: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
+    setSystemVendors: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        supportBy: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Vendor",
+          },
+        },
+      },
+    },
+    setVendorCertifications: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {
+        certifications: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+      },
+    },
+    setVendorContract: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {
+        contractId: {
+          type: "text",
+          nullable: true,
+        },
+        contractEnds: {
+          type: "date",
+          nullable: true,
+        },
+        notice: {
+          type: "text",
+          nullable: true,
+        },
+        sla: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    startRetiringSystem: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {},
+    },
+    unlinkSystemDocumentation: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        url: {
+          type: "text",
+        },
+      },
+    },
+    useFramework: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        framework: {
+          type: "id",
+          id: "Framework",
+        },
+        major: {
+          type: "text",
+        },
+      },
+    },
+    withdrawCertificate: {
+      kind: "change",
+      params: {
+        certificate: {
+          type: "id",
+          id: "Certificate",
+        },
+      },
+      fields: {},
+    },
+  },
+  reads: {
+    accountDetails: {
+      kind: "view",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+          nullable: true,
+        },
+        directory: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        credential: {
+          type: "enum",
+          enum: "Credential",
+          nullable: true,
+        },
+        certificate: {
+          type: "id",
+          id: "Certificate",
+          nullable: true,
+        },
+        rotationDays: {
+          type: "integer",
+          nullable: true,
+        },
+        rotatedOn: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "AccountState",
+        },
+      },
+    },
+    accounts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        system: {
+          type: "uuid",
+          nullable: true,
+        },
+        directory: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        credential: {
+          type: "enum",
+          enum: "Credential",
+          nullable: true,
+        },
+        certificate: {
+          type: "uuid",
+          nullable: true,
+        },
+        rotationDays: {
+          type: "integer",
+          nullable: true,
+        },
+        rotatedOn: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "AccountState",
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["Service", "Api"],
+          optional: true,
+        },
+        system: {
+          type: "uuid",
+          optional: true,
+        },
+        credential: {
+          type: "enum",
+          values: ["Password", "Secret", "Certificate", "Keytab", "ManagedIdentity"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Disabled"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    certificateDetails: {
+      kind: "view",
+      params: {
+        certificate: {
+          type: "id",
+          id: "Certificate",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "CertificateKind",
+        },
+        issuer: {
+          type: "text",
+          nullable: true,
+        },
+        serial: {
+          type: "text",
+          nullable: true,
+        },
+        expires: {
+          type: "date",
+        },
+        renewal: {
+          type: "enum",
+          enum: "Renewal",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        installedOn: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Component",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "CertificateState",
+        },
+      },
+    },
+    certificates: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "CertificateKind",
+        },
+        issuer: {
+          type: "text",
+          nullable: true,
+        },
+        expires: {
+          type: "date",
+        },
+        renewal: {
+          type: "enum",
+          enum: "Renewal",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        installedOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "CertificateState",
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["Server", "Client", "Signing", "Authority"],
+          optional: true,
+        },
+        renewal: {
+          type: "enum",
+          values: ["Manual", "Automatic"],
+          optional: true,
+        },
+        installedOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Withdrawn"],
+          optional: true,
+        },
+      },
+      sort: ["Subject", "Expires"],
+    },
+    componentDetails: {
+      kind: "view",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "ComponentKind",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        frameworks: {
+          type: "list",
+          of: {
+            type: "record",
+            fields: {
+              framework: {
+                type: "id",
+                id: "Framework",
+              },
+              major: {
+                type: "text",
+              },
+            },
+          },
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        assessmentReason: {
+          type: "text",
+          nullable: true,
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ComponentState",
+        },
+      },
+    },
+    components: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        system: {
+          type: "uuid",
+        },
+        kind: {
+          type: "enum",
+          enum: "ComponentKind",
+        },
+        state: {
+          type: "enum",
+          enum: "ComponentState",
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        system: {
+          type: "uuid",
+          optional: true,
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+        kind: {
+          type: "enum",
+          values: ["Webapp", "Service", "Database", "Share", "Queue", "External"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Decommissioned"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    frameworkDetails: {
+      kind: "view",
+      params: {
+        framework: {
+          type: "id",
+          id: "Framework",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        category: {
+          type: "enum",
+          enum: "FrameworkCategory",
+        },
+        website: {
+          type: "text",
+          nullable: true,
+        },
+        majors: {
+          type: "list",
+          of: {
+            type: "record",
+            fields: {
+              version: {
+                type: "text",
+              },
+              endOfSupport: {
+                type: "date",
+                nullable: true,
+              },
+            },
+          },
+        },
+      },
+    },
+    frameworks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        category: {
+          type: "enum",
+          enum: "FrameworkCategory",
+        },
+      },
+      filters: {
+        category: {
+          type: "enum",
+          values: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    linkDetails: {
+      kind: "view",
+      params: {
+        link: {
+          type: "id",
+          id: "Link",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        source: {
+          type: "id",
+          id: "Component",
+        },
+        target: {
+          type: "id",
+          id: "Component",
+        },
+        kind: {
+          type: "enum",
+          enum: "LinkKind",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        protocol: {
+          type: "text",
+          nullable: true,
+        },
+        port: {
+          type: "integer",
+          nullable: true,
+        },
+        transport: {
+          type: "enum",
+          enum: "Transport",
+          nullable: true,
+        },
+        authentication: {
+          type: "enum",
+          enum: "Authentication",
+          nullable: true,
+        },
+        account: {
+          type: "id",
+          id: "Account",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "LinkState",
+        },
+      },
+    },
+    links: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        source: {
+          type: "uuid",
+        },
+        target: {
+          type: "uuid",
+        },
+        kind: {
+          type: "enum",
+          enum: "LinkKind",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        protocol: {
+          type: "text",
+          nullable: true,
+        },
+        port: {
+          type: "integer",
+          nullable: true,
+        },
+        transport: {
+          type: "enum",
+          enum: "Transport",
+          nullable: true,
+        },
+        authentication: {
+          type: "enum",
+          enum: "Authentication",
+          nullable: true,
+        },
+        account: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "LinkState",
+        },
+        sourceName: {
+          type: "text",
+          optional: true,
+        },
+        sourceSystem: {
+          type: "text",
+          optional: true,
+        },
+        targetName: {
+          type: "text",
+          optional: true,
+        },
+        targetSystem: {
+          type: "text",
+          optional: true,
+        },
+        accountName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        source: {
+          type: "uuid",
+          optional: true,
+        },
+        target: {
+          type: "uuid",
+          optional: true,
+        },
+        kind: {
+          type: "enum",
+          values: ["Calls", "Reads", "Writes", "ReadsWrites", "Mounts", "Publishes", "Consumes"],
+          optional: true,
+        },
+        transport: {
+          type: "enum",
+          values: ["Tcp", "Udp"],
+          optional: true,
+        },
+        authentication: {
+          type: "enum",
+          values: ["ApiAccount", "ServiceAccount", "UserDelegation", "Anonymous"],
+          optional: true,
+        },
+        account: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["New", "Active", "Removed"],
+          optional: true,
+        },
+      },
+      sort: ["Kind"],
+    },
+    systemDetails: {
+      kind: "view",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        documentation: {
+          type: "list",
+          of: {
+            type: "record",
+            fields: {
+              title: {
+                type: "text",
+              },
+              url: {
+                type: "text",
+              },
+            },
+          },
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        supportBy: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Vendor",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "SoftwareSystemState",
+        },
+      },
+    },
+    systems: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        vendor: {
+          type: "uuid",
+          nullable: true,
+        },
+        supportBy: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "SoftwareSystemState",
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        confidentiality: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        integrity: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        availability: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        supportBy: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Planned", "Live", "Retiring", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    tarolAudit: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        at: {
+          type: "datetime",
+        },
+        kind: {
+          type: "enum",
+          enum: "AuditKind",
+        },
+        actor: {
+          type: "record",
+          fields: {
+            kind: {
+              type: "text",
+            },
+            id: {
+              type: "text",
+            },
+            onBehalfOf: {
+              type: "text",
+              nullable: true,
+              optional: true,
+            },
+          },
+        },
+        streamType: {
+          type: "text",
+        },
+        target: {
+          type: "uuid",
+        },
+        stream: {
+          type: "uuid",
+        },
+        before: {
+          type: "unknown",
+          nullable: true,
+        },
+        after: {
+          type: "unknown",
+          nullable: true,
+        },
+        event: {
+          type: "text",
+          nullable: true,
+          optional: true,
+        },
+        field: {
+          type: "text",
+          nullable: true,
+          optional: true,
+        },
+        capturedAt: {
+          type: "datetime",
+          nullable: true,
+          optional: true,
+        },
+        device: {
+          type: "text",
+          nullable: true,
+          optional: true,
+        },
+        view: {
+          type: "text",
+          nullable: true,
+          optional: true,
+        },
+        code: {
+          type: "text",
+          nullable: true,
+          optional: true,
+        },
+      },
+      filters: {
+        target: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        actor: {
+          type: "text",
+          optional: true,
+        },
+        streamType: {
+          type: "text",
+          optional: true,
+        },
+        field: {
+          type: "text",
+          optional: true,
+        },
+        kind: {
+          type: "enum",
+          values: ["Created", "Changed", "Removed", "Read", "Denied"],
+          optional: true,
+        },
+        from: {
+          type: "datetime",
+          optional: true,
+        },
+        to: {
+          type: "datetime",
+          optional: true,
+        },
+      },
+      sort: [],
+    },
+    vendorDetails: {
+      kind: "view",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "VendorRole",
+          },
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        contact: {
+          type: "text",
+          nullable: true,
+        },
+        support: {
+          type: "text",
+          nullable: true,
+        },
+        website: {
+          type: "text",
+          nullable: true,
+        },
+        contractId: {
+          type: "text",
+          nullable: true,
+        },
+        contractEnds: {
+          type: "date",
+          nullable: true,
+        },
+        notice: {
+          type: "text",
+          nullable: true,
+        },
+        sla: {
+          type: "text",
+          nullable: true,
+        },
+        dpa: {
+          type: "boolean",
+        },
+        certifications: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "VendorState",
+        },
+      },
+    },
+    vendors: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "VendorRole",
+          },
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        contractEnds: {
+          type: "date",
+          nullable: true,
+        },
+        notice: {
+          type: "text",
+          nullable: true,
+        },
+        dpa: {
+          type: "boolean",
+        },
+        certifications: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "VendorState",
+        },
+      },
+      filters: {
+        roles: {
+          type: "list",
+          of: {
+            type: "enum",
+            values: ["Maker", "SaasProvider", "Hosting", "Support", "Supplier", "Contractor"],
+          },
+          optional: true,
+        },
+        dpa: {
+          type: "boolean",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Former"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+  },
+} as const;
 
 /** Request builders: pass them to the runes (`list(() => requests.x(...))`, `changeForm(requests.y, …)`) or to the client. */
 export const requests = {
@@ -1417,6 +3381,11 @@ export const rules = {
   },
 } as const;
 
+/** The bounds of each read's query values (minItems, maxItems, minimum, maximum), e.g. `changeHistory(…, { limits: limits.tarolAudit })`. */
+export const limits = {
+  tarolAudit: { target: { maxItems: 100 }, limit: { minimum: 1, maximum: 200 } },
+} as const;
+
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
 export const errors = {
   accountDetails: ["Account.NotFound", "Auth.Forbidden"],
@@ -1437,11 +3406,11 @@ export const errors = {
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
   createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
-  decommissionComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  decommissionComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   disableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  dropFramework: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  dropFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   enableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
@@ -1451,11 +3420,11 @@ export const errors = {
   links: ["Auth.Forbidden", "Projection.Building"],
   moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict"],
-  putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerFramework: ["Auth.Forbidden", "Framework.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken"],
-  removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
+  removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
   removeMajor: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -1464,7 +3433,7 @@ export const errors = {
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
-  retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setAccountCredential: ["Account.CertificateMissing", "Account.CertificateNotUsed", "Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setCertificateInstallations: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -1474,16 +3443,16 @@ export const errors = {
   setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
   setVendorCertifications: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setVendorContract: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
-  startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   systemDetails: ["Auth.Forbidden", "SoftwareSystem.NotFound"],
   systems: ["Auth.Forbidden", "Projection.Building"],
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
   tarolMe: ["Auth.Tenant", "Auth.Required"],
-  unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   useFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
   vendors: ["Auth.Forbidden", "Projection.Building"],
-  withdrawCertificate: ["Auth.Forbidden", "Certificate.NotFound", "CertificateState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  withdrawCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "CertificateState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
 } as const;
 
 /** Typed calls over a client: `const api = tarol(client); await api.changes.createAuction({ reserve: 100 })`. */

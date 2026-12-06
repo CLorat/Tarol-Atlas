@@ -3402,6 +3402,7 @@
         "x-tarol-kind": "change",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Certificate.CertificateWithdrawn",
           "Certificate.NotFound",
           "CertificateState.NotAllowed",
           "Idempotency.DuplicateKey",
@@ -4679,6 +4680,7 @@
         "x-tarol-kind": "change",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Component.ComponentDecommissioned",
           "Component.NameTakenInSystem",
           "Component.NotFound",
           "ComponentState.NotAllowed",
@@ -5103,6 +5105,7 @@
         "x-tarol-kind": "change",
         "x-tarol-errors": [
           "Auth.Forbidden",
+          "Component.ComponentDecommissioned",
           "Component.NameTakenInSystem",
           "Component.NotFound",
           "Idempotency.DuplicateKey",
@@ -8390,6 +8393,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "Link.LinkRemoved",
           "Link.NotFound",
           "LinkState.NotAllowed",
           "Stream.VersionConflict"
@@ -9945,6 +9949,7 @@
           "Idempotency.KeyReused",
           "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
+          "SoftwareSystem.SystemRetired",
           "SoftwareSystemState.NotAllowed",
           "Stream.VersionConflict"
         ]
@@ -10368,6 +10373,7 @@
           "Idempotency.KeyReused",
           "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
+          "SoftwareSystem.SystemRetired",
           "SoftwareSystemState.NotAllowed",
           "Stream.VersionConflict"
         ]
@@ -10792,6 +10798,7 @@
           "Idempotency.KeyReused",
           "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
+          "SoftwareSystem.SystemRetired",
           "SoftwareSystemState.NotAllowed",
           "Stream.VersionConflict"
         ]
@@ -11004,6 +11011,7 @@
           "Idempotency.KeyReused",
           "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
+          "SoftwareSystem.SystemRetired",
           "Stream.VersionConflict"
         ]
       }
@@ -13538,8 +13546,12 @@
             "in": "query",
             "description": "One object\u0027s rows (the entity of an entity event, else the stream); repeat it for several objects in one list (at most 100)",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           },
           {
@@ -13612,6 +13624,8 @@
             "in": "query",
             "description": "The page size (1 to 200, default 50)",
             "schema": {
+              "maximum": 200,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
