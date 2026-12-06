@@ -26,10 +26,24 @@ eng/client.sh <this folder> <Tarol-Svelte>      # OpenAPI → ui/src/lib/api.ts
 when `@clorat/tarol` is upgraded.
 
 `net/` holds the generated context (`Landscape`, owned files listed in `tarol.generated.json`), its tests and a minimal host;
-the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.14 (`net/Directory.Build.props`), and so is `@clorat/tarol`; the host also uses Tarol.Audit of the same version
+the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.17 (`net/Directory.Build.props`), and so is `@clorat/tarol`; the host also uses Tarol.Audit of the same version
 (not part of the `Tarol` package).
 
 ## Run it
+
+With Aspire (no Docker needed): `eng/CatalogueAppHost` starts the host with the seed and the UI's dev server, and shows
+both in the Aspire dashboard.
+
+```bash
+(cd catalogue/ui && NODE_AUTH_TOKEN=<read:packages token> pnpm install)   # once, from the repository's root
+dotnet run --project eng/CatalogueAppHost                             # UI http://localhost:5174, API :5081, dashboard link in the output
+```
+
+The host restores Tarol from GitHub Packages (`net/nuget.config`, source `github`): give that source your user name and a
+token with `read:packages` in your user-level NuGet config (`packageSourceCredentials`), never in the repository. Ctrl-C
+stops both; the next run starts from the seed again.
+
+Or by hand, in two terminals:
 
 ```bash
 cd net && ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5080 \
