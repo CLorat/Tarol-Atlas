@@ -511,6 +511,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NotFound",
           "Stream.VersionConflict"
         ]
       }
@@ -855,6 +856,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "SoftwareSystem.NotFound",
           "Stream.VersionConflict"
         ]
       }
@@ -1912,6 +1914,7 @@
           "Account.NameTaken",
           "Account.NotFound",
           "Auth.Forbidden",
+          "Certificate.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "Stream.VersionConflict"
@@ -5730,7 +5733,8 @@
           "Component.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Vendor.NotFound"
         ]
       }
     },
@@ -7966,6 +7970,7 @@
         },
         "x-tarol-kind": "change",
         "x-tarol-errors": [
+          "Account.NotFound",
           "Auth.Forbidden",
           "Component.NotFound",
           "Idempotency.DuplicateKey",
@@ -8168,6 +8173,7 @@
         },
         "x-tarol-kind": "change",
         "x-tarol-errors": [
+          "Account.NotFound",
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -10563,7 +10569,8 @@
           "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystem.SystemRetired",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Vendor.NotFound"
         ]
       }
     },
@@ -14005,6 +14012,7 @@
       },
       "AddLink": {
         "required": [
+          "account",
           "source",
           "target",
           "kind",
@@ -14012,11 +14020,20 @@
           "protocol",
           "port",
           "transport",
-          "authentication",
-          "account"
+          "authentication"
         ],
         "type": "object",
         "properties": {
+          "account": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfAccount"
+              }
+            ]
+          },
           "source": {
             "$ref": "#/components/schemas/IdOfComponent"
           },
@@ -14073,16 +14090,6 @@
               },
               {
                 "$ref": "#/components/schemas/Authentication"
-              }
-            ]
-          },
-          "account": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/IdOfAccount"
               }
             ]
           }
@@ -14481,17 +14488,14 @@
       },
       "ChangeAccount": {
         "required": [
-          "kind",
           "system",
+          "kind",
           "directory",
           "owner",
           "description"
         ],
         "type": "object",
         "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/AccountKind"
-          },
           "system": {
             "oneOf": [
               {
@@ -14501,6 +14505,9 @@
                 "$ref": "#/components/schemas/IdOfSoftwareSystem"
               }
             ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AccountKind"
           },
           "directory": {
             "oneOf": [
@@ -14588,6 +14595,7 @@
       },
       "ChangeLink": {
         "required": [
+          "account",
           "source",
           "target",
           "kind",
@@ -14595,11 +14603,20 @@
           "protocol",
           "port",
           "transport",
-          "authentication",
-          "account"
+          "authentication"
         ],
         "type": "object",
         "properties": {
+          "account": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfAccount"
+              }
+            ]
+          },
           "source": {
             "$ref": "#/components/schemas/IdOfComponent"
           },
@@ -14656,16 +14673,6 @@
               },
               {
                 "$ref": "#/components/schemas/Authentication"
-              }
-            ]
-          },
-          "account": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/IdOfAccount"
               }
             ]
           }
@@ -14958,21 +14965,15 @@
       },
       "CreateAccount": {
         "required": [
+          "system",
           "name",
           "kind",
-          "system",
           "directory",
           "owner",
           "description"
         ],
         "type": "object",
         "properties": {
-          "name": {
-            "$ref": "#/components/schemas/AccountName"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/AccountKind"
-          },
           "system": {
             "oneOf": [
               {
@@ -14982,6 +14983,12 @@
                 "$ref": "#/components/schemas/IdOfSoftwareSystem"
               }
             ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/AccountName"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AccountKind"
           },
           "directory": {
             "oneOf": [
@@ -16009,15 +16016,12 @@
       },
       "SetAccountCredential": {
         "required": [
-          "credential",
           "certificate",
+          "credential",
           "rotationDays"
         ],
         "type": "object",
         "properties": {
-          "credential": {
-            "$ref": "#/components/schemas/Credential"
-          },
           "certificate": {
             "oneOf": [
               {
@@ -16027,6 +16031,9 @@
                 "$ref": "#/components/schemas/IdOfCertificate"
               }
             ]
+          },
+          "credential": {
+            "$ref": "#/components/schemas/Credential"
           },
           "rotationDays": {
             "oneOf": [

@@ -136,6 +136,7 @@ command DecommissionComponent on Component {
 
 command SetComponentVendor on Component {
   vendor: Vendor?
+  reads Vendor at input.vendor
   guard active: state == Active raises ComponentDecommissioned
   emits VendorSet { vendor <- input.vendor }
 }

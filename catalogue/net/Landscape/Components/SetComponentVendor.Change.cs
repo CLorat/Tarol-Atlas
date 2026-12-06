@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/components/{component}/set-component-vendor")]
-public sealed partial record SetComponentVendor(Id<Component> Component, Option<Id<Vendor>> Vendor) : IChange<Component>, IValidatable
+public sealed partial record SetComponentVendor(Id<Component> Component, [Read] Option<Id<Vendor>> Vendor) : IChange<Component>, IValidatable
 {
     public Result Execute(Component component, ChangeContext context) => component.SetComponentVendor(Vendor);
 }

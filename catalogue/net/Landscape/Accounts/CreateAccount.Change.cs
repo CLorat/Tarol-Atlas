@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/accounts")]
-public sealed partial record CreateAccount(AccountName Name, AccountKind Kind, Option<Id<SoftwareSystem>> System, Option<DirectoryName> Directory, Option<Owner> Owner, Option<Description> Description) : ICreation<Account>, IValidatable
+public sealed partial record CreateAccount([Read] Option<Id<SoftwareSystem>> System, AccountName Name, AccountKind Kind, Option<DirectoryName> Directory, Option<Owner> Owner, Option<Description> Description) : ICreation<Account>, IValidatable
 {
     public Result<Account> Execute(ChangeContext context) => Account.CreateAccount(Name, Kind, System, Directory, Owner, Description, context.Now);
 }

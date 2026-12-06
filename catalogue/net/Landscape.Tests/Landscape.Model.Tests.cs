@@ -136,9 +136,9 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(api, db, LinkKind.ReadsWrites, Option.None, new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, null, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddLink(Option.None, api, db, LinkKind.ReadsWrites, Option.None, new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, null), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddLink: {outcome4.Result}");
-        var outcome5 = await test.When(new AddLink(api, db, LinkKind.ReadsWrites, Option.None, Option.None, Option.None, null, null, Option.None), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, api, db, LinkKind.ReadsWrites, Option.None, Option.None, Option.None, null, null), Actor.User("erik"));
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error LinkState.NotAllowed");
         Assert.Equal("LinkState.NotAllowed", Assert.IsType<Error>(violation5).Code);
     }
@@ -157,11 +157,11 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(api, db, LinkKind.Reads, Option.None, Option.None, Option.None, null, null, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddLink(Option.None, api, db, LinkKind.Reads, Option.None, Option.None, Option.None, null, null), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddLink: {outcome4.Result}");
         var outcome5 = await test.When(new RemoveLink(api, db, LinkKind.Reads), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given RemoveLink: {outcome5.Result}");
-        var outcome6 = await test.When(new AddLink(api, db, LinkKind.Reads, new Purpose("orders"), Option.None, Option.None, null, null, Option.None), Actor.User("erik"));
+        var outcome6 = await test.When(new AddLink(Option.None, api, db, LinkKind.Reads, new Purpose("orders"), Option.None, Option.None, null, null), Actor.User("erik"));
         var linkAdded6 = Assert.Single(outcome6.Events.OfType<Link.LinkAdded>());
         Assert.Equal("orders", linkAdded6.Purpose.GetValueOrThrow().Value);
     }
@@ -180,11 +180,11 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(api, db, LinkKind.Reads, Option.None, Option.None, Option.None, null, null, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddLink(Option.None, api, db, LinkKind.Reads, Option.None, Option.None, Option.None, null, null), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddLink: {outcome4.Result}");
         var outcome5 = await test.When(new RemoveLink(api, db, LinkKind.Reads), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given RemoveLink: {outcome5.Result}");
-        var outcome6 = await test.When(new ChangeLink(api, db, LinkKind.Reads, Option.None, new Protocol("TCP/5432"), Option.None, null, null, Option.None), Actor.User("erik"));
+        var outcome6 = await test.When(new ChangeLink(Option.None, api, db, LinkKind.Reads, Option.None, new Protocol("TCP/5432"), Option.None, null, null), Actor.User("erik"));
         Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error LinkRemoved");
         Assert.Equal(LinkErrors.LinkRemoved, Assert.IsType<Error>(violation6).Code);
     }
@@ -200,7 +200,7 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddLink(api, api, LinkKind.Calls, Option.None, Option.None, Option.None, null, null, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddLink(Option.None, api, api, LinkKind.Calls, Option.None, Option.None, Option.None, null, null), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SelfLink");
         Assert.Equal(LinkErrors.SelfLink, Assert.IsType<Error>(violation3).Code);
     }
@@ -479,7 +479,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new CreateAccount(new AccountName("svc-shop-api"), AccountKind.Service, shop, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new CreateAccount(shop, new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given CreateAccount: {outcome2.Result}");
         var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
@@ -488,7 +488,7 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
         var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(api, db, LinkKind.ReadsWrites, Option.None, new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Authentication.ServiceAccount, account), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(account, api, db, LinkKind.ReadsWrites, Option.None, new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Authentication.ServiceAccount), Actor.User("erik"));
         var linkAdded5 = Assert.Single(outcome5.Events.OfType<Link.LinkAdded>());
         Assert.Equal(5432, linkAdded5.Port.GetValueOrThrow().Value);
         Assert.Equal(Transport.Tcp, linkAdded5.Transport);
@@ -501,10 +501,10 @@ public sealed class LandscapeModelTests
     public async Task AccountNameIsUnique()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new CreateAccount(new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new CreateAccount(Option.None, new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given CreateAccount: {outcome1.Result}");
         var account = (Id<Account>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new CreateAccount(new AccountName("SVC-Shop-API"), AccountKind.Api, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new CreateAccount(Option.None, new AccountName("SVC-Shop-API"), AccountKind.Api, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(AccountErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
     }
@@ -517,16 +517,16 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new RegisterCertificate(new CertificateSubject("CN=svc-erp-batch"), CertificateKind.Client, Option.None, Option.None, new DateOnly(2027, 6, 30), Renewal.Manual, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterCertificate: {outcome1.Result}");
         var cert = (Id<Certificate>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new CreateAccount(new AccountName("svc-erp-batch"), AccountKind.Service, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new CreateAccount(Option.None, new AccountName("svc-erp-batch"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given CreateAccount: {outcome2.Result}");
         var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new SetAccountCredential(account, Credential.Certificate, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new SetAccountCredential(account, Option.None, Credential.Certificate, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error CertificateMissing");
         Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == AccountErrors.CertificateMissing);
-        var outcome4 = await test.When(new SetAccountCredential(account, Credential.Password, cert, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new SetAccountCredential(account, cert, Credential.Password, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error CertificateNotUsed");
         Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == AccountErrors.CertificateNotUsed);
-        var outcome5 = await test.When(new SetAccountCredential(account, Credential.Certificate, cert, new RotationDays(365)), Actor.User("erik"));
+        var outcome5 = await test.When(new SetAccountCredential(account, cert, Credential.Certificate, new RotationDays(365)), Actor.User("erik"));
         var credentialSet5 = Assert.Single(outcome5.Events.OfType<Account.CredentialSet>());
         Assert.Equal(cert, credentialSet5.Certificate);
     }
@@ -537,7 +537,7 @@ public sealed class LandscapeModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new CreateAccount(new AccountName("svc-crm-api"), AccountKind.Service, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new CreateAccount(Option.None, new AccountName("svc-crm-api"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given CreateAccount: {outcome1.Result}");
         var account = (Id<Account>)outcome1.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));

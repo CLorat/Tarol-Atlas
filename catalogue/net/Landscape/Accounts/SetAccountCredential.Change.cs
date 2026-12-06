@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>How the account proves itself. A certificate credential names its certificate, no other does.</summary>
 [Endpoint("POST /api/accounts/{account}/set-account-credential")]
-public sealed partial record SetAccountCredential(Id<Account> Account, Credential Credential, Option<Id<Certificate>> Certificate, Option<RotationDays> RotationDays) : IChange<Account>, IValidatable
+public sealed partial record SetAccountCredential(Id<Account> Account, [Read] Option<Id<Certificate>> Certificate, Credential Credential, Option<RotationDays> RotationDays) : IChange<Account>, IValidatable
 {
     public Result Execute(Account account, ChangeContext context) => account.SetAccountCredential(Credential, Certificate, RotationDays);
 }

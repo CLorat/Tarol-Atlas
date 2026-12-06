@@ -61,6 +61,7 @@ command CreateAccount creates Account {
   name: AccountName
   kind: AccountKind
   system: SoftwareSystem?
+  reads SoftwareSystem at input.system
   directory: DirectoryName?
   owner: Owner?
   description: Description?
@@ -83,6 +84,7 @@ command RenameAccount on Account {
 command ChangeAccount on Account {
   kind: AccountKind
   system: SoftwareSystem?
+  reads SoftwareSystem at input.system
   directory: DirectoryName?
   owner: Owner?
   description: Description?
@@ -99,6 +101,7 @@ command ChangeAccount on Account {
 command SetAccountCredential on Account {
   credential: Credential
   certificate: Certificate?
+  reads Certificate at input.certificate
   rotationDays: RotationDays?
   guard certificateNamed: input.credential != Credential.Certificate or input.certificate != null raises CertificateMissing at certificate
   guard certificateUsed: input.credential == Credential.Certificate or input.certificate == null raises CertificateNotUsed at certificate

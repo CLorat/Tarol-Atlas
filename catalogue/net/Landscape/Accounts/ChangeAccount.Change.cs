@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/accounts/{account}/change-account")]
-public sealed partial record ChangeAccount(Id<Account> Account, AccountKind Kind, Option<Id<SoftwareSystem>> System, Option<DirectoryName> Directory, Option<Owner> Owner, Option<Description> Description) : IChange<Account>, IValidatable
+public sealed partial record ChangeAccount(Id<Account> Account, [Read] Option<Id<SoftwareSystem>> System, AccountKind Kind, Option<DirectoryName> Directory, Option<Owner> Owner, Option<Description> Description) : IChange<Account>, IValidatable
 {
     public Result Execute(Account account, ChangeContext context) => account.ChangeAccount(Kind, System, Directory, Owner, Description);
 }

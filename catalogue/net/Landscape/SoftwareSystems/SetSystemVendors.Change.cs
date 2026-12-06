@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>Who makes or provides the system and who supports it (the prototype's `vendor` and `support-by`).</summary>
 [Endpoint("POST /api/software-systems/{softwareSystem}/set-system-vendors")]
-public sealed partial record SetSystemVendors(Id<SoftwareSystem> SoftwareSystem, Option<Id<Vendor>> Vendor, IReadOnlyList<Id<Vendor>> SupportBy) : IChange<SoftwareSystem>, IValidatable
+public sealed partial record SetSystemVendors(Id<SoftwareSystem> SoftwareSystem, [Read] Option<Id<Vendor>> Vendor, IReadOnlyList<Id<Vendor>> SupportBy) : IChange<SoftwareSystem>, IValidatable
 {
     public Result Execute(SoftwareSystem softwareSystem, ChangeContext context) => softwareSystem.SetSystemVendors(Vendor, SupportBy);
 }

@@ -1,6 +1,6 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch, which has CLorat/Tarol-Language#4, plus D-33 `unique` and D-34 copied columns; switch back once they are merged), built against Tarol-Net 0.1.0-preview.13 with warnings as errors, its 37 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch, which has CLorat/Tarol-Language#4, plus D-33 `unique` and D-34 copied columns; switch back once they are merged), built against Tarol-Net 0.1.0-preview.14 (until it is published: a local pack of CLorat/Tarol-Net#160) with warnings as errors, its 37 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
@@ -181,8 +181,11 @@ hosting, support, supplier, contractor), the contract (end, notice period as `30
 processing agreement is signed, certifications. A former vendor keeps its history. Which systems and components a vendor
 makes or supports is on the system and the component, so the vendor's list derives it.
 
-None of the new references is checked to exist when written: `[Read]` takes only a required id (Tarol-Net N-21,
-[request 06](upstream/tarol-net-06-read-optional.md)). The UI shows an unknown id as it is.
+Every new single reference is checked to exist when written (`reads X at input.x` on an optional input, Tarol-Net
+0.1.0-preview.14's `[Read] Option<Id<X>>`, [request 06](upstream/tarol-net-06-read-optional.md)): a link's account, an
+account's system and certificate, a system's and a component's vendor. None is fine; an unknown id is 422 `X.NotFound`
+**[verified in the running host: no account 201, an unknown one 422 `Account.NotFound`]**. Lists of references (a
+system's supporting vendors, a certificate's components) are not checked: `[Read]` takes one id.
 
 **Copied names (Tarol-Language D-34).** The server's lists carry the referenced names: components `systemName`, links
 `sourceName`, `sourceSystem` (a copy of the component list's copy), `targetName`, `targetSystem`; a rename re-copies them in
@@ -203,7 +206,7 @@ from its snapshot, because protection inheritance and the findings need the whol
 | [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | **done**: `[From<TRow>]` in Tarol-Net 0.1.0-preview.13, `system.name` in Tarol-Language D-34; used by the Links list |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
 | [Tarol-Net 04](upstream/tarol-net-04-history.md) | the change log shows memberless events (lifecycle steps), is in the OpenAPI document, takes several targets | **done** in Tarol-Net 0.1.0-preview.13: lifecycle steps in the history, rows typed by the generated `AuditRow`, one request for up to 100 targets (written by hand: Tarol-Svelte 03, Tarol-Net 05) |
-| [Tarol-Svelte 03](upstream/tarol-svelte-03-array-query.md) | an array query value sent as repeated keys | open; `history.ts` writes `target=a&target=b` itself, set filters can't be sent; the generated client doesn't typecheck an array filter member, so the server lists have no filter on `roles`, `supportBy`, `installedOn` (the browser filters them) |
-| [Tarol-Net 05](upstream/tarol-net-05-openapi-details.md) | the history's `target` as an array, a copied column required in the row schema, items of a list of ids | open; the list-of-ids items are fixed on Tarol-Net's branch (unreleased), the client was generated from a local pack of it |
-| [Tarol-Net 06](upstream/tarol-net-06-read-optional.md) (N-21) | `[Read]` on an optional reference | open; the new references (account, vendor, certificate, an account's system) are not checked to exist |
+| [Tarol-Svelte 03](upstream/tarol-svelte-03-array-query.md) | an array query value sent as repeated keys | **done** in Tarol-Svelte 0.1.0-preview.14 (CLorat/Tarol-Svelte#77); once it is published, the server lists get their set filters back (`roles`, `supportBy`, `installedOn`) and `history.ts` drops its own query string |
+| [Tarol-Net 05](upstream/tarol-net-05-openapi-details.md) | the history's `target` as an array, a copied column required in the row schema, items of a list of ids | item 3 (list-of-ids items) **done** in Tarol-Net 0.1.0-preview.14; items 1 and 2 open |
+| [Tarol-Net 06](upstream/tarol-net-06-read-optional.md) (N-21) | `[Read]` on an optional reference | **done** in Tarol-Net 0.1.0-preview.14 (CLorat/Tarol-Net#160) and Tarol-Language (`reads` at an optional input); the catalogue reads its optional references |
 | [Tarol-Svelte 02](upstream/tarol-svelte-02-graph.md) | a graph component: layered layout, boxes as links, arrows as a list | **done**: `Graph` and `graphLayout` in Tarol-Svelte 0.1.0-preview.13; `graph.ts` keeps only what an arrow stands for, the layout is gone. A box's border no longer shows its worst finding (the findings count is coloured instead) |

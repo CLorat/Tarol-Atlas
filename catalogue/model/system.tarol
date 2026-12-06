@@ -147,6 +147,7 @@ command UnlinkSystemDocumentation on SoftwareSystem {
 /// Who makes or provides the system and who supports it (the prototype's `vendor` and `support-by`).
 command SetSystemVendors on SoftwareSystem {
   vendor: Vendor?
+  reads Vendor at input.vendor
   supportBy: List<Vendor>
   guard notRetired: state != Retired raises SystemRetired
   emits VendorsSet { vendor <- input.vendor  supportBy <- input.supportBy }

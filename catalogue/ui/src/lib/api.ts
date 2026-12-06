@@ -72,6 +72,7 @@ export interface AddComponent {
 }
 
 export interface AddLink {
+  account: IdOfAccount | null;
   source: IdOfComponent;
   target: IdOfComponent;
   kind: LinkKind;
@@ -80,7 +81,6 @@ export interface AddLink {
   port: Port | null;
   transport: Transport | null;
   authentication: Authentication | null;
-  account: IdOfAccount | null;
 }
 
 export interface AddMajor {
@@ -159,8 +159,8 @@ export interface CertificatesRow {
 export type Certification = string;
 
 export interface ChangeAccount {
-  kind: AccountKind;
   system: IdOfSoftwareSystem | null;
+  kind: AccountKind;
   directory: DirectoryName | null;
   owner: Owner | null;
   description: Description | null;
@@ -179,6 +179,7 @@ export interface ChangeComponentKind {
 }
 
 export interface ChangeLink {
+  account: IdOfAccount | null;
   source: IdOfComponent;
   target: IdOfComponent;
   kind: LinkKind;
@@ -187,7 +188,6 @@ export interface ChangeLink {
   port: Port | null;
   transport: Transport | null;
   authentication: Authentication | null;
-  account: IdOfAccount | null;
 }
 
 export interface ChangeSystemOwner {
@@ -243,9 +243,9 @@ export type Contact = string;
 export type ContractId = string;
 
 export interface CreateAccount {
+  system: IdOfSoftwareSystem | null;
   name: AccountName;
   kind: AccountKind;
-  system: IdOfSoftwareSystem | null;
   directory: DirectoryName | null;
   owner: Owner | null;
   description: Description | null;
@@ -476,8 +476,8 @@ export type SerialNumber = string;
 export type ServiceLevel = string;
 
 export interface SetAccountCredential {
-  credential: Credential;
   certificate: IdOfCertificate | null;
+  credential: Credential;
   rotationDays: RotationDays | null;
 }
 
@@ -632,7 +632,7 @@ export type AddComponentCode = "Auth.Forbidden" | "Component.NameTakenInSystem" 
 export type AddComponentInput = AddComponent;
 
 /** The codes AddLink answers with, as the backend declares them (x-tarol-errors). */
-export type AddLinkCode = "Auth.Forbidden" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Link.SelfLink" | "LinkState.NotAllowed" | "Stream.VersionConflict";
+export type AddLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Link.SelfLink" | "LinkState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of AddLink. */
 export type AddLinkInput = AddLink;
@@ -674,7 +674,7 @@ export type CertificatesQuery = {
 };
 
 /** The codes ChangeAccount answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type ChangeAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
 
 /** The input of ChangeAccount. */
 export type ChangeAccountInput = { readonly account: AccountId } & ChangeAccount;
@@ -692,7 +692,7 @@ export type ChangeComponentKindCode = "Auth.Forbidden" | "Component.ComponentDec
 export type ChangeComponentKindInput = { readonly component: ComponentId } & ChangeComponentKind;
 
 /** The codes ChangeLink answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Link.LinkRemoved" | "Link.NotFound" | "Stream.VersionConflict";
+export type ChangeLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Link.LinkRemoved" | "Link.NotFound" | "Stream.VersionConflict";
 
 /** The input of ChangeLink. */
 export type ChangeLinkInput = ChangeLink;
@@ -742,7 +742,7 @@ export type ComponentsQuery = {
 };
 
 /** The codes CreateAccount answers with, as the backend declares them (x-tarol-errors). */
-export type CreateAccountCode = "Account.NameTaken" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type CreateAccountCode = "Account.NameTaken" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
 
 /** The input of CreateAccount. */
 export type CreateAccountInput = CreateAccount;
@@ -950,7 +950,7 @@ export type RotateAccountCredentialCode = "Account.AccountDisabled" | "Account.N
 export type RotateAccountCredentialInput = { readonly account: AccountId } & RotateAccountCredential;
 
 /** The codes SetAccountCredential answers with, as the backend declares them (x-tarol-errors). */
-export type SetAccountCredentialCode = "Account.CertificateMissing" | "Account.CertificateNotUsed" | "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type SetAccountCredentialCode = "Account.CertificateMissing" | "Account.CertificateNotUsed" | "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Certificate.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of SetAccountCredential. */
 export type SetAccountCredentialInput = { readonly account: AccountId } & SetAccountCredential;
@@ -962,7 +962,7 @@ export type SetCertificateInstallationsCode = "Auth.Forbidden" | "Certificate.Ce
 export type SetCertificateInstallationsInput = { readonly certificate: CertificateId } & SetCertificateInstallations;
 
 /** The codes SetComponentVendor answers with, as the backend declares them (x-tarol-errors). */
-export type SetComponentVendorCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type SetComponentVendorCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound";
 
 /** The input of SetComponentVendor. */
 export type SetComponentVendorInput = { readonly component: ComponentId } & SetComponentVendor;
@@ -980,7 +980,7 @@ export type SetEndOfSupportCode = "Auth.Forbidden" | "Framework.NameTaken" | "Fr
 export type SetEndOfSupportInput = { readonly framework: FrameworkId } & SetEndOfSupport;
 
 /** The codes SetSystemVendors answers with, as the backend declares them (x-tarol-errors). */
-export type SetSystemVendorsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+export type SetSystemVendorsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict" | "Vendor.NotFound";
 
 /** The input of SetSystemVendors. */
 export type SetSystemVendorsInput = { readonly softwareSystem: SoftwareSystemId } & SetSystemVendors;
@@ -1416,21 +1416,21 @@ export const errors = {
   accountDetails: ["Account.NotFound", "Auth.Forbidden"],
   accounts: ["Auth.Forbidden", "Projection.Building"],
   addComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
-  addLink: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
+  addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],
   certificates: ["Auth.Forbidden", "Projection.Building"],
-  changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   changeCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  changeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
+  changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
-  createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   decommissionComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
@@ -1460,12 +1460,12 @@ export const errors = {
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  setAccountCredential: ["Account.CertificateMissing", "Account.CertificateNotUsed", "Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setAccountCredential: ["Account.CertificateMissing", "Account.CertificateNotUsed", "Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setCertificateInstallations: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  setComponentVendor: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setComponentVendor: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   setDataProcessingAgreement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setEndOfSupport: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Framework.UnknownMajor", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
   setVendorCertifications: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setVendorContract: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],

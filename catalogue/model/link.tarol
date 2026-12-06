@@ -62,6 +62,7 @@ command AddLink on Link key (input.source, input.target, input.kind) orStart {
   transport: Transport?
   authentication: Authentication?
   account: Account?
+  reads Account at input.account
   reads Component at input.source
   reads Component at input.target
   transitions New, Removed -> Active
@@ -86,6 +87,7 @@ command ChangeLink on Link key (input.source, input.target, input.kind) {
   transport: Transport?
   authentication: Authentication?
   account: Account?
+  reads Account at input.account
   guard active: state == Active raises LinkRemoved
   emits LinkChanged {
     purpose <- input.purpose

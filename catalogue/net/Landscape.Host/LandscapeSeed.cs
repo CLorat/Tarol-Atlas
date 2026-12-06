@@ -82,7 +82,7 @@ public static class LandscapeSeed
             systems[name] = system;
             if (s.TryGetProperty("vendor", out _) || s.TryGetProperty("support-by", out _))
             {
-                await Change(new SetSystemVendors(system, Text(s, "vendor", v => VendorOf(v, name)), Strings(s, "support-by", v => VendorOf(v, name))), name);
+                await Change(new SetSystemVendors(SoftwareSystem: system, Vendor: Text(s, "vendor", v => VendorOf(v, name)), SupportBy: Strings(s, "support-by", v => VendorOf(v, name))), name);
             }
             if (s.TryGetProperty("documentation", out var docs))
             {
@@ -97,7 +97,7 @@ public static class LandscapeSeed
                     Enum.Parse<ComponentKind>(c.GetProperty("kind").GetString()!), Text(c, "description", v => V(Description.Create(v)))), where);
                 components[where] = component;
                 if (c.TryGetProperty("vendor", out var maker))
-                    await Change(new SetComponentVendor(component, VendorOf(maker.GetString()!, where)), where);
+                    await Change(new SetComponentVendor(Component: component, Vendor: VendorOf(maker.GetString()!, where)), where);
                 if (c.TryGetProperty("frameworks", out var uses))
                 {
                     foreach (var u in uses.EnumerateArray())
@@ -142,16 +142,16 @@ public static class LandscapeSeed
         foreach (var a in root.GetProperty("accounts").EnumerateArray())
         {
             var name = a.GetProperty("name").GetString()!;
-            var id = (Id<Account>)await Create(new CreateAccount(V(AccountName.Create(name)), Enum.Parse<AccountKind>(a.GetProperty("kind").GetString()!),
-                Text(a, "system", x => systems.TryGetValue(x, out var sys) ? sys : throw new InvalidOperationException($"{name}: unknown system {x}")),
-                Text(a, "directory", x => V(DirectoryName.Create(x))), Text(a, "owner", x => V(Owner.Create(x))),
-                Text(a, "description", x => V(Description.Create(x)))), name);
+            var id = (Id<Account>)await Create(new CreateAccount(Name: V(AccountName.Create(name)), Kind: Enum.Parse<AccountKind>(a.GetProperty("kind").GetString()!),
+                System: Text(a, "system", x => systems.TryGetValue(x, out var sys) ? sys : throw new InvalidOperationException($"{name}: unknown system {x}")),
+                Directory: Text(a, "directory", x => V(DirectoryName.Create(x))), Owner: Text(a, "owner", x => V(Owner.Create(x))),
+                Description: Text(a, "description", x => V(Description.Create(x)))), name);
             accounts[name] = id;
             if (Enumerated<Credential>(a, "credential") is { } credential)
             {
-                await Change(new SetAccountCredential(id, credential,
-                    Text(a, "certificate", x => certificates.TryGetValue(x, out var cert) ? cert : throw new InvalidOperationException($"{name}: unknown certificate {x}")),
-                    a.TryGetProperty("rotation-days", out var days) ? V(RotationDays.Create(days.GetInt32())) : Option.None), name);
+                await Change(new SetAccountCredential(Account: id, Credential: credential,
+                    Certificate: Text(a, "certificate", x => certificates.TryGetValue(x, out var cert) ? cert : throw new InvalidOperationException($"{name}: unknown certificate {x}")),
+                    RotationDays: a.TryGetProperty("rotation-days", out var days) ? V(RotationDays.Create(days.GetInt32())) : Option.None), name);
             }
             if (Day(a, "rotated-on") is { } rotated) await Change(new RotateAccountCredential(id, rotated), name);
             if (a.TryGetProperty("state", out var state) && state.GetString() == "Disabled") await Change(new DisableAccount(id), name);
@@ -176,11 +176,11 @@ public static class LandscapeSeed
         {
             var target = n.GetProperty("target").GetString()!;
             if (!components.TryGetValue(target, out var to)) throw new InvalidOperationException($"{where}: unknown target {target}");
-            await Change(new AddLink(source, to, Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
-                Text(n, "purpose", v => V(Purpose.Create(v))), Text(n, "protocol", v => V(Protocol.Create(v))),
-                n.TryGetProperty("port", out var port) ? V(Port.Create(port.GetInt32())) : Option.None,
-                Enumerated<Transport>(n, "transport"), Enumerated<Authentication>(n, "authentication"),
-                Text(n, "account", v => accounts.TryGetValue(v, out var account) ? account : throw new InvalidOperationException($"{where}: unknown account {v}"))),
+            await Change(new AddLink(Source: source, Target: to, Kind: Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
+                Purpose: Text(n, "purpose", v => V(Purpose.Create(v))), Protocol: Text(n, "protocol", v => V(Protocol.Create(v))),
+                Port: n.TryGetProperty("port", out var port) ? V(Port.Create(port.GetInt32())) : Option.None,
+                Transport: Enumerated<Transport>(n, "transport"), Authentication: Enumerated<Authentication>(n, "authentication"),
+                Account: Text(n, "account", v => accounts.TryGetValue(v, out var account) ? account : throw new InvalidOperationException($"{where}: unknown account {v}"))),
                 $"{where} -> {target}");
         }
     }
