@@ -1955,6 +1955,18 @@
             }
           },
           {
+            "name": "installedOn",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s installed_on; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
             "name": "state",
             "in": "query",
             "description": "Equal to the row\u0027s state; absent: any",
@@ -11052,6 +11064,18 @@
             }
           },
           {
+            "name": "supportBy",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s support_by; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
             "name": "state",
             "in": "query",
             "description": "Equal to the row\u0027s state; absent: any",
@@ -11301,6 +11325,25 @@
         ],
         "operationId": "Vendors",
         "parameters": [
+          {
+            "name": "roles",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s roles; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "Maker",
+                  "SaasProvider",
+                  "Hosting",
+                  "Support",
+                  "Supplier",
+                  "Contractor"
+                ],
+                "type": "string"
+              }
+            }
+          },
           {
             "name": "dpa",
             "in": "query",

@@ -20,4 +20,4 @@ public enum VendorsSort { Name }
 
 /// <summary>Every vendor.</summary>
 [Endpoint("GET /api/vendors")]
-public sealed record Vendors(bool? Dpa, VendorState? State, VendorsSort Sort = VendorsSort.Name) : IQuery<VendorsRow>;
+public sealed record Vendors(VendorRole[]? Roles, bool? Dpa, VendorState? State, VendorsSort Sort = VendorsSort.Name) : IQuery<VendorsRow>;

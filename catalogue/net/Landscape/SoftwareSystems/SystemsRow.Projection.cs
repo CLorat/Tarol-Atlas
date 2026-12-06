@@ -23,4 +23,4 @@ public enum SystemsSort { Name }
 
 /// <summary>Every system of the landscape.</summary>
 [Endpoint("GET /api/systems")]
-public sealed record Systems(ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, Guid? Vendor, SoftwareSystemState? State, SystemsSort Sort = SystemsSort.Name) : IQuery<SystemsRow>;
+public sealed record Systems(ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, Guid? Vendor, Guid[]? SupportBy, SoftwareSystemState? State, SystemsSort Sort = SystemsSort.Name) : IQuery<SystemsRow>;

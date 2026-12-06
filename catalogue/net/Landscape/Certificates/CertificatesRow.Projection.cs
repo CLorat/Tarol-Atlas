@@ -17,4 +17,4 @@ public enum CertificatesSort { Subject, Expires }
 
 /// <summary>Every certificate, the next to expire first.</summary>
 [Endpoint("GET /api/certificates")]
-public sealed record Certificates(CertificateKind? Kind, Renewal? Renewal, CertificateState? State, CertificatesSort Sort = CertificatesSort.Expires) : IQuery<CertificatesRow>;
+public sealed record Certificates(CertificateKind? Kind, Renewal? Renewal, Guid[]? InstalledOn, CertificateState? State, CertificatesSort Sort = CertificatesSort.Expires) : IQuery<CertificatesRow>;

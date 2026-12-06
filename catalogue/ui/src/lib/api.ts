@@ -661,6 +661,8 @@ export type CertificatesQuery = {
   readonly kind?: "Server" | "Client" | "Signing" | "Authority" | undefined;
   /** Equal to the row's renewal; absent: any */
   readonly renewal?: "Manual" | "Automatic" | undefined;
+  /** A value (repeat the key for more) in the row's installed_on; absent: any */
+  readonly installedOn?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Withdrawn" | undefined;
   /** The order (default Expires); the id breaks ties */
@@ -1019,6 +1021,8 @@ export type SystemsQuery = {
   readonly availability?: "Normal" | "High" | "VeryHigh" | undefined;
   /** Equal to the row's vendor; absent: any */
   readonly vendor?: string | undefined;
+  /** A value (repeat the key for more) in the row's support_by; absent: any */
+  readonly supportBy?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Planned" | "Live" | "Retiring" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1079,6 +1083,8 @@ export type VendorsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Vendors. */
 export type VendorsQuery = {
+  /** A value (repeat the key for more) in the row's roles; absent: any */
+  readonly roles?: readonly ("Maker" | "SaasProvider" | "Hosting" | "Support" | "Supplier" | "Contractor")[] | undefined;
   /** Equal to the row's dpa; absent: any */
   readonly dpa?: boolean | undefined;
   /** Equal to the row's state; absent: any */

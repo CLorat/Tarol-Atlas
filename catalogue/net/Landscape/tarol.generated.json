@@ -19,7 +19,7 @@
     "Certificates/Certificate.Events.cs": "252991d8ef7df480ed88241e2f3c04e8720b1101ba8f6fcf531c75553466c89a",
     "Certificates/CertificateDetails.View.cs": "4bf9fd3c369261db160ff7ed55fe61a4f2bfec0bb8218adc4f07513499606cc0",
     "Certificates/CertificateState.Lifecycle.cs": "8c39ab32b039c569cb85c85326ce7cecb332cca37036269e0b083d1fa06790ab",
-    "Certificates/CertificatesRow.Projection.cs": "1b6195d1884dc0366b21afe8416b3cbcb353a9d692d5788ece50db0e3583920e",
+    "Certificates/CertificatesRow.Projection.cs": "69a5e670c2b47981edb322825aae28cc4dc04b6faad7b1cc2ed80acab0e9497e",
     "Certificates/ChangeCertificate.Change.cs": "0909a6fb8f9d78edcc8f8689c6af6baafffe6d1abd1d0595005d0b542a832fe7",
     "Certificates/RegisterCertificate.Change.cs": "14478a767180619ab36284b5a323765d7e6b6c1866d872aed36e87f044025b37",
     "Certificates/RenewCertificate.Change.cs": "a9223f206070d38d9ed11988059f5e02bf414d58279c0de176c96d23b6c8a2a3",
@@ -104,7 +104,7 @@
     "SoftwareSystems/SoftwareSystemState.Lifecycle.cs": "207ffdfafc30df0b85abca81d20b735052bc7e3ed7b77e2c4c02a57795c0f0ac",
     "SoftwareSystems/StartRetiringSystem.Change.cs": "6efcf7af09083d54e6ae909f403184b2dfcf9592287d8931f2ead5c696bc1d9d",
     "SoftwareSystems/SystemDetails.View.cs": "eaf470256b040c5543f9c1e81c251080103ac5768870ab9578c21562504d7d7d",
-    "SoftwareSystems/SystemsRow.Projection.cs": "3e80a827ed408e6560bca83ffb6621c4b5d4c25c97d15ad54ffddca00db8b951",
+    "SoftwareSystems/SystemsRow.Projection.cs": "c67cae255633b4c371259f3fc4e82c9468b27bd22df3f3bdd5287d11e7228d69",
     "SoftwareSystems/UnlinkSystemDocumentation.Change.cs": "dc94e0c4f58473cacdb8a76ad7ff760313606e3b01755a3c02a98a2de081b85f",
     "Vendors/ChangeVendor.Change.cs": "44e2705b0ef3fe0c36de2a7725e2be1fd0ef96bc14bd3a540bae6f4453d62f80",
     "Vendors/EndVendor.Change.cs": "942e2b2703256705baa4fd7a4aabd7967cc1b19277f0301e5d3ce98cbe608ffb",
@@ -119,6 +119,6 @@
     "Vendors/Vendor.Events.cs": "5c566529ecf460591aabbf33dc034634c3bca62f0b1391584d9f83d472174adf",
     "Vendors/VendorDetails.View.cs": "49c22736de0a4c4a22f7c55636fd88785306f7bf9ac2efa7fbdd9a978bf1413b",
     "Vendors/VendorState.Lifecycle.cs": "1cfa27f0627d67dd0272fbd1e72d623ea1e21c54807d8267dfd6c670716dbd53",
-    "Vendors/VendorsRow.Projection.cs": "1b80df1d03d6be3ccf6626e53db0b48af24ca22703bdebe12ab86a512a6af9cc"
+    "Vendors/VendorsRow.Projection.cs": "c6c03916649c5191bb47ffa80f549440b5570fd6ef6f8ed835db3f1d38e4bca2"
   }
 }

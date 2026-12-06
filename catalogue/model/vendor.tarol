@@ -142,5 +142,5 @@ view VendorDetails of Vendor {
 /// Every vendor.
 list Vendors of Vendor {
   columns name sort default, roles, owner, contractEnds, notice, dpa, certifications, state
-  filter dpa, state
+  filter roles, dpa, state
 }

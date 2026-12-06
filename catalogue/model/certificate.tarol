@@ -107,5 +107,5 @@ view CertificateDetails of Certificate {
 /// Every certificate, the next to expire first.
 list Certificates of Certificate {
   columns subject sort, kind, issuer, expires sort default, renewal, owner, installedOn, state
-  filter kind, renewal, state
+  filter kind, renewal, installedOn, state
 }
