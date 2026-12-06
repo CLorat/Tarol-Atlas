@@ -47,10 +47,8 @@
             (params.length === 1 ? params[0] : undefined))?.[0];
         return param && id !== undefined ? { [param]: id } : {};
     };
-    // the view as plain values: CommandForm (0.1.0-preview.16) copies them with structuredClone, which refuses the Svelte
-    // proxy a query keeps its value in (upstream-suggestions, Tarol-Svelte 9)
     const current = (): Readonly<Record<string, unknown>> | undefined =>
-        $state.snapshot(view?.value) as Readonly<Record<string, unknown>> | undefined;
+        view?.value as Readonly<Record<string, unknown>> | undefined;
     const start = (request: string): void => {
         running = commands.find((a) => a.request === request);
         open = running !== undefined;

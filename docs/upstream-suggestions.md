@@ -78,8 +78,8 @@ around inside the frameworks.
 9. **A change form doesn't open when the view holds a list.** `initialInput` copied the view with `structuredClone`, which
    refuses the Svelte proxy `query` keeps its value in: on the generated details "Set certificate installations", "Change
    vendor" and "Set vendor certifications" threw `DataCloneError` and opened nothing. [verified] in the running catalogue
-   (0.1.0-preview.16). Fixed with a test on Tarol-Svelte's branch `claude/inspiring-newton-c8cinr` (f4e75a9), not released;
-   until then the catalogue's own `ScreenCommands` passes `$state.snapshot` of the view.
+   (0.1.0-preview.16). **Done** in tarol-svelte 0.1.0-preview.17 (CLorat/Tarol-Svelte#83): the three forms open in the
+   catalogue on preview.17, and `ScreenCommands` passes the view as it is again [verified].
 10. **A reference inside a record shows as its id.** The generated component detail shows `frameworks` (a list of
     `FrameworkUse { framework, major }`) as `Framework: 01a24c57-…; Major: 6`: `formatValue` names a reference only at the
     top level. The catalogue overrides `values['componentDetails.frameworks']` with the snapshot's names. [verified]
