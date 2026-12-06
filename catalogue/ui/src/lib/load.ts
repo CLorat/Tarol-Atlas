@@ -1,4 +1,4 @@
-// Reads the whole landscape for the lists (see landscape.ts for why): every page of the seven lists, then the details of
+// Reads the whole landscape for the lists (see landscape.ts for why): every page of the seven lists and of the findings, then the details of
 // every component (its frameworks) and framework (its majors). Reads go through the client's ETag cache, so a reload
 // after a change costs mostly 304s.
 import type { Result, TarolClient } from '@clorat/tarol-client';
@@ -53,18 +53,21 @@ export async function batched<I, O>(items: readonly I[], width: number, work: (i
 export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
     const q = tarol(client).queries;
     const limit = 200;
-    const [systems, componentRows, frameworkRows, links, accounts, certificates, vendors] = await Promise.all([
-        all((after) => q.systems({ limit, after })),
-        all((after) => q.components({ limit, after })),
-        all((after) => q.frameworks({ limit, after })),
-        all((after) => q.links({ limit, after })),
-        all((after) => q.accounts({ limit, after })),
-        all((after) => q.certificates({ limit, after })),
-        all((after) => q.vendors({ limit, after })),
-    ]);
+    const [systems, componentRows, frameworkRows, links, accounts, certificates, vendors, reported] = await Promise.all(
+        [
+            all((after) => q.systems({ limit, after })),
+            all((after) => q.components({ limit, after })),
+            all((after) => q.frameworks({ limit, after })),
+            all((after) => q.links({ limit, after })),
+            all((after) => q.accounts({ limit, after })),
+            all((after) => q.certificates({ limit, after })),
+            all((after) => q.vendors({ limit, after })),
+            all((after) => q.tarolFindings({ limit, after })),
+        ],
+    );
     const [components, frameworks] = await Promise.all([
         batched(componentRows, 8, async (c) => value(await q.componentDetails({ component: c.id as ComponentId }))),
         batched(frameworkRows, 8, async (f) => value(await q.frameworkDetails({ framework: f.id as FrameworkId }))),
     ]);
-    return { systems, components, frameworks, links, accounts, certificates, vendors };
+    return { systems, components, frameworks, links, accounts, certificates, vendors, reported };
 }

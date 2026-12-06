@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { component, framework, link, system } from './fixture';
+import { account, component, framework, link, system, vendor } from './fixture';
 import { count, findings, type Finding } from './findings';
 import type { Snapshot } from './landscape';
 
 const today = '2026-12-05';
 const base: Snapshot = {
+    reported: [],
     accounts: [],
     certificates: [],
     vendors: [],
@@ -34,15 +35,38 @@ describe('findings', () => {
         expect(codes(base)).toEqual([]);
     });
 
-    it('reports components of retired and retiring systems', () => {
-        expect(codes(withComponents(component('a', 'old', 'Webapp'), component('b', 'arc', 'Webapp')))).toEqual([
-            'component-of-retired-system Intranet/a',
-            'component-of-retiring-system Archive/b',
+    it("shows the server's findings about components with the snapshot's labels, on their system", () => {
+        const s: Snapshot = {
+            ...withComponents(component('a', 'old', 'Webapp')),
+            reported: [
+                {
+                    code: 'component-of-retired-system',
+                    severity: 'Warning',
+                    aggregate: 'Component',
+                    id: 'a',
+                    values: {},
+                },
+                {
+                    code: 'vendor-former',
+                    severity: 'Warning',
+                    aggregate: 'Component',
+                    id: 'web',
+                    values: { vendor: 'Payco' },
+                },
+                // an item the snapshot doesn't hold (read between the two) is left out
+                {
+                    code: 'component-of-retired-system',
+                    severity: 'Warning',
+                    aggregate: 'Component',
+                    id: 'new',
+                    values: {},
+                },
+            ],
+        };
+        expect(findings(s, today).map((f) => [f.code, f.severity, f.system, f.components, f.values])).toEqual([
+            ['component-of-retired-system', 'warning', 'old', ['a'], { component: 'Intranet/a', system: 'Intranet' }],
+            ['vendor-former', 'warning', 'shop', ['web'], { vendor: 'Payco', item: 'Webshop/web' }],
         ]);
-    });
-
-    it('ignores decommissioned components in a retired system', () => {
-        expect(codes(withComponents(component('a', 'old', 'Webapp', [], 'Decommissioned')))).toEqual([]);
     });
 
     it('reports majors past or near their end of support, and unknown majors', () => {
@@ -59,33 +83,60 @@ describe('findings', () => {
         ]);
     });
 
-    it('reports links to retired, from decommissioned and to retiring components', () => {
+    it("shows a link's finding on its source's system, naming both ends and the account", () => {
         const s: Snapshot = {
-            ...withComponents(
-                component('gone', 'shop', 'Service', [], 'Decommissioned'),
-                component('legacy', 'old', 'Service'),
-                component('files', 'arc', 'Share'),
-                component('own', 'arc', 'Service'),
-            ),
-            links: [
-                ...base.links,
-                link('web', 'gone', 'Calls'),
-                link('web', 'legacy', 'Calls'),
-                link('gone', 'db', 'Writes'),
-                link('web', 'files', 'Mounts'),
-                link('own', 'files', 'Mounts'),
-                link('web', 'db', 'Reads', 'Removed'),
+            ...withComponents(component('legacy', 'old', 'Service')),
+            links: [...base.links, link('web', 'legacy', 'Calls')],
+            reported: [
+                { code: 'link-to-retired', severity: 'Warning', aggregate: 'Link', id: 'web>legacy', values: {} },
+                {
+                    code: 'link-with-disabled-account',
+                    severity: 'Warning',
+                    aggregate: 'Link',
+                    id: 'web>db',
+                    values: { account: 'svc-shop' },
+                },
             ],
         };
-        const f = findings(s, today).filter((x) => x.code.startsWith('link-'));
-        expect(f.map((x) => [x.code, x.values['component'], x.values['target']])).toEqual([
-            ['link-of-decommissioned', 'Webshop/gone', 'Webshop/db'],
-            ['link-to-retired', 'Webshop/web', 'Webshop/gone'],
-            ['link-to-retired', 'Webshop/web', 'Intranet/legacy'],
-            // own (Archive) -> files (Archive): the same system, not reported
-            ['link-to-retiring', 'Webshop/web', 'Archive/files'],
+        expect(findings(s, today).map((f) => [f.code, f.system, f.components, f.values])).toEqual([
+            ['link-to-retired', 'shop', ['web', 'legacy'], { component: 'Webshop/web', target: 'Intranet/legacy' }],
+            [
+                'link-with-disabled-account',
+                'shop',
+                ['web', 'db'],
+                { component: 'Webshop/web', target: 'Webshop/db', account: 'svc-shop' },
+            ],
         ]);
-        expect(f[1]!.components).toEqual(['web', 'gone']);
+    });
+
+    it("shows an account's finding with its due date and a vendor's with the server's values", () => {
+        const s: Snapshot = {
+            ...base,
+            accounts: [account('svc-shop', 'shop', 'Service', { rotationDays: 30, rotatedOn: '2026-10-01' })],
+            vendors: [vendor('payco', ['SaasProvider'])],
+            reported: [
+                {
+                    code: 'account-rotation-overdue',
+                    severity: 'Warning',
+                    aggregate: 'Account',
+                    id: 'svc-shop',
+                    values: { account: 'svc-shop' },
+                },
+                {
+                    code: 'contract-expired',
+                    severity: 'Warning',
+                    aggregate: 'Vendor',
+                    id: 'payco',
+                    values: { vendor: 'payco', date: '2026-09-30' },
+                },
+            ],
+        };
+        // the client adds account-unused (no link uses it): not what this test is about
+        const reported = findings(s, today).filter((f) => f.code !== 'account-unused');
+        expect(reported.map((f) => [f.code, f.system, f.values])).toEqual([
+            ['contract-expired', null, { vendor: 'payco', date: '2026-09-30' }],
+            ['account-rotation-overdue', 'shop', { account: 'svc-shop', date: '2026-10-31' }],
+        ]);
     });
 
     it('reports stores nothing active needs, and databases without an engine', () => {
@@ -96,7 +147,6 @@ describe('findings', () => {
         );
         const withLinks = { ...s, links: [...s.links, link('gone', 'share', 'Mounts')] };
         expect(codes(withLinks)).toEqual([
-            'link-of-decommissioned Webshop/gone',
             'unused-database Webshop/db2',
             'unused-share Webshop/share',
             'database-without-engine Webshop/db2',
@@ -104,7 +154,19 @@ describe('findings', () => {
     });
 
     it('counts per severity', () => {
-        const list: Finding[] = findings(withComponents(component('a', 'old', 'Webapp', [['net', '9']])), today);
+        const s: Snapshot = {
+            ...withComponents(component('a', 'old', 'Webapp', [['net', '9']])),
+            reported: [
+                {
+                    code: 'component-of-retired-system',
+                    severity: 'Warning',
+                    aggregate: 'Component',
+                    id: 'a',
+                    values: {},
+                },
+            ],
+        };
+        const list: Finding[] = findings(s, today);
         expect(count(list)).toEqual({ error: 1, warning: 1, info: 0 });
     });
 });

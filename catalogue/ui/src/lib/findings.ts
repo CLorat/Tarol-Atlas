@@ -1,8 +1,8 @@
 // The findings of docs/model.md ("Reported"): what the landscape allows but should not stay that way. Computed in the
 // browser over the snapshot, like the lists (landscape.ts says why). Pure, so every rule is unit-tested.
 import type { ComponentDetails, LinksRow } from './api';
-import { support, type Snapshot } from './landscape';
-import { partyFindings } from './parties';
+import { support, type ReportedFinding, type Snapshot } from './landscape';
+import { addDays, partyFindings } from './parties';
 
 export type Severity = 'error' | 'warning' | 'info';
 
@@ -44,14 +44,10 @@ export function findings(s: Snapshot, today: string): Finding[] {
         });
 
     const active = s.components.filter((c) => c.state === 'Active');
-    // an active link: the link is active and its source too (a decommissioned source is its own finding)
     const ends = (l: LinksRow) => ({ source: components.get(l.source), target: components.get(l.target) });
+    out.push(...reportedFindings(s));
 
     for (const c of active) {
-        const state = systems.get(c.system)?.state;
-        if (state === 'Retired') add('component-of-retired-system', 'warning', c, [], { system: systemName(c.system) });
-        if (state === 'Retiring') add('component-of-retiring-system', 'info', c, [], { system: systemName(c.system) });
-
         for (const use of c.frameworks) {
             const f = frameworks.get(use.framework);
             const major = f?.majors.find((m) => m.version === use.major);
@@ -74,22 +70,6 @@ export function findings(s: Snapshot, today: string): Finding[] {
             add('database-without-engine', 'info', c, [], {});
     }
 
-    for (const l of s.links) {
-        if (l.state !== 'Active') continue;
-        const { source, target } = ends(l);
-        if (!source || !target) continue;
-        if (source.state === 'Decommissioned') {
-            add('link-of-decommissioned', 'warning', source, [target], { target: label(target) });
-            continue;
-        }
-        const targetState = systems.get(target.system)?.state;
-        if (target.state === 'Decommissioned' || targetState === 'Retired')
-            add('link-to-retired', 'warning', source, [target], { target: label(target) });
-        else if (targetState === 'Retiring' && target.system !== source.system)
-            add('link-to-retiring', 'info', source, [target], { target: label(target) });
-    }
-
-    // a store nothing active needs (an active link from an active component)
     const needed = new Set(
         s.links.filter((l) => l.state === 'Active' && ends(l).source?.state === 'Active').map((l) => l.target),
     );
@@ -105,6 +85,53 @@ export function findings(s: Snapshot, today: string): Finding[] {
     const order = (f: Finding): string =>
         `${severityRank[f.severity]} ${f.system ? systemName(f.system) : '~'} ${f.code} ${about(f)}`;
     return out.sort((a, b) => order(a).localeCompare(order(b), 'en'));
+}
+
+const severityOf: Record<ReportedFinding['severity'], Severity> = { Error: 'error', Warning: 'warning', Info: 'info' };
+
+/**
+ * The server's findings (model/findings.tarol) as the app shows them: the system they count for on the map, the components
+ * they name and the message's values, labels taken from the snapshot like the app's own findings. An item the snapshot
+ * doesn't hold (read between the two) is left out.
+ */
+export function reportedFindings(s: Snapshot): Finding[] {
+    const systems = new Map(s.systems.map((x) => [x.id, x.name]));
+    const components = new Map(s.components.map((c) => [c.id, c]));
+    const links = new Map(s.links.map((l) => [l.id, l]));
+    const accounts = new Map(s.accounts.map((a) => [a.id, a]));
+    const vendors = new Map(s.vendors.map((v) => [v.id, v]));
+    const label = (c: ComponentDetails): string => `${systems.get(c.system) ?? c.system}/${c.name}`;
+    const out: Finding[] = [];
+    for (const f of s.reported) {
+        const severity = severityOf[f.severity];
+        const at = (system: string | null, ids: string[], values: Record<string, string>) =>
+            out.push({ code: f.code, severity, system, components: ids, values });
+        if (f.aggregate === 'Component') {
+            const c = components.get(f.id);
+            if (!c) continue;
+            const system = systems.get(c.system) ?? c.system;
+            if (f.code === 'vendor-former') at(c.system, [c.id], { vendor: f.values['vendor'] ?? '', item: label(c) });
+            else at(c.system, [c.id], { component: label(c), system });
+        } else if (f.aggregate === 'Link') {
+            const l = links.get(f.id);
+            const source = l && components.get(l.source);
+            const target = l && components.get(l.target);
+            if (!source || !target) continue;
+            const values: Record<string, string> = { component: label(source), target: label(target) };
+            if (f.values['account'] !== undefined) values['account'] = f.values['account'];
+            at(source.system, [source.id, target.id], values);
+        } else if (f.aggregate === 'Account') {
+            const a = accounts.get(f.id);
+            if (!a) continue;
+            const due = a.rotatedOn && a.rotationDays ? addDays(a.rotatedOn, a.rotationDays) : '';
+            at(a.system, [], { account: a.name, date: due });
+        } else if (f.aggregate === 'Vendor') {
+            const v = vendors.get(f.id);
+            if (!v) continue;
+            at(null, [], { vendor: v.name, ...f.values });
+        }
+    }
+    return out;
 }
 
 /** Findings per severity, for a badge. */

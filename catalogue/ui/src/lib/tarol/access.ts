@@ -187,6 +187,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  tarolFindings: {
+    viewer: "always",
+    editor: "always"
+  },
   unlinkSystemDocumentation: {
     editor: "always"
   },

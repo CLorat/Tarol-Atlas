@@ -65,3 +65,7 @@ around inside the frameworks.
 6. **The Zitadel preset asks for no `profile`/`email` scope.** Zitadel's access tokens carry no name; a backend that shows
    who changed something reads it from userinfo, which answers only what the token's scopes allow. Atlas adds `profile` and
    `email` through the preset's `scopes` option. Suggestion: mention it in the preset's docs (or a `profile: true` option).
+7. **A type for a list's row, findings included.** `tarol-codegen` writes `GET /findings`'s item inline in the read's
+   return type (`Page<{ code: …; severity: …; aggregate: …; id: string; values: … }>`) and exports no name for it, so the
+   catalogue declares a structural `ReportedFinding` of its own to keep them in its snapshot. [verified] in
+   `catalogue/ui/src/lib/api.ts` (0.1.0-preview.16). Suggestion: export `<Operation>Row` for every list operation.

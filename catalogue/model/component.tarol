@@ -137,8 +137,8 @@ view ComponentDetails of Component {
 }
 
 /// Every component of the landscape.
-list Components of Component version 2 {
-  columns name sort default, system, system.name, kind, state
+list Components of Component version 3 {
+  columns name sort default, system, system.name, system.state, kind, state
   filter system, systemName, kind, state
 }
 

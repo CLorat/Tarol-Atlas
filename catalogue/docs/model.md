@@ -73,37 +73,40 @@ per-command state guards; `UnlinkSystemDocumentation` and `DropFramework`, which
 (`RetiredSystemIsFrozen`). A disabled account and a former vendor are not frozen: they may still be renamed and edited,
 only rotating a credential or changing a contract is refused **[verified by model tests]**.
 
-Reported (computed over the read models, application code):
+Reported. **Server** (S): declared in `model/findings.tarol`, evaluated by the server at `GET /api/findings` with today as a
+parameter, and tested in the model's tests (`then finding … at …`). **UI** (U): computed over the read models in
+`ui/src/lib/findings.ts` and `parties.ts`, because the model can't say them yet (the last column of each says why):
 
-| Code | Severity | When |
-|---|---|---|
-| `component-of-retired-system` | warning | an active component's system is retired |
-| `component-of-retiring-system` | info | an active component's system is retiring |
-| `link-to-retired` | warning | an active component needs a decommissioned component or one of a retired system |
-| `link-of-decommissioned` | warning | an active link's source is decommissioned (until N-8 removes them) |
-| `link-to-retiring` | info | an active component of another system needs a component of a retiring system |
-| `major-out-of-support` | warning | an active component uses a major past its end of support |
-| `major-support-ending` | info | … within 180 days |
-| `unknown-major` | error | a component uses a major its framework doesn't list |
-| `unused-database`, `unused-share` | warning | an active database or share no active component needs |
-| `database-without-engine` | info | a database uses no framework of category database engine |
-| `account-rotation-overdue` | warning | an active account's last change plus its rotation days is past |
-| `account-unused` | info | an active account no active link uses |
-| `shared-account` | warning | active links of more than one system use the same account |
-| `link-with-disabled-account` | warning | an active link names a disabled account |
-| `account-kind-mismatch` | info | a link says "API account" for a service account or the other way round |
-| `certificate-expired` | error | an active certificate is past its expiry; one per system it is installed in |
-| `certificate-expiring` | warning (manual renewal), info (automatic) | … within 30 days |
-| `certificate-unused` | info | an active certificate, not an authority, installed nowhere and used by no account |
-| `contract-expired` | warning | an active vendor's contract has ended |
-| `contract-notice` | warning | the last day to give notice (end minus notice period, calendar months like the prototype) is within 90 days |
-| `vendor-without-dpa` | warning | a vendor that sees data (SaaS, hosting, support, contractor, or no role given) of a system or component with high or very high confidentiality has no data processing agreement |
-| `vendor-former` | warning | a live system or active component still names a former vendor |
-| `saas-without-vendor` | warning | an active external component has no vendor, and neither has its system |
+| Code | Severity | When | Where |
+|---|---|---|---|
+| `component-of-retired-system` | warning | an active component's system is retired | S |
+| `component-of-retiring-system` | info | an active component's system is retiring | S |
+| `link-to-retired` | warning | an active component needs a decommissioned component or one of a retired system | S |
+| `link-of-decommissioned` | warning | an active link's source is decommissioned (until N-8 removes them) | S |
+| `link-to-retiring` | info | an active component of another system needs a component of a retiring system | S |
+| `major-out-of-support` | warning | an active component uses a major past its end of support | U: a date in the referenced framework's majors |
+| `major-support-ending` | info | … within 180 days | U: the same |
+| `unknown-major` | error | a component uses a major its framework doesn't list | U: the referenced framework's majors |
+| `unused-database`, `unused-share` | warning | an active database or share no active component needs | U: a reverse question (N-23) |
+| `database-without-engine` | info | a database uses no framework of category database engine | U: a reference in a list's element |
+| `account-rotation-overdue` | warning | an active account's last change plus its rotation days is past | S |
+| `account-unused` | info | an active account no active link uses | U: a reverse question (N-23) |
+| `shared-account` | warning | active links of more than one system use the same account | U: a reverse question (N-23) |
+| `link-with-disabled-account` | warning | an active link names a disabled account | S |
+| `account-kind-mismatch` | info | a link says "API account" for a service account or the other way round | S |
+| `certificate-expired` | error | an active certificate is past its expiry; one per system it is installed in | U: "in use" reads the installed components' state (a list's elements), one per system |
+| `certificate-expiring` | warning (manual renewal), info (automatic) | … within 30 days | U: the same |
+| `certificate-unused` | info | an active certificate, not an authority, installed nowhere and used by no account | U: a reverse question (N-23) |
+| `contract-expired` | warning | an active vendor's contract has ended | S |
+| `contract-notice` | warning | the last day to give notice (end minus notice period, calendar months like the prototype) is within 90 days | U: a notice period written as text (`3m`) |
+| `vendor-without-dpa` | warning | a vendor that sees data (SaaS, hosting, support, contractor, or no role given) of a system or component with high or very high confidentiality has no data processing agreement | U: transitive over systems and components |
+| `vendor-former` | warning | a live system or active component still names a former vendor | S for components; U for systems (one code, one aggregate: N-24) |
+| `saas-without-vendor` | warning | an active external component has no vendor, and neither has its system | U: the system's `supportBy` is a list |
 
 On the seed (2026-12-05): 2× component-of-retired-system, 3× component-of-retiring-system, 1× link-to-retired,
 1× link-to-retiring, 12× major-out-of-support, 1× unused-share **[verified]**: `ui/src/lib/findings.ts` over the seeded
-host gives exactly the counts written here by hand before. Each rule has a unit test (`findings.test.ts`). With D-15 … D-17
+host gives exactly the counts written here by hand before, and the same counts since 10 of the rules moved to the server
+(the map's and the detail's end-to-end tests; without the server's findings they fail) **[verified]**. With D-15 … D-17
 the seed adds 2× account-rotation-overdue (`svc-shop-api`, `svc-wms`), 1× certificate-expired (`archive.corp.example`),
 4× certificate-expiring (`*.corp.example` on CRM, ERP, Reporting, Warehouse), 1× contract-expired (Archivium),
 2× contract-notice (Payflow, Rhein IT Services), 1× vendor-without-dpa (Rhein IT Services: CRM, ERP), 1× vendor-former
@@ -219,7 +222,7 @@ from its snapshot, because protection inheritance and the findings need the whol
 | Tarol-Language D-36 | `emits E from input`: an event takes the same-name inputs, written mappings win | **done**, on Tarol-Language main (CLorat/Tarol-Language#7): 38 `emits` use it, 102 `f <- input.f` lines gone; the generated code is byte-identical **[verified]** |
 | Tarol-Language D-37 | `@clorat/tarol` on GitHub Packages: the CLI and the skill, in lockstep with Tarol-Net; `generate` writes the skill to `.claude/skills` | **done** in Tarol-Language (PR open), unreleased: the catalogue installs it from `package.json`; generated with a local pack, net/ and ui/ unchanged byte for byte, the skill written **[verified]**. After the first release: `npm install` to commit `package-lock.json`, and `npm ci && npm run model:verify` in CI |
 | [Tarol-Language 06](upstream/tarol-language-06-findings.md) | findings declared in the model (`finding code severity about X when …`), evaluated by the server, typed in OpenAPI | **done** in Tarol-Language 0.1.0-preview.15 (D-39), but only 8 of the 23 catalogue findings can be written and built: see 08 |
-| [Tarol-Language 08](upstream/tarol-language-08-findings-gaps.md) | what the catalogue's findings need from `finding`: a generator bug (a reference through a list item builds no C#), codes with keywords, `names` through a checked optional reference, durations from fields, months, generated rollups | open (owner's choice: fix the language first, then move ~22 findings at once) |
+| [Tarol-Language 08](upstream/tarol-language-08-findings-gaps.md) | what the catalogue's findings need from `finding`: a generator bug (a reference through a list item builds no C#), codes with keywords, `names` through a checked optional reference, durations from fields, months, generated rollups | **done** in Tarol-Language 0.1.0-preview.16 (Tarol-Language#15): 10 findings are in the model; 13 stay in the UI, each for a reason in the table above. findings.ts and parties.ts lose 87 lines of rules and gain 58 of mapping, the loader and its type 14 (−15 net), the bundle gains 0.9 kB raw (0.06 kB gzip: the typed findings route) |
 | [Tarol-Svelte 05](upstream/tarol-svelte-05-change-history.md) | a `ChangeHistory` component and loader over Tarol.Audit: many targets, paging, grouping into events, labels from messages | **done** in Tarol-Svelte 0.1.0-preview.15; the system page uses `changeHistory` and `ChangeHistory` (`history.ts` and its test deleted, −217 lines; main chunk +2.9 kB gzip) |
 | [Tarol-Language 07](upstream/tarol-language-07-field-labels.md) | texts for a field of an enum or reference type (`confidentiality`, `system`, `source`) | open; meanwhile 34 `field.*` texts in `ui/src/lib/messages.ts`, English only |
 | [Tarol-Svelte 06](upstream/tarol-svelte-06-history-numbers.md) | the history groups a port's digits ("5,432") | open; shown as it is meanwhile |

@@ -236,6 +236,7 @@ export interface ComponentsRow {
   kind: ComponentKind;
   state: ComponentState;
   systemName?: string;
+  systemState?: SoftwareSystemState;
 }
 
 export type Contact = string;
@@ -1058,6 +1059,27 @@ export type TarolAuditQuery = {
   readonly after?: string | undefined;
   /** The page size (1 to 200, default 50) */
   readonly limit?: number | undefined;
+};
+
+/** The codes TarolFindings answers with, as the backend declares them (x-tarol-errors). */
+export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Auth.Forbidden" | "Tenant.NotFound";
+
+/** The query-string parameters of TarolFindings. */
+export type TarolFindingsQuery = {
+  /** Only these findings */
+  readonly code?: readonly ("account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former")[] | undefined;
+  /** Only these severities */
+  readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
+  /** Only findings about these aggregates */
+  readonly aggregate?: readonly ("Account" | "Component" | "Link" | "Vendor")[] | undefined;
+  /** Only the findings of this item */
+  readonly id?: string | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (1 to 200) */
+  readonly limit?: number | undefined;
+  /** Also answer the total */
+  readonly count?: boolean | undefined;
 };
 
 /** The codes TarolMe answers with, as the backend declares them (x-tarol-errors). */
@@ -2424,6 +2446,11 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        systemState: {
+          type: "enum",
+          enum: "SoftwareSystemState",
+          optional: true,
+        },
       },
       filters: {
         system: {
@@ -2933,6 +2960,61 @@ export const shapes = {
       },
       sort: [],
     },
+    tarolFindings: {
+      kind: "list",
+      params: {},
+      fields: {
+        code: {
+          type: "enum",
+          values: ["account-kind-mismatch", "account-rotation-overdue", "component-of-retired-system", "component-of-retiring-system", "contract-expired", "link-of-decommissioned", "link-to-retired", "link-to-retiring", "link-with-disabled-account", "vendor-former"],
+        },
+        severity: {
+          type: "enum",
+          values: ["Error", "Warning", "Info"],
+        },
+        aggregate: {
+          type: "enum",
+          values: ["Account", "Component", "Link", "Vendor"],
+        },
+        id: {
+          type: "uuid",
+        },
+        values: {
+          type: "unknown",
+        },
+      },
+      filters: {
+        code: {
+          type: "list",
+          of: {
+            type: "enum",
+            values: ["account-kind-mismatch", "account-rotation-overdue", "component-of-retired-system", "component-of-retiring-system", "contract-expired", "link-of-decommissioned", "link-to-retired", "link-to-retiring", "link-with-disabled-account", "vendor-former"],
+          },
+          optional: true,
+        },
+        severity: {
+          type: "list",
+          of: {
+            type: "enum",
+            values: ["Error", "Warning", "Info"],
+          },
+          optional: true,
+        },
+        aggregate: {
+          type: "list",
+          of: {
+            type: "enum",
+            values: ["Account", "Component", "Link", "Vendor"],
+          },
+          optional: true,
+        },
+        id: {
+          type: "uuid",
+          optional: true,
+        },
+      },
+      sort: [],
+    },
     vendorDetails: {
       kind: "view",
       params: {
@@ -3189,6 +3271,8 @@ export const requests = {
   systems: (query: SystemsQuery = {}): ReadRequest => ({ path: `/api/systems`, query }),
   /** Policy: history */
   tarolAudit: (query: TarolAuditQuery = {}): ReadRequest => ({ path: `/api/history`, query }),
+  /** GET /api/findings */
+  tarolFindings: (query: TarolFindingsQuery = {}): ReadRequest => ({ path: `/api/findings`, query }),
   /** GET /api/me */
   tarolMe: (): ReadRequest => ({ path: `/api/me` }),
   /** POST /api/software-systems/{softwareSystem}/unlink-system-documentation */
@@ -3447,6 +3531,7 @@ export const errors = {
   systemDetails: ["Auth.Forbidden", "SoftwareSystem.NotFound"],
   systems: ["Auth.Forbidden", "Projection.Building"],
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
+  tarolFindings: ["Projection.Building", "Findings.TooMany", "Auth.Forbidden", "Tenant.NotFound"],
   tarolMe: ["Auth.Tenant", "Auth.Required"],
   unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   useFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -3672,6 +3757,44 @@ export function tarol(client: TarolClient) {
       tarolAudit: (query?: TarolAuditQuery): Promise<Result<Page<AuditRow>, TarolAuditCode>> => {
         const r = requests.tarolAudit(query);
         return client.read<Page<AuditRow>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<AuditRow>, TarolAuditCode>>;
+      },
+      /** GET /api/findings */
+      tarolFindings: (query?: TarolFindingsQuery): Promise<Result<Page<{
+  /** The finding (its message is the client's text of this code) */
+  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
+  /** Error, Warning or Info; the list is sorted errors first */
+  severity: "Error" | "Warning" | "Info";
+  /** The aggregate the finding is about */
+  aggregate: "Account" | "Component" | "Link" | "Vendor";
+  /** The item the finding is about */
+  id: string;
+  /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
+  values: Record<string, string>;
+}>, TarolFindingsCode>> => {
+        const r = requests.tarolFindings(query);
+        return client.read<Page<{
+  /** The finding (its message is the client's text of this code) */
+  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
+  /** Error, Warning or Info; the list is sorted errors first */
+  severity: "Error" | "Warning" | "Info";
+  /** The aggregate the finding is about */
+  aggregate: "Account" | "Component" | "Link" | "Vendor";
+  /** The item the finding is about */
+  id: string;
+  /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
+  values: Record<string, string>;
+}>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<{
+  /** The finding (its message is the client's text of this code) */
+  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
+  /** Error, Warning or Info; the list is sorted errors first */
+  severity: "Error" | "Warning" | "Info";
+  /** The aggregate the finding is about */
+  aggregate: "Account" | "Component" | "Link" | "Vendor";
+  /** The item the finding is about */
+  id: string;
+  /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
+  values: Record<string, string>;
+}>, TarolFindingsCode>>;
       },
       /** GET /api/me */
       tarolMe: (): Promise<Result<{

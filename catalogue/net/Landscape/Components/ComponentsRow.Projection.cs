@@ -2,7 +2,7 @@
 namespace Landscape;
 
 /// <summary>Every component of the landscape.</summary>
-[Projection("components", Version = 2)]
+[Projection("components", Version = 3)]
 public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid System, ComponentKind Kind, ComponentState State)
 {
     public static ComponentsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, ComponentKind.Webapp, ComponentState.Active);
@@ -14,6 +14,8 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
 
     [From<SystemsRow>(nameof(System), nameof(SystemsRow.Name))]
     public string SystemName { get; init; } = "";
+    [From<SystemsRow>(nameof(System), nameof(SystemsRow.State))]
+    public SoftwareSystemState SystemState { get; init; }
 }
 
 public enum ComponentsSort { Name }

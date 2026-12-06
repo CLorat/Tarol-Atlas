@@ -633,6 +633,7 @@ export const reads = {
       "name",
       "system",
       "systemName",
+      "systemState",
       "kind",
       "state"
     ],
@@ -640,7 +641,8 @@ export const reads = {
       system: "SoftwareSystem"
     },
     copies: {
-      systemName: "system"
+      systemName: "system",
+      systemState: "system"
     }
   },
   frameworkDetails: {

@@ -27,6 +27,17 @@ export interface Snapshot {
     readonly accounts: readonly AccountsRow[];
     readonly certificates: readonly CertificatesRow[];
     readonly vendors: readonly VendorsRow[];
+    /** The findings the server reports (`GET /api/findings`, `model/findings.tarol`); findings.ts adds the rest. */
+    readonly reported: readonly ReportedFinding[];
+}
+
+/** A finding as the server reports it: what it is about, and the values of its message (dates yyyy-MM-dd). */
+export interface ReportedFinding {
+    readonly code: string;
+    readonly severity: 'Error' | 'Warning' | 'Info';
+    readonly aggregate: string;
+    readonly id: string;
+    readonly values: Readonly<Record<string, string>>;
 }
 
 /** One end of a link, as a list shows it. */
