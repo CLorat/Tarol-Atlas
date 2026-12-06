@@ -2,51 +2,61 @@
 namespace Landscape;
 
 /// <summary>What the business talks about. It owns its components; their state lives in their own streams.</summary>
+[Unique(nameof(Name), Error = SoftwareSystemErrors.NameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase)]
 public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
 {
     public SystemName Name { get; private set; }
     public Option<Owner> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
-    public Criticality Criticality { get; private set; }
+    /// <summary>Protection needs: what a breach of confidentiality, integrity or availability of the system's data and service costs.</summary>
+    public ProtectionNeed Confidentiality { get; private set; }
+    public ProtectionNeed Integrity { get; private set; }
+    public ProtectionNeed Availability { get; private set; }
     public IReadOnlyList<DocLink> Documentation { get; private set; } = [];
+    /// <summary>Who makes or provides it (D-17).</summary>
+    public Option<Id<Vendor>> Vendor { get; private set; }
+    /// <summary>Who supports or operates it under contract.</summary>
+    public IReadOnlyList<Id<Vendor>> SupportBy { get; private set; } = [];
     public SoftwareSystemState State { get; private set; }
 
     /// <summary>A new system starts as planned; an existing one is put live right after.</summary>
-    public static Result<SoftwareSystem> PlanSystem(SystemName name, Option<Owner> owner, Option<Description> description, Criticality criticality, DateTimeOffset now)
+    public static Result<SoftwareSystem> PlanSystem(SystemName name, Option<Owner> owner, Option<Description> description, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, DateTimeOffset now)
     {
         var softwareSystem = new SoftwareSystem(Id<SoftwareSystem>.New(now));
-        softwareSystem.Raise(new Planned(name, owner, description, criticality));
+        softwareSystem.Raise(new Planned(name, owner, description, confidentiality, integrity, availability));
         return softwareSystem;
     }
 
     public Result RenameSystem(SystemName name)
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (Name == name) return Result.Success();
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new Renamed(name));
     }
 
     public Result ChangeSystemOwner(Option<Owner> owner)
     {
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result DescribeSystem(Option<Description> description)
     {
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new Described(description));
     }
 
-    public Result ChangeSystemCriticality(Criticality criticality)
+    /// <summary>Sets the three protection needs together: they are judged together (a classification), not one at a time.</summary>
+    public Result ClassifySystem(ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability)
     {
-        if (Criticality == criticality) return Result.Success();
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
-        return Raise(new CriticalityChanged(criticality));
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (Confidentiality == confidentiality && Integrity == integrity && Availability == availability) return Result.Success();
+        return Raise(new Classified(confidentiality, integrity, availability));
     }
 
     public Result PutSystemLive()
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(SoftwareSystemState.Live).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new WentLive());
     }
@@ -54,6 +64,7 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     /// <summary>A replacement is under way: the system still runs, but nothing new should depend on it.</summary>
     public Result StartRetiringSystem()
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(SoftwareSystemState.Retiring).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new RetirementStarted());
     }
@@ -61,20 +72,29 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     /// <summary>The system is switched off (or a plan is dropped). Its components are reported until they are decommissioned.</summary>
     public Result RetireSystem()
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(SoftwareSystemState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
     }
 
     public Result LinkSystemDocumentation(string title, Url url)
     {
-        if (State == SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (Documentation.Any(d => d.Url == url)) return Error.Conflict(SoftwareSystemErrors.DocumentationLinkExists);
         return Raise(new DocumentationLinked(title, url));
     }
 
     public Result UnlinkSystemDocumentation(Url url)
     {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (!Documentation.Any(d => d.Url == url)) return Result.Success();
         return Raise(new DocumentationUnlinked(url));
+    }
+
+    /// <summary>Who makes or provides the system and who supports it (the prototype's `vendor` and `support-by`).</summary>
+    public Result SetSystemVendors(Option<Id<Vendor>> vendor, IReadOnlyList<Id<Vendor>> supportBy)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        return Raise(new VendorsSet(vendor, supportBy));
     }
 }

@@ -11,8 +11,15 @@ aggregate SoftwareSystem {
   name: SystemName
   owner: Owner?
   description: Description?
-  criticality: Criticality
+  /// Protection needs: what a breach of confidentiality, integrity or availability of the system's data and service costs.
+  confidentiality: ProtectionNeed
+  integrity: ProtectionNeed
+  availability: ProtectionNeed
   documentation: List<DocLink>
+  /// Who makes or provides it (D-17).
+  vendor: Vendor?
+  /// Who supports or operates it under contract.
+  supportBy: List<Vendor>
 
   states
     Planned initial en "Planned" de "Geplant",
@@ -20,17 +27,22 @@ aggregate SoftwareSystem {
     Retiring en "Retiring" de "Wird abgelöst",
     Retired en "Retired" de "Abgelöst"
 
+  /// A name names one system, whatever its case, and stays taken when the system is retired: its history still uses it (D-13).
+  unique name ignoring case raises NameTaken
+
   event Planned {
     name: SystemName
     owner: Owner?
     description: Description?
-    criticality: Criticality
+    confidentiality: ProtectionNeed
+    integrity: ProtectionNeed
+    availability: ProtectionNeed
     -> Planned
   }
   event Renamed { name: SystemName }
   event OwnerChanged { owner: Owner? }
   event Described { description: Description? }
-  event CriticalityChanged { criticality: Criticality }
+  event Classified { confidentiality: ProtectionNeed  integrity: ProtectionNeed  availability: ProtectionNeed }
   event WentLive { -> Live }
   event RetirementStarted { -> Retiring }
   event Retired { -> Retired }
@@ -39,12 +51,15 @@ aggregate SoftwareSystem {
     url: Url
     add documentation { title <- event.title  url <- event.url }
   }
+  event VendorsSet { vendor: Vendor?  supportBy: List<Vendor> }
   event DocumentationUnlinked {
     url: Url
     remove documentation where d => d.url == event.url
   }
 
+  frozen in Retired raises SystemRetired
   error SystemRetired conflict en "The system is retired; it can't be changed." de "Das System ist abgelöst und kann nicht mehr geändert werden."
+  error NameTaken conflict en "Another system has this name." de "Ein anderes System hat diesen Namen."
   error DocumentationLinkExists conflict en "The system already links to this address." de "Das System verweist schon auf diese Adresse."
 }
 
@@ -53,39 +68,35 @@ command PlanSystem creates SoftwareSystem {
   name: SystemName
   owner: Owner?
   description: Description?
-  criticality: Criticality
-  emits Planned {
-    name <- input.name
-    owner <- input.owner
-    description <- input.description
-    criticality <- input.criticality
-  }
+  confidentiality: ProtectionNeed
+  integrity: ProtectionNeed
+  availability: ProtectionNeed
+  emits Planned from input
 }
 
 command RenameSystem on SoftwareSystem {
   name: SystemName
   skip when name == input.name
-  guard notRetired: state != Retired raises SystemRetired
-  emits Renamed { name <- input.name }
+  emits Renamed from input
 }
 
 command ChangeSystemOwner on SoftwareSystem {
   owner: Owner?
-  guard notRetired: state != Retired raises SystemRetired
-  emits OwnerChanged { owner <- input.owner }
+  emits OwnerChanged from input
 }
 
 command DescribeSystem on SoftwareSystem {
   description: Description?
-  guard notRetired: state != Retired raises SystemRetired
-  emits Described { description <- input.description }
+  emits Described from input
 }
 
-command ChangeSystemCriticality on SoftwareSystem {
-  criticality: Criticality
-  skip when criticality == input.criticality
-  guard notRetired: state != Retired raises SystemRetired
-  emits CriticalityChanged { criticality <- input.criticality }
+/// Sets the three protection needs together: they are judged together (a classification), not one at a time.
+command ClassifySystem on SoftwareSystem {
+  confidentiality: ProtectionNeed
+  integrity: ProtectionNeed
+  availability: ProtectionNeed
+  skip when confidentiality == input.confidentiality and integrity == input.integrity and availability == input.availability
+  emits Classified from input
 }
 
 command PutSystemLive on SoftwareSystem {
@@ -108,15 +119,22 @@ command RetireSystem on SoftwareSystem {
 command LinkSystemDocumentation on SoftwareSystem {
   title: String
   url: Url
-  guard notRetired: state != Retired raises SystemRetired
   guard newAddress: not any(documentation, d => d.url == input.url) raises DocumentationLinkExists
-  emits DocumentationLinked { title <- input.title  url <- input.url }
+  emits DocumentationLinked from input
 }
 
 command UnlinkSystemDocumentation on SoftwareSystem {
   url: Url
   skip when not any(documentation, d => d.url == input.url)
-  emits DocumentationUnlinked { url <- input.url }
+  emits DocumentationUnlinked from input
+}
+
+/// Who makes or provides the system and who supports it (the prototype's `vendor` and `support-by`).
+command SetSystemVendors on SoftwareSystem {
+  vendor: Vendor?
+  reads Vendor at input.vendor
+  supportBy: List<Vendor>
+  emits VendorsSet from input
 }
 
 /// A system with its documentation links.
@@ -125,7 +143,7 @@ view SystemDetails of SoftwareSystem {
 }
 
 /// Every system of the landscape.
-list Systems of SoftwareSystem {
-  columns name sort default, owner, criticality, state
-  filter criticality, state
+list Systems of SoftwareSystem version 2 {
+  columns name sort default, owner, confidentiality, integrity, availability, vendor, vendor.name, supportBy, state
+  filter confidentiality, integrity, availability, vendor, supportBy, state
 }

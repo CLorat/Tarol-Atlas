@@ -2,7 +2,7 @@ context Landscape
 
 /// A system goes through its lifecycle in order.
 test SystemLifecycle {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik at 2026-12-01T09:00 -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik at 2026-12-01T09:00 -> shop
   given PutSystemLive on shop by erik
   given StartRetiringSystem on shop by erik
   when RetireSystem on shop by erik
@@ -11,22 +11,30 @@ test SystemLifecycle {
 
 /// A planned system can't start retiring: it never went live.
 test NoRetiringBeforeLive {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik
   when StartRetiringSystem by erik
   then error "SoftwareSystemState.NotAllowed"
 }
 
 /// A retired system is history: it is not renamed.
 test RetiredSystemIsNotChanged {
-  given PlanSystem { name <- "Intranet" criticality <- Low } by erik
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
   given RetireSystem by erik
   when RenameSystem { name <- "Intranet 2" } by erik
-  then error SystemRetired
+  then error SoftwareSystem.SystemRetired
+}
+
+/// A retired system is frozen: even a change that would skip is refused, before anything else runs.
+test RetiredSystemIsFrozen {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  given RetireSystem by erik
+  when UnlinkSystemDocumentation { url <- "https://wiki.example.org/intranet" } by erik
+  then error SoftwareSystem.SystemRetired
 }
 
 /// The same name again changes nothing.
 test SameNameAgainIsNoChange {
-  given PlanSystem { name <- "ERP" criticality <- High } by erik
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik
   when RenameSystem { name <- "ERP" } by erik
   then ok
   then emits nothing
@@ -34,7 +42,7 @@ test SameNameAgainIsNoChange {
 
 /// A documentation address is linked once.
 test DocumentationLinkedOnce {
-  given PlanSystem { name <- "ERP" criticality <- High } by erik
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik
   given LinkSystemDocumentation { title <- "Wiki" url <- "https://wiki.example.org/erp" } by erik
   when LinkSystemDocumentation { title <- "Runbook" url <- "https://wiki.example.org/erp" } by erik
   then error DocumentationLinkExists
@@ -60,17 +68,17 @@ test EndOfSupportOfAKnownMajor {
 
 /// A link exists once per source, target and kind: its key is its id.
 test LinkOncePerSourceTargetAndKind {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddLink { source <- api target <- db kind <- ReadsWrites protocol <- "TCP/5432" } by erik
+  given AddLink { source <- api target <- db kind <- ReadsWrites protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik
   when AddLink { source <- api target <- db kind <- ReadsWrites } by erik
   then error "LinkState.NotAllowed"
 }
 
 /// A removed link comes back as itself.
 test RemovedLinkIsAddedAgain {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddLink { source <- api target <- db kind <- Reads } by erik
@@ -81,7 +89,7 @@ test RemovedLinkIsAddedAgain {
 
 /// A removed link isn't changed.
 test RemovedLinkIsNotChanged {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddLink { source <- api target <- db kind <- Reads } by erik
@@ -92,7 +100,7 @@ test RemovedLinkIsNotChanged {
 
 /// A component doesn't need itself.
 test NoSelfLink {
-  given PlanSystem { name <- "Webshop" criticality <- Critical } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   when AddLink { source <- api target <- api kind <- Calls } by erik
   then error SelfLink
@@ -100,7 +108,7 @@ test NoSelfLink {
 
 /// A decommissioned component can't be renamed.
 test DecommissionedComponentIsNotChanged {
-  given PlanSystem { name <- "Archive" criticality <- Medium } by erik -> archive
+  given PlanSystem { name <- "Archive" confidentiality <- Normal integrity <- High availability <- Normal } by erik -> archive
   given AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
   given DecommissionComponent by erik
   when RenameComponent { name <- "archive-ui" } by erik
@@ -110,10 +118,205 @@ test DecommissionedComponentIsNotChanged {
 /// Using the same framework major twice is one use.
 test FrameworkUsedOnce {
   given RegisterFramework { name <- ".NET" category <- Runtime } by erik -> dotnet
-  given PlanSystem { name <- "CRM" criticality <- High } by erik -> crm
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- High } by erik -> crm
   given AddComponent { system <- crm name <- "crm-api" kind <- Service } by erik -> api
   given UseFramework { framework <- dotnet major <- "6" } on api by erik
   when UseFramework { framework <- dotnet major <- "6" } on api by erik
   then ok
   then emits nothing
+}
+
+/// A classification sets all three protection needs.
+test SystemClassified {
+  given PlanSystem { name <- "CRM" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  when ClassifySystem { confidentiality <- VeryHigh integrity <- High availability <- Normal } by erik
+  then emits Classified { confidentiality <- VeryHigh integrity <- High availability <- Normal }
+}
+
+/// The same classification again changes nothing; one dimension changed is a change.
+test SameClassificationIsNoChange {
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal } by erik
+  when ClassifySystem { confidentiality <- High integrity <- High availability <- Normal } by erik
+  then ok
+  then emits nothing
+}
+
+/// A retired system keeps the classification it had.
+test RetiredSystemIsNotClassified {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  given RetireSystem by erik
+  when ClassifySystem { confidentiality <- High integrity <- Normal availability <- Normal } by erik
+  then error SoftwareSystem.SystemRetired
+}
+
+/// A local assessment sets the needs it names and keeps its reason.
+test ComponentAssessed {
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal } by erik -> archive
+  given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik
+  when AssessComponent { availability <- Normal reason <- "Nightly imports only" } by erik
+  then emits Assessed { availability <- Normal assessmentReason <- "Nightly imports only" }
+}
+
+/// An assessment that differs says why.
+test AssessmentNeedsAReason {
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal } by erik -> archive
+  given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik
+  when AssessComponent { confidentiality <- Normal } by erik
+  then error AssessmentReasonMissing
+}
+
+/// Removing the assessment (every need inherited again) needs no reason.
+test AssessmentRemovedWithoutReason {
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal } by erik -> archive
+  given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik
+  given AssessComponent { availability <- Normal reason <- "Nightly imports only" } by erik
+  when AssessComponent { } by erik
+  then emits Assessed
+}
+
+/// A retired system gets no new components (D-12).
+test NoComponentInRetiredSystem {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> intranet
+  given RetireSystem on intranet by erik
+  when AddComponent { system <- intranet name <- "intranet-web" kind <- Webapp } by erik
+  then error Component.SystemRetired
+}
+
+/// A component isn't moved into a retired system (D-12).
+test NoMoveIntoRetiredSystem {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> intranet
+  given RetireSystem on intranet by erik
+  given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> portal
+  given AddComponent { system <- portal name <- "portal-web" kind <- Webapp } by erik -> web
+  when MoveComponent { newSystem <- intranet } on web by erik
+  then error Component.SystemRetired
+}
+
+/// A retiring system still gets components: only retired is closed.
+test ComponentInRetiringSystem {
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- High availability <- Normal } by erik -> archive
+  given PutSystemLive on archive by erik
+  given StartRetiringSystem on archive by erik
+  when AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
+  then ok
+}
+
+/// A system's name is taken whatever its case (D-13).
+test SystemNameIsUnique {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik
+  when PlanSystem { name <- "webshop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  then error SoftwareSystem.NameTaken
+}
+
+/// A retired system keeps its name: its history uses it.
+test RetiredSystemKeepsItsName {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> old
+  given RetireSystem on old by erik
+  when PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  then error SoftwareSystem.NameTaken
+}
+
+/// A component's name is taken in its system, not in another one.
+test ComponentNameIsUniqueInItsSystem {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik -> shop
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik -> erp
+  given AddComponent { system <- shop name <- "api" kind <- Service } by erik
+  given AddComponent { system <- erp name <- "api" kind <- Service } by erik
+  when AddComponent { system <- shop name <- "API" kind <- Webapp } by erik
+  then error Component.NameTakenInSystem
+}
+
+/// A decommissioned component gives its name up.
+test DecommissionedComponentFreesItsName {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik -> shop
+  given AddComponent { system <- shop name <- "api" kind <- Service } by erik -> old
+  given DecommissionComponent on old by erik
+  when AddComponent { system <- shop name <- "api" kind <- Service } by erik
+  then state Active
+}
+
+/// A framework is registered once.
+test FrameworkNameIsUnique {
+  given RegisterFramework { name <- ".NET" category <- Runtime } by erik
+  when RegisterFramework { name <- ".net" category <- Runtime } by erik
+  then error Framework.NameTaken
+}
+
+/// A link records where it reaches the target (port and transport) and how it authenticates, with which account (D-14, D-15).
+test LinkRecordsPortAndAuthentication {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given CreateAccount { name <- "svc-shop-api" kind <- Service system <- shop } by erik -> account
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  when AddLink { source <- api target <- db kind <- ReadsWrites protocol <- "PostgreSQL" port <- 5432 transport <- Tcp authentication <- ServiceAccount account <- account } by erik
+  then emits LinkAdded { port <- 5432 transport <- Tcp authentication <- ServiceAccount account <- account }
+}
+
+/// An account is named once, whatever the case (D-15).
+test AccountNameIsUnique {
+  given CreateAccount { name <- "svc-shop-api" kind <- Service } by erik
+  when CreateAccount { name <- "SVC-Shop-API" kind <- Api } by erik
+  then error Account.NameTaken
+}
+
+/// A certificate credential names its certificate; a password names none.
+test CertificateCredentialNamesItsCertificate {
+  given RegisterCertificate { subject <- "CN=svc-erp-batch" kind <- Client expires <- 2027-06-30 renewal <- Manual } by erik -> cert
+  given CreateAccount { name <- "svc-erp-batch" kind <- Service } by erik -> account
+  when SetAccountCredential { credential <- Certificate } on account by erik
+  then error CertificateMissing
+  when SetAccountCredential { credential <- Password certificate <- cert } on account by erik
+  then error CertificateNotUsed
+  when SetAccountCredential { credential <- Certificate certificate <- cert rotationDays <- 365 } on account by erik
+  then emits CredentialSet { certificate <- cert }
+}
+
+/// A rotation is recorded when it happened, not ahead of time; a disabled account records none.
+test RotationIsRecordedWhenItHappened {
+  given CreateAccount { name <- "svc-crm-api" kind <- Service } by erik at 2026-12-01T09:00 -> account
+  when RotateAccountCredential { rotatedOn <- 2027-01-01 } on account by erik at 2026-12-01T09:00
+  then error RotationInFuture
+  when RotateAccountCredential { rotatedOn <- 2026-11-30 } on account by erik at 2026-12-01T09:00
+  then emits CredentialRotated { rotatedOn <- 2026-11-30 }
+  given DisableAccount on account by erik
+  when RotateAccountCredential { rotatedOn <- 2026-11-30 } on account by erik at 2026-12-01T09:00
+  then error AccountDisabled
+}
+
+/// A renewal expires later than the certificate it replaces (D-16).
+test RenewalExpiresLater {
+  given RegisterCertificate { subject <- "shop.example.com" kind <- Server expires <- 2027-03-01 renewal <- Automatic } by erik -> cert
+  when RenewCertificate { expires <- 2027-02-01 } on cert by erik
+  then error ExpiryNotLater
+  when RenewCertificate { serial <- "04:AF" expires <- 2027-06-01 } on cert by erik
+  then emits Renewed { expires <- 2027-06-01 }
+}
+
+/// A withdrawn certificate is not installed anywhere new.
+test WithdrawnCertificateIsNotInstalled {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-web" kind <- Webapp } by erik -> web
+  given RegisterCertificate { subject <- "shop.example.com" kind <- Server expires <- 2027-03-01 renewal <- Automatic } by erik -> cert
+  given WithdrawCertificate on cert by erik
+  when SetCertificateInstallations { installedOn <- [web] } on cert by erik
+  then error CertificateWithdrawn
+}
+
+/// A vendor is named once (D-17); a former vendor's contract is not changed.
+test VendorNameIsUniqueAndAFormerVendorIsHistory {
+  given RegisterVendor { name <- "Payflow" roles <- [SaasProvider] } by erik -> payflow
+  when RegisterVendor { name <- "PAYFLOW" roles <- [] } by erik
+  then error Vendor.NameTaken
+  given EndVendor on payflow by erik
+  when SetVendorContract { contractEnds <- 2028-06-30 notice <- "3m" } on payflow by erik
+  then error VendorFormer
+}
+
+/// A system names who makes it and who supports it.
+test SystemNamesItsVendors {
+  given RegisterVendor { name <- "Oracle" roles <- [Maker] } by erik -> oracle
+  given RegisterVendor { name <- "Rhein IT" roles <- [Support, Hosting] } by erik -> rhein
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High } by erik -> erp
+  when SetSystemVendors { vendor <- oracle supportBy <- [rhein] } on erp by erik
+  then emits VendorsSet { vendor <- oracle }
 }

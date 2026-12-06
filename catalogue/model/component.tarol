@@ -13,10 +13,21 @@ aggregate Component {
   kind: ComponentKind
   description: Description?
   frameworks: List<FrameworkUse>
+  /// A local assessment. A database or share inherits each protection need from the highest of the systems it serves (its
+  /// own and those of the components that need it); a need set here wins, raised or lowered, and says why.
+  confidentiality: ProtectionNeed?
+  integrity: ProtectionNeed?
+  availability: ProtectionNeed?
+  assessmentReason: AssessmentReason?
+  /// Who makes or provides it: the provider of an external service, the maker of a product (D-17).
+  vendor: Vendor?
 
   states
     Active initial en "Active" de "Aktiv",
     Decommissioned en "Decommissioned" de "Stillgelegt"
+
+  /// A name names one component of its system; a decommissioned component gives its name up (D-13).
+  unique (system, name) ignoring case raises NameTakenInSystem released in Decommissioned
 
   event Added {
     system: SoftwareSystem
@@ -40,51 +51,55 @@ aggregate Component {
     remove frameworks where f => f.framework == event.framework and f.major == event.major
   }
   event Decommissioned { -> Decommissioned }
+  event VendorSet { vendor: Vendor? }
+  event Assessed {
+    confidentiality: ProtectionNeed?
+    integrity: ProtectionNeed?
+    availability: ProtectionNeed?
+    assessmentReason: AssessmentReason?
+  }
 
+  frozen in Decommissioned raises ComponentDecommissioned
+  error AssessmentReasonMissing invalid en "Say why the component's own assessment differs from what it inherits." de "Begründen Sie, warum die eigene Einschätzung vom geerbten Schutzbedarf abweicht."
+  error SystemRetired conflict en "The system is retired; it gets no new components." de "Das System ist abgelöst und bekommt keine neuen Komponenten."
+  error NameTakenInSystem conflict en "The system has a component of this name." de "Das System hat schon eine Komponente dieses Namens."
   error ComponentDecommissioned conflict en "The component is decommissioned; it can't be changed." de "Die Komponente ist stillgelegt und kann nicht mehr geändert werden."
 }
 
-/// A new component of a system. The system must exist ([Read]); that it is not retired is reported, not refused (upstream L-01).
+/// A new component of a system. The system must exist ([Read]) and not be retired (D-12).
 command AddComponent creates Component {
   system: SoftwareSystem
   name: ComponentName
   kind: ComponentKind
   description: Description?
   reads SoftwareSystem at input.system
-  emits Added {
-    system <- input.system
-    name <- input.name
-    kind <- input.kind
-    description <- input.description
-  }
+  guard systemNotRetired: SoftwareSystem.state != Retired raises SystemRetired
+  emits Added from input
 }
 
 command RenameComponent on Component {
   name: ComponentName
   skip when name == input.name
-  guard active: state == Active raises ComponentDecommissioned
-  emits Renamed { name <- input.name }
+  emits Renamed from input
 }
 
 command DescribeComponent on Component {
   description: Description?
-  guard active: state == Active raises ComponentDecommissioned
-  emits Described { description <- input.description }
+  emits Described from input
 }
 
 command ChangeComponentKind on Component {
   kind: ComponentKind
   skip when kind == input.kind
-  guard active: state == Active raises ComponentDecommissioned
-  emits KindChanged { kind <- input.kind }
+  emits KindChanged from input
 }
 
-/// The component belongs to another system from now on; its links stay.
+/// The component belongs to another system from now on, not a retired one (D-12); its links stay.
 command MoveComponent on Component {
   newSystem: SoftwareSystem
   reads SoftwareSystem at input.newSystem
   skip when system == input.newSystem
-  guard active: state == Active raises ComponentDecommissioned
+  guard systemNotRetired: SoftwareSystem.state != Retired raises SystemRetired
   emits Moved { system <- input.newSystem }
 }
 
@@ -94,15 +109,14 @@ command UseFramework on Component {
   major: MajorVersion
   reads Framework at input.framework
   skip when any(frameworks, f => f.framework == input.framework and f.major == input.major)
-  guard active: state == Active raises ComponentDecommissioned
-  emits FrameworkUsed { framework <- input.framework  major <- input.major }
+  emits FrameworkUsed from input
 }
 
 command DropFramework on Component {
   framework: Framework
   major: MajorVersion
   skip when not any(frameworks, f => f.framework == input.framework and f.major == input.major)
-  emits FrameworkDropped { framework <- input.framework  major <- input.major }
+  emits FrameworkDropped from input
 }
 
 /// The component is switched off. Its frameworks stay in its history; its links, and links to it, are reported until removed.
@@ -111,13 +125,31 @@ command DecommissionComponent on Component {
   emits Decommissioned { }
 }
 
+command SetComponentVendor on Component {
+  vendor: Vendor?
+  reads Vendor at input.vendor
+  emits VendorSet from input
+}
+
 /// A component with its frameworks.
 view ComponentDetails of Component {
   shows all
 }
 
 /// Every component of the landscape.
-list Components of Component {
-  columns name sort default, system, kind, state
-  filter system, kind, state
+list Components of Component version 2 {
+  columns name sort default, system, system.name, kind, state
+  filter system, systemName, kind, state
+}
+
+/// The component's own protection needs. A need left empty is inherited; all empty removes the assessment.
+command AssessComponent on Component {
+  confidentiality: ProtectionNeed?
+  integrity: ProtectionNeed?
+  availability: ProtectionNeed?
+  reason: AssessmentReason?
+  guard reasoned: (input.confidentiality == null and input.integrity == null and input.availability == null) or input.reason != null raises AssessmentReasonMissing at reason
+  emits Assessed from input {
+    assessmentReason <- input.reason
+  }
 }

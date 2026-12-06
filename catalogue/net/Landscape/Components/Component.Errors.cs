@@ -4,6 +4,15 @@ namespace Landscape;
 /// <summary>The error codes of Component: the API answers them, the UI's catalogue has a text for each.</summary>
 public static class ComponentErrors
 {
+    /// <summary>Say why the component's own assessment differs from what it inherits.</summary>
+    public const string AssessmentReasonMissing = "Component.AssessmentReasonMissing";
+
+    /// <summary>The system is retired; it gets no new components.</summary>
+    public const string SystemRetired = "Component.SystemRetired";
+
+    /// <summary>The system has a component of this name.</summary>
+    public const string NameTakenInSystem = "Component.NameTakenInSystem";
+
     /// <summary>The component is decommissioned; it can't be changed.</summary>
     public const string ComponentDecommissioned = "Component.ComponentDecommissioned";
 }

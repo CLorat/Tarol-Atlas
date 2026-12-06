@@ -2,21 +2,25 @@
 namespace Landscape;
 
 /// <summary>Every system of the landscape.</summary>
-[Projection("systems", Version = 1)]
-public sealed partial record SystemsRow(Guid Id, [Sort] string Name, string? Owner, Criticality Criticality, SoftwareSystemState State)
+[Projection("systems", Version = 2)]
+public sealed partial record SystemsRow(Guid Id, [Sort] string Name, string? Owner, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, Guid? Vendor, Guid[] SupportBy, SoftwareSystemState State)
 {
-    public static SystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, Criticality.Low, SoftwareSystemState.Planned);
-    public SystemsRow When(SoftwareSystem.Planned e) => this with { Name = e.Name.Value, Owner = e.Owner.Map(static v => v.Value).ToNullable(), Criticality = e.Criticality, State = SoftwareSystemState.Planned };
+    public static SystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, null, [], SoftwareSystemState.Planned);
+    public SystemsRow When(SoftwareSystem.Planned e) => this with { Name = e.Name.Value, Owner = e.Owner.Map(static v => v.Value).ToNullable(), Confidentiality = e.Confidentiality, Integrity = e.Integrity, Availability = e.Availability, State = SoftwareSystemState.Planned };
     public SystemsRow When(SoftwareSystem.Renamed e) => this with { Name = e.Name.Value };
     public SystemsRow When(SoftwareSystem.OwnerChanged e) => this with { Owner = e.Owner.Map(static v => v.Value).ToNullable() };
-    public SystemsRow When(SoftwareSystem.CriticalityChanged e) => this with { Criticality = e.Criticality };
+    public SystemsRow When(SoftwareSystem.Classified e) => this with { Confidentiality = e.Confidentiality, Integrity = e.Integrity, Availability = e.Availability };
     public SystemsRow When(SoftwareSystem.WentLive e) => this with { State = SoftwareSystemState.Live };
     public SystemsRow When(SoftwareSystem.RetirementStarted e) => this with { State = SoftwareSystemState.Retiring };
     public SystemsRow When(SoftwareSystem.Retired e) => this with { State = SoftwareSystemState.Retired };
+    public SystemsRow When(SoftwareSystem.VendorsSet e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), SupportBy = [.. e.SupportBy.Select(static v => v.Value)] };
+
+    [From<VendorsRow>(nameof(Vendor), nameof(VendorsRow.Name))]
+    public string VendorName { get; init; } = "";
 }
 
 public enum SystemsSort { Name }
 
 /// <summary>Every system of the landscape.</summary>
 [Endpoint("GET /api/systems")]
-public sealed record Systems(Criticality? Criticality, SoftwareSystemState? State, SystemsSort Sort = SystemsSort.Name) : IQuery<SystemsRow>;
+public sealed record Systems(ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, Guid? Vendor, Guid[]? SupportBy, SoftwareSystemState? State, SystemsSort Sort = SystemsSort.Name) : IQuery<SystemsRow>;

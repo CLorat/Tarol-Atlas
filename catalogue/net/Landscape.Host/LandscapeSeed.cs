@@ -1,0 +1,227 @@
+using System.Text.Json;
+using Tarol.Changes;
+using Tarol.Kernel;
+using Tarol.Options;
+using Tarol.Primitives;
+using Tarol.Results;
+using Tarol.StronglyTypedId;
+
+namespace Landscape.Host;
+
+/// <summary>
+/// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
+/// contracts, frameworks and their majors, systems with their vendors, components and frameworks, certificates and where they
+/// are installed, accounts and their credentials, the systems' lifecycle steps, then the links. Every step is an event
+/// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
+/// </summary>
+public static class LandscapeSeed
+{
+    /// <summary>Runs the file's commands in the tenant.</summary>
+    /// <param name="services">The host's services.</param>
+    /// <param name="path">The landscape file.</param>
+    /// <param name="tenant">The tenant to fill.</param>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns>A task.</returns>
+    public static async Task Run(IServiceProvider services, string path, Guid tenant, CancellationToken cancellationToken)
+    {
+        using var scope = services.CreateScope();
+        var pipeline = scope.ServiceProvider.GetRequiredService<ChangePipeline>();
+        var context = OperationContext.Start(Actor.System("Seed"), (Id<ITenant>)tenant, TimeProvider.System);
+        using var file = JsonDocument.Parse(await File.ReadAllBytesAsync(path, cancellationToken));
+        var root = file.RootElement;
+
+        async Task<Guid> Create<T>(ICreation<T> creation, string what) where T : AggregateRoot<T>, IAggregateRoot<T>
+            => Check(await pipeline.Run(creation, context, cancellationToken: cancellationToken), what).StreamId;
+        async Task Change<T>(IChange<T> change, string what) where T : AggregateRoot<T>, IAggregateRoot<T>
+            => Check(await pipeline.Run(change, context, cancellationToken: cancellationToken), what);
+
+        var vendors = new Dictionary<string, Id<Vendor>>(StringComparer.Ordinal);
+        foreach (var v in root.GetProperty("vendors").EnumerateArray())
+        {
+            var name = v.GetProperty("name").GetString()!;
+            var id = (Id<Vendor>)await Create(new RegisterVendor(V(VendorName.Create(name)), Strings(v, "roles", r => Enum.Parse<VendorRole>(r)),
+                Text(v, "owner", x => V(Owner.Create(x))), Text(v, "contact", x => V(Contact.Create(x))),
+                Text(v, "support", x => V(SupportTerms.Create(x))), Text(v, "website", x => V(Url.Create(x)))), name);
+            vendors[name] = id;
+            if (v.TryGetProperty("contract", out var contract))
+            {
+                await Change(new SetVendorContract(id, Text(contract, "id", x => V(ContractId.Create(x))), Day(contract, "ends"),
+                    Text(contract, "notice", x => V(NoticePeriod.Create(x))), Text(contract, "sla", x => V(ServiceLevel.Create(x)))), name);
+            }
+            if (v.TryGetProperty("dpa", out var dpa) && dpa.GetBoolean()) await Change(new SetDataProcessingAgreement(id, true), name);
+            if (v.TryGetProperty("certifications", out _))
+                await Change(new SetVendorCertifications(id, Strings(v, "certifications", x => V(Certification.Create(x)))), name);
+        }
+        Id<Vendor> VendorOf(string name, string where)
+            => vendors.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown vendor {name}");
+
+        var frameworks = new Dictionary<string, Id<Framework>>(StringComparer.Ordinal);
+        foreach (var f in root.GetProperty("frameworks").EnumerateArray())
+        {
+            var name = f.GetProperty("name").GetString()!;
+            var id = (Id<Framework>)await Create(new RegisterFramework(V(FrameworkName.Create(name)), Enum.Parse<FrameworkCategory>(f.GetProperty("category").GetString()!),
+                Option.None), name);
+            frameworks[name] = id;
+            foreach (var major in f.GetProperty("majors").EnumerateObject())
+            {
+                DateOnly? end = major.Value.ValueKind == JsonValueKind.String ? DateOnly.Parse(major.Value.GetString()!, System.Globalization.CultureInfo.InvariantCulture) : null;
+                await Change(new AddMajor(id, V(MajorVersion.Create(major.Name)), end), $"{name} {major.Name}");
+            }
+        }
+
+        var components = new Dictionary<string, Id<Component>>(StringComparer.Ordinal);
+        var needs = new List<(Id<Component> Source, JsonElement Need, string Where)>();
+        var lifecycles = new List<(Id<SoftwareSystem> System, string? State, string Name)>();
+        var systems = new Dictionary<string, Id<SoftwareSystem>>(StringComparer.Ordinal);
+        foreach (var s in root.GetProperty("systems").EnumerateArray())
+        {
+            var name = s.GetProperty("name").GetString()!;
+            var system = (Id<SoftwareSystem>)await Create(new PlanSystem(V(SystemName.Create(name)), Text(s, "owner", v => V(Owner.Create(v))),
+                Text(s, "description", v => V(Description.Create(v))), Need(s, "c"), Need(s, "i"), Need(s, "a")), name);
+            lifecycles.Add((system, s.GetProperty("state").GetString(), name));
+            systems[name] = system;
+            if (s.TryGetProperty("vendor", out _) || s.TryGetProperty("support-by", out _))
+            {
+                await Change(new SetSystemVendors(SoftwareSystem: system, Vendor: Text(s, "vendor", v => VendorOf(v, name)), SupportBy: Strings(s, "support-by", v => VendorOf(v, name))), name);
+            }
+            if (s.TryGetProperty("documentation", out var docs))
+            {
+                foreach (var d in docs.EnumerateArray())
+                    await Change(new LinkSystemDocumentation(system, d.GetProperty("title").GetString()!, V(Url.Create(d.GetProperty("url").GetString()!))), name);
+            }
+            foreach (var c in s.GetProperty("components").EnumerateArray())
+            {
+                var cname = c.GetProperty("name").GetString()!;
+                var where = $"{name}/{cname}";
+                var component = (Id<Component>)await Create(new AddComponent(system, V(ComponentName.Create(cname)),
+                    Enum.Parse<ComponentKind>(c.GetProperty("kind").GetString()!), Text(c, "description", v => V(Description.Create(v)))), where);
+                components[where] = component;
+                if (c.TryGetProperty("vendor", out var maker))
+                    await Change(new SetComponentVendor(Component: component, Vendor: VendorOf(maker.GetString()!, where)), where);
+                if (c.TryGetProperty("frameworks", out var uses))
+                {
+                    foreach (var u in uses.EnumerateArray())
+                    {
+                        // "Spring Boot 3": the name, a space, the major
+                        var text = u.GetString()!;
+                        var cut = text.LastIndexOf(' ');
+                        if (!frameworks.TryGetValue(text[..cut], out var framework))
+                            throw new InvalidOperationException($"{where}: unknown framework {text[..cut]}");
+                        await Change(new UseFramework(component, framework, V(MajorVersion.Create(text[(cut + 1)..]))), where);
+                    }
+                }
+                if (c.TryGetProperty("cia", out var assessment))
+                {
+                    // a local assessment: the needs it names win over the inherited ones
+                    await Change(new AssessComponent(component, OptionalNeed(assessment, "c"), OptionalNeed(assessment, "i"), OptionalNeed(assessment, "a"),
+                        Text(c, "cia-reason", v => V(AssessmentReason.Create(v)))), where);
+                }
+                if (c.TryGetProperty("needs", out var list))
+                {
+                    foreach (var n in list.EnumerateArray()) needs.Add((component, n, where));
+                }
+            }
+        }
+
+        var certificates = new Dictionary<string, Id<Certificate>>(StringComparer.Ordinal);
+        foreach (var c in root.GetProperty("certificates").EnumerateArray())
+        {
+            var subject = c.GetProperty("subject").GetString()!;
+            var id = (Id<Certificate>)await Create(new RegisterCertificate(V(CertificateSubject.Create(subject)), Enum.Parse<CertificateKind>(c.GetProperty("kind").GetString()!),
+                Text(c, "issuer", x => V(IssuerName.Create(x))), Text(c, "serial", x => V(SerialNumber.Create(x))), Day(c, "expires")!.Value,
+                Enum.Parse<Renewal>(c.GetProperty("renewal").GetString()!), Text(c, "owner", x => V(Owner.Create(x)))), subject);
+            certificates[subject] = id;
+            if (c.TryGetProperty("installed-on", out _))
+            {
+                await Change(new SetCertificateInstallations(id, Strings(c, "installed-on",
+                    x => components.TryGetValue(x, out var on) ? on : throw new InvalidOperationException($"{subject}: unknown component {x}"))), subject);
+            }
+        }
+
+        var accounts = new Dictionary<string, Id<Account>>(StringComparer.Ordinal);
+        foreach (var a in root.GetProperty("accounts").EnumerateArray())
+        {
+            var name = a.GetProperty("name").GetString()!;
+            var id = (Id<Account>)await Create(new CreateAccount(Name: V(AccountName.Create(name)), Kind: Enum.Parse<AccountKind>(a.GetProperty("kind").GetString()!),
+                System: Text(a, "system", x => systems.TryGetValue(x, out var sys) ? sys : throw new InvalidOperationException($"{name}: unknown system {x}")),
+                Directory: Text(a, "directory", x => V(DirectoryName.Create(x))), Owner: Text(a, "owner", x => V(Owner.Create(x))),
+                Description: Text(a, "description", x => V(Description.Create(x)))), name);
+            accounts[name] = id;
+            if (Enumerated<Credential>(a, "credential") is { } credential)
+            {
+                await Change(new SetAccountCredential(Account: id, Credential: credential,
+                    Certificate: Text(a, "certificate", x => certificates.TryGetValue(x, out var cert) ? cert : throw new InvalidOperationException($"{name}: unknown certificate {x}")),
+                    RotationDays: a.TryGetProperty("rotation-days", out var days) ? V(RotationDays.Create(days.GetInt32())) : Option.None), name);
+            }
+            if (Day(a, "rotated-on") is { } rotated) await Change(new RotateAccountCredential(id, rotated), name);
+            if (a.TryGetProperty("state", out var state) && state.GetString() == "Disabled") await Change(new DisableAccount(id), name);
+        }
+
+        // a former vendor last: its contract and DPA were recorded while it was active
+        foreach (var v in root.GetProperty("vendors").EnumerateArray())
+        {
+            if (v.TryGetProperty("state", out var state) && state.GetString() == "Former")
+                await Change(new EndVendor(vendors[v.GetProperty("name").GetString()!]), v.GetProperty("name").GetString()!);
+        }
+
+        // the lifecycle last: a retired system gets no new components (D-12), so its components are added while it is planned
+        foreach (var (system, state, name) in lifecycles)
+        {
+            if (state is "Live" or "Retiring") await Change(new PutSystemLive(system), name);
+            if (state is "Retiring") await Change(new StartRetiringSystem(system), name);
+            if (state is "Retired") await Change(new RetireSystem(system), name);
+        }
+
+        foreach (var (source, n, where) in needs)
+        {
+            var target = n.GetProperty("target").GetString()!;
+            if (!components.TryGetValue(target, out var to)) throw new InvalidOperationException($"{where}: unknown target {target}");
+            await Change(new AddLink(Source: source, Target: to, Kind: Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
+                Purpose: Text(n, "purpose", v => V(Purpose.Create(v))), Protocol: Text(n, "protocol", v => V(Protocol.Create(v))),
+                Port: n.TryGetProperty("port", out var port) ? V(Port.Create(port.GetInt32())) : Option.None,
+                Transport: Enumerated<Transport>(n, "transport"), Authentication: Enumerated<Authentication>(n, "authentication"),
+                Account: Text(n, "account", v => accounts.TryGetValue(v, out var account) ? account : throw new InvalidOperationException($"{where}: unknown account {v}"))),
+                $"{where} -> {target}");
+        }
+    }
+
+    // protection needs as the Atlas language writes them: normal, high, very-high
+    private static ProtectionNeed Need(JsonElement system, string dimension)
+        => Level(system.GetProperty("cia").GetProperty(dimension).GetString());
+
+    private static ProtectionNeed? OptionalNeed(JsonElement cia, string dimension)
+        => cia.TryGetProperty(dimension, out var v) ? Level(v.GetString()) : null;
+
+    private static ProtectionNeed Level(string? text)
+        => text switch
+        {
+            "normal" => ProtectionNeed.Normal,
+            "high" => ProtectionNeed.High,
+            "very-high" => ProtectionNeed.VeryHigh,
+            var other => throw new InvalidOperationException($"seed: protection need '{other}' is not normal, high or very-high"),
+        };
+
+    // an enum by its name, case ignored ("tcp", "ServiceAccount")
+    private static T? Enumerated<T>(JsonElement e, string name) where T : struct, Enum
+        => e.TryGetProperty(name, out var v) ? Enum.Parse<T>(v.GetString()!, ignoreCase: true) : null;
+
+    // a list of strings, each made into a value ("roles": ["Support", "Hosting"]); missing: empty
+    private static T[] Strings<T>(JsonElement e, string name, Func<string, T> make)
+        => e.TryGetProperty(name, out var v) ? [.. v.EnumerateArray().Select(x => make(x.GetString()!))] : [];
+
+    // a day as the file writes it: 2026-12-05
+    private static DateOnly? Day(JsonElement e, string name)
+        => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
+            ? DateOnly.Parse(v.GetString()!, System.Globalization.CultureInfo.InvariantCulture)
+            : null;
+
+    private static Option<T> Text<T>(JsonElement e, string name, Func<string, T> make) where T : notnull
+        => e.TryGetProperty(name, out var v) && v.GetString() is { Length: > 0 } s ? make(s) : Option.None;
+
+    // a value from the file, through its rules (a value the rules refuse stops the seed with the refusal)
+    private static T V<T>(Result<T> value) where T : notnull
+        => value.TryGetValue(out T? v) ? v : throw new InvalidOperationException($"seed: {value}");
+
+    private static ChangeOutcome Check(Result<ChangeOutcome> result, string what)
+        => result.TryGetValue(out ChangeOutcome outcome) ? outcome : throw new InvalidOperationException($"seed: {what}: {result}");
+}

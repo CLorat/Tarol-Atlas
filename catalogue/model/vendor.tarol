@@ -1,0 +1,128 @@
+context Landscape
+
+/// Everyone outside the organisation the landscape depends on (D-17): the prototype's `vendor`, with its roles, contract,
+/// data processing agreement and certifications. Systems and components name who makes or provides them; systems also
+/// name who supports or operates them.
+aggregate Vendor {
+  name: VendorName
+  roles: List<VendorRole>
+  owner: Owner?
+  contact: Contact?
+  support: SupportTerms?
+  website: Url?
+  contractId: ContractId?
+  contractEnds: Date?
+  notice: NoticePeriod?
+  sla: ServiceLevel?
+  /// A data processing agreement exists.
+  dpa: Bool
+  certifications: List<Certification>
+
+  states
+    Active initial en "Active" de "Aktiv",
+    Former en "Former" de "Ehemalig"
+
+  /// A name names one vendor, whatever its case; a former vendor keeps it (D-13).
+  unique name ignoring case raises NameTaken
+
+  event Registered {
+    name: VendorName
+    roles: List<VendorRole>
+    owner: Owner?
+    contact: Contact?
+    support: SupportTerms?
+    website: Url?
+    -> Active
+  }
+  event Renamed { name: VendorName }
+  event Changed {
+    roles: List<VendorRole>
+    owner: Owner?
+    contact: Contact?
+    support: SupportTerms?
+    website: Url?
+  }
+  event ContractSet {
+    contractId: ContractId?
+    contractEnds: Date?
+    notice: NoticePeriod?
+    sla: ServiceLevel?
+  }
+  event DataProcessingAgreementSet { dpa: Bool }
+  event CertificationsSet { certifications: List<Certification> }
+  event Ended { -> Former }
+  event Resumed { -> Active }
+
+  error NameTaken conflict en "Another vendor has this name." de "Ein anderer Anbieter hat diesen Namen."
+  error VendorFormer conflict en "The vendor is a former vendor; resume it first." de "Der Anbieter ist ehemalig; bitte zuerst wieder aufnehmen."
+}
+
+command RegisterVendor creates Vendor {
+  name: VendorName
+  roles: List<VendorRole>
+  owner: Owner?
+  contact: Contact?
+  support: SupportTerms?
+  website: Url?
+  emits Registered from input
+}
+
+command RenameVendor on Vendor {
+  name: VendorName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command ChangeVendor on Vendor {
+  roles: List<VendorRole>
+  owner: Owner?
+  contact: Contact?
+  support: SupportTerms?
+  website: Url?
+  guard active: state == Active raises VendorFormer
+  emits Changed from input
+}
+
+/// The contract: its number, when it ends, the notice period and the service level. `contract-notice` warns 90 days
+/// before the last day to give notice, `contract-expired` after the end.
+command SetVendorContract on Vendor {
+  contractId: ContractId?
+  contractEnds: Date?
+  notice: NoticePeriod?
+  sla: ServiceLevel?
+  guard active: state == Active raises VendorFormer
+  emits ContractSet from input
+}
+
+command SetDataProcessingAgreement on Vendor {
+  dpa: Bool
+  skip when dpa == input.dpa
+  emits DataProcessingAgreementSet from input
+}
+
+command SetVendorCertifications on Vendor {
+  certifications: List<Certification>
+  emits CertificationsSet from input
+}
+
+/// The relationship ended. Systems and components that still name the vendor are reported (`vendor-former`).
+command EndVendor on Vendor {
+  transitions Active -> Former
+  emits Ended { }
+}
+
+command ResumeVendor on Vendor {
+  transitions Former -> Active
+  emits Resumed { }
+}
+
+/// A vendor with its contract.
+view VendorDetails of Vendor {
+  shows all
+}
+
+/// Every vendor.
+list Vendors of Vendor {
+  columns name sort default, roles, owner, contractEnds, notice, dpa, certifications, state
+  filter roles, dpa, state
+}

@@ -2,15 +2,20 @@ context Landscape
 
 /// Reads the whole landscape and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read SoftwareSystem, Component, Framework, Link
+  can read SoftwareSystem, Component, Framework, Link, Account, Certificate, Vendor
 }
 
 /// Changes the landscape. Every change is an event with its actor and time.
 role Editor claim "editor" en "Editor" de "Bearbeitende" {
-  can execute PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ChangeSystemCriticality
+  can execute PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem
   can execute PutSystemLive, StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation
   can execute AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent
-  can execute UseFramework, DropFramework, AddLink, ChangeLink, RemoveLink, DecommissionComponent
+  can execute AssessComponent, UseFramework, DropFramework, AddLink, ChangeLink, RemoveLink, DecommissionComponent
   can execute RegisterFramework, RenameFramework, AddMajor, SetEndOfSupport, RemoveMajor
-  can read SoftwareSystem, Component, Framework, Link
+  can execute SetSystemVendors, SetComponentVendor
+  can execute CreateAccount, RenameAccount, ChangeAccount, SetAccountCredential, RotateAccountCredential, DisableAccount, EnableAccount
+  can execute RegisterCertificate, ChangeCertificate, RenewCertificate, SetCertificateInstallations, WithdrawCertificate
+  can execute RegisterVendor, RenameVendor, ChangeVendor, SetVendorContract, SetDataProcessingAgreement, SetVendorCertifications
+  can execute EndVendor, ResumeVendor
+  can read SoftwareSystem, Component, Framework, Link, Account, Certificate, Vendor
 }

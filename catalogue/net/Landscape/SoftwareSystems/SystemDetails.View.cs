@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A system with its documentation links.</summary>
 [Endpoint("GET /api/software-systems/{softwareSystem}")]
-public sealed record SystemDetails(Guid Id, SystemName Name, Option<Owner> Owner, Option<Description> Description, Criticality Criticality, IReadOnlyList<DocLink> Documentation, SoftwareSystemState State) : IView<SoftwareSystem, SystemDetails>
+public sealed record SystemDetails(Guid Id, SystemName Name, Option<Owner> Owner, Option<Description> Description, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, IReadOnlyList<DocLink> Documentation, Option<Id<Vendor>> Vendor, IReadOnlyList<Id<Vendor>> SupportBy, SoftwareSystemState State) : IView<SoftwareSystem, SystemDetails>
 {
-    public static SystemDetails From(SoftwareSystem softwareSystem) => new(softwareSystem.Id.Value, softwareSystem.Name, softwareSystem.Owner, softwareSystem.Description, softwareSystem.Criticality, softwareSystem.Documentation, softwareSystem.State);
+    public static SystemDetails From(SoftwareSystem softwareSystem) => new(softwareSystem.Id.Value, softwareSystem.Name, softwareSystem.Owner, softwareSystem.Description, softwareSystem.Confidentiality, softwareSystem.Integrity, softwareSystem.Availability, softwareSystem.Documentation, softwareSystem.Vendor, softwareSystem.SupportBy, softwareSystem.State);
 }

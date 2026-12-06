@@ -1,0 +1,126 @@
+context Landscape
+
+/// A technical identity components authenticate with (D-15): a service account in a directory, an API account at a provider.
+/// Links name it; a system it belongs to answers "whose is it?". Its secret is never stored here, only how it is proven
+/// and when it was last changed.
+aggregate Account {
+  name: AccountName
+  kind: AccountKind
+  /// The system the account belongs to: whose team manages it and answers for its use.
+  system: SoftwareSystem?
+  directory: DirectoryName?
+  owner: Owner?
+  description: Description?
+  credential: Credential?
+  /// The client certificate, when the credential is a certificate.
+  certificate: Certificate?
+  rotationDays: RotationDays?
+  rotatedOn: Date?
+
+  states
+    Active initial en "Active" de "Aktiv",
+    Disabled en "Disabled" de "Gesperrt"
+
+  /// A name names one account, whatever its case (D-13); a disabled account keeps it: links and history still use it.
+  unique name ignoring case raises NameTaken
+
+  event Created {
+    name: AccountName
+    kind: AccountKind
+    system: SoftwareSystem?
+    directory: DirectoryName?
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed { name: AccountName }
+  event Changed {
+    kind: AccountKind
+    system: SoftwareSystem?
+    directory: DirectoryName?
+    owner: Owner?
+    description: Description?
+  }
+  event CredentialSet {
+    credential: Credential?
+    certificate: Certificate?
+    rotationDays: RotationDays?
+  }
+  event CredentialRotated { rotatedOn: Date }
+  event Disabled { -> Disabled }
+  event Enabled { -> Active }
+
+  error NameTaken conflict en "Another account has this name." de "Ein anderes Konto hat diesen Namen."
+  error AccountDisabled conflict en "The account is disabled; enable it first." de "Das Konto ist gesperrt; bitte zuerst entsperren."
+  error CertificateMissing invalid en "Name the certificate the account authenticates with." de "Bitte das Zertifikat angeben, mit dem sich das Konto anmeldet."
+  error CertificateNotUsed invalid en "Only an account with a certificate credential names a certificate." de "Nur ein Konto, das sich mit einem Zertifikat anmeldet, nennt ein Zertifikat."
+  error RotationInFuture invalid en "The secret can't have been changed in the future." de "Das Geheimnis kann nicht in der Zukunft gewechselt worden sein."
+}
+
+command CreateAccount creates Account {
+  name: AccountName
+  kind: AccountKind
+  system: SoftwareSystem?
+  reads SoftwareSystem at input.system
+  directory: DirectoryName?
+  owner: Owner?
+  description: Description?
+  emits Created from input
+}
+
+command RenameAccount on Account {
+  name: AccountName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command ChangeAccount on Account {
+  kind: AccountKind
+  system: SoftwareSystem?
+  reads SoftwareSystem at input.system
+  directory: DirectoryName?
+  owner: Owner?
+  description: Description?
+  emits Changed from input
+}
+
+/// How the account proves itself. A certificate credential names its certificate, no other does.
+command SetAccountCredential on Account {
+  credential: Credential
+  certificate: Certificate?
+  reads Certificate at input.certificate
+  rotationDays: RotationDays?
+  guard certificateNamed: input.credential != Credential.Certificate or input.certificate != null raises CertificateMissing at certificate
+  guard certificateUsed: input.credential == Credential.Certificate or input.certificate == null raises CertificateNotUsed at certificate
+  emits CredentialSet from input
+}
+
+/// The secret was changed on that day (rotation is done elsewhere; this records it).
+command RotateAccountCredential on Account {
+  rotatedOn: Date
+  guard active: state == Active raises AccountDisabled
+  guard notInFuture: input.rotatedOn <= today raises RotationInFuture at rotatedOn
+  emits CredentialRotated from input
+}
+
+/// The account can't sign in any more. Links that still name it are reported (`link-with-disabled-account`).
+command DisableAccount on Account {
+  transitions Active -> Disabled
+  emits Disabled { }
+}
+
+command EnableAccount on Account {
+  transitions Disabled -> Active
+  emits Enabled { }
+}
+
+/// An account with its credential.
+view AccountDetails of Account {
+  shows all
+}
+
+/// Every account, with the name of the system it belongs to.
+list Accounts of Account {
+  columns name sort default, kind, system, system.name, directory, owner, credential, certificate, rotationDays, rotatedOn, state
+  filter kind, system, credential, state
+}

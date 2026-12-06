@@ -1,0 +1,52 @@
+// Screenshots for the documentation (catalogue/docs/screenshots/). Runs only when asked:
+// `SCREENSHOTS=1 pnpm e2e screenshots`.
+import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+
+const out = join(import.meta.dirname, '..', '..', 'docs', 'screenshots');
+
+test.skip(!process.env['SCREENSHOTS'], 'set SCREENSHOTS=1 to write the documentation screenshots');
+test.use({ deviceScaleFactor: 2 });
+
+async function list(page: Page, path: string, name: string): Promise<void> {
+    await page.goto(path);
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.screenshot({ path: join(out, `${name}.png`) });
+}
+
+for (const [path, name] of [
+    ['#/systems', 'systems'],
+    ['#/components', 'components'],
+    ['#/majors', 'majors'],
+    ['#/stores', 'stores'],
+    ['#/links', 'links'],
+    ['#/accounts', 'accounts'],
+    ['#/certificates', 'certificates'],
+    ['#/vendors', 'vendors'],
+    ['#/findings', 'findings'],
+] as const) {
+    test(`list ${name}`, async ({ page }) => {
+        await list(page, `/${path}`, name);
+    });
+}
+
+test('map', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('figure', { name: 'System map' }).getByRole('link').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'map.png') });
+});
+
+for (const [system, name] of [
+    ['ERP', 'system-erp'],
+    ['Document Archive', 'system-document-archive'],
+] as const) {
+    test(`detail ${system}`, async ({ page }) => {
+        await page.goto('/');
+        await page
+            .getByRole('figure', { name: 'System map' })
+            .getByRole('link', { name: new RegExp(`^${system}`) })
+            .click();
+        await expect(page.getByRole('heading', { name: system, level: 1 })).toBeVisible();
+        await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
+    });
+}

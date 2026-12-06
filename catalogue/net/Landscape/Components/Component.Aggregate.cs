@@ -2,6 +2,7 @@
 namespace Landscape;
 
 /// <summary>A deployable part of exactly one system. What it needs and what needs it are Link aggregates.</summary>
+[Unique(nameof(System), nameof(Name), Error = ComponentErrors.NameTakenInSystem, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(ComponentState.Decommissioned)])]
 public partial class Component : AggregateRoot<Component>
 {
     public Id<SoftwareSystem> System { get; private set; }
@@ -9,11 +10,22 @@ public partial class Component : AggregateRoot<Component>
     public ComponentKind Kind { get; private set; }
     public Option<Description> Description { get; private set; }
     public IReadOnlyList<FrameworkUse> Frameworks { get; private set; } = [];
+    /// <summary>
+    /// A local assessment. A database or share inherits each protection need from the highest of the systems it serves (its
+    /// own and those of the components that need it); a need set here wins, raised or lowered, and says why.
+    /// </summary>
+    public Option<ProtectionNeed> Confidentiality { get; private set; }
+    public Option<ProtectionNeed> Integrity { get; private set; }
+    public Option<ProtectionNeed> Availability { get; private set; }
+    public Option<AssessmentReason> AssessmentReason { get; private set; }
+    /// <summary>Who makes or provides it: the provider of an external service, the maker of a product (D-17).</summary>
+    public Option<Id<Vendor>> Vendor { get; private set; }
     public ComponentState State { get; private set; }
 
-    /// <summary>A new component of a system. The system must exist ([Read]); that it is not retired is reported, not refused (upstream L-01).</summary>
-    public static Result<Component> AddComponent(Id<SoftwareSystem> system, ComponentName name, ComponentKind kind, Option<Description> description, DateTimeOffset now)
+    /// <summary>A new component of a system. The system must exist ([Read]) and not be retired (D-12).</summary>
+    public static Result<Component> AddComponent(Id<SoftwareSystem> system, ComponentName name, ComponentKind kind, Option<Description> description, SoftwareSystem softwareSystem, DateTimeOffset now)
     {
+        if (softwareSystem.State == SoftwareSystemState.Retired) return Error.Conflict(ComponentErrors.SystemRetired);
         var component = new Component(Id<Component>.New(now));
         component.Raise(new Added(system, name, kind, description));
         return component;
@@ -21,42 +33,44 @@ public partial class Component : AggregateRoot<Component>
 
     public Result RenameComponent(ComponentName name)
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (Name == name) return Result.Success();
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         return Raise(new Renamed(name));
     }
 
     public Result DescribeComponent(Option<Description> description)
     {
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         return Raise(new Described(description));
     }
 
     public Result ChangeComponentKind(ComponentKind kind)
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (Kind == kind) return Result.Success();
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         return Raise(new KindChanged(kind));
     }
 
-    /// <summary>The component belongs to another system from now on; its links stay.</summary>
-    public Result MoveComponent(Id<SoftwareSystem> newSystem)
+    /// <summary>The component belongs to another system from now on, not a retired one (D-12); its links stay.</summary>
+    public Result MoveComponent(Id<SoftwareSystem> newSystem, SoftwareSystem softwareSystem)
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (System == newSystem) return Result.Success();
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (softwareSystem.State == SoftwareSystemState.Retired) return Error.Conflict(ComponentErrors.SystemRetired);
         return Raise(new Moved(newSystem));
     }
 
     /// <summary>The framework must exist ([Read]); that it has this major is reported, not refused (upstream L-01).</summary>
     public Result UseFramework(Id<Framework> framework, MajorVersion major)
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (Frameworks.Any(f => f.Framework == framework && f.Major == major)) return Result.Success();
-        if (State != ComponentState.Active) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         return Raise(new FrameworkUsed(framework, major));
     }
 
     public Result DropFramework(Id<Framework> framework, MajorVersion major)
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (!Frameworks.Any(f => f.Framework == framework && f.Major == major)) return Result.Success();
         return Raise(new FrameworkDropped(framework, major));
     }
@@ -64,7 +78,22 @@ public partial class Component : AggregateRoot<Component>
     /// <summary>The component is switched off. Its frameworks stay in its history; its links, and links to it, are reported until removed.</summary>
     public Result DecommissionComponent()
     {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (State.RequireTransitionTo(ComponentState.Decommissioned).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Decommissioned());
+    }
+
+    public Result SetComponentVendor(Option<Id<Vendor>> vendor)
+    {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        return Raise(new VendorSet(vendor));
+    }
+
+    /// <summary>The component's own protection needs. A need left empty is inherited; all empty removes the assessment.</summary>
+    public Result AssessComponent(ProtectionNeed? confidentiality, ProtectionNeed? integrity, ProtectionNeed? availability, Option<AssessmentReason> reason)
+    {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (!(confidentiality is null && integrity is null && availability is null || reason.IsSome)) return Invalid.Field("reason", ComponentErrors.AssessmentReasonMissing);
+        return Raise(new Assessed(confidentiality.ToOption(), integrity.ToOption(), availability.ToOption(), reason));
     }
 }

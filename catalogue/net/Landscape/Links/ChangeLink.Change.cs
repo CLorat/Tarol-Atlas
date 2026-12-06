@@ -2,9 +2,9 @@
 namespace Landscape;
 
 [Endpoint("POST /api/links/change-link")]
-public sealed partial record ChangeLink(Id<Component> Source, Id<Component> Target, LinkKind Kind, Option<Purpose> Purpose, Option<Protocol> Protocol) : IChange<Link>, IValidatable
+public sealed partial record ChangeLink([Read] Option<Id<Account>> Account, Id<Component> Source, Id<Component> Target, LinkKind Kind, Option<Purpose> Purpose, Option<Protocol> Protocol, Option<Port> Port, Transport? Transport, Authentication? Authentication) : IChange<Link>, IValidatable
 {
     Id<Link> IChange<Link>.Target => Link.IdOf(Source, Target, Kind);
 
-    public Result Execute(Link link, ChangeContext context) => link.ChangeLink(Purpose, Protocol);
+    public Result Execute(Link link, ChangeContext context) => link.ChangeLink(Purpose, Protocol, Port, Transport, Authentication, Account);
 }

@@ -7,6 +7,9 @@ public static class SoftwareSystemErrors
     /// <summary>The system is retired; it can't be changed.</summary>
     public const string SystemRetired = "SoftwareSystem.SystemRetired";
 
+    /// <summary>Another system has this name.</summary>
+    public const string NameTaken = "SoftwareSystem.NameTaken";
+
     /// <summary>The system already links to this address.</summary>
     public const string DocumentationLinkExists = "SoftwareSystem.DocumentationLinkExists";
 }

@@ -12,64 +12,95 @@ export const screens = [
       {
         kind: "list",
         operation: "Systems",
-        request: "systems"
+        request: "systems",
+        aggregate: "SoftwareSystem",
+        route: "/systems"
       },
       {
         kind: "view",
         operation: "SystemDetails",
-        request: "systemDetails"
+        request: "systemDetails",
+        aggregate: "SoftwareSystem",
+        route: "/systems/:id"
       }
     ],
     actions: [
       {
         operation: "PlanSystem",
         request: "planSystem",
-        label: "command.PlanSystem"
+        label: "command.PlanSystem",
+        aggregate: "SoftwareSystem",
+        kind: "create"
       },
       {
         operation: "RenameSystem",
         request: "renameSystem",
-        label: "command.RenameSystem"
+        label: "command.RenameSystem",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       },
       {
         operation: "ChangeSystemOwner",
         request: "changeSystemOwner",
-        label: "command.ChangeSystemOwner"
+        label: "command.ChangeSystemOwner",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       },
       {
         operation: "DescribeSystem",
         request: "describeSystem",
-        label: "command.DescribeSystem"
+        label: "command.DescribeSystem",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       },
       {
-        operation: "ChangeSystemCriticality",
-        request: "changeSystemCriticality",
-        label: "command.ChangeSystemCriticality"
+        operation: "ClassifySystem",
+        request: "classifySystem",
+        label: "command.ClassifySystem",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       },
       {
         operation: "PutSystemLive",
         request: "putSystemLive",
-        label: "command.PutSystemLive"
+        label: "command.PutSystemLive",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       },
       {
         operation: "StartRetiringSystem",
         request: "startRetiringSystem",
-        label: "command.StartRetiringSystem"
+        label: "command.StartRetiringSystem",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       },
       {
         operation: "RetireSystem",
         request: "retireSystem",
-        label: "command.RetireSystem"
+        label: "command.RetireSystem",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       },
       {
         operation: "LinkSystemDocumentation",
         request: "linkSystemDocumentation",
-        label: "command.LinkSystemDocumentation"
+        label: "command.LinkSystemDocumentation",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       },
       {
         operation: "UnlinkSystemDocumentation",
         request: "unlinkSystemDocumentation",
-        label: "command.UnlinkSystemDocumentation"
+        label: "command.UnlinkSystemDocumentation",
+        aggregate: "SoftwareSystem",
+        kind: "change"
+      },
+      {
+        operation: "SetSystemVendors",
+        request: "setSystemVendors",
+        label: "command.SetSystemVendors",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       }
     ],
     roles: [
@@ -89,79 +120,123 @@ export const screens = [
       {
         kind: "list",
         operation: "Components",
-        request: "components"
+        request: "components",
+        aggregate: "Component",
+        route: "/components"
       },
       {
         kind: "view",
         operation: "ComponentDetails",
-        request: "componentDetails"
+        request: "componentDetails",
+        aggregate: "Component",
+        route: "/components/:id"
       },
       {
         kind: "list",
         operation: "Links",
-        request: "links"
+        request: "links",
+        aggregate: "Link",
+        route: "/components/links"
       },
       {
         kind: "view",
         operation: "LinkDetails",
-        request: "linkDetails"
+        request: "linkDetails",
+        aggregate: "Link",
+        route: "/components/link-details/:id"
       }
     ],
     actions: [
       {
         operation: "AddComponent",
         request: "addComponent",
-        label: "command.AddComponent"
+        label: "command.AddComponent",
+        aggregate: "Component",
+        kind: "create"
       },
       {
         operation: "RenameComponent",
         request: "renameComponent",
-        label: "command.RenameComponent"
+        label: "command.RenameComponent",
+        aggregate: "Component",
+        kind: "change"
       },
       {
         operation: "DescribeComponent",
         request: "describeComponent",
-        label: "command.DescribeComponent"
+        label: "command.DescribeComponent",
+        aggregate: "Component",
+        kind: "change"
       },
       {
         operation: "ChangeComponentKind",
         request: "changeComponentKind",
-        label: "command.ChangeComponentKind"
+        label: "command.ChangeComponentKind",
+        aggregate: "Component",
+        kind: "change"
       },
       {
         operation: "MoveComponent",
         request: "moveComponent",
-        label: "command.MoveComponent"
+        label: "command.MoveComponent",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
+        operation: "AssessComponent",
+        request: "assessComponent",
+        label: "command.AssessComponent",
+        aggregate: "Component",
+        kind: "change"
       },
       {
         operation: "UseFramework",
         request: "useFramework",
-        label: "command.UseFramework"
+        label: "command.UseFramework",
+        aggregate: "Component",
+        kind: "change"
       },
       {
         operation: "DropFramework",
         request: "dropFramework",
-        label: "command.DropFramework"
+        label: "command.DropFramework",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
+        operation: "SetComponentVendor",
+        request: "setComponentVendor",
+        label: "command.SetComponentVendor",
+        aggregate: "Component",
+        kind: "change"
       },
       {
         operation: "AddLink",
         request: "addLink",
-        label: "command.AddLink"
+        label: "command.AddLink",
+        aggregate: "Link",
+        kind: "create"
       },
       {
         operation: "ChangeLink",
         request: "changeLink",
-        label: "command.ChangeLink"
+        label: "command.ChangeLink",
+        aggregate: "Link",
+        kind: "create"
       },
       {
         operation: "RemoveLink",
         request: "removeLink",
-        label: "command.RemoveLink"
+        label: "command.RemoveLink",
+        aggregate: "Link",
+        kind: "create"
       },
       {
         operation: "DecommissionComponent",
         request: "decommissionComponent",
-        label: "command.DecommissionComponent"
+        label: "command.DecommissionComponent",
+        aggregate: "Component",
+        kind: "change"
       }
     ],
     roles: [
@@ -181,39 +256,286 @@ export const screens = [
       {
         kind: "list",
         operation: "Frameworks",
-        request: "frameworks"
+        request: "frameworks",
+        aggregate: "Framework",
+        route: "/frameworks"
       },
       {
         kind: "view",
         operation: "FrameworkDetails",
-        request: "frameworkDetails"
+        request: "frameworkDetails",
+        aggregate: "Framework",
+        route: "/frameworks/:id"
       }
     ],
     actions: [
       {
         operation: "RegisterFramework",
         request: "registerFramework",
-        label: "command.RegisterFramework"
+        label: "command.RegisterFramework",
+        aggregate: "Framework",
+        kind: "create"
       },
       {
         operation: "RenameFramework",
         request: "renameFramework",
-        label: "command.RenameFramework"
+        label: "command.RenameFramework",
+        aggregate: "Framework",
+        kind: "change"
       },
       {
         operation: "AddMajor",
         request: "addMajor",
-        label: "command.AddMajor"
+        label: "command.AddMajor",
+        aggregate: "Framework",
+        kind: "change"
       },
       {
         operation: "SetEndOfSupport",
         request: "setEndOfSupport",
-        label: "command.SetEndOfSupport"
+        label: "command.SetEndOfSupport",
+        aggregate: "Framework",
+        kind: "change"
       },
       {
         operation: "RemoveMajor",
         request: "removeMajor",
-        label: "command.RemoveMajor"
+        label: "command.RemoveMajor",
+        aggregate: "Framework",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false
+    }
+  },
+  {
+    name: "AccountsScreen",
+    context: "Landscape",
+    route: "/accounts",
+    title: "screen.AccountsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Accounts",
+        request: "accounts",
+        aggregate: "Account",
+        route: "/accounts"
+      },
+      {
+        kind: "view",
+        operation: "AccountDetails",
+        request: "accountDetails",
+        aggregate: "Account",
+        route: "/accounts/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "CreateAccount",
+        request: "createAccount",
+        label: "command.CreateAccount",
+        aggregate: "Account",
+        kind: "create"
+      },
+      {
+        operation: "RenameAccount",
+        request: "renameAccount",
+        label: "command.RenameAccount",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "ChangeAccount",
+        request: "changeAccount",
+        label: "command.ChangeAccount",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "SetAccountCredential",
+        request: "setAccountCredential",
+        label: "command.SetAccountCredential",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "RotateAccountCredential",
+        request: "rotateAccountCredential",
+        label: "command.RotateAccountCredential",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "DisableAccount",
+        request: "disableAccount",
+        label: "command.DisableAccount",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "EnableAccount",
+        request: "enableAccount",
+        label: "command.EnableAccount",
+        aggregate: "Account",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false
+    }
+  },
+  {
+    name: "CertificatesScreen",
+    context: "Landscape",
+    route: "/certificates",
+    title: "screen.CertificatesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Certificates",
+        request: "certificates",
+        aggregate: "Certificate",
+        route: "/certificates"
+      },
+      {
+        kind: "view",
+        operation: "CertificateDetails",
+        request: "certificateDetails",
+        aggregate: "Certificate",
+        route: "/certificates/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RegisterCertificate",
+        request: "registerCertificate",
+        label: "command.RegisterCertificate",
+        aggregate: "Certificate",
+        kind: "create"
+      },
+      {
+        operation: "ChangeCertificate",
+        request: "changeCertificate",
+        label: "command.ChangeCertificate",
+        aggregate: "Certificate",
+        kind: "change"
+      },
+      {
+        operation: "RenewCertificate",
+        request: "renewCertificate",
+        label: "command.RenewCertificate",
+        aggregate: "Certificate",
+        kind: "change"
+      },
+      {
+        operation: "SetCertificateInstallations",
+        request: "setCertificateInstallations",
+        label: "command.SetCertificateInstallations",
+        aggregate: "Certificate",
+        kind: "change"
+      },
+      {
+        operation: "WithdrawCertificate",
+        request: "withdrawCertificate",
+        label: "command.WithdrawCertificate",
+        aggregate: "Certificate",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false
+    }
+  },
+  {
+    name: "VendorsScreen",
+    context: "Landscape",
+    route: "/vendors",
+    title: "screen.VendorsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Vendors",
+        request: "vendors",
+        aggregate: "Vendor",
+        route: "/vendors"
+      },
+      {
+        kind: "view",
+        operation: "VendorDetails",
+        request: "vendorDetails",
+        aggregate: "Vendor",
+        route: "/vendors/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RegisterVendor",
+        request: "registerVendor",
+        label: "command.RegisterVendor",
+        aggregate: "Vendor",
+        kind: "create"
+      },
+      {
+        operation: "RenameVendor",
+        request: "renameVendor",
+        label: "command.RenameVendor",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "ChangeVendor",
+        request: "changeVendor",
+        label: "command.ChangeVendor",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "SetVendorContract",
+        request: "setVendorContract",
+        label: "command.SetVendorContract",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "SetDataProcessingAgreement",
+        request: "setDataProcessingAgreement",
+        label: "command.SetDataProcessingAgreement",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "SetVendorCertifications",
+        request: "setVendorCertifications",
+        label: "command.SetVendorCertifications",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "EndVendor",
+        request: "endVendor",
+        label: "command.EndVendor",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "ResumeVendor",
+        request: "resumeVendor",
+        label: "command.ResumeVendor",
+        aggregate: "Vendor",
+        kind: "change"
       }
     ],
     roles: [
@@ -237,3 +559,275 @@ export function navigation(roles: readonly string[]): Screen[] {
 export function actions(screen: Screen, roles: readonly string[]): Screen['actions'][number][] {
   return screen.actions.filter(a => may(a.request as Operation, roles));
 }
+
+/** Per read (keys as tarol-codegen's `requests`): its aggregate, a list's visible columns, and the columns that refer to another aggregate. */
+export const reads = {
+  accountDetails: {
+    kind: "view",
+    aggregate: "Account",
+    references: {
+      certificate: "Certificate",
+      system: "SoftwareSystem"
+    }
+  },
+  accounts: {
+    kind: "list",
+    aggregate: "Account",
+    columns: [
+      "name",
+      "kind",
+      "system",
+      "systemName",
+      "directory",
+      "owner",
+      "credential",
+      "certificate",
+      "rotationDays",
+      "rotatedOn",
+      "state"
+    ],
+    references: {
+      certificate: "Certificate",
+      system: "SoftwareSystem"
+    },
+    copies: {
+      systemName: "system"
+    }
+  },
+  certificateDetails: {
+    kind: "view",
+    aggregate: "Certificate",
+    references: {
+      installedOn: "Component"
+    }
+  },
+  certificates: {
+    kind: "list",
+    aggregate: "Certificate",
+    columns: [
+      "subject",
+      "kind",
+      "issuer",
+      "expires",
+      "renewal",
+      "owner",
+      "installedOn",
+      "state"
+    ],
+    references: {
+      installedOn: "Component"
+    }
+  },
+  componentDetails: {
+    kind: "view",
+    aggregate: "Component",
+    references: {
+      system: "SoftwareSystem",
+      vendor: "Vendor"
+    }
+  },
+  components: {
+    kind: "list",
+    aggregate: "Component",
+    columns: [
+      "name",
+      "system",
+      "systemName",
+      "kind",
+      "state"
+    ],
+    references: {
+      system: "SoftwareSystem"
+    },
+    copies: {
+      systemName: "system"
+    }
+  },
+  frameworkDetails: {
+    kind: "view",
+    aggregate: "Framework"
+  },
+  frameworks: {
+    kind: "list",
+    aggregate: "Framework",
+    columns: [
+      "name",
+      "category"
+    ]
+  },
+  linkDetails: {
+    kind: "view",
+    aggregate: "Link",
+    references: {
+      account: "Account",
+      source: "Component",
+      target: "Component"
+    }
+  },
+  links: {
+    kind: "list",
+    aggregate: "Link",
+    columns: [
+      "source",
+      "sourceName",
+      "sourceSystem",
+      "target",
+      "targetName",
+      "targetSystem",
+      "kind",
+      "purpose",
+      "protocol",
+      "port",
+      "transport",
+      "authentication",
+      "account",
+      "accountName",
+      "state"
+    ],
+    references: {
+      account: "Account",
+      source: "Component",
+      target: "Component"
+    },
+    copies: {
+      accountName: "account",
+      sourceName: "source",
+      sourceSystem: "source",
+      targetName: "target",
+      targetSystem: "target"
+    }
+  },
+  systemDetails: {
+    kind: "view",
+    aggregate: "SoftwareSystem",
+    references: {
+      supportBy: "Vendor",
+      vendor: "Vendor"
+    }
+  },
+  systems: {
+    kind: "list",
+    aggregate: "SoftwareSystem",
+    columns: [
+      "name",
+      "owner",
+      "confidentiality",
+      "integrity",
+      "availability",
+      "vendor",
+      "vendorName",
+      "supportBy",
+      "state"
+    ],
+    references: {
+      supportBy: "Vendor",
+      vendor: "Vendor"
+    },
+    copies: {
+      vendorName: "vendor"
+    }
+  },
+  vendorDetails: {
+    kind: "view",
+    aggregate: "Vendor"
+  },
+  vendors: {
+    kind: "list",
+    aggregate: "Vendor",
+    columns: [
+      "name",
+      "roles",
+      "owner",
+      "contractEnds",
+      "notice",
+      "dpa",
+      "certifications",
+      "state"
+    ]
+  }
+} as const;
+
+/** Per aggregate: the list a form's reference picker searches, and the column that names its rows. */
+export const pickers = {
+  Account: {
+    list: "accounts",
+    label: "name"
+  },
+  Certificate: {
+    list: "certificates",
+    label: "subject"
+  },
+  Component: {
+    list: "components",
+    label: "name"
+  },
+  Framework: {
+    list: "frameworks",
+    label: "name"
+  },
+  Link: {
+    list: "links",
+    label: "sourceName"
+  },
+  SoftwareSystem: {
+    list: "systems",
+    label: "name"
+  },
+  Vendor: {
+    list: "vendors",
+    label: "name"
+  }
+} as const;
+
+/** Widget hints per command input that the OpenAPI document can't say (`multiline`: a long text). */
+export const hints = {
+  addComponent: {
+    description: "multiline"
+  },
+  changeAccount: {
+    description: "multiline"
+  },
+  createAccount: {
+    description: "multiline"
+  },
+  describeComponent: {
+    description: "multiline"
+  },
+  describeSystem: {
+    description: "multiline"
+  },
+  planSystem: {
+    description: "multiline"
+  }
+} as const;
+
+/** The input a coded refusal belongs to (a 409 of a `unique` field the command sets): a form shows the code at that input. */
+export const errorFields = {
+  createAccount: {
+    "Account.NameTaken": "name"
+  },
+  planSystem: {
+    "SoftwareSystem.NameTaken": "name"
+  },
+  registerFramework: {
+    "Framework.NameTaken": "name"
+  },
+  registerVendor: {
+    "Vendor.NameTaken": "name"
+  },
+  renameAccount: {
+    "Account.NameTaken": "name"
+  },
+  renameFramework: {
+    "Framework.NameTaken": "name"
+  },
+  renameSystem: {
+    "SoftwareSystem.NameTaken": "name"
+  },
+  renameVendor: {
+    "Vendor.NameTaken": "name"
+  }
+} as const;
+
+/** Everything a default screen app needs from the model: `<ScreenApp app={app} …>` of @clorat/tarol-components. */
+export const app = { screens, reads, pickers, hints, errorFields, navigation, actions };

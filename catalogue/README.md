@@ -7,14 +7,44 @@ each other. The model (`model/*.tarol`, Tarol language v2) is the truth; `tarol 
 The prototype beside it (`../src`, `../ui`, network-first, git-backed) is the functional reference only.
 
 * [docs/model.md](docs/model.md): the aggregates and why they are cut this way, invariants and findings.
-* [seed/example-landscape.json](seed/example-landscape.json): the example landscape (8 systems, 29 components, 28 links; a component's `needs` become `AddLink` commands).
+* [seed/example-landscape.json](seed/example-landscape.json): the example landscape (8 systems, 29 components, 28 links, 15 accounts, 6 certificates, 6 vendors; a component's `needs` become `AddLink` commands).
 
 ```bash
-# from a Tarol-Language checkout (branch claude/inspiring-newton-c8cinr until request 01 is merged)
-npm run tarol -- generate <this folder>
+# @clorat/tarol (package.json), the version of TarolVersion in net/Directory.Build.props (lockstep: tarol refuses another);
+# GitHub Packages needs NODE_AUTH_TOKEN with read:packages (.npmrc)
+npm install
+npm run model:check                              # diagnostics
+npm run model:generate                           # net/, ui/src/lib/tarol and ../.claude/skills/tarol-model (the agents' skill)
+npm run model:verify                             # in CI: fails on any difference
+# from a Tarol-Language checkout
 eng/verify-net.sh <this folder> [feed]          # build with warnings as errors, run the model's tests
 eng/client.sh <this folder> <Tarol-Svelte>      # OpenAPI → ui/src/lib/api.ts
 ```
 
+`tarol generate` also writes the `tarol-model` skill to `.claude/skills/tarol-model/` at the repository's root
+(`skills` in `tarol.json`): a generated folder like `net/` (its `tarol.generated.json`), never edited by hand, replaced
+when `@clorat/tarol` is upgraded.
+
 `net/` holds the generated context (`Landscape`, owned files listed in `tarol.generated.json`), its tests and a minimal host;
-the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.10 (`net/Directory.Build.props`).
+the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.14 (`net/Directory.Build.props`), and so is `@clorat/tarol`; the host also uses Tarol.Audit of the same version
+(not part of the `Tarol` package).
+
+## Run it
+
+```bash
+cd net && ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5080 \
+  Catalogue__Seed=../seed/example-landscape.json dotnet run --project Landscape.Host
+cd ui && NODE_AUTH_TOKEN=<read:packages token> pnpm install && pnpm dev   # http://127.0.0.1:5174, /api proxied to the host
+```
+
+In Development the host signs every request in as `dev` with the roles `viewer,editor` (`Catalogue:Dev`, or the
+`X-Dev-Roles` header); elsewhere it needs a real authentication scheme. The store is in memory: a restart reloads the seed.
+
+The app opens on the system map (`#/map`); a system's page is `#/systems/<id>` (facts, components with their protection
+needs, neighbours, findings, history); the lists are `#/systems`, `#/components`, `#/majors`, `#/stores`.
+
+`ui`: `pnpm verify` (format, lint, typecheck, unit tests, build); `pnpm e2e` starts the host and the built app and runs the
+Playwright tests (`PW_CHROMIUM=<chromium>` where Playwright's own browser is not installed). The lists are computed in the
+browser from the generated reads (`src/lib/landscape.ts`) until list columns can hold lists (Tarol-Language 04).
+Screenshots: [docs/screenshots](docs/screenshots).
+

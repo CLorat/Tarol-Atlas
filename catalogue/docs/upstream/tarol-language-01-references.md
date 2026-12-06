@@ -1,7 +1,7 @@
 # Tarol-Language 01: references between aggregates (enum keys, Guid columns, reads, test events)
 
-**Status: implemented** by this application's session on Tarol-Language's branch `claude/inspiring-newton-c8cinr`
-(commit `1b37db1`), waiting for the owner's merge. Kept here as the record of the request; the stop-gap below goes once merged.
+**Status: done.** Implemented by this application's session (commit `1b37db1`), merged in CLorat/Tarol-Language#1 into
+its default branch `claude/tarol-language-framework-review-qr3g37` (not yet in `main`). Kept here as the record.
 
 ## The need
 
@@ -44,7 +44,7 @@ Tests: `test/references.test.ts` (8; 7 fail on the generator before the change).
 (21 tests, output unchanged) and for this catalogue (13 tests). Docs: `docs/language.md` §3, §5, §6, §9, §12; the skill
 `tarol-model` rules 9 and 11.
 
-## Stop-gap in this application until it is merged
+## After the merge
 
-Generate with the branch's generator. Link's events are named `LinkAdded`, `LinkChanged`, `LinkRemoved` (they could be
-`Added` … again; the names are stored forever, so they stay).
+No stop-gap is left. Link's events stay `LinkAdded`, `LinkChanged`, `LinkRemoved`: they could be `Added` … now, but nothing
+requires the change, and once events are stored their names are kept.

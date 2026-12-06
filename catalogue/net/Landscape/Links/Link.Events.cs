@@ -12,19 +12,27 @@ public partial class Link
         Kind = e.Kind;
     }
 
-    public sealed record LinkAdded(Option<Purpose> Purpose, Option<Protocol> Protocol) : Event;
+    public sealed record LinkAdded(Option<Purpose> Purpose, Option<Protocol> Protocol, Option<Port> Port, Option<Transport> Transport, Option<Authentication> Authentication, Option<Id<Account>> Account) : Event;
     private void On(LinkAdded e)
     {
         Purpose = e.Purpose;
         Protocol = e.Protocol;
+        Port = e.Port;
+        Transport = e.Transport;
+        Authentication = e.Authentication;
+        Account = e.Account;
         State = LinkState.Active;
     }
 
-    public sealed record LinkChanged(Option<Purpose> Purpose, Option<Protocol> Protocol) : Event;
+    public sealed record LinkChanged(Option<Purpose> Purpose, Option<Protocol> Protocol, Option<Port> Port, Option<Transport> Transport, Option<Authentication> Authentication, Option<Id<Account>> Account) : Event;
     private void On(LinkChanged e)
     {
         Purpose = e.Purpose;
         Protocol = e.Protocol;
+        Port = e.Port;
+        Transport = e.Transport;
+        Authentication = e.Authentication;
+        Account = e.Account;
     }
 
     public sealed record LinkRemoved : Event;

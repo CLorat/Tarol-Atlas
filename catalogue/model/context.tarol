@@ -6,6 +6,9 @@ context Landscape {
   term Component "A deployable part of exactly one system: a web app, a service, a database, a share, a queue or an external API"
   term Framework "A technology a component relies on, versioned by its majors (.NET 8, Java 21, PostgreSQL 16)"
   term Link "Component A needs component B: a dependency, not a network flow; it says nothing about where A and B run"
+  term Account "A technical identity a component authenticates with: a service account in a directory, an API account at a provider"
+  term Certificate "An X.509 certificate a component presents or an account authenticates with; it expires and is renewed"
+  term Vendor "Everyone outside the organisation the landscape depends on: who makes, provides, hosts, supports or delivers"
 }
 
 value SystemName: String (length 1..100) en "Name" de "Name"
@@ -20,8 +23,35 @@ value Url: String (length 1..500, pattern "^https?://") en "Address" de "Adresse
 value Purpose: String (length 1..300) en "Purpose" de "Zweck"
 /// HTTPS, gRPC, JDBC, SMB, NFS, AMQP …: free text, so a new protocol needs no model change.
 value Protocol: String (length 1..30) en "Protocol" de "Protokoll"
+/// The port the target listens on: with the transport, what a firewall rule opens.
+value Port: Int (range 1..65535) en "Port" de "Port"
+/// An account's name as the directory or provider knows it: `svc-shop-api`, `payflow-merchant-4711`.
+value AccountName: String (length 1..200) en "Account" de "Konto"
+/// Where an account lives: "Active Directory corp", "Entra ID", "PostgreSQL shop-db", "Payflow merchant portal".
+value DirectoryName: String (length 1..100) en "Directory" de "Verzeichnis"
+/// How often an account's secret must be changed, in days.
+value RotationDays: Int (range 1..3650) en "Rotate every (days)" de "Wechsel alle (Tage)"
+/// A certificate's subject or its main name: `shop.example.com`, `*.corp.example`, `CN=svc-erp-batch`.
+value CertificateSubject: String (length 1..300) en "Subject" de "Antragsteller"
+value IssuerName: String (length 1..200) en "Issuer" de "Aussteller"
+value SerialNumber: String (length 1..100) en "Serial number" de "Seriennummer"
+value VendorName: String (length 1..100) en "Name" de "Name"
+/// Whom to call at a vendor: a team, an address, a phone number of the vendor (no person of this organisation).
+value Contact: String (length 1..300) en "Contact" de "Kontakt"
+/// How support is reached and what it promises: "24x7 portal, P1 response 1h".
+value SupportTerms: String (length 1..300) en "Support" de "Support"
+value ContractId: String (length 1..60) en "Contract" de "Vertrag"
+/// A notice period as the prototype writes it: `30d`, `6w`, `3m`, `1y`.
+value NoticePeriod: String (length 2..6, pattern "^[0-9]+[dwmy]$") en "Notice period" de "Kündigungsfrist"
+value ServiceLevel: String (length 1..100) en "Service level" de "Service-Level"
+/// An attestation a vendor holds: `iso27001`, `soc2`, `bsi-c5`.
+value Certification: String (length 1..40) en "Certification" de "Zertifizierung"
 
-enum Criticality: Low en "Low" de "Niedrig", Medium en "Medium" de "Mittel", High en "High" de "Hoch", Critical en "Critical" de "Kritisch"
+/// A protection need (Schutzbedarf) of one dimension: confidentiality, integrity or availability. The prototype's levels.
+/// Why a component's own assessment differs from what it inherits.
+value AssessmentReason: String (length 1..500) en "Reason" de "Begründung"
+
+enum ProtectionNeed: Normal en "Normal" de "Normal", High en "High" de "Hoch", VeryHigh en "Very high" de "Sehr hoch"
 
 enum ComponentKind:
   Webapp en "Web app" de "Web-Anwendung",
@@ -38,6 +68,47 @@ enum FrameworkCategory:
   Broker en "Message broker" de "Message Broker",
   Product en "Product" de "Produkt",
   OperatingSystem en "Operating system" de "Betriebssystem"
+
+/// The transport of a network flow, for a firewall rule.
+enum Transport: Tcp en "TCP" de "TCP", Udp en "UDP" de "UDP"
+
+/// How the source proves who it is to the target.
+enum Authentication:
+  ApiAccount en "API account" de "API-Konto",
+  ServiceAccount en "Service account" de "Dienstkonto",
+  UserDelegation en "On behalf of the user" de "Im Auftrag des Benutzers",
+  Anonymous en "None (anonymous)" de "Keine (anonym)"
+
+/// What kind of technical identity an account is.
+enum AccountKind:
+  Service en "Service account" de "Dienstkonto",
+  Api en "API account" de "API-Konto"
+
+/// What an account proves itself with.
+enum Credential:
+  Password en "Password" de "Passwort",
+  Secret en "API key or client secret" de "API-Schlüssel oder Client-Secret",
+  Certificate en "Certificate" de "Zertifikat",
+  Keytab en "Kerberos keytab" de "Kerberos-Keytab",
+  ManagedIdentity en "Managed identity (no secret)" de "Verwaltete Identität (ohne Geheimnis)"
+
+enum CertificateKind:
+  Server en "TLS server" de "TLS-Server",
+  Client en "TLS client" de "TLS-Client",
+  Signing en "Signing" de "Signatur",
+  Authority en "Certificate authority" de "Zertifizierungsstelle"
+
+/// Who renews a certificate: a person, or a protocol (ACME, auto-enrolment).
+enum Renewal: Manual en "Manual" de "Manuell", Automatic en "Automatic" de "Automatisch"
+
+/// What a vendor is to the landscape (the prototype's roles; `Maker` is its `vendor`). Without a role it is all of them.
+enum VendorRole:
+  Maker en "Makes the product" de "Hersteller",
+  SaasProvider en "SaaS provider" de "SaaS-Anbieter",
+  Hosting en "Hosting" de "Hosting",
+  Support en "Support" de "Support",
+  Supplier en "Supplier" de "Lieferant",
+  Contractor en "Contractor" de "Dienstleister"
 
 enum LinkKind:
   Calls en "calls" de "ruft auf",

@@ -1,20 +1,28 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (request
-01), built against Tarol-Net 0.1.0-preview.10 with warnings as errors, its 13 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.14 (`catalogue/package.json`, in lockstep with Tarol-Net; until its first release, a local pack of Tarol-Language `main`), built against Tarol-Net 0.1.0-preview.14 with warnings as errors, its 37 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name, owner?, description?, criticality, documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, ChangeCriticality, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
-| **Component** | system, name, kind, description?, frameworks (framework + major) | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Use/DropFramework, Decommission |
-| **Link** | source, target (components), kind, purpose?, protocol?; id derived from source + target + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
+| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
+| **Link** | source, target (components), kind, purpose?, protocol?, port?, transport?, authentication?, account?; id derived from source + target + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
+| **Account** (D-15) | name (unique), kind (service, API), system?, directory?, owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
+| **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
+| **Vendor** (D-17) | name (unique), roles, owner?, contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
+
+A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
+vendor (`SetComponentVendor`), a link its account.
 
 Roles: **Viewer** reads everything, **Editor** runs every command. Every command is an event with actor and time; the
-history of an item is its stream, shown through Tarol.Audit (`AuditQuery { Target = id }`), wired in the host.
+history of an item is its stream, shown through Tarol.Audit: the host audits the seven aggregates (`AddAudit`,
+`UseInMemoryAudit`) and maps `GET /api/history` (`MapAudit`) for the policy `history` (role `viewer` or `editor`, written in
+the host: the model's roles name no policy). A system's page reads the history of the system, its components and their
+links (with the account, certificate and vendor names, not their ids).
 
 ## Decisions
 
@@ -53,8 +61,17 @@ is decided first and the findings drive the clean-up.
 
 Refused, inside one aggregate: a change to a retired system or a decommissioned component; a duplicate documentation
 address or framework major (`UseFramework` again is no change); an active link added again (`LinkState.NotAllowed`); a
-link from a component to itself; a change to a removed link; an unknown major; a lifecycle step out of order; a reference
-to a system, component or framework that doesn't exist (`reads … at input.x`: the pipeline loads it).
+link from a component to itself; a change to a removed link; a name taken (D-13: a system's in the landscape, a
+component's in its system, a framework's; claimed in the commit, case ignored); an unknown major; a lifecycle step out of order; a reference
+to a system, component or framework that doesn't exist (`reads … at input.x`: the pipeline loads it). Reading another
+aggregate: a new component in a retired system, or one moved into it (D-12).
+
+A retired system, a decommissioned component, a withdrawn certificate and a removed link are **frozen** (Tarol-Language
+D-35): `frozen in Retired raises SystemRetired` refuses every command there first, before a skip or a transition, so a
+command added later can't forget it. `AddLink` re-adds a removed link and says so (`unfreezes`). This replaced 17
+per-command state guards; `UnlinkSystemDocumentation` and `DropFramework`, which had none, are now refused there too
+(`RetiredSystemIsFrozen`). A disabled account and a former vendor are not frozen: they may still be renamed and edited,
+only rotating a credential or changing a contract is refused **[verified by model tests]**.
 
 Reported (computed over the read models, application code):
 
@@ -70,22 +87,140 @@ Reported (computed over the read models, application code):
 | `unknown-major` | error | a component uses a major its framework doesn't list |
 | `unused-database`, `unused-share` | warning | an active database or share no active component needs |
 | `database-without-engine` | info | a database uses no framework of category database engine |
-| `duplicate-name` | warning | two systems, or two components of one system, share a name (stop-gap until L-02) |
+| `account-rotation-overdue` | warning | an active account's last change plus its rotation days is past |
+| `account-unused` | info | an active account no active link uses |
+| `shared-account` | warning | active links of more than one system use the same account |
+| `link-with-disabled-account` | warning | an active link names a disabled account |
+| `account-kind-mismatch` | info | a link says "API account" for a service account or the other way round |
+| `certificate-expired` | error | an active certificate is past its expiry; one per system it is installed in |
+| `certificate-expiring` | warning (manual renewal), info (automatic) | … within 30 days |
+| `certificate-unused` | info | an active certificate, not an authority, installed nowhere and used by no account |
+| `contract-expired` | warning | an active vendor's contract has ended |
+| `contract-notice` | warning | the last day to give notice (end minus notice period, calendar months like the prototype) is within 90 days |
+| `vendor-without-dpa` | warning | a vendor that sees data (SaaS, hosting, support, contractor, or no role given) of a system or component with high or very high confidentiality has no data processing agreement |
+| `vendor-former` | warning | a live system or active component still names a former vendor |
+| `saas-without-vendor` | warning | an active external component has no vendor, and neither has its system |
 
-Expected on the seed: 2× component-of-retired-system, 3× component-of-retiring-system, 1× link-to-retired,
-1× link-to-retiring, 12× major-out-of-support (as of 2026-12-05), 1× unused-share **[unverified]**: counted by hand.
+On the seed (2026-12-05): 2× component-of-retired-system, 3× component-of-retiring-system, 1× link-to-retired,
+1× link-to-retiring, 12× major-out-of-support, 1× unused-share **[verified]**: `ui/src/lib/findings.ts` over the seeded
+host gives exactly the counts written here by hand before. Each rule has a unit test (`findings.test.ts`). With D-15 … D-17
+the seed adds 2× account-rotation-overdue (`svc-shop-api`, `svc-wms`), 1× certificate-expired (`archive.corp.example`),
+4× certificate-expiring (`*.corp.example` on CRM, ERP, Reporting, Warehouse), 1× contract-expired (Archivium),
+2× contract-notice (Payflow, Rhein IT Services), 1× vendor-without-dpa (Rhein IT Services: CRM, ERP), 1× vendor-former
+(Klartext Consulting on Reporting) **[verified in the running app]**; their rules are tested in `parties.test.ts`. All
+findings are also one list (Findings). The findings are
+shown on the system map (a count per system) and on a system's page.
 
 **D-7 The aggregate is `SoftwareSystem`, not `System`** (the C4 model's term): a C# type `System` hides the `System` namespace
 in every file of the context, generated and hand-written. Commands, lists and screens keep "System" (`PlanSystem`, `Systems`).
+
+**D-8 A system is classified by its protection needs, not by one criticality** (owner, 2026-12-05). Confidentiality,
+integrity and availability, each `Normal`, `High` or `VeryHigh`: the prototype's `cia { c …; i …; a … }` levels, so its
+findings (`cia-zone`, `cia-spof`, `vendor-without-dpa` …) port without a mapping. `ClassifySystem` sets all three: they are
+judged together. A database or share shows its system's confidentiality and integrity (its data needs them). Not yet: needs
+inherited from business processes and lowering them only with a reason (the prototype's `cia-reason`); they come with
+processes. The stored-shape lock was reset for this change: nothing is stored durably yet (in-memory store, no deployment).
+From the first deployment on, a change like this is a new event version with an upcast.
+
+**D-9 A database or share inherits the highest protection needs of the systems it serves; its own assessment wins**
+(owner, 2026-12-05). The systems it serves are its own and those of the active components with an active link to it. Per
+dimension the highest need counts. `AssessComponent` sets a component's own needs, any of the three, and requires a reason
+(`AssessmentReasonMissing`). A need left empty stays inherited; all empty removes the assessment. The inheritance is computed
+where it is shown (now the browser, `ui/src/lib/landscape.ts`), not stored: it changes whenever a link or a system's
+classification does, and no event of the store says so. The prototype's `cia-lowered` reports a lowering *without* a reason and keeps the inherited need; here `AssessComponent`
+refuses that (`AssessmentReasonMissing`), so the finding cannot occur. A system's page shows a lowered need as
+"Normal (own, from High)" with the reason beside it, the prototype's explanation of where a need comes from.
+
+**D-10 Every component inherits protection needs the same way** (owner, 2026-12-05): a service, web app, queue or external
+service inherits like a store (D-9), and its own assessment wins. The components list shows C, I and A, marked "(own)"
+where the assessment set them, and filters by them; the systems served and the reason are on the stores list and on a
+system's page.
+
+**D-11 Inheritance follows every chain of links** (owner, 2026-12-05). A component inherits, per dimension, the highest of
+its own system's need and the *effective* needs of the active components that use it, so a need travels down every chain:
+if Webshop needs very high availability and calls `crm-api`, which uses `crm-db`, then `crm-db` needs it too. An own
+assessment replaces what the component inherits *and what it passes on*: a share lowered to normal availability passes on
+normal (the prototype builds on effective values the same way). Cycles end: needs only rise and have three levels. The
+systems a component serves are its own and those of everything that uses it, directly or through others. On the seed this
+raises two needs over D-10's one link: `crm-db` availability normal → very high, `broker` integrity high → very high
+**[verified]**. Computed in `protections` (`ui/src/lib/landscape.ts`).
+
+**D-12 A retired system gets no new components** (owner, 2026-12-05). `AddComponent` and `MoveComponent` read the system
+and refuse a retired one (`Component.SystemRetired`): a guard on a read aggregate, Tarol-Language request 02 (merged). A
+retiring system still gets components. D-5 stands: retiring is not refused by what depends on it, so components that were
+there before stay, and `component-of-retired-system` reports them. The seeder adds a system's components before its
+lifecycle steps. Two aggregates now declare `SystemRetired`; Tarol-Language resolved a plain name to the first one, so the
+system's own guards raised the component's code. Fixed there (its D-32, CLorat/Tarol-Language#4); the model's tests name
+`SoftwareSystem.SystemRetired` and `Component.SystemRetired`.
+
+**D-13 Names are unique, case ignored** (owner, 2026-12-05: Tarol-Language request 03 and Tarol-Net request 01).
+`unique name ignoring case` on the system and the framework, `unique (system, name) ignoring case … released in
+Decommissioned` on the component (Tarol-Language D-33 → Tarol-Net `[Unique]`, claimed in the commit with the events). A
+retired system keeps its name: its history and the findings about its components still use it; a decommissioned component
+gives its name up, so a replacement can take it. The `duplicate-name` finding is gone. Answer: 409
+`SoftwareSystem.NameTaken`, `Component.NameTakenInSystem`, `Framework.NameTaken` **[verified in the running host and by
+model tests]**.
+
+**D-14 A link says where it reaches the target and how it authenticates** (owner, 2026-12-05: "links should also contain
+the port they target and … tcp, udp … a link may reference a service account, or what it uses for auth; user delegation
+would also be possible, but most of the time API accounts"). Optional, because a mount or a library use is no network flow:
+`port` (1–65535) and `transport` (TCP, UDP) are what a firewall rule opens; `protocol` stays the application protocol
+(HTTPS, PostgreSQL, AMQP) and no longer carries `TCP/5432`. `authentication` is an API account, a service account, user
+delegation or none (anonymous); `account` names the account as the organisation does (`svc-webshop`), a value for now. A
+service account as its own aggregate (owner, rotation, the links that use it) is the next step once accounts need their own
+facts; the value then becomes a reference. The seed's 28 links have them. The Links list shows them, with the copied names
+of both ends (below), and filters by transport and authentication.
+
+**D-15 A service or API account is its own item** (owner, 2026-12-05: "make service accounts their own item"). It answers
+whose it is (its system and owner), where it lives (directory), how it proves itself (password, secret, certificate,
+keytab, managed identity) and when the secret was last changed and must be again (rotation days). A link's `account` is a
+reference now (D-14's value is gone); a certificate credential names its certificate and no other credential does
+(`CertificateMissing`, `CertificateNotUsed`); a rotation is recorded on the day it happened, never ahead
+(`RotationInFuture`), and not on a disabled account. The secret is never stored. The stored shape of `link_added` and
+`link_changed` changed (`account` from a value to an id): the lock was reset as for D-8, nothing is stored durably yet.
+
+**D-16 A certificate is its own item** (owner, same request): subject, kind, issuer, expiry, how it is renewed and the
+components it is installed on, so one wildcard certificate on four systems expires once and is reported on each.
+`RenewCertificate` must move the expiry later (`ExpiryNotLater`); a withdrawn certificate is installed nowhere.
+
+**D-17 A vendor (supplier) is its own item** (owner, same request), as the prototype's vendor: roles (maker, SaaS provider,
+hosting, support, supplier, contractor), the contract (end, notice period as `30d`/`6w`/`3m`/`1y`, SLA), whether a data
+processing agreement is signed, certifications. A former vendor keeps its history. Which systems and components a vendor
+makes or supports is on the system and the component, so the vendor's list derives it.
+
+Every new single reference is checked to exist when written (`reads X at input.x` on an optional input, Tarol-Net
+0.1.0-preview.14's `[Read] Option<Id<X>>`, [request 06](upstream/tarol-net-06-read-optional.md)): a link's account, an
+account's system and certificate, a system's and a component's vendor. None is fine; an unknown id is 422 `X.NotFound`
+**[verified in the running host: no account 201, an unknown one 422 `Account.NotFound`]**. Lists of references (a
+system's supporting vendors, a certificate's components) are not checked: `[Read]` takes one id.
+
+**Copied names (Tarol-Language D-34).** The server's lists carry the referenced names: components `systemName`, links
+`sourceName`, `sourceSystem` (a copy of the component list's copy), `targetName`, `targetSystem`; a rename re-copies them in
+the same batch **[verified: renaming CRM shows "CRM Online" on its components' rows]**. The browser still derives most rows
+from its snapshot, because protection inheritance and the findings need the whole graph; the Links list uses the copies.
 
 ## Upstream requests (`upstream/`)
 
 | Request | Need | Status here |
 |---|---|---|
-| [Tarol-Language 01](upstream/tarol-language-01-references.md) | enum keys, reference columns, reads, test events | **implemented** on Tarol-Language's session branch (`1b37db1`), waiting for merge |
-| [Tarol-Language 02](upstream/tarol-language-02-read-fields-in-guards.md) | guards read a `reads` aggregate's fields | open; "no new component in a retired system" is a finding meanwhile |
-| [Tarol-Net 01](upstream/tarol-net-01-unique-keys.md), [Tarol-Language 03](upstream/tarol-language-03-unique.md) | unique names | open; `duplicate-name` finding meanwhile (goes when done) |
-| [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | open; blocks "frameworks by major" as a server-side list |
-| [Tarol-Language 05](upstream/tarol-language-05-reserved-names.md) | refuse type names that hide a .NET namespace | open; worked around by D-7 |
+| [Tarol-Language 01](upstream/tarol-language-01-references.md) | enum keys, reference columns, reads, test events | **done**: merged in CLorat/Tarol-Language#1 |
+| [Tarol-Language 02](upstream/tarol-language-02-read-fields-in-guards.md) | guards read a `reads` aggregate's fields | **done**: merged in CLorat/Tarol-Language#3; used by D-12 |
+| [Tarol-Net 01](upstream/tarol-net-01-unique-keys.md), [Tarol-Language 03](upstream/tarol-language-03-unique.md) | unique names | **done**: Tarol-Net 0.1.0-preview.13 `[Unique]`, Tarol-Language D-33; D-13 here, `duplicate-name` finding removed |
+| [Tarol-Language 04](upstream/tarol-language-04-list-columns.md) | a list of values as a list column | **done**: merged in CLorat/Tarol-Language#5, set filters from the request with Tarol-Net 0.1.0-preview.13; "frameworks by major" is still derived in the browser |
+| [Tarol-Language 05](upstream/tarol-language-05-reserved-names.md) | refuse type names that hide a .NET namespace | **done**: merged in CLorat/Tarol-Language#2; D-7 stays (`SoftwareSystem`) |
+| [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | **done**: TVAL011 in Tarol-Net 0.1.0-preview.13, generated contexts by Tarol-Language D-31 |
+| [Tarol-Svelte 01](upstream/tarol-svelte-01-list-screen.md) | a list screen: rows in memory, client sort, clearable filters, CSV | **done**: `ListScreen` in Tarol-Svelte 0.1.0-preview.13; the stop-gaps are gone, `LandscapeList.svelte` adds the catalogue's cells (link, status mark) |
+| [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | **done**: `[From<TRow>]` in Tarol-Net 0.1.0-preview.13, `system.name` in Tarol-Language D-34; used by the Links list |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
-| Tarol-Svelte | a generic list screen (filter, sort, CSV); a graph component | to be written in steps 3 and 4, when the views are built |
+| [Tarol-Net 04](upstream/tarol-net-04-history.md) | the change log shows memberless events (lifecycle steps), is in the OpenAPI document, takes several targets | **done** in Tarol-Net 0.1.0-preview.13: lifecycle steps in the history, rows typed by the generated `AuditRow`, one request for up to 100 targets (written by hand: Tarol-Svelte 03, Tarol-Net 05) |
+| [Tarol-Svelte 03](upstream/tarol-svelte-03-array-query.md) | an array query value sent as repeated keys | **done** in Tarol-Svelte 0.1.0-preview.14: the lists filter vendors by role, systems by supporting vendor, certificates by component on the server (`?roles=Support&roles=Hosting` **[verified]**); `history.ts` still writes `target=a&target=b` itself until Tarol-Net 05 item 1 makes `target` an array in the document |
+| [Tarol-Net 05](upstream/tarol-net-05-openapi-details.md) | the history's `target` as an array, a copied column required in the row schema, items of a list of ids | item 3 (list-of-ids items) **done** in Tarol-Net 0.1.0-preview.14; item 1 (history `target` as an array) merged in CLorat/Tarol-Net#161, in the next preview; item 2 open |
+| [Tarol-Net 06](upstream/tarol-net-06-read-optional.md) (N-21) | `[Read]` on an optional reference | **done** in Tarol-Net 0.1.0-preview.14 (CLorat/Tarol-Net#160, published) and Tarol-Language (`reads` at an optional input); the catalogue reads its optional references |
+| Tarol-Language D-36 | `emits E from input`: an event takes the same-name inputs, written mappings win | **done**, on Tarol-Language main (CLorat/Tarol-Language#7): 38 `emits` use it, 102 `f <- input.f` lines gone; the generated code is byte-identical **[verified]** |
+| Tarol-Language D-37 | `@clorat/tarol` on GitHub Packages: the CLI and the skill, in lockstep with Tarol-Net; `generate` writes the skill to `.claude/skills` | **done** in Tarol-Language (PR open), unreleased: the catalogue installs it from `package.json`; generated with a local pack, net/ and ui/ unchanged byte for byte, the skill written **[verified]**. After the first release: `npm install` to commit `package-lock.json`, and `npm ci && npm run model:verify` in CI |
+| [Tarol-Language 06](upstream/tarol-language-06-findings.md) | findings declared in the model (`finding code severity about X when …`), evaluated by the server, typed in OpenAPI | open: prompt written for a separate session; reverse questions need Tarol-Net 07 |
+| [Tarol-Svelte 05](upstream/tarol-svelte-05-change-history.md) | a `ChangeHistory` component and loader over Tarol.Audit: many targets, paging, grouping into events, labels from messages | open: prompt written for a separate session |
+| [Tarol-Svelte 04](upstream/tarol-svelte-04-generated-screens.md) | generated screens, navigation and command forms from the model's screens and the OpenAPI document, with overrides | open: prompt written for a separate session |
+| [Tarol-Net 07](upstream/tarol-net-07-rollup-columns.md) | list columns computed from the rows that reference a row (count, collect): a system's active components, a component's needs and needed-by, a major's users | open: prompt written for a separate session |
+| Tarol-Language D-35 | frozen states: one `frozen in S raises E` per aggregate instead of a state guard per command, `unfreezes` on the commands that may run there | **done**, on Tarol-Language main (CLorat/Tarol-Language#7): SoftwareSystem, Component, Certificate and Link are frozen; 17 guards gone; 38 model tests, three fail without the system's frozen line **[verified]** |
+| [Tarol-Svelte 02](upstream/tarol-svelte-02-graph.md) | a graph component: layered layout, boxes as links, arrows as a list | **done**: `Graph` and `graphLayout` in Tarol-Svelte 0.1.0-preview.13; `graph.ts` keeps only what an arrow stands for, the layout is gone. A box's border no longer shows its worst finding (the findings count is coloured instead) |

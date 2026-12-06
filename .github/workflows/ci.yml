@@ -55,6 +55,50 @@ jobs:
           path: src/Tarol.Atlas.Server/wwwroot
           retention-days: 7
 
+  catalogue:
+    name: catalogue
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read # @clorat/tarol, the @clorat UI packages and the Tarol NuGet packages on GitHub Packages
+    defaults:
+      run:
+        working-directory: catalogue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: catalogue/ui/.nvmrc
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: catalogue/net/global.json
+      - name: The generated code is what the model and the installed @clorat/tarol give
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm ci --ignore-scripts
+          npm run model:verify
+      - name: Build and test the model's .NET code (Tarol packages from GitHub Packages)
+        working-directory: catalogue/net
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet nuget update source github --configfile nuget.config --username github-actions \
+            --password "$GITHUB_TOKEN" --store-password-in-clear-text
+          dotnet build Landscape.Tests
+          dotnet test --project Landscape.Tests --no-build
+      - name: Web app
+        working-directory: catalogue/ui
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm verify
+
   dotnet:
     name: .NET
     runs-on: ubuntu-latest

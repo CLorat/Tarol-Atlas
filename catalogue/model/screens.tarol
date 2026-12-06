@@ -4,15 +4,16 @@ screen SystemsScreen {
   route "/systems"
   title en "Systems" de "Systeme"
   shows Systems, SystemDetails
-  actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ChangeSystemCriticality, PutSystemLive,
-    StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation
+  actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
+    StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors
 }
 
 screen ComponentsScreen {
   route "/components"
   title en "Components" de "Komponenten"
   shows Components, ComponentDetails, Links, LinkDetails
-  actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, UseFramework, DropFramework,
+  actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, AssessComponent, UseFramework, DropFramework,
+    SetComponentVendor,
     AddLink, ChangeLink, RemoveLink, DecommissionComponent
 }
 
@@ -21,4 +22,26 @@ screen FrameworksScreen {
   title en "Frameworks" de "Frameworks"
   shows Frameworks, FrameworkDetails
   actions RegisterFramework, RenameFramework, AddMajor, SetEndOfSupport, RemoveMajor
+}
+
+screen AccountsScreen {
+  route "/accounts"
+  title en "Accounts" de "Konten"
+  shows Accounts, AccountDetails
+  actions CreateAccount, RenameAccount, ChangeAccount, SetAccountCredential, RotateAccountCredential, DisableAccount, EnableAccount
+}
+
+screen CertificatesScreen {
+  route "/certificates"
+  title en "Certificates" de "Zertifikate"
+  shows Certificates, CertificateDetails
+  actions RegisterCertificate, ChangeCertificate, RenewCertificate, SetCertificateInstallations, WithdrawCertificate
+}
+
+screen VendorsScreen {
+  route "/vendors"
+  title en "Vendors" de "Anbieter"
+  shows Vendors, VendorDetails
+  actions RegisterVendor, RenameVendor, ChangeVendor, SetVendorContract, SetDataProcessingAgreement, SetVendorCertifications,
+    EndVendor, ResumeVendor
 }

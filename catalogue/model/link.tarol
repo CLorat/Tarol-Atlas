@@ -9,6 +9,12 @@ aggregate Link {
   kind: LinkKind
   purpose: Purpose?
   protocol: Protocol?
+  /// Where the flow goes on the target, for a firewall rule; empty for a link that is no network flow (a mount, a library).
+  port: Port?
+  transport: Transport?
+  /// How the source authenticates, and with which account (D-14, D-15).
+  authentication: Authentication?
+  account: Account?
 
   states
     New initial en "New" de "Neu",
@@ -24,31 +30,45 @@ aggregate Link {
   event LinkAdded {
     purpose: Purpose?
     protocol: Protocol?
+    port: Port?
+    transport: Transport?
+    authentication: Authentication?
+    account: Account?
     -> Active
   }
   event LinkChanged {
     purpose: Purpose?
     protocol: Protocol?
+    port: Port?
+    transport: Transport?
+    authentication: Authentication?
+    account: Account?
   }
   event LinkRemoved { -> Removed }
 
+  frozen in Removed raises LinkRemoved
   error SelfLink conflict en "A component can't need itself." de "Eine Komponente kann sich nicht selbst benötigen."
   error LinkRemoved conflict en "The link is removed; add it again instead." de "Die Verbindung ist entfernt; bitte neu anlegen."
 }
 
 /// Source needs target. Both components must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed);
 /// a removed one becomes active again, with its history.
-command AddLink on Link key (input.source, input.target, input.kind) orStart {
+command AddLink on Link key (input.source, input.target, input.kind) orStart unfreezes {
   source: Component
   target: Component
   kind: LinkKind
   purpose: Purpose?
   protocol: Protocol?
+  port: Port?
+  transport: Transport?
+  authentication: Authentication?
+  account: Account?
+  reads Account at input.account
   reads Component at input.source
   reads Component at input.target
   transitions New, Removed -> Active
   guard notItself: input.source != input.target raises SelfLink
-  emits LinkAdded { purpose <- input.purpose  protocol <- input.protocol }
+  emits LinkAdded from input
 }
 
 command ChangeLink on Link key (input.source, input.target, input.kind) {
@@ -57,8 +77,12 @@ command ChangeLink on Link key (input.source, input.target, input.kind) {
   kind: LinkKind
   purpose: Purpose?
   protocol: Protocol?
-  guard active: state == Active raises LinkRemoved
-  emits LinkChanged { purpose <- input.purpose  protocol <- input.protocol }
+  port: Port?
+  transport: Transport?
+  authentication: Authentication?
+  account: Account?
+  reads Account at input.account
+  emits LinkChanged from input
 }
 
 command RemoveLink on Link key (input.source, input.target, input.kind) {
@@ -69,13 +93,15 @@ command RemoveLink on Link key (input.source, input.target, input.kind) {
   emits LinkRemoved { }
 }
 
-/// A link with its purpose and protocol.
+/// A link with its purpose, protocol, port and authentication.
 view LinkDetails of Link {
   shows all
 }
 
 /// Every link: what a component needs (filter source), what needs it (filter target), the edges of the system map.
-list Links of Link {
-  columns source, target, kind sort default, purpose, protocol, state
-  filter source, target, kind, state
+list Links of Link version 3 {
+  columns source, source.name as sourceName, source.systemName as sourceSystem, target, target.name as targetName,
+    target.systemName as targetSystem, kind sort default, purpose, protocol, port, transport, authentication, account,
+    account.name as accountName, state
+  filter source, target, kind, transport, authentication, account, state
 }

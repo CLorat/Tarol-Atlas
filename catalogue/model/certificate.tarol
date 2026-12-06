@@ -1,0 +1,95 @@
+context Landscape
+
+/// An X.509 certificate (D-16): where it is installed, who issued it, when it expires and who renews it. A renewal keeps
+/// the item (the same name on the same components) with a new expiry and serial number; the old one is in its history.
+aggregate Certificate {
+  subject: CertificateSubject
+  kind: CertificateKind
+  issuer: IssuerName?
+  serial: SerialNumber?
+  expires: Date
+  renewal: Renewal
+  owner: Owner?
+  /// The components that present it (a server certificate) or hold it (a client certificate).
+  installedOn: List<Component>
+
+  states
+    Active initial en "Active" de "Aktiv",
+    Withdrawn en "Withdrawn" de "Zurückgezogen"
+
+  event Registered {
+    subject: CertificateSubject
+    kind: CertificateKind
+    issuer: IssuerName?
+    serial: SerialNumber?
+    expires: Date
+    renewal: Renewal
+    owner: Owner?
+    -> Active
+  }
+  event Changed {
+    subject: CertificateSubject
+    kind: CertificateKind
+    issuer: IssuerName?
+    renewal: Renewal
+    owner: Owner?
+  }
+  event Renewed { serial: SerialNumber?  expires: Date }
+  event InstallationsSet { installedOn: List<Component> }
+  event Withdrawn { -> Withdrawn }
+
+  frozen in Withdrawn raises CertificateWithdrawn
+  error CertificateWithdrawn conflict en "The certificate is withdrawn; it can't be changed." de "Das Zertifikat ist zurückgezogen und kann nicht mehr geändert werden."
+  error ExpiryNotLater invalid en "A renewal expires later than the certificate it replaces." de "Eine Erneuerung läuft später ab als das Zertifikat, das sie ersetzt."
+}
+
+command RegisterCertificate creates Certificate {
+  subject: CertificateSubject
+  kind: CertificateKind
+  issuer: IssuerName?
+  serial: SerialNumber?
+  expires: Date
+  renewal: Renewal
+  owner: Owner?
+  emits Registered from input
+}
+
+command ChangeCertificate on Certificate {
+  subject: CertificateSubject
+  kind: CertificateKind
+  issuer: IssuerName?
+  renewal: Renewal
+  owner: Owner?
+  emits Changed from input
+}
+
+/// The certificate was replaced by one that expires later, on the same components.
+command RenewCertificate on Certificate {
+  serial: SerialNumber?
+  expires: Date
+  guard later: input.expires > expires raises ExpiryNotLater at expires
+  emits Renewed from input
+}
+
+/// The components it is installed on, all of them: an editor picks them from the components list (Tarol-Language 05).
+command SetCertificateInstallations on Certificate {
+  installedOn: List<Component>
+  emits InstallationsSet from input
+}
+
+/// Revoked, or no longer used. Accounts that still name it are reported.
+command WithdrawCertificate on Certificate {
+  transitions Active -> Withdrawn
+  emits Withdrawn { }
+}
+
+/// A certificate with the components it is installed on.
+view CertificateDetails of Certificate {
+  shows all
+}
+
+/// Every certificate, the next to expire first.
+list Certificates of Certificate {
+  columns subject sort, kind, issuer, expires sort default, renewal, owner, installedOn, state
+  filter kind, renewal, installedOn, state
+}
