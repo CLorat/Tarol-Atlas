@@ -1,7 +1,8 @@
 <!--
   @component
   One system: its facts and protection needs (from the generated SystemDetails read) with the model's changes of it, its
-  components with the needs they inherit, the systems it needs and that need it, its vendors, accounts and certificates, its findings and its history (the
+  components with the needs they inherit, their connections (a diagram of the interfaces each offers and the links that
+  attach to them, and the same as a list per component, D-18), its vendors, accounts and certificates, its findings and its history (the
   system's, its components' and their links'). Everything but the facts comes from the snapshot the lists use.
 -->
 <script lang="ts">
@@ -9,8 +10,9 @@
     import type { Translate } from '@clorat/tarol-design';
     import { changeHistory, query } from '@clorat/tarol-svelte';
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
+    import { systemConnections, type Connection } from './connections';
+    import ConnectionsDiagram from './ConnectionsDiagram.svelte';
     import type { Finding } from './findings';
-    import { systemMap, type MapEdge } from './graph';
     import { componentRows, needRank, type Need, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
     import ScreenCommands from './ScreenCommands.svelte';
@@ -34,10 +36,8 @@
     const certificates = $derived(
         certificateRows(snapshot, today).filter((c) => row !== undefined && c.systems.includes(row.name)),
     );
-    const map = $derived(systemMap(snapshot));
     const names = $derived(new Map(snapshot.systems.map((x) => [x.id, x.name])));
-    const needs = $derived(map.edges.filter((e) => e.source === id));
-    const neededBy = $derived(map.edges.filter((e) => e.target === id));
+    const connections = $derived(systemConnections(snapshot, id));
     const own = $derived(findings.filter((f) => f.system === id));
 
     // ids in the history by their names: systems, components (System/name), frameworks, accounts, certificates, vendors
@@ -45,6 +45,10 @@
         new Map<string, string>([
             ...snapshot.systems.map((x): [string, string] => [x.id, x.name]),
             ...snapshot.components.map((c): [string, string] => [c.id, `${names.get(c.system) ?? c.system}/${c.name}`]),
+            ...snapshot.interfaces.map((i): [string, string] => [
+                i.id,
+                `${i.systemName ?? ''}/${i.componentName ?? ''}:${i.name}`,
+            ]),
             ...snapshot.frameworks.map((f): [string, string] => [f.id, f.name]),
             ...snapshot.accounts.map((a): [string, string] => [a.id, a.name]),
             ...snapshot.certificates.map((c): [string, string] => [c.id, c.subject]),
@@ -55,16 +59,17 @@
         new Map(
             snapshot.links.map((l): [string, string] => [
                 l.id,
-                `${labels.get(l.source) ?? l.source} → ${labels.get(l.target) ?? l.target} (${t(`enum.LinkKind.${l.kind}`)})`,
+                `${labels.get(l.source) ?? l.source} → ${labels.get(l.interface) ?? labels.get(l.target) ?? l.target} (${t(`enum.LinkKind.${l.kind}`)})`,
             ]),
         ),
     );
 
-    // the history of the system, its components and their links, in one list (Tarol.Audit through the generated read)
+    // the history of the system, its components, their interfaces and links, in one list (Tarol.Audit, the generated read)
     const targets = $derived.by(() => {
         const mine = new Set(snapshot.components.filter((c) => c.system === id).map((c) => c.id));
+        const offered = snapshot.interfaces.filter((i) => mine.has(i.component)).map((i) => i.id);
         const links = snapshot.links.filter((l) => mine.has(l.source) || mine.has(l.target)).map((l) => l.id);
-        return [id, ...mine, ...links];
+        return [id, ...mine, ...offered, ...links];
     });
     const history = changeHistory(requests.tarolAudit, () => targets, { limits: limits.tarolAudit });
     const label = (target: string): string | undefined => labels.get(target) ?? linkLabels.get(target);
@@ -77,8 +82,10 @@
         return t('need.ownShort', { need: need(n.need), inherited: need(n.inherited) });
     };
     const lowered = (n: Need): boolean => n.local && needRank[n.need] < needRank[n.inherited];
-    const edgeText = (e: MapEdge): string =>
-        e.links.map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`).join(', ');
+    const kindText = (k: string): string => t(`enum.LinkKind.${k}`);
+    // the other end: this system's component by its page, another system's by that system's page
+    const href = (c: Connection): string =>
+        c.other.own ? `#/components/${c.other.id}` : `#/systems/${c.other.systemId}`;
 </script>
 
 <p><a href="#/systems">{t('detail.back')}</a></p>
@@ -140,23 +147,48 @@
                 </tbody>
             </table>
 
-            <div class="neighbours">
-                <section>
-                    <h2>{t('detail.needs')}</h2>
-                    {#each needs as e (e.target)}
-                        <p><a href="#/systems/{e.target}">{names.get(e.target)}</a>: {edgeText(e)}</p>
-                    {:else}
-                        <p class="muted">{t('detail.noNeighbours')}</p>
-                    {/each}
-                </section>
-                <section>
-                    <h2>{t('detail.neededBy')}</h2>
-                    {#each neededBy as e (e.source)}
-                        <p><a href="#/systems/{e.source}">{names.get(e.source)}</a>: {edgeText(e)}</p>
-                    {:else}
-                        <p class="muted">{t('detail.noNeighbours')}</p>
-                    {/each}
-                </section>
+            <h2 id="connections">{t('detail.connections')}</h2>
+            {#if connections.wires.length > 0}
+                <ConnectionsDiagram
+                    view={connections}
+                    label={t('detail.connectionsOf', { system: d.name })}
+                    {kindText}
+                    componentKind={(k) => t(`enum.ComponentKind.${k}`)}
+                />
+            {/if}
+            <div class="connections">
+                {#each connections.components as c (c.id)}
+                    <section aria-labelledby="conn-{c.id}">
+                        <h3 id="conn-{c.id}"><a href="#/components/{c.id}">{c.name}</a></h3>
+                        {#if c.points.length > 0}
+                            <p class="small">
+                                {t('detail.offers')}:
+                                {#each c.points as p, i (p.id)}{#if i > 0},
+                                    {/if}<code>{p.name}</code>
+                                    {p.offers}{/each}
+                            </p>
+                        {/if}
+                        <ul class="conn-list">
+                            {#each c.incoming as x (x.link)}
+                                <li>
+                                    ← <a href={href(x)}>{x.other.label}</a>
+                                    {kindText(x.kind)}
+                                    <code title={x.offers}>{x.point}</code>
+                                </li>
+                            {/each}
+                            {#each c.outgoing as x (x.link)}
+                                <li>
+                                    → {kindText(x.kind)} <a href={href(x)}>{x.other.label}</a>
+                                    <code title={x.offers}>{x.point}</code>
+                                    <span class="muted small">{x.offers}</span>
+                                </li>
+                            {/each}
+                            {#if c.incoming.length === 0 && c.outgoing.length === 0}
+                                <li class="muted">{t('detail.noConnections')}</li>
+                            {/if}
+                        </ul>
+                    </section>
+                {/each}
             </div>
 
             <h2>{t('detail.vendors')}</h2>
@@ -275,6 +307,29 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: var(--t-space-5);
+    }
+    .connections {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+        gap: var(--t-space-2) var(--t-space-5);
+    }
+    .connections h3 {
+        font-size: var(--t-text-md, 1rem);
+        margin-block: var(--t-space-3) var(--t-space-1);
+    }
+    .connections p {
+        margin-block: 0 var(--t-space-1);
+    }
+    .conn-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .conn-list li {
+        padding-block: 2px;
+    }
+    code {
+        font-size: var(--t-text-sm);
     }
     .finding {
         border-inline-start: 3px solid var(--t-color-border-strong);

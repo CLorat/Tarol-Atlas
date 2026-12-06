@@ -78,6 +78,15 @@ export function findings(s: Snapshot, today: string): Finding[] {
         if (c.kind === 'Database') add('unused-database', 'warning', c, [], {});
         if (c.kind === 'Share') add('unused-share', 'warning', c, [], {});
     }
+    // an interface nothing active reaches: a firewall rule for it is one too many (D-18)
+    const reached = new Set(
+        s.links.filter((l) => l.state === 'Active' && ends(l).source?.state === 'Active').map((l) => l.interface),
+    );
+    for (const i of s.interfaces) {
+        const c = components.get(i.component);
+        if (i.state !== 'Active' || c?.state !== 'Active' || reached.has(i.id)) continue;
+        add('interface-unused', 'info', c, [], { interface: i.name });
+    }
 
     out.push(...partyFindings(s, today));
     const about = (f: Finding): string =>
@@ -118,7 +127,7 @@ export function reportedFindings(s: Snapshot): Finding[] {
             const target = l && components.get(l.target);
             if (!source || !target) continue;
             const values: Record<string, string> = { component: label(source), target: label(target) };
-            if (f.values['account'] !== undefined) values['account'] = f.values['account'];
+            for (const k of ['account', 'interface']) if (f.values[k] !== undefined) values[k] = f.values[k] ?? '';
             at(source.system, [source.id, target.id], values);
         } else if (f.aggregate === 'Account') {
             const a = accounts.get(f.id);

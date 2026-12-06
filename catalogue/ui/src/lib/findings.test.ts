@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { account, component, framework, link, system, vendor } from './fixture';
+import { account, component, framework, link, offered, system, vendor } from './fixture';
 import { count, findings, type Finding } from './findings';
 import type { Snapshot } from './landscape';
 
 const today = '2026-12-05';
 const base: Snapshot = {
+    interfaces: [],
     reported: [],
     accounts: [],
     certificates: [],
@@ -33,6 +34,23 @@ const withComponents = (...extra: Snapshot['components']): Snapshot => ({
 describe('findings', () => {
     it('has none for a clean landscape', () => {
         expect(codes(base)).toEqual([]);
+    });
+
+    it('reports an active interface no active link reaches, not one that is reached, removed or of a decommissioned component', () => {
+        const s: Snapshot = {
+            ...withComponents(component('gone', 'shop', 'Service', [], 'Decommissioned')),
+            interfaces: [
+                offered('db', 'api'),
+                offered('db', 'admin'),
+                offered('db', 'old', 'Removed'),
+                offered('gone', 'api'),
+            ],
+        };
+        expect(
+            findings(s, today)
+                .filter((f) => f.code === 'interface-unused')
+                .map((f) => f.values),
+        ).toEqual([{ component: 'Webshop/db', interface: 'admin' }]);
     });
 
     it("shows the server's findings about components with the snapshot's labels, on their system", () => {

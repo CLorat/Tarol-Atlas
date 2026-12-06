@@ -16,7 +16,7 @@ test('map: every system, an arrow per pair of systems, findings per system', asy
     await expect(arrows.getByText(/^ERP → Document Archive: erp-batch → archive-share \(mounts\)$/)).toBeVisible();
 });
 
-test('detail: protection needs, neighbours, findings and history of a system', async ({ page }) => {
+test('detail: protection needs, connections, findings and history of a system', async ({ page }) => {
     await page.goto('/');
     await page
         .getByRole('figure', { name: 'System map' })
@@ -30,7 +30,16 @@ test('detail: protection needs, neighbours, findings and history of a system', a
     await expect(share.locator('td').nth(4)).toHaveText('Normal (own, from High)');
     await expect(share.locator('td').nth(5)).toHaveText('Document Archive, ERP');
 
-    await expect(page.getByText('erp-batch → archive-share (mounts)')).toBeVisible();
+    // its connections: drawn, each link attached to the interface it reaches, and the same per component as a list
+    const diagram = page.getByRole('figure', { name: /^The connections of Document Archive/ });
+    await expect(diagram.locator('path.wire')).toHaveCount(3);
+    await expect(diagram.locator('circle.point')).toHaveCount(2);
+    const share2 = page.locator('.connections section', { has: page.getByRole('heading', { name: 'archive-share' }) });
+    await expect(share2).toContainText('Offers: smb SMB 445/TCP');
+    await expect(share2.getByRole('listitem')).toHaveText([
+        '← Document Archive/archive-web reads smb',
+        '← ERP/erp-batch mounts smb',
+    ]);
     await expect(page.locator('.finding')).toHaveCount(6);
     await expect(page.locator('.finding', { hasText: 'certificate-expired' })).toHaveCount(1);
 
@@ -49,19 +58,20 @@ test('detail: protection needs, neighbours, findings and history of a system', a
         history.getByRole('listitem').filter({ has: page.locator('strong', { hasText: what }) });
     await expect(change('archive-share: Assessed')).toContainText(/Availability:\s*—.*Normal/);
     // the link's account is named, not shown as its id
-    await expect(change('archive-web → Document Archive/archive-share (reads): Link added')).toContainText(
+    await expect(change('archive-web → Document Archive/archive-share:smb (reads): Link added')).toContainText(
         /Account:\s*—.*svc-archive-web/,
     );
     await expect(page.getByRole('region', { name: 'History' })).not.toContainText('Something went wrong');
 
-    await page.getByRole('link', { name: 'ERP' }).click();
+    // the other end of a connection links to its system's page
+    await page.locator('.connections').getByRole('link', { name: 'ERP/erp-batch' }).click();
     await expect(page.getByRole('heading', { name: 'ERP', level: 1 })).toBeVisible();
     // a link of another system's component that uses ERP is in ERP's history, its account named
     await expect(
         page
             .getByRole('list', { name: 'History' })
             .getByRole('listitem')
-            .filter({ has: page.locator('strong', { hasText: 'reporting-etl → ERP/erp-db (reads): Link added' }) }),
+            .filter({ has: page.locator('strong', { hasText: 'reporting-etl → ERP/erp-db:sql (reads): Link added' }) }),
     ).toContainText(/Account:\s*—.*svc-reporting-etl/);
 });
 
@@ -99,4 +109,27 @@ test("a system's page changes it through the model's form; a component's page is
     await expect(page.getByRole('button', { name: 'Actions' })).toBeVisible();
     // its frameworks by name (the catalogue's value override), not by id
     await expect(page.getByRole('definition').filter({ hasText: 'PostgreSQL 16' })).toBeVisible();
+});
+
+test('a link is added at an interface of its target, chosen by its component and what it offers', async ({ page }) => {
+    await page.goto('/#/components/links');
+    await page.getByRole('button', { name: 'Add link' }).click();
+    const form = page.getByRole('dialog', { name: 'Add link' });
+    await form.getByRole('combobox', { name: 'Source' }).fill('shop-search');
+    await form.getByRole('option', { name: 'shop-search', exact: true }).click();
+    await form
+        .getByRole('combobox', { name: 'Interface' })
+        .selectOption({ label: 'Webshop/shop-db:sql · PostgreSQL 5432/TCP' });
+    // the target is the interface's component, shown and not chosen
+    await expect(form.getByRole('textbox', { name: 'Target' })).toHaveValue('Webshop/shop-db');
+    await form.getByRole('combobox', { name: 'Kind' }).selectOption({ label: 'reads' });
+    await form.getByRole('button', { name: 'Add link' }).click();
+    await expect(form).toBeHidden();
+
+    await page.goto('/#/systems');
+    await page.getByRole('link', { name: 'Webshop' }).click();
+    const db = page.locator('.connections section', { has: page.getByRole('heading', { name: 'shop-db' }) });
+    await expect(db.getByRole('listitem').filter({ hasText: 'Webshop/shop-search' })).toHaveText(
+        '← Webshop/shop-search reads sql',
+    );
 });

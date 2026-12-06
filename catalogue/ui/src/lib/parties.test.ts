@@ -5,6 +5,7 @@ import { accountRows, certificateRows, noticeBy, partyFindings, vendorRows } fro
 
 const today = '2026-12-05';
 const base: Snapshot = {
+    interfaces: [],
     reported: [],
     systems: [
         { ...system('shop', 'Webshop'), confidentiality: 'High' },

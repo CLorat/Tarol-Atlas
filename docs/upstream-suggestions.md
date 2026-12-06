@@ -87,3 +87,15 @@ around inside the frameworks.
 11. **A pre-filled reference picker shows no name; a list's chips come before its label.** In "Set system vendors" the
     vendor picker has the system's vendor selected (`aria-selected`) but an empty text box, and the chosen supporting
     vendors are listed above the "Support by" label. [verified] in the DOM of the running catalogue (0.1.0-preview.16).
+12. **Graph nodes have no ports.** tarol-components' `Graph` draws a node as one box and an edge from box to box. A
+    landscape's link attaches to one interface of its target (Atlas D-18), so the catalogue draws its own diagram
+    (`catalogue/ui/src/lib/ConnectionsDiagram.svelte`, layout in `connections.ts`: columns, points on a box's left edge,
+    lanes above the boxes for an edge that skips a column). Suggestion: named ports on a node, an edge to a port.
+13. **A reference picker doesn't follow a value set by another input.** When the catalogue's `interface` input sets
+    `form.values.target`, the default reference picker for `target` keeps an empty text box although the value is set and
+    the command succeeds [verified] (0.1.0-preview.17, e2e). The catalogue shows `target` through its own input
+    (`InterfacePicker` with `show="target"`). Suggestion: the picker shows the label of its current value, however it
+    was set (related to 11).
+14. **A path value named by a reserved word.** `tarol-codegen` wrote `({ interface }) => …` for an aggregate named
+    `Interface`, which doesn't parse. Fixed in Tarol-Svelte on `claude/inspiring-newton-c8cinr` (d52a3af, with a test that
+    fails without it), in pull request #84; the catalogue's `api.ts` is generated with that fix until it is released.

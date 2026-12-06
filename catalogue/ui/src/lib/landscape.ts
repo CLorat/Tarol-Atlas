@@ -10,6 +10,7 @@ import type {
     ComponentState,
     FrameworkCategory,
     FrameworkDetails,
+    InterfacesRow,
     LinkKind,
     LinksRow,
     ProtectionNeed,
@@ -23,6 +24,8 @@ export interface Snapshot {
     readonly systems: readonly SystemsRow[];
     readonly components: readonly ComponentDetails[];
     readonly frameworks: readonly FrameworkDetails[];
+    /** What the components offer; a link attaches to one. */
+    readonly interfaces: readonly InterfacesRow[];
     readonly links: readonly LinksRow[];
     readonly accounts: readonly AccountsRow[];
     readonly certificates: readonly CertificatesRow[];

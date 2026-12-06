@@ -19,6 +19,8 @@ export type CertificateId = Id<'Certificate'>;
 export type ComponentId = Id<'Component'>;
 /** The id of a Framework (a UUID string). */
 export type FrameworkId = Id<'Framework'>;
+/** The id of a Interface (a UUID string). */
+export type InterfaceId = Id<'Interface'>;
 /** The id of a Link (a UUID string). */
 export type LinkId = Id<'Link'>;
 /** The id of a SoftwareSystem (a UUID string). */
@@ -71,15 +73,22 @@ export interface AddComponent {
   description: Description | null;
 }
 
+export interface AddInterface {
+  component: IdOfComponent;
+  name: InterfaceName;
+  protocol: Protocol;
+  port: Port | null;
+  transport: Transport | null;
+  description: Description | null;
+}
+
 export interface AddLink {
   account: IdOfAccount | null;
   source: IdOfComponent;
   target: IdOfComponent;
+  interface: IdOfInterface;
   kind: LinkKind;
   purpose: Purpose | null;
-  protocol: Protocol | null;
-  port: Port | null;
-  transport: Transport | null;
   authentication: Authentication | null;
 }
 
@@ -178,15 +187,20 @@ export interface ChangeComponentKind {
   kind: ComponentKind;
 }
 
+export interface ChangeInterface {
+  name: InterfaceName;
+  protocol: Protocol;
+  port: Port | null;
+  transport: Transport | null;
+  description: Description | null;
+}
+
 export interface ChangeLink {
   account: IdOfAccount | null;
   source: IdOfComponent;
-  target: IdOfComponent;
+  interface: IdOfInterface;
   kind: LinkKind;
   purpose: Purpose | null;
-  protocol: Protocol | null;
-  port: Port | null;
-  transport: Transport | null;
   authentication: Authentication | null;
 }
 
@@ -315,9 +329,38 @@ export type IdOfComponent = ComponentId;
 
 export type IdOfFramework = FrameworkId;
 
+export type IdOfInterface = InterfaceId;
+
 export type IdOfSoftwareSystem = SoftwareSystemId;
 
 export type IdOfVendor = VendorId;
+
+export interface InterfaceDetails {
+  id: string;
+  component: IdOfComponent;
+  name: InterfaceName;
+  protocol: Protocol;
+  port: Port | null;
+  transport: Transport | null;
+  description: Description | null;
+  state: InterfaceState;
+}
+
+export type InterfaceName = string;
+
+export type InterfaceState = "Active" | "Removed";
+
+export interface InterfacesRow {
+  id: string;
+  name: string;
+  component: string;
+  protocol: string;
+  port: number | null;
+  transport: Transport | null;
+  state: InterfaceState;
+  componentName?: string;
+  systemName?: string;
+}
 
 export type IssuerName = string;
 
@@ -328,11 +371,9 @@ export interface LinkDetails {
   id: string;
   source: IdOfComponent;
   target: IdOfComponent;
+  interface: IdOfInterface;
   kind: LinkKind;
   purpose: Purpose | null;
-  protocol: Protocol | null;
-  port: Port | null;
-  transport: Transport | null;
   authentication: Authentication | null;
   account: IdOfAccount | null;
   state: LinkState;
@@ -351,11 +392,9 @@ export interface LinksRow {
   id: string;
   source: string;
   target: string;
+  interface: string;
   kind: LinkKind;
   purpose: string | null;
-  protocol: string | null;
-  port: number | null;
-  transport: Transport | null;
   authentication: Authentication | null;
   account: string | null;
   state: LinkState;
@@ -363,6 +402,10 @@ export interface LinksRow {
   sourceSystem?: string;
   targetName?: string;
   targetSystem?: string;
+  interfaceName?: string;
+  protocol?: string;
+  port?: number | null;
+  transport?: Transport | null;
   accountName?: string;
 }
 
@@ -425,9 +468,11 @@ export interface RegisterVendor {
   website: Url | null;
 }
 
+export type RemoveInterface = object;
+
 export interface RemoveLink {
   source: IdOfComponent;
-  target: IdOfComponent;
+  interface: IdOfInterface;
   kind: LinkKind;
 }
 
@@ -632,8 +677,14 @@ export type AddComponentCode = "Auth.Forbidden" | "Component.NameTakenInSystem" 
 /** The input of AddComponent. */
 export type AddComponentInput = AddComponent;
 
+/** The codes AddInterface answers with, as the backend declares them (x-tarol-errors). */
+export type AddInterfaceCode = "Auth.Forbidden" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceOfDecommissioned" | "Stream.VersionConflict";
+
+/** The input of AddInterface. */
+export type AddInterfaceInput = AddInterface;
+
 /** The codes AddLink answers with, as the backend declares them (x-tarol-errors). */
-export type AddLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Link.SelfLink" | "LinkState.NotAllowed" | "Stream.VersionConflict";
+export type AddLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.NotFound" | "Link.InterfaceNotActive" | "Link.InterfaceOfOtherComponent" | "Link.SelfLink" | "LinkState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of AddLink. */
 export type AddLinkInput = AddLink;
@@ -693,6 +744,12 @@ export type ChangeComponentKindCode = "Auth.Forbidden" | "Component.ComponentDec
 
 /** The input of ChangeComponentKind. */
 export type ChangeComponentKindInput = { readonly component: ComponentId } & ChangeComponentKind;
+
+/** The codes ChangeInterface answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRemoved" | "Interface.NotFound" | "Stream.VersionConflict";
+
+/** The input of ChangeInterface. */
+export type ChangeInterfaceInput = { readonly interface: InterfaceId } & ChangeInterface;
 
 /** The codes ChangeLink answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Link.LinkRemoved" | "Link.NotFound" | "Stream.VersionConflict";
@@ -812,6 +869,32 @@ export type FrameworksQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes InterfaceDetails answers with, as the backend declares them (x-tarol-errors). */
+export type InterfaceDetailsCode = "Auth.Forbidden" | "Interface.NotFound";
+
+/** The codes Interfaces answers with, as the backend declares them (x-tarol-errors). */
+export type InterfacesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Interfaces. */
+export type InterfacesQuery = {
+  /** Equal to the row's component; absent: any */
+  readonly component?: string | undefined;
+  /** Equal to the row's protocol; absent: any */
+  readonly protocol?: string | undefined;
+  /** Equal to the row's transport; absent: any */
+  readonly transport?: "Tcp" | "Udp" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Removed" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes LinkDetails answers with, as the backend declares them (x-tarol-errors). */
 export type LinkDetailsCode = "Auth.Forbidden" | "Link.NotFound";
 
@@ -830,6 +913,8 @@ export type LinksQuery = {
   readonly source?: string | undefined;
   /** Equal to the row's target; absent: any */
   readonly target?: string | undefined;
+  /** Equal to the row's interface; absent: any */
+  readonly interface?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Calls" | "Reads" | "Writes" | "ReadsWrites" | "Mounts" | "Publishes" | "Consumes" | undefined;
   /** Equal to the row's transport; absent: any */
@@ -885,6 +970,12 @@ export type RegisterVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" |
 
 /** The input of RegisterVendor. */
 export type RegisterVendorInput = RegisterVendor;
+
+/** The codes RemoveInterface answers with, as the backend declares them (x-tarol-errors). */
+export type RemoveInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRemoved" | "Interface.NotFound" | "InterfaceState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RemoveInterface. */
+export type RemoveInterfaceInput = { readonly interface: InterfaceId } & RemoveInterface;
 
 /** The codes RemoveLink answers with, as the backend declares them (x-tarol-errors). */
 export type RemoveLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Link.LinkRemoved" | "Link.NotFound" | "LinkState.NotAllowed" | "Stream.VersionConflict";
@@ -1067,7 +1158,7 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former")[] | undefined;
+  readonly code?: readonly ("account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-removed-interface" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
@@ -1144,6 +1235,7 @@ export const shapes = {
     ComponentState: ["Active", "Decommissioned"],
     Credential: ["Password", "Secret", "Certificate", "Keytab", "ManagedIdentity"],
     FrameworkCategory: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
+    InterfaceState: ["Active", "Removed"],
     LinkKind: ["Calls", "Reads", "Writes", "ReadsWrites", "Mounts", "Publishes", "Consumes"],
     LinkState: ["New", "Active", "Removed"],
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
@@ -1175,6 +1267,35 @@ export const shapes = {
         },
       },
     },
+    addInterface: {
+      kind: "creation",
+      params: {},
+      fields: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+        name: {
+          type: "text",
+        },
+        protocol: {
+          type: "text",
+        },
+        port: {
+          type: "integer",
+          nullable: true,
+        },
+        transport: {
+          type: "enum",
+          enum: "Transport",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     addLink: {
       kind: "change",
       params: {},
@@ -1192,25 +1313,16 @@ export const shapes = {
           type: "id",
           id: "Component",
         },
+        interface: {
+          type: "id",
+          id: "Interface",
+        },
         kind: {
           type: "enum",
           enum: "LinkKind",
         },
         purpose: {
           type: "text",
-          nullable: true,
-        },
-        protocol: {
-          type: "text",
-          nullable: true,
-        },
-        port: {
-          type: "integer",
-          nullable: true,
-        },
-        transport: {
-          type: "enum",
-          enum: "Transport",
           nullable: true,
         },
         authentication: {
@@ -1345,6 +1457,36 @@ export const shapes = {
         },
       },
     },
+    changeInterface: {
+      kind: "change",
+      params: {
+        interface: {
+          type: "id",
+          id: "Interface",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+        protocol: {
+          type: "text",
+        },
+        port: {
+          type: "integer",
+          nullable: true,
+        },
+        transport: {
+          type: "enum",
+          enum: "Transport",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeLink: {
       kind: "change",
       params: {},
@@ -1358,9 +1500,9 @@ export const shapes = {
           type: "id",
           id: "Component",
         },
-        target: {
+        interface: {
           type: "id",
-          id: "Component",
+          id: "Interface",
         },
         kind: {
           type: "enum",
@@ -1368,19 +1510,6 @@ export const shapes = {
         },
         purpose: {
           type: "text",
-          nullable: true,
-        },
-        protocol: {
-          type: "text",
-          nullable: true,
-        },
-        port: {
-          type: "integer",
-          nullable: true,
-        },
-        transport: {
-          type: "enum",
-          enum: "Transport",
           nullable: true,
         },
         authentication: {
@@ -1732,6 +1861,16 @@ export const shapes = {
         },
       },
     },
+    removeInterface: {
+      kind: "change",
+      params: {
+        interface: {
+          type: "id",
+          id: "Interface",
+        },
+      },
+      fields: {},
+    },
     removeLink: {
       kind: "change",
       params: {},
@@ -1740,9 +1879,9 @@ export const shapes = {
           type: "id",
           id: "Component",
         },
-        target: {
+        interface: {
           type: "id",
-          id: "Component",
+          id: "Interface",
         },
         kind: {
           type: "enum",
@@ -2538,6 +2677,107 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    interfaceDetails: {
+      kind: "view",
+      params: {
+        interface: {
+          type: "id",
+          id: "Interface",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        component: {
+          type: "id",
+          id: "Component",
+        },
+        name: {
+          type: "text",
+        },
+        protocol: {
+          type: "text",
+        },
+        port: {
+          type: "integer",
+          nullable: true,
+        },
+        transport: {
+          type: "enum",
+          enum: "Transport",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "InterfaceState",
+        },
+      },
+    },
+    interfaces: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        component: {
+          type: "uuid",
+        },
+        protocol: {
+          type: "text",
+        },
+        port: {
+          type: "integer",
+          nullable: true,
+        },
+        transport: {
+          type: "enum",
+          enum: "Transport",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "InterfaceState",
+        },
+        componentName: {
+          type: "text",
+          optional: true,
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        component: {
+          type: "uuid",
+          optional: true,
+        },
+        protocol: {
+          type: "text",
+          optional: true,
+        },
+        transport: {
+          type: "enum",
+          values: ["Tcp", "Udp"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Removed"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     linkDetails: {
       kind: "view",
       params: {
@@ -2558,25 +2798,16 @@ export const shapes = {
           type: "id",
           id: "Component",
         },
+        interface: {
+          type: "id",
+          id: "Interface",
+        },
         kind: {
           type: "enum",
           enum: "LinkKind",
         },
         purpose: {
           type: "text",
-          nullable: true,
-        },
-        protocol: {
-          type: "text",
-          nullable: true,
-        },
-        port: {
-          type: "integer",
-          nullable: true,
-        },
-        transport: {
-          type: "enum",
-          enum: "Transport",
           nullable: true,
         },
         authentication: {
@@ -2608,25 +2839,15 @@ export const shapes = {
         target: {
           type: "uuid",
         },
+        interface: {
+          type: "uuid",
+        },
         kind: {
           type: "enum",
           enum: "LinkKind",
         },
         purpose: {
           type: "text",
-          nullable: true,
-        },
-        protocol: {
-          type: "text",
-          nullable: true,
-        },
-        port: {
-          type: "integer",
-          nullable: true,
-        },
-        transport: {
-          type: "enum",
-          enum: "Transport",
           nullable: true,
         },
         authentication: {
@@ -2658,6 +2879,25 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        interfaceName: {
+          type: "text",
+          optional: true,
+        },
+        protocol: {
+          type: "text",
+          optional: true,
+        },
+        port: {
+          type: "integer",
+          nullable: true,
+          optional: true,
+        },
+        transport: {
+          type: "enum",
+          enum: "Transport",
+          nullable: true,
+          optional: true,
+        },
         accountName: {
           type: "text",
           optional: true,
@@ -2669,6 +2909,10 @@ export const shapes = {
           optional: true,
         },
         target: {
+          type: "uuid",
+          optional: true,
+        },
+        interface: {
           type: "uuid",
           optional: true,
         },
@@ -2966,7 +3210,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-kind-mismatch", "account-rotation-overdue", "component-of-retired-system", "component-of-retiring-system", "contract-expired", "link-of-decommissioned", "link-to-retired", "link-to-retiring", "link-with-disabled-account", "vendor-former"],
+          values: ["account-kind-mismatch", "account-rotation-overdue", "component-of-retired-system", "component-of-retiring-system", "contract-expired", "link-of-decommissioned", "link-to-removed-interface", "link-to-retired", "link-to-retiring", "link-with-disabled-account", "vendor-former"],
         },
         severity: {
           type: "enum",
@@ -2988,7 +3232,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-kind-mismatch", "account-rotation-overdue", "component-of-retired-system", "component-of-retiring-system", "contract-expired", "link-of-decommissioned", "link-to-retired", "link-to-retiring", "link-with-disabled-account", "vendor-former"],
+            values: ["account-kind-mismatch", "account-rotation-overdue", "component-of-retired-system", "component-of-retiring-system", "contract-expired", "link-of-decommissioned", "link-to-removed-interface", "link-to-retired", "link-to-retiring", "link-with-disabled-account", "vendor-former"],
           },
           optional: true,
         },
@@ -3159,6 +3403,8 @@ export const requests = {
   accounts: (query: AccountsQuery = {}): ReadRequest => ({ path: `/api/accounts`, query }),
   /** POST /api/components */
   addComponent: (body: AddComponentInput): ChangeRequest<Created<ComponentId>> => ({ method: 'POST', path: `/api/components`, body }),
+  /** POST /api/interfaces */
+  addInterface: (body: AddInterfaceInput): ChangeRequest<Created<InterfaceId>> => ({ method: 'POST', path: `/api/interfaces`, body }),
   /** POST /api/links/add-link */
   addLink: (body: AddLinkInput): ChangeRequest<Created<LinkId> | undefined> => ({ method: 'POST', path: `/api/links/add-link`, body }),
   /** POST /api/frameworks/{framework}/add-major */
@@ -3175,6 +3421,8 @@ export const requests = {
   changeCertificate: ({ certificate, ...body }: ChangeCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/change-certificate`, body }),
   /** POST /api/components/{component}/change-component-kind */
   changeComponentKind: ({ component, ...body }: ChangeComponentKindInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/change-component-kind`, body }),
+  /** POST /api/interfaces/{interface}/change-interface */
+  changeInterface: ({ interface: interface_, ...body }: ChangeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface`, body }),
   /** POST /api/links/change-link */
   changeLink: (body: ChangeLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/change-link`, body }),
   /** POST /api/software-systems/{softwareSystem}/change-system-owner */
@@ -3207,6 +3455,10 @@ export const requests = {
   frameworkDetails: ({ framework }: { readonly framework: FrameworkId }): ReadRequest => ({ path: `/api/frameworks/${enc(framework)}`, subject: framework, stream: "Framework" }),
   /** GET /api/frameworks */
   frameworks: (query: FrameworksQuery = {}): ReadRequest => ({ path: `/api/frameworks`, query }),
+  /** GET /api/interfaces/{interface} */
+  interfaceDetails: ({ interface: interface_ }: { readonly interface: InterfaceId }): ReadRequest => ({ path: `/api/interfaces/${enc(interface_)}`, subject: interface_, stream: "Interface" }),
+  /** GET /api/interfaces */
+  interfaces: (query: InterfacesQuery = {}): ReadRequest => ({ path: `/api/interfaces`, query }),
   /** GET /api/links/{link} */
   linkDetails: ({ link }: { readonly link: LinkId }): ReadRequest => ({ path: `/api/links/${enc(link)}`, subject: link, stream: "Link" }),
   /** POST /api/software-systems/{softwareSystem}/link-system-documentation */
@@ -3225,6 +3477,8 @@ export const requests = {
   registerFramework: (body: RegisterFrameworkInput): ChangeRequest<Created<FrameworkId>> => ({ method: 'POST', path: `/api/frameworks`, body }),
   /** POST /api/vendors */
   registerVendor: (body: RegisterVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
+  /** POST /api/interfaces/{interface}/remove-interface */
+  removeInterface: ({ interface: interface_, ...body }: RemoveInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/remove-interface`, body }),
   /** POST /api/links/remove-link */
   removeLink: (body: RemoveLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/remove-link`, body }),
   /** POST /api/frameworks/{framework}/remove-major */
@@ -3295,13 +3549,19 @@ export const rules = {
     "kind": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  addInterface: {
+    "component": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+    "protocol": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":30}],
+    "port": [{"rule":"Range","code":"Range","min":1,"max":65535}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addLink: {
     "source": [{"rule":"Required","code":"Required"}],
     "target": [{"rule":"Required","code":"Required"}],
+    "interface": [{"rule":"Required","code":"Required"}],
     "kind": [{"rule":"Required","code":"Required"}],
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
-    "protocol": [{"rule":"Length","code":"Length","min":1,"max":30}],
-    "port": [{"rule":"Range","code":"Range","min":1,"max":65535}],
   },
   addMajor: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
@@ -3325,13 +3585,17 @@ export const rules = {
   changeComponentKind: {
     "kind": [{"rule":"Required","code":"Required"}],
   },
+  changeInterface: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+    "protocol": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":30}],
+    "port": [{"rule":"Range","code":"Range","min":1,"max":65535}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   changeLink: {
     "source": [{"rule":"Required","code":"Required"}],
-    "target": [{"rule":"Required","code":"Required"}],
+    "interface": [{"rule":"Required","code":"Required"}],
     "kind": [{"rule":"Required","code":"Required"}],
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
-    "protocol": [{"rule":"Length","code":"Length","min":1,"max":30}],
-    "port": [{"rule":"Range","code":"Range","min":1,"max":65535}],
   },
   changeSystemOwner: {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
@@ -3404,7 +3668,7 @@ export const rules = {
   },
   removeLink: {
     "source": [{"rule":"Required","code":"Required"}],
-    "target": [{"rule":"Required","code":"Required"}],
+    "interface": [{"rule":"Required","code":"Required"}],
     "kind": [{"rule":"Required","code":"Required"}],
   },
   removeMajor: {
@@ -3475,7 +3739,8 @@ export const errors = {
   accountDetails: ["Account.NotFound", "Auth.Forbidden"],
   accounts: ["Auth.Forbidden", "Projection.Building"],
   addComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
-  addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
+  addInterface: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOfDecommissioned", "Stream.VersionConflict"],
+  addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.NotFound", "Link.InterfaceNotActive", "Link.InterfaceOfOtherComponent", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],
@@ -3483,6 +3748,7 @@ export const errors = {
   changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   changeCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
@@ -3499,6 +3765,8 @@ export const errors = {
   endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
   frameworks: ["Auth.Forbidden", "Projection.Building"],
+  interfaceDetails: ["Auth.Forbidden", "Interface.NotFound"],
+  interfaces: ["Auth.Forbidden", "Projection.Building"],
   linkDetails: ["Auth.Forbidden", "Link.NotFound"],
   linkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DocumentationLinkExists", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   links: ["Auth.Forbidden", "Projection.Building"],
@@ -3508,6 +3776,7 @@ export const errors = {
   registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerFramework: ["Auth.Forbidden", "Framework.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken"],
+  removeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
   removeMajor: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -3547,6 +3816,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components */
       addComponent: (input: AddComponentInput, options?: ChangeOptions): Promise<Result<Created<ComponentId>, AddComponentCode>> =>
         client.change<Created<ComponentId>>(requests.addComponent(input), options) as Promise<Result<Created<ComponentId>, AddComponentCode>>,
+      /** POST /api/interfaces */
+      addInterface: (input: AddInterfaceInput, options?: ChangeOptions): Promise<Result<Created<InterfaceId>, AddInterfaceCode>> =>
+        client.change<Created<InterfaceId>>(requests.addInterface(input), options) as Promise<Result<Created<InterfaceId>, AddInterfaceCode>>,
       /** POST /api/links/add-link */
       addLink: (input: AddLinkInput, options?: ChangeOptions): Promise<Result<Created<LinkId> | undefined, AddLinkCode>> =>
         client.change<Created<LinkId> | undefined>(requests.addLink(input), options) as Promise<Result<Created<LinkId> | undefined, AddLinkCode>>,
@@ -3565,6 +3837,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/change-component-kind */
       changeComponentKind: (input: ChangeComponentKindInput, options?: ChangeOptions): Promise<Result<undefined, ChangeComponentKindCode>> =>
         client.change(requests.changeComponentKind(input), options) as Promise<Result<undefined, ChangeComponentKindCode>>,
+      /** POST /api/interfaces/{interface}/change-interface */
+      changeInterface: (input: ChangeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterfaceCode>> =>
+        client.change(requests.changeInterface(input), options) as Promise<Result<undefined, ChangeInterfaceCode>>,
       /** POST /api/links/change-link */
       changeLink: (input: ChangeLinkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeLinkCode>> =>
         client.change(requests.changeLink(input), options) as Promise<Result<undefined, ChangeLinkCode>>,
@@ -3622,6 +3897,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors */
       registerVendor: (input: RegisterVendorInput, options?: ChangeOptions): Promise<Result<Created<VendorId>, RegisterVendorCode>> =>
         client.change<Created<VendorId>>(requests.registerVendor(input), options) as Promise<Result<Created<VendorId>, RegisterVendorCode>>,
+      /** POST /api/interfaces/{interface}/remove-interface */
+      removeInterface: (input: RemoveInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RemoveInterfaceCode>> =>
+        client.change(requests.removeInterface(input), options) as Promise<Result<undefined, RemoveInterfaceCode>>,
       /** POST /api/links/remove-link */
       removeLink: (input: RemoveLinkInput, options?: ChangeOptions): Promise<Result<undefined, RemoveLinkCode>> =>
         client.change(requests.removeLink(input), options) as Promise<Result<undefined, RemoveLinkCode>>,
@@ -3733,6 +4011,16 @@ export function tarol(client: TarolClient) {
         const r = requests.frameworks(query);
         return client.read<Page<FrameworksRow>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<FrameworksRow>, FrameworksCode>>;
       },
+      /** GET /api/interfaces/{interface} */
+      interfaceDetails: (p: { readonly interface: InterfaceId }): Promise<Result<InterfaceDetails, InterfaceDetailsCode>> => {
+        const r = requests.interfaceDetails(p);
+        return client.read<InterfaceDetails>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<InterfaceDetails, InterfaceDetailsCode>>;
+      },
+      /** GET /api/interfaces */
+      interfaces: (query?: InterfacesQuery): Promise<Result<Page<InterfacesRow>, InterfacesCode>> => {
+        const r = requests.interfaces(query);
+        return client.read<Page<InterfacesRow>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<InterfacesRow>, InterfacesCode>>;
+      },
       /** GET /api/links/{link} */
       linkDetails: (p: { readonly link: LinkId }): Promise<Result<LinkDetails, LinkDetailsCode>> => {
         const r = requests.linkDetails(p);
@@ -3761,7 +4049,7 @@ export function tarol(client: TarolClient) {
       /** GET /api/findings */
       tarolFindings: (query?: TarolFindingsQuery): Promise<Result<Page<{
   /** The finding (its message is the client's text of this code) */
-  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
+  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-removed-interface" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
@@ -3774,7 +4062,7 @@ export function tarol(client: TarolClient) {
         const r = requests.tarolFindings(query);
         return client.read<Page<{
   /** The finding (its message is the client's text of this code) */
-  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
+  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-removed-interface" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
@@ -3785,7 +4073,7 @@ export function tarol(client: TarolClient) {
   values: Record<string, string>;
 }>>(r.path, r.query ? { query: r.query } : {}) as Promise<Result<Page<{
   /** The finding (its message is the client's text of this code) */
-  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
+  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-removed-interface" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */

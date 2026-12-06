@@ -10,9 +10,10 @@
     import { createClient } from '@clorat/tarol-client';
     import { ScreenApp } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
-    import { query, setTarol } from '@clorat/tarol-svelte';
+    import { query, setTarol, type Form } from '@clorat/tarol-svelte';
     import { requests, rules, shapes, type FrameworkUse } from './lib/api';
     import { findings as findingsOf } from './lib/findings';
+    import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
     import { definitions } from './lib/lists';
@@ -123,6 +124,21 @@
     {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {findings} {t} />{/snippet}
     {@render ready(page)}
 {/snippet}
+<!-- a link's interface, named with its component and what it offers (the default picker shows the bare name) -->
+{#snippet interfacePicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <InterfacePicker {form} {path} {label} interfaces={snapshot?.interfaces ?? []} />
+{/snippet}
+<!-- AddLink's target: the chosen interface's component, not a second choice that could disagree with it -->
+{#snippet targetOfInterface(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <InterfacePicker
+        {form}
+        {path}
+        {label}
+        interfaces={snapshot?.interfaces ?? []}
+        show="target"
+        pending={t('link.targetFromInterface')}
+    />
+{/snippet}
 <!-- a component's frameworks by name and major (the generated detail shows a record's reference as its id) -->
 {#snippet usedFrameworks(value: unknown)}
     {(value as readonly FrameworkUse[])
@@ -141,6 +157,7 @@
     routes={{ '/map': map, '/stores': stores, '/findings': findingPage, '/systems/:id': system }}
     pages={{ systems, components, links, frameworks: majors, accounts, certificates, vendors }}
     values={{ 'componentDetails.frameworks': usedFrameworks }}
+    inputs={{ interface: interfacePicker, target: targetOfInterface }}
 >
     {#snippet nav()}
         {#each [['/map', t('app.map')], ['/findings', lists.findings.title], ['/stores', lists.stores.title]] as [to, label] (to)}

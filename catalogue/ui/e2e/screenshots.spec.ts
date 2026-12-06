@@ -39,6 +39,7 @@ test('map', async ({ page }) => {
 for (const [system, name] of [
     ['ERP', 'system-erp'],
     ['Document Archive', 'system-document-archive'],
+    ['Webshop', 'system-webshop'],
 ] as const) {
     test(`detail ${system}`, async ({ page }) => {
         await page.goto('/');
@@ -60,4 +61,14 @@ test('component and its change form', async ({ page }) => {
     await page.getByRole('menuitem', { name: 'Assess component' }).click();
     await expect(page.getByRole('dialog', { name: 'Assess component' })).toBeVisible();
     await page.screenshot({ path: join(out, 'form-assess-component.png') });
+});
+
+test('a link added at an interface', async ({ page }) => {
+    await page.goto('/#/components/links');
+    await page.getByRole('button', { name: 'Add link' }).click();
+    const form = page.getByRole('dialog', { name: 'Add link' });
+    await form
+        .getByRole('combobox', { name: 'Interface' })
+        .selectOption({ label: 'ERP/erp-db:sql · Oracle Net 1521/TCP' });
+    await form.screenshot({ path: join(out, 'link-add.png') });
 });

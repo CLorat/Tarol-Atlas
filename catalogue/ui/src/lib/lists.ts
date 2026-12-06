@@ -340,10 +340,11 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
-    // the links as a firewall reads them: who reaches what, on which port and transport, and how it authenticates
+    // the links as a firewall reads them: who reaches what at which interface (its protocol, port and transport, D-18), and
+    // how it authenticates
     const end = (system: string | undefined, name: string | undefined): string => `${system ?? ''}/${name ?? ''}`;
     const endpoint = (r: LinkRow): string =>
-        r.port === null ? '' : `${r.transport ? t(`enum.Transport.${r.transport}`) : ''} ${String(r.port)}`.trim();
+        r.port == null ? '' : `${r.transport ? t(`enum.Transport.${r.transport}`) : ''} ${String(r.port)}`.trim();
     const auth = (v: string): string => t(`enum.Authentication.${v}`);
     const links: ListDefinition<LinkRow> = {
         key: 'links',
@@ -370,6 +371,12 @@ export function definitions(t: Translate, today: string): Lists {
                 header: t('col.target'),
                 text: (r) => end(r.targetSystem, r.targetName),
                 sortBy: (r) => end(r.targetSystem, r.targetName),
+            },
+            {
+                key: 'interface',
+                header: t('col.interface'),
+                text: (r) => r.interfaceName ?? '',
+                sortBy: (r) => r.interfaceName ?? '',
             },
             {
                 key: 'protocol',

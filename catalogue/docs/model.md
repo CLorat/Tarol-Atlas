@@ -9,7 +9,8 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 |---|---|---|---|
 | **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
-| **Link** | source, target (components), kind, purpose?, protocol?, port?, transport?, authentication?, account?; id derived from source + target + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
+| **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description? | Active → Removed | AddInterface, ChangeInterface, RemoveInterface |
+| **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
 | **Account** (D-15) | name (unique), kind (service, API), system?, directory?, owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
 | **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
@@ -97,6 +98,8 @@ parameter, and tested in the model's tests (`then finding … at …`). **UI** (
 | `certificate-expired` | error | an active certificate is past its expiry; one per system it is installed in | U: "in use" reads the installed components' state (a list's elements), one per system |
 | `certificate-expiring` | warning (manual renewal), info (automatic) | … within 30 days | U: the same |
 | `certificate-unused` | info | an active certificate, not an authority, installed nowhere and used by no account | U: a reverse question (N-23) |
+| `link-to-removed-interface` | warning | an active link attaches to an interface its target no longer offers (D-18) | S |
+| `interface-unused` | info | an active interface of an active component that no active link of an active source reaches | U: a reverse question (N-23) |
 | `contract-expired` | warning | an active vendor's contract has ended | S |
 | `contract-notice` | warning | the last day to give notice (end minus notice period, calendar months like the prototype) is within 90 days | U: a notice period written as text (`3m`) |
 | `vendor-without-dpa` | warning | a vendor that sees data (SaaS, hosting, support, contractor, or no role given) of a system or component with high or very high confidentiality has no data processing agreement | U: transitive over systems and components |
@@ -190,6 +193,27 @@ components it is installed on, so one wildcard certificate on four systems expir
 hosting, support, supplier, contractor), the contract (end, notice period as `30d`/`6w`/`3m`/`1y`, SLA), whether a data
 processing agreement is signed, certifications. A former vendor keeps its history. Which systems and components a vendor
 makes or supports is on the system and the component, so the vendor's list derives it.
+
+**D-18 A link attaches to an interface of its target** (owner, 2026-12-06: "the components of a system will have the
+connections, and those should be linked to the other part. and they should 'attach' to the kind of connection point";
+"we still need to say link uses this point, cause we want to derive firewall rules from it"). A component offers
+interfaces, each a name unique in the component (`https`, `sql`), the application protocol and, for a network flow, port and
+transport. A link names the interface it reaches instead of its own protocol, port and transport (D-14's three fields move
+to the interface), so one firewall rule per active link follows from the Links list: source, target, the interface's
+protocol, port and transport (copied columns). The interface must belong to the link's target
+(`Link.InterfaceOfOtherComponent`) and be active (`Link.InterfaceNotActive`); a component that is decommissioned gets no new
+interface (`Interface.InterfaceOfDecommissioned`). The link's key is source + interface + kind (the target follows from the
+interface). The stored shapes of `link.started`, `link_added` and `link_changed` changed: the owner chose to reset Link's
+entries in the lock, as for D-8; nothing is stored durably yet. The seed has 17 interfaces; every one is reached, so
+`interface-unused` reports none on it **[verified by reading the seed]**.
+
+A system's page shows its connections twice: a diagram (`ConnectionsDiagram.svelte`, laid out by `connections.ts`) with
+its components as boxes, the interfaces they offer as points on their left edge, the components of other systems that
+reach it on the left and those it reaches on the right, each active link a line from its source to the interface it
+attaches to (a line that skips a column runs in a lane above the boxes); and per component a list of what it offers,
+what reaches it and what it reaches, each other end linked to its page. The Add link form names interfaces with their
+component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`) and shows the target as the chosen interface's
+component rather than letting a person choose one that disagrees.
 
 Every new single reference is checked to exist when written (`reads X at input.x` on an optional input, Tarol-Net
 0.1.0-preview.14's `[Read] Option<Id<X>>`, [request 06](upstream/tarol-net-06-read-optional.md)): a link's account, an
