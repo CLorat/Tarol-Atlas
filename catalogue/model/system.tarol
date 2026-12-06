@@ -71,30 +71,23 @@ command PlanSystem creates SoftwareSystem {
   confidentiality: ProtectionNeed
   integrity: ProtectionNeed
   availability: ProtectionNeed
-  emits Planned {
-    name <- input.name
-    owner <- input.owner
-    description <- input.description
-    confidentiality <- input.confidentiality
-    integrity <- input.integrity
-    availability <- input.availability
-  }
+  emits Planned from input
 }
 
 command RenameSystem on SoftwareSystem {
   name: SystemName
   skip when name == input.name
-  emits Renamed { name <- input.name }
+  emits Renamed from input
 }
 
 command ChangeSystemOwner on SoftwareSystem {
   owner: Owner?
-  emits OwnerChanged { owner <- input.owner }
+  emits OwnerChanged from input
 }
 
 command DescribeSystem on SoftwareSystem {
   description: Description?
-  emits Described { description <- input.description }
+  emits Described from input
 }
 
 /// Sets the three protection needs together: they are judged together (a classification), not one at a time.
@@ -103,11 +96,7 @@ command ClassifySystem on SoftwareSystem {
   integrity: ProtectionNeed
   availability: ProtectionNeed
   skip when confidentiality == input.confidentiality and integrity == input.integrity and availability == input.availability
-  emits Classified {
-    confidentiality <- input.confidentiality
-    integrity <- input.integrity
-    availability <- input.availability
-  }
+  emits Classified from input
 }
 
 command PutSystemLive on SoftwareSystem {
@@ -131,13 +120,13 @@ command LinkSystemDocumentation on SoftwareSystem {
   title: String
   url: Url
   guard newAddress: not any(documentation, d => d.url == input.url) raises DocumentationLinkExists
-  emits DocumentationLinked { title <- input.title  url <- input.url }
+  emits DocumentationLinked from input
 }
 
 command UnlinkSystemDocumentation on SoftwareSystem {
   url: Url
   skip when not any(documentation, d => d.url == input.url)
-  emits DocumentationUnlinked { url <- input.url }
+  emits DocumentationUnlinked from input
 }
 
 /// Who makes or provides the system and who supports it (the prototype's `vendor` and `support-by`).
@@ -145,7 +134,7 @@ command SetSystemVendors on SoftwareSystem {
   vendor: Vendor?
   reads Vendor at input.vendor
   supportBy: List<Vendor>
-  emits VendorsSet { vendor <- input.vendor  supportBy <- input.supportBy }
+  emits VendorsSet from input
 }
 
 /// A system with its documentation links.

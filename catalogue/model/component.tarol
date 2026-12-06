@@ -74,29 +74,24 @@ command AddComponent creates Component {
   description: Description?
   reads SoftwareSystem at input.system
   guard systemNotRetired: SoftwareSystem.state != Retired raises SystemRetired
-  emits Added {
-    system <- input.system
-    name <- input.name
-    kind <- input.kind
-    description <- input.description
-  }
+  emits Added from input
 }
 
 command RenameComponent on Component {
   name: ComponentName
   skip when name == input.name
-  emits Renamed { name <- input.name }
+  emits Renamed from input
 }
 
 command DescribeComponent on Component {
   description: Description?
-  emits Described { description <- input.description }
+  emits Described from input
 }
 
 command ChangeComponentKind on Component {
   kind: ComponentKind
   skip when kind == input.kind
-  emits KindChanged { kind <- input.kind }
+  emits KindChanged from input
 }
 
 /// The component belongs to another system from now on, not a retired one (D-12); its links stay.
@@ -114,14 +109,14 @@ command UseFramework on Component {
   major: MajorVersion
   reads Framework at input.framework
   skip when any(frameworks, f => f.framework == input.framework and f.major == input.major)
-  emits FrameworkUsed { framework <- input.framework  major <- input.major }
+  emits FrameworkUsed from input
 }
 
 command DropFramework on Component {
   framework: Framework
   major: MajorVersion
   skip when not any(frameworks, f => f.framework == input.framework and f.major == input.major)
-  emits FrameworkDropped { framework <- input.framework  major <- input.major }
+  emits FrameworkDropped from input
 }
 
 /// The component is switched off. Its frameworks stay in its history; its links, and links to it, are reported until removed.
@@ -133,7 +128,7 @@ command DecommissionComponent on Component {
 command SetComponentVendor on Component {
   vendor: Vendor?
   reads Vendor at input.vendor
-  emits VendorSet { vendor <- input.vendor }
+  emits VendorSet from input
 }
 
 /// A component with its frameworks.
@@ -154,10 +149,7 @@ command AssessComponent on Component {
   availability: ProtectionNeed?
   reason: AssessmentReason?
   guard reasoned: (input.confidentiality == null and input.integrity == null and input.availability == null) or input.reason != null raises AssessmentReasonMissing at reason
-  emits Assessed {
-    confidentiality <- input.confidentiality
-    integrity <- input.integrity
-    availability <- input.availability
+  emits Assessed from input {
     assessmentReason <- input.reason
   }
 }

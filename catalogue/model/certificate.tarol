@@ -51,15 +51,7 @@ command RegisterCertificate creates Certificate {
   expires: Date
   renewal: Renewal
   owner: Owner?
-  emits Registered {
-    subject <- input.subject
-    kind <- input.kind
-    issuer <- input.issuer
-    serial <- input.serial
-    expires <- input.expires
-    renewal <- input.renewal
-    owner <- input.owner
-  }
+  emits Registered from input
 }
 
 command ChangeCertificate on Certificate {
@@ -68,13 +60,7 @@ command ChangeCertificate on Certificate {
   issuer: IssuerName?
   renewal: Renewal
   owner: Owner?
-  emits Changed {
-    subject <- input.subject
-    kind <- input.kind
-    issuer <- input.issuer
-    renewal <- input.renewal
-    owner <- input.owner
-  }
+  emits Changed from input
 }
 
 /// The certificate was replaced by one that expires later, on the same components.
@@ -82,13 +68,13 @@ command RenewCertificate on Certificate {
   serial: SerialNumber?
   expires: Date
   guard later: input.expires > expires raises ExpiryNotLater at expires
-  emits Renewed { serial <- input.serial  expires <- input.expires }
+  emits Renewed from input
 }
 
 /// The components it is installed on, all of them: an editor picks them from the components list (Tarol-Language 05).
 command SetCertificateInstallations on Certificate {
   installedOn: List<Component>
-  emits InstallationsSet { installedOn <- input.installedOn }
+  emits InstallationsSet from input
 }
 
 /// Revoked, or no longer used. Accounts that still name it are reported.

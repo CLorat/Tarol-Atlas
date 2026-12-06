@@ -65,20 +65,13 @@ command CreateAccount creates Account {
   directory: DirectoryName?
   owner: Owner?
   description: Description?
-  emits Created {
-    name <- input.name
-    kind <- input.kind
-    system <- input.system
-    directory <- input.directory
-    owner <- input.owner
-    description <- input.description
-  }
+  emits Created from input
 }
 
 command RenameAccount on Account {
   name: AccountName
   skip when name == input.name
-  emits Renamed { name <- input.name }
+  emits Renamed from input
 }
 
 command ChangeAccount on Account {
@@ -88,13 +81,7 @@ command ChangeAccount on Account {
   directory: DirectoryName?
   owner: Owner?
   description: Description?
-  emits Changed {
-    kind <- input.kind
-    system <- input.system
-    directory <- input.directory
-    owner <- input.owner
-    description <- input.description
-  }
+  emits Changed from input
 }
 
 /// How the account proves itself. A certificate credential names its certificate, no other does.
@@ -105,11 +92,7 @@ command SetAccountCredential on Account {
   rotationDays: RotationDays?
   guard certificateNamed: input.credential != Credential.Certificate or input.certificate != null raises CertificateMissing at certificate
   guard certificateUsed: input.credential == Credential.Certificate or input.certificate == null raises CertificateNotUsed at certificate
-  emits CredentialSet {
-    credential <- input.credential
-    certificate <- input.certificate
-    rotationDays <- input.rotationDays
-  }
+  emits CredentialSet from input
 }
 
 /// The secret was changed on that day (rotation is done elsewhere; this records it).
@@ -117,7 +100,7 @@ command RotateAccountCredential on Account {
   rotatedOn: Date
   guard active: state == Active raises AccountDisabled
   guard notInFuture: input.rotatedOn <= today raises RotationInFuture at rotatedOn
-  emits CredentialRotated { rotatedOn <- input.rotatedOn }
+  emits CredentialRotated from input
 }
 
 /// The account can't sign in any more. Links that still name it are reported (`link-with-disabled-account`).

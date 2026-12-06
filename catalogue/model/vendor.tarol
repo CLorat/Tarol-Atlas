@@ -64,20 +64,13 @@ command RegisterVendor creates Vendor {
   contact: Contact?
   support: SupportTerms?
   website: Url?
-  emits Registered {
-    name <- input.name
-    roles <- input.roles
-    owner <- input.owner
-    contact <- input.contact
-    support <- input.support
-    website <- input.website
-  }
+  emits Registered from input
 }
 
 command RenameVendor on Vendor {
   name: VendorName
   skip when name == input.name
-  emits Renamed { name <- input.name }
+  emits Renamed from input
 }
 
 command ChangeVendor on Vendor {
@@ -87,13 +80,7 @@ command ChangeVendor on Vendor {
   support: SupportTerms?
   website: Url?
   guard active: state == Active raises VendorFormer
-  emits Changed {
-    roles <- input.roles
-    owner <- input.owner
-    contact <- input.contact
-    support <- input.support
-    website <- input.website
-  }
+  emits Changed from input
 }
 
 /// The contract: its number, when it ends, the notice period and the service level. `contract-notice` warns 90 days
@@ -104,23 +91,18 @@ command SetVendorContract on Vendor {
   notice: NoticePeriod?
   sla: ServiceLevel?
   guard active: state == Active raises VendorFormer
-  emits ContractSet {
-    contractId <- input.contractId
-    contractEnds <- input.contractEnds
-    notice <- input.notice
-    sla <- input.sla
-  }
+  emits ContractSet from input
 }
 
 command SetDataProcessingAgreement on Vendor {
   dpa: Bool
   skip when dpa == input.dpa
-  emits DataProcessingAgreementSet { dpa <- input.dpa }
+  emits DataProcessingAgreementSet from input
 }
 
 command SetVendorCertifications on Vendor {
   certifications: List<Certification>
-  emits CertificationsSet { certifications <- input.certifications }
+  emits CertificationsSet from input
 }
 
 /// The relationship ended. Systems and components that still name the vendor are reported (`vendor-former`).

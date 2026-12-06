@@ -46,20 +46,20 @@ command RegisterFramework creates Framework {
   name: FrameworkName
   category: FrameworkCategory
   website: Url?
-  emits Registered { name <- input.name  category <- input.category  website <- input.website }
+  emits Registered from input
 }
 
 command RenameFramework on Framework {
   name: FrameworkName
   skip when name == input.name
-  emits Renamed { name <- input.name }
+  emits Renamed from input
 }
 
 command AddMajor on Framework {
   version: MajorVersion
   endOfSupport: Date?
   guard newMajor: not any(majors, m => m.version == input.version) raises MajorExists
-  emits MajorAdded { version <- input.version  endOfSupport <- input.endOfSupport }
+  emits MajorAdded from input
 }
 
 /// The end of support of a major: the date after which a component on it is reported. Empty: not known.
@@ -67,14 +67,14 @@ command SetEndOfSupport on Framework {
   version: MajorVersion
   endOfSupport: Date?
   guard known: any(majors, m => m.version == input.version) raises UnknownMajor
-  emits SupportEndSet { version <- input.version  endOfSupport <- input.endOfSupport }
+  emits SupportEndSet from input
 }
 
 /// Components still naming the major are reported (unknown major).
 command RemoveMajor on Framework {
   version: MajorVersion
   skip when not any(majors, m => m.version == input.version)
-  emits MajorRemoved { version <- input.version }
+  emits MajorRemoved from input
 }
 
 /// A framework with its majors.

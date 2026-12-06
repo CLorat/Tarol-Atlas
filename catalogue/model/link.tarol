@@ -68,14 +68,7 @@ command AddLink on Link key (input.source, input.target, input.kind) orStart unf
   reads Component at input.target
   transitions New, Removed -> Active
   guard notItself: input.source != input.target raises SelfLink
-  emits LinkAdded {
-    purpose <- input.purpose
-    protocol <- input.protocol
-    port <- input.port
-    transport <- input.transport
-    authentication <- input.authentication
-    account <- input.account
-  }
+  emits LinkAdded from input
 }
 
 command ChangeLink on Link key (input.source, input.target, input.kind) {
@@ -89,14 +82,7 @@ command ChangeLink on Link key (input.source, input.target, input.kind) {
   authentication: Authentication?
   account: Account?
   reads Account at input.account
-  emits LinkChanged {
-    purpose <- input.purpose
-    protocol <- input.protocol
-    port <- input.port
-    transport <- input.transport
-    authentication <- input.authentication
-    account <- input.account
-  }
+  emits LinkChanged from input
 }
 
 command RemoveLink on Link key (input.source, input.target, input.kind) {
