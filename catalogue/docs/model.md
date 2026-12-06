@@ -1,6 +1,6 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with Tarol-Language's branch `claude/inspiring-newton-c8cinr` (its default branch, which has CLorat/Tarol-Language#4, plus D-33 `unique` and D-34 copied columns; switch back once they are merged), built against Tarol-Net 0.1.0-preview.14 with warnings as errors, its 37 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.14 (`catalogue/package.json`, in lockstep with Tarol-Net; until its first release, a local pack of Tarol-Language `main`), built against Tarol-Net 0.1.0-preview.14 with warnings as errors, its 37 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
@@ -217,6 +217,7 @@ from its snapshot, because protection inheritance and the findings need the whol
 | [Tarol-Net 05](upstream/tarol-net-05-openapi-details.md) | the history's `target` as an array, a copied column required in the row schema, items of a list of ids | item 3 (list-of-ids items) **done** in Tarol-Net 0.1.0-preview.14; item 1 (history `target` as an array) merged in CLorat/Tarol-Net#161, in the next preview; item 2 open |
 | [Tarol-Net 06](upstream/tarol-net-06-read-optional.md) (N-21) | `[Read]` on an optional reference | **done** in Tarol-Net 0.1.0-preview.14 (CLorat/Tarol-Net#160, published) and Tarol-Language (`reads` at an optional input); the catalogue reads its optional references |
 | Tarol-Language D-36 | `emits E from input`: an event takes the same-name inputs, written mappings win | **done**, on Tarol-Language main (CLorat/Tarol-Language#7): 38 `emits` use it, 102 `f <- input.f` lines gone; the generated code is byte-identical **[verified]** |
+| Tarol-Language D-37 | `@clorat/tarol` on GitHub Packages: the CLI and the skill, in lockstep with Tarol-Net; `generate` writes the skill to `.claude/skills` | **done** in Tarol-Language (PR open), unreleased: the catalogue installs it from `package.json`; generated with a local pack, net/ and ui/ unchanged byte for byte, the skill written **[verified]**. After the first release: `npm install` to commit `package-lock.json`, and `npm ci && npm run model:verify` in CI |
 | [Tarol-Language 06](upstream/tarol-language-06-findings.md) | findings declared in the model (`finding code severity about X when …`), evaluated by the server, typed in OpenAPI | open: prompt written for a separate session; reverse questions need Tarol-Net 07 |
 | [Tarol-Svelte 05](upstream/tarol-svelte-05-change-history.md) | a `ChangeHistory` component and loader over Tarol.Audit: many targets, paging, grouping into events, labels from messages | open: prompt written for a separate session |
 | [Tarol-Svelte 04](upstream/tarol-svelte-04-generated-screens.md) | generated screens, navigation and command forms from the model's screens and the OpenAPI document, with overrides | open: prompt written for a separate session |

@@ -10,15 +10,23 @@ The prototype beside it (`../src`, `../ui`, network-first, git-backed) is the fu
 * [seed/example-landscape.json](seed/example-landscape.json): the example landscape (8 systems, 29 components, 28 links, 15 accounts, 6 certificates, 6 vendors; a component's `needs` become `AddLink` commands).
 
 ```bash
-# from a Tarol-Language checkout: branch claude/inspiring-newton-c8cinr until its D-33 (unique) and D-34 (copied
-# columns) are merged; this model needs both
-npm run tarol -- generate <this folder>
+# @clorat/tarol (package.json), the version of TarolVersion in net/Directory.Build.props (lockstep: tarol refuses another);
+# GitHub Packages needs NODE_AUTH_TOKEN with read:packages (.npmrc)
+npm install
+npm run model:check                              # diagnostics
+npm run model:generate                           # net/, ui/src/lib/tarol and ../.claude/skills/tarol-model (the agents' skill)
+npm run model:verify                             # in CI: fails on any difference
+# from a Tarol-Language checkout
 eng/verify-net.sh <this folder> [feed]          # build with warnings as errors, run the model's tests
 eng/client.sh <this folder> <Tarol-Svelte>      # OpenAPI → ui/src/lib/api.ts
 ```
 
+`tarol generate` also writes the `tarol-model` skill to `.claude/skills/tarol-model/` at the repository's root
+(`skills` in `tarol.json`): a generated folder like `net/` (its `tarol.generated.json`), never edited by hand, replaced
+when `@clorat/tarol` is upgraded.
+
 `net/` holds the generated context (`Landscape`, owned files listed in `tarol.generated.json`), its tests and a minimal host;
-the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.13 (`net/Directory.Build.props`); the host also uses Tarol.Audit of the same version
+the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.14 (`net/Directory.Build.props`), and so is `@clorat/tarol`; the host also uses Tarol.Audit of the same version
 (not part of the `Tarol` package).
 
 ## Run it

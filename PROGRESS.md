@@ -215,6 +215,6 @@ Checklist (each item checked as stated):
 
 ## Open decisions (for the owner)
 
-* **Licence.** The repository has no licence yet. Tarol-Net and Tarol-Svelte are AGPL-3.0-only with a commercial licence,
-  Tarol-Language is `UNLICENSED`. Atlas follows Tarol-Language (`UNLICENSED`, no licence file) until the owner decides.
+* **Licence.** The repository has no licence yet. Tarol-Net, Tarol-Svelte and (since 2026-12-06, its D-37) Tarol-Language
+  are AGPL-3.0-only with a commercial licence. Atlas has no licence file until the owner decides.
 * **`main`.** The repository was empty; `main` does not exist. Create it from `feature/initial-product` (or merge a PR).
