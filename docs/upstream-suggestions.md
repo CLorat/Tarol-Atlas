@@ -69,3 +69,21 @@ around inside the frameworks.
    return type (`Page<{ code: …; severity: …; aggregate: …; id: string; values: … }>`) and exports no name for it, so the
    catalogue declares a structural `ReportedFinding` of its own to keep them in its snapshot. [verified] in
    `catalogue/ui/src/lib/api.ts` (0.1.0-preview.16). Suggestion: export `<Operation>Row` for every list operation.
+8. **The model's commands on a page of one's own.** ScreenList and ScreenDetail offer the screen's creating and changing
+   commands, but a page that replaces them (`pages`, `routes`) has no part for that: the catalogue keeps its computed lists
+   and its system page, and wrote `ScreenCommands.svelte` (116 lines: buttons or a menu, a Dialog with CommandForm, the id
+   parameter found as ScreenDetail finds it, a label from the request's words because `humanize` isn't exported).
+   [verified] with 0.1.0-preview.16. Suggestion: export the action menu and the create buttons as one component
+   (`ScreenActions read="…" id view`), and `humanize`/`text`.
+9. **A change form doesn't open when the view holds a list.** `initialInput` copied the view with `structuredClone`, which
+   refuses the Svelte proxy `query` keeps its value in: on the generated details "Set certificate installations", "Change
+   vendor" and "Set vendor certifications" threw `DataCloneError` and opened nothing. [verified] in the running catalogue
+   (0.1.0-preview.16). Fixed with a test on Tarol-Svelte's branch `claude/inspiring-newton-c8cinr` (f4e75a9), not released;
+   until then the catalogue's own `ScreenCommands` passes `$state.snapshot` of the view.
+10. **A reference inside a record shows as its id.** The generated component detail shows `frameworks` (a list of
+    `FrameworkUse { framework, major }`) as `Framework: 01a24c57-…; Major: 6`: `formatValue` names a reference only at the
+    top level. The catalogue overrides `values['componentDetails.frameworks']` with the snapshot's names. [verified]
+    (0.1.0-preview.16). Suggestion: name references inside records and lists of records from the shapes.
+11. **A pre-filled reference picker shows no name; a list's chips come before its label.** In "Set system vendors" the
+    vendor picker has the system's vendor selected (`aria-selected`) but an empty text box, and the chosen supporting
+    vendors are listed above the "Support by" label. [verified] in the DOM of the running catalogue (0.1.0-preview.16).

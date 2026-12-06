@@ -1,7 +1,7 @@
 <!--
   @component
-  One system: its facts and protection needs (from the generated SystemDetails read), its components with the needs they
-  inherit, the systems it needs and that need it, its vendors, accounts and certificates, its findings and its history (the
+  One system: its facts and protection needs (from the generated SystemDetails read) with the model's changes of it, its
+  components with the needs they inherit, the systems it needs and that need it, its vendors, accounts and certificates, its findings and its history (the
   system's, its components' and their links'). Everything but the facts comes from the snapshot the lists use.
 -->
 <script lang="ts">
@@ -13,6 +13,7 @@
     import { systemMap, type MapEdge } from './graph';
     import { componentRows, needRank, type Need, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
+    import ScreenCommands from './ScreenCommands.svelte';
     import { fieldEnums } from './tarol/messages';
 
     interface Props {
@@ -88,6 +89,10 @@
         {#snippet meta(d: SystemDetails)}
             <span class="state state-{d.state}">{t(`state.SoftwareSystem.${d.state}`)}</span>
             {#if d.owner}<span class="sep">{t('detail.owner')}: {d.owner}</span>{/if}
+        {/snippet}
+        {#snippet actions()}
+            <!-- the model's changes of a system (SystemsScreen), each with its form -->
+            <ScreenCommands read="systemDetails" {id} view={details} />
         {/snippet}
         {#snippet children(d: SystemDetails)}
             {#if d.description}<p>{d.description}</p>{/if}

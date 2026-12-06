@@ -84,6 +84,7 @@ export type Support = 'supported' | 'ending' | 'ended' | 'unknown';
 export interface MajorRow {
     /** `<framework id>/<major>`. */
     readonly id: string;
+    readonly frameworkId: string;
     readonly framework: string;
     readonly category: FrameworkCategory;
     readonly major: string;
@@ -308,6 +309,7 @@ export function majorRows(s: Snapshot, today: string): MajorRow[] {
             );
             return {
                 id: `${f.id}/${m.version}`,
+                frameworkId: f.id,
                 framework: f.name,
                 category: f.category,
                 major: m.version,

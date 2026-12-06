@@ -1,20 +1,27 @@
 <!--
   @component
-  The catalogue over the generated Landscape client: the system map, the lists of milestone 1 and a system's detail. The
-  route is the URL's hash (#/map, #/systems, #/systems/<id>), so every page can be linked to.
+  The catalogue over the generated Landscape client: ScreenApp from the model's screens (navigation, routes, the detail
+  pages and the command forms of every aggregate), with the catalogue's own pages where it computes more than the server
+  lists: each list over the snapshot (inherited protection needs, what uses what), the system map, the databases and
+  shares, the findings and a system's page. The route is the URL's hash (#/map, #/systems, #/systems/<id>).
 -->
 <script lang="ts">
+    import type { Snippet } from 'svelte';
     import { createClient } from '@clorat/tarol-client';
-    import { AppShell } from '@clorat/tarol-components';
+    import { ScreenApp } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
-    import { setTarol } from '@clorat/tarol-svelte';
+    import { query, setTarol } from '@clorat/tarol-svelte';
+    import { requests, rules, shapes, type FrameworkUse } from './lib/api';
     import { findings as findingsOf } from './lib/findings';
     import type { Snapshot } from './lib/landscape';
-    import { definitions } from './lib/lists';
     import LandscapeList from './lib/LandscapeList.svelte';
+    import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
+    import ScreenCommands from './lib/ScreenCommands.svelte';
     import SystemDetail from './lib/SystemDetail.svelte';
     import SystemMap from './lib/SystemMap.svelte';
+    import { app } from './lib/tarol/screens';
+    import { en as texts } from './lib/tarol/messages';
 
     // Same origin: the generated paths start with /api. Development: Landscape.Host signs every request in.
     const client = createClient({ baseUrl: '' });
@@ -22,32 +29,17 @@
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today);
-    const routes = [
-        'systems',
-        'components',
-        'majors',
-        'stores',
-        'links',
-        'accounts',
-        'certificates',
-        'vendors',
-        'findings',
-    ] as const;
-    type ListRoute = (typeof routes)[number];
-    type Route = ListRoute | 'map' | `system:${string}`;
-
-    const routeOf = (hash: string): Route => {
-        const system = /^#\/systems\/([0-9a-f-]{36})$/.exec(hash);
-        if (system?.[1]) return `system:${system[1]}`;
-        if (hash === '#/map') return 'map';
-        return routes.find((r) => hash === `#/${r}`) ?? 'map';
-    };
-    let route = $state<Route>(routeOf(location.hash));
+    // the caller's roles decide which screens and commands are offered (the server decides what is allowed)
+    const me = query<{ roles: string[] }>(() => requests.tarolMe());
+    const roles = $derived(me.value?.roles ?? []);
+    let route = $state(location.hash);
+    const current = $derived(route === '' || route === '#/' ? '#/map' : route);
 
     let snapshot = $state.raw<Snapshot | null>(null);
     let loading = $state(false);
     let failure = $state<string | null>(null);
     const findings = $derived(snapshot ? findingsOf(snapshot, today) : []);
+    const frameworkNames = $derived(new Map(snapshot?.frameworks.map((f) => [f.id, f.name])));
 
     async function reload(): Promise<void> {
         loading = true;
@@ -65,7 +57,7 @@
         void reload();
         const changed = client.onChange(() => void reload());
         const hash = (): void => {
-            route = routeOf(location.hash);
+            route = location.hash;
         };
         addEventListener('hashchange', hash);
         return () => {
@@ -75,151 +67,87 @@
     });
 </script>
 
-<AppShell title={t('app.title')} navLabel={t('app.nav')}>
+<!-- a page over the snapshot: a message while it loads or after it failed -->
+{#snippet ready(page: Snippet<[Snapshot]>)}
+    {#if failure}<p role="alert">{t(failure)}</p>{/if}
+    {#if snapshot}
+        {@render page(snapshot)}
+    {:else if !failure}
+        <p aria-busy="true">{t('app.loading')}</p>
+    {/if}
+{/snippet}
+
+<!-- a computed list (its page in `page`), with the screen's creating commands where it stands for a read of the model -->
+{#snippet list(page: Snippet<[Snapshot]>, read?: string)}
+    {#if read}<ScreenCommands {read} />{/if}
+    {@render ready(page)}
+{/snippet}
+
+{#snippet systemList(s: Snapshot)}<LandscapeList definition={lists.systems} snapshot={s} file="systems" />{/snippet}
+{#snippet componentList(s: Snapshot)}<LandscapeList
+        definition={lists.components}
+        snapshot={s}
+        file="components"
+    />{/snippet}
+{#snippet linkList(s: Snapshot)}<LandscapeList definition={lists.links} snapshot={s} file="links" />{/snippet}
+{#snippet majorList(s: Snapshot)}<LandscapeList
+        definition={lists.majors}
+        snapshot={s}
+        file="frameworks-by-major"
+    />{/snippet}
+{#snippet accountList(s: Snapshot)}<LandscapeList definition={lists.accounts} snapshot={s} file="accounts" />{/snippet}
+{#snippet certificateList(s: Snapshot)}<LandscapeList
+        definition={lists.certificates}
+        snapshot={s}
+        file="certificates"
+    />{/snippet}
+{#snippet vendorList(s: Snapshot)}<LandscapeList definition={lists.vendors} snapshot={s} file="vendors" />{/snippet}
+{#snippet storeList(s: Snapshot)}<LandscapeList
+        definition={lists.stores}
+        snapshot={s}
+        file="databases-and-shares"
+    />{/snippet}
+{#snippet findingList(s: Snapshot)}<LandscapeList definition={lists.findings} snapshot={s} file="findings" />{/snippet}
+{#snippet systems()}{@render list(systemList, 'systems')}{/snippet}
+{#snippet components()}{@render list(componentList, 'components')}{/snippet}
+{#snippet links()}{@render list(linkList, 'links')}{/snippet}
+{#snippet majors()}{@render list(majorList, 'frameworks')}{/snippet}
+{#snippet accounts()}{@render list(accountList, 'accounts')}{/snippet}
+{#snippet certificates()}{@render list(certificateList, 'certificates')}{/snippet}
+{#snippet vendors()}{@render list(vendorList, 'vendors')}{/snippet}
+{#snippet stores()}{@render list(storeList)}{/snippet}
+{#snippet findingPage()}{@render list(findingList)}{/snippet}
+{#snippet mapPage(s: Snapshot)}<SystemMap snapshot={s} {findings} {t} />{/snippet}
+{#snippet map()}{@render ready(mapPage)}{/snippet}
+{#snippet system(params: Readonly<Record<string, string>>)}
+    {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {findings} {t} />{/snippet}
+    {@render ready(page)}
+{/snippet}
+<!-- a component's frameworks by name and major (the generated detail shows a record's reference as its id) -->
+{#snippet usedFrameworks(value: unknown)}
+    {(value as readonly FrameworkUse[])
+        .map((u) => `${frameworkNames.get(u.framework) ?? u.framework} ${u.major}`)
+        .join(', ') || '—'}
+{/snippet}
+
+<ScreenApp
+    {app}
+    api={{ requests, rules, shapes }}
+    {roles}
+    {texts}
+    title={t('app.title')}
+    navLabel={t('app.nav')}
+    home="/map"
+    routes={{ '/map': map, '/stores': stores, '/findings': findingPage, '/systems/:id': system }}
+    pages={{ systems, components, links, frameworks: majors, accounts, certificates, vendors }}
+    values={{ 'componentDetails.frameworks': usedFrameworks }}
+>
     {#snippet nav()}
-        <ul class="nav">
-            <li><a href="#/map" aria-current={route === 'map' ? 'page' : undefined}>{t('app.map')}</a></li>
-            {#each routes as r (r)}
-                <li><a href="#/{r}" aria-current={route === r ? 'page' : undefined}>{lists[r].title}</a></li>
-            {/each}
-        </ul>
+        {#each [['/map', t('app.map')], ['/findings', lists.findings.title], ['/stores', lists.stores.title]] as [to, label] (to)}
+            <li><a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}>{label}</a></li>
+        {/each}
     {/snippet}
     {#snippet actions()}
         <Button variant="ghost" {loading} onclick={() => void reload()}>{t('app.reload')}</Button>
     {/snippet}
-    {#if failure}
-        <p role="alert">{t(failure)}</p>
-    {/if}
-    {#if snapshot}
-        {@const s = snapshot}
-        {#key route}
-            {#if route === 'map'}
-                <SystemMap snapshot={s} {findings} {t} />
-            {:else if route.startsWith('system:')}
-                <SystemDetail id={route.slice('system:'.length)} snapshot={s} {findings} {t} />
-            {:else if route === 'systems'}
-                {@const d = lists.systems}
-                <LandscapeList
-                    title={d.title}
-                    rows={d.rows(s)}
-                    columns={d.columns}
-                    filters={d.filters}
-                    sort={d.sort}
-                    rowKey={d.rowKey}
-                    file="systems"
-                />
-            {:else if route === 'components'}
-                {@const d = lists.components}
-                <LandscapeList
-                    title={d.title}
-                    rows={d.rows(s)}
-                    columns={d.columns}
-                    filters={d.filters}
-                    sort={d.sort}
-                    rowKey={d.rowKey}
-                    file="components"
-                />
-            {:else if route === 'majors'}
-                {@const d = lists.majors}
-                <LandscapeList
-                    title={d.title}
-                    rows={d.rows(s)}
-                    columns={d.columns}
-                    filters={d.filters}
-                    sort={d.sort}
-                    rowKey={d.rowKey}
-                    file="frameworks-by-major"
-                />
-            {:else if route === 'links'}
-                {@const d = lists.links}
-                <LandscapeList
-                    title={d.title}
-                    rows={d.rows(s)}
-                    columns={d.columns}
-                    filters={d.filters}
-                    sort={d.sort}
-                    rowKey={d.rowKey}
-                    file="links"
-                />
-            {:else if route === 'accounts'}
-                {@const d = lists.accounts}
-                <LandscapeList
-                    title={d.title}
-                    rows={d.rows(s)}
-                    columns={d.columns}
-                    filters={d.filters}
-                    sort={d.sort}
-                    rowKey={d.rowKey}
-                    file="accounts"
-                />
-            {:else if route === 'certificates'}
-                {@const d = lists.certificates}
-                <LandscapeList
-                    title={d.title}
-                    rows={d.rows(s)}
-                    columns={d.columns}
-                    filters={d.filters}
-                    sort={d.sort}
-                    rowKey={d.rowKey}
-                    file="certificates"
-                />
-            {:else if route === 'vendors'}
-                {@const d = lists.vendors}
-                <LandscapeList
-                    title={d.title}
-                    rows={d.rows(s)}
-                    columns={d.columns}
-                    filters={d.filters}
-                    sort={d.sort}
-                    rowKey={d.rowKey}
-                    file="vendors"
-                />
-            {:else if route === 'findings'}
-                {@const d = lists.findings}
-                <LandscapeList
-                    title={d.title}
-                    rows={d.rows(s)}
-                    columns={d.columns}
-                    filters={d.filters}
-                    sort={d.sort}
-                    rowKey={d.rowKey}
-                    file="findings"
-                />
-            {:else}
-                {@const d = lists.stores}
-                <LandscapeList
-                    title={d.title}
-                    rows={d.rows(s)}
-                    columns={d.columns}
-                    filters={d.filters}
-                    sort={d.sort}
-                    rowKey={d.rowKey}
-                    file="databases-and-shares"
-                />
-            {/if}
-        {/key}
-    {:else if !failure}
-        <p aria-busy="true">{t('app.loading')}</p>
-    {/if}
-</AppShell>
-
-<style>
-    .nav {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        gap: var(--t-space-1);
-    }
-    .nav a {
-        display: block;
-        padding: var(--t-space-2) var(--t-space-3);
-        border-radius: var(--t-radius-2);
-        color: var(--t-color-fg);
-        text-decoration: none;
-    }
-    .nav a[aria-current='page'] {
-        background: var(--t-color-bg-muted);
-        font-weight: var(--t-weight-medium);
-    }
-</style>
+</ScreenApp>

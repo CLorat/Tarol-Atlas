@@ -75,3 +75,28 @@ test('lists link to the detail', async ({ page }) => {
         page.getByRole('list', { name: 'History' }).locator('strong', { hasText: /^Legacy Intranet: Retired$/ }),
     ).toHaveCount(1);
 });
+
+test("a system's page changes it through the model's form; a component's page is the generated detail", async ({
+    page,
+}) => {
+    await page.goto('/#/systems');
+    await page.getByRole('link', { name: 'Reporting' }).click();
+    await expect(page.getByRole('heading', { name: 'Reporting', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Describe system' }).click();
+    const form = page.getByRole('dialog', { name: 'Describe system' });
+    await form.getByLabel('Description').fill('Monthly figures for the board');
+    await form.getByRole('button', { name: 'Describe system' }).click();
+    await expect(form).toBeHidden();
+    await expect(page.getByRole('paragraph').filter({ hasText: 'Monthly figures for the board' })).toBeVisible();
+    // the history shows the change (read-after-write: the form waits for the reads)
+    await expect(page.getByRole('list', { name: 'History' })).toContainText('Monthly figures for the board');
+
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'shop-db', exact: true }).click();
+    await expect(page).toHaveURL(/#\/components\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'shop-db', level: 1 })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Actions' })).toBeVisible();
+    // its frameworks by name (the catalogue's value override), not by id
+    await expect(page.getByRole('definition').filter({ hasText: 'PostgreSQL 16' })).toBeVisible();
+});

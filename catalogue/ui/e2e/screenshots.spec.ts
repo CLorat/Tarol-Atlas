@@ -17,9 +17,9 @@ async function list(page: Page, path: string, name: string): Promise<void> {
 for (const [path, name] of [
     ['#/systems', 'systems'],
     ['#/components', 'components'],
-    ['#/majors', 'majors'],
+    ['#/frameworks', 'majors'],
     ['#/stores', 'stores'],
-    ['#/links', 'links'],
+    ['#/components/links', 'links'],
     ['#/accounts', 'accounts'],
     ['#/certificates', 'certificates'],
     ['#/vendors', 'vendors'],
@@ -50,3 +50,14 @@ for (const [system, name] of [
         await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
     });
 }
+
+test('component and its change form', async ({ page }) => {
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'shop-db', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'shop-db', level: 1 })).toBeVisible();
+    await page.screenshot({ path: join(out, 'component-shop-db.png') });
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Assess component' }).click();
+    await expect(page.getByRole('dialog', { name: 'Assess component' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'form-assess-component.png') });
+});

@@ -35,7 +35,7 @@ test('components: what a component needs and what needs it', async ({ page }) =>
 });
 
 test('frameworks by major: ended support first', async ({ page }) => {
-    await page.goto('/#/majors');
+    await page.goto('/#/frameworks');
     await expect(rows(page).first()).toContainText('Ended');
     await page.getByLabel('Support').selectOption({ label: 'Ended' });
     for (const support of await column(page, 5)) expect(support).toBe('Ended');
@@ -73,7 +73,7 @@ test('CSV holds exactly the rows shown', async ({ page }) => {
 });
 
 test('links: where a link reaches its target and how it authenticates', async ({ page }) => {
-    await page.goto('/#/links');
+    await page.goto('/#/components/links');
     await expect(rows(page)).toHaveCount(28);
     await page.getByLabel('Authentication').selectOption({ label: 'None (anonymous)' });
     await expect(rows(page)).toHaveCount(1);

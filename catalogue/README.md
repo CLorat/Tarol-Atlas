@@ -40,8 +40,12 @@ cd ui && NODE_AUTH_TOKEN=<read:packages token> pnpm install && pnpm dev   # http
 In Development the host signs every request in as `dev` with the roles `viewer,editor` (`Catalogue:Dev`, or the
 `X-Dev-Roles` header); elsewhere it needs a real authentication scheme. The store is in memory: a restart reloads the seed.
 
-The app opens on the system map (`#/map`); a system's page is `#/systems/<id>` (facts, components with their protection
-needs, neighbours, findings, history); the lists are `#/systems`, `#/components`, `#/majors`, `#/stores`.
+The app is tarol-components' `ScreenApp` over the model's screens (`model/screens.tarol`): its navigation, routes, detail
+pages and command forms. It opens on the system map (`#/map`); a system's page is `#/systems/<id>` (facts, components with
+their protection needs, neighbours, findings, history, and the system's changes in "Actions"). The lists are the catalogue's
+own, computed over a snapshot of every list: `#/systems`, `#/components`, `#/components/links`, `#/frameworks` (by major),
+`#/accounts`, `#/certificates`, `#/vendors` with the model's create buttons, and `#/stores`, `#/findings`. The other
+aggregates' pages are the generated ones (`#/components/<id>`, `#/frameworks/<id>`, …), with their changes.
 
 `ui`: `pnpm verify` (format, lint, typecheck, unit tests, build); `pnpm e2e` starts the host and the built app and runs the
 Playwright tests (`PW_CHROMIUM=<chromium>` where Playwright's own browser is not installed). The lists are computed in the

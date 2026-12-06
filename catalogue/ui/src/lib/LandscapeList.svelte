@@ -5,21 +5,20 @@
 -->
 <script lang="ts" generics="T">
     import { ListScreen, type Column, type SortDirection } from '@clorat/tarol-components';
-    import type { TableColumn, TableFilter } from './table';
+    import type { Snapshot } from './landscape';
+    import type { ListDefinition } from './lists';
 
     interface Props {
-        title: string;
-        rows: readonly T[];
-        columns: readonly TableColumn<T>[];
-        filters: readonly TableFilter<T>[];
-        /** The column sorted first, in its `sortFirst` direction. */
-        sort: string;
-        rowKey: (row: T) => string;
+        /** The list: title, rows over the snapshot, columns, filters and the column sorted first. */
+        definition: ListDefinition<T>;
+        snapshot: Snapshot;
         /** The CSV file's name without extension. */
         file: string;
     }
 
-    const { title, rows, columns, filters, sort: initialSort, rowKey, file }: Props = $props();
+    const { definition, snapshot, file }: Props = $props();
+    const { title, columns, filters, sort: initialSort, rowKey } = $derived(definition);
+    const rows = $derived(definition.rows(snapshot));
 
     // undefined until a header is clicked: the list starts at its default sort
     let sort = $state<string | undefined>(undefined);
