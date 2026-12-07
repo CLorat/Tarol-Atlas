@@ -1,0 +1,37 @@
+<!--
+  A menu icon: a 24×24 outline drawn in the link's colour (AppShell sizes an svg in a navigation link to 1.25em).
+  Decorative: the link's text names it, so it is hidden from assistive technology.
+-->
+<script lang="ts" module>
+    /** The icons, by the screen (SystemsScreen) or the catalogue's own page (map) they stand before. */
+    const paths = {
+        map: 'M6 6h.01M18 6h.01M12 18h.01M8 7.5l3 8.5M16 7.5l-3 8.5M8.5 6h7M4 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+        findings: 'M12 3.5 2.5 20h19ZM12 10v4.5M12 17.5h.01',
+        stores: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+        SystemsScreen: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.01M7 17h.01',
+        ComponentsScreen: 'M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9',
+        FrameworksScreen: 'M12 3 21 8l-9 5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5',
+        AccountsScreen: 'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21c0-4 3.6-7 8-7s8 3 8 7',
+        CertificatesScreen: 'M8 9a4 4 0 1 0 8 0 4 4 0 1 0-8 0M9.5 12.2 8 21l4-2 4 2-1.5-8.8',
+        VendorsScreen: 'M4 21V5l8-2v18M12 9h8v12M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1',
+    } as const;
+
+    export type IconName = keyof typeof paths;
+</script>
+
+<script lang="ts">
+    const { name }: { name: IconName } = $props();
+</script>
+
+<svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+>
+    <path d={paths[name]} />
+</svg>

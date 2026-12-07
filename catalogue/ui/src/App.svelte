@@ -16,6 +16,7 @@
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
+    import NavIcon from './lib/NavIcon.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
     import ScreenCommands from './lib/ScreenCommands.svelte';
@@ -139,6 +140,12 @@
     />
 {/snippet}
 <!-- a component's frameworks by name and major (the generated detail shows a record's reference as its id) -->
+{#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
+{#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
+{#snippet frameworksIcon()}<NavIcon name="FrameworksScreen" />{/snippet}
+{#snippet accountsIcon()}<NavIcon name="AccountsScreen" />{/snippet}
+{#snippet certificatesIcon()}<NavIcon name="CertificatesScreen" />{/snippet}
+{#snippet vendorsIcon()}<NavIcon name="VendorsScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -151,10 +158,22 @@
     routes={{ '/map': map, '/stores': stores, '/findings': findingPage, '/systems/:id': system }}
     pages={{ systems, components, links, frameworks: majors, accounts, certificates, vendors }}
     inputs={{ interface: interfacePicker, target: targetOfInterface }}
+    icons={{
+        SystemsScreen: systemsIcon,
+        ComponentsScreen: componentsIcon,
+        FrameworksScreen: frameworksIcon,
+        AccountsScreen: accountsIcon,
+        CertificatesScreen: certificatesIcon,
+        VendorsScreen: vendorsIcon,
+    }}
 >
     {#snippet nav()}
-        {#each [['/map', t('app.map')], ['/findings', lists.findings.title], ['/stores', lists.stores.title]] as [to, label] (to)}
-            <li><a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}>{label}</a></li>
+        {#each [['/map', 'map', t('app.map')], ['/findings', 'findings', lists.findings.title], ['/stores', 'stores', lists.stores.title]] as const as [to, icon, label] (to)}
+            <li>
+                <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}>
+                    <NavIcon name={icon} />{label}
+                </a>
+            </li>
         {/each}
     {/snippet}
     {#snippet actions()}
