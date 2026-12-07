@@ -107,8 +107,13 @@ test("a system's page changes it through the model's form; a component's page is
     await expect(page).toHaveURL(/#\/components\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { name: 'shop-db', level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Actions' })).toBeVisible();
-    // its frameworks by name (the catalogue's value override), not by id
-    await expect(page.getByRole('definition').filter({ hasText: 'PostgreSQL 16' })).toBeVisible();
+    // its frameworks as a table, each framework by name and linked, not by id (tarol-components' RecordTable)
+    const frameworks = page.getByRole('definition').getByRole('table');
+    await expect(frameworks.getByRole('row').nth(1)).toHaveText(/PostgreSQL\s*16/);
+    await expect(frameworks.getByRole('link', { name: 'PostgreSQL', exact: true })).toHaveAttribute(
+        'href',
+        /#\/frameworks\/[0-9a-f-]{36}$/,
+    );
 });
 
 test('a link is added at an interface of its target, chosen by its component and what it offers', async ({ page }) => {

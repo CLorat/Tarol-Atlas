@@ -11,7 +11,7 @@
     import { ScreenApp } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
     import { query, setTarol, type Form } from '@clorat/tarol-svelte';
-    import { requests, rules, shapes, type FrameworkUse } from './lib/api';
+    import { requests, rules, shapes } from './lib/api';
     import { findings as findingsOf } from './lib/findings';
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
@@ -40,7 +40,6 @@
     let loading = $state(false);
     let failure = $state<string | null>(null);
     const findings = $derived(snapshot ? findingsOf(snapshot, today) : []);
-    const frameworkNames = $derived(new Map(snapshot?.frameworks.map((f) => [f.id, f.name])));
 
     async function reload(): Promise<void> {
         loading = true;
@@ -140,11 +139,6 @@
     />
 {/snippet}
 <!-- a component's frameworks by name and major (the generated detail shows a record's reference as its id) -->
-{#snippet usedFrameworks(value: unknown)}
-    {(value as readonly FrameworkUse[])
-        .map((u) => `${frameworkNames.get(u.framework) ?? u.framework} ${u.major}`)
-        .join(', ') || '—'}
-{/snippet}
 
 <ScreenApp
     {app}
@@ -156,7 +150,6 @@
     home="/map"
     routes={{ '/map': map, '/stores': stores, '/findings': findingPage, '/systems/:id': system }}
     pages={{ systems, components, links, frameworks: majors, accounts, certificates, vendors }}
-    values={{ 'componentDetails.frameworks': usedFrameworks }}
     inputs={{ interface: interfacePicker, target: targetOfInterface }}
 >
     {#snippet nav()}
