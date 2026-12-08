@@ -153,7 +153,7 @@ test('a link is added at an interface of its target, chosen by its component and
     );
 });
 
-test("a detail lists the rows that refer to it: a component's links and interfaces, a framework's users", async ({
+test("a detail lists the rows that refer to it: a component's links both ways and interfaces, a framework's users", async ({
     page,
 }) => {
     // the model's related lists (D-45): the server lists filtered by the column that holds this record
@@ -166,7 +166,9 @@ test("a detail lists the rows that refer to it: a component's links and interfac
     await expect(rowsOf('Interfaces')).toHaveCount(1);
     await expect(rowsOf('Interfaces')).toContainText('PostgreSQL');
     await expect(rowsOf('Needs')).toHaveCount(0);
-    // what needs it: the links to each of its interfaces
+    // what needs it: the Links list by its second reference column (D-49), each heading its own
+    await expect(rowsOf('Needed by').filter({ hasText: 'shop-api' })).toHaveCount(1);
+    // and per interface
     await related('Interfaces').getByRole('link', { name: 'sql', exact: true }).click();
     await expect(rowsOf('Links to it').filter({ hasText: 'shop-api' })).toHaveCount(1);
 
@@ -183,6 +185,12 @@ test("a detail lists the rows that refer to it: a component's links and interfac
     await page.goto('/#/vendors');
     await page.getByRole('link', { name: 'Nordwerk Software', exact: true }).click();
     await expect(rowsOf('Makes or provides').filter({ hasText: 'ERP' })).toHaveCount(1);
+    await expect(rowsOf('Supports')).toHaveCount(0);
+    await page.goto('/#/vendors');
+    await page.getByRole('link', { name: 'Rhein IT Services', exact: true }).click();
+    // the Systems list by supportBy, a list of references
+    await expect(rowsOf('Supports')).toHaveCount(3);
+    await expect(rowsOf('Makes or provides')).toHaveCount(0);
     await page.goto('/#/vendors');
     await page.getByRole('link', { name: 'Payflow', exact: true }).click();
     await expect(rowsOf('Components').filter({ hasText: 'payflow' })).toHaveCount(1);

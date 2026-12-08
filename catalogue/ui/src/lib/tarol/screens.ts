@@ -731,7 +731,12 @@ export const reads = {
       {
         request: "links",
         column: "source",
-        label: "related.ComponentDetails.Links"
+        label: "related.ComponentDetails.Links.source"
+      },
+      {
+        request: "links",
+        column: "target",
+        label: "related.ComponentDetails.Links.target"
       },
       {
         request: "certificates",
@@ -922,7 +927,12 @@ export const reads = {
       {
         request: "systems",
         column: "vendor",
-        label: "related.VendorDetails.Systems"
+        label: "related.VendorDetails.Systems.vendor"
+      },
+      {
+        request: "systems",
+        column: "supportBy",
+        label: "related.VendorDetails.Systems.supportBy"
       },
       {
         request: "components",

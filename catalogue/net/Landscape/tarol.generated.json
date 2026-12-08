@@ -32,7 +32,7 @@
     "Components/Component.Aggregate.cs": "1b44fd3bfd432cfbe6b806808c87d8c360108e220a759b07d5304037e4883d35",
     "Components/Component.Errors.cs": "e5b0148243f4292773d31fb1f727e570f202ed33115b1fe90d487ddff96a2e52",
     "Components/Component.Events.cs": "01e69911b785a74face66f6eba937ffd88a3df10b57ce0016e3a9a65005724a0",
-    "Components/ComponentDetails.View.cs": "66fb62386232434cbe74b2bee94653e5cc4a5b0139489f154868c895c8cdb71a",
+    "Components/ComponentDetails.View.cs": "c27cd2928922729f759682fdaef59956bafcf55d05afca1cf9e67261004a9ff3",
     "Components/ComponentOfRetiredSystem.Finding.cs": "87425f4d2117e6d06fd9b2e69ad98801c275d5f6ef96da87e88868d6cc256270",
     "Components/ComponentOfRetiringSystem.Finding.cs": "a0ccc9f59585fc69f47889b03f70dff59d9e3d8d525416d7d01709f31d176c9d",
     "Components/ComponentState.Lifecycle.cs": "de4658d0af87868b2af1bcc441d3a887a40a5b827178e30154a9f0abe65038bb",
@@ -139,7 +139,7 @@
     "Vendors/Vendor.Aggregate.cs": "aa5d56dba639a925759f50b89b924476b7a7e5cf17af9e48b576c8b51db29d2c",
     "Vendors/Vendor.Errors.cs": "425cc4d7924590f15fc6b64e21e66ac4d44cb4a55d2a4fd70fa8a1f6d669ef16",
     "Vendors/Vendor.Events.cs": "5c566529ecf460591aabbf33dc034634c3bca62f0b1391584d9f83d472174adf",
-    "Vendors/VendorDetails.View.cs": "613ae0152cc863cafbcaa0dce9d31129e8465b3b1dba70e3d1b8a0fb2eddb68b",
+    "Vendors/VendorDetails.View.cs": "589198d40005c8145dbfdad3037299fb7323a8f242ae2931e9c7a877bbfbf91d",
     "Vendors/VendorState.Lifecycle.cs": "1cfa27f0627d67dd0272fbd1e72d623ea1e21c54807d8267dfd6c670716dbd53",
     "Vendors/VendorsRow.Projection.cs": "c6c03916649c5191bb47ffa80f549440b5570fd6ef6f8ed835db3f1d38e4bca2"
   }
