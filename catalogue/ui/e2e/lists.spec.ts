@@ -23,6 +23,23 @@ test('systems: filter by a protection need, sort by components', async ({ page }
     await expect(rows(page)).toHaveCount(8);
 });
 
+test("the model's tabs: a list with fixed filter values", async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('tab', { name: 'Retiring' }).click();
+    // the tab keeps the rows its value picks, and its filter is no choice there
+    expect(await column(page, 1)).toEqual(['Document Archive']);
+    await expect(page.getByLabel('Lifecycle')).toHaveCount(0);
+    await page.getByRole('tab', { name: 'All' }).click();
+    await expect(rows(page)).toHaveCount(8);
+    await expect(page.getByLabel('Lifecycle')).toBeVisible();
+
+    // the active links are the firewall rules (D-18): every link of the seed is active
+    await page.goto('/#/components/links');
+    await page.getByRole('tab', { name: 'Firewall rules' }).click();
+    await expect(rows(page)).toHaveCount(28);
+    await expect(page.getByLabel('State')).toHaveCount(0);
+});
+
 test('components: what a component needs and what needs it', async ({ page }) => {
     await page.goto('/#/components');
     await expect(rows(page)).toHaveCount(29);

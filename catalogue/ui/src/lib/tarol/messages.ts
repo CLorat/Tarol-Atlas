@@ -220,6 +220,9 @@ export const de: Readonly<Record<string, string>> = {
   "state.SoftwareSystem.Retiring": "Wird abgelöst",
   "state.Vendor.Active": "Aktiv",
   "state.Vendor.Former": "Ehemalig",
+  "tab.CertificatesScreen.active": "In Verwendung",
+  "tab.ComponentsScreen.firewall": "Firewall-Regeln",
+  "tab.SystemsScreen.retiring": "Wird abgelöst",
   "Vendor.NameTaken": "Ein anderer Anbieter hat diesen Namen.",
   "Vendor.VendorFormer": "Der Anbieter ist ehemalig; bitte zuerst wieder aufnehmen."
 };
@@ -508,6 +511,9 @@ export const en: Readonly<Record<string, string>> = {
   "state.SoftwareSystem.Retiring": "Retiring",
   "state.Vendor.Active": "Active",
   "state.Vendor.Former": "Former",
+  "tab.CertificatesScreen.active": "In use",
+  "tab.ComponentsScreen.firewall": "Firewall rules",
+  "tab.SystemsScreen.retiring": "Retiring",
   "Vendor.NameTaken": "Another vendor has this name.",
   "Vendor.VendorFormer": "The vendor is a former vendor; resume it first."
 };

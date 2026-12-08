@@ -84,13 +84,23 @@
     {@render ready(page)}
 {/snippet}
 
-{#snippet systemList(s: Snapshot)}<LandscapeList definition={lists.systems} snapshot={s} file="systems" />{/snippet}
+{#snippet systemList(s: Snapshot)}<LandscapeList
+        definition={lists.systems}
+        snapshot={s}
+        file="systems"
+        read="systems"
+    />{/snippet}
 {#snippet componentList(s: Snapshot)}<LandscapeList
         definition={lists.components}
         snapshot={s}
         file="components"
     />{/snippet}
-{#snippet linkList(s: Snapshot)}<LandscapeList definition={lists.links} snapshot={s} file="links" />{/snippet}
+{#snippet linkList(s: Snapshot)}<LandscapeList
+        definition={lists.links}
+        snapshot={s}
+        file="links"
+        read="links"
+    />{/snippet}
 {#snippet majorList(s: Snapshot)}<LandscapeList
         definition={lists.majors}
         snapshot={s}
@@ -101,6 +111,7 @@
         definition={lists.certificates}
         snapshot={s}
         file="certificates"
+        read="certificates"
     />{/snippet}
 {#snippet vendorList(s: Snapshot)}<LandscapeList definition={lists.vendors} snapshot={s} file="vendors" />{/snippet}
 {#snippet storeList(s: Snapshot)}<LandscapeList

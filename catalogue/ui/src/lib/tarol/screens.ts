@@ -14,7 +14,16 @@ export const screens = [
         operation: "Systems",
         request: "systems",
         aggregate: "SoftwareSystem",
-        route: "/systems"
+        route: "/systems",
+        tabs: [
+          {
+            key: "retiring",
+            label: "tab.SystemsScreen.retiring",
+            query: {
+              state: "Retiring"
+            }
+          }
+        ]
       },
       {
         kind: "view",
@@ -150,7 +159,16 @@ export const screens = [
         operation: "Links",
         request: "links",
         aggregate: "Link",
-        route: "/components/links"
+        route: "/components/links",
+        tabs: [
+          {
+            key: "firewall",
+            label: "tab.ComponentsScreen.firewall",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
       },
       {
         kind: "view",
@@ -439,7 +457,16 @@ export const screens = [
         operation: "Certificates",
         request: "certificates",
         aggregate: "Certificate",
-        route: "/certificates"
+        route: "/certificates",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.CertificatesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
       },
       {
         kind: "view",

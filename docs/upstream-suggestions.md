@@ -108,3 +108,10 @@ around inside the frameworks.
     all [verified] in the running catalogue (0.1.0-preview.19, the page error in the browser). Suggestion: key them by
     `request` and `column`. The catalogue keeps one related list per list on a view meanwhile; the labels collide in
     Tarol-Language too (`catalogue/docs/upstream/tarol-language-09-related-by-two-columns.md`).
+16. **ListScreen takes no tabs.** The model's tabs (`tab "firewall" Links where state = Active`, D-44) reach only ScreenList,
+    over a server list. A page that computes its rows (the catalogue's Systems, Links and Certificates, `pages` of ScreenApp)
+    renders ListScreen, which has no tabs, so `LandscapeList.svelte` reads the read's `tabs` from `app` and draws tarol-design's
+    `Tabs` itself, keeping a tab's rows through the filter of the same key (about 25 lines) [verified] (e2e, fails when the
+    tab's values are ignored). Suggestion: `tabs` on ListScreen (the manifest's `ListTabModel`s; over `rows` a tab keeps a
+    row when the filter of that key has the value, over a `list` it goes into the query) so ScreenList and a page of one's own
+    share it.

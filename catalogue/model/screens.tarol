@@ -4,6 +4,8 @@ screen SystemsScreen {
   route "/systems"
   title en "Systems" de "Systeme"
   shows Systems, SystemDetails
+  // What is being replaced: nothing new should come to depend on it.
+  tab "retiring" Systems where state = Retiring en "Retiring" de "Wird abgelöst"
   actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
     StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors
 }
@@ -12,6 +14,8 @@ screen ComponentsScreen {
   route "/components"
   title en "Components" de "Komponenten"
   shows Components, ComponentDetails, Interfaces, InterfaceDetails, Links, LinkDetails
+  // The active links: with the interface's protocol, port and transport, the firewall rules the landscape needs (D-18).
+  tab "firewall" Links where state = Active en "Firewall rules" de "Firewall-Regeln"
   actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, AssessComponent, UseFramework, DropFramework,
     SetComponentVendor, AddInterface, ChangeInterface, RemoveInterface,
     AddLink, ChangeLink, RemoveLink, DecommissionComponent
@@ -35,6 +39,7 @@ screen CertificatesScreen {
   route "/certificates"
   title en "Certificates" de "Zertifikate"
   shows Certificates, CertificateDetails
+  tab "active" Certificates where state = Active en "In use" de "In Verwendung"
   actions RegisterCertificate, ChangeCertificate, RenewCertificate, SetCertificateInstallations, WithdrawCertificate
 }
 
