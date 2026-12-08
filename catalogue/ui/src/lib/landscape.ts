@@ -1,7 +1,7 @@
 // The rows of the catalogue's lists, computed in the browser from the generated reads. The server's list rows hold no
 // list-valued columns (a component's frameworks: Tarol-Language request 04) and no values of another aggregate (a link's
-// component and system names: Tarol-Net request 03). Until then the app reads every row and every component's and
-// framework's details once (`load.ts`) and derives the lists here. Pure functions, so every column is unit-tested.
+// component and system names: Tarol-Net request 03). Until then the app reads every row and every component's details
+// once (`load.ts`; a framework's majors are a column of its row) and derives the lists here. Pure functions, so every column is unit-tested.
 import type {
     AccountsRow,
     CertificatesRow,
@@ -9,7 +9,7 @@ import type {
     ComponentKind,
     ComponentState,
     FrameworkCategory,
-    FrameworkDetails,
+    FrameworksRow,
     InterfacesRow,
     LinkKind,
     LinksRow,
@@ -23,7 +23,7 @@ import type {
 export interface Snapshot {
     readonly systems: readonly SystemsRow[];
     readonly components: readonly ComponentDetails[];
-    readonly frameworks: readonly FrameworkDetails[];
+    readonly frameworks: readonly FrameworksRow[];
     /** What the components offer; a link attaches to one. */
     readonly interfaces: readonly InterfacesRow[];
     readonly links: readonly LinksRow[];

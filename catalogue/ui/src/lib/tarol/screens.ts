@@ -796,7 +796,8 @@ export const reads = {
     aggregate: "Framework",
     columns: [
       "name",
-      "category"
+      "category",
+      "majors"
     ]
   },
   interfaceDetails: {

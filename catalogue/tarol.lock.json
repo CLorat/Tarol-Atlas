@@ -984,7 +984,7 @@
       ]
     },
     "Landscape/Frameworks": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -995,6 +995,12 @@
           "name": "category",
           "type": "FrameworkCategory",
           "pii": false
+        },
+        {
+          "name": "majors",
+          "type": "List<Major>",
+          "pii": false,
+          "column": "json"
         }
       ]
     },

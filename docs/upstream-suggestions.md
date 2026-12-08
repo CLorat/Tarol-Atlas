@@ -39,6 +39,16 @@ around inside the frameworks.
    that records who changed something must call userinfo. Atlas does it once per user with a ten-minute cache
    (`Auth/UserInfo.cs`, on `JwtBearerEvents.OnTokenValidated`). If `Tarol.Security.Zitadel` resolves the user's display
    name, Atlas would use that instead.
+7. **An optional enum in a list row makes the enum nullable everywhere.** A generated list row writes an optional enum
+   column as C# `T?` (`ProtectionNeed? Confidentiality`), and ASP.NET's OpenAPI adds `null` to the shared enum component
+   (`ProtectionNeed: { enum: [Normal, High, VeryHigh, null] }`). tarol-codegen then types every `ProtectionNeed` as
+   `… | null`, also the required ones (a system's needs), so the catalogue's `Record<ProtectionNeed, number>` and every
+   lookup stop compiling [verified] (0.1.0-preview.19: the catalogue's Components list with `confidentiality` as a column).
+   `Authentication`, `Credential` and `Transport` already carry the `null` the same way (the Links and Accounts rows),
+   unnoticed because nothing keys a record by them. Views don't: `Option<T>` is written in place as `oneOf: [{type: null},
+   {$ref: T}]` (`OpenApiEmitter.cs`, `Optional`). Suggestion: the same for a `Nullable<TEnum>` property (in place, the
+   component left as it is). The catalogue reads each component's details for its own needs meanwhile (`load.ts`), instead
+   of the Components list's columns.
 
 ## Tarol-Svelte
 

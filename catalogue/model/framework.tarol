@@ -86,8 +86,8 @@ view FrameworkDetails of Framework {
   related Components by usesFrameworks en "Used by" de "Verwendet von"
 }
 
-/// Every framework.
-list Frameworks of Framework {
-  columns name sort default, category
+/// Every framework, with its majors and their end of support.
+list Frameworks of Framework version 2 {
+  columns name sort default, category, majors
   filter category
 }

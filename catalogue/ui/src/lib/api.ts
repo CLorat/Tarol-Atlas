@@ -321,6 +321,7 @@ export interface FrameworksRow {
   id: string;
   name: string;
   category: FrameworkCategory;
+  majors: Major[];
 }
 
 export type IdOfAccount = AccountId;
@@ -2713,6 +2714,22 @@ export const shapes = {
         category: {
           type: "enum",
           enum: "FrameworkCategory",
+        },
+        majors: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "Major",
+            fields: {
+              version: {
+                type: "text",
+              },
+              endOfSupport: {
+                type: "date",
+                nullable: true,
+              },
+            },
+          },
         },
       },
       filters: {

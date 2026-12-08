@@ -3,7 +3,7 @@ import type {
     AccountsRow,
     CertificatesRow,
     ComponentDetails,
-    FrameworkDetails,
+    FrameworksRow,
     FrameworkId,
     InterfacesRow,
     LinksRow,
@@ -67,11 +67,10 @@ export const offered = (component: string, name = 'api', state: InterfacesRow['s
     transport: 'Tcp',
     state,
 });
-export const framework = (id: string, name: string, majors: [string, string | null][]): FrameworkDetails => ({
+export const framework = (id: string, name: string, majors: [string, string | null][]): FrameworksRow => ({
     id,
     name,
     category: 'Runtime',
-    website: null,
     majors: majors.map(([version, endOfSupport]) => ({ version, endOfSupport })),
 });
 

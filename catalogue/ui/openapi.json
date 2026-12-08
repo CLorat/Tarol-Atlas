@@ -16787,7 +16787,8 @@
         "required": [
           "id",
           "name",
-          "category"
+          "category",
+          "majors"
         ],
         "type": "object",
         "properties": {
@@ -16800,6 +16801,12 @@
           },
           "category": {
             "$ref": "#/components/schemas/FrameworkCategory"
+          },
+          "majors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Major"
+            }
           }
         }
       },
