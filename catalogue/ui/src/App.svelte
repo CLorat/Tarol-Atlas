@@ -139,18 +139,6 @@
 {#snippet interfacePicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
     <InterfacePicker {form} {path} {label} interfaces={snapshot?.interfaces ?? []} />
 {/snippet}
-<!-- AddLink's target: the chosen interface's component, not a second choice that could disagree with it -->
-{#snippet targetOfInterface(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
-    <InterfacePicker
-        {form}
-        {path}
-        {label}
-        interfaces={snapshot?.interfaces ?? []}
-        show="target"
-        pending={t('link.targetFromInterface')}
-    />
-{/snippet}
-<!-- a component's frameworks by name and major (the generated detail shows a record's reference as its id) -->
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
 {#snippet frameworksIcon()}<NavIcon name="FrameworksScreen" />{/snippet}
@@ -168,7 +156,7 @@
     home="/map"
     routes={{ '/map': map, '/stores': stores, '/findings': findingPage, '/systems/:id': system }}
     pages={{ systems, components, links, frameworks: majors, accounts, certificates, vendors }}
-    inputs={{ interface: interfacePicker, target: targetOfInterface }}
+    inputs={{ interface: interfacePicker }}
     icons={{
         SystemsScreen: systemsIcon,
         ComponentsScreen: componentsIcon,

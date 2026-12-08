@@ -85,7 +85,6 @@ export interface AddInterface {
 export interface AddLink {
   account: IdOfAccount | null;
   source: IdOfComponent;
-  target: IdOfComponent;
   interface: IdOfInterface;
   kind: LinkKind;
   purpose: Purpose | null;
@@ -689,7 +688,7 @@ export type AddInterfaceCode = "Auth.Forbidden" | "Component.NotFound" | "Idempo
 export type AddInterfaceInput = AddInterface;
 
 /** The codes AddLink answers with, as the backend declares them (x-tarol-errors). */
-export type AddLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.NotFound" | "Link.InterfaceNotActive" | "Link.InterfaceOfOtherComponent" | "Link.SelfLink" | "LinkState.NotAllowed" | "Stream.VersionConflict";
+export type AddLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.NotFound" | "Link.InterfaceNotActive" | "Link.SelfLink" | "LinkState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of AddLink. */
 export type AddLinkInput = AddLink;
@@ -1315,10 +1314,6 @@ export const shapes = {
           nullable: true,
         },
         source: {
-          type: "id",
-          id: "Component",
-        },
-        target: {
           type: "id",
           id: "Component",
         },
@@ -3612,7 +3607,6 @@ export const rules = {
   },
   addLink: {
     "source": [{"rule":"Required","code":"Required"}],
-    "target": [{"rule":"Required","code":"Required"}],
     "interface": [{"rule":"Required","code":"Required"}],
     "kind": [{"rule":"Required","code":"Required"}],
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
@@ -3794,7 +3788,7 @@ export const errors = {
   accounts: ["Auth.Forbidden", "Projection.Building"],
   addComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addInterface: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOfDecommissioned", "Stream.VersionConflict"],
-  addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.NotFound", "Link.InterfaceNotActive", "Link.InterfaceOfOtherComponent", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
+  addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.NotFound", "Link.InterfaceNotActive", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],

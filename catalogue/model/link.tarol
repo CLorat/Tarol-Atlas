@@ -41,16 +41,15 @@ aggregate Link {
 
   frozen in Removed raises LinkRemoved
   error SelfLink conflict en "A component can't need itself." de "Eine Komponente kann sich nicht selbst benötigen."
-  error InterfaceOfOtherComponent invalid en "The interface belongs to another component." de "Die Schnittstelle gehört zu einer anderen Komponente."
   error InterfaceNotActive conflict en "The interface is removed." de "Die Schnittstelle ist entfernt."
   error LinkRemoved conflict en "The link is removed; add it again instead." de "Die Verbindung ist entfernt; bitte neu anlegen."
 }
 
-/// Source needs target at one of its active interfaces. Both components must exist ([Read]). Adding an active link again is
-/// refused (LinkState.NotAllowed); a removed one becomes active again, with its history.
+/// Source needs the component of an active interface: the interface names the target, so the two can't disagree. Source and
+/// interface must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed); a removed one becomes
+/// active again, with its history.
 command AddLink on Link key (input.source, input.interface, input.kind) orStart unfreezes {
   source: Component
-  target: Component
   interface: Interface
   kind: LinkKind
   purpose: Purpose?
@@ -58,13 +57,11 @@ command AddLink on Link key (input.source, input.interface, input.kind) orStart 
   account: Account?
   reads Account at input.account
   reads Component at input.source
-  reads Component at input.target
   reads Interface at input.interface
   transitions New, Removed -> Active
-  guard notItself: input.source != input.target raises SelfLink
-  guard ofTarget: Interface.component == input.target raises InterfaceOfOtherComponent at interface
+  guard notItself: input.source != Interface.component raises SelfLink
   guard interfaceActive: Interface.state == Interface.Active raises InterfaceNotActive
-  emits LinkAdded from input
+  emits LinkAdded from input { target <- Interface.component }
 }
 
 /// Where it attaches stays: another interface is another link (remove this one, add that one).

@@ -30,16 +30,16 @@ public partial class Link : AggregateRoot<Link>
     }
 
     /// <summary>
-    /// Source needs target at one of its active interfaces. Both components must exist ([Read]). Adding an active link again is
-    /// refused (LinkState.NotAllowed); a removed one becomes active again, with its history.
+    /// Source needs the component of an active interface: the interface names the target, so the two can't disagree. Source and
+    /// interface must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed); a removed one becomes
+    /// active again, with its history.
     /// </summary>
-    public Result AddLink(Id<Component> source, Id<Component> target, Option<Purpose> purpose, Authentication? authentication, Option<Id<Account>> account, Interface @interface)
+    public Result AddLink(Id<Component> source, Option<Purpose> purpose, Authentication? authentication, Option<Id<Account>> account, Interface @interface)
     {
         if (State.RequireTransitionTo(LinkState.Active).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (source == target) return Error.Conflict(LinkErrors.SelfLink);
-        if (@interface.Component != target) return Invalid.Field("interface", LinkErrors.InterfaceOfOtherComponent);
+        if (source == @interface.Component) return Error.Conflict(LinkErrors.SelfLink);
         if (@interface.State != InterfaceState.Active) return Error.Conflict(LinkErrors.InterfaceNotActive);
-        return Raise(new LinkAdded(target, purpose, authentication.ToOption(), account));
+        return Raise(new LinkAdded(@interface.Component, purpose, authentication.ToOption(), account));
     }
 
     /// <summary>Where it attaches stays: another interface is another link (remove this one, add that one).</summary>

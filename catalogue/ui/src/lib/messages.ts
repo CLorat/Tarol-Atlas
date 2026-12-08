@@ -97,7 +97,6 @@ export const appEn: Readonly<Record<string, string>> = {
     'detail.documentation': 'Documentation',
     'detail.components': 'Components',
     'detail.connections': 'Connections',
-    'link.targetFromInterface': 'The component of the chosen interface',
     'detail.connectionsOf':
         'The connections of {system}: its components with their interfaces, and the links that attach to them',
     'detail.offers': 'Offers',

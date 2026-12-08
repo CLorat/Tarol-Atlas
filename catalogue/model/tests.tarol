@@ -72,8 +72,8 @@ test LinkOncePerSourceInterfaceAndKind {
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddLink { source <- api target <- db interface <- dbAt kind <- ReadsWrites } by erik
-  when AddLink { source <- api target <- db interface <- dbAt kind <- ReadsWrites } by erik
+  given AddLink { source <- api interface <- dbAt kind <- ReadsWrites } by erik
+  when AddLink { source <- api interface <- dbAt kind <- ReadsWrites } by erik
   then error "LinkState.NotAllowed"
 }
 
@@ -83,9 +83,9 @@ test RemovedLinkIsAddedAgain {
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddLink { source <- api target <- db interface <- dbAt kind <- Reads } by erik
+  given AddLink { source <- api interface <- dbAt kind <- Reads } by erik
   given RemoveLink { source <- api interface <- dbAt kind <- Reads } by erik
-  when AddLink { source <- api target <- db interface <- dbAt kind <- Reads purpose <- "orders" } by erik
+  when AddLink { source <- api interface <- dbAt kind <- Reads purpose <- "orders" } by erik
   then emits LinkAdded { purpose <- "orders" }
 }
 
@@ -95,7 +95,7 @@ test RemovedLinkIsNotChanged {
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddLink { source <- api target <- db interface <- dbAt kind <- Reads } by erik
+  given AddLink { source <- api interface <- dbAt kind <- Reads } by erik
   given RemoveLink { source <- api interface <- dbAt kind <- Reads } by erik
   when ChangeLink { source <- api interface <- dbAt kind <- Reads purpose <- "orders" } by erik
   then error LinkRemoved
@@ -106,7 +106,7 @@ test NoSelfLink {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddInterface { component <- api name <- "api" protocol <- "HTTPS" port <- 443 transport <- Tcp } by erik -> apiAt
-  when AddLink { source <- api target <- api interface <- apiAt kind <- Calls } by erik
+  when AddLink { source <- api interface <- apiAt kind <- Calls } by erik
   then error SelfLink
 }
 
@@ -253,7 +253,7 @@ test LinkRecordsInterfaceAndAuthentication {
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  when AddLink { source <- api target <- db interface <- dbAt kind <- ReadsWrites authentication <- ServiceAccount account <- account } by erik
+  when AddLink { source <- api interface <- dbAt kind <- ReadsWrites authentication <- ServiceAccount account <- account } by erik
   then emits LinkAdded { target <- db authentication <- ServiceAccount account <- account }
 }
 
@@ -332,7 +332,7 @@ test FindingLinkToRetired {
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddComponent { system <- erp name <- "erp-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
-  given AddLink { source <- api target <- db interface <- dbAt kind <- Reads } by erik -> link
+  given AddLink { source <- api interface <- dbAt kind <- Reads } by erik -> link
   given PutSystemLive on erp by erik
   then no finding link-to-retiring on link
   given StartRetiringSystem on erp by erik
@@ -350,7 +350,7 @@ test FindingLinkAccounts {
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given CreateAccount { name <- "svc-shop" kind <- Service } by erik -> account
-  given AddLink { source <- api target <- db interface <- dbAt kind <- Reads authentication <- ApiAccount account <- account } by erik -> link
+  given AddLink { source <- api interface <- dbAt kind <- Reads authentication <- ApiAccount account <- account } by erik -> link
   then finding account-kind-mismatch on link
   then no finding link-with-disabled-account on link
   given DisableAccount on account by erik
@@ -390,7 +390,7 @@ test FindingLinkOfDecommissioned {
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
-  given AddLink { source <- api target <- db interface <- dbAt kind <- Reads } by erik -> link
+  given AddLink { source <- api interface <- dbAt kind <- Reads } by erik -> link
   then no finding link-of-decommissioned on link
   given DecommissionComponent on api by erik
   then finding link-of-decommissioned on link
@@ -420,15 +420,14 @@ test NoInterfaceOnADecommissionedComponent {
   then error InterfaceOfDecommissioned
 }
 
-/// A link attaches to an interface of its target, not of another component.
-test LinkAttachesToAnInterfaceOfItsTarget {
+/// A link's target is the component of the interface it attaches to: the two can't disagree.
+test LinkTargetIsTheInterfacesComponent {
   given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
   given AddComponent { system <- shop name <- "shop-web" kind <- Webapp } by erik -> web
-  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> sql
-  when AddLink { source <- web target <- api interface <- sql kind <- Calls } by erik
-  then error InterfaceOfOtherComponent
+  when AddLink { source <- web interface <- sql kind <- Reads } by erik
+  then emits LinkAdded { target <- db }
 }
 
 /// A removed interface takes no new link; a link that still attaches to it is reported (D-18).
@@ -437,10 +436,10 @@ test RemovedInterface {
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> sql
-  given AddLink { source <- api target <- db interface <- sql kind <- Reads } by erik -> link
+  given AddLink { source <- api interface <- sql kind <- Reads } by erik -> link
   then no finding link-to-removed-interface on link
   given RemoveInterface on sql by erik
   then finding link-to-removed-interface on link
-  when AddLink { source <- api target <- db interface <- sql kind <- Writes } by erik
+  when AddLink { source <- api interface <- sql kind <- Writes } by erik
   then error InterfaceNotActive
 }

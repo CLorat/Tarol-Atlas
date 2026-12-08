@@ -7,9 +7,6 @@ public static class LinkErrors
     /// <summary>A component can't need itself.</summary>
     public const string SelfLink = "Link.SelfLink";
 
-    /// <summary>The interface belongs to another component.</summary>
-    public const string InterfaceOfOtherComponent = "Link.InterfaceOfOtherComponent";
-
     /// <summary>The interface is removed.</summary>
     public const string InterfaceNotActive = "Link.InterfaceNotActive";
 

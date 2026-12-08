@@ -9093,7 +9093,6 @@
           "Idempotency.KeyReused",
           "Interface.NotFound",
           "Link.InterfaceNotActive",
-          "Link.InterfaceOfOtherComponent",
           "Link.SelfLink",
           "LinkState.NotAllowed",
           "Stream.VersionConflict"
@@ -15577,7 +15576,6 @@
         "required": [
           "account",
           "source",
-          "target",
           "interface",
           "kind",
           "purpose",
@@ -15596,9 +15594,6 @@
             ]
           },
           "source": {
-            "$ref": "#/components/schemas/IdOfComponent"
-          },
-          "target": {
             "$ref": "#/components/schemas/IdOfComponent"
           },
           "interface": {

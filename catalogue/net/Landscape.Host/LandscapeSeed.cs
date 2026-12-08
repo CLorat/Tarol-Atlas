@@ -187,11 +187,11 @@ public static class LandscapeSeed
 
         foreach (var (source, n, where) in needs)
         {
+            // the interface names the target: the seed's "target" says whose interface it is
             var target = n.GetProperty("target").GetString()!;
-            if (!components.TryGetValue(target, out var to)) throw new InvalidOperationException($"{where}: unknown target {target}");
             var at = $"{target}:{n.GetProperty("interface").GetString()}";
             if (!interfaces.TryGetValue(at, out var point)) throw new InvalidOperationException($"{where}: unknown interface {at}");
-            await Change(new AddLink(Source: source, Target: to, Interface: point, Kind: Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
+            await Change(new AddLink(Source: source, Interface: point, Kind: Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
                 Purpose: Text(n, "purpose", v => V(Purpose.Create(v))), Authentication: Enumerated<Authentication>(n, "authentication"),
                 Account: Text(n, "account", v => accounts.TryGetValue(v, out var account) ? account : throw new InvalidOperationException($"{where}: unknown account {v}"))),
                 $"{where} -> {at}");

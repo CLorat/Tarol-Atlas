@@ -155,9 +155,9 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
         var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(Option.None, api, db, dbAt, LinkKind.ReadsWrites, Option.None, null), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.ReadsWrites, Option.None, null), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
-        var outcome6 = await test.When(new AddLink(Option.None, api, db, dbAt, LinkKind.ReadsWrites, Option.None, null), Actor.User("erik"));
+        var outcome6 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.ReadsWrites, Option.None, null), Actor.User("erik"));
         Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error LinkState.NotAllowed");
         Assert.Equal("LinkState.NotAllowed", Assert.IsType<Error>(violation6).Code);
     }
@@ -179,11 +179,11 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
         var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(Option.None, api, db, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
         var outcome6 = await test.When(new RemoveLink(api, dbAt, LinkKind.Reads), Actor.User("erik"));
         Assert.True(outcome6.Result.IsSuccess, $"given RemoveLink: {outcome6.Result}");
-        var outcome7 = await test.When(new AddLink(Option.None, api, db, dbAt, LinkKind.Reads, new Purpose("orders"), null), Actor.User("erik"));
+        var outcome7 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, new Purpose("orders"), null), Actor.User("erik"));
         var linkAdded7 = Assert.Single(outcome7.Events.OfType<Link.LinkAdded>());
         Assert.Equal("orders", linkAdded7.Purpose.GetValueOrThrow().Value);
     }
@@ -205,7 +205,7 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
         var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(Option.None, api, db, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
         var outcome6 = await test.When(new RemoveLink(api, dbAt, LinkKind.Reads), Actor.User("erik"));
         Assert.True(outcome6.Result.IsSuccess, $"given RemoveLink: {outcome6.Result}");
@@ -228,7 +228,7 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
         var apiAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(Option.None, api, api, apiAt, LinkKind.Calls, Option.None, null), Actor.User("erik"));
+        var outcome4 = await test.When(new AddLink(Option.None, api, apiAt, LinkKind.Calls, Option.None, null), Actor.User("erik"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SelfLink");
         Assert.Equal(LinkErrors.SelfLink, Assert.IsType<Error>(violation4).Code);
     }
@@ -519,7 +519,7 @@ public sealed class LandscapeModelTests
         var outcome5 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddComponent: {outcome5.Result}");
         var api = (Id<Component>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddLink(account, api, db, dbAt, LinkKind.ReadsWrites, Option.None, Authentication.ServiceAccount), Actor.User("erik"));
+        var outcome6 = await test.When(new AddLink(account, api, dbAt, LinkKind.ReadsWrites, Option.None, Authentication.ServiceAccount), Actor.User("erik"));
         var linkAdded6 = Assert.Single(outcome6.Events.OfType<Link.LinkAdded>());
         Assert.Equal(db, linkAdded6.Target);
         Assert.Equal(Authentication.ServiceAccount, linkAdded6.Authentication);
@@ -681,7 +681,7 @@ public sealed class LandscapeModelTests
         var outcome5 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddInterface: {outcome5.Result}");
         var dbAt = (Id<Interface>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddLink(Option.None, api, db, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var outcome6 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
         Assert.True(outcome6.Result.IsSuccess, $"given AddLink: {outcome6.Result}");
         var link = (Id<Link>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new PutSystemLive(erp), Actor.User("erik"));
@@ -733,7 +733,7 @@ public sealed class LandscapeModelTests
         var outcome5 = await test.When(new CreateAccount(Option.None, new AccountName("svc-shop"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given CreateAccount: {outcome5.Result}");
         var account = (Id<Account>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddLink(account, api, db, dbAt, LinkKind.Reads, Option.None, Authentication.ApiAccount), Actor.User("erik"));
+        var outcome6 = await test.When(new AddLink(account, api, dbAt, LinkKind.Reads, Option.None, Authentication.ApiAccount), Actor.User("erik"));
         Assert.True(outcome6.Result.IsSuccess, $"given AddLink: {outcome6.Result}");
         var link = (Id<Link>)outcome6.Result.GetValueOrThrow().StreamId;
         var rows1 = ProjectionTest<AccountKindMismatchFindingRow>.Over(test.Store);
@@ -849,7 +849,7 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
         var dbAt = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(Option.None, api, db, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
         var link = (Id<Link>)outcome5.Result.GetValueOrThrow().StreamId;
         var rows1 = ProjectionTest<LinkOfDecommissionedFindingRow>.Over(test.Store);
@@ -921,9 +921,9 @@ public sealed class LandscapeModelTests
         Assert.Equal(InterfaceErrors.InterfaceOfDecommissioned, Assert.IsType<Error>(violation4).Code);
     }
 
-    /// <summary>A link attaches to an interface of its target, not of another component.</summary>
+    /// <summary>A link's target is the component of the interface it attaches to: the two can't disagree.</summary>
     [Fact]
-    public async Task LinkAttachesToAnInterfaceOfItsTarget()
+    public async Task LinkTargetIsTheInterfacesComponent()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
@@ -932,18 +932,15 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var web = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
-        var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
-        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
-        var db = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
-        Assert.True(outcome5.Result.IsSuccess, $"given AddInterface: {outcome5.Result}");
-        var sql = (Id<Interface>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddLink(Option.None, web, api, sql, LinkKind.Calls, Option.None, null), Actor.User("erik"));
-        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error InterfaceOfOtherComponent");
-        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == LinkErrors.InterfaceOfOtherComponent);
+        var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
+        var sql = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddLink(Option.None, web, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var linkAdded5 = Assert.Single(outcome5.Events.OfType<Link.LinkAdded>());
+        Assert.Equal(db, linkAdded5.Target);
     }
 
     /// <summary>A removed interface takes no new link; a link that still attaches to it is reported (D-18).</summary>
@@ -964,7 +961,7 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
         var sql = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(Option.None, api, db, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, api, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
         var link = (Id<Link>)outcome5.Result.GetValueOrThrow().StreamId;
         var rows1 = ProjectionTest<LinkToRemovedInterfaceFindingRow>.Over(test.Store);
@@ -977,7 +974,7 @@ public sealed class LandscapeModelTests
         await rows2.CatchUp();
         var found2 = (await rows2.Findings(LinkToRemovedInterfaceFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.Contains(found2.Items, f => f.Code == "link-to-removed-interface");
-        var outcome7 = await test.When(new AddLink(Option.None, api, db, sql, LinkKind.Writes, Option.None, null), Actor.User("erik"));
+        var outcome7 = await test.When(new AddLink(Option.None, api, sql, LinkKind.Writes, Option.None, null), Actor.User("erik"));
         Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error InterfaceNotActive");
         Assert.Equal(LinkErrors.InterfaceNotActive, Assert.IsType<Error>(violation7).Code);
     }

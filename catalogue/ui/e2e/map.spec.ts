@@ -139,8 +139,8 @@ test('a link is added at an interface of its target, chosen by its component and
     await form
         .getByRole('combobox', { name: 'Interface' })
         .selectOption({ label: 'Webshop/shop-db:sql · PostgreSQL 5432/TCP' });
-    // the target is the interface's component, shown and not chosen
-    await expect(form.getByRole('textbox', { name: 'Target' })).toHaveValue('Webshop/shop-db');
+    // the target is the interface's component (the model takes it from the interface): no field for it
+    await expect(form.getByLabel('Target')).toHaveCount(0);
     await form.getByRole('combobox', { name: 'Kind' }).selectOption({ label: 'reads' });
     await form.getByRole('button', { name: 'Add link' }).click();
     await expect(form).toBeHidden();
