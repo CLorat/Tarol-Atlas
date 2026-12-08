@@ -207,3 +207,20 @@ test("a component's framework is dropped from its row (the model's row command)"
     await expect(form).toBeHidden();
     await expect(frameworks).toHaveCount(0);
 });
+
+test("a major's support end is set from its row", async ({ page }) => {
+    await page.goto('/#/frameworks');
+    await page.getByRole('link', { name: 'Angular', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'Angular', level: 1 })).toBeVisible();
+    const majors = page.getByRole('definition').getByRole('table');
+    const row = majors.getByRole('row').filter({ has: page.getByRole('cell', { name: '20', exact: true }) });
+    await row.getByRole('button', { name: 'Set end of support' }).click();
+    const form = page.getByRole('dialog', { name: 'Set end of support' });
+    // the row fills the version: only the date is asked
+    await expect(form.getByLabel('Major')).toHaveCount(0);
+    await form.getByLabel('End of support').fill('2027-05-31');
+    await form.getByRole('button', { name: 'Set end of support' }).click();
+    await expect(form).toBeHidden();
+    await expect(row).toContainText('2027');
+    await expect(row.getByRole('button', { name: 'Remove major' })).toBeVisible();
+});

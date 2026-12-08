@@ -80,6 +80,9 @@ command RemoveMajor on Framework {
 /// A framework with its majors.
 view FrameworkDetails of Framework {
   shows all
+  // a major's support end is set, and a major removed, from its row
+  on majors: SetEndOfSupport { version <- row.version }
+  on majors: RemoveMajor { version <- row.version }
   related Components by usesFrameworks en "Used by" de "Verwendet von"
 }
 

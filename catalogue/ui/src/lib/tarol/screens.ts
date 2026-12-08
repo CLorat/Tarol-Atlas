@@ -767,6 +767,22 @@ export const reads = {
   frameworkDetails: {
     kind: "view",
     aggregate: "Framework",
+    rowActions: [
+      {
+        field: "majors",
+        request: "setEndOfSupport",
+        fill: {
+          version: "version"
+        }
+      },
+      {
+        field: "majors",
+        request: "removeMajor",
+        fill: {
+          version: "version"
+        }
+      }
+    ],
     related: [
       {
         request: "components",
