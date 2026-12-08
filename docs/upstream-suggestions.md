@@ -141,3 +141,8 @@ around inside the frameworks.
     message under `finding.<code>`) that the app computes, merged into the list in the backend's order and counted with
     the rest; or a `filter`/`code` per finding so an app can add its own. Without either the catalogue moves to it only
     when all 23 are in the model.
+19. **A related list shows every column of its list.** On a framework's page the related Components list repeats what the
+    page fixes and what only serves the filter (`usesFrameworks`, "Uses frameworks: PostgreSQL" on every row), and shows a
+    record column inline ("Framework: PostgreSQL; Major: 16") [verified] (screenshot `framework-postgresql.png`,
+    0.1.0-preview.19). Suggestion: leave out the fixed column and derived filter columns in a related list, or let the
+    model name a related list's columns (a Tarol-Language question as well).
