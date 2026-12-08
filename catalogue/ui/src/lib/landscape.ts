@@ -1,11 +1,11 @@
-// The rows of the catalogue's lists, computed in the browser from the generated reads. The server's list rows hold no
-// list-valued columns (a component's frameworks: Tarol-Language request 04) and no values of another aggregate (a link's
-// component and system names: Tarol-Net request 03). Until then the app reads every row and every component's details
-// once (`load.ts`; a framework's majors are a column of its row) and derives the lists here. Pure functions, so every column is unit-tested.
+// The rows of the catalogue's lists, computed in the browser from every row of the generated lists (`load.ts`). What stays
+// here needs the whole graph or what a rollup can't say (Tarol-Language D-50): protection needs inherited along every chain
+// of links (D-11), a link that counts only while both its components are active (a rollup's condition can't read a copy),
+// a framework's users per major. Pure functions, so every column is unit-tested.
 import type {
     AccountsRow,
     CertificatesRow,
-    ComponentDetails,
+    ComponentsRow,
     ComponentKind,
     ComponentState,
     FrameworkCategory,
@@ -22,7 +22,7 @@ import type {
 /** Everything the lists are computed from. */
 export interface Snapshot {
     readonly systems: readonly SystemsRow[];
-    readonly components: readonly ComponentDetails[];
+    readonly components: readonly ComponentsRow[];
     readonly frameworks: readonly FrameworksRow[];
     /** What the components offer; a link attaches to one. */
     readonly interfaces: readonly InterfacesRow[];
@@ -161,7 +161,7 @@ function index(s: Snapshot) {
         if (!c) return id;
         return `${systems.get(c.system)?.name ?? c.system}/${c.name}`;
     };
-    const uses = (c: ComponentDetails): string[] =>
+    const uses = (c: ComponentsRow): string[] =>
         sorted(c.frameworks.map((u) => `${frameworks.get(u.framework)?.name ?? u.framework} ${u.major}`));
     // a link counts while it and both its components are active
     const live = (id: string): boolean => components.get(id)?.state === 'Active';
@@ -231,14 +231,14 @@ function protections(
 ): Map<string, Protection> {
     const users = new Map<string, string[]>();
     for (const l of active) users.set(l.target, [...(users.get(l.target) ?? []), l.source]);
-    const own = (c: ComponentDetails, d: Dimension): ProtectionNeed => systems.get(c.system)?.[d] ?? 'Normal';
+    const own = (c: ComponentsRow, d: Dimension): ProtectionNeed => systems.get(c.system)?.[d] ?? 'Normal';
     const effective = new Map(
         s.components.map((c) => [
             c.id,
             Object.fromEntries(dimensions.map((d) => [d, c[d] ?? own(c, d)])) as Record<Dimension, ProtectionNeed>,
         ]),
     );
-    const inherited = (c: ComponentDetails, d: Dimension): ProtectionNeed =>
+    const inherited = (c: ComponentsRow, d: Dimension): ProtectionNeed =>
         highest([own(c, d), ...(users.get(c.id) ?? []).map((u) => effective.get(u)?.[d] ?? 'Normal')]);
     for (let changed = true; changed;) {
         changed = false;

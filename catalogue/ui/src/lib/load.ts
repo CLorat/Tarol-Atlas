@@ -1,8 +1,8 @@
-// Reads the whole landscape for the lists (see landscape.ts for why): every page of the eight lists and of the findings, then the details of
-// every component (its own protection needs: not columns yet, Tarol-Net 7). A framework's majors are a column of its row.
-// Reads go through the client's ETag cache, so a reload after a change costs mostly 304s.
+// Reads the whole landscape for the lists (see landscape.ts for why): every page of the eight lists and of the findings. A
+// component's own protection needs and a framework's majors are columns of their rows. Reads go through the client's ETag
+// cache, so a reload after a change costs mostly 304s.
 import type { Result, TarolClient } from '@clorat/tarol-client';
-import { tarol, type ComponentId } from './api';
+import { tarol } from './api';
 import type { Snapshot } from './landscape';
 
 /** A read that failed: its code (`Auth.Forbidden`, `Projection.Building`, …) for the message catalogue. */
@@ -35,25 +35,11 @@ export async function all<T>(read: (after: string | undefined) => Promise<Result
     }
 }
 
-/** Runs `work` over the items, at most `width` at a time, keeping their order. */
-export async function batched<I, O>(items: readonly I[], width: number, work: (item: I) => Promise<O>): Promise<O[]> {
-    const out: O[] = new Array<O>(items.length);
-    let next = 0;
-    const lane = async (): Promise<void> => {
-        while (next < items.length) {
-            const i = next++;
-            out[i] = await work(items[i] as I);
-        }
-    };
-    await Promise.all(Array.from({ length: Math.min(width, items.length) }, lane));
-    return out;
-}
-
 /** The snapshot the lists are computed from. Throws {@link LoadError} when a read is refused. */
 export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
     const q = tarol(client).queries;
     const limit = 200;
-    const [systems, componentRows, frameworks, interfaces, links, accounts, certificates, vendors, reported] =
+    const [systems, components, frameworks, interfaces, links, accounts, certificates, vendors, reported] =
         await Promise.all([
             all((after) => q.systems({ limit, after })),
             all((after) => q.components({ limit, after })),
@@ -65,8 +51,5 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
             all((after) => q.vendors({ limit, after })),
             all((after) => q.tarolFindings({ limit, after })),
         ]);
-    const components = await batched(componentRows, 8, async (c) =>
-        value(await q.componentDetails({ component: c.id as ComponentId })),
-    );
     return { systems, components, frameworks, interfaces, links, accounts, certificates, vendors, reported };
 }

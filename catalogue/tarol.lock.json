@@ -929,7 +929,7 @@
       ]
     },
     "Landscape/Components": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "name",
@@ -963,6 +963,26 @@
           "pii": false,
           "column": "uuid[]",
           "derived": "map(frameworks, u => u.framework)"
+        },
+        {
+          "name": "confidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed?",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed?",
+          "pii": false
+        },
+        {
+          "name": "assessmentReason",
+          "type": "AssessmentReason?",
+          "pii": false
         },
         {
           "name": "state",

@@ -2,14 +2,13 @@
 namespace Landscape;
 
 /// <summary>
-/// Every component of the landscape. Its own protection needs aren't columns yet: an optional enum in a row makes the
-/// enum nullable everywhere in the OpenAPI document (Tarol-Net 7, docs/upstream-suggestions.md), so the UI reads each
-/// component's details for them.
+/// Every component of the landscape, with its own protection needs (empty where inherited) and the reason for them: the UI
+/// computes the inherited needs from these rows.
 /// </summary>
-[Projection("components", Version = 4)]
-public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid System, ComponentKind Kind, Guid? Vendor, IReadOnlyList<FrameworkUse> Frameworks, ComponentState State)
+[Projection("components", Version = 5)]
+public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid System, ComponentKind Kind, Guid? Vendor, IReadOnlyList<FrameworkUse> Frameworks, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, string? AssessmentReason, ComponentState State)
 {
-    public static ComponentsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, ComponentKind.Webapp, null, [], ComponentState.Active);
+    public static ComponentsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, ComponentKind.Webapp, null, [], null, null, null, null, ComponentState.Active);
     public ComponentsRow When(Component.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, State = ComponentState.Active };
     public ComponentsRow When(Component.Renamed e) => this with { Name = e.Name.Value };
     public ComponentsRow When(Component.KindChanged e) => this with { Kind = e.Kind };
@@ -18,6 +17,7 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
     public ComponentsRow When(Component.FrameworkDropped e) => this with { Frameworks = [.. Frameworks.Where(f => !(f.Framework == e.Framework && f.Major == e.Major))] };
     public ComponentsRow When(Component.Decommissioned e) => this with { State = ComponentState.Decommissioned };
     public ComponentsRow When(Component.VendorSet e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable() };
+    public ComponentsRow When(Component.Assessed e) => this with { Confidentiality = e.Confidentiality.ToNullable(), Integrity = e.Integrity.ToNullable(), Availability = e.Availability.ToNullable(), AssessmentReason = e.AssessmentReason.Map(static v => v.Value).ToNullable() };
 
     /// <summary>The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.</summary>
     public Guid[] UsesFrameworks => [.. Frameworks.Select(u => u.Framework).Select(static v => v.Value)];
@@ -31,9 +31,8 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
 public enum ComponentsSort { Name }
 
 /// <summary>
-/// Every component of the landscape. Its own protection needs aren't columns yet: an optional enum in a row makes the
-/// enum nullable everywhere in the OpenAPI document (Tarol-Net 7, docs/upstream-suggestions.md), so the UI reads each
-/// component's details for them.
+/// Every component of the landscape, with its own protection needs (empty where inherited) and the reason for them: the UI
+/// computes the inherited needs from these rows.
 /// </summary>
 [Endpoint("GET /api/components")]
 public sealed record Components(Guid? System, string? SystemName, ComponentKind? Kind, Guid? Vendor, Guid[]? UsesFrameworks, ComponentState? State, ComponentsSort Sort = ComponentsSort.Name) : IQuery<ComponentsRow>;

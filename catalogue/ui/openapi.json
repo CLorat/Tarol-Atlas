@@ -16457,6 +16457,10 @@
           "kind",
           "vendor",
           "frameworks",
+          "confidentiality",
+          "integrity",
+          "availability",
+          "assessmentReason",
           "state",
           "usesFrameworks"
         ],
@@ -16488,6 +16492,42 @@
             "items": {
               "$ref": "#/components/schemas/FrameworkUse"
             }
+          },
+          "confidentiality": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProtectionNeed"
+              }
+            ]
+          },
+          "integrity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProtectionNeed"
+              }
+            ]
+          },
+          "availability": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProtectionNeed"
+              }
+            ]
+          },
+          "assessmentReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "state": {
             "$ref": "#/components/schemas/ComponentState"

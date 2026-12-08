@@ -144,11 +144,11 @@ view ComponentDetails of Component {
   related Certificates by installedOn en "Certificates" de "Zertifikate"
 }
 
-/// Every component of the landscape. Its own protection needs aren't columns yet: an optional enum in a row makes the
-/// enum nullable everywhere in the OpenAPI document (Tarol-Net 7, docs/upstream-suggestions.md), so the UI reads each
-/// component's details for them.
-list Components of Component version 4 {
-  columns name sort default, system, system.name, system.state, kind, vendor, frameworks, usesFrameworks, state
+/// Every component of the landscape, with its own protection needs (empty where inherited) and the reason for them: the UI
+/// computes the inherited needs from these rows.
+list Components of Component version 5 {
+  columns name sort default, system, system.name, system.state, kind, vendor, frameworks, usesFrameworks, confidentiality,
+    integrity, availability, assessmentReason, state
   filter system, systemName, kind, vendor, usesFrameworks, state
 }
 

@@ -1,6 +1,6 @@
 // The findings of docs/model.md ("Reported"): what the landscape allows but should not stay that way. Computed in the
 // browser over the snapshot, like the lists (landscape.ts says why). Pure, so every rule is unit-tested.
-import type { ComponentDetails, LinksRow } from './api';
+import type { ComponentsRow, LinksRow } from './api';
 import { support, type ReportedFinding, type Snapshot } from './landscape';
 import { addDays, partyFindings } from './parties';
 
@@ -26,13 +26,13 @@ export function findings(s: Snapshot, today: string): Finding[] {
     const components = new Map(s.components.map((c) => [c.id, c]));
     const frameworks = new Map(s.frameworks.map((f) => [f.id, f]));
     const systemName = (id: string): string => systems.get(id)?.name ?? id;
-    const label = (c: ComponentDetails): string => `${systemName(c.system)}/${c.name}`;
+    const label = (c: ComponentsRow): string => `${systemName(c.system)}/${c.name}`;
     const out: Finding[] = [];
     const add = (
         code: string,
         severity: Severity,
-        c: ComponentDetails,
-        others: ComponentDetails[],
+        c: ComponentsRow,
+        others: ComponentsRow[],
         values: Record<string, string>,
     ) =>
         out.push({
@@ -109,7 +109,7 @@ export function reportedFindings(s: Snapshot): Finding[] {
     const links = new Map(s.links.map((l) => [l.id, l]));
     const accounts = new Map(s.accounts.map((a) => [a.id, a]));
     const vendors = new Map(s.vendors.map((v) => [v.id, v]));
-    const label = (c: ComponentDetails): string => `${systems.get(c.system) ?? c.system}/${c.name}`;
+    const label = (c: ComponentsRow): string => `${systems.get(c.system) ?? c.system}/${c.name}`;
     const out: Finding[] = [];
     for (const f of s.reported) {
         const severity = severityOf[f.severity];

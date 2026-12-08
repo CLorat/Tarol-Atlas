@@ -249,6 +249,10 @@ export interface ComponentsRow {
   kind: ComponentKind;
   vendor: string | null;
   frameworks: FrameworkUse[];
+  confidentiality: ProtectionNeed | null;
+  integrity: ProtectionNeed | null;
+  availability: ProtectionNeed | null;
+  assessmentReason: string | null;
   state: ComponentState;
   usesFrameworks: string[];
   systemName?: string;
@@ -2623,6 +2627,25 @@ export const shapes = {
               },
             },
           },
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        assessmentReason: {
+          type: "text",
+          nullable: true,
         },
         state: {
           type: "enum",

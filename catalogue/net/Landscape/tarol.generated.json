@@ -36,7 +36,7 @@
     "Components/ComponentOfRetiredSystem.Finding.cs": "87425f4d2117e6d06fd9b2e69ad98801c275d5f6ef96da87e88868d6cc256270",
     "Components/ComponentOfRetiringSystem.Finding.cs": "a0ccc9f59585fc69f47889b03f70dff59d9e3d8d525416d7d01709f31d176c9d",
     "Components/ComponentState.Lifecycle.cs": "de4658d0af87868b2af1bcc441d3a887a40a5b827178e30154a9f0abe65038bb",
-    "Components/ComponentsRow.Projection.cs": "7707c262cac3267a3db8cd9e6a45969ec77deae00b561cdf6b463301eba63037",
+    "Components/ComponentsRow.Projection.cs": "5c613bdb2c6238e7c8959f69cb42f30b34dcdeb77f88d927e696eb2c91ac0553",
     "Components/DecommissionComponent.Change.cs": "93668159c417dd84a1f4bbfceae4907b329ff4020d1861aeb2d629a52367afc9",
     "Components/DescribeComponent.Change.cs": "afbb5541e5ed2e3985735c5214e929ab5d3fd4ebd8b4def51df23fe13df784da",
     "Components/DropFramework.Change.cs": "482a475623db82d7c63f6ba56903962f7dd4979e7ffeb51fe68b96480e7eed40",

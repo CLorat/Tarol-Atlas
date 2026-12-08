@@ -2,7 +2,7 @@
 import type {
     AccountsRow,
     CertificatesRow,
-    ComponentDetails,
+    ComponentsRow,
     FrameworksRow,
     FrameworkId,
     InterfacesRow,
@@ -18,16 +18,16 @@ const fw = (id: string) => id as FrameworkId;
 export const component = (
     id: string,
     system: string,
-    kind: ComponentDetails['kind'],
+    kind: ComponentsRow['kind'],
     uses: [string, string][] = [],
-    state: ComponentDetails['state'] = 'Active',
-): ComponentDetails => ({
+    state: ComponentsRow['state'] = 'Active',
+): ComponentsRow => ({
     id,
     system: sys(system),
     name: id,
     kind,
-    description: null,
     frameworks: uses.map(([framework, major]) => ({ framework: fw(framework), major })),
+    usesFrameworks: uses.map(([framework]) => framework),
     confidentiality: null,
     integrity: null,
     availability: null,

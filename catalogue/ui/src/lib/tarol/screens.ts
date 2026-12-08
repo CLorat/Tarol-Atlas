@@ -757,6 +757,10 @@ export const reads = {
       "vendor",
       "frameworks",
       "usesFrameworks",
+      "confidentiality",
+      "integrity",
+      "availability",
+      "assessmentReason",
       "state"
     ],
     references: {
