@@ -1,5 +1,6 @@
 // Accounts, certificates and vendors (D-15 … D-17): the rows of their lists and their findings, computed over the snapshot
-// like the other lists (landscape.ts says why). Pure functions, unit-tested in parties.test.ts.
+// like the other lists (landscape.ts says why); what the lists' rollups give (a certificate's accounts, what a vendor makes
+// and supports) is taken from the rows. Pure functions, unit-tested in parties.test.ts.
 import type {
     AccountKind,
     AccountState,
@@ -84,7 +85,7 @@ export interface CertificateRow {
     /** The components it is installed on, as `System/component`, sorted. */
     readonly installedOn: readonly string[];
     readonly systems: readonly string[];
-    /** Accounts that authenticate with it. */
+    /** Active accounts that authenticate with it: the Certificates list's rollup. */
     readonly accounts: readonly string[];
 }
 
@@ -100,9 +101,9 @@ export interface VendorRow {
     readonly dpa: boolean;
     readonly certifications: readonly string[];
     readonly state: VendorState;
-    /** Systems it makes or provides, and components (`System/component`). */
+    /** Systems it makes or provides, and components (`System/component`): the Vendors list's rollups. */
     readonly makes: readonly string[];
-    /** Systems it supports or operates. */
+    /** Systems it supports or operates: the Vendors list's rollup. */
     readonly supports: readonly string[];
 }
 
@@ -155,16 +156,13 @@ export function certificateRows(s: Snapshot, today: string): CertificateRow[] {
             state: c.state,
             installedOn: sorted(on.map(label)),
             systems: sorted(on.map((id) => systems.get(components.get(id)?.system ?? '') ?? '')),
-            accounts: sorted(
-                s.accounts.filter((a) => a.state === 'Active' && a.certificate === c.id).map((a) => a.name),
-            ),
+            accounts: sorted(c.accounts ?? []),
         };
     });
 }
 
 export function vendorRows(s: Snapshot): VendorRow[] {
     const { label } = names(s);
-    const live = s.systems.filter((x) => x.state !== 'Retired');
     return s.vendors.map((v) => ({
         id: v.id,
         name: v.name,
@@ -176,11 +174,8 @@ export function vendorRows(s: Snapshot): VendorRow[] {
         dpa: v.dpa,
         certifications: v.certifications,
         state: v.state,
-        makes: sorted([
-            ...live.filter((x) => x.vendor === v.id).map((x) => x.name),
-            ...s.components.filter((c) => c.state === 'Active' && c.vendor === v.id).map((c) => label(c.id)),
-        ]),
-        supports: sorted(live.filter((x) => x.supportBy.includes(v.id)).map((x) => x.name)),
+        makes: sorted([...(v.makesSystems ?? []), ...(v.makesComponents ?? []).map(label)]),
+        supports: sorted(v.supports ?? []),
     }));
 }
 

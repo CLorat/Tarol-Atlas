@@ -699,7 +699,8 @@ export const reads = {
       "renewal",
       "owner",
       "installedOn",
-      "state"
+      "state",
+      "accounts"
     ],
     references: {
       installedOn: "Component"
@@ -914,7 +915,8 @@ export const reads = {
       "vendor",
       "vendorName",
       "supportBy",
-      "state"
+      "state",
+      "components"
     ],
     references: {
       supportBy: "Vendor",
@@ -956,8 +958,14 @@ export const reads = {
       "notice",
       "dpa",
       "certifications",
-      "state"
-    ]
+      "state",
+      "makesSystems",
+      "makesComponents",
+      "supports"
+    ],
+    references: {
+      makesComponents: "Component"
+    }
   }
 } as const;
 

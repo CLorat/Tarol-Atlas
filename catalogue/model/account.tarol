@@ -120,8 +120,9 @@ view AccountDetails of Account {
   related Links by account en "Used by links" de "Verwendet von Verbindungen"
 }
 
-/// Every account, with the name of the system it belongs to.
-list Accounts of Account {
+/// Every account, with the name of the system it belongs to. The links that use it are no rollup: a link counts while both
+/// its components are active, and a rollup's condition can't read a copy (`source.state`, D-50).
+list Accounts of Account version 2 {
   columns name sort default, kind, system, system.name, directory, owner, credential, certificate, rotationDays, rotatedOn, state
   filter kind, system, credential, certificate, state
 }

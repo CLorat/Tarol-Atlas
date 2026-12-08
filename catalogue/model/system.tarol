@@ -142,8 +142,9 @@ view SystemDetails of SoftwareSystem {
   shows all
 }
 
-/// Every system of the landscape.
-list Systems of SoftwareSystem version 2 {
-  columns name sort default, owner, confidentiality, integrity, availability, vendor, vendor.name, supportBy, state
+/// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
+list Systems of SoftwareSystem version 3 {
+  columns name sort default, owner, confidentiality, integrity, availability, vendor, vendor.name, supportBy, state,
+    count Components by system where state == Active as components en "Components" de "Komponenten"
   filter confidentiality, integrity, availability, vendor, supportBy, state
 }

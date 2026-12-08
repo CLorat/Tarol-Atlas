@@ -1,0 +1,24 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      '@clorat/tarol':
+        specifier: 0.1.0-preview.20
+        version: 0.1.0-preview.20
+
+packages:
+
+  '@clorat/tarol@0.1.0-preview.20':
+    resolution: {integrity: sha512-+YgfXprzxV+UszEKZ67C3TXZih+IdaUicNMAzUgSQxZgvO8WSTn6P3aEniQgoKLdtZ86FEaxd5JNZu94aZoRVw==, tarball: https://npm.pkg.github.com/download/@clorat/tarol/0.1.0-preview.20/86c5bff8c42fbe6db2a3f227b22b82b8da4a7dfa}
+    engines: {node: '>=22'}
+    hasBin: true
+
+snapshots:
+
+  '@clorat/tarol@0.1.0-preview.20': {}

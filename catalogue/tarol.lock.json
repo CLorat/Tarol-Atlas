@@ -822,7 +822,7 @@
   },
   "lists": {
     "Landscape/Accounts": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -879,11 +879,17 @@
           "type": "SystemName",
           "pii": false,
           "copied": "system.name from Systems"
+        },
+        {
+          "name": "certificatesAccountsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         }
       ]
     },
     "Landscape/Certificates": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "subject",
@@ -925,11 +931,17 @@
           "name": "state",
           "type": "CertificateState",
           "pii": false
+        },
+        {
+          "name": "accounts",
+          "type": "List<AccountName>",
+          "pii": false,
+          "rollup": "collect Accounts.name by certificate where state == Active"
         }
       ]
     },
     "Landscape/Components": {
-      "version": 5,
+      "version": 6,
       "columns": [
         {
           "name": "name",
@@ -1000,6 +1012,18 @@
           "type": "SoftwareSystemState",
           "pii": false,
           "copied": "system.state from Systems"
+        },
+        {
+          "name": "systemsComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "vendorsMakesComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         }
       ]
     },
@@ -1171,7 +1195,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -1219,11 +1243,29 @@
           "type": "VendorName",
           "pii": false,
           "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "components",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Components by system where state == Active"
+        },
+        {
+          "name": "vendorsMakesSystemsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        },
+        {
+          "name": "vendorsSupportsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
         }
       ]
     },
     "Landscape/Vendors": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -1266,6 +1308,24 @@
           "name": "state",
           "type": "VendorState",
           "pii": false
+        },
+        {
+          "name": "makesSystems",
+          "type": "List<SystemName>",
+          "pii": false,
+          "rollup": "collect Systems.name by vendor where state != Retired"
+        },
+        {
+          "name": "makesComponents",
+          "type": "List<Component>",
+          "pii": false,
+          "rollup": "collect Components.id by vendor where state == Active"
+        },
+        {
+          "name": "supports",
+          "type": "List<SystemName>",
+          "pii": false,
+          "rollup": "collect Systems.name by supportBy where state != Retired"
         }
       ]
     }

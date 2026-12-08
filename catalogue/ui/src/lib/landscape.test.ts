@@ -10,27 +10,14 @@ const snapshot: Snapshot = {
     vendors: [],
     systems: [
         {
-            id: 'shop',
-            name: 'Webshop',
+            ...system('shop', 'Webshop'),
             owner: 'Team Shop',
             confidentiality: 'High',
             integrity: 'High',
             availability: 'VeryHigh',
-            vendor: null,
-            supportBy: [],
-            state: 'Live',
+            components: 2,
         },
-        {
-            id: 'erp',
-            name: 'ERP',
-            owner: null,
-            confidentiality: 'Normal',
-            integrity: 'VeryHigh',
-            availability: 'High',
-            vendor: null,
-            supportBy: [],
-            state: 'Live',
-        },
+        { ...system('erp', 'ERP'), integrity: 'VeryHigh', availability: 'High', components: 2 },
     ],
     components: [
         component('web', 'shop', 'Webapp', [
@@ -61,7 +48,7 @@ const snapshot: Snapshot = {
 };
 
 describe('systems', () => {
-    it('counts active components and lists their frameworks once', () => {
+    it("takes the active components' count from the list's rollup and lists their frameworks once", () => {
         expect(systemRows(snapshot)).toEqual([
             {
                 id: 'shop',

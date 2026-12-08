@@ -59,7 +59,7 @@ export interface SystemRow {
     readonly integrity: ProtectionNeed;
     readonly availability: ProtectionNeed;
     readonly state: SoftwareSystemState;
-    /** Active components. */
+    /** Active components: the Systems list's rollup (`count Components by system where state == Active`). */
     readonly components: number;
     /** `Name major` of every framework the active components use, sorted. */
     readonly frameworks: readonly string[];
@@ -182,7 +182,7 @@ export function systemRows(s: Snapshot): SystemRow[] {
             integrity: x.integrity,
             availability: x.availability,
             state: x.state,
-            components: own.length,
+            components: x.components ?? 0,
             frameworks: sorted(own.flatMap(uses)),
         };
     });

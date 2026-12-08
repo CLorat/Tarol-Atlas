@@ -124,8 +124,11 @@ view VendorDetails of Vendor {
   related Components by vendor en "Components" de "Komponenten"
 }
 
-/// Every vendor.
-list Vendors of Vendor {
-  columns name sort default, roles, owner, contractEnds, notice, dpa, certifications, state
+/// Every vendor, with what it makes or provides (systems not retired, active components) and the systems it supports.
+list Vendors of Vendor version 2 {
+  columns name sort default, roles, owner, contractEnds, notice, dpa, certifications, state,
+    collect Systems.name by vendor where state != Retired as makesSystems en "Makes or provides" de "Stellt her oder bereit",
+    collect Components.id by vendor where state == Active as makesComponents en "Components" de "Komponenten",
+    collect Systems.name by supportBy where state != Retired as supports en "Supports" de "Unterstützt"
   filter roles, dpa, state
 }

@@ -3,9 +3,10 @@ namespace Landscape;
 
 /// <summary>
 /// Every component of the landscape, with its own protection needs (empty where inherited) and the reason for them: the UI
-/// computes the inherited needs from these rows.
+/// computes the inherited needs from these rows. What it needs and what needs it are no rollups of the Links list: a link
+/// counts while both its components are active, and a rollup's condition can't read a copy (`target.state`, D-50).
 /// </summary>
-[Projection("components", Version = 5)]
+[Projection("components", Version = 6)]
 public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid System, ComponentKind Kind, Guid? Vendor, IReadOnlyList<FrameworkUse> Frameworks, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, string? AssessmentReason, ComponentState State)
 {
     public static ComponentsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, ComponentKind.Webapp, null, [], null, null, null, null, ComponentState.Active);
@@ -22,6 +23,12 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
     /// <summary>The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.</summary>
     public Guid[] UsesFrameworks => [.. Frameworks.Select(u => u.Framework).Select(static v => v.Value)];
 
+    /// <summary>Whether the row counts in Systems.components (a rollup over Components): state == Active.</summary>
+    public bool SystemsComponentsWhere => State == ComponentState.Active;
+
+    /// <summary>Whether the row counts in Vendors.makesComponents (a rollup over Components): state == Active.</summary>
+    public bool VendorsMakesComponentsWhere => State == ComponentState.Active;
+
     [From<SystemsRow>(nameof(System), nameof(SystemsRow.Name))]
     public string SystemName { get; init; } = "";
     [From<SystemsRow>(nameof(System), nameof(SystemsRow.State))]
@@ -32,7 +39,8 @@ public enum ComponentsSort { Name }
 
 /// <summary>
 /// Every component of the landscape, with its own protection needs (empty where inherited) and the reason for them: the UI
-/// computes the inherited needs from these rows.
+/// computes the inherited needs from these rows. What it needs and what needs it are no rollups of the Links list: a link
+/// counts while both its components are active, and a rollup's condition can't read a copy (`target.state`, D-50).
 /// </summary>
 [Endpoint("GET /api/components")]
 public sealed record Components(Guid? System, string? SystemName, ComponentKind? Kind, Guid? Vendor, Guid[]? UsesFrameworks, ComponentState? State, ComponentsSort Sort = ComponentsSort.Name) : IQuery<ComponentsRow>;

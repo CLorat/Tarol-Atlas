@@ -63,6 +63,7 @@ export interface AccountsRow {
   rotationDays: number | null;
   rotatedOn: string | null;
   state: AccountState;
+  certificatesAccountsWhere: boolean;
   systemName?: string;
 }
 
@@ -162,6 +163,7 @@ export interface CertificatesRow {
   owner: string | null;
   installedOn: string[];
   state: CertificateState;
+  accounts?: string[];
 }
 
 export type Certification = string;
@@ -255,6 +257,8 @@ export interface ComponentsRow {
   assessmentReason: string | null;
   state: ComponentState;
   usesFrameworks: string[];
+  systemsComponentsWhere: boolean;
+  vendorsMakesComponentsWhere: boolean;
   systemName?: string;
   systemState?: SoftwareSystemState;
 }
@@ -599,7 +603,10 @@ export interface SystemsRow {
   vendor: string | null;
   supportBy: string[];
   state: SoftwareSystemState;
+  vendorsMakesSystemsWhere: boolean;
+  vendorsSupportsWhere: boolean;
   vendorName?: string;
+  components?: number;
 }
 
 export type Transport = "Tcp" | "Udp";
@@ -648,6 +655,9 @@ export interface VendorsRow {
   dpa: boolean;
   certifications: string[];
   state: VendorState;
+  makesSystems?: string[];
+  makesComponents?: string[];
+  supports?: string[];
 }
 
 export type WithdrawCertificate = object;
@@ -2369,6 +2379,9 @@ export const shapes = {
           type: "enum",
           enum: "AccountState",
         },
+        certificatesAccountsWhere: {
+          type: "boolean",
+        },
         systemName: {
           type: "text",
           optional: true,
@@ -2490,6 +2503,13 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "CertificateState",
+        },
+        accounts: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+          optional: true,
         },
       },
       filters: {
@@ -2656,6 +2676,12 @@ export const shapes = {
           of: {
             type: "uuid",
           },
+        },
+        systemsComponentsWhere: {
+          type: "boolean",
+        },
+        vendorsMakesComponentsWhere: {
+          type: "boolean",
         },
         systemName: {
           type: "text",
@@ -3155,8 +3181,18 @@ export const shapes = {
           type: "enum",
           enum: "SoftwareSystemState",
         },
+        vendorsMakesSystemsWhere: {
+          type: "boolean",
+        },
+        vendorsSupportsWhere: {
+          type: "boolean",
+        },
         vendorName: {
           type: "text",
+          optional: true,
+        },
+        components: {
+          type: "integer",
           optional: true,
         },
       },
@@ -3475,6 +3511,27 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "VendorState",
+        },
+        makesSystems: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+          optional: true,
+        },
+        makesComponents: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        supports: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+          optional: true,
         },
       },
       filters: {

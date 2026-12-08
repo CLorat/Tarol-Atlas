@@ -15418,7 +15418,8 @@
           "certificate",
           "rotationDays",
           "rotatedOn",
-          "state"
+          "state",
+          "certificatesAccountsWhere"
         ],
         "type": "object",
         "properties": {
@@ -15484,6 +15485,9 @@
           },
           "state": {
             "$ref": "#/components/schemas/AccountState"
+          },
+          "certificatesAccountsWhere": {
+            "type": "boolean"
           },
           "systemName": {
             "type": "string"
@@ -15999,6 +16003,12 @@
           },
           "state": {
             "$ref": "#/components/schemas/CertificateState"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -16462,7 +16472,9 @@
           "availability",
           "assessmentReason",
           "state",
-          "usesFrameworks"
+          "usesFrameworks",
+          "systemsComponentsWhere",
+          "vendorsMakesComponentsWhere"
         ],
         "type": "object",
         "properties": {
@@ -16538,6 +16550,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "systemsComponentsWhere": {
+            "type": "boolean"
+          },
+          "vendorsMakesComponentsWhere": {
+            "type": "boolean"
           },
           "systemName": {
             "type": "string"
@@ -18062,7 +18080,9 @@
           "availability",
           "vendor",
           "supportBy",
-          "state"
+          "state",
+          "vendorsMakesSystemsWhere",
+          "vendorsSupportsWhere"
         ],
         "type": "object",
         "properties": {
@@ -18105,8 +18125,18 @@
           "state": {
             "$ref": "#/components/schemas/SoftwareSystemState"
           },
+          "vendorsMakesSystemsWhere": {
+            "type": "boolean"
+          },
+          "vendorsSupportsWhere": {
+            "type": "boolean"
+          },
           "vendorName": {
             "type": "string"
+          },
+          "components": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -18466,6 +18496,25 @@
           },
           "state": {
             "$ref": "#/components/schemas/VendorState"
+          },
+          "makesSystems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "makesComponents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "supports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
