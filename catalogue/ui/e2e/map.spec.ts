@@ -187,3 +187,23 @@ test("a detail lists the rows that refer to it: a component's links and interfac
     await page.getByRole('link', { name: 'Payflow', exact: true }).click();
     await expect(rowsOf('Components').filter({ hasText: 'payflow' })).toHaveCount(1);
 });
+
+test("a component's framework is dropped from its row (the model's row command)", async ({ page }) => {
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'shop-search', exact: true }).click();
+    const frameworks = page.getByRole('definition').getByRole('table');
+    await expect(frameworks.getByRole('row')).toHaveCount(2);
+    // the command is on the row, not in the menu
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Drop framework' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    await frameworks.getByRole('button', { name: 'Drop framework' }).click();
+    const form = page.getByRole('dialog', { name: 'Drop framework' });
+    // the row fills the framework and the major: nothing to choose
+    await expect(form.getByRole('combobox')).toHaveCount(0);
+    await expect(form.getByRole('textbox')).toHaveCount(0);
+    await form.getByRole('button', { name: 'Drop framework' }).click();
+    await expect(form).toBeHidden();
+    await expect(frameworks).toHaveCount(0);
+});

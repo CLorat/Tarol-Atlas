@@ -138,6 +138,8 @@ command SetComponentVendor on Component {
 /// the page (Tarol-Language 09, Tarol-Svelte 15).
 view ComponentDetails of Component {
   shows all
+  // a framework is dropped from its row: the form needs no choice of framework and major
+  on frameworks: DropFramework { framework <- row.framework  major <- row.major }
   related Interfaces by component en "Interfaces" de "Schnittstellen"
   related Links by source en "Needs" de "Benötigt"
   related Certificates by installedOn en "Certificates" de "Zertifikate"

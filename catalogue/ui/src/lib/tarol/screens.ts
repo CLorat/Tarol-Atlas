@@ -712,6 +712,16 @@ export const reads = {
       system: "SoftwareSystem",
       vendor: "Vendor"
     },
+    rowActions: [
+      {
+        field: "frameworks",
+        request: "dropFramework",
+        fill: {
+          framework: "framework",
+          major: "major"
+        }
+      }
+    ],
     related: [
       {
         request: "interfaces",
