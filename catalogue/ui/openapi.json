@@ -15841,9 +15841,9 @@
           "ApiAccount",
           "ServiceAccount",
           "UserDelegation",
-          "Anonymous",
-          null
-        ]
+          "Anonymous"
+        ],
+        "type": "string"
       },
       "CertificateDetails": {
         "required": [
@@ -16598,9 +16598,9 @@
           "Secret",
           "Certificate",
           "Keytab",
-          "ManagedIdentity",
-          null
-        ]
+          "ManagedIdentity"
+        ],
+        "type": "string"
       },
       "DecommissionComponent": {
         "type": "object"
@@ -18166,9 +18166,9 @@
       "Transport": {
         "enum": [
           "Tcp",
-          "Udp",
-          null
-        ]
+          "Udp"
+        ],
+        "type": "string"
       },
       "UnlinkSystemDocumentation": {
         "required": [
