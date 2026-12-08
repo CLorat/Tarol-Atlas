@@ -16,6 +16,20 @@ test('map: every system, an arrow per pair of systems, findings per system', asy
     await expect(arrows.getByText(/^ERP → Document Archive: erp-batch → archive-share \(mounts\)$/)).toBeVisible();
 });
 
+test("the navigation: the overview first, then the model's screens in their groups", async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([
+        'Systems',
+        'Components',
+        'Frameworks',
+    ]);
+    await expect(page.getByRole('list', { name: 'Operations' }).getByRole('link')).toHaveText([
+        'Accounts',
+        'Certificates',
+    ]);
+    await expect(page.getByRole('list', { name: 'Parties' }).getByRole('link')).toHaveText(['Vendors']);
+});
+
 test('detail: protection needs, connections, findings and history of a system', async ({ page }) => {
     await page.goto('/');
     await page

@@ -115,7 +115,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Landscape"
       }
     },
     {
@@ -295,7 +296,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Landscape"
       }
     },
     {
@@ -361,7 +363,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Landscape"
       }
     },
     {
@@ -441,7 +444,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Operations"
       }
     },
     {
@@ -516,7 +520,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Operations"
       }
     },
     {
@@ -603,7 +608,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Parties"
       }
     }
   ],

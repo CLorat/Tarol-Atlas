@@ -115,3 +115,8 @@ around inside the frameworks.
     tab's values are ignored). Suggestion: `tabs` on ListScreen (the manifest's `ListTabModel`s; over `rows` a tab keeps a
     row when the filter of that key has the value, over a `list` it goes into the query) so ScreenList and a page of one's own
     share it.
+17. **An app's own navigation entries can't join a group.** ScreenApp renders `nav` (the app's `<li>` entries) before the
+    model's screens and their groups (`navigation group "Landscape"`). The catalogue's map and findings belong at the top,
+    but its "Databases and shares" page belongs to the Landscape group beside Systems and Components, and stays above the
+    groups instead [verified] (e2e, 0.1.0-preview.19). Suggestion: an entry of `routes` or `nav` names its group (e.g.
+    `navGroups: { Landscape: snippet }`, rendered after the group's screens).

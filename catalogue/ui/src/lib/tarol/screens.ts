@@ -117,7 +117,8 @@ export const screens = [
       "viewer"
     ],
     navigation: {
-      hidden: false
+      hidden: false,
+      group: "Landscape"
     }
   },
   {
@@ -297,7 +298,8 @@ export const screens = [
       "viewer"
     ],
     navigation: {
-      hidden: false
+      hidden: false,
+      group: "Landscape"
     }
   },
   {
@@ -363,7 +365,8 @@ export const screens = [
       "viewer"
     ],
     navigation: {
-      hidden: false
+      hidden: false,
+      group: "Landscape"
     }
   },
   {
@@ -443,7 +446,8 @@ export const screens = [
       "viewer"
     ],
     navigation: {
-      hidden: false
+      hidden: false,
+      group: "Operations"
     }
   },
   {
@@ -518,7 +522,8 @@ export const screens = [
       "viewer"
     ],
     navigation: {
-      hidden: false
+      hidden: false,
+      group: "Operations"
     }
   },
   {
@@ -605,7 +610,8 @@ export const screens = [
       "viewer"
     ],
     navigation: {
-      hidden: false
+      hidden: false,
+      group: "Parties"
     }
   }
 ] as const;
