@@ -22,4 +22,4 @@ public enum AccountsSort { Name }
 
 /// <summary>Every account, with the name of the system it belongs to.</summary>
 [Endpoint("GET /api/accounts")]
-public sealed record Accounts(AccountKind? Kind, Guid? System, Credential? Credential, AccountState? State, AccountsSort Sort = AccountsSort.Name) : IQuery<AccountsRow>;
+public sealed record Accounts(AccountKind? Kind, Guid? System, Credential? Credential, Guid? Certificate, AccountState? State, AccountsSort Sort = AccountsSort.Name) : IQuery<AccountsRow>;

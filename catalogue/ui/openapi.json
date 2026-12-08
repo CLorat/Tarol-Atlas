@@ -49,6 +49,15 @@
             }
           },
           {
+            "name": "certificate",
+            "in": "query",
+            "description": "Equal to the row\u0027s certificate; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "state",
             "in": "query",
             "description": "Equal to the row\u0027s state; absent: any",
@@ -3449,6 +3458,27 @@
                 "External"
               ],
               "type": "string"
+            }
+          },
+          {
+            "name": "vendor",
+            "in": "query",
+            "description": "Equal to the row\u0027s vendor; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "usesFrameworks",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s uses_frameworks; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           },
           {
@@ -16430,7 +16460,10 @@
           "name",
           "system",
           "kind",
-          "state"
+          "vendor",
+          "frameworks",
+          "state",
+          "usesFrameworks"
         ],
         "type": "object",
         "properties": {
@@ -16448,8 +16481,28 @@
           "kind": {
             "$ref": "#/components/schemas/ComponentKind"
           },
+          "vendor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "frameworks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FrameworkUse"
+            }
+          },
           "state": {
             "$ref": "#/components/schemas/ComponentState"
+          },
+          "usesFrameworks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
           "systemName": {
             "type": "string"

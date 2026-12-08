@@ -86,6 +86,7 @@ command WithdrawCertificate on Certificate {
 /// A certificate with the components it is installed on.
 view CertificateDetails of Certificate {
   shows all
+  related Accounts by certificate en "Accounts" de "Konten"
 }
 
 /// Every certificate, the next to expire first.

@@ -248,7 +248,10 @@ export interface ComponentsRow {
   name: string;
   system: string;
   kind: ComponentKind;
+  vendor: string | null;
+  frameworks: FrameworkUse[];
   state: ComponentState;
+  usesFrameworks: string[];
   systemName?: string;
   systemState?: SoftwareSystemState;
 }
@@ -659,6 +662,8 @@ export type AccountsQuery = {
   readonly system?: string | undefined;
   /** Equal to the row's credential; absent: any */
   readonly credential?: "Password" | "Secret" | "Certificate" | "Keytab" | "ManagedIdentity" | undefined;
+  /** Equal to the row's certificate; absent: any */
+  readonly certificate?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Disabled" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -789,6 +794,10 @@ export type ComponentsQuery = {
   readonly systemName?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Webapp" | "Service" | "Database" | "Share" | "Queue" | "External" | undefined;
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** A value (repeat the key for more) in the row's uses_frameworks; absent: any */
+  readonly usesFrameworks?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Decommissioned" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -2363,6 +2372,10 @@ export const shapes = {
           values: ["Password", "Secret", "Certificate", "Keytab", "ManagedIdentity"],
           optional: true,
         },
+        certificate: {
+          type: "uuid",
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["Active", "Disabled"],
@@ -2578,9 +2591,35 @@ export const shapes = {
           type: "enum",
           enum: "ComponentKind",
         },
+        vendor: {
+          type: "uuid",
+          nullable: true,
+        },
+        frameworks: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "FrameworkUse",
+            fields: {
+              framework: {
+                type: "id",
+                id: "Framework",
+              },
+              major: {
+                type: "text",
+              },
+            },
+          },
+        },
         state: {
           type: "enum",
           enum: "ComponentState",
+        },
+        usesFrameworks: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         systemName: {
           type: "text",
@@ -2604,6 +2643,17 @@ export const shapes = {
         kind: {
           type: "enum",
           values: ["Webapp", "Service", "Database", "Share", "Queue", "External"],
+          optional: true,
+        },
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        usesFrameworks: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
           optional: true,
         },
         state: {

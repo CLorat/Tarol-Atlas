@@ -138,3 +138,38 @@ test('a link is added at an interface of its target, chosen by its component and
         '← Webshop/shop-search reads sql',
     );
 });
+
+test("a detail lists the rows that refer to it: a component's links and interfaces, a framework's users", async ({
+    page,
+}) => {
+    // the model's related lists (D-45): the server lists filtered by the column that holds this record
+    const related = (name: string) =>
+        page.locator('.t-related', { has: page.getByRole('heading', { name, exact: true, level: 2 }) });
+    const rowsOf = (name: string) => related(name).locator('tbody tr');
+
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'shop-db', exact: true }).click();
+    await expect(rowsOf('Interfaces')).toHaveCount(1);
+    await expect(rowsOf('Interfaces')).toContainText('PostgreSQL');
+    await expect(rowsOf('Needs')).toHaveCount(0);
+    // what needs it: the links to each of its interfaces
+    await related('Interfaces').getByRole('link', { name: 'sql', exact: true }).click();
+    await expect(rowsOf('Links to it').filter({ hasText: 'shop-api' })).toHaveCount(1);
+
+    // a framework's users, whatever the major (the Components list's derived usesFrameworks)
+    await page.goBack();
+    await page.getByRole('definition').getByRole('link', { name: 'PostgreSQL', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'PostgreSQL', level: 1 })).toBeVisible();
+    await expect(rowsOf('Used by')).toHaveCount(4);
+
+    // an account's links, a vendor's systems and components
+    await page.goto('/#/accounts');
+    await page.getByRole('link', { name: 'svc-shop-api', exact: true }).click();
+    await expect(rowsOf('Used by links')).toHaveCount(2);
+    await page.goto('/#/vendors');
+    await page.getByRole('link', { name: 'Nordwerk Software', exact: true }).click();
+    await expect(rowsOf('Makes or provides').filter({ hasText: 'ERP' })).toHaveCount(1);
+    await page.goto('/#/vendors');
+    await page.getByRole('link', { name: 'Payflow', exact: true }).click();
+    await expect(rowsOf('Components').filter({ hasText: 'payflow' })).toHaveCount(1);
+});

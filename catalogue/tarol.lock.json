@@ -929,7 +929,7 @@
       ]
     },
     "Landscape/Components": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -945,6 +945,24 @@
           "name": "kind",
           "type": "ComponentKind",
           "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "frameworks",
+          "type": "List<FrameworkUse>",
+          "pii": false,
+          "column": "json"
+        },
+        {
+          "name": "usesFrameworks",
+          "type": "List<Framework>",
+          "pii": false,
+          "column": "uuid[]",
+          "derived": "map(frameworks, u => u.framework)"
         },
         {
           "name": "state",

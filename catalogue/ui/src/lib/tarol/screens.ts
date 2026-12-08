@@ -608,7 +608,14 @@ export const reads = {
     references: {
       certificate: "Certificate",
       system: "SoftwareSystem"
-    }
+    },
+    related: [
+      {
+        request: "links",
+        column: "account",
+        label: "related.AccountDetails.Links"
+      }
+    ]
   },
   accounts: {
     kind: "list",
@@ -639,7 +646,14 @@ export const reads = {
     aggregate: "Certificate",
     references: {
       installedOn: "Component"
-    }
+    },
+    related: [
+      {
+        request: "accounts",
+        column: "certificate",
+        label: "related.CertificateDetails.Accounts"
+      }
+    ]
   },
   certificates: {
     kind: "list",
@@ -664,7 +678,24 @@ export const reads = {
     references: {
       system: "SoftwareSystem",
       vendor: "Vendor"
-    }
+    },
+    related: [
+      {
+        request: "interfaces",
+        column: "component",
+        label: "related.ComponentDetails.Interfaces"
+      },
+      {
+        request: "links",
+        column: "source",
+        label: "related.ComponentDetails.Links"
+      },
+      {
+        request: "certificates",
+        column: "installedOn",
+        label: "related.ComponentDetails.Certificates"
+      }
+    ]
   },
   components: {
     kind: "list",
@@ -675,10 +706,15 @@ export const reads = {
       "systemName",
       "systemState",
       "kind",
+      "vendor",
+      "frameworks",
+      "usesFrameworks",
       "state"
     ],
     references: {
-      system: "SoftwareSystem"
+      system: "SoftwareSystem",
+      usesFrameworks: "Framework",
+      vendor: "Vendor"
     },
     copies: {
       systemName: "system",
@@ -687,7 +723,14 @@ export const reads = {
   },
   frameworkDetails: {
     kind: "view",
-    aggregate: "Framework"
+    aggregate: "Framework",
+    related: [
+      {
+        request: "components",
+        column: "usesFrameworks",
+        label: "related.FrameworkDetails.Components"
+      }
+    ]
   },
   frameworks: {
     kind: "list",
@@ -702,7 +745,14 @@ export const reads = {
     aggregate: "Interface",
     references: {
       component: "Component"
-    }
+    },
+    related: [
+      {
+        request: "links",
+        column: "interface",
+        label: "related.InterfaceDetails.Links"
+      }
+    ]
   },
   interfaces: {
     kind: "list",
@@ -807,7 +857,19 @@ export const reads = {
   },
   vendorDetails: {
     kind: "view",
-    aggregate: "Vendor"
+    aggregate: "Vendor",
+    related: [
+      {
+        request: "systems",
+        column: "vendor",
+        label: "related.VendorDetails.Systems"
+      },
+      {
+        request: "components",
+        column: "vendor",
+        label: "related.VendorDetails.Components"
+      }
+    ]
   },
   vendors: {
     kind: "list",

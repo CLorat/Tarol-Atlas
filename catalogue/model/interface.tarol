@@ -75,6 +75,7 @@ command RemoveInterface on Interface {
 /// An interface with its component.
 view InterfaceDetails of Interface {
   shows all
+  related Links by interface en "Links to it" de "Verbindungen dorthin"
 }
 
 /// Every interface: what a component offers (filter component), the points the links and firewall rules attach to.
