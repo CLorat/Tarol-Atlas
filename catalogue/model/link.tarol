@@ -1,17 +1,15 @@
 context Landscape
 
-/// "Component source needs component target": a dependency, not a network flow. Its id is derived from source, target
-/// and kind, so the same link is always the same stream: a duplicate can't exist, and a removed link comes back as itself.
+/// "Component source needs component target, at its interface": the flow a firewall rule opens (D-18). Its id is derived
+/// from source, interface and kind, so the same link is always the same stream: a duplicate can't exist, and a removed link
+/// comes back as itself. The interface says the protocol, port and transport; `target` is the interface's component.
 aggregate Link {
-  key source, target, kind
+  key source, interface, kind
   source: Component
   target: Component
+  interface: Interface
   kind: LinkKind
   purpose: Purpose?
-  protocol: Protocol?
-  /// Where the flow goes on the target, for a firewall rule; empty for a link that is no network flow (a mount, a library).
-  port: Port?
-  transport: Transport?
   /// How the source authenticates, and with which account (D-14, D-15).
   authentication: Authentication?
   account: Account?
@@ -24,23 +22,18 @@ aggregate Link {
   /// Written by Begin when AddLink finds no stream for the key; the link becomes active in the same commit.
   event Started {
     source: Component
-    target: Component
+    interface: Interface
     kind: LinkKind
   }
   event LinkAdded {
+    target: Component
     purpose: Purpose?
-    protocol: Protocol?
-    port: Port?
-    transport: Transport?
     authentication: Authentication?
     account: Account?
     -> Active
   }
   event LinkChanged {
     purpose: Purpose?
-    protocol: Protocol?
-    port: Port?
-    transport: Transport?
     authentication: Authentication?
     account: Account?
   }
@@ -48,60 +41,61 @@ aggregate Link {
 
   frozen in Removed raises LinkRemoved
   error SelfLink conflict en "A component can't need itself." de "Eine Komponente kann sich nicht selbst benötigen."
+  error InterfaceNotActive conflict en "The interface is removed." de "Die Schnittstelle ist entfernt."
   error LinkRemoved conflict en "The link is removed; add it again instead." de "Die Verbindung ist entfernt; bitte neu anlegen."
 }
 
-/// Source needs target. Both components must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed);
-/// a removed one becomes active again, with its history.
-command AddLink on Link key (input.source, input.target, input.kind) orStart unfreezes {
+/// Source needs the component of an active interface: the interface names the target, so the two can't disagree. Source and
+/// interface must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed); a removed one becomes
+/// active again, with its history.
+command AddLink on Link key (input.source, input.interface, input.kind) orStart unfreezes {
   source: Component
-  target: Component
+  interface: Interface
   kind: LinkKind
   purpose: Purpose?
-  protocol: Protocol?
-  port: Port?
-  transport: Transport?
   authentication: Authentication?
   account: Account?
   reads Account at input.account
   reads Component at input.source
-  reads Component at input.target
+  reads Interface at input.interface
   transitions New, Removed -> Active
-  guard notItself: input.source != input.target raises SelfLink
-  emits LinkAdded from input
+  guard notItself: input.source != Interface.component raises SelfLink
+  guard interfaceActive: Interface.state == Interface.Active raises InterfaceNotActive
+  emits LinkAdded from input { target <- Interface.component }
 }
 
-command ChangeLink on Link key (input.source, input.target, input.kind) {
+/// Where it attaches stays: another interface is another link (remove this one, add that one).
+command ChangeLink on Link key (input.source, input.interface, input.kind) {
   source: Component
-  target: Component
+  interface: Interface
   kind: LinkKind
   purpose: Purpose?
-  protocol: Protocol?
-  port: Port?
-  transport: Transport?
   authentication: Authentication?
   account: Account?
   reads Account at input.account
   emits LinkChanged from input
 }
 
-command RemoveLink on Link key (input.source, input.target, input.kind) {
+command RemoveLink on Link key (input.source, input.interface, input.kind) {
   source: Component
-  target: Component
+  interface: Interface
   kind: LinkKind
   transitions Active -> Removed
   emits LinkRemoved { }
 }
 
-/// A link with its purpose, protocol, port and authentication.
+/// A link with its purpose, interface and authentication.
 view LinkDetails of Link {
   shows all
 }
 
-/// Every link: what a component needs (filter source), what needs it (filter target), the edges of the system map.
-list Links of Link version 3 {
+/// Every link: what a component needs (filter source), what needs it (filter target), what reaches an interface (filter
+/// interface), the edges of the system map. With the interface's protocol, port and transport it is the list of the
+/// firewall rules the landscape needs (D-18).
+list Links of Link version 4 {
   columns source, source.name as sourceName, source.systemName as sourceSystem, target, target.name as targetName,
-    target.systemName as targetSystem, kind sort default, purpose, protocol, port, transport, authentication, account,
+    target.systemName as targetSystem, interface, interface.name as interfaceName, interface.protocol as protocol,
+    interface.port as port, interface.transport as transport, kind sort default, purpose, authentication, account,
     account.name as accountName, state
-  filter source, target, kind, transport, authentication, account, state
+  filter source, target, interface, kind, transport, authentication, account, state
 }

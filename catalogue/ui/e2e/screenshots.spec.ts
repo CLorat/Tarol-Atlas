@@ -17,9 +17,9 @@ async function list(page: Page, path: string, name: string): Promise<void> {
 for (const [path, name] of [
     ['#/systems', 'systems'],
     ['#/components', 'components'],
-    ['#/majors', 'majors'],
+    ['#/frameworks', 'majors'],
     ['#/stores', 'stores'],
-    ['#/links', 'links'],
+    ['#/components/links', 'links'],
     ['#/accounts', 'accounts'],
     ['#/certificates', 'certificates'],
     ['#/vendors', 'vendors'],
@@ -39,6 +39,7 @@ test('map', async ({ page }) => {
 for (const [system, name] of [
     ['ERP', 'system-erp'],
     ['Document Archive', 'system-document-archive'],
+    ['Webshop', 'system-webshop'],
 ] as const) {
     test(`detail ${system}`, async ({ page }) => {
         await page.goto('/');
@@ -50,3 +51,41 @@ for (const [system, name] of [
         await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
     });
 }
+
+test('component and its change form', async ({ page }) => {
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'shop-db', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'shop-db', level: 1 })).toBeVisible();
+    // full page: the related lists (interfaces, needs, certificates) below the fields
+    await expect(page.getByRole('heading', { name: 'Interfaces', level: 2 })).toBeVisible();
+    await page.screenshot({ path: join(out, 'component-shop-db.png'), fullPage: true });
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Assess component' }).click();
+    await expect(page.getByRole('dialog', { name: 'Assess component' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'form-assess-component.png') });
+});
+
+test('a link added at an interface', async ({ page }) => {
+    await page.goto('/#/components/links');
+    await page.getByRole('button', { name: 'Add link' }).click();
+    const form = page.getByRole('dialog', { name: 'Add link' });
+    await form
+        .getByRole('combobox', { name: 'Interface' })
+        .selectOption({ label: 'ERP/erp-db:sql · Oracle Net 1521/TCP' });
+    await form.screenshot({ path: join(out, 'link-add.png') });
+});
+
+test("a framework's majors with their row commands, and its users", async ({ page }) => {
+    await page.goto('/#/frameworks');
+    await page.getByRole('link', { name: 'PostgreSQL', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'Used by', level: 2 })).toBeVisible();
+    await expect(page.locator('.t-related tbody tr').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'framework-postgresql.png'), fullPage: true });
+});
+
+test('the firewall rules: the tab of active links', async ({ page }) => {
+    await page.goto('/#/components/links');
+    await page.getByRole('tab', { name: 'Firewall rules' }).click();
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'links-firewall.png') });
+});

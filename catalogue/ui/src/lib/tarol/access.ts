@@ -12,6 +12,9 @@ export const access = {
   addComponent: {
     editor: "always"
   },
+  addInterface: {
+    editor: "always"
+  },
   addLink: {
     editor: "always"
   },
@@ -36,6 +39,9 @@ export const access = {
     editor: "always"
   },
   changeComponentKind: {
+    editor: "always"
+  },
+  changeInterface: {
     editor: "always"
   },
   changeLink: {
@@ -90,6 +96,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  interfaceDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  interfaces: {
+    viewer: "always",
+    editor: "always"
+  },
   linkDetails: {
     viewer: "always",
     editor: "always"
@@ -117,6 +131,9 @@ export const access = {
     editor: "always"
   },
   registerVendor: {
+    editor: "always"
+  },
+  removeInterface: {
     editor: "always"
   },
   removeLink: {
@@ -184,6 +201,10 @@ export const access = {
     editor: "always"
   },
   systems: {
+    viewer: "always",
+    editor: "always"
+  },
+  tarolFindings: {
     viewer: "always",
     editor: "always"
   },

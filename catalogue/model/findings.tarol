@@ -1,0 +1,72 @@
+context Landscape
+
+/// Findings (docs/model.md, "Reported"): states the landscape allows but that should not stay so, reported by the server at
+/// GET /api/findings with today as a parameter. The codes and their meaning are the prototype's; the findings the model
+/// can't say yet are computed in the UI (ui/src/lib/findings.ts, parties.ts; docs/port-notes.md).
+
+finding component-of-retired-system warning about Component c
+  when c.state == Active and c.system.state == Retired
+  names c.system.name as system, c.name as component
+  en "{system}/{component} is active, but its system {system} is retired."
+
+finding component-of-retiring-system info about Component c
+  when c.state == Active and c.system.state == Retiring
+  names c.system.name as system, c.name as component
+  en "{system}/{component} is active while its system {system} is retiring."
+
+finding link-of-decommissioned warning about Link l
+  when l.state == Active and l.source.state == Decommissioned
+  names l.source.system.name as system, l.source.name as component, l.target.system.name as targetSystem, l.target.name as target
+  en "{system}/{component} is decommissioned but still has an active link to {targetSystem}/{target}."
+
+/// The target is decommissioned, or its system is retired (a link of a decommissioned source is link-of-decommissioned).
+finding link-to-retired warning about Link l
+  when l.state == Active and l.source.state != Decommissioned and (l.target.state == Decommissioned or l.target.system.state == Retired)
+  names l.source.system.name as system, l.source.name as component, l.target.system.name as targetSystem, l.target.name as target
+  en "{system}/{component} needs {targetSystem}/{target}, which is decommissioned or in a retired system."
+
+/// Only across systems: a system that retires as a whole may keep its own links.
+finding link-to-retiring info about Link l
+  when l.state == Active and l.source.state != Decommissioned and l.target.state != Decommissioned
+    and l.target.system.state == Retiring and l.target.system != l.source.system
+  names l.source.system.name as system, l.source.name as component, l.target.system.name as targetSystem, l.target.name as target
+  en "{system}/{component} needs {targetSystem}/{target}, whose system is retiring."
+
+/// The link attaches to an interface its target no longer offers: the firewall rule opens a port nothing listens on.
+finding link-to-removed-interface warning about Link l
+  when l.state == Active and l.interface.state == Removed
+  names l.source.system.name as system, l.source.name as component, l.target.system.name as targetSystem, l.target.name as target,
+    l.interface.name as interface
+  en "{system}/{component} needs {targetSystem}/{target} at its interface {interface}, which is removed."
+
+/// Any link, removed ones too: the prototype reports the account wherever it is still named.
+finding link-with-disabled-account warning about Link l
+  when l.account != null and l.account.state == Disabled
+  names l.source.system.name as system, l.source.name as component, l.target.system.name as targetSystem, l.target.name as target,
+    l.account.name as account
+  en "{system}/{component} reaches {targetSystem}/{target} with the disabled account {account}."
+
+/// A service account is used with service-account authentication, an API account with API-account authentication.
+finding account-kind-mismatch info about Link l
+  when l.account != null and l.account.state != Disabled
+    and ((l.account.kind == Service and (l.authentication == null or l.authentication != ServiceAccount))
+      or (l.account.kind != Service and (l.authentication == null or l.authentication != ApiAccount)))
+  names l.source.system.name as system, l.source.name as component, l.target.system.name as targetSystem, l.target.name as target,
+    l.account.name as account
+  en "{system}/{component} reaches {targetSystem}/{target} with the account {account}, whose kind its authentication doesn't match."
+
+finding account-rotation-overdue warning about Account a
+  when a.state == Active and a.rotatedOn != null and a.rotationDays != null and a.rotatedOn + days(a.rotationDays) < today
+  names a.name as account
+  en "The secret of the account {account} is overdue for a change."
+
+finding contract-expired warning about Vendor v
+  when v.state == Active and v.contractEnds != null and v.contractEnds < today
+  names v.name as vendor, v.contractEnds as date
+  en "The contract with {vendor} ended on {date}."
+
+/// A component's vendor; a system's vendors are checked in the UI under the same code (one code is about one aggregate, N-24).
+finding vendor-former warning about Component c
+  when c.state == Active and c.vendor != null and c.vendor.state == Former
+  names c.system.name as system, c.name as component, c.vendor.name as vendor
+  en "{system}/{component} still names the former vendor {vendor}."

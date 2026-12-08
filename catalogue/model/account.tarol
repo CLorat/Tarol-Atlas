@@ -117,10 +117,11 @@ command EnableAccount on Account {
 /// An account with its credential.
 view AccountDetails of Account {
   shows all
+  related Links by account en "Used by links" de "Verwendet von Verbindungen"
 }
 
 /// Every account, with the name of the system it belongs to.
 list Accounts of Account {
   columns name sort default, kind, system, system.name, directory, owner, credential, certificate, rotationDays, rotatedOn, state
-  filter kind, system, credential, state
+  filter kind, system, credential, certificate, state
 }

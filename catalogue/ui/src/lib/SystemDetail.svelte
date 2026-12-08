@@ -1,30 +1,30 @@
 <!--
   @component
-  One system: its facts and protection needs (from the generated SystemDetails read), its components with the needs they
-  inherit, the systems it needs and that need it, its vendors, accounts and certificates, its findings and its history (the
+  One system: its facts and protection needs (from the generated SystemDetails read) with the model's changes of it, its
+  components with the needs they inherit, their connections (a diagram of the interfaces each offers and the links that
+  attach to them, and the same as a list per component, D-18), its vendors, accounts and certificates, its findings and its history (the
   system's, its components' and their links'). Everything but the facts comes from the snapshot the lists use.
 -->
 <script lang="ts">
-    import type { TarolClient } from '@clorat/tarol-client';
-    import { DetailLayout } from '@clorat/tarol-components';
+    import { ChangeHistory, DetailLayout } from '@clorat/tarol-components';
     import type { Translate } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import { appEn } from './messages';
-    import { requests, type SoftwareSystemId, type SystemDetails } from './api';
+    import { changeHistory, query } from '@clorat/tarol-svelte';
+    import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
+    import { systemConnections, type Connection } from './connections';
+    import ConnectionsDiagram from './ConnectionsDiagram.svelte';
     import type { Finding } from './findings';
-    import { systemMap, type MapEdge } from './graph';
-    import { changes, readHistory, valueText, type Change } from './history';
     import { componentRows, needRank, type Need, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
+    import ScreenCommands from './ScreenCommands.svelte';
+    import { fieldEnums } from './tarol/messages';
 
     interface Props {
         id: string;
         snapshot: Snapshot;
         findings: readonly Finding[];
-        client: TarolClient;
         t: Translate;
     }
-    const { id, snapshot, findings, client, t }: Props = $props();
+    const { id, snapshot, findings, t }: Props = $props();
 
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
@@ -36,10 +36,8 @@
     const certificates = $derived(
         certificateRows(snapshot, today).filter((c) => row !== undefined && c.systems.includes(row.name)),
     );
-    const map = $derived(systemMap(snapshot));
     const names = $derived(new Map(snapshot.systems.map((x) => [x.id, x.name])));
-    const needs = $derived(map.edges.filter((e) => e.source === id));
-    const neededBy = $derived(map.edges.filter((e) => e.target === id));
+    const connections = $derived(systemConnections(snapshot, id));
     const own = $derived(findings.filter((f) => f.system === id));
 
     // ids in the history by their names: systems, components (System/name), frameworks, accounts, certificates, vendors
@@ -47,6 +45,10 @@
         new Map<string, string>([
             ...snapshot.systems.map((x): [string, string] => [x.id, x.name]),
             ...snapshot.components.map((c): [string, string] => [c.id, `${names.get(c.system) ?? c.system}/${c.name}`]),
+            ...snapshot.interfaces.map((i): [string, string] => [
+                i.id,
+                `${i.systemName ?? ''}/${i.componentName ?? ''}:${i.name}`,
+            ]),
             ...snapshot.frameworks.map((f): [string, string] => [f.id, f.name]),
             ...snapshot.accounts.map((a): [string, string] => [a.id, a.name]),
             ...snapshot.certificates.map((c): [string, string] => [c.id, c.subject]),
@@ -57,28 +59,20 @@
         new Map(
             snapshot.links.map((l): [string, string] => [
                 l.id,
-                `${labels.get(l.source) ?? l.source} → ${labels.get(l.target) ?? l.target} (${t(`enum.LinkKind.${l.kind}`)})`,
+                `${labels.get(l.source) ?? l.source} → ${labels.get(l.interface) ?? labels.get(l.target) ?? l.target} (${t(`enum.LinkKind.${l.kind}`)})`,
             ]),
         ),
     );
 
-    let history = $state.raw<{ changes: Change[]; more: boolean } | null>(null);
-    let historyFailure = $state<string | null>(null);
-    $effect(() => {
+    // the history of the system, its components, their interfaces and links, in one list (Tarol.Audit, the generated read)
+    const targets = $derived.by(() => {
         const mine = new Set(snapshot.components.filter((c) => c.system === id).map((c) => c.id));
+        const offered = snapshot.interfaces.filter((i) => mine.has(i.component)).map((i) => i.id);
         const links = snapshot.links.filter((l) => mine.has(l.source) || mine.has(l.target)).map((l) => l.id);
-        let current = true;
-        readHistory(client, [id, ...mine, ...links])
-            .then((h) => {
-                if (current) history = { changes: changes(h.rows), more: h.more };
-            })
-            .catch((e: unknown) => {
-                if (current) historyFailure = e instanceof Error ? e.message : 'error.generic';
-            });
-        return () => {
-            current = false;
-        };
+        return [id, ...mine, ...offered, ...links];
     });
+    const history = changeHistory(requests.tarolAudit, () => targets, { limits: limits.tarolAudit });
+    const label = (target: string): string | undefined => labels.get(target) ?? linkLabels.get(target);
 
     const need = (n: string): string => t(`enum.ProtectionNeed.${n}`);
     // inherited: the need alone (the systems it serves are their own column); own: marked, with what it would inherit
@@ -88,12 +82,10 @@
         return t('need.ownShort', { need: need(n.need), inherited: need(n.inherited) });
     };
     const lowered = (n: Need): boolean => n.local && needRank[n.need] < needRank[n.inherited];
-    const edgeText = (e: MapEdge): string =>
-        e.links.map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`).join(', ');
-    // a field the app has no text for keeps its JSON name (an event member added to the model later)
-    const fieldName = (field: string): string =>
-        `history.field.${field}` in appEn ? t(`history.field.${field}`) : field;
-    const time = (at: string): string => at.slice(0, 16).replace('T', ' ');
+    const kindText = (k: string): string => t(`enum.LinkKind.${k}`);
+    // the other end: this system's component by its page, another system's by that system's page
+    const href = (c: Connection): string =>
+        c.other.own ? `#/components/${c.other.id}` : `#/systems/${c.other.systemId}`;
 </script>
 
 <p><a href="#/systems">{t('detail.back')}</a></p>
@@ -104,6 +96,10 @@
         {#snippet meta(d: SystemDetails)}
             <span class="state state-{d.state}">{t(`state.SoftwareSystem.${d.state}`)}</span>
             {#if d.owner}<span class="sep">{t('detail.owner')}: {d.owner}</span>{/if}
+        {/snippet}
+        {#snippet actions()}
+            <!-- the model's changes of a system (SystemsScreen), each with its form -->
+            <ScreenCommands read="systemDetails" {id} view={details} />
         {/snippet}
         {#snippet children(d: SystemDetails)}
             {#if d.description}<p>{d.description}</p>{/if}
@@ -151,23 +147,48 @@
                 </tbody>
             </table>
 
-            <div class="neighbours">
-                <section>
-                    <h2>{t('detail.needs')}</h2>
-                    {#each needs as e (e.target)}
-                        <p><a href="#/systems/{e.target}">{names.get(e.target)}</a>: {edgeText(e)}</p>
-                    {:else}
-                        <p class="muted">{t('detail.noNeighbours')}</p>
-                    {/each}
-                </section>
-                <section>
-                    <h2>{t('detail.neededBy')}</h2>
-                    {#each neededBy as e (e.source)}
-                        <p><a href="#/systems/{e.source}">{names.get(e.source)}</a>: {edgeText(e)}</p>
-                    {:else}
-                        <p class="muted">{t('detail.noNeighbours')}</p>
-                    {/each}
-                </section>
+            <h2 id="connections">{t('detail.connections')}</h2>
+            {#if connections.wires.length > 0}
+                <ConnectionsDiagram
+                    view={connections}
+                    label={t('detail.connectionsOf', { system: d.name })}
+                    {kindText}
+                    componentKind={(k) => t(`enum.ComponentKind.${k}`)}
+                />
+            {/if}
+            <div class="connections">
+                {#each connections.components as c (c.id)}
+                    <section aria-labelledby="conn-{c.id}">
+                        <h3 id="conn-{c.id}"><a href="#/components/{c.id}">{c.name}</a></h3>
+                        {#if c.points.length > 0}
+                            <p class="small">
+                                {t('detail.offers')}:
+                                {#each c.points as p, i (p.id)}{#if i > 0},
+                                    {/if}<code>{p.name}</code>
+                                    {p.offers}{/each}
+                            </p>
+                        {/if}
+                        <ul class="conn-list">
+                            {#each c.incoming as x (x.link)}
+                                <li>
+                                    ← <a href={href(x)}>{x.other.label}</a>
+                                    {kindText(x.kind)}
+                                    <code title={x.offers}>{x.point}</code>
+                                </li>
+                            {/each}
+                            {#each c.outgoing as x (x.link)}
+                                <li>
+                                    → {kindText(x.kind)} <a href={href(x)}>{x.other.label}</a>
+                                    <code title={x.offers}>{x.point}</code>
+                                    <span class="muted small">{x.offers}</span>
+                                </li>
+                            {/each}
+                            {#if c.incoming.length === 0 && c.outgoing.length === 0}
+                                <li class="muted">{t('detail.noConnections')}</li>
+                            {/if}
+                        </ul>
+                    </section>
+                {/each}
             </div>
 
             <h2>{t('detail.vendors')}</h2>
@@ -234,39 +255,7 @@
             </section>
             <section aria-labelledby="history">
                 <h2 id="history">{t('detail.history')}</h2>
-                {#if historyFailure}
-                    <p role="alert">{t(historyFailure)}</p>
-                {:else if history}
-                    <ol class="history">
-                        {#each history.changes as c (`${c.at}${c.target}${c.event}`)}
-                            <li>
-                                <div class="when">{time(c.at)} · {c.actor}</div>
-                                <div>
-                                    <strong>{labels.get(c.target) ?? linkLabels.get(c.target) ?? c.streamType}</strong>
-                                    {c.created ? t('history.created') : c.event.replaceAll('_', ' ')}
-                                </div>
-                                {#if !c.created}
-                                    <ul>
-                                        {#each c.fields as f (f.field)}
-                                            <li>
-                                                {t('history.change', {
-                                                    field: fieldName(f.field),
-                                                    before: valueText(f.before, (v) => labels.get(v)),
-                                                    after: valueText(f.after, (v) => labels.get(v)),
-                                                })}
-                                            </li>
-                                        {/each}
-                                    </ul>
-                                {/if}
-                            </li>
-                        {:else}
-                            <li class="muted">{t('detail.historyNone')}</li>
-                        {/each}
-                    </ol>
-                    {#if history.more}<p class="muted small">{t('detail.historyMore')}</p>{/if}
-                {:else}
-                    <p aria-busy="true">{t('app.loading')}</p>
-                {/if}
+                <ChangeHistory {history} {label} enums={fieldEnums} showTarget title={t('detail.history')} />
             </section>
         {/snippet}
     </DetailLayout>
@@ -319,6 +308,29 @@
         grid-template-columns: 1fr 1fr;
         gap: var(--t-space-5);
     }
+    .connections {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+        gap: var(--t-space-2) var(--t-space-5);
+    }
+    .connections h3 {
+        font-size: var(--t-text-md, 1rem);
+        margin-block: var(--t-space-3) var(--t-space-1);
+    }
+    .connections p {
+        margin-block: 0 var(--t-space-1);
+    }
+    .conn-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .conn-list li {
+        padding-block: 2px;
+    }
+    code {
+        font-size: var(--t-text-sm);
+    }
     .finding {
         border-inline-start: 3px solid var(--t-color-border-strong);
         padding-inline-start: var(--t-space-2);
@@ -330,20 +342,6 @@
         border-color: var(--t-color-warning);
     }
     .finding code {
-        color: var(--t-color-fg-muted);
-        font-size: var(--t-text-sm);
-    }
-    .history {
-        list-style: none;
-        padding: 0;
-        display: grid;
-        gap: var(--t-space-3);
-    }
-    .history ul {
-        margin: var(--t-space-1) 0 0;
-        padding-inline-start: var(--t-space-4);
-    }
-    .when {
         color: var(--t-color-fg-muted);
         font-size: var(--t-text-sm);
     }

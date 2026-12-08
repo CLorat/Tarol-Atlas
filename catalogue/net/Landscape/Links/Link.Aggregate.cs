@@ -2,50 +2,51 @@
 namespace Landscape;
 
 /// <summary>
-/// "Component source needs component target": a dependency, not a network flow. Its id is derived from source, target
-/// and kind, so the same link is always the same stream: a duplicate can't exist, and a removed link comes back as itself.
+/// "Component source needs component target, at its interface": the flow a firewall rule opens (D-18). Its id is derived
+/// from source, interface and kind, so the same link is always the same stream: a duplicate can't exist, and a removed link
+/// comes back as itself. The interface says the protocol, port and transport; `target` is the interface's component.
 /// </summary>
 public partial class Link : AggregateRoot<Link>
 {
     public Id<Component> Source { get; private set; }
     public Id<Component> Target { get; private set; }
+    public Id<Interface> Interface { get; private set; }
     public LinkKind Kind { get; private set; }
     public Option<Purpose> Purpose { get; private set; }
-    public Option<Protocol> Protocol { get; private set; }
-    /// <summary>Where the flow goes on the target, for a firewall rule; empty for a link that is no network flow (a mount, a library).</summary>
-    public Option<Port> Port { get; private set; }
-    public Option<Transport> Transport { get; private set; }
     /// <summary>How the source authenticates, and with which account (D-14, D-15).</summary>
     public Option<Authentication> Authentication { get; private set; }
     public Option<Id<Account>> Account { get; private set; }
     public LinkState State { get; private set; }
 
     /// <summary>The stream id of Link for its key: the same key gives the same stream on every device.</summary>
-    public static Id<Link> IdOf(Id<Component> source, Id<Component> target, LinkKind kind) => Id<Link>.Derive("link", source.Value, target.Value, kind.ToString());
+    public static Id<Link> IdOf(Id<Component> source, Id<Interface> @interface, LinkKind kind) => Id<Link>.Derive("link", source.Value, @interface.Value, kind.ToString());
 
     /// <summary>Begins Link for its key (a command that loads it or starts it).</summary>
-    public static Link Begin(Id<Component> source, Id<Component> target, LinkKind kind)
+    public static Link Begin(Id<Component> source, Id<Interface> @interface, LinkKind kind)
     {
-        var link = new Link(IdOf(source, target, kind));
-        link.Raise(new Started(source, target, kind));
+        var link = new Link(IdOf(source, @interface, kind));
+        link.Raise(new Started(source, @interface, kind));
         return link;
     }
 
     /// <summary>
-    /// Source needs target. Both components must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed);
-    /// a removed one becomes active again, with its history.
+    /// Source needs the component of an active interface: the interface names the target, so the two can't disagree. Source and
+    /// interface must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed); a removed one becomes
+    /// active again, with its history.
     /// </summary>
-    public Result AddLink(Id<Component> source, Id<Component> target, Option<Purpose> purpose, Option<Protocol> protocol, Option<Port> port, Transport? transport, Authentication? authentication, Option<Id<Account>> account)
+    public Result AddLink(Id<Component> source, Option<Purpose> purpose, Authentication? authentication, Option<Id<Account>> account, Interface @interface)
     {
         if (State.RequireTransitionTo(LinkState.Active).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (source == target) return Error.Conflict(LinkErrors.SelfLink);
-        return Raise(new LinkAdded(purpose, protocol, port, transport.ToOption(), authentication.ToOption(), account));
+        if (source == @interface.Component) return Error.Conflict(LinkErrors.SelfLink);
+        if (@interface.State != InterfaceState.Active) return Error.Conflict(LinkErrors.InterfaceNotActive);
+        return Raise(new LinkAdded(@interface.Component, purpose, authentication.ToOption(), account));
     }
 
-    public Result ChangeLink(Option<Purpose> purpose, Option<Protocol> protocol, Option<Port> port, Transport? transport, Authentication? authentication, Option<Id<Account>> account)
+    /// <summary>Where it attaches stays: another interface is another link (remove this one, add that one).</summary>
+    public Result ChangeLink(Option<Purpose> purpose, Authentication? authentication, Option<Id<Account>> account)
     {
         if (State is LinkState.Removed) return Error.Conflict(LinkErrors.LinkRemoved);
-        return Raise(new LinkChanged(purpose, protocol, port, transport.ToOption(), authentication.ToOption(), account));
+        return Raise(new LinkChanged(purpose, authentication.ToOption(), account));
     }
 
     public Result RemoveLink()

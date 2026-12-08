@@ -23,6 +23,23 @@ test('systems: filter by a protection need, sort by components', async ({ page }
     await expect(rows(page)).toHaveCount(8);
 });
 
+test("the model's tabs: a list with fixed filter values", async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('tab', { name: 'Retiring' }).click();
+    // the tab keeps the rows its value picks, and its filter is no choice there
+    expect(await column(page, 1)).toEqual(['Document Archive']);
+    await expect(page.getByLabel('Lifecycle')).toHaveCount(0);
+    await page.getByRole('tab', { name: 'All' }).click();
+    await expect(rows(page)).toHaveCount(8);
+    await expect(page.getByLabel('Lifecycle')).toBeVisible();
+
+    // the active links are the firewall rules (D-18): every link of the seed is active
+    await page.goto('/#/components/links');
+    await page.getByRole('tab', { name: 'Firewall rules' }).click();
+    await expect(rows(page)).toHaveCount(28);
+    await expect(page.getByLabel('State')).toHaveCount(0);
+});
+
 test('components: what a component needs and what needs it', async ({ page }) => {
     await page.goto('/#/components');
     await expect(rows(page)).toHaveCount(29);
@@ -35,7 +52,7 @@ test('components: what a component needs and what needs it', async ({ page }) =>
 });
 
 test('frameworks by major: ended support first', async ({ page }) => {
-    await page.goto('/#/majors');
+    await page.goto('/#/frameworks');
     await expect(rows(page).first()).toContainText('Ended');
     await page.getByLabel('Support').selectOption({ label: 'Ended' });
     for (const support of await column(page, 5)) expect(support).toBe('Ended');
@@ -72,15 +89,18 @@ test('CSV holds exactly the rows shown', async ({ page }) => {
     for (const line of lines.slice(1)) expect(line).toContain('File share');
 });
 
-test('links: where a link reaches its target and how it authenticates', async ({ page }) => {
-    await page.goto('/#/links');
+test('links: the interface a link reaches its target at, and how it authenticates', async ({ page }) => {
+    await page.goto('/#/components/links');
     await expect(rows(page)).toHaveCount(28);
     await page.getByLabel('Authentication').selectOption({ label: 'None (anonymous)' });
     await expect(rows(page)).toHaveCount(1);
     // the names of both ends are the server list's copied columns
     expect(await column(page, 1)).toEqual(['Webshop/shop-api']);
     expect(await column(page, 3)).toEqual(['Webshop/shop-images']);
-    expect(await column(page, 5)).toEqual(['TCP 2049']);
+    // where it attaches: the target's interface, whose protocol, port and transport a firewall rule opens (D-18)
+    expect(await column(page, 4)).toEqual(['nfs']);
+    expect(await column(page, 5)).toEqual(['NFS']);
+    expect(await column(page, 6)).toEqual(['TCP 2049']);
 
     await page.getByLabel('Authentication').selectOption({ label: 'Service account' });
     await page.getByLabel('Search').fill('svc-reporting-etl');

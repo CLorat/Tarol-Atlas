@@ -200,24 +200,12 @@ const dataRoles: readonly VendorRole[] = ['SaasProvider', 'Hosting', 'Support', 
 export function partyFindings(s: Snapshot, today: string): PartyFinding[] {
     const { systems, components, label, links } = names(s);
     const out: PartyFinding[] = [];
-    const accounts = new Map(s.accounts.map((a) => [a.id, a]));
 
     // accounts
     for (const a of s.accounts) {
         if (a.state !== 'Active') continue;
         const system = a.system;
         const uses = links.filter((l) => l.account === a.id);
-        if (a.rotatedOn && a.rotationDays) {
-            const due = addDays(a.rotatedOn, a.rotationDays);
-            if (due < today)
-                out.push({
-                    code: 'account-rotation-overdue',
-                    severity: 'warning',
-                    system,
-                    components: [],
-                    values: { account: a.name, date: due },
-                });
-        }
         if (uses.length === 0)
             out.push({ code: 'account-unused', severity: 'info', system, components: [], values: { account: a.name } });
         const from = sorted(uses.map((l) => components.get(l.source)?.system ?? ''));
@@ -230,33 +218,6 @@ export function partyFindings(s: Snapshot, today: string): PartyFinding[] {
                 values: { account: a.name, systems: from.map((id) => systems.get(id) ?? id).join(', ') },
             });
     }
-    for (const l of links) {
-        if (!l.account) continue;
-        const a = accounts.get(l.account);
-        const source = components.get(l.source);
-        if (!a || !source) continue;
-        const values = { component: label(l.source), target: label(l.target), account: a.name };
-        if (a.state === 'Disabled') {
-            out.push({
-                code: 'link-with-disabled-account',
-                severity: 'warning',
-                system: source.system,
-                components: [l.source, l.target],
-                values,
-            });
-            continue;
-        }
-        const expected = a.kind === 'Service' ? 'ServiceAccount' : 'ApiAccount';
-        if (l.authentication !== expected)
-            out.push({
-                code: 'account-kind-mismatch',
-                severity: 'info',
-                system: source.system,
-                components: [l.source, l.target],
-                values,
-            });
-    }
-
     // certificates: one finding per system it is installed in, so the map counts it there
     for (const c of s.certificates) {
         if (c.state !== 'Active') continue;
@@ -305,27 +266,18 @@ export function partyFindings(s: Snapshot, today: string): PartyFinding[] {
     const vendors = new Map(s.vendors.map((v) => [v.id, v]));
     for (const v of s.vendors) {
         if (v.state !== 'Active') continue;
-        if (v.contractEnds) {
-            if (v.contractEnds < today)
+        // an expired contract is the server's contract-expired (model/findings.tarol)
+        if (v.contractEnds && v.contractEnds >= today) {
+            const by = (v.notice === null ? null : noticeBy(v.contractEnds, v.notice)) ?? v.contractEnds;
+            const days = daysBetween(today, by);
+            if (days >= 0 && days <= noticeWithinDays)
                 out.push({
-                    code: 'contract-expired',
+                    code: 'contract-notice',
                     severity: 'warning',
                     system: null,
                     components: [],
-                    values: { vendor: v.name, date: v.contractEnds },
+                    values: { vendor: v.name, date: by, ends: v.contractEnds, days: String(days) },
                 });
-            else {
-                const by = (v.notice === null ? null : noticeBy(v.contractEnds, v.notice)) ?? v.contractEnds;
-                const days = daysBetween(today, by);
-                if (days >= 0 && days <= noticeWithinDays)
-                    out.push({
-                        code: 'contract-notice',
-                        severity: 'warning',
-                        system: null,
-                        components: [],
-                        values: { vendor: v.name, date: by, ends: v.contractEnds, days: String(days) },
-                    });
-            }
         }
         if (v.dpa || (v.roles.length > 0 && !v.roles.some((r) => dataRoles.includes(r)))) continue;
         const what = sorted([
@@ -369,15 +321,7 @@ export function partyFindings(s: Snapshot, today: string): PartyFinding[] {
     }
     for (const c of s.components) {
         if (c.state !== 'Active') continue;
-        const v = c.vendor ? vendors.get(c.vendor) : undefined;
-        if (v?.state === 'Former')
-            out.push({
-                code: 'vendor-former',
-                severity: 'warning',
-                system: c.system,
-                components: [c.id],
-                values: { vendor: v.name, item: label(c.id) },
-            });
+        // a component's former vendor is the server's vendor-former (model/findings.tarol); a system's is below
         const sys = s.systems.find((x) => x.id === c.system);
         if (c.kind === 'External' && !c.vendor && !sys?.vendor && (sys?.supportBy.length ?? 0) === 0)
             out.push({

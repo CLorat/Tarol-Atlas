@@ -17,6 +17,8 @@ var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new 
     // the history of every item: each event of the four aggregates, field by field (in memory like the store)
     .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>())
     .UseInMemoryAudit()
+    // the findings of the model (model/findings.tarol), read at query time; today is UTC, as the UI reads it
+    .AddFindings(f => f.Add(LandscapeFindings.Rules))
     .AddSecurity(roles => { })
     .AddEndpoints();
 builder.Services.AddLandscapeRules();
@@ -40,6 +42,7 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.MapModules();
 app.MapTarolMe("/api/me");
+app.MapTarolFindings("/api/findings");
 // not in the OpenAPI document (a RequestDelegate endpoint): the app reads it untyped, see ui/src/lib/history.ts
 app.MapAudit("/api/history", "history");
 

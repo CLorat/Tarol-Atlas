@@ -209,7 +209,13 @@ export function definitions(t: Translate, today: string): Lists {
                 sortBy: (r) => `${r.system}/${r.name}`,
                 href: (r) => `#/systems/${r.systemId}`,
             },
-            { key: 'name', header: t('col.name'), text: (r) => r.name, sortBy: (r) => r.name },
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/components/${r.id}`,
+            },
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
             {
                 key: 'state',
@@ -259,6 +265,7 @@ export function definitions(t: Translate, today: string): Lists {
                 header: t('col.framework'),
                 text: (r) => r.framework,
                 sortBy: (r) => `${r.framework} ${r.major}`,
+                href: (r) => `#/frameworks/${r.frameworkId}`,
             },
             { key: 'major', header: t('col.major'), text: (r) => r.major },
             { key: 'category', header: t('col.category'), text: (r) => t(`enum.FrameworkCategory.${r.category}`) },
@@ -307,7 +314,13 @@ export function definitions(t: Translate, today: string): Lists {
         rowKey: (r) => r.id,
         columns: [
             { key: 'system', header: t('col.system'), text: (r) => r.system, sortBy: (r) => `${r.system}/${r.name}` },
-            { key: 'name', header: t('col.name'), text: (r) => r.name, sortBy: (r) => r.name },
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/components/${r.id}`,
+            },
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
             ...protectionColumns<StoreRow>(),
             { key: 'engine', header: t('col.engine'), text: (r) => list(r.engine), wrap: true },
@@ -327,10 +340,11 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
-    // the links as a firewall reads them: who reaches what, on which port and transport, and how it authenticates
+    // the links as a firewall reads them: who reaches what at which interface (its protocol, port and transport, D-18), and
+    // how it authenticates
     const end = (system: string | undefined, name: string | undefined): string => `${system ?? ''}/${name ?? ''}`;
     const endpoint = (r: LinkRow): string =>
-        r.port === null ? '' : `${r.transport ? t(`enum.Transport.${r.transport}`) : ''} ${String(r.port)}`.trim();
+        r.port == null ? '' : `${r.transport ? t(`enum.Transport.${r.transport}`) : ''} ${String(r.port)}`.trim();
     const auth = (v: string): string => t(`enum.Authentication.${v}`);
     const links: ListDefinition<LinkRow> = {
         key: 'links',
@@ -346,12 +360,23 @@ export function definitions(t: Translate, today: string): Lists {
                 sortBy: (r) => `${end(r.sourceSystem, r.sourceName)} ${end(r.targetSystem, r.targetName)}`,
                 href: (r) => `#/systems/${r.sourceSystemId}`,
             },
-            { key: 'kind', header: t('col.kind'), text: (r) => t(`enum.LinkKind.${r.kind}`) },
+            {
+                key: 'kind',
+                header: t('col.kind'),
+                text: (r) => t(`enum.LinkKind.${r.kind}`),
+                href: (r) => `#/components/link-details/${r.id}`,
+            },
             {
                 key: 'target',
                 header: t('col.target'),
                 text: (r) => end(r.targetSystem, r.targetName),
                 sortBy: (r) => end(r.targetSystem, r.targetName),
+            },
+            {
+                key: 'interface',
+                header: t('col.interface'),
+                text: (r) => r.interfaceName ?? '',
+                sortBy: (r) => r.interfaceName ?? '',
             },
             {
                 key: 'protocol',
@@ -409,7 +434,7 @@ export function definitions(t: Translate, today: string): Lists {
         sort: 'name',
         rowKey: (r) => r.id,
         columns: [
-            { key: 'name', header: t('col.name'), text: (r) => r.name },
+            { key: 'name', header: t('col.name'), text: (r) => r.name, href: (r) => `#/accounts/${r.id}` },
             { key: 'kind', header: t('col.kind'), text: (r) => t(`enum.AccountKind.${r.kind}`) },
             {
                 key: 'system',
@@ -471,7 +496,7 @@ export function definitions(t: Translate, today: string): Lists {
         sort: 'expires',
         rowKey: (r) => r.id,
         columns: [
-            { key: 'subject', header: t('col.subject'), text: (r) => r.subject },
+            { key: 'subject', header: t('col.subject'), text: (r) => r.subject, href: (r) => `#/certificates/${r.id}` },
             { key: 'kind', header: t('col.kind'), text: (r) => t(`enum.CertificateKind.${r.kind}`) },
             { key: 'issuer', header: t('col.issuer'), text: (r) => r.issuer },
             {
@@ -536,7 +561,7 @@ export function definitions(t: Translate, today: string): Lists {
         sort: 'name',
         rowKey: (r) => r.id,
         columns: [
-            { key: 'name', header: t('col.name'), text: (r) => r.name },
+            { key: 'name', header: t('col.name'), text: (r) => r.name, href: (r) => `#/vendors/${r.id}` },
             { key: 'roles', header: t('col.roles'), text: (r) => list(r.roles.map((v) => t(`enum.VendorRole.${v}`))) },
             {
                 key: 'contractEnds',

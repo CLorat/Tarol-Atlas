@@ -3,8 +3,9 @@ import type {
     AccountsRow,
     CertificatesRow,
     ComponentDetails,
-    FrameworkDetails,
+    FrameworksRow,
     FrameworkId,
+    InterfacesRow,
     LinksRow,
     SoftwareSystemId,
     SystemsRow,
@@ -34,29 +35,42 @@ export const component = (
     vendor: null,
     state,
 });
+/** A link to the interface `<target>:<at>` (see {@link offered}). */
 export const link = (
     source: string,
     target: string,
     kind: LinksRow['kind'],
     state: LinksRow['state'] = 'Active',
+    at = 'api',
 ): LinksRow => ({
     id: `${source}>${target}`,
     source: source,
     target: target,
+    interface: `${target}:${at}`,
     kind,
     purpose: null,
-    protocol: null,
-    port: null,
-    transport: null,
     authentication: null,
     account: null,
     state,
+    interfaceName: at,
+    protocol: 'HTTPS',
+    port: 443,
+    transport: 'Tcp',
 });
-export const framework = (id: string, name: string, majors: [string, string | null][]): FrameworkDetails => ({
+/** The interface `<component>:<name>`. */
+export const offered = (component: string, name = 'api', state: InterfacesRow['state'] = 'Active'): InterfacesRow => ({
+    id: `${component}:${name}`,
+    name,
+    component,
+    protocol: 'HTTPS',
+    port: 443,
+    transport: 'Tcp',
+    state,
+});
+export const framework = (id: string, name: string, majors: [string, string | null][]): FrameworksRow => ({
     id,
     name,
     category: 'Runtime',
-    website: null,
     majors: majors.map(([version, endOfSupport]) => ({ version, endOfSupport })),
 });
 

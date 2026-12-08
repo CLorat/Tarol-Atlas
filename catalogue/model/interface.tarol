@@ -1,0 +1,86 @@
+context Landscape
+
+/// Where a component can be reached: what it offers on the network (`api`: HTTPS 443/TCP, `sql`: Oracle Net 1521/TCP,
+/// `smb`: SMB 445/TCP). A link attaches to one (D-18), so a firewall rule is the link's source and this interface.
+/// The prototype's `interface <id> { protocol; port; app }` on an element.
+aggregate Interface {
+  component: Component
+  name: InterfaceName
+  /// The application protocol: HTTPS, Oracle Net, SMB, AMQP …
+  protocol: Protocol
+  /// Empty where the component is reached without a port of its own (a SaaS behind a vendor's address, a library).
+  port: Port?
+  transport: Transport?
+  description: Description?
+
+  states
+    Active initial en "Active" de "Aktiv",
+    Removed en "Removed" de "Entfernt"
+
+  /// A name names one interface of its component; a removed interface gives its name up.
+  unique (component, name) ignoring case raises InterfaceNameTaken released in Removed
+  frozen in Removed raises InterfaceRemoved
+
+  event InterfaceAdded {
+    component: Component
+    name: InterfaceName
+    protocol: Protocol
+    port: Port?
+    transport: Transport?
+    description: Description?
+    -> Active
+  }
+  event InterfaceChanged {
+    name: InterfaceName
+    protocol: Protocol
+    port: Port?
+    transport: Transport?
+    description: Description?
+  }
+  event InterfaceRemoved { -> Removed }
+
+  error InterfaceNameTaken conflict en "The component already has an interface of this name." de "Die Komponente hat schon eine Schnittstelle dieses Namens."
+  error InterfaceRemoved conflict en "The interface is removed." de "Die Schnittstelle ist entfernt."
+  error InterfaceOfDecommissioned conflict en "The component is decommissioned; it offers no new interface." de "Die Komponente ist stillgelegt; sie bietet keine neue Schnittstelle an."
+}
+
+/// The component must exist and be active.
+command AddInterface creates Interface {
+  component: Component
+  name: InterfaceName
+  protocol: Protocol
+  port: Port?
+  transport: Transport?
+  description: Description?
+  reads Component at input.component
+  guard componentActive: Component.state == Component.Active raises InterfaceOfDecommissioned
+  emits InterfaceAdded from input
+}
+
+command ChangeInterface on Interface {
+  name: InterfaceName
+  protocol: Protocol
+  port: Port?
+  transport: Transport?
+  description: Description?
+  emits InterfaceChanged from input
+}
+
+/// Links that still attach to it are reported (`link-to-removed-interface`) until they are removed or moved.
+command RemoveInterface on Interface {
+  transitions Active -> Removed
+  emits InterfaceRemoved { }
+}
+
+/// An interface with its component.
+view InterfaceDetails of Interface {
+  shows all
+  related Links by interface en "Links to it" de "Verbindungen dorthin"
+}
+
+/// Every interface: what a component offers (filter component), the points the links and firewall rules attach to.
+list Interfaces of Interface version 1 {
+  columns name sort default, component, component.name as componentName, component.systemName as systemName, protocol, port,
+    transport, state
+  filter component, protocol, transport, state
+}

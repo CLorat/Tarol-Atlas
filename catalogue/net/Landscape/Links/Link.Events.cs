@@ -4,33 +4,28 @@ namespace Landscape;
 public partial class Link
 {
     /// <summary>Written by Begin when AddLink finds no stream for the key; the link becomes active in the same commit.</summary>
-    public sealed record Started(Id<Component> Source, Id<Component> Target, LinkKind Kind) : Event;
+    public sealed record Started(Id<Component> Source, Id<Interface> Interface, LinkKind Kind) : Event;
     private void On(Started e)
     {
         Source = e.Source;
-        Target = e.Target;
+        Interface = e.Interface;
         Kind = e.Kind;
     }
 
-    public sealed record LinkAdded(Option<Purpose> Purpose, Option<Protocol> Protocol, Option<Port> Port, Option<Transport> Transport, Option<Authentication> Authentication, Option<Id<Account>> Account) : Event;
+    public sealed record LinkAdded(Id<Component> Target, Option<Purpose> Purpose, Option<Authentication> Authentication, Option<Id<Account>> Account) : Event;
     private void On(LinkAdded e)
     {
+        Target = e.Target;
         Purpose = e.Purpose;
-        Protocol = e.Protocol;
-        Port = e.Port;
-        Transport = e.Transport;
         Authentication = e.Authentication;
         Account = e.Account;
         State = LinkState.Active;
     }
 
-    public sealed record LinkChanged(Option<Purpose> Purpose, Option<Protocol> Protocol, Option<Port> Port, Option<Transport> Transport, Option<Authentication> Authentication, Option<Id<Account>> Account) : Event;
+    public sealed record LinkChanged(Option<Purpose> Purpose, Option<Authentication> Authentication, Option<Id<Account>> Account) : Event;
     private void On(LinkChanged e)
     {
         Purpose = e.Purpose;
-        Protocol = e.Protocol;
-        Port = e.Port;
-        Transport = e.Transport;
         Authentication = e.Authentication;
         Account = e.Account;
     }

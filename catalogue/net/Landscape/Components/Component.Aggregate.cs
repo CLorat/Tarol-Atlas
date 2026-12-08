@@ -96,4 +96,7 @@ public partial class Component : AggregateRoot<Component>
         if (!(confidentiality is null && integrity is null && availability is null || reason.IsSome)) return Invalid.Field("reason", ComponentErrors.AssessmentReasonMissing);
         return Raise(new Assessed(confidentiality.ToOption(), integrity.ToOption(), availability.ToOption(), reason));
     }
+
+    /// <summary>The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.</summary>
+    public IReadOnlyList<Id<Framework>> UsesFrameworks => [.. Frameworks.Select(u => u.Framework)];
 }

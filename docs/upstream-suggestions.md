@@ -39,6 +39,16 @@ around inside the frameworks.
    that records who changed something must call userinfo. Atlas does it once per user with a ten-minute cache
    (`Auth/UserInfo.cs`, on `JwtBearerEvents.OnTokenValidated`). If `Tarol.Security.Zitadel` resolves the user's display
    name, Atlas would use that instead.
+7. **An optional enum in a list row makes the enum nullable everywhere.** A generated list row writes an optional enum
+   column as C# `T?` (`ProtectionNeed? Confidentiality`), and ASP.NET's OpenAPI adds `null` to the shared enum component
+   (`ProtectionNeed: { enum: [Normal, High, VeryHigh, null] }`). tarol-codegen then types every `ProtectionNeed` as
+   `… | null`, also the required ones (a system's needs), so the catalogue's `Record<ProtectionNeed, number>` and every
+   lookup stop compiling [verified] (0.1.0-preview.19: the catalogue's Components list with `confidentiality` as a column).
+   `Authentication`, `Credential` and `Transport` already carry the `null` the same way (the Links and Accounts rows),
+   unnoticed because nothing keys a record by them. Views don't: `Option<T>` is written in place as `oneOf: [{type: null},
+   {$ref: T}]` (`OpenApiEmitter.cs`, `Optional`). Suggestion: the same for a `Nullable<TEnum>` property (in place, the
+   component left as it is). The catalogue reads each component's details for its own needs meanwhile (`load.ts`), instead
+   of the Components list's columns.
 
 ## Tarol-Svelte
 
@@ -65,3 +75,84 @@ around inside the frameworks.
 6. **The Zitadel preset asks for no `profile`/`email` scope.** Zitadel's access tokens carry no name; a backend that shows
    who changed something reads it from userinfo, which answers only what the token's scopes allow. Atlas adds `profile` and
    `email` through the preset's `scopes` option. Suggestion: mention it in the preset's docs (or a `profile: true` option).
+7. **A type for a list's row, findings included.** `tarol-codegen` writes `GET /findings`'s item inline in the read's
+   return type (`Page<{ code: …; severity: …; aggregate: …; id: string; values: … }>`) and exports no name for it, so the
+   catalogue declares a structural `ReportedFinding` of its own to keep them in its snapshot. [verified] in
+   `catalogue/ui/src/lib/api.ts` (0.1.0-preview.16). Suggestion: export `<Operation>Row` for every list operation. **Still open** in 0.1.0-preview.19: the item is still
+   inline in `api.ts` [verified]; tarol-components exports a `Finding` now, but with `severity: string`, so the catalogue's
+   typed mapping keeps `ReportedFinding`.
+8. **The model's commands on a page of one's own.** ScreenList and ScreenDetail offer the screen's creating and changing
+   commands, but a page that replaces them (`pages`, `routes`) has no part for that: the catalogue keeps its computed lists
+   and its system page, and wrote `ScreenCommands.svelte` (116 lines: buttons or a menu, a Dialog with CommandForm, the id
+   parameter found as ScreenDetail finds it, a label from the request's words because `humanize` isn't exported).
+   [verified] with 0.1.0-preview.16. Suggestion: export the action menu and the create buttons as one component
+   (`ScreenActions read="…" id view`), and `humanize`/`text`. **Still open** in 0.1.0-preview.19: `index.ts` exports
+   `createActions`/`changeActions` but no action part, nor `humanize` or `text` [verified by reading]; ScreenCommands
+   stays (114 lines).
+9. **A change form doesn't open when the view holds a list.** `initialInput` copied the view with `structuredClone`, which
+   refuses the Svelte proxy `query` keeps its value in: on the generated details "Set certificate installations", "Change
+   vendor" and "Set vendor certifications" threw `DataCloneError` and opened nothing. [verified] in the running catalogue
+   (0.1.0-preview.16). **Done** in tarol-svelte 0.1.0-preview.17 (CLorat/Tarol-Svelte#83): the three forms open in the
+   catalogue on preview.17, and `ScreenCommands` passes the view as it is again [verified].
+10. **A reference inside a record shows as its id.** The generated component detail shows `frameworks` (a list of
+    `FrameworkUse { framework, major }`) as `Framework: 01a24c57-…; Major: 6`: `formatValue` names a reference only at the
+    top level. The catalogue overrides `values['componentDetails.frameworks']` with the snapshot's names. [verified]
+    (0.1.0-preview.16). Suggestion: name references inside records and lists of records from the shapes. **Done** in tarol-svelte
+    0.1.0-preview.19 (`RecordTable`, the codegen's record names): the detail shows the frameworks as a table, each
+    framework by name and linked; the catalogue's override is gone [verified] (e2e).
+11. **A pre-filled reference picker shows no name; a list's chips come before its label.** In "Set system vendors" the
+    vendor picker has the system's vendor selected (`aria-selected`) but an empty text box, and the chosen supporting
+    vendors are listed above the "Support by" label. [verified] in the DOM of the running catalogue (0.1.0-preview.16).
+    **Still open** in 0.1.0-preview.19: the same form shows Nordwerk Software `aria-selected` with an empty text box, and
+    the chips' list before the label [verified] (DOM of the running catalogue). The list of references is also marked
+    "(required)" though an empty list is valid.
+12. **Graph nodes have no ports.** tarol-components' `Graph` draws a node as one box and an edge from box to box. A
+    landscape's link attaches to one interface of its target (Atlas D-18), so the catalogue draws its own diagram
+    (`catalogue/ui/src/lib/ConnectionsDiagram.svelte`, layout in `connections.ts`: columns, points on a box's left edge,
+    lanes above the boxes for an edge that skips a column). Suggestion: named ports on a node, an edge to a port.
+13. **A reference picker doesn't follow a value set by another input.** When the catalogue's `interface` input sets
+    `form.values.target`, the default reference picker for `target` keeps an empty text box although the value is set and
+    the command succeeds [verified] (0.1.0-preview.17, e2e). The catalogue shows `target` through its own input
+    (`InterfacePicker` with `show="target"`). Suggestion: the picker shows the label of its current value, however it
+    was set (related to 11). **Still open** in 0.1.0-preview.19 [verified by reading]: ReferenceField binds the value
+    through the form, but the Combobox shows no text for a value it didn't choose (as in 11). **No longer needed by the
+    catalogue**: AddLink takes its target from the interface (model), so the form has no `target` and `InterfacePicker`
+    lost its target mode.
+14. **A path value named by a reserved word.** `tarol-codegen` wrote `({ interface }) => …` for an aggregate named
+    `Interface`, which doesn't parse. Fixed in Tarol-Svelte on `claude/inspiring-newton-c8cinr` (d52a3af, with a test that
+    fails without it), in pull request #84. **Done** in tarol-svelte 0.1.0-preview.19: the catalogue's `api.ts` is
+    generated by the released `@clorat/tarol-codegen` [verified].
+15. **Two related lists of one list break a detail page.** ScreenDetail renders a view's related lists in
+    `{#each related as r (r.request)}`; a view with two related lists of one list (`related Links by source` and `related
+    Links by target`) has two entries with the same key, Svelte throws `each_key_duplicate` and the detail shows no fields at
+    all [verified] in the running catalogue (0.1.0-preview.19, the page error in the browser). Suggestion: key them by
+    `request` and `column`. The catalogue keeps one related list per list on a view meanwhile; the labels collide in
+    Tarol-Language too (`catalogue/docs/upstream/tarol-language-09-related-by-two-columns.md`).
+16. **ListScreen takes no tabs.** The model's tabs (`tab "firewall" Links where state = Active`, D-44) reach only ScreenList,
+    over a server list. A page that computes its rows (the catalogue's Systems, Links and Certificates, `pages` of ScreenApp)
+    renders ListScreen, which has no tabs, so `LandscapeList.svelte` reads the read's `tabs` from `app` and draws tarol-design's
+    `Tabs` itself, keeping a tab's rows through the filter of the same key (about 25 lines) [verified] (e2e, fails when the
+    tab's values are ignored). Suggestion: `tabs` on ListScreen (the manifest's `ListTabModel`s; over `rows` a tab keeps a
+    row when the filter of that key has the value, over a `list` it goes into the query) so ScreenList and a page of one's own
+    share it.
+17. **An app's own navigation entries can't join a group.** ScreenApp renders `nav` (the app's `<li>` entries) before the
+    model's screens and their groups (`navigation group "Landscape"`). The catalogue's map and findings belong at the top,
+    but its "Databases and shares" page belongs to the Landscape group beside Systems and Components, and stays above the
+    groups instead [verified] (e2e, 0.1.0-preview.19). Suggestion: an entry of `routes` or `nav` names its group (e.g.
+    `navGroups: { Landscape: snippet }`, rendered after the group's screens).
+18. **The findings page shows only the server's findings.** ScreenApp's `findings` option and `Findings` read
+    `requests.tarolFindings` and nothing else. The catalogue reports 10 findings from the model and 13 it computes in the
+    browser because the language can't say them yet (`catalogue/docs/model.md`, "Reported": a reverse question (N-23), a
+    reference in a list's element, months, one code about two aggregates). With `findings` the page and its count would
+    drop those 13, among them both errors the seed has (`certificate-expired`, `unknown-major`): the count, errors by
+    default, would read 0 [verified by reading] `Findings.svelte` and `ScreenApp.svelte` (0.1.0-preview.19). The
+    catalogue keeps its own page (filters by severity, code and system, CSV) and its nav entry. Suggestion: `extra` on
+    `Findings` and on `FindingsPage`: findings of the same shape (`code`, `severity`, `aggregate`, `id`, `values`, a
+    message under `finding.<code>`) that the app computes, merged into the list in the backend's order and counted with
+    the rest; or a `filter`/`code` per finding so an app can add its own. Without either the catalogue moves to it only
+    when all 23 are in the model.
+19. **A related list shows every column of its list.** On a framework's page the related Components list repeats what the
+    page fixes and what only serves the filter (`usesFrameworks`, "Uses frameworks: PostgreSQL" on every row), and shows a
+    record column inline ("Framework: PostgreSQL; Major: 16") [verified] (screenshot `framework-postgresql.png`,
+    0.1.0-preview.19). Suggestion: leave out the fixed column and derived filter columns in a related list, or let the
+    model name a related list's columns (a Tarol-Language question as well).

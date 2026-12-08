@@ -1,0 +1,14 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+  <!--
+    Development only: the catalogue (catalogue/) on one machine under Aspire: Landscape.Host on the in-memory store, seeded
+    with the example landscape and signed in as the development user, and the catalogue UI's dev server. No containers, so
+    no Docker. The two run as executables (`dotnet run`, `pnpm dev`) because the catalogue restores Tarol from its own feed
+    (catalogue/net/nuget.config). Not in Tarol.Atlas.slnx.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>tarol-atlas-catalogue-apphost</UserSecretsId>
+    <!-- Aspire's orchestrator serializes with reflection; the root props turn that off for the product (AOT-ready). -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+</Project>

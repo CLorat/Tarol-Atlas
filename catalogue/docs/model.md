@@ -9,7 +9,8 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 |---|---|---|---|
 | **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
-| **Link** | source, target (components), kind, purpose?, protocol?, port?, transport?, authentication?, account?; id derived from source + target + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
+| **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description? | Active → Removed | AddInterface, ChangeInterface, RemoveInterface |
+| **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
 | **Account** (D-15) | name (unique), kind (service, API), system?, directory?, owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
 | **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
@@ -73,37 +74,42 @@ per-command state guards; `UnlinkSystemDocumentation` and `DropFramework`, which
 (`RetiredSystemIsFrozen`). A disabled account and a former vendor are not frozen: they may still be renamed and edited,
 only rotating a credential or changing a contract is refused **[verified by model tests]**.
 
-Reported (computed over the read models, application code):
+Reported. **Server** (S): declared in `model/findings.tarol`, evaluated by the server at `GET /api/findings` with today as a
+parameter, and tested in the model's tests (`then finding … at …`). **UI** (U): computed over the read models in
+`ui/src/lib/findings.ts` and `parties.ts`, because the model can't say them yet (the last column of each says why):
 
-| Code | Severity | When |
-|---|---|---|
-| `component-of-retired-system` | warning | an active component's system is retired |
-| `component-of-retiring-system` | info | an active component's system is retiring |
-| `link-to-retired` | warning | an active component needs a decommissioned component or one of a retired system |
-| `link-of-decommissioned` | warning | an active link's source is decommissioned (until N-8 removes them) |
-| `link-to-retiring` | info | an active component of another system needs a component of a retiring system |
-| `major-out-of-support` | warning | an active component uses a major past its end of support |
-| `major-support-ending` | info | … within 180 days |
-| `unknown-major` | error | a component uses a major its framework doesn't list |
-| `unused-database`, `unused-share` | warning | an active database or share no active component needs |
-| `database-without-engine` | info | a database uses no framework of category database engine |
-| `account-rotation-overdue` | warning | an active account's last change plus its rotation days is past |
-| `account-unused` | info | an active account no active link uses |
-| `shared-account` | warning | active links of more than one system use the same account |
-| `link-with-disabled-account` | warning | an active link names a disabled account |
-| `account-kind-mismatch` | info | a link says "API account" for a service account or the other way round |
-| `certificate-expired` | error | an active certificate is past its expiry; one per system it is installed in |
-| `certificate-expiring` | warning (manual renewal), info (automatic) | … within 30 days |
-| `certificate-unused` | info | an active certificate, not an authority, installed nowhere and used by no account |
-| `contract-expired` | warning | an active vendor's contract has ended |
-| `contract-notice` | warning | the last day to give notice (end minus notice period, calendar months like the prototype) is within 90 days |
-| `vendor-without-dpa` | warning | a vendor that sees data (SaaS, hosting, support, contractor, or no role given) of a system or component with high or very high confidentiality has no data processing agreement |
-| `vendor-former` | warning | a live system or active component still names a former vendor |
-| `saas-without-vendor` | warning | an active external component has no vendor, and neither has its system |
+| Code | Severity | When | Where |
+|---|---|---|---|
+| `component-of-retired-system` | warning | an active component's system is retired | S |
+| `component-of-retiring-system` | info | an active component's system is retiring | S |
+| `link-to-retired` | warning | an active component needs a decommissioned component or one of a retired system | S |
+| `link-of-decommissioned` | warning | an active link's source is decommissioned (until N-8 removes them) | S |
+| `link-to-retiring` | info | an active component of another system needs a component of a retiring system | S |
+| `major-out-of-support` | warning | an active component uses a major past its end of support | U: a date in the referenced framework's majors |
+| `major-support-ending` | info | … within 180 days | U: the same |
+| `unknown-major` | error | a component uses a major its framework doesn't list | U: the referenced framework's majors |
+| `unused-database`, `unused-share` | warning | an active database or share no active component needs | U: a reverse question (N-23) |
+| `database-without-engine` | info | a database uses no framework of category database engine | U: a reference in a list's element |
+| `account-rotation-overdue` | warning | an active account's last change plus its rotation days is past | S |
+| `account-unused` | info | an active account no active link uses | U: a reverse question (N-23) |
+| `shared-account` | warning | active links of more than one system use the same account | U: a reverse question (N-23) |
+| `link-with-disabled-account` | warning | an active link names a disabled account | S |
+| `account-kind-mismatch` | info | a link says "API account" for a service account or the other way round | S |
+| `certificate-expired` | error | an active certificate is past its expiry; one per system it is installed in | U: "in use" reads the installed components' state (a list's elements), one per system |
+| `certificate-expiring` | warning (manual renewal), info (automatic) | … within 30 days | U: the same |
+| `certificate-unused` | info | an active certificate, not an authority, installed nowhere and used by no account | U: a reverse question (N-23) |
+| `link-to-removed-interface` | warning | an active link attaches to an interface its target no longer offers (D-18) | S |
+| `interface-unused` | info | an active interface of an active component that no active link of an active source reaches | U: a reverse question (N-23) |
+| `contract-expired` | warning | an active vendor's contract has ended | S |
+| `contract-notice` | warning | the last day to give notice (end minus notice period, calendar months like the prototype) is within 90 days | U: a notice period written as text (`3m`) |
+| `vendor-without-dpa` | warning | a vendor that sees data (SaaS, hosting, support, contractor, or no role given) of a system or component with high or very high confidentiality has no data processing agreement | U: transitive over systems and components |
+| `vendor-former` | warning | a live system or active component still names a former vendor | S for components; U for systems (one code, one aggregate: N-24) |
+| `saas-without-vendor` | warning | an active external component has no vendor, and neither has its system | U: the system's `supportBy` is a list |
 
 On the seed (2026-12-05): 2× component-of-retired-system, 3× component-of-retiring-system, 1× link-to-retired,
 1× link-to-retiring, 12× major-out-of-support, 1× unused-share **[verified]**: `ui/src/lib/findings.ts` over the seeded
-host gives exactly the counts written here by hand before. Each rule has a unit test (`findings.test.ts`). With D-15 … D-17
+host gives exactly the counts written here by hand before, and the same counts since 10 of the rules moved to the server
+(the map's and the detail's end-to-end tests; without the server's findings they fail) **[verified]**. With D-15 … D-17
 the seed adds 2× account-rotation-overdue (`svc-shop-api`, `svc-wms`), 1× certificate-expired (`archive.corp.example`),
 4× certificate-expiring (`*.corp.example` on CRM, ERP, Reporting, Warehouse), 1× contract-expired (Archivium),
 2× contract-notice (Payflow, Rhein IT Services), 1× vendor-without-dpa (Rhein IT Services: CRM, ERP), 1× vendor-former
@@ -188,6 +194,41 @@ hosting, support, supplier, contractor), the contract (end, notice period as `30
 processing agreement is signed, certifications. A former vendor keeps its history. Which systems and components a vendor
 makes or supports is on the system and the component, so the vendor's list derives it.
 
+**D-18 A link attaches to an interface of its target** (owner, 2026-12-06: "the components of a system will have the
+connections, and those should be linked to the other part. and they should 'attach' to the kind of connection point";
+"we still need to say link uses this point, cause we want to derive firewall rules from it"). A component offers
+interfaces, each a name unique in the component (`https`, `sql`), the application protocol and, for a network flow, port and
+transport. A link names the interface it reaches instead of its own protocol, port and transport (D-14's three fields move
+to the interface), so one firewall rule per active link follows from the Links list: source, target, the interface's
+protocol, port and transport (copied columns). AddLink takes no target: the link's target is the interface's component
+(`target <- Interface.component`, since step 4j; before, a target of another component was refused with
+`Link.InterfaceOfOtherComponent`, an error that can't happen any more), and the interface must be active
+(`Link.InterfaceNotActive`); a component that is decommissioned gets no new
+interface (`Interface.InterfaceOfDecommissioned`). The link's key is source + interface + kind (the target follows from the
+interface). The stored shapes of `link.started`, `link_added` and `link_changed` changed: the owner chose to reset Link's
+entries in the lock, as for D-8; nothing is stored durably yet. The seed has 17 interfaces; every one is reached, so
+`interface-unused` reports none on it **[verified by reading the seed]**.
+
+A system's page shows its connections twice: a diagram (`ConnectionsDiagram.svelte`, laid out by `connections.ts`) with
+its components as boxes, the interfaces they offer as points on their left edge, the components of other systems that
+reach it on the left and those it reaches on the right, each active link a line from its source to the interface it
+attaches to (a line that skips a column runs in a lane above the boxes); and per component a list of what it offers,
+what reaches it and what it reaches, each other end linked to its page. The Add link form names interfaces with their
+component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks no target.
+
+**Screens (step 4j, Tarol-Language D-43 … D-45).** The screens are grouped in the navigation: Landscape (systems,
+components, frameworks), Operations (accounts, certificates), Parties (vendors); the map, the findings and the databases
+and shares stay above the groups (an app's own entries can't join one, upstream Svelte 17). Tabs: Retiring systems, the
+firewall rules (the active links) and the certificates in use; the three lists are computed pages, so `LandscapeList`
+shows the model's tabs over its rows (Svelte 16). Related lists on the generated details: a component's interfaces, what
+it needs and its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a
+vendor makes or provides (systems, components); a framework's users (the Components list's derived `usesFrameworks`).
+One related list per list and view: two (a component's needs and needed-by, a vendor's systems and supported systems)
+share one text and break the page (upstream [Language 09](upstream/tarol-language-09-related-by-two-columns.md), Svelte
+15). Row commands: DropFramework on a component's frameworks, SetEndOfSupport and RemoveMajor on a framework's majors.
+The system page is the catalogue's own (inherited needs, the connections diagram, findings, history), so it uses none of
+these. The findings page stays the catalogue's: tarol-components' `Findings` shows only the server's 10 (Svelte 18).
+
 Every new single reference is checked to exist when written (`reads X at input.x` on an optional input, Tarol-Net
 0.1.0-preview.14's `[Read] Option<Id<X>>`, [request 06](upstream/tarol-net-06-read-optional.md)): a link's account, an
 account's system and certificate, a system's and a component's vendor. None is fine; an unknown id is 422 `X.NotFound`
@@ -213,13 +254,18 @@ from its snapshot, because protection inheritance and the findings need the whol
 | [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | **done**: `[From<TRow>]` in Tarol-Net 0.1.0-preview.13, `system.name` in Tarol-Language D-34; used by the Links list |
 | Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
 | [Tarol-Net 04](upstream/tarol-net-04-history.md) | the change log shows memberless events (lifecycle steps), is in the OpenAPI document, takes several targets | **done** in Tarol-Net 0.1.0-preview.13: lifecycle steps in the history, rows typed by the generated `AuditRow`, one request for up to 100 targets (written by hand: Tarol-Svelte 03, Tarol-Net 05) |
-| [Tarol-Svelte 03](upstream/tarol-svelte-03-array-query.md) | an array query value sent as repeated keys | **done** in Tarol-Svelte 0.1.0-preview.14: the lists filter vendors by role, systems by supporting vendor, certificates by component on the server (`?roles=Support&roles=Hosting` **[verified]**); `history.ts` still writes `target=a&target=b` itself until Tarol-Net 05 item 1 makes `target` an array in the document |
+| [Tarol-Svelte 03](upstream/tarol-svelte-03-array-query.md) | an array query value sent as repeated keys | **done** in Tarol-Svelte 0.1.0-preview.14: the lists filter vendors by role, systems by supporting vendor, certificates by component on the server (`?roles=Support&roles=Hosting` **[verified]**); the history sends its targets as the generated array since Tarol-Net 0.1.0-preview.15 (`changeHistory`) |
 | [Tarol-Net 05](upstream/tarol-net-05-openapi-details.md) | the history's `target` as an array, a copied column required in the row schema, items of a list of ids | item 3 (list-of-ids items) **done** in Tarol-Net 0.1.0-preview.14; item 1 (history `target` as an array) merged in CLorat/Tarol-Net#161, in the next preview; item 2 open |
 | [Tarol-Net 06](upstream/tarol-net-06-read-optional.md) (N-21) | `[Read]` on an optional reference | **done** in Tarol-Net 0.1.0-preview.14 (CLorat/Tarol-Net#160, published) and Tarol-Language (`reads` at an optional input); the catalogue reads its optional references |
 | Tarol-Language D-36 | `emits E from input`: an event takes the same-name inputs, written mappings win | **done**, on Tarol-Language main (CLorat/Tarol-Language#7): 38 `emits` use it, 102 `f <- input.f` lines gone; the generated code is byte-identical **[verified]** |
 | Tarol-Language D-37 | `@clorat/tarol` on GitHub Packages: the CLI and the skill, in lockstep with Tarol-Net; `generate` writes the skill to `.claude/skills` | **done** in Tarol-Language (PR open), unreleased: the catalogue installs it from `package.json`; generated with a local pack, net/ and ui/ unchanged byte for byte, the skill written **[verified]**. After the first release: `npm install` to commit `package-lock.json`, and `npm ci && npm run model:verify` in CI |
-| [Tarol-Language 06](upstream/tarol-language-06-findings.md) | findings declared in the model (`finding code severity about X when …`), evaluated by the server, typed in OpenAPI | open: prompt written for a separate session; reverse questions need Tarol-Net 07 |
-| [Tarol-Svelte 05](upstream/tarol-svelte-05-change-history.md) | a `ChangeHistory` component and loader over Tarol.Audit: many targets, paging, grouping into events, labels from messages | open: prompt written for a separate session |
+| [Tarol-Language 06](upstream/tarol-language-06-findings.md) | findings declared in the model (`finding code severity about X when …`), evaluated by the server, typed in OpenAPI | **done** in Tarol-Language 0.1.0-preview.15 (D-39), but only 8 of the 23 catalogue findings can be written and built: see 08 |
+| [Tarol-Language 08](upstream/tarol-language-08-findings-gaps.md) | what the catalogue's findings need from `finding`: a generator bug (a reference through a list item builds no C#), codes with keywords, `names` through a checked optional reference, durations from fields, months, generated rollups | **done** in Tarol-Language 0.1.0-preview.16 (Tarol-Language#15): 10 findings are in the model; 13 stay in the UI, each for a reason in the table above. findings.ts and parties.ts lose 87 lines of rules and gain 58 of mapping, the loader and its type 14 (−15 net), the bundle gains 0.9 kB raw (0.06 kB gzip: the typed findings route) |
+| [Tarol-Language 09](upstream/tarol-language-09-related-by-two-columns.md) | two related lists of one list on a view (a component's needs and needed-by): one message id for both | open (0.1.0-preview.19); one related list per list meanwhile |
+| [Tarol-Language 10](upstream/tarol-language-10-rollups.md) | rollup columns in lists and reverse questions in findings, generating Tarol-Net's `[Count]`/`[Collect]` (N-23): every column `lists.ts` computes from referring rows, the 6 findings that wait for it | open; `lists.ts` stays. Rechecked on 0.1.0-preview.19: `tarol check` still refuses all 13 UI findings (a list through a copy, a reference in a list's element, `days` of a text, reverse questions) **[verified]** |
+| [Tarol-Svelte 05](upstream/tarol-svelte-05-change-history.md) | a `ChangeHistory` component and loader over Tarol.Audit: many targets, paging, grouping into events, labels from messages | **done** in Tarol-Svelte 0.1.0-preview.15; the system page uses `changeHistory` and `ChangeHistory` (`history.ts` and its test deleted, −217 lines; main chunk +2.9 kB gzip) |
+| [Tarol-Language 07](upstream/tarol-language-07-field-labels.md) | texts for a field of an enum or reference type (`confidentiality`, `system`, `source`) | open; meanwhile 34 `field.*` texts in `ui/src/lib/messages.ts`, English only |
+| [Tarol-Svelte 06](upstream/tarol-svelte-06-history-numbers.md) | the history groups a port's digits ("5,432") | open; shown as it is meanwhile |
 | [Tarol-Svelte 04](upstream/tarol-svelte-04-generated-screens.md) | generated screens, navigation and command forms from the model's screens and the OpenAPI document, with overrides | open: prompt written for a separate session |
 | [Tarol-Net 07](upstream/tarol-net-07-rollup-columns.md) | list columns computed from the rows that reference a row (count, collect): a system's active components, a component's needs and needed-by, a major's users | open: prompt written for a separate session |
 | Tarol-Language D-35 | frozen states: one `frozen in S raises E` per aggregate instead of a state guard per command, `unfreezes` on the commands that may run there | **done**, on Tarol-Language main (CLorat/Tarol-Language#7): SoftwareSystem, Component, Certificate and Link are frozen; 17 guards gone; 38 model tests, three fail without the system's frozen line **[verified]** |

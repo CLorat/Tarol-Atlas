@@ -12,7 +12,16 @@
           "operation": "Systems",
           "request": "systems",
           "aggregate": "SoftwareSystem",
-          "route": "/systems"
+          "route": "/systems",
+          "tabs": [
+            {
+              "key": "retiring",
+              "label": "tab.SystemsScreen.retiring",
+              "query": {
+                "state": "Retiring"
+              }
+            }
+          ]
         },
         {
           "kind": "view",
@@ -106,7 +115,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Landscape"
       }
     },
     {
@@ -131,10 +141,33 @@
         },
         {
           "kind": "list",
+          "operation": "Interfaces",
+          "request": "interfaces",
+          "aggregate": "Interface",
+          "route": "/components/interfaces"
+        },
+        {
+          "kind": "view",
+          "operation": "InterfaceDetails",
+          "request": "interfaceDetails",
+          "aggregate": "Interface",
+          "route": "/components/interface-details/:id"
+        },
+        {
+          "kind": "list",
           "operation": "Links",
           "request": "links",
           "aggregate": "Link",
-          "route": "/components/links"
+          "route": "/components/links",
+          "tabs": [
+            {
+              "key": "firewall",
+              "label": "tab.ComponentsScreen.firewall",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
         },
         {
           "kind": "view",
@@ -209,6 +242,27 @@
           "kind": "change"
         },
         {
+          "operation": "AddInterface",
+          "request": "addInterface",
+          "label": "command.AddInterface",
+          "aggregate": "Interface",
+          "kind": "create"
+        },
+        {
+          "operation": "ChangeInterface",
+          "request": "changeInterface",
+          "label": "command.ChangeInterface",
+          "aggregate": "Interface",
+          "kind": "change"
+        },
+        {
+          "operation": "RemoveInterface",
+          "request": "removeInterface",
+          "label": "command.RemoveInterface",
+          "aggregate": "Interface",
+          "kind": "change"
+        },
+        {
           "operation": "AddLink",
           "request": "addLink",
           "label": "command.AddLink",
@@ -242,7 +296,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Landscape"
       }
     },
     {
@@ -308,7 +363,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Landscape"
       }
     },
     {
@@ -388,7 +444,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Operations"
       }
     },
     {
@@ -402,7 +459,16 @@
           "operation": "Certificates",
           "request": "certificates",
           "aggregate": "Certificate",
-          "route": "/certificates"
+          "route": "/certificates",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.CertificatesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
         },
         {
           "kind": "view",
@@ -454,7 +520,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Operations"
       }
     },
     {
@@ -541,7 +608,8 @@
         "viewer"
       ],
       "navigation": {
-        "hidden": false
+        "hidden": false,
+        "group": "Parties"
       }
     }
   ],
@@ -552,7 +620,14 @@
       "references": {
         "certificate": "Certificate",
         "system": "SoftwareSystem"
-      }
+      },
+      "related": [
+        {
+          "request": "links",
+          "column": "account",
+          "label": "related.AccountDetails.Links"
+        }
+      ]
     },
     "accounts": {
       "kind": "list",
@@ -583,7 +658,14 @@
       "aggregate": "Certificate",
       "references": {
         "installedOn": "Component"
-      }
+      },
+      "related": [
+        {
+          "request": "accounts",
+          "column": "certificate",
+          "label": "related.CertificateDetails.Accounts"
+        }
+      ]
     },
     "certificates": {
       "kind": "list",
@@ -608,7 +690,34 @@
       "references": {
         "system": "SoftwareSystem",
         "vendor": "Vendor"
-      }
+      },
+      "rowActions": [
+        {
+          "field": "frameworks",
+          "request": "dropFramework",
+          "fill": {
+            "framework": "framework",
+            "major": "major"
+          }
+        }
+      ],
+      "related": [
+        {
+          "request": "interfaces",
+          "column": "component",
+          "label": "related.ComponentDetails.Interfaces"
+        },
+        {
+          "request": "links",
+          "column": "source",
+          "label": "related.ComponentDetails.Links"
+        },
+        {
+          "request": "certificates",
+          "column": "installedOn",
+          "label": "related.ComponentDetails.Certificates"
+        }
+      ]
     },
     "components": {
       "kind": "list",
@@ -617,33 +726,100 @@
         "name",
         "system",
         "systemName",
+        "systemState",
         "kind",
+        "vendor",
+        "frameworks",
+        "usesFrameworks",
         "state"
       ],
       "references": {
-        "system": "SoftwareSystem"
+        "system": "SoftwareSystem",
+        "usesFrameworks": "Framework",
+        "vendor": "Vendor"
       },
       "copies": {
-        "systemName": "system"
+        "systemName": "system",
+        "systemState": "system"
       }
     },
     "frameworkDetails": {
       "kind": "view",
-      "aggregate": "Framework"
+      "aggregate": "Framework",
+      "rowActions": [
+        {
+          "field": "majors",
+          "request": "setEndOfSupport",
+          "fill": {
+            "version": "version"
+          }
+        },
+        {
+          "field": "majors",
+          "request": "removeMajor",
+          "fill": {
+            "version": "version"
+          }
+        }
+      ],
+      "related": [
+        {
+          "request": "components",
+          "column": "usesFrameworks",
+          "label": "related.FrameworkDetails.Components"
+        }
+      ]
     },
     "frameworks": {
       "kind": "list",
       "aggregate": "Framework",
       "columns": [
         "name",
-        "category"
+        "category",
+        "majors"
       ]
+    },
+    "interfaceDetails": {
+      "kind": "view",
+      "aggregate": "Interface",
+      "references": {
+        "component": "Component"
+      },
+      "related": [
+        {
+          "request": "links",
+          "column": "interface",
+          "label": "related.InterfaceDetails.Links"
+        }
+      ]
+    },
+    "interfaces": {
+      "kind": "list",
+      "aggregate": "Interface",
+      "columns": [
+        "name",
+        "component",
+        "componentName",
+        "systemName",
+        "protocol",
+        "port",
+        "transport",
+        "state"
+      ],
+      "references": {
+        "component": "Component"
+      },
+      "copies": {
+        "componentName": "component",
+        "systemName": "component"
+      }
     },
     "linkDetails": {
       "kind": "view",
       "aggregate": "Link",
       "references": {
         "account": "Account",
+        "interface": "Interface",
         "source": "Component",
         "target": "Component"
       }
@@ -658,11 +834,13 @@
         "target",
         "targetName",
         "targetSystem",
-        "kind",
-        "purpose",
+        "interface",
+        "interfaceName",
         "protocol",
         "port",
         "transport",
+        "kind",
+        "purpose",
         "authentication",
         "account",
         "accountName",
@@ -670,15 +848,20 @@
       ],
       "references": {
         "account": "Account",
+        "interface": "Interface",
         "source": "Component",
         "target": "Component"
       },
       "copies": {
         "accountName": "account",
+        "interfaceName": "interface",
+        "port": "interface",
+        "protocol": "interface",
         "sourceName": "source",
         "sourceSystem": "source",
         "targetName": "target",
-        "targetSystem": "target"
+        "targetSystem": "target",
+        "transport": "interface"
       }
     },
     "systemDetails": {
@@ -713,7 +896,19 @@
     },
     "vendorDetails": {
       "kind": "view",
-      "aggregate": "Vendor"
+      "aggregate": "Vendor",
+      "related": [
+        {
+          "request": "systems",
+          "column": "vendor",
+          "label": "related.VendorDetails.Systems"
+        },
+        {
+          "request": "components",
+          "column": "vendor",
+          "label": "related.VendorDetails.Components"
+        }
+      ]
     },
     "vendors": {
       "kind": "list",
@@ -747,6 +942,10 @@
       "list": "frameworks",
       "label": "name"
     },
+    "Interface": {
+      "list": "interfaces",
+      "label": "name"
+    },
     "Link": {
       "list": "links",
       "label": "sourceName"
@@ -764,7 +963,13 @@
     "addComponent": {
       "description": "multiline"
     },
+    "addInterface": {
+      "description": "multiline"
+    },
     "changeAccount": {
+      "description": "multiline"
+    },
+    "changeInterface": {
       "description": "multiline"
     },
     "createAccount": {
@@ -818,6 +1023,9 @@
     "addComponent": {
       "editor": "always"
     },
+    "addInterface": {
+      "editor": "always"
+    },
     "addLink": {
       "editor": "always"
     },
@@ -842,6 +1050,9 @@
       "editor": "always"
     },
     "changeComponentKind": {
+      "editor": "always"
+    },
+    "changeInterface": {
       "editor": "always"
     },
     "changeLink": {
@@ -896,6 +1107,14 @@
       "viewer": "always",
       "editor": "always"
     },
+    "interfaceDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "interfaces": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "linkDetails": {
       "viewer": "always",
       "editor": "always"
@@ -923,6 +1142,9 @@
       "editor": "always"
     },
     "registerVendor": {
+      "editor": "always"
+    },
+    "removeInterface": {
       "editor": "always"
     },
     "removeLink": {
@@ -993,6 +1215,10 @@
       "viewer": "always",
       "editor": "always"
     },
+    "tarolFindings": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "unlinkSystemDocumentation": {
       "editor": "always"
     },
@@ -1010,5 +1236,165 @@
     "withdrawCertificate": {
       "editor": "always"
     }
-  }
+  },
+  "findings": [
+    {
+      "code": "component-of-retired-system",
+      "context": "Landscape",
+      "aggregate": "Component",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.component-of-retired-system",
+      "values": [
+        "system",
+        "component"
+      ]
+    },
+    {
+      "code": "component-of-retiring-system",
+      "context": "Landscape",
+      "aggregate": "Component",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.component-of-retiring-system",
+      "values": [
+        "system",
+        "component"
+      ]
+    },
+    {
+      "code": "link-of-decommissioned",
+      "context": "Landscape",
+      "aggregate": "Link",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.link-of-decommissioned",
+      "values": [
+        "system",
+        "component",
+        "targetSystem",
+        "target"
+      ]
+    },
+    {
+      "code": "link-to-retired",
+      "context": "Landscape",
+      "aggregate": "Link",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.link-to-retired",
+      "values": [
+        "system",
+        "component",
+        "targetSystem",
+        "target"
+      ]
+    },
+    {
+      "code": "link-to-retiring",
+      "context": "Landscape",
+      "aggregate": "Link",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.link-to-retiring",
+      "values": [
+        "system",
+        "component",
+        "targetSystem",
+        "target"
+      ]
+    },
+    {
+      "code": "link-to-removed-interface",
+      "context": "Landscape",
+      "aggregate": "Link",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.link-to-removed-interface",
+      "values": [
+        "system",
+        "component",
+        "targetSystem",
+        "target",
+        "interface"
+      ]
+    },
+    {
+      "code": "link-with-disabled-account",
+      "context": "Landscape",
+      "aggregate": "Link",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.link-with-disabled-account",
+      "values": [
+        "system",
+        "component",
+        "targetSystem",
+        "target",
+        "account"
+      ]
+    },
+    {
+      "code": "account-kind-mismatch",
+      "context": "Landscape",
+      "aggregate": "Link",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.account-kind-mismatch",
+      "values": [
+        "system",
+        "component",
+        "targetSystem",
+        "target",
+        "account"
+      ]
+    },
+    {
+      "code": "account-rotation-overdue",
+      "context": "Landscape",
+      "aggregate": "Account",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.account-rotation-overdue",
+      "values": [
+        "account"
+      ]
+    },
+    {
+      "code": "contract-expired",
+      "context": "Landscape",
+      "aggregate": "Vendor",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.contract-expired",
+      "values": [
+        "vendor",
+        "date"
+      ]
+    },
+    {
+      "code": "vendor-former",
+      "context": "Landscape",
+      "aggregate": "Component",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.vendor-former",
+      "values": [
+        "system",
+        "component",
+        "vendor"
+      ]
+    }
+  ]
 }

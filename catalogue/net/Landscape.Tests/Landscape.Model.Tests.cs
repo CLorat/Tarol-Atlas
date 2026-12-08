@@ -5,6 +5,7 @@ using Tarol.Changes;
 using Tarol.Kernel;
 using Tarol.Options;
 using Tarol.Primitives;
+using Tarol.Queries;
 using Tarol.Results;
 using Tarol.StronglyTypedId;
 using Tarol.Validations;
@@ -137,9 +138,9 @@ public sealed class LandscapeModelTests
         Assert.Equal(FrameworkErrors.UnknownMajor, Assert.IsType<Error>(violation4).Code);
     }
 
-    /// <summary>A link exists once per source, target and kind: its key is its id.</summary>
+    /// <summary>A link exists once per source, interface and kind: its key is its id.</summary>
     [Fact]
-    public async Task LinkOncePerSourceTargetAndKind()
+    public async Task LinkOncePerSourceInterfaceAndKind()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
@@ -148,14 +149,17 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
-        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
-        var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(Option.None, api, db, LinkKind.ReadsWrites, Option.None, new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, null), Actor.User("erik"));
-        Assert.True(outcome4.Result.IsSuccess, $"given AddLink: {outcome4.Result}");
-        var outcome5 = await test.When(new AddLink(Option.None, api, db, LinkKind.ReadsWrites, Option.None, Option.None, Option.None, null, null), Actor.User("erik"));
-        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error LinkState.NotAllowed");
-        Assert.Equal("LinkState.NotAllowed", Assert.IsType<Error>(violation5).Code);
+        var outcome3 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
+        var dbAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.ReadsWrites, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
+        var outcome6 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.ReadsWrites, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error LinkState.NotAllowed");
+        Assert.Equal("LinkState.NotAllowed", Assert.IsType<Error>(violation6).Code);
     }
 
     /// <summary>A removed link comes back as itself.</summary>
@@ -169,16 +173,19 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
-        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
-        var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(Option.None, api, db, LinkKind.Reads, Option.None, Option.None, Option.None, null, null), Actor.User("erik"));
-        Assert.True(outcome4.Result.IsSuccess, $"given AddLink: {outcome4.Result}");
-        var outcome5 = await test.When(new RemoveLink(api, db, LinkKind.Reads), Actor.User("erik"));
-        Assert.True(outcome5.Result.IsSuccess, $"given RemoveLink: {outcome5.Result}");
-        var outcome6 = await test.When(new AddLink(Option.None, api, db, LinkKind.Reads, new Purpose("orders"), Option.None, Option.None, null, null), Actor.User("erik"));
-        var linkAdded6 = Assert.Single(outcome6.Events.OfType<Link.LinkAdded>());
-        Assert.Equal("orders", linkAdded6.Purpose.GetValueOrThrow().Value);
+        var outcome3 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
+        var dbAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
+        var outcome6 = await test.When(new RemoveLink(api, dbAt, LinkKind.Reads), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RemoveLink: {outcome6.Result}");
+        var outcome7 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, new Purpose("orders"), null), Actor.User("erik"));
+        var linkAdded7 = Assert.Single(outcome7.Events.OfType<Link.LinkAdded>());
+        Assert.Equal("orders", linkAdded7.Purpose.GetValueOrThrow().Value);
     }
 
     /// <summary>A removed link isn't changed.</summary>
@@ -192,16 +199,19 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
-        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
-        var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(Option.None, api, db, LinkKind.Reads, Option.None, Option.None, Option.None, null, null), Actor.User("erik"));
-        Assert.True(outcome4.Result.IsSuccess, $"given AddLink: {outcome4.Result}");
-        var outcome5 = await test.When(new RemoveLink(api, db, LinkKind.Reads), Actor.User("erik"));
-        Assert.True(outcome5.Result.IsSuccess, $"given RemoveLink: {outcome5.Result}");
-        var outcome6 = await test.When(new ChangeLink(Option.None, api, db, LinkKind.Reads, Option.None, new Protocol("TCP/5432"), Option.None, null, null), Actor.User("erik"));
-        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error LinkRemoved");
-        Assert.Equal(LinkErrors.LinkRemoved, Assert.IsType<Error>(violation6).Code);
+        var outcome3 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
+        var dbAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
+        var outcome6 = await test.When(new RemoveLink(api, dbAt, LinkKind.Reads), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RemoveLink: {outcome6.Result}");
+        var outcome7 = await test.When(new ChangeLink(Option.None, api, dbAt, LinkKind.Reads, new Purpose("orders"), null), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error LinkRemoved");
+        Assert.Equal(LinkErrors.LinkRemoved, Assert.IsType<Error>(violation7).Code);
     }
 
     /// <summary>A component doesn't need itself.</summary>
@@ -215,9 +225,12 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddLink(Option.None, api, api, LinkKind.Calls, Option.None, Option.None, Option.None, null, null), Actor.User("erik"));
-        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SelfLink");
-        Assert.Equal(LinkErrors.SelfLink, Assert.IsType<Error>(violation3).Code);
+        var outcome3 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
+        var apiAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddLink(Option.None, api, apiAt, LinkKind.Calls, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SelfLink");
+        Assert.Equal(LinkErrors.SelfLink, Assert.IsType<Error>(violation4).Code);
     }
 
     /// <summary>A decommissioned component can't be renamed.</summary>
@@ -486,9 +499,9 @@ public sealed class LandscapeModelTests
         Assert.Equal(FrameworkErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
     }
 
-    /// <summary>A link records where it reaches the target (port and transport) and how it authenticates, with which account (D-14, D-15).</summary>
+    /// <summary>A link records the interface it reaches the target at and how it authenticates, with which account (D-14, D-15, D-18).</summary>
     [Fact]
-    public async Task LinkRecordsPortAndAuthentication()
+    public async Task LinkRecordsInterfaceAndAuthentication()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
@@ -500,15 +513,17 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
-        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
-        var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(account, api, db, LinkKind.ReadsWrites, Option.None, new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Authentication.ServiceAccount), Actor.User("erik"));
-        var linkAdded5 = Assert.Single(outcome5.Events.OfType<Link.LinkAdded>());
-        Assert.Equal(5432, linkAdded5.Port.GetValueOrThrow().Value);
-        Assert.Equal(Transport.Tcp, linkAdded5.Transport);
-        Assert.Equal(Authentication.ServiceAccount, linkAdded5.Authentication);
-        Assert.Equal(account, linkAdded5.Account);
+        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
+        var dbAt = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddComponent: {outcome5.Result}");
+        var api = (Id<Component>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddLink(account, api, dbAt, LinkKind.ReadsWrites, Option.None, Authentication.ServiceAccount), Actor.User("erik"));
+        var linkAdded6 = Assert.Single(outcome6.Events.OfType<Link.LinkAdded>());
+        Assert.Equal(db, linkAdded6.Target);
+        Assert.Equal(Authentication.ServiceAccount, linkAdded6.Authentication);
+        Assert.Equal(account, linkAdded6.Account);
     }
 
     /// <summary>An account is named once, whatever the case (D-15).</summary>
@@ -643,5 +658,324 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new SetSystemVendors(erp, oracle, new Id<Vendor>[] { rhein }), Actor.User("erik"));
         var vendorsSet4 = Assert.Single(outcome4.Events.OfType<SoftwareSystem.VendorsSet>());
         Assert.Equal(oracle, vendorsSet4.Vendor);
+    }
+
+    /// <summary>A link to a component of a system that retires: info while it retires, a warning once it is retired (two references away).</summary>
+    [Fact]
+    public async Task FindingLinkToRetired()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var erp = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var api = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddComponent(erp, new ComponentName("erp-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var db = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddInterface: {outcome5.Result}");
+        var dbAt = (Id<Interface>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddLink: {outcome6.Result}");
+        var link = (Id<Link>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new PutSystemLive(erp), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given PutSystemLive: {outcome7.Result}");
+        var rows1 = ProjectionTest<LinkToRetiringFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(LinkToRetiringFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "link-to-retiring");
+        var outcome8 = await test.When(new StartRetiringSystem(erp), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"given StartRetiringSystem: {outcome8.Result}");
+        var rows2 = ProjectionTest<LinkToRetiringFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(LinkToRetiringFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "link-to-retiring");
+        var rows3 = ProjectionTest<LinkToRetiredFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(LinkToRetiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "link-to-retired");
+        var outcome9 = await test.When(new RetireSystem(erp), Actor.User("erik"));
+        Assert.True(outcome9.Result.IsSuccess, $"given RetireSystem: {outcome9.Result}");
+        var rows4 = ProjectionTest<LinkToRetiredFindingRow>.Over(test.Store);
+        await rows4.CatchUp();
+        var found4 = (await rows4.Findings(LinkToRetiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found4.Items, f => f.Code == "link-to-retired");
+        var rows5 = ProjectionTest<LinkToRetiringFindingRow>.Over(test.Store);
+        await rows5.CatchUp();
+        var found5 = (await rows5.Findings(LinkToRetiringFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found5.Items, f => f.Code == "link-to-retiring");
+    }
+
+    /// <summary>A link through a disabled account; an account of one kind used with the other kind's authentication.</summary>
+    [Fact]
+    public async Task FindingLinkAccounts()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
+        var dbAt = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new CreateAccount(Option.None, new AccountName("svc-shop"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given CreateAccount: {outcome5.Result}");
+        var account = (Id<Account>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddLink(account, api, dbAt, LinkKind.Reads, Option.None, Authentication.ApiAccount), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddLink: {outcome6.Result}");
+        var link = (Id<Link>)outcome6.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<AccountKindMismatchFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(AccountKindMismatchFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "account-kind-mismatch");
+        var rows2 = ProjectionTest<LinkWithDisabledAccountFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(LinkWithDisabledAccountFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "link-with-disabled-account");
+        var outcome7 = await test.When(new DisableAccount(account), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given DisableAccount: {outcome7.Result}");
+        var rows3 = ProjectionTest<LinkWithDisabledAccountFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(LinkWithDisabledAccountFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found3.Items, f => f.Code == "link-with-disabled-account");
+        var rows4 = ProjectionTest<AccountKindMismatchFindingRow>.Over(test.Store);
+        await rows4.CatchUp();
+        var found4 = (await rows4.Findings(AccountKindMismatchFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found4.Items, f => f.Code == "account-kind-mismatch");
+    }
+
+    /// <summary>A secret is overdue the day after its rotation period has passed.</summary>
+    [Fact]
+    public async Task FindingRotationOverdue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var outcome1 = await test.When(new RegisterCertificate(new CertificateSubject("CN=svc-erp"), CertificateKind.Client, Option.None, Option.None, new DateOnly(2028, 6, 30), Renewal.Manual, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterCertificate: {outcome1.Result}");
+        var cert = (Id<Certificate>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 1, 1, 9, 0, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new CreateAccount(Option.None, new AccountName("svc-erp"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given CreateAccount: {outcome2.Result}");
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetAccountCredential(account, cert, Credential.Certificate, new RotationDays(30)), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetAccountCredential: {outcome3.Result}");
+        var rows1 = ProjectionTest<AccountRotationOverdueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(AccountRotationOverdueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "account-rotation-overdue");
+        test.At(new DateTimeOffset(2026, 1, 2, 9, 0, 0, TimeSpan.Zero));
+        var outcome4 = await test.When(new RotateAccountCredential(account, new DateOnly(2026, 1, 1)), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RotateAccountCredential: {outcome4.Result}");
+        var rows2 = ProjectionTest<AccountRotationOverdueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(AccountRotationOverdueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 31, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "account-rotation-overdue");
+        var rows3 = ProjectionTest<AccountRotationOverdueFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(AccountRotationOverdueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 2, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found3.Items, f => f.Code == "account-rotation-overdue");
+    }
+
+    /// <summary>A contract that ended is a finding from the next day; a component still naming a vendor that ended is one at once.</summary>
+    [Fact]
+    public async Task FindingVendor()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-pay"), ComponentKind.External, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var pay = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterVendor(new VendorName("Payflow"), new VendorRole[] { VendorRole.SaasProvider }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterVendor: {outcome3.Result}");
+        var payflow = (Id<Vendor>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetVendorContract(payflow, Option.None, new DateOnly(2026, 6, 30), new NoticePeriod("3m"), Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given SetVendorContract: {outcome4.Result}");
+        var rows1 = ProjectionTest<ContractExpiredFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(ContractExpiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 6, 30, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = payflow.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "contract-expired");
+        var rows2 = ProjectionTest<ContractExpiredFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(ContractExpiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 7, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = payflow.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "contract-expired");
+        var outcome5 = await test.When(new SetComponentVendor(pay, payflow), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given SetComponentVendor: {outcome5.Result}");
+        var rows3 = ProjectionTest<VendorFormerFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(VendorFormerFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = pay.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "vendor-former");
+        var outcome6 = await test.When(new EndVendor(payflow), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given EndVendor: {outcome6.Result}");
+        var rows4 = ProjectionTest<VendorFormerFindingRow>.Over(test.Store);
+        await rows4.CatchUp();
+        var found4 = (await rows4.Findings(VendorFormerFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = pay.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found4.Items, f => f.Code == "vendor-former");
+        var rows5 = ProjectionTest<ContractExpiredFindingRow>.Over(test.Store);
+        await rows5.CatchUp();
+        var found5 = (await rows5.Findings(ContractExpiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 7, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = payflow.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found5.Items, f => f.Code == "contract-expired");
+    }
+
+    /// <summary>A link of a decommissioned component is that, not a link to something retired.</summary>
+    [Fact]
+    public async Task FindingLinkOfDecommissioned()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
+        var dbAt = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
+        var link = (Id<Link>)outcome5.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<LinkOfDecommissionedFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(LinkOfDecommissionedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "link-of-decommissioned");
+        var outcome6 = await test.When(new DecommissionComponent(api), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DecommissionComponent: {outcome6.Result}");
+        var rows2 = ProjectionTest<LinkOfDecommissionedFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(LinkOfDecommissionedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "link-of-decommissioned");
+        var rows3 = ProjectionTest<LinkToRetiredFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(LinkToRetiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "link-to-retired");
+        var outcome7 = await test.When(new RetireSystem(shop), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given RetireSystem: {outcome7.Result}");
+        var rows4 = ProjectionTest<ComponentOfRetiredSystemFindingRow>.Over(test.Store);
+        await rows4.CatchUp();
+        var found4 = (await rows4.Findings(ComponentOfRetiredSystemFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found4.Items, f => f.Code == "component-of-retired-system");
+        var rows5 = ProjectionTest<ComponentOfRetiredSystemFindingRow>.Over(test.Store);
+        await rows5.CatchUp();
+        var found5 = (await rows5.Findings(ComponentOfRetiredSystemFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = api.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found5.Items, f => f.Code == "component-of-retired-system");
+    }
+
+    /// <summary>An interface's name names one interface of its component, case ignored; another component may use it (D-18).</summary>
+    [Fact]
+    public async Task InterfaceNameIsUniquePerComponent()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var web = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
+        var @interface = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddInterface(web, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddInterface: {outcome5.Result}");
+        var interface2 = (Id<Interface>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddInterface(api, new InterfaceName("API"), new Protocol("HTTP"), new Port(8080), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error InterfaceNameTaken");
+        Assert.Equal(InterfaceErrors.InterfaceNameTaken, Assert.IsType<Error>(violation6).Code);
+    }
+
+    /// <summary>A decommissioned component offers no new interface.</summary>
+    [Fact]
+    public async Task NoInterfaceOnADecommissionedComponent()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DecommissionComponent(api), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DecommissionComponent: {outcome3.Result}");
+        var outcome4 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error InterfaceOfDecommissioned");
+        Assert.Equal(InterfaceErrors.InterfaceOfDecommissioned, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>A link's target is the component of the interface it attaches to: the two can't disagree.</summary>
+    [Fact]
+    public async Task LinkTargetIsTheInterfacesComponent()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var web = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
+        var sql = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddLink(Option.None, web, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var linkAdded5 = Assert.Single(outcome5.Events.OfType<Link.LinkAdded>());
+        Assert.Equal(db, linkAdded5.Target);
+    }
+
+    /// <summary>A removed interface takes no new link; a link that still attaches to it is reported (D-18).</summary>
+    [Fact]
+    public async Task RemovedInterface()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
+        var sql = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddLink(Option.None, api, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
+        var link = (Id<Link>)outcome5.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<LinkToRemovedInterfaceFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(LinkToRemovedInterfaceFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "link-to-removed-interface");
+        var outcome6 = await test.When(new RemoveInterface(sql), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RemoveInterface: {outcome6.Result}");
+        var rows2 = ProjectionTest<LinkToRemovedInterfaceFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(LinkToRemovedInterfaceFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "link-to-removed-interface");
+        var outcome7 = await test.When(new AddLink(Option.None, api, sql, LinkKind.Writes, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error InterfaceNotActive");
+        Assert.Equal(LinkErrors.InterfaceNotActive, Assert.IsType<Error>(violation7).Code);
     }
 }

@@ -5,6 +5,8 @@ import { systemMap } from './graph';
 import type { Snapshot } from './landscape';
 
 const s: Snapshot = {
+    interfaces: [],
+    reported: [],
     accounts: [],
     certificates: [],
     vendors: [],

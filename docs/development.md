@@ -39,6 +39,10 @@ Passwords are generated on each run and printed (also in `<temp>/tarol-atlas-dev
 in a private window to edit in the same session. The session branches land in `<temp>/tarol-atlas-dev/landscape.git`
 (`git --git-dir=… log --all --oneline`). The Aspire dashboard is at `http://localhost:18888`.
 
+The catalogue (`catalogue/`, the model-generated app with forms) has an AppHost of its own without containers:
+`dotnet run --project eng/CatalogueAppHost` (Landscape.Host on `:5081` with the seed, the UI on `http://localhost:5174`;
+`catalogue/README.md`). It can run beside this one.
+
 `eng/apphost.sh` without `ATLAS_STAY_UP` is the automated check. It tests these:
 * without a login, the API answers 401;
 * the viewer reads but cannot open a session;

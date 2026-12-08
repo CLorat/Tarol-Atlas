@@ -16,7 +16,21 @@ test('map: every system, an arrow per pair of systems, findings per system', asy
     await expect(arrows.getByText(/^ERP → Document Archive: erp-batch → archive-share \(mounts\)$/)).toBeVisible();
 });
 
-test('detail: protection needs, neighbours, findings and history of a system', async ({ page }) => {
+test("the navigation: the overview first, then the model's screens in their groups", async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([
+        'Systems',
+        'Components',
+        'Frameworks',
+    ]);
+    await expect(page.getByRole('list', { name: 'Operations' }).getByRole('link')).toHaveText([
+        'Accounts',
+        'Certificates',
+    ]);
+    await expect(page.getByRole('list', { name: 'Parties' }).getByRole('link')).toHaveText(['Vendors']);
+});
+
+test('detail: protection needs, connections, findings and history of a system', async ({ page }) => {
     await page.goto('/');
     await page
         .getByRole('figure', { name: 'System map' })
@@ -30,28 +44,49 @@ test('detail: protection needs, neighbours, findings and history of a system', a
     await expect(share.locator('td').nth(4)).toHaveText('Normal (own, from High)');
     await expect(share.locator('td').nth(5)).toHaveText('Document Archive, ERP');
 
-    await expect(page.getByText('erp-batch → archive-share (mounts)')).toBeVisible();
+    // its connections: drawn, each link attached to the interface it reaches, and the same per component as a list
+    const diagram = page.getByRole('figure', { name: /^The connections of Document Archive/ });
+    await expect(diagram.locator('path.wire')).toHaveCount(3);
+    await expect(diagram.locator('circle.point')).toHaveCount(2);
+    const share2 = page.locator('.connections section', { has: page.getByRole('heading', { name: 'archive-share' }) });
+    await expect(share2).toContainText('Offers: smb SMB 445/TCP');
+    await expect(share2.getByRole('listitem')).toHaveText([
+        '← Document Archive/archive-web reads smb',
+        '← ERP/erp-batch mounts smb',
+    ]);
     await expect(page.locator('.finding')).toHaveCount(6);
     await expect(page.locator('.finding', { hasText: 'certificate-expired' })).toHaveCount(1);
 
     // its vendor, its accounts and the certificates on its components
     await expect(page.getByRole('heading', { name: 'Vendors' })).toBeVisible();
     await expect(page.locator('dl', { hasText: 'Makes or provides it' })).toContainText('Archivium');
-    await expect(page.getByText('svc-archive-web', { exact: true })).toBeVisible();
-    await expect(page.getByText('archive.corp.example', { exact: true })).toBeVisible();
+    const section = (name: string) =>
+        page.locator('section', { has: page.getByRole('heading', { name, exact: true }) });
+    await expect(section('Accounts').getByText('svc-archive-web', { exact: true })).toBeVisible();
+    await expect(section('Certificates').getByText('archive.corp.example', { exact: true })).toBeVisible();
     await expect(page.locator('.finding', { hasText: 'major-out-of-support' })).toHaveCount(2);
 
-    // the history: the assessment, with its fields named
-    const assessed = page.locator('ol.history > li', { hasText: 'assessed' });
-    await expect(assessed).toContainText('Availability: — → Normal');
-    await expect(page.locator('ol.history')).not.toContainText('Something went wrong');
+    // the history (tarol-components' ChangeHistory): the assessment, its fields and enum values named by the messages
+    const history = page.getByRole('list', { name: 'History' });
+    const change = (what: string | RegExp) =>
+        history.getByRole('listitem').filter({ has: page.locator('strong', { hasText: what }) });
+    await expect(change('archive-share: Assessed')).toContainText(/Availability:\s*—.*Normal/);
+    // the link's account is named, not shown as its id
+    await expect(change('archive-web → Document Archive/archive-share:smb (reads): Link added')).toContainText(
+        /Account:\s*—.*svc-archive-web/,
+    );
+    await expect(page.getByRole('region', { name: 'History' })).not.toContainText('Something went wrong');
 
-    await page.getByRole('link', { name: 'ERP' }).click();
+    // the other end of a connection links to its system's page
+    await page.locator('.connections').getByRole('link', { name: 'ERP/erp-batch' }).click();
     await expect(page.getByRole('heading', { name: 'ERP', level: 1 })).toBeVisible();
-    // a link's account is named in the history, not shown as its id
+    // a link of another system's component that uses ERP is in ERP's history, its account named
     await expect(
-        page.locator('ol.history > li', { hasText: 'reporting-etl → ERP/erp-db (reads) link added' }),
-    ).toContainText('Account: — → svc-reporting-etl');
+        page
+            .getByRole('list', { name: 'History' })
+            .getByRole('listitem')
+            .filter({ has: page.locator('strong', { hasText: 'reporting-etl → ERP/erp-db:sql (reads): Link added' }) }),
+    ).toContainText(/Account:\s*—.*svc-reporting-etl/);
 });
 
 test('lists link to the detail', async ({ page }) => {
@@ -60,5 +95,132 @@ test('lists link to the detail', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Legacy Intranet', level: 1 })).toBeVisible();
     await expect(page.locator('.finding', { hasText: 'component-of-retired-system' })).toHaveCount(2);
     // a lifecycle step has no fields, and is in the history all the same (Tarol-Net 0.1.0-preview.13)
-    await expect(page.locator('ol.history > li', { hasText: /Legacy Intranet\s+retired/ })).toHaveCount(1);
+    await expect(
+        page.getByRole('list', { name: 'History' }).locator('strong', { hasText: /^Legacy Intranet: Retired$/ }),
+    ).toHaveCount(1);
+});
+
+test("a system's page changes it through the model's form; a component's page is the generated detail", async ({
+    page,
+}) => {
+    await page.goto('/#/systems');
+    await page.getByRole('link', { name: 'Reporting' }).click();
+    await expect(page.getByRole('heading', { name: 'Reporting', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Describe system' }).click();
+    const form = page.getByRole('dialog', { name: 'Describe system' });
+    await form.getByLabel('Description').fill('Monthly figures for the board');
+    await form.getByRole('button', { name: 'Describe system' }).click();
+    await expect(form).toBeHidden();
+    await expect(page.getByRole('paragraph').filter({ hasText: 'Monthly figures for the board' })).toBeVisible();
+    // the history shows the change (read-after-write: the form waits for the reads)
+    await expect(page.getByRole('list', { name: 'History' })).toContainText('Monthly figures for the board');
+
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'shop-db', exact: true }).click();
+    await expect(page).toHaveURL(/#\/components\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'shop-db', level: 1 })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Actions' })).toBeVisible();
+    // its frameworks as a table, each framework by name and linked, not by id (tarol-components' RecordTable)
+    const frameworks = page.getByRole('definition').getByRole('table');
+    await expect(frameworks.getByRole('row').nth(1)).toHaveText(/PostgreSQL\s*16/);
+    await expect(frameworks.getByRole('link', { name: 'PostgreSQL', exact: true })).toHaveAttribute(
+        'href',
+        /#\/frameworks\/[0-9a-f-]{36}$/,
+    );
+});
+
+test('a link is added at an interface of its target, chosen by its component and what it offers', async ({ page }) => {
+    await page.goto('/#/components/links');
+    await page.getByRole('button', { name: 'Add link' }).click();
+    const form = page.getByRole('dialog', { name: 'Add link' });
+    await form.getByRole('combobox', { name: 'Source' }).fill('shop-search');
+    await form.getByRole('option', { name: 'shop-search', exact: true }).click();
+    await form
+        .getByRole('combobox', { name: 'Interface' })
+        .selectOption({ label: 'Webshop/shop-db:sql · PostgreSQL 5432/TCP' });
+    // the target is the interface's component (the model takes it from the interface): no field for it
+    await expect(form.getByLabel('Target')).toHaveCount(0);
+    await form.getByRole('combobox', { name: 'Kind' }).selectOption({ label: 'reads' });
+    await form.getByRole('button', { name: 'Add link' }).click();
+    await expect(form).toBeHidden();
+
+    await page.goto('/#/systems');
+    await page.getByRole('link', { name: 'Webshop' }).click();
+    const db = page.locator('.connections section', { has: page.getByRole('heading', { name: 'shop-db' }) });
+    await expect(db.getByRole('listitem').filter({ hasText: 'Webshop/shop-search' })).toHaveText(
+        '← Webshop/shop-search reads sql',
+    );
+});
+
+test("a detail lists the rows that refer to it: a component's links and interfaces, a framework's users", async ({
+    page,
+}) => {
+    // the model's related lists (D-45): the server lists filtered by the column that holds this record
+    const related = (name: string) =>
+        page.locator('.t-related', { has: page.getByRole('heading', { name, exact: true, level: 2 }) });
+    const rowsOf = (name: string) => related(name).locator('tbody tr');
+
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'shop-db', exact: true }).click();
+    await expect(rowsOf('Interfaces')).toHaveCount(1);
+    await expect(rowsOf('Interfaces')).toContainText('PostgreSQL');
+    await expect(rowsOf('Needs')).toHaveCount(0);
+    // what needs it: the links to each of its interfaces
+    await related('Interfaces').getByRole('link', { name: 'sql', exact: true }).click();
+    await expect(rowsOf('Links to it').filter({ hasText: 'shop-api' })).toHaveCount(1);
+
+    // a framework's users, whatever the major (the Components list's derived usesFrameworks)
+    await page.goBack();
+    await page.getByRole('definition').getByRole('link', { name: 'PostgreSQL', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'PostgreSQL', level: 1 })).toBeVisible();
+    await expect(rowsOf('Used by')).toHaveCount(4);
+
+    // an account's links, a vendor's systems and components
+    await page.goto('/#/accounts');
+    await page.getByRole('link', { name: 'svc-shop-api', exact: true }).click();
+    await expect(rowsOf('Used by links')).toHaveCount(2);
+    await page.goto('/#/vendors');
+    await page.getByRole('link', { name: 'Nordwerk Software', exact: true }).click();
+    await expect(rowsOf('Makes or provides').filter({ hasText: 'ERP' })).toHaveCount(1);
+    await page.goto('/#/vendors');
+    await page.getByRole('link', { name: 'Payflow', exact: true }).click();
+    await expect(rowsOf('Components').filter({ hasText: 'payflow' })).toHaveCount(1);
+});
+
+test("a component's framework is dropped from its row (the model's row command)", async ({ page }) => {
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'shop-search', exact: true }).click();
+    const frameworks = page.getByRole('definition').getByRole('table');
+    await expect(frameworks.getByRole('row')).toHaveCount(2);
+    // the command is on the row, not in the menu
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Drop framework' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    await frameworks.getByRole('button', { name: 'Drop framework' }).click();
+    const form = page.getByRole('dialog', { name: 'Drop framework' });
+    // the row fills the framework and the major: nothing to choose
+    await expect(form.getByRole('combobox')).toHaveCount(0);
+    await expect(form.getByRole('textbox')).toHaveCount(0);
+    await form.getByRole('button', { name: 'Drop framework' }).click();
+    await expect(form).toBeHidden();
+    await expect(frameworks).toHaveCount(0);
+});
+
+test("a major's support end is set from its row", async ({ page }) => {
+    await page.goto('/#/frameworks');
+    await page.getByRole('link', { name: 'Angular', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'Angular', level: 1 })).toBeVisible();
+    const majors = page.getByRole('definition').getByRole('table');
+    const row = majors.getByRole('row').filter({ has: page.getByRole('cell', { name: '20', exact: true }) });
+    await row.getByRole('button', { name: 'Set end of support' }).click();
+    const form = page.getByRole('dialog', { name: 'Set end of support' });
+    // the row fills the version: only the date is asked
+    await expect(form.getByLabel('Major')).toHaveCount(0);
+    await form.getByLabel('End of support').fill('2027-05-31');
+    await form.getByRole('button', { name: 'Set end of support' }).click();
+    await expect(form).toBeHidden();
+    await expect(row).toContainText('2027');
+    await expect(row.getByRole('button', { name: 'Remove major' })).toBeVisible();
 });

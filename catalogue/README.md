@@ -7,7 +7,7 @@ each other. The model (`model/*.tarol`, Tarol language v2) is the truth; `tarol 
 The prototype beside it (`../src`, `../ui`, network-first, git-backed) is the functional reference only.
 
 * [docs/model.md](docs/model.md): the aggregates and why they are cut this way, invariants and findings.
-* [seed/example-landscape.json](seed/example-landscape.json): the example landscape (8 systems, 29 components, 28 links, 15 accounts, 6 certificates, 6 vendors; a component's `needs` become `AddLink` commands).
+* [seed/example-landscape.json](seed/example-landscape.json): the example landscape (8 systems, 29 components, 17 interfaces, 28 links, 15 accounts, 6 certificates, 6 vendors; a component's `needs` become `AddLink` commands).
 
 ```bash
 # @clorat/tarol (package.json), the version of TarolVersion in net/Directory.Build.props (lockstep: tarol refuses another);
@@ -26,10 +26,24 @@ eng/client.sh <this folder> <Tarol-Svelte>      # OpenAPI → ui/src/lib/api.ts
 when `@clorat/tarol` is upgraded.
 
 `net/` holds the generated context (`Landscape`, owned files listed in `tarol.generated.json`), its tests and a minimal host;
-the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.14 (`net/Directory.Build.props`), and so is `@clorat/tarol`; the host also uses Tarol.Audit of the same version
+the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.19 (`net/Directory.Build.props`), and so is `@clorat/tarol`; the host also uses Tarol.Audit of the same version
 (not part of the `Tarol` package).
 
 ## Run it
+
+With Aspire (no Docker needed): `eng/CatalogueAppHost` starts the host with the seed and the UI's dev server, and shows
+both in the Aspire dashboard.
+
+```bash
+(cd catalogue/ui && NODE_AUTH_TOKEN=<read:packages token> pnpm install)   # once, from the repository's root
+dotnet run --project eng/CatalogueAppHost                             # UI http://localhost:5174, API :5081, dashboard link in the output
+```
+
+The host restores Tarol from GitHub Packages (`net/nuget.config`, source `github`): give that source your user name and a
+token with `read:packages` in your user-level NuGet config (`packageSourceCredentials`), never in the repository. Ctrl-C
+stops both; the next run starts from the seed again.
+
+Or by hand, in two terminals:
 
 ```bash
 cd net && ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5080 \
@@ -40,8 +54,12 @@ cd ui && NODE_AUTH_TOKEN=<read:packages token> pnpm install && pnpm dev   # http
 In Development the host signs every request in as `dev` with the roles `viewer,editor` (`Catalogue:Dev`, or the
 `X-Dev-Roles` header); elsewhere it needs a real authentication scheme. The store is in memory: a restart reloads the seed.
 
-The app opens on the system map (`#/map`); a system's page is `#/systems/<id>` (facts, components with their protection
-needs, neighbours, findings, history); the lists are `#/systems`, `#/components`, `#/majors`, `#/stores`.
+The app is tarol-components' `ScreenApp` over the model's screens (`model/screens.tarol`): its navigation, routes, detail
+pages and command forms. It opens on the system map (`#/map`); a system's page is `#/systems/<id>` (facts, components with
+their protection needs, neighbours, findings, history, and the system's changes in "Actions"). The lists are the catalogue's
+own, computed over a snapshot of every list: `#/systems`, `#/components`, `#/components/links`, `#/frameworks` (by major),
+`#/accounts`, `#/certificates`, `#/vendors` with the model's create buttons, and `#/stores`, `#/findings`. The other
+aggregates' pages are the generated ones (`#/components/<id>`, `#/frameworks/<id>`, …), with their changes.
 
 `ui`: `pnpm verify` (format, lint, typecheck, unit tests, build); `pnpm e2e` starts the host and the built app and runs the
 Playwright tests (`PW_CHROMIUM=<chromium>` where Playwright's own browser is not installed). The lists are computed in the

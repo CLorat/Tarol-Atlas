@@ -2,9 +2,9 @@
 namespace Landscape;
 
 [Endpoint("POST /api/links/remove-link")]
-public sealed partial record RemoveLink(Id<Component> Source, Id<Component> Target, LinkKind Kind) : IChange<Link>, IValidatable
+public sealed partial record RemoveLink(Id<Component> Source, Id<Interface> Interface, LinkKind Kind) : IChange<Link>, IValidatable
 {
-    Id<Link> IChange<Link>.Target => Link.IdOf(Source, Target, Kind);
+    Id<Link> IChange<Link>.Target => Link.IdOf(Source, Interface, Kind);
 
     public Result Execute(Link link, ChangeContext context) => link.RemoveLink();
 }

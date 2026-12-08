@@ -10,8 +10,8 @@ namespace Landscape.Host;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, systems with their vendors, components and frameworks, certificates and where they
-/// are installed, accounts and their credentials, the systems' lifecycle steps, then the links. Every step is an event
+/// contracts, frameworks and their majors, systems with their vendors, components with their interfaces and frameworks, certificates and where they
+/// are installed, accounts and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
 public static class LandscapeSeed
@@ -70,6 +70,8 @@ public static class LandscapeSeed
         }
 
         var components = new Dictionary<string, Id<Component>>(StringComparer.Ordinal);
+        // "System/component:interface"
+        var interfaces = new Dictionary<string, Id<Interface>>(StringComparer.Ordinal);
         var needs = new List<(Id<Component> Source, JsonElement Need, string Where)>();
         var lifecycles = new List<(Id<SoftwareSystem> System, string? State, string Name)>();
         var systems = new Dictionary<string, Id<SoftwareSystem>>(StringComparer.Ordinal);
@@ -96,6 +98,17 @@ public static class LandscapeSeed
                 var component = (Id<Component>)await Create(new AddComponent(system, V(ComponentName.Create(cname)),
                     Enum.Parse<ComponentKind>(c.GetProperty("kind").GetString()!), Text(c, "description", v => V(Description.Create(v)))), where);
                 components[where] = component;
+                if (c.TryGetProperty("interfaces", out var offered))
+                {
+                    foreach (var i in offered.EnumerateArray())
+                    {
+                        var iname = i.GetProperty("name").GetString()!;
+                        interfaces[$"{where}:{iname}"] = (Id<Interface>)await Create(new AddInterface(component, V(InterfaceName.Create(iname)),
+                            V(Protocol.Create(i.GetProperty("protocol").GetString()!)),
+                            i.TryGetProperty("port", out var port) ? V(Port.Create(port.GetInt32())) : Option.None,
+                            Enumerated<Transport>(i, "transport"), Text(i, "description", v => V(Description.Create(v)))), $"{where}:{iname}");
+                    }
+                }
                 if (c.TryGetProperty("vendor", out var maker))
                     await Change(new SetComponentVendor(Component: component, Vendor: VendorOf(maker.GetString()!, where)), where);
                 if (c.TryGetProperty("frameworks", out var uses))
@@ -174,14 +187,14 @@ public static class LandscapeSeed
 
         foreach (var (source, n, where) in needs)
         {
+            // the interface names the target: the seed's "target" says whose interface it is
             var target = n.GetProperty("target").GetString()!;
-            if (!components.TryGetValue(target, out var to)) throw new InvalidOperationException($"{where}: unknown target {target}");
-            await Change(new AddLink(Source: source, Target: to, Kind: Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
-                Purpose: Text(n, "purpose", v => V(Purpose.Create(v))), Protocol: Text(n, "protocol", v => V(Protocol.Create(v))),
-                Port: n.TryGetProperty("port", out var port) ? V(Port.Create(port.GetInt32())) : Option.None,
-                Transport: Enumerated<Transport>(n, "transport"), Authentication: Enumerated<Authentication>(n, "authentication"),
+            var at = $"{target}:{n.GetProperty("interface").GetString()}";
+            if (!interfaces.TryGetValue(at, out var point)) throw new InvalidOperationException($"{where}: unknown interface {at}");
+            await Change(new AddLink(Source: source, Interface: point, Kind: Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
+                Purpose: Text(n, "purpose", v => V(Purpose.Create(v))), Authentication: Enumerated<Authentication>(n, "authentication"),
                 Account: Text(n, "account", v => accounts.TryGetValue(v, out var account) ? account : throw new InvalidOperationException($"{where}: unknown account {v}"))),
-                $"{where} -> {target}");
+                $"{where} -> {at}");
         }
     }
 

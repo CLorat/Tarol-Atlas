@@ -3,15 +3,15 @@
   "files": {
     "SKILL.md": "d38087f0a658017e59c93bad1a7ed887bd7e7b8a13fe45caf61874ed16039daf",
     "reference/access.md": "9776d5bad398f80ccac1d5b60309ade3523f2ff4871d6d51adbc19c3611287cb",
-    "reference/aggregates.md": "a50f7bf9b3cef9453fa438704e8a2589b71812690362192a24e01211bcde9d41",
-    "reference/cannot-say.md": "a2db7079412b91a17e911d1c2ad9ecf16543492486266410be08818aa9536e6f",
-    "reference/commands.md": "9c252c69e5db1b74ec357b9431218111494188a61d86f41549f9a69d865f0d08",
-    "reference/expressions.md": "15c3ea7204620b09def330e010256871e241838710c8bcb7755f930fd715e9d2",
+    "reference/aggregates.md": "aac87e97ef0befa9a2de4740eef10efee9ec45b18d51f2ed6456d9b179af79e8",
+    "reference/cannot-say.md": "900c7aa3684b9e6f014ccaee7bfa5e76bdb8def657c8cef5bfa007301632dd22",
+    "reference/commands.md": "6b12f774600e98d0fa2e247f1a8b3976012529a5f3aa7be914dfe8d864e69435",
+    "reference/expressions.md": "e11fd1dd98f630f485f6e15b639f7f228187d0f3b5abf2444a5693d24dd1591c",
     "reference/files-and-types.md": "e9ee242c1bda74bfd16a6c24edbf6ef073b474b96db6cbc6794b562f549565e9",
-    "reference/findings.md": "dbd9c2f96ae1cd50e33b7a0b8c2d4e2f692efafd3d2d86a31cbfdae8cfbe4abb",
+    "reference/findings.md": "3943ad626f403e15960a6e078ed30fce3aa79240d09d1b063a9ae93e2b6d22e2",
     "reference/lists.md": "2a54fe9e9eb712081f375dbdbefc1ab8e4a983671f5b36302cdd5db6eda3000b",
     "reference/mistakes.md": "80f2f982ca4e15c7f75296e507ed4fb0e21e25bf84003fe572646793335366b6",
-    "reference/screens.md": "fdd7aa34d26c0f838144b272faa7d7dabde8890b2a577925a71e202bbbac3da7",
+    "reference/screens.md": "a9f0d0c4d7d37f22c4a59dd0af087246aa87b5bc68a8360174d56e3412fa2b64",
     "reference/tests.md": "1bd7c1ea0c66d99339a5cfdc0d552d365ded9be6bcfcfe31c42214f3d317d233"
   }
 }

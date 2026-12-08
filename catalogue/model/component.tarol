@@ -21,6 +21,8 @@ aggregate Component {
   assessmentReason: AssessmentReason?
   /// Who makes or provides it: the provider of an external service, the maker of a product (D-17).
   vendor: Vendor?
+  /// The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.
+  derived usesFrameworks: List<Framework> = map(frameworks, u => u.framework)
 
   states
     Active initial en "Active" de "Aktiv",
@@ -131,15 +133,24 @@ command SetComponentVendor on Component {
   emits VendorSet from input
 }
 
-/// A component with its frameworks.
+/// A component with its frameworks, its interfaces, what it needs and the certificates installed on it. What needs it is
+/// listed on each of its interfaces' pages: a second related list of Links here would share the first one's text and break
+/// the page (Tarol-Language 09, Tarol-Svelte 15).
 view ComponentDetails of Component {
   shows all
+  // a framework is dropped from its row: the form needs no choice of framework and major
+  on frameworks: DropFramework { framework <- row.framework  major <- row.major }
+  related Interfaces by component en "Interfaces" de "Schnittstellen"
+  related Links by source en "Needs" de "Benötigt"
+  related Certificates by installedOn en "Certificates" de "Zertifikate"
 }
 
-/// Every component of the landscape.
-list Components of Component version 2 {
-  columns name sort default, system, system.name, kind, state
-  filter system, systemName, kind, state
+/// Every component of the landscape. Its own protection needs aren't columns yet: an optional enum in a row makes the
+/// enum nullable everywhere in the OpenAPI document (Tarol-Net 7, docs/upstream-suggestions.md), so the UI reads each
+/// component's details for them.
+list Components of Component version 4 {
+  columns name sort default, system, system.name, system.state, kind, vendor, frameworks, usesFrameworks, state
+  filter system, systemName, kind, vendor, usesFrameworks, state
 }
 
 /// The component's own protection needs. A need left empty is inherited; all empty removes the assessment.

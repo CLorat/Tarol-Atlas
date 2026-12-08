@@ -5,6 +5,8 @@ import { accountRows, certificateRows, noticeBy, partyFindings, vendorRows } fro
 
 const today = '2026-12-05';
 const base: Snapshot = {
+    interfaces: [],
+    reported: [],
     systems: [
         { ...system('shop', 'Webshop'), confidentiality: 'High' },
         system('erp', 'ERP'),
@@ -44,7 +46,7 @@ describe('accounts', () => {
         expect(codes(clean)).toEqual([]);
     });
 
-    it('reports an overdue rotation, an unused account, one shared by systems, a disabled one still used', () => {
+    it('reports an unused account and one shared by systems', () => {
         expect(
             codes(
                 with_({
@@ -56,7 +58,7 @@ describe('accounts', () => {
                     ],
                 }),
             ),
-        ).toEqual(['account-rotation-overdue svc-api', 'account-unused spare', 'link-with-disabled-account ERP/core']);
+        ).toEqual(['account-unused spare']); // an overdue rotation and a disabled account in use: the server's (findings.test.ts)
         const shared = with_({
             links: [
                 ...clean.links,
@@ -66,15 +68,6 @@ describe('accounts', () => {
         expect(partyFindings(shared, today).map((f) => [f.code, f.values['systems']])).toEqual([
             ['shared-account', 'ERP, Webshop'],
         ]);
-    });
-
-    it('reports a link whose authentication does not match its account', () => {
-        const mismatch = with_({
-            links: clean.links.map((l) =>
-                l.account === 'erp-key' ? { ...l, authentication: 'ServiceAccount' as const } : l,
-            ),
-        });
-        expect(codes(mismatch)).toEqual(['account-kind-mismatch ERP/core']);
     });
 
     it('lists what uses an account and when it is due', () => {
@@ -140,7 +133,7 @@ describe('vendors', () => {
         ]);
     });
 
-    it('reports a contract to give notice on within 90 days, and an expired one', () => {
+    it('reports a contract to give notice on within 90 days, not one that ended', () => {
         const s = with_({
             vendors: [
                 vendor('payco', ['SaasProvider'], { dpa: true, contractEnds: '2027-06-30', notice: '4m' }),
@@ -151,7 +144,7 @@ describe('vendors', () => {
         });
         expect(partyFindings(s, today).map((f) => `${f.code} ${f.values['vendor']} ${f.values['date']}`)).toEqual([
             'contract-notice payco 2027-02-28',
-            'contract-expired ended 2026-09-30',
+            // ended's expired contract is the server's contract-expired
         ]);
     });
 
