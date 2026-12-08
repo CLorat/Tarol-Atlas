@@ -120,3 +120,14 @@ around inside the frameworks.
     but its "Databases and shares" page belongs to the Landscape group beside Systems and Components, and stays above the
     groups instead [verified] (e2e, 0.1.0-preview.19). Suggestion: an entry of `routes` or `nav` names its group (e.g.
     `navGroups: { Landscape: snippet }`, rendered after the group's screens).
+18. **The findings page shows only the server's findings.** ScreenApp's `findings` option and `Findings` read
+    `requests.tarolFindings` and nothing else. The catalogue reports 10 findings from the model and 13 it computes in the
+    browser because the language can't say them yet (`catalogue/docs/model.md`, "Reported": a reverse question (N-23), a
+    reference in a list's element, months, one code about two aggregates). With `findings` the page and its count would
+    drop those 13, among them both errors the seed has (`certificate-expired`, `unknown-major`): the count, errors by
+    default, would read 0 [verified by reading] `Findings.svelte` and `ScreenApp.svelte` (0.1.0-preview.19). The
+    catalogue keeps its own page (filters by severity, code and system, CSV) and its nav entry. Suggestion: `extra` on
+    `Findings` and on `FindingsPage`: findings of the same shape (`code`, `severity`, `aggregate`, `id`, `values`, a
+    message under `finding.<code>`) that the app computes, merged into the list in the backend's order and counted with
+    the rest; or a `filter`/`code` per finding so an app can add its own. Without either the catalogue moves to it only
+    when all 23 are in the model.
