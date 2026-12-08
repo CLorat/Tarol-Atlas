@@ -74,3 +74,31 @@ a text `framework/major`, would do; say which the language offers.
 The catalogue writes these columns into its lists and the 6 findings into `findings.tarol`; `lists.ts` loses the reverse
 columns and `landscape.ts`/`parties.ts` their joins (the inheritance stays). Each list can then be a server list
 (`ScreenList`, with its tabs and paging) where nothing else is computed: Accounts, Certificates and Vendors first.
+
+## Status
+
+**Done** in Tarol-Language 0.1.0-preview.20 (D-50). The catalogue writes every column whose condition the language can say
+exactly as `lists.ts` computed it (step 4k):
+
+| List | Column | In the model |
+|---|---|---|
+| Systems | `components` | `count Components by system where state == Active` |
+| Certificates | `accounts` | `collect Accounts.name by certificate where state == Active` |
+| Vendors | `makes` | `collect Systems.name by vendor where state != Retired`, `collect Components.id by vendor where state == Active` |
+| Vendors | `supports` | `collect Systems.name by supportBy where state != Retired` |
+
+Left, because the language can't say them (D-50's "left open"; `tarol check` refuses them [verified]):
+
+* A condition over a copy. A component's `needs` and `neededBy`, a store's `users` and an account's `usedBy` count a link
+  only while it and both its components are active (`target.state`, `source.state`); the rollup's `where` reads only the
+  counted list's own columns, also when Links copies `source.state` as a column ("unknown name sourceState").
+* A collect of a list of records, or keyed by framework and major: a system's `frameworks` ("Name major") and a major's
+  `usedBy`/`systems`.
+* The six findings: `unused-database`, `unused-share`, `interface-unused` and `account-unused` need the source's (or both
+  ends') state, as above; `certificate-unused` needs the state of the components in its own `installedOn` (a reference in a
+  list's element); `shared-account` counts distinct source systems, while `count(Links where account == a …) > 1` counts
+  links (it passes `tarol check` but reports an account two links of one system use). Moving them would change what the
+  catalogue reports, so they stay in the UI.
+
+Asked next, if the owner wants these on the server: a rollup condition over a copied column of the counted list (the copy
+is kept in step in the same batch), and a distinct count (`count distinct Links.sourceSystem by account`).

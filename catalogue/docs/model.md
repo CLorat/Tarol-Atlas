@@ -1,6 +1,6 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.14 (`catalogue/package.json`, in lockstep with Tarol-Net; until its first release, a local pack of Tarol-Language `main`), built against Tarol-Net 0.1.0-preview.14 with warnings as errors, its 37 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.20 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.20 with warnings as errors, its 47 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
@@ -88,18 +88,18 @@ parameter, and tested in the model's tests (`then finding … at …`). **UI** (
 | `major-out-of-support` | warning | an active component uses a major past its end of support | U: a date in the referenced framework's majors |
 | `major-support-ending` | info | … within 180 days | U: the same |
 | `unknown-major` | error | a component uses a major its framework doesn't list | U: the referenced framework's majors |
-| `unused-database`, `unused-share` | warning | an active database or share no active component needs | U: a reverse question (N-23) |
+| `unused-database`, `unused-share` | warning | an active database or share no active component needs | U: a reverse question whose condition reads the source's state (a copy; D-50 can't) |
 | `database-without-engine` | info | a database uses no framework of category database engine | U: a reference in a list's element |
 | `account-rotation-overdue` | warning | an active account's last change plus its rotation days is past | S |
-| `account-unused` | info | an active account no active link uses | U: a reverse question (N-23) |
-| `shared-account` | warning | active links of more than one system use the same account | U: a reverse question (N-23) |
+| `account-unused` | info | an active account no active link of two active components uses | U: a reverse question whose condition reads both ends' state (copies) |
+| `shared-account` | warning | active links of more than one system use the same account | U: counts distinct source systems, not links |
 | `link-with-disabled-account` | warning | an active link names a disabled account | S |
 | `account-kind-mismatch` | info | a link says "API account" for a service account or the other way round | S |
 | `certificate-expired` | error | an active certificate is past its expiry; one per system it is installed in | U: "in use" reads the installed components' state (a list's elements), one per system |
 | `certificate-expiring` | warning (manual renewal), info (automatic) | … within 30 days | U: the same |
-| `certificate-unused` | info | an active certificate, not an authority, installed nowhere and used by no account | U: a reverse question (N-23) |
+| `certificate-unused` | info | an active certificate, not an authority, installed on no active component and used by no active account | U: the state of the components in its `installedOn` (a reference in a list's element) |
 | `link-to-removed-interface` | warning | an active link attaches to an interface its target no longer offers (D-18) | S |
-| `interface-unused` | info | an active interface of an active component that no active link of an active source reaches | U: a reverse question (N-23) |
+| `interface-unused` | info | an active interface of an active component that no active link of an active source reaches | U: a reverse question whose condition reads the source's state (a copy) |
 | `contract-expired` | warning | an active vendor's contract has ended | S |
 | `contract-notice` | warning | the last day to give notice (end minus notice period, calendar months like the prototype) is within 90 days | U: a notice period written as text (`3m`) |
 | `vendor-without-dpa` | warning | a vendor that sees data (SaaS, hosting, support, contractor, or no role given) of a system or component with high or very high confidentiality has no data processing agreement | U: transitive over systems and components |
@@ -216,18 +216,25 @@ attaches to (a line that skips a column runs in a lane above the boxes); and per
 what reaches it and what it reaches, each other end linked to its page. The Add link form names interfaces with their
 component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks no target.
 
-**Screens (step 4j, Tarol-Language D-43 … D-45).** The screens are grouped in the navigation: Landscape (systems,
-components, frameworks), Operations (accounts, certificates), Parties (vendors); the map, the findings and the databases
-and shares stay above the groups (an app's own entries can't join one, upstream Svelte 17). Tabs: Retiring systems, the
-firewall rules (the active links) and the certificates in use; the three lists are computed pages, so `LandscapeList`
-shows the model's tabs over its rows (Svelte 16). Related lists on the generated details: a component's interfaces, what
-it needs and its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a
-vendor makes or provides (systems, components); a framework's users (the Components list's derived `usesFrameworks`).
-One related list per list and view: two (a component's needs and needed-by, a vendor's systems and supported systems)
-share one text and break the page (upstream [Language 09](upstream/tarol-language-09-related-by-two-columns.md), Svelte
-15). Row commands: DropFramework on a component's frameworks, SetEndOfSupport and RemoveMajor on a framework's majors.
-The system page is the catalogue's own (inherited needs, the connections diagram, findings, history), so it uses none of
-these. The findings page stays the catalogue's: tarol-components' `Findings` shows only the server's 10 (Svelte 18).
+**Screens (steps 4j, 4k; Tarol-Language D-43 … D-45, D-49).** The screens are grouped in the navigation: Landscape (systems,
+components, frameworks, and the app's databases and shares through ScreenApp's `navGroups`), Operations (accounts,
+certificates), Parties (vendors); the map and the findings stay above the groups. Tabs: Retiring systems, the firewall
+rules (the active links) and the certificates in use; the three lists are computed pages, and ListScreen shows the model's
+tabs over their rows. Related lists on the generated details: a component's interfaces, what it needs, what needs it and
+its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a vendor makes or
+provides (systems, components) and the systems it supports; a framework's users (the Components list's derived
+`usesFrameworks`). Row commands: DropFramework on a component's frameworks, SetEndOfSupport and RemoveMajor on a
+framework's majors. The system page is the catalogue's own (inherited needs, the connections diagram, findings, history);
+its changes come through tarol-components' `ScreenActions`. The findings page stays the catalogue's: `Findings` (with
+`extra`) has no filters, system column or CSV, and keys a finding by its item (upstream Svelte 20).
+
+**Rollups (step 4k, Tarol-Language D-50).** Columns computed by the server from the rows that refer to a row: a system's
+active components (Systems), a certificate's active accounts (Certificates), what a vendor makes or provides and the
+systems it supports (Vendors). The browser computes the rest, each because the language can't say its condition (the
+doc comments in the model and [Language 10](upstream/tarol-language-10-rollups.md) say which): a link counts only while
+both its components are active, and a rollup's condition can't read a copy. The six reverse-question findings stay in the
+UI for the same reasons (table above). The Components list carries the own protection needs (Tarol-Net 0.1.0-preview.20:
+an optional enum column leaves the enum alone), so the browser reads no component's details.
 
 Every new single reference is checked to exist when written (`reads X at input.x` on an optional input, Tarol-Net
 0.1.0-preview.14's `[Read] Option<Id<X>>`, [request 06](upstream/tarol-net-06-read-optional.md)): a link's account, an
@@ -261,12 +268,12 @@ from its snapshot, because protection inheritance and the findings need the whol
 | Tarol-Language D-37 | `@clorat/tarol` on GitHub Packages: the CLI and the skill, in lockstep with Tarol-Net; `generate` writes the skill to `.claude/skills` | **done** in Tarol-Language (PR open), unreleased: the catalogue installs it from `package.json`; generated with a local pack, net/ and ui/ unchanged byte for byte, the skill written **[verified]**. After the first release: `npm install` to commit `package-lock.json`, and `npm ci && npm run model:verify` in CI |
 | [Tarol-Language 06](upstream/tarol-language-06-findings.md) | findings declared in the model (`finding code severity about X when …`), evaluated by the server, typed in OpenAPI | **done** in Tarol-Language 0.1.0-preview.15 (D-39), but only 8 of the 23 catalogue findings can be written and built: see 08 |
 | [Tarol-Language 08](upstream/tarol-language-08-findings-gaps.md) | what the catalogue's findings need from `finding`: a generator bug (a reference through a list item builds no C#), codes with keywords, `names` through a checked optional reference, durations from fields, months, generated rollups | **done** in Tarol-Language 0.1.0-preview.16 (Tarol-Language#15): 10 findings are in the model; 13 stay in the UI, each for a reason in the table above. findings.ts and parties.ts lose 87 lines of rules and gain 58 of mapping, the loader and its type 14 (−15 net), the bundle gains 0.9 kB raw (0.06 kB gzip: the typed findings route) |
-| [Tarol-Language 09](upstream/tarol-language-09-related-by-two-columns.md) | two related lists of one list on a view (a component's needs and needed-by): one message id for both | open (0.1.0-preview.19); one related list per list meanwhile |
-| [Tarol-Language 10](upstream/tarol-language-10-rollups.md) | rollup columns in lists and reverse questions in findings, generating Tarol-Net's `[Count]`/`[Collect]` (N-23): every column `lists.ts` computes from referring rows, the 6 findings that wait for it | open; `lists.ts` stays. Rechecked on 0.1.0-preview.19: `tarol check` still refuses all 13 UI findings (a list through a copy, a reference in a list's element, `days` of a text, reverse questions) **[verified]** |
+| [Tarol-Language 09](upstream/tarol-language-09-related-by-two-columns.md) | two related lists of one list on a view (a component's needs and needed-by): one message id for both | **done** in 0.1.0-preview.20 (D-49, with Tarol-Svelte 15): a component's needed-by and a vendor's supported systems on their pages |
+| [Tarol-Language 10](upstream/tarol-language-10-rollups.md) | rollup columns in lists and reverse questions in findings, generating Tarol-Net's `[Count]`/`[Collect]` (N-23): every column `lists.ts` computes from referring rows, the 6 findings that wait for it | **done** in 0.1.0-preview.20 (D-50): the Systems, Certificates and Vendors lists have their rollups; what is left (conditions over copies, collects of records, the six findings) in the request's status **[verified]** |
 | [Tarol-Svelte 05](upstream/tarol-svelte-05-change-history.md) | a `ChangeHistory` component and loader over Tarol.Audit: many targets, paging, grouping into events, labels from messages | **done** in Tarol-Svelte 0.1.0-preview.15; the system page uses `changeHistory` and `ChangeHistory` (`history.ts` and its test deleted, −217 lines; main chunk +2.9 kB gzip) |
 | [Tarol-Language 07](upstream/tarol-language-07-field-labels.md) | texts for a field of an enum or reference type (`confidentiality`, `system`, `source`) | open; meanwhile 34 `field.*` texts in `ui/src/lib/messages.ts`, English only |
 | [Tarol-Svelte 06](upstream/tarol-svelte-06-history-numbers.md) | the history groups a port's digits ("5,432") | open; shown as it is meanwhile |
 | [Tarol-Svelte 04](upstream/tarol-svelte-04-generated-screens.md) | generated screens, navigation and command forms from the model's screens and the OpenAPI document, with overrides | open: prompt written for a separate session |
-| [Tarol-Net 07](upstream/tarol-net-07-rollup-columns.md) | list columns computed from the rows that reference a row (count, collect): a system's active components, a component's needs and needed-by, a major's users | open: prompt written for a separate session |
+| [Tarol-Net 07](upstream/tarol-net-07-rollup-columns.md) | list columns computed from the rows that reference a row (count, collect): a system's active components, a component's needs and needed-by, a major's users | **done** in Tarol-Net 0.1.0-preview.16 (`[Count]`, `[Collect]`), written by the language since 0.1.0-preview.20; used in step 4k |
 | Tarol-Language D-35 | frozen states: one `frozen in S raises E` per aggregate instead of a state guard per command, `unfreezes` on the commands that may run there | **done**, on Tarol-Language main (CLorat/Tarol-Language#7): SoftwareSystem, Component, Certificate and Link are frozen; 17 guards gone; 38 model tests, three fail without the system's frozen line **[verified]** |
 | [Tarol-Svelte 02](upstream/tarol-svelte-02-graph.md) | a graph component: layered layout, boxes as links, arrows as a list | **done**: `Graph` and `graphLayout` in Tarol-Svelte 0.1.0-preview.13; `graph.ts` keeps only what an arrow stands for, the layout is gone. A box's border no longer shows its worst finding (the findings count is coloured instead) |

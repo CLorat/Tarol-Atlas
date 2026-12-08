@@ -63,6 +63,8 @@ aggregates' pages are the generated ones (`#/components/<id>`, `#/frameworks/<id
 
 `ui`: `pnpm verify` (format, lint, typecheck, unit tests, build); `pnpm e2e` starts the host and the built app and runs the
 Playwright tests (`PW_CHROMIUM=<chromium>` where Playwright's own browser is not installed). The lists are computed in the
-browser from the generated reads (`src/lib/landscape.ts`) until list columns can hold lists (Tarol-Language 04).
+browser from every row of the generated lists (`src/lib/landscape.ts`): the inherited protection needs and what a rollup
+can't say yet; a system's components, a certificate's accounts and what a vendor makes or supports are the server's
+rollup columns.
 Screenshots: [docs/screenshots](docs/screenshots).
 
