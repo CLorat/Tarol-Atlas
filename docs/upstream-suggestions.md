@@ -78,13 +78,17 @@ around inside the frameworks.
 7. **A type for a list's row, findings included.** `tarol-codegen` writes `GET /findings`'s item inline in the read's
    return type (`Page<{ code: …; severity: …; aggregate: …; id: string; values: … }>`) and exports no name for it, so the
    catalogue declares a structural `ReportedFinding` of its own to keep them in its snapshot. [verified] in
-   `catalogue/ui/src/lib/api.ts` (0.1.0-preview.16). Suggestion: export `<Operation>Row` for every list operation.
+   `catalogue/ui/src/lib/api.ts` (0.1.0-preview.16). Suggestion: export `<Operation>Row` for every list operation. **Still open** in 0.1.0-preview.19: the item is still
+   inline in `api.ts` [verified]; tarol-components exports a `Finding` now, but with `severity: string`, so the catalogue's
+   typed mapping keeps `ReportedFinding`.
 8. **The model's commands on a page of one's own.** ScreenList and ScreenDetail offer the screen's creating and changing
    commands, but a page that replaces them (`pages`, `routes`) has no part for that: the catalogue keeps its computed lists
    and its system page, and wrote `ScreenCommands.svelte` (116 lines: buttons or a menu, a Dialog with CommandForm, the id
    parameter found as ScreenDetail finds it, a label from the request's words because `humanize` isn't exported).
    [verified] with 0.1.0-preview.16. Suggestion: export the action menu and the create buttons as one component
-   (`ScreenActions read="…" id view`), and `humanize`/`text`.
+   (`ScreenActions read="…" id view`), and `humanize`/`text`. **Still open** in 0.1.0-preview.19: `index.ts` exports
+   `createActions`/`changeActions` but no action part, nor `humanize` or `text` [verified by reading]; ScreenCommands
+   stays (114 lines).
 9. **A change form doesn't open when the view holds a list.** `initialInput` copied the view with `structuredClone`, which
    refuses the Svelte proxy `query` keeps its value in: on the generated details "Set certificate installations", "Change
    vendor" and "Set vendor certifications" threw `DataCloneError` and opened nothing. [verified] in the running catalogue
@@ -99,6 +103,9 @@ around inside the frameworks.
 11. **A pre-filled reference picker shows no name; a list's chips come before its label.** In "Set system vendors" the
     vendor picker has the system's vendor selected (`aria-selected`) but an empty text box, and the chosen supporting
     vendors are listed above the "Support by" label. [verified] in the DOM of the running catalogue (0.1.0-preview.16).
+    **Still open** in 0.1.0-preview.19: the same form shows Nordwerk Software `aria-selected` with an empty text box, and
+    the chips' list before the label [verified] (DOM of the running catalogue). The list of references is also marked
+    "(required)" though an empty list is valid.
 12. **Graph nodes have no ports.** tarol-components' `Graph` draws a node as one box and an edge from box to box. A
     landscape's link attaches to one interface of its target (Atlas D-18), so the catalogue draws its own diagram
     (`catalogue/ui/src/lib/ConnectionsDiagram.svelte`, layout in `connections.ts`: columns, points on a box's left edge,
@@ -107,7 +114,10 @@ around inside the frameworks.
     `form.values.target`, the default reference picker for `target` keeps an empty text box although the value is set and
     the command succeeds [verified] (0.1.0-preview.17, e2e). The catalogue shows `target` through its own input
     (`InterfacePicker` with `show="target"`). Suggestion: the picker shows the label of its current value, however it
-    was set (related to 11).
+    was set (related to 11). **Still open** in 0.1.0-preview.19 [verified by reading]: ReferenceField binds the value
+    through the form, but the Combobox shows no text for a value it didn't choose (as in 11). **No longer needed by the
+    catalogue**: AddLink takes its target from the interface (model), so the form has no `target` and `InterfacePicker`
+    lost its target mode.
 14. **A path value named by a reserved word.** `tarol-codegen` wrote `({ interface }) => …` for an aggregate named
     `Interface`, which doesn't parse. Fixed in Tarol-Svelte on `claude/inspiring-newton-c8cinr` (d52a3af, with a test that
     fails without it), in pull request #84. **Done** in tarol-svelte 0.1.0-preview.19: the catalogue's `api.ts` is

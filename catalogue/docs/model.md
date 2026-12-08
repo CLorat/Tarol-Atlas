@@ -200,8 +200,10 @@ connections, and those should be linked to the other part. and they should 'atta
 interfaces, each a name unique in the component (`https`, `sql`), the application protocol and, for a network flow, port and
 transport. A link names the interface it reaches instead of its own protocol, port and transport (D-14's three fields move
 to the interface), so one firewall rule per active link follows from the Links list: source, target, the interface's
-protocol, port and transport (copied columns). The interface must belong to the link's target
-(`Link.InterfaceOfOtherComponent`) and be active (`Link.InterfaceNotActive`); a component that is decommissioned gets no new
+protocol, port and transport (copied columns). AddLink takes no target: the link's target is the interface's component
+(`target <- Interface.component`, since step 4j; before, a target of another component was refused with
+`Link.InterfaceOfOtherComponent`, an error that can't happen any more), and the interface must be active
+(`Link.InterfaceNotActive`); a component that is decommissioned gets no new
 interface (`Interface.InterfaceOfDecommissioned`). The link's key is source + interface + kind (the target follows from the
 interface). The stored shapes of `link.started`, `link_added` and `link_changed` changed: the owner chose to reset Link's
 entries in the lock, as for D-8; nothing is stored durably yet. The seed has 17 interfaces; every one is reached, so
@@ -212,8 +214,20 @@ its components as boxes, the interfaces they offer as points on their left edge,
 reach it on the left and those it reaches on the right, each active link a line from its source to the interface it
 attaches to (a line that skips a column runs in a lane above the boxes); and per component a list of what it offers,
 what reaches it and what it reaches, each other end linked to its page. The Add link form names interfaces with their
-component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`) and shows the target as the chosen interface's
-component rather than letting a person choose one that disagrees.
+component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks no target.
+
+**Screens (step 4j, Tarol-Language D-43 … D-45).** The screens are grouped in the navigation: Landscape (systems,
+components, frameworks), Operations (accounts, certificates), Parties (vendors); the map, the findings and the databases
+and shares stay above the groups (an app's own entries can't join one, upstream Svelte 17). Tabs: Retiring systems, the
+firewall rules (the active links) and the certificates in use; the three lists are computed pages, so `LandscapeList`
+shows the model's tabs over its rows (Svelte 16). Related lists on the generated details: a component's interfaces, what
+it needs and its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a
+vendor makes or provides (systems, components); a framework's users (the Components list's derived `usesFrameworks`).
+One related list per list and view: two (a component's needs and needed-by, a vendor's systems and supported systems)
+share one text and break the page (upstream [Language 09](upstream/tarol-language-09-related-by-two-columns.md), Svelte
+15). Row commands: DropFramework on a component's frameworks, SetEndOfSupport and RemoveMajor on a framework's majors.
+The system page is the catalogue's own (inherited needs, the connections diagram, findings, history), so it uses none of
+these. The findings page stays the catalogue's: tarol-components' `Findings` shows only the server's 10 (Svelte 18).
 
 Every new single reference is checked to exist when written (`reads X at input.x` on an optional input, Tarol-Net
 0.1.0-preview.14's `[Read] Option<Id<X>>`, [request 06](upstream/tarol-net-06-read-optional.md)): a link's account, an
@@ -247,6 +261,8 @@ from its snapshot, because protection inheritance and the findings need the whol
 | Tarol-Language D-37 | `@clorat/tarol` on GitHub Packages: the CLI and the skill, in lockstep with Tarol-Net; `generate` writes the skill to `.claude/skills` | **done** in Tarol-Language (PR open), unreleased: the catalogue installs it from `package.json`; generated with a local pack, net/ and ui/ unchanged byte for byte, the skill written **[verified]**. After the first release: `npm install` to commit `package-lock.json`, and `npm ci && npm run model:verify` in CI |
 | [Tarol-Language 06](upstream/tarol-language-06-findings.md) | findings declared in the model (`finding code severity about X when …`), evaluated by the server, typed in OpenAPI | **done** in Tarol-Language 0.1.0-preview.15 (D-39), but only 8 of the 23 catalogue findings can be written and built: see 08 |
 | [Tarol-Language 08](upstream/tarol-language-08-findings-gaps.md) | what the catalogue's findings need from `finding`: a generator bug (a reference through a list item builds no C#), codes with keywords, `names` through a checked optional reference, durations from fields, months, generated rollups | **done** in Tarol-Language 0.1.0-preview.16 (Tarol-Language#15): 10 findings are in the model; 13 stay in the UI, each for a reason in the table above. findings.ts and parties.ts lose 87 lines of rules and gain 58 of mapping, the loader and its type 14 (−15 net), the bundle gains 0.9 kB raw (0.06 kB gzip: the typed findings route) |
+| [Tarol-Language 09](upstream/tarol-language-09-related-by-two-columns.md) | two related lists of one list on a view (a component's needs and needed-by): one message id for both | open (0.1.0-preview.19); one related list per list meanwhile |
+| [Tarol-Language 10](upstream/tarol-language-10-rollups.md) | rollup columns in lists and reverse questions in findings, generating Tarol-Net's `[Count]`/`[Collect]` (N-23): every column `lists.ts` computes from referring rows, the 6 findings that wait for it | open; `lists.ts` stays. Rechecked on 0.1.0-preview.19: `tarol check` still refuses all 13 UI findings (a list through a copy, a reference in a list's element, `days` of a text, reverse questions) **[verified]** |
 | [Tarol-Svelte 05](upstream/tarol-svelte-05-change-history.md) | a `ChangeHistory` component and loader over Tarol.Audit: many targets, paging, grouping into events, labels from messages | **done** in Tarol-Svelte 0.1.0-preview.15; the system page uses `changeHistory` and `ChangeHistory` (`history.ts` and its test deleted, −217 lines; main chunk +2.9 kB gzip) |
 | [Tarol-Language 07](upstream/tarol-language-07-field-labels.md) | texts for a field of an enum or reference type (`confidentiality`, `system`, `source`) | open; meanwhile 34 `field.*` texts in `ui/src/lib/messages.ts`, English only |
 | [Tarol-Svelte 06](upstream/tarol-svelte-06-history-numbers.md) | the history groups a port's digits ("5,432") | open; shown as it is meanwhile |
