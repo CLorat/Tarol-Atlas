@@ -8,7 +8,7 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
     import { createClient } from '@clorat/tarol-client';
-    import { ScreenApp } from '@clorat/tarol-components';
+    import { ScreenActions, ScreenApp } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
     import { query, setTarol, type Form } from '@clorat/tarol-svelte';
     import { requests, rules, shapes } from './lib/api';
@@ -19,7 +19,6 @@
     import NavIcon from './lib/NavIcon.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
-    import ScreenCommands from './lib/ScreenCommands.svelte';
     import SystemDetail from './lib/SystemDetail.svelte';
     import SystemMap from './lib/SystemMap.svelte';
     import { app } from './lib/tarol/screens';
@@ -80,7 +79,7 @@
 
 <!-- a computed list (its page in `page`), with the screen's creating commands where it stands for a read of the model -->
 {#snippet list(page: Snippet<[Snapshot]>, read?: string)}
-    {#if read}<ScreenCommands {read} />{/if}
+    {#if read}<ScreenActions {read} />{/if}
     {@render ready(page)}
 {/snippet}
 
@@ -139,6 +138,14 @@
 {#snippet interfacePicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
     <InterfacePicker {form} {path} {label} interfaces={snapshot?.interfaces ?? []} />
 {/snippet}
+<!-- an entry of the app's own in the navigation: the map and the findings above the model's groups, the databases and
+     shares in the Landscape group (navGroups) -->
+{#snippet entry(to: string, icon: 'map' | 'findings' | 'stores', label: string)}
+    <li>
+        <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}><NavIcon name={icon} />{label}</a>
+    </li>
+{/snippet}
+{#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{/snippet}
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
 {#snippet frameworksIcon()}<NavIcon name="FrameworksScreen" />{/snippet}
@@ -157,6 +164,7 @@
     routes={{ '/map': map, '/stores': stores, '/findings': findingPage, '/systems/:id': system }}
     pages={{ systems, components, links, frameworks: majors, accounts, certificates, vendors }}
     inputs={{ interface: interfacePicker }}
+    navGroups={{ Landscape: landscapeNav }}
     icons={{
         SystemsScreen: systemsIcon,
         ComponentsScreen: componentsIcon,
@@ -167,13 +175,8 @@
     }}
 >
     {#snippet nav()}
-        {#each [['/map', 'map', t('app.map')], ['/findings', 'findings', lists.findings.title], ['/stores', 'stores', lists.stores.title]] as const as [to, icon, label] (to)}
-            <li>
-                <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}>
-                    <NavIcon name={icon} />{label}
-                </a>
-            </li>
-        {/each}
+        {@render entry('/map', 'map', t('app.map'))}
+        {@render entry('/findings', 'findings', lists.findings.title)}
     {/snippet}
     {#snippet actions()}
         <Button variant="ghost" {loading} onclick={() => void reload()}>{t('app.reload')}</Button>

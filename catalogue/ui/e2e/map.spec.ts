@@ -18,10 +18,12 @@ test('map: every system, an arrow per pair of systems, findings per system', asy
 
 test("the navigation: the overview first, then the model's screens in their groups", async ({ page }) => {
     await page.goto('/');
+    // the app's own databases and shares page joins the Landscape group after the model's screens (navGroups)
     await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([
         'Systems',
         'Components',
         'Frameworks',
+        'Databases and shares',
     ]);
     await expect(page.getByRole('list', { name: 'Operations' }).getByRole('link')).toHaveText([
         'Accounts',
@@ -231,4 +233,23 @@ test("a major's support end is set from its row", async ({ page }) => {
     await expect(form).toBeHidden();
     await expect(row).toContainText('2027');
     await expect(row.getByRole('button', { name: 'Remove major' })).toBeVisible();
+});
+
+test("a change form's pickers name the values it starts from; a list's entries follow its label", async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('link', { name: 'ERP', exact: true }).click();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Set system vendors' }).click();
+    const form = page.getByRole('dialog', { name: 'Set system vendors' });
+    // the system's vendor, set before the picker's list arrived, is named in the box (Tarol-Svelte 11)
+    await expect(form.getByRole('combobox', { name: 'Vendor' })).toHaveValue('Nordwerk Software');
+    // a list of references may be empty: not required; its chosen entries come after the label and the box
+    const support = form.getByRole('combobox', { name: /^Support by/ });
+    await expect(support).toHaveAccessibleName('Support by');
+    await expect(support).toHaveValue('');
+    const entries = form.getByRole('list', { name: 'Support by' });
+    await expect(entries.getByRole('listitem')).toHaveCount(1);
+    await expect(entries.getByRole('listitem')).toContainText('Rhein IT Services');
+    const [box, chip] = await Promise.all([support.boundingBox(), entries.boundingBox()]);
+    expect(chip?.y ?? 0).toBeGreaterThan(box?.y ?? Infinity);
 });
