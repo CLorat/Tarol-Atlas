@@ -15418,7 +15418,8 @@
           "certificate",
           "rotationDays",
           "rotatedOn",
-          "state"
+          "state",
+          "certificatesAccountsWhere"
         ],
         "type": "object",
         "properties": {
@@ -15484,6 +15485,9 @@
           },
           "state": {
             "$ref": "#/components/schemas/AccountState"
+          },
+          "certificatesAccountsWhere": {
+            "type": "boolean"
           },
           "systemName": {
             "type": "string"
@@ -15841,9 +15845,9 @@
           "ApiAccount",
           "ServiceAccount",
           "UserDelegation",
-          "Anonymous",
-          null
-        ]
+          "Anonymous"
+        ],
+        "type": "string"
       },
       "CertificateDetails": {
         "required": [
@@ -15999,6 +16003,12 @@
           },
           "state": {
             "$ref": "#/components/schemas/CertificateState"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -16457,8 +16467,14 @@
           "kind",
           "vendor",
           "frameworks",
+          "confidentiality",
+          "integrity",
+          "availability",
+          "assessmentReason",
           "state",
-          "usesFrameworks"
+          "usesFrameworks",
+          "systemsComponentsWhere",
+          "vendorsMakesComponentsWhere"
         ],
         "type": "object",
         "properties": {
@@ -16489,6 +16505,42 @@
               "$ref": "#/components/schemas/FrameworkUse"
             }
           },
+          "confidentiality": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProtectionNeed"
+              }
+            ]
+          },
+          "integrity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProtectionNeed"
+              }
+            ]
+          },
+          "availability": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProtectionNeed"
+              }
+            ]
+          },
+          "assessmentReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/ComponentState"
           },
@@ -16498,6 +16550,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "systemsComponentsWhere": {
+            "type": "boolean"
+          },
+          "vendorsMakesComponentsWhere": {
+            "type": "boolean"
           },
           "systemName": {
             "type": "string"
@@ -16598,9 +16656,9 @@
           "Secret",
           "Certificate",
           "Keytab",
-          "ManagedIdentity",
-          null
-        ]
+          "ManagedIdentity"
+        ],
+        "type": "string"
       },
       "DecommissionComponent": {
         "type": "object"
@@ -18022,7 +18080,9 @@
           "availability",
           "vendor",
           "supportBy",
-          "state"
+          "state",
+          "vendorsMakesSystemsWhere",
+          "vendorsSupportsWhere"
         ],
         "type": "object",
         "properties": {
@@ -18065,8 +18125,18 @@
           "state": {
             "$ref": "#/components/schemas/SoftwareSystemState"
           },
+          "vendorsMakesSystemsWhere": {
+            "type": "boolean"
+          },
+          "vendorsSupportsWhere": {
+            "type": "boolean"
+          },
           "vendorName": {
             "type": "string"
+          },
+          "components": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -18166,9 +18236,9 @@
       "Transport": {
         "enum": [
           "Tcp",
-          "Udp",
-          null
-        ]
+          "Udp"
+        ],
+        "type": "string"
       },
       "UnlinkSystemDocumentation": {
         "required": [
@@ -18426,6 +18496,25 @@
           },
           "state": {
             "$ref": "#/components/schemas/VendorState"
+          },
+          "makesSystems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "makesComponents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "supports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

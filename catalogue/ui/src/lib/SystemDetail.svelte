@@ -6,7 +6,7 @@
   system's, its components' and their links'). Everything but the facts comes from the snapshot the lists use.
 -->
 <script lang="ts">
-    import { ChangeHistory, DetailLayout } from '@clorat/tarol-components';
+    import { ChangeHistory, DetailLayout, ScreenActions } from '@clorat/tarol-components';
     import type { Translate } from '@clorat/tarol-design';
     import { changeHistory, query } from '@clorat/tarol-svelte';
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
@@ -15,7 +15,6 @@
     import type { Finding } from './findings';
     import { componentRows, needRank, type Need, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
-    import ScreenCommands from './ScreenCommands.svelte';
     import { fieldEnums } from './tarol/messages';
 
     interface Props {
@@ -99,7 +98,7 @@
         {/snippet}
         {#snippet actions()}
             <!-- the model's changes of a system (SystemsScreen), each with its form -->
-            <ScreenCommands read="systemDetails" {id} view={details} />
+            <ScreenActions read="systemDetails" {id} view={details} />
         {/snippet}
         {#snippet children(d: SystemDetails)}
             {#if d.description}<p>{d.description}</p>{/if}

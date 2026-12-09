@@ -1,7 +1,7 @@
 // The findings of docs/model.md ("Reported"): what the landscape allows but should not stay that way. Computed in the
 // browser over the snapshot, like the lists (landscape.ts says why). Pure, so every rule is unit-tested.
-import type { ComponentDetails, LinksRow } from './api';
-import { support, type ReportedFinding, type Snapshot } from './landscape';
+import type { ComponentsRow, LinksRow, TarolFindingsRow } from './api';
+import { support, type Snapshot } from './landscape';
 import { addDays, partyFindings } from './parties';
 
 export type Severity = 'error' | 'warning' | 'info';
@@ -26,13 +26,13 @@ export function findings(s: Snapshot, today: string): Finding[] {
     const components = new Map(s.components.map((c) => [c.id, c]));
     const frameworks = new Map(s.frameworks.map((f) => [f.id, f]));
     const systemName = (id: string): string => systems.get(id)?.name ?? id;
-    const label = (c: ComponentDetails): string => `${systemName(c.system)}/${c.name}`;
+    const label = (c: ComponentsRow): string => `${systemName(c.system)}/${c.name}`;
     const out: Finding[] = [];
     const add = (
         code: string,
         severity: Severity,
-        c: ComponentDetails,
-        others: ComponentDetails[],
+        c: ComponentsRow,
+        others: ComponentsRow[],
         values: Record<string, string>,
     ) =>
         out.push({
@@ -96,7 +96,7 @@ export function findings(s: Snapshot, today: string): Finding[] {
     return out.sort((a, b) => order(a).localeCompare(order(b), 'en'));
 }
 
-const severityOf: Record<ReportedFinding['severity'], Severity> = { Error: 'error', Warning: 'warning', Info: 'info' };
+const severityOf: Record<TarolFindingsRow['severity'], Severity> = { Error: 'error', Warning: 'warning', Info: 'info' };
 
 /**
  * The server's findings (model/findings.tarol) as the app shows them: the system they count for on the map, the components
@@ -109,7 +109,7 @@ export function reportedFindings(s: Snapshot): Finding[] {
     const links = new Map(s.links.map((l) => [l.id, l]));
     const accounts = new Map(s.accounts.map((a) => [a.id, a]));
     const vendors = new Map(s.vendors.map((v) => [v.id, v]));
-    const label = (c: ComponentDetails): string => `${systems.get(c.system) ?? c.system}/${c.name}`;
+    const label = (c: ComponentsRow): string => `${systems.get(c.system) ?? c.system}/${c.name}`;
     const out: Finding[] = [];
     for (const f of s.reported) {
         const severity = severityOf[f.severity];
@@ -134,7 +134,8 @@ export function reportedFindings(s: Snapshot): Finding[] {
             if (!a) continue;
             const due = a.rotatedOn && a.rotationDays ? addDays(a.rotatedOn, a.rotationDays) : '';
             at(a.system, [], { account: a.name, date: due });
-        } else if (f.aggregate === 'Vendor') {
+        } else {
+            // a Vendor: the typed row (TarolFindingsRow) names the four aggregates the model's findings are about
             const v = vendors.get(f.id);
             if (!v) continue;
             at(null, [], { vendor: v.name, ...f.values });

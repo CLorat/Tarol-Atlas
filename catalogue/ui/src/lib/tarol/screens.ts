@@ -699,7 +699,8 @@ export const reads = {
       "renewal",
       "owner",
       "installedOn",
-      "state"
+      "state",
+      "accounts"
     ],
     references: {
       installedOn: "Component"
@@ -731,7 +732,12 @@ export const reads = {
       {
         request: "links",
         column: "source",
-        label: "related.ComponentDetails.Links"
+        label: "related.ComponentDetails.Links.source"
+      },
+      {
+        request: "links",
+        column: "target",
+        label: "related.ComponentDetails.Links.target"
       },
       {
         request: "certificates",
@@ -752,6 +758,10 @@ export const reads = {
       "vendor",
       "frameworks",
       "usesFrameworks",
+      "confidentiality",
+      "integrity",
+      "availability",
+      "assessmentReason",
       "state"
     ],
     references: {
@@ -905,7 +915,8 @@ export const reads = {
       "vendor",
       "vendorName",
       "supportBy",
-      "state"
+      "state",
+      "components"
     ],
     references: {
       supportBy: "Vendor",
@@ -922,7 +933,12 @@ export const reads = {
       {
         request: "systems",
         column: "vendor",
-        label: "related.VendorDetails.Systems"
+        label: "related.VendorDetails.Systems.vendor"
+      },
+      {
+        request: "systems",
+        column: "supportBy",
+        label: "related.VendorDetails.Systems.supportBy"
       },
       {
         request: "components",
@@ -942,8 +958,14 @@ export const reads = {
       "notice",
       "dpa",
       "certifications",
-      "state"
-    ]
+      "state",
+      "makesSystems",
+      "makesComponents",
+      "supports"
+    ],
+    references: {
+      makesComponents: "Component"
+    }
   }
 } as const;
 

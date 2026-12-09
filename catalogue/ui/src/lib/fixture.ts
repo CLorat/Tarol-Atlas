@@ -2,7 +2,7 @@
 import type {
     AccountsRow,
     CertificatesRow,
-    ComponentDetails,
+    ComponentsRow,
     FrameworksRow,
     FrameworkId,
     InterfacesRow,
@@ -18,22 +18,25 @@ const fw = (id: string) => id as FrameworkId;
 export const component = (
     id: string,
     system: string,
-    kind: ComponentDetails['kind'],
+    kind: ComponentsRow['kind'],
     uses: [string, string][] = [],
-    state: ComponentDetails['state'] = 'Active',
-): ComponentDetails => ({
+    state: ComponentsRow['state'] = 'Active',
+): ComponentsRow => ({
     id,
     system: sys(system),
     name: id,
     kind,
-    description: null,
     frameworks: uses.map(([framework, major]) => ({ framework: fw(framework), major })),
+    usesFrameworks: uses.map(([framework]) => framework),
     confidentiality: null,
     integrity: null,
     availability: null,
     assessmentReason: null,
     vendor: null,
     state,
+    // the condition columns the rollups of the Systems and Vendors lists count by (generated, Tarol-Language D-50)
+    systemsComponentsWhere: state === 'Active',
+    vendorsMakesComponentsWhere: state === 'Active',
 });
 /** A link to the interface `<target>:<at>` (see {@link offered}). */
 export const link = (
@@ -84,6 +87,8 @@ export const system = (id: string, name: string, state: SystemsRow['state'] = 'L
     vendor: null,
     supportBy: [],
     state,
+    vendorsMakesSystemsWhere: state !== 'Retired',
+    vendorsSupportsWhere: state !== 'Retired',
 });
 export const account = (
     id: string,
@@ -102,6 +107,7 @@ export const account = (
     rotationDays: null,
     rotatedOn: null,
     state: 'Active',
+    certificatesAccountsWhere: more.state !== 'Disabled',
     ...more,
 });
 export const certificate = (

@@ -89,8 +89,9 @@ view CertificateDetails of Certificate {
   related Accounts by certificate en "Accounts" de "Konten"
 }
 
-/// Every certificate, the next to expire first.
-list Certificates of Certificate {
-  columns subject sort, kind, issuer, expires sort default, renewal, owner, installedOn, state
+/// Every certificate, the next to expire first, with the active accounts that authenticate with it.
+list Certificates of Certificate version 2 {
+  columns subject sort, kind, issuer, expires sort default, renewal, owner, installedOn, state,
+    collect Accounts.name by certificate where state == Active as accounts en "Accounts" de "Konten"
   filter kind, renewal, installedOn, state
 }

@@ -63,6 +63,7 @@ export interface AccountsRow {
   rotationDays: number | null;
   rotatedOn: string | null;
   state: AccountState;
+  certificatesAccountsWhere: boolean;
   systemName?: string;
 }
 
@@ -131,7 +132,7 @@ export interface AuditRow {
   code?: string | null;
 }
 
-export type Authentication = "ApiAccount" | "ServiceAccount" | "UserDelegation" | "Anonymous" | null;
+export type Authentication = "ApiAccount" | "ServiceAccount" | "UserDelegation" | "Anonymous";
 
 export interface CertificateDetails {
   id: string;
@@ -162,6 +163,7 @@ export interface CertificatesRow {
   owner: string | null;
   installedOn: string[];
   state: CertificateState;
+  accounts?: string[];
 }
 
 export type Certification = string;
@@ -249,8 +251,14 @@ export interface ComponentsRow {
   kind: ComponentKind;
   vendor: string | null;
   frameworks: FrameworkUse[];
+  confidentiality: ProtectionNeed | null;
+  integrity: ProtectionNeed | null;
+  availability: ProtectionNeed | null;
+  assessmentReason: string | null;
   state: ComponentState;
   usesFrameworks: string[];
+  systemsComponentsWhere: boolean;
+  vendorsMakesComponentsWhere: boolean;
   systemName?: string;
   systemState?: SoftwareSystemState;
 }
@@ -268,7 +276,7 @@ export interface CreateAccount {
   description: Description | null;
 }
 
-export type Credential = "Password" | "Secret" | "Certificate" | "Keytab" | "ManagedIdentity" | null;
+export type Credential = "Password" | "Secret" | "Certificate" | "Keytab" | "ManagedIdentity";
 
 export type DecommissionComponent = object;
 
@@ -595,10 +603,13 @@ export interface SystemsRow {
   vendor: string | null;
   supportBy: string[];
   state: SoftwareSystemState;
+  vendorsMakesSystemsWhere: boolean;
+  vendorsSupportsWhere: boolean;
   vendorName?: string;
+  components?: number;
 }
 
-export type Transport = "Tcp" | "Udp" | null;
+export type Transport = "Tcp" | "Udp";
 
 export interface UnlinkSystemDocumentation {
   url: Url;
@@ -644,6 +655,9 @@ export interface VendorsRow {
   dpa: boolean;
   certifications: string[];
   state: VendorState;
+  makesSystems?: string[];
+  makesComponents?: string[];
+  supports?: string[];
 }
 
 export type WithdrawCertificate = object;
@@ -1161,6 +1175,9 @@ export type TarolAuditQuery = {
   readonly limit?: number | undefined;
 };
 
+/** A row of TarolAudit. */
+export type TarolAuditRow = AuditRow;
+
 /** The codes TarolFindings answers with, as the backend declares them (x-tarol-errors). */
 export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Auth.Forbidden" | "Tenant.NotFound";
 
@@ -1180,6 +1197,20 @@ export type TarolFindingsQuery = {
   readonly limit?: number | undefined;
   /** Also answer the total */
   readonly count?: boolean | undefined;
+};
+
+/** A row of TarolFindings. */
+export type TarolFindingsRow = {
+  /** The finding (its message is the client's text of this code) */
+  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-removed-interface" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
+  /** Error, Warning or Info; the list is sorted errors first */
+  severity: "Error" | "Warning" | "Info";
+  /** The aggregate the finding is about */
+  aggregate: "Account" | "Component" | "Link" | "Vendor";
+  /** The item the finding is about */
+  id: string;
+  /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
+  values: Record<string, string>;
 };
 
 /** The codes TarolMe answers with, as the backend declares them (x-tarol-errors). */
@@ -2348,6 +2379,9 @@ export const shapes = {
           type: "enum",
           enum: "AccountState",
         },
+        certificatesAccountsWhere: {
+          type: "boolean",
+        },
         systemName: {
           type: "text",
           optional: true,
@@ -2469,6 +2503,13 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "CertificateState",
+        },
+        accounts: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+          optional: true,
         },
       },
       filters: {
@@ -2607,6 +2648,25 @@ export const shapes = {
             },
           },
         },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+        },
+        assessmentReason: {
+          type: "text",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ComponentState",
@@ -2616,6 +2676,12 @@ export const shapes = {
           of: {
             type: "uuid",
           },
+        },
+        systemsComponentsWhere: {
+          type: "boolean",
+        },
+        vendorsMakesComponentsWhere: {
+          type: "boolean",
         },
         systemName: {
           type: "text",
@@ -3115,8 +3181,18 @@ export const shapes = {
           type: "enum",
           enum: "SoftwareSystemState",
         },
+        vendorsMakesSystemsWhere: {
+          type: "boolean",
+        },
+        vendorsSupportsWhere: {
+          type: "boolean",
+        },
         vendorName: {
           type: "text",
+          optional: true,
+        },
+        components: {
+          type: "integer",
           optional: true,
         },
       },
@@ -3435,6 +3511,27 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "VendorState",
+        },
+        makesSystems: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+          optional: true,
+        },
+        makesComponents: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        supports: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+          optional: true,
         },
       },
       filters: {
@@ -4107,47 +4204,14 @@ export function tarol(client: TarolClient) {
         return client.read<Page<SystemsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemsRow>, SystemsCode>>;
       },
       /** Policy: history */
-      tarolAudit: (query?: TarolAuditQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<AuditRow>, TarolAuditCode>> => {
+      tarolAudit: (query?: TarolAuditQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TarolAuditRow>, TarolAuditCode>> => {
         const r = requests.tarolAudit(query);
-        return client.read<Page<AuditRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<AuditRow>, TarolAuditCode>>;
+        return client.read<Page<TarolAuditRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TarolAuditRow>, TarolAuditCode>>;
       },
       /** GET /api/findings */
-      tarolFindings: (query?: TarolFindingsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<{
-  /** The finding (its message is the client's text of this code) */
-  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-removed-interface" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
-  /** Error, Warning or Info; the list is sorted errors first */
-  severity: "Error" | "Warning" | "Info";
-  /** The aggregate the finding is about */
-  aggregate: "Account" | "Component" | "Link" | "Vendor";
-  /** The item the finding is about */
-  id: string;
-  /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
-  values: Record<string, string>;
-}>, TarolFindingsCode>> => {
+      tarolFindings: (query?: TarolFindingsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TarolFindingsRow>, TarolFindingsCode>> => {
         const r = requests.tarolFindings(query);
-        return client.read<Page<{
-  /** The finding (its message is the client's text of this code) */
-  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-removed-interface" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
-  /** Error, Warning or Info; the list is sorted errors first */
-  severity: "Error" | "Warning" | "Info";
-  /** The aggregate the finding is about */
-  aggregate: "Account" | "Component" | "Link" | "Vendor";
-  /** The item the finding is about */
-  id: string;
-  /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
-  values: Record<string, string>;
-}>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<{
-  /** The finding (its message is the client's text of this code) */
-  code: "account-kind-mismatch" | "account-rotation-overdue" | "component-of-retired-system" | "component-of-retiring-system" | "contract-expired" | "link-of-decommissioned" | "link-to-removed-interface" | "link-to-retired" | "link-to-retiring" | "link-with-disabled-account" | "vendor-former";
-  /** Error, Warning or Info; the list is sorted errors first */
-  severity: "Error" | "Warning" | "Info";
-  /** The aggregate the finding is about */
-  aggregate: "Account" | "Component" | "Link" | "Vendor";
-  /** The item the finding is about */
-  id: string;
-  /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
-  values: Record<string, string>;
-}>, TarolFindingsCode>>;
+        return client.read<Page<TarolFindingsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TarolFindingsRow>, TarolFindingsCode>>;
       },
       /** GET /api/me */
       tarolMe: (options: Omit<ReadOptions, 'query'> = {}): Promise<Result<{

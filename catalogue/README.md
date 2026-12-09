@@ -26,7 +26,7 @@ eng/client.sh <this folder> <Tarol-Svelte>      # OpenAPI → ui/src/lib/api.ts
 when `@clorat/tarol` is upgraded.
 
 `net/` holds the generated context (`Landscape`, owned files listed in `tarol.generated.json`), its tests and a minimal host;
-the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.19 (`net/Directory.Build.props`), and so is `@clorat/tarol`; the host also uses Tarol.Audit of the same version
+the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.20 (`net/Directory.Build.props`), and so is `@clorat/tarol`; the host also uses Tarol.Audit of the same version
 (not part of the `Tarol` package).
 
 ## Run it
@@ -63,6 +63,8 @@ aggregates' pages are the generated ones (`#/components/<id>`, `#/frameworks/<id
 
 `ui`: `pnpm verify` (format, lint, typecheck, unit tests, build); `pnpm e2e` starts the host and the built app and runs the
 Playwright tests (`PW_CHROMIUM=<chromium>` where Playwright's own browser is not installed). The lists are computed in the
-browser from the generated reads (`src/lib/landscape.ts`) until list columns can hold lists (Tarol-Language 04).
+browser from every row of the generated lists (`src/lib/landscape.ts`): the inherited protection needs and what a rollup
+can't say yet; a system's components, a certificate's accounts and what a vendor makes or supports are the server's
+rollup columns.
 Screenshots: [docs/screenshots](docs/screenshots).
 

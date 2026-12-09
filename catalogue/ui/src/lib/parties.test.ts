@@ -179,10 +179,15 @@ describe('vendors', () => {
         expect(codes(s)).toEqual(['vendor-former gone', 'saas-without-vendor Webshop/pay']);
     });
 
-    it('lists what a vendor makes and supports, retired systems left out', () => {
+    it("lists what a vendor makes and supports from the list's rollups, components by system", () => {
+        // the server collects the names of systems not retired and the ids of active components (model/vendor.tarol)
         const s = with_({
-            systems: clean.systems.map((x) => (x.id === 'old' ? { ...x, vendor: vendorId('payco') } : x)),
+            vendors: [
+                vendor('payco', ['SaasProvider'], { makesSystems: ['ERP'], makesComponents: ['pay'], supports: [] }),
+            ],
         });
-        expect(vendorRows(s).map((v) => [v.name, v.makes, v.supports])).toEqual([['payco', ['Webshop/pay'], []]]);
+        expect(vendorRows(s).map((v) => [v.name, v.makes, v.supports])).toEqual([
+            ['payco', ['ERP', 'Webshop/pay'], []],
+        ]);
     });
 });

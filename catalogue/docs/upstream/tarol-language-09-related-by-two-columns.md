@@ -38,3 +38,9 @@ once, with the last texts ("Supports"), and both headings read "Supports" **[ver
 
 The catalogue adds `related Links by target` to `ComponentDetails` and `related Systems by supportBy` to `VendorDetails`
 (both left out for now, the reason in the model's doc comments).
+
+## Status
+
+**Done** in Tarol-Language 0.1.0-preview.20 (D-49: `related.<View>.<List>.<column>` when a view lists a list twice) with
+Tarol-Svelte 15. The catalogue's `ComponentDetails` lists `Links by source` and `by target`, `VendorDetails` lists `Systems by
+vendor` and `by supportBy`; the doc comments that said why they were missing are gone. Nothing left.

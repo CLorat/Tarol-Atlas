@@ -123,13 +123,18 @@ test('certificates: soonest expiry first, where each is installed', async ({ pag
     expect((await column(page, 1)).slice(0, 2)).toEqual(['archive.corp.example', '*.corp.example']);
     await page.getByLabel('Kind').selectOption({ label: 'TLS client' });
     await expect(rows(page)).toHaveCount(1);
-    await expect(rows(page)).toContainText('svc-erp-batch');
+    // the active accounts that authenticate with it: the Certificates list's rollup over the Accounts list
+    expect(await column(page, 7)).toEqual(['svc-erp-batch']);
 });
 
-test('vendors: notice dates and data processing agreements', async ({ page }) => {
+test('vendors: notice dates, data processing agreements, what they make and support', async ({ page }) => {
     await page.goto('/#/vendors');
     await expect(rows(page)).toHaveCount(6);
     await expect(rows(page).filter({ hasText: 'Rhein IT Services' })).toContainText('2026-12-31 (1m)');
+    // the Vendors list's rollups: systems it supports, systems and components it makes or provides
+    await expect(rows(page).filter({ hasText: 'Rhein IT Services' })).toContainText('CRM, ERP, Warehouse');
+    await expect(rows(page).filter({ hasText: 'Payflow' })).toContainText('Webshop/payflow');
+    await expect(rows(page).filter({ hasText: 'Nordwerk Software' })).toContainText('ERP');
     await page.getByLabel('DPA').selectOption({ label: 'No' });
     expect(await column(page, 1)).toEqual(['Kundenwerk', 'Rhein IT Services']);
 });
