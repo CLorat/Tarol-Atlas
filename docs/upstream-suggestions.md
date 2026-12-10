@@ -59,6 +59,8 @@ around inside the frameworks.
    in `ComponentsRow`), and it is a required member of that row's schema, so every hand-written row (the unit tests'
    fixtures) has to fill it [verified] (0.1.0-preview.20). Suggestion: rollups required like the row's own columns; the
    condition columns left out of the HTTP row (they serve only the projection's `Where`).
+   **Still open** in 0.1.0-preview.21: `SystemsRow.components` and `CertificatesRow.accounts` are not required, and
+   `ComponentsRow` still has `systemsComponentsWhere` and `vendorsMakesComponentsWhere` [verified] (`ui/openapi.json`).
 
 ## Tarol-Svelte
 
@@ -185,7 +187,25 @@ around inside the frameworks.
     it), which `Findings` keys as one `{#each}` entry [verified by reading] `Findings.svelte` (0.1.0-preview.20). The
     catalogue keeps its page. Suggestion: Findings on ListScreen (severity and code filters, CSV, an app's extra column
     such as the system), and a key an app's finding may set.
+    **Still open** in 0.1.0-preview.21: `Findings` gained `live` and the icon, not filters, CSV or a key (it keys by
+    code, aggregate and id) [verified by reading] `Findings.svelte`. The catalogue keeps its page and listens to the push
+    topic itself (step 4l).
 21. **A related list links the copies of a reference.** On a component's page the "Needed by" rows link the protocol,
     port and transport (copies through `interface`), and the framework's users link "System state" (a copy through
     `system`) as links, as if each were the reference [verified] (screenshots `component-shop-db.png`,
     `framework-postgresql.png`, 0.1.0-preview.20; where each leads [unverified]). Suggestion: link only the first copied text of a reference (its name).
+    **Still open** in 0.1.0-preview.21: protocol, port and transport are still links on a component's "Needed by" rows
+    [verified] (screenshot `component-shop-db.png`).
+22. **ScreenApp has no global search, and SearchBox never asks for a prefix.** Tarol-Language writes the manifest's
+    `search` (a hit's type → its aggregate, D-54), but ScreenApp doesn't take it: the catalogue places `SearchBox` in the
+    header and opens a hit with `search[hit.type]` and `detailRoute` itself (16 lines in `App.svelte`, 8 texts). And SearchBox sends
+    `q` without `prefix=true`, so while typing "postg" finds nothing; only the whole word "postgresql" finds PostgreSQL
+    ([verified] with `GET /api/search?q=postgres`: no hit; `&prefix=true`: PostgreSQL) (0.1.0-preview.21). Its label is
+    always above the box (Field), which in a header needs CSS of the app's own (`app.css`). Suggestion: ScreenApp's
+    `search` (placed in the header, routed through the manifest), SearchBox's `prefix` (default on while typing), and an
+    inline label.
+23. **ChangeHistory takes no notation.** ScreenApp's `locale` and `notation` (S-13) reach the generated pages; the
+    catalogue's own system page uses `ChangeHistory`, which takes a `locale` and always writes `dateStyle: 'medium'`,
+    `timeStyle: 'short'` ("Dec 10, 2026, 12:26 AM"), so it can't follow the app's dates (2026-12-10) [verified by
+    reading] `ChangeHistory.svelte` (0.1.0-preview.21). Suggestion: `notation` on ChangeHistory, or read ScreenApp's format
+    from the screen context when there is one.

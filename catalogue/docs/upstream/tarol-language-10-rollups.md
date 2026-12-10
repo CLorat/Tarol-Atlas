@@ -102,3 +102,8 @@ Left, because the language can't say them (D-50's "left open"; `tarol check` ref
 
 Asked next, if the owner wants these on the server: a rollup condition over a copied column of the counted list (the copy
 is kept in step in the same batch), and a distinct count (`count distinct Links.sourceSystem by account`).
+
+Rechecked in 0.1.0-preview.21 (step 4l): both are still refused [verified] on a copy of the model. A rollup condition over a
+copy (`source.state as sourceState` in Links, then `count Links by account where state == Active and sourceState ==
+Active`): "where: unknown name sourceState"; a distinct count (`count distinct Links.sourceSystem by account`): a syntax
+error at `distinct`. preview.21's language changes (D-51 to D-55) don't touch rollups.

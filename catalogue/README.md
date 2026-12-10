@@ -26,7 +26,7 @@ eng/client.sh <this folder> <Tarol-Svelte>      # OpenAPI → ui/src/lib/api.ts
 when `@clorat/tarol` is upgraded.
 
 `net/` holds the generated context (`Landscape`, owned files listed in `tarol.generated.json`), its tests and a minimal host;
-the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.21 (`net/Directory.Build.props`), and so is `@clorat/tarol`; the host also uses Tarol.Audit of the same version
+the project files and the host are hand-written. Tarol is pinned to 0.1.0-preview.21 (`net/Directory.Build.props`), and so is `@clorat/tarol`; the host also uses Tarol.Audit and Tarol.Messaging.SignalR of the same version
 (not part of the `Tarol` package).
 
 ## Run it
@@ -48,7 +48,7 @@ Or by hand, in two terminals:
 ```bash
 cd net && ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5080 \
   Catalogue__Seed=../seed/example-landscape.json dotnet run --project Landscape.Host
-cd ui && NODE_AUTH_TOKEN=<read:packages token> pnpm install && pnpm dev   # http://127.0.0.1:5174, /api proxied to the host
+cd ui && NODE_AUTH_TOKEN=<read:packages token> pnpm install && pnpm dev   # http://127.0.0.1:5174, /api and /tarol proxied to the host
 ```
 
 In Development the host signs every request in as `dev` with the roles `viewer,editor` (`Catalogue:Dev`, or the
@@ -59,7 +59,11 @@ pages and command forms. It opens on the system map (`#/map`); a system's page i
 their protection needs, neighbours, findings, history, and the system's changes in "Actions"). The lists are the catalogue's
 own, computed over a snapshot of every list: `#/systems`, `#/components`, `#/components/links`, `#/frameworks` (by major),
 `#/accounts`, `#/certificates`, `#/vendors` with the model's create buttons, and `#/stores`, `#/findings`. The other
-aggregates' pages are the generated ones (`#/components/<id>`, `#/frameworks/<id>`, …), with their changes.
+aggregates' pages are the generated ones (`#/components/<id>`, `#/frameworks/<id>`, …), with their changes. The header's search box finds a
+system, component, interface, framework, account, certificate or vendor by its name (`GET /api/search`, the model's
+`searchable`) and opens its page. When another person's change moves a finding, the host pushes
+`landscape.findings-changed` over its message hub (`/tarol/messages`) and the app reads the landscape again; the menu
+closes to its icons.
 
 `ui`: `pnpm verify` (format, lint, typecheck, unit tests, build); `pnpm e2e` starts the host and the built app and runs the
 Playwright tests (`PW_CHROMIUM=<chromium>` where Playwright's own browser is not installed). The lists are computed in the
