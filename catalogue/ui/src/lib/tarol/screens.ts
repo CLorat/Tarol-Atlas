@@ -976,7 +976,7 @@ export const reads = {
   }
 } as const;
 
-/** Per aggregate: the list a form's reference picker searches, and the column that names its rows. */
+/** Per aggregate: the list a form's reference picker searches, the column that names its rows, and (`labelRef`) the aggregate that column refers to. */
 export const pickers = {
   Account: {
     list: "accounts",

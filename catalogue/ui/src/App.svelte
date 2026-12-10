@@ -227,7 +227,7 @@
             placeholder={t('search.placeholder')}
             path="/api/search"
             snippets={false}
-            describe={(hit) => `${hit.title} · ${t(`search.type.${hit.type}`)}`}
+            describe={(hit) => t(`search.type.${hit.type}`)}
             onselect={open}
         />
         <Button variant="ghost" {loading} onclick={() => void reload()}>{t('app.reload')}</Button>
