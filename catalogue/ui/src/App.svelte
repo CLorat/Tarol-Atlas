@@ -226,6 +226,7 @@
             label={t('search.label')}
             placeholder={t('search.placeholder')}
             path="/api/search"
+            snippets={false}
             describe={(hit) => `${hit.title} · ${t(`search.type.${hit.type}`)}`}
             onselect={open}
         />
