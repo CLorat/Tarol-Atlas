@@ -8,10 +8,11 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
     import { createClient } from '@clorat/tarol-client';
+    import { connectPush } from '@clorat/tarol-client/push';
     import { detailRoute, ScreenActions, ScreenApp, SearchBox, type SearchHit } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
     import { query, setTarol, type Form } from '@clorat/tarol-svelte';
-    import { requests, rules, shapes } from './lib/api';
+    import { requests, rules, shapes, topics } from './lib/api';
     import { findings as findingsOf } from './lib/findings';
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
@@ -26,7 +27,9 @@
 
     // Same origin: the generated paths start with /api. Development: Landscape.Host signs every request in.
     const client = createClient({ baseUrl: '' });
-    setTarol(client);
+    // the host's message hub: it says when the findings changed (another person's change), see reload below
+    const push = connectPush({ url: new URL('tarol/messages', document.baseURI).href });
+    setTarol(client, push);
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today);
@@ -48,27 +51,45 @@
     let failure = $state<string | null>(null);
     const findings = $derived(snapshot ? findingsOf(snapshot, today) : []);
 
+    // a reload asked for while one runs runs once more after it (a change of one's own is told twice: by the client and
+    // by the push); `running` is no state, so the effect that starts the first reload doesn't depend on it
+    let running = false;
+    let again = false;
     async function reload(): Promise<void> {
-        loading = true;
+        if (running) {
+            again = true;
+            return;
+        }
+        running = loading = true;
         try {
             snapshot = await loadSnapshot(client);
             failure = null;
         } catch (e) {
             failure = e instanceof LoadError ? e.code : 'error.generic';
         } finally {
-            loading = false;
+            running = loading = false;
+            if (again) {
+                again = false;
+                void reload();
+            }
         }
     }
 
     $effect(() => {
         void reload();
         const changed = client.onChange(() => void reload());
+        // the findings are computed over the whole landscape, so a change that moves them reloads it all (304s mostly);
+        // after a reconnect too, since the hub doesn't replay. Findings only the clock moves are read on the next reload.
+        const pushed = push.subscribe(topics.findingsChanged.topic, () => void reload());
+        const reconnected = push.onReconnect(() => void reload());
         const hash = (): void => {
             route = location.hash;
         };
         addEventListener('hashchange', hash);
         return () => {
             changed();
+            pushed();
+            reconnected();
             removeEventListener('hashchange', hash);
         };
     });

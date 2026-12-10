@@ -17086,6 +17086,9 @@
       "EndVendor": {
         "type": "object"
       },
+      "FindingsChanged": {
+        "type": "object"
+      },
       "FrameworkCategory": {
         "enum": [
           "Runtime",
@@ -18861,5 +18864,15 @@
     {
       "name": "SearchEndpoints"
     }
-  ]
+  ],
+  "x-tarol-topics": {
+    "landscape.findings-changed": {
+      "version": 1,
+      "schema": {
+        "$ref": "#/components/schemas/FindingsChanged"
+      },
+      "subscribe": true,
+      "publish": false
+    }
+  }
 }
