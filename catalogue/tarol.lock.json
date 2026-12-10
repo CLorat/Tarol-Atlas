@@ -941,7 +941,7 @@
       ]
     },
     "Landscape/Components": {
-      "version": 6,
+      "version": 7,
       "columns": [
         {
           "name": "name",
@@ -1021,6 +1021,12 @@
         },
         {
           "name": "vendorsMakesComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "retireSystemComponentsDecommissionedWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"

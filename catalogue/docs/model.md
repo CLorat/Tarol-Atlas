@@ -1,13 +1,13 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.21 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.21 with warnings as errors, its 47 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.23 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.23 with warnings as errors, its 50 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Retiring → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description? | Active → Removed | AddInterface, ChangeInterface, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
@@ -52,8 +52,8 @@ majors never get renamed. Whether the framework has that major is a finding (it 
 "engine + major version" is the framework major it uses (`PostgreSQL 16`), so "who is still on PostgreSQL 12?" and the
 end-of-support finding work the same for every technology.
 
-**D-5 Retiring is not refused by what depends on it.** A system retires even while components still need it; the
-dependants are reported. Refusing would need reading other aggregates in a decision, and in practice the retirement date
+**D-5 Retiring is not refused by what depends on it** (replaced for the system's own components by D-21). A system retires
+even while components still need it; the dependants are reported. Refusing would need reading other aggregates in a decision, and in practice the retirement date
 is decided first and the findings drive the clean-up.
 
 **D-6 Tenancy is Tarol's default (per tenant):** one tenant per organisation.
@@ -80,11 +80,11 @@ parameter, and tested in the model's tests (`then finding … at …`). **UI** (
 
 | Code | Severity | When | Where |
 |---|---|---|---|
-| `component-of-retired-system` | warning | an active component's system is retired | S |
-| `component-of-retiring-system` | info | an active component's system is retiring | S |
+| `component-of-retired-system` | warning | an active component's system is retired (since D-21 only what the guard's lag lets through) | S |
+| `component-of-retiring-system` | info | an active component's system is in sunset | S |
 | `link-to-retired` | warning | an active component needs a decommissioned component or one of a retired system | S |
 | `link-of-decommissioned` | warning | an active link's source is decommissioned (until N-8 removes them) | S |
-| `link-to-retiring` | info | an active component of another system needs a component of a retiring system | S |
+| `link-to-retiring` | info | an active component of another system needs a component of a system in sunset | S |
 | `major-out-of-support` | warning | an active component uses a major past its end of support | U: a date in the referenced framework's majors |
 | `major-support-ending` | info | … within 180 days | U: the same |
 | `unknown-major` | error | a component uses a major its framework doesn't list | U: the referenced framework's majors |
@@ -209,6 +209,31 @@ interface). The stored shapes of `link.started`, `link_added` and `link_changed`
 entries in the lock, as for D-8; nothing is stored durably yet. The seed has 17 interfaces; every one is reached, so
 `interface-unused` reports none on it **[verified by reading the seed]**.
 
+**D-19 Retiring is shown as Sunset** (owner, 2026-12-10: "maybe we go with Sunset that keeps everything and then whenever
+components have been retired we can retire the system"). The state, the tab and the findings read "Sunset" / "Auslaufend"
+(before: "Retiring" / "Wird abgelöst"), and StartRetiringSystem is labelled "Start sunset" / "Auslaufen lassen". A system
+in sunset keeps running and keeps everything: its components, links and documentation. Only the texts change: the state
+stays `Retiring` in the events and the API, and the finding codes stay the prototype's (`component-of-retiring-system`,
+`link-to-retiring`; docs/port-notes.md).
+
+**D-20 A live system is retired through sunset** (owner, same request). RetireSystem runs from Sunset, or from Planned to
+drop a plan; from Live it is refused (`SoftwareSystemState.NotAllowed`, test `LiveSystemRetiresThroughSunset`). The
+seed's retired system goes Live → Sunset → Retired. The second half of the request is D-21.
+
+**D-21 A system is retired once none of its components is active** (owner, same request: "whenever components have been
+retired we can retire the system"; replaces D-5 for the system's own components). RetireSystem's guard asks the Components
+list, `not any(Components where system == this and state == Active)`, and refuses with `SoftwareSystem.ComponentsActive`
+("Components of the system are still active; decommission them first."); it needs Tarol 0.1.0-preview.23 (Tarol-Language
+D-58, Tarol-Net N-37). Components of other systems that still need it are not asked: they stay reported
+(`link-to-retiring`, `link-to-retired`), as D-5 says. The count is read from the list, so a component decommissioned or
+added a moment ago may be counted or missed; `component-of-retired-system` stays (the prototype's code) and reports what such
+a moment lets through, and no model test can reach it any more. The list's version went to 7 (its projection rebuilds). The
+seed decommissions a retired system's components before retiring it and brings the projections up to date first, since it
+runs before the hosted projections start (a list that has never run answers `Projection.Building`). On the seed:
+0× component-of-retired-system (2 before), and the map has 8 arrows (the link to `legacy-sso` draws none) **[verified]**.
+Tests: `ActiveComponentKeepsSystemInSunset`, `SystemRetiresOnceComponentsDecommissioned`; the end-to-end test "a system in
+sunset is not retired while a component of it is active" (each fails once with the guard reversed) **[verified]**.
+
 A system's page shows its connections twice: a diagram (`ConnectionsDiagram.svelte`, laid out by `connections.ts`) with
 its components as boxes, the interfaces they offer as points on their left edge, the components of other systems that
 reach it on the left and those it reaches on the right, each active link a line from its source to the interface it
@@ -218,7 +243,7 @@ component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks
 
 **Screens (steps 4j, 4k; Tarol-Language D-43 … D-45, D-49).** The screens are grouped in the navigation: Landscape (systems,
 components, frameworks, and the app's databases and shares through ScreenApp's `navGroups`), Operations (accounts,
-certificates), Parties (vendors); the map and the findings stay above the groups. Tabs: Retiring systems, the firewall
+certificates), Parties (vendors); the map and the findings stay above the groups. Tabs: systems in sunset, the firewall
 rules (the active links) and the certificates in use; the three lists are computed pages, and ListScreen shows the model's
 tabs over their rows. Related lists on the generated details: a component's interfaces, what it needs, what needs it and
 its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a vendor makes or

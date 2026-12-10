@@ -5,8 +5,9 @@ namespace Landscape;
 /// Every component of the landscape, with its own protection needs (empty where inherited) and the reason for them: the UI
 /// computes the inherited needs from these rows. What it needs and what needs it are no rollups of the Links list: a link
 /// counts while both its components are active, and a rollup's condition can't read a copy (`target.state`, D-50).
+/// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
 /// </summary>
-[Projection("components", Version = 6)]
+[Projection("components", Version = 7)]
 public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid System, ComponentKind Kind, Guid? Vendor, IReadOnlyList<FrameworkUse> Frameworks, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, string? AssessmentReason, ComponentState State)
 {
     public static ComponentsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, ComponentKind.Webapp, null, [], null, null, null, null, ComponentState.Active);
@@ -29,6 +30,9 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
     /// <summary>Whether the row counts in Vendors.makesComponents (a rollup over Components): state == Active.</summary>
     public bool VendorsMakesComponentsWhere => State == ComponentState.Active;
 
+    /// <summary>Whether the row counts in the guard RetireSystem.componentsDecommissioned (a rollup over Components): state == Active.</summary>
+    public bool RetireSystemComponentsDecommissionedWhere => State == ComponentState.Active;
+
     [From<SystemsRow>(nameof(System), nameof(SystemsRow.Name))]
     public string SystemName { get; init; } = "";
     [From<SystemsRow>(nameof(System), nameof(SystemsRow.State))]
@@ -41,6 +45,7 @@ public enum ComponentsSort { Name }
 /// Every component of the landscape, with its own protection needs (empty where inherited) and the reason for them: the UI
 /// computes the inherited needs from these rows. What it needs and what needs it are no rollups of the Links list: a link
 /// counts while both its components are active, and a rollup's condition can't read a copy (`target.state`, D-50).
+/// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
 /// </summary>
 [Endpoint("GET /api/components")]
 public sealed record Components(Guid? System, string? SystemName, ComponentKind? Kind, Guid? Vendor, Guid[]? UsesFrameworks, ComponentState? State, ComponentsSort Sort = ComponentsSort.Name) : IQuery<ComponentsRow>;

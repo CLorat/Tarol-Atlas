@@ -16,6 +16,35 @@ test NoRetiringBeforeLive {
   then error "SoftwareSystemState.NotAllowed"
 }
 
+/// A live system is retired through sunset, not directly (D-20).
+test LiveSystemRetiresThroughSunset {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik
+  given PutSystemLive by erik
+  when RetireSystem by erik
+  then error "SoftwareSystemState.NotAllowed"
+}
+
+/// A system in sunset is not retired while one of its components is active (D-21).
+test ActiveComponentKeepsSystemInSunset {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PutSystemLive on shop by erik
+  given StartRetiringSystem on shop by erik
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  when RetireSystem on shop by erik
+  then error SoftwareSystem.ComponentsActive
+}
+
+/// Once its components are decommissioned, the system is retired (D-21).
+test SystemRetiresOnceComponentsDecommissioned {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PutSystemLive on shop by erik
+  given StartRetiringSystem on shop by erik
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given DecommissionComponent on db by erik
+  when RetireSystem on shop by erik
+  then state Retired of shop
+}
+
 /// A retired system is history: it is not renamed.
 test RetiredSystemIsNotChanged {
   given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
@@ -338,6 +367,10 @@ test FindingLinkToRetired {
   given StartRetiringSystem on erp by erik
   then finding link-to-retiring on link
   then no finding link-to-retired on link
+  // the system is retired once its components are decommissioned (D-21): the link's target first
+  given DecommissionComponent on db by erik
+  then finding link-to-retired on link
+  then no finding link-to-retiring on link
   given RetireSystem on erp by erik
   then finding link-to-retired on link
   then no finding link-to-retiring on link
@@ -395,8 +428,10 @@ test FindingLinkOfDecommissioned {
   given DecommissionComponent on api by erik
   then finding link-of-decommissioned on link
   then no finding link-to-retired on link
+  // a system is retired once none of its components is active (D-21), so no component of it is left active to report
+  given DecommissionComponent on db by erik
   given RetireSystem on shop by erik
-  then finding component-of-retired-system on db
+  then no finding component-of-retired-system on db
   then no finding component-of-retired-system on api
 }
 

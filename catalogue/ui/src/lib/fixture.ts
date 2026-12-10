@@ -34,9 +34,11 @@ export const component = (
     assessmentReason: null,
     vendor: null,
     state,
-    // the condition columns the rollups of the Systems and Vendors lists count by (generated, Tarol-Language D-50)
+    // the condition columns the rollups of the Systems and Vendors lists count by (generated, Tarol-Language D-50), and the
+    // one RetireSystem's guard counts by (D-58)
     systemsComponentsWhere: state === 'Active',
     vendorsMakesComponentsWhere: state === 'Active',
+    retireSystemComponentsDecommissionedWhere: state === 'Active',
 });
 /** A link to the interface `<target>:<at>` (see {@link offered}). */
 export const link = (
