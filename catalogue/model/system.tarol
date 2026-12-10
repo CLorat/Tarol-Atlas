@@ -140,6 +140,7 @@ command SetSystemVendors on SoftwareSystem {
 /// A system with its documentation links.
 view SystemDetails of SoftwareSystem {
   shows all
+  title name
 }
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).

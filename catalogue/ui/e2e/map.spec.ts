@@ -253,3 +253,17 @@ test("a change form's pickers name the values it starts from; a list's entries f
     const [box, chip] = await Promise.all([support.boundingBox(), entries.boundingBox()]);
     expect(chip?.y ?? 0).toBeGreaterThan(box?.y ?? Infinity);
 });
+
+test("a generated detail is headed by its view's title (D-52): a certificate by its subject, an account by its name", async ({
+    page,
+}) => {
+    await page.goto('/#/certificates');
+    await page.getByRole('link', { name: 'shop.example.com', exact: true }).click();
+    await expect(page).toHaveURL(/#\/certificates\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'shop.example.com', level: 1 })).toBeVisible();
+
+    await page.goto('/#/accounts');
+    await page.getByRole('link', { name: 'svc-shop-api', exact: true }).click();
+    await expect(page).toHaveURL(/#\/accounts\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'svc-shop-api', level: 1 })).toBeVisible();
+});

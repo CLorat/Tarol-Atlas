@@ -638,6 +638,7 @@ export const reads = {
   accountDetails: {
     kind: "view",
     aggregate: "Account",
+    title: "name",
     references: {
       certificate: "Certificate",
       system: "SoftwareSystem"
@@ -677,6 +678,7 @@ export const reads = {
   certificateDetails: {
     kind: "view",
     aggregate: "Certificate",
+    title: "subject",
     references: {
       installedOn: "Component"
     },
@@ -709,6 +711,7 @@ export const reads = {
   componentDetails: {
     kind: "view",
     aggregate: "Component",
+    title: "name",
     references: {
       system: "SoftwareSystem",
       vendor: "Vendor"
@@ -777,6 +780,7 @@ export const reads = {
   frameworkDetails: {
     kind: "view",
     aggregate: "Framework",
+    title: "name",
     rowActions: [
       {
         field: "majors",
@@ -813,6 +817,7 @@ export const reads = {
   interfaceDetails: {
     kind: "view",
     aggregate: "Interface",
+    title: "name",
     references: {
       component: "Component"
     },
@@ -898,6 +903,7 @@ export const reads = {
   systemDetails: {
     kind: "view",
     aggregate: "SoftwareSystem",
+    title: "name",
     references: {
       supportBy: "Vendor",
       vendor: "Vendor"
@@ -929,6 +935,7 @@ export const reads = {
   vendorDetails: {
     kind: "view",
     aggregate: "Vendor",
+    title: "name",
     related: [
       {
         request: "systems",

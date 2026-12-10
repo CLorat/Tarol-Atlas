@@ -136,6 +136,7 @@ command SetComponentVendor on Component {
 /// A component with its frameworks, its interfaces, what it needs, what needs it and the certificates installed on it.
 view ComponentDetails of Component {
   shows all
+  title name
   // a framework is dropped from its row: the form needs no choice of framework and major
   on frameworks: DropFramework { framework <- row.framework  major <- row.major }
   related Interfaces by component en "Interfaces" de "Schnittstellen"

@@ -117,6 +117,7 @@ command EnableAccount on Account {
 /// An account with its credential.
 view AccountDetails of Account {
   shows all
+  title name
   related Links by account en "Used by links" de "Verwendet von Verbindungen"
 }
 
