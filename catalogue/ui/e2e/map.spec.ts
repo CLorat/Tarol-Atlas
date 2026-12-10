@@ -18,6 +18,8 @@ test('map: every system, an arrow per pair of systems, findings per system', asy
 
 test("the navigation: the overview first, then the model's screens in their groups", async ({ page }) => {
     await page.goto('/');
+    // the groups in the model's navigation order (D-53)
+    await expect(page.locator('.t-nav-heading')).toHaveText(['Landscape', 'Operations', 'Parties']);
     // the app's own databases and shares page joins the Landscape group after the model's screens (navGroups)
     await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([
         'Systems',

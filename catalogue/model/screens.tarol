@@ -1,5 +1,8 @@
 context Landscape
 
+// The menu: the landscape first, then what runs it, then who supplies it.
+navigation order "Landscape", "Operations", "Parties"
+
 screen SystemsScreen {
   route "/systems"
   title en "Systems" de "Systeme"
