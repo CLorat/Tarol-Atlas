@@ -27,7 +27,7 @@ aggregate SoftwareSystem {
   states en "Lifecycle" de "Lebenszyklus"
     Planned initial en "Planned" de "Geplant",
     Live en "Live" de "In Betrieb",
-    Retiring en "Retiring" de "Wird abgelöst",
+    Retiring en "Sunset" de "Auslaufend",
     Retired en "Retired" de "Abgelöst"
 
   /// A name names one system, whatever its case, and stays taken when the system is retired: its history still uses it (D-13).
@@ -107,8 +107,10 @@ command PutSystemLive on SoftwareSystem {
   emits WentLive { }
 }
 
-/// A replacement is under way: the system still runs, but nothing new should depend on it.
+/// Sunset (owner, 2026-12-10): the system keeps running and keeps everything, but nothing new should depend on it; it is
+/// retired once its components are decommissioned.
 command StartRetiringSystem on SoftwareSystem {
+  label en "Start sunset" de "Auslaufen lassen"
   transitions Live -> Retiring
   emits RetirementStarted { }
 }

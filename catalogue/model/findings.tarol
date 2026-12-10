@@ -12,7 +12,7 @@ finding component-of-retired-system warning about Component c
 finding component-of-retiring-system info about Component c
   when c.state == Active and c.system.state == Retiring
   names c.system.name as system, c.name as component
-  en "{system}/{component} is active while its system {system} is retiring."
+  en "{system}/{component} is active while its system {system} is in sunset."
 
 finding link-of-decommissioned warning about Link l
   when l.state == Active and l.source.state == Decommissioned
@@ -30,7 +30,7 @@ finding link-to-retiring info about Link l
   when l.state == Active and l.source.state != Decommissioned and l.target.state != Decommissioned
     and l.target.system.state == Retiring and l.target.system != l.source.system
   names l.source.system.name as system, l.source.name as component, l.target.system.name as targetSystem, l.target.name as target
-  en "{system}/{component} needs {targetSystem}/{target}, whose system is retiring."
+  en "{system}/{component} needs {targetSystem}/{target}, whose system is in sunset."
 
 /// The link attaches to an interface its target no longer offers: the firewall rule opens a port nothing listens on.
 finding link-to-removed-interface warning about Link l

@@ -25,7 +25,7 @@ test('systems: filter by a protection need, sort by components', async ({ page }
 
 test("the model's tabs: a list with fixed filter values", async ({ page }) => {
     await page.goto('/#/systems');
-    await page.getByRole('tab', { name: 'Retiring' }).click();
+    await page.getByRole('tab', { name: 'Sunset' }).click();
     // the tab keeps the rows its value picks, and its filter is no choice there
     expect(await column(page, 1)).toEqual(['Document Archive']);
     await expect(page.getByLabel('Lifecycle')).toHaveCount(0);

@@ -62,7 +62,10 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
         return Raise(new WentLive());
     }
 
-    /// <summary>A replacement is under way: the system still runs, but nothing new should depend on it.</summary>
+    /// <summary>
+    /// Sunset (owner, 2026-12-10): the system keeps running and keeps everything, but nothing new should depend on it; it is
+    /// retired once its components are decommissioned.
+    /// </summary>
     public Result StartRetiringSystem()
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);

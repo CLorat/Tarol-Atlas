@@ -54,6 +54,7 @@ deliberate difference.
 | File layout | free; the example is one file per topic | still free; the recommended layout is one file per app, server and vendor ([language/layout.md](language/layout.md)), `atlas split` moves a landscape into it, the editor follows it; the example is split | the owner's request: someone reading only the repository finds every app and server by name |
 | Unnamed connection ids | `from->to#N`, numbered in load order | the same; the impact analysis compares them as `from->to` (`from->to (2)` for the second), and the parity, CSV and API tests compare them without `#N` and the rows sorted, because splitting the example into more files changed the load order | an added file or connection must not show every later connection as changed |
 | Impact of nested values | – (no impact analysis) | a changed nested value is listed per field (`contract.ends`, `cia.c`), not as JSON | readable pull request descriptions |
+| Catalogue wording of `component-of-retiring-system`, `link-to-retiring` | "retiring" | "in sunset"; codes, severity and meaning unchanged | the owner calls the state Sunset (catalogue D-19) |
 
 ## Viewer differences
 
