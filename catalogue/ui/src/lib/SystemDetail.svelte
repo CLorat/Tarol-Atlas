@@ -2,7 +2,7 @@
   @component
   One system: its facts and protection needs (from the generated SystemDetails read) with the model's changes of it, its
   components with the needs they inherit, their connections (a diagram of the interfaces each offers and the links that
-  attach to them, and the same as a list per component, D-18), its vendors, accounts and certificates, its findings and its history (the
+  attach to them, and the same as a list per component, D-18), its vendors, accounts and certificates, and its history (the
   system's, its components' and their links'). Everything but the facts comes from the snapshot the lists use.
 -->
 <script lang="ts">
@@ -12,7 +12,6 @@
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
     import { systemConnections, type Connection } from './connections';
     import ConnectionsDiagram from './ConnectionsDiagram.svelte';
-    import type { Finding } from './findings';
     import { componentRows, needRank, type Need, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
     import { fieldEnums } from './tarol/messages';
@@ -20,10 +19,9 @@
     interface Props {
         id: string;
         snapshot: Snapshot;
-        findings: readonly Finding[];
         t: Translate;
     }
-    const { id, snapshot, findings, t }: Props = $props();
+    const { id, snapshot, t }: Props = $props();
 
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
@@ -37,7 +35,6 @@
     );
     const names = $derived(new Map(snapshot.systems.map((x) => [x.id, x.name])));
     const connections = $derived(systemConnections(snapshot, id));
-    const own = $derived(findings.filter((f) => f.system === id));
 
     // ids in the history by their names: systems, components (System/name), frameworks, accounts, certificates, vendors
     const labels = $derived(
@@ -240,18 +237,6 @@
             {/if}
         {/snippet}
         {#snippet aside()}
-            <section aria-labelledby="findings">
-                <h2 id="findings">{t('detail.findings')}</h2>
-                {#each own as f, i (i)}
-                    <p class="finding finding-{f.severity}">
-                        <strong>{t(`severity.${f.severity}`)}</strong>
-                        {t(`findings.${f.code}`, f.values)}
-                        <code>{f.code}</code>
-                    </p>
-                {:else}
-                    <p class="muted">{t('detail.noFindings')}</p>
-                {/each}
-            </section>
             <section aria-labelledby="history">
                 <h2 id="history">{t('detail.history')}</h2>
                 <ChangeHistory {history} {label} enums={fieldEnums} showTarget title={t('detail.history')} />
@@ -328,20 +313,6 @@
         padding-block: 2px;
     }
     code {
-        font-size: var(--t-text-sm);
-    }
-    .finding {
-        border-inline-start: 3px solid var(--t-color-border-strong);
-        padding-inline-start: var(--t-space-2);
-    }
-    .finding-error {
-        border-color: var(--t-color-danger);
-    }
-    .finding-warning {
-        border-color: var(--t-color-warning);
-    }
-    .finding code {
-        color: var(--t-color-fg-muted);
         font-size: var(--t-text-sm);
     }
     .sep::before {

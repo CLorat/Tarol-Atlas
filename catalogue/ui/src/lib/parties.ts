@@ -1,4 +1,4 @@
-// Accounts, certificates and vendors (D-15 … D-17): the rows of their lists and their findings, computed over the snapshot
+// Accounts, certificates and vendors (D-15 … D-17): the rows of their lists, computed over the snapshot
 // like the other lists (landscape.ts says why); what the lists' rollups give (a certificate's accounts, what a vendor makes
 // and supports) is taken from the rows. Pure functions, unit-tested in parties.test.ts.
 import type {
@@ -11,15 +11,13 @@ import type {
     VendorRole,
     VendorState,
 } from './api';
-import { componentRows, needRank, type Snapshot } from './landscape';
+import type { Snapshot } from './landscape';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort(byText);
 
-/** A certificate expires within this many days: `certificate-expiring`. */
+/** A certificate expires within this many days: its expiry is shown amber in the Certificates list. */
 export const expiringWithinDays = 30;
-/** A contract's notice date (or end) is reported this many days ahead: the prototype's `NoticeDays`. */
-export const noticeWithinDays = 90;
 
 /** Days from `from` to `to` (ISO dates), negative when `to` is earlier. */
 export function daysBetween(from: string, to: string): number {
@@ -177,155 +175,4 @@ export function vendorRows(s: Snapshot): VendorRow[] {
         makes: sorted([...(v.makesSystems ?? []), ...(v.makesComponents ?? []).map(label)]),
         supports: sorted(v.supports ?? []),
     }));
-}
-
-/** A finding about an account, a certificate or a vendor; `system` is null where it belongs to none. */
-export interface PartyFinding {
-    readonly code: string;
-    readonly severity: 'error' | 'warning' | 'info';
-    readonly system: string | null;
-    readonly components: readonly string[];
-    readonly values: Readonly<Record<string, string>>;
-}
-
-// vendors that see the data: the prototype's DataRoles; without a role a vendor is all of them
-const dataRoles: readonly VendorRole[] = ['SaasProvider', 'Hosting', 'Support', 'Contractor'];
-
-/** The findings of D-15 … D-17 on `today` (ISO date). */
-export function partyFindings(s: Snapshot, today: string): PartyFinding[] {
-    const { systems, components, label, links } = names(s);
-    const out: PartyFinding[] = [];
-
-    // accounts
-    for (const a of s.accounts) {
-        if (a.state !== 'Active') continue;
-        const system = a.system;
-        const uses = links.filter((l) => l.account === a.id);
-        if (uses.length === 0)
-            out.push({ code: 'account-unused', severity: 'info', system, components: [], values: { account: a.name } });
-        const from = sorted(uses.map((l) => components.get(l.source)?.system ?? ''));
-        if (from.length > 1)
-            out.push({
-                code: 'shared-account',
-                severity: 'warning',
-                system: system ?? from[0] ?? null,
-                components: sorted(uses.map((l) => l.source)),
-                values: { account: a.name, systems: from.map((id) => systems.get(id) ?? id).join(', ') },
-            });
-    }
-    // certificates: one finding per system it is installed in, so the map counts it there
-    for (const c of s.certificates) {
-        if (c.state !== 'Active') continue;
-        const on = c.installedOn.filter((id) => components.get(id)?.state === 'Active');
-        const named = s.accounts.some((a) => a.state === 'Active' && a.certificate === c.id);
-        if (on.length === 0 && !named) {
-            if (c.kind !== 'Authority')
-                out.push({
-                    code: 'certificate-unused',
-                    severity: 'info',
-                    system: null,
-                    components: [],
-                    values: { certificate: c.subject },
-                });
-            continue;
-        }
-        const days = daysBetween(today, c.expires);
-        const finding =
-            days < 0
-                ? { code: 'certificate-expired', severity: 'error' as const }
-                : days <= expiringWithinDays
-                  ? {
-                        code: 'certificate-expiring',
-                        severity: c.renewal === 'Manual' ? ('warning' as const) : ('info' as const),
-                    }
-                  : null;
-        if (!finding) continue;
-        const bySystem = new Map<string | null, string[]>();
-        for (const id of on) {
-            const system = components.get(id)?.system ?? null;
-            bySystem.set(system, [...(bySystem.get(system) ?? []), id]);
-        }
-        if (bySystem.size === 0) bySystem.set(null, []);
-        for (const [system, ids] of bySystem)
-            out.push({
-                ...finding,
-                system,
-                components: ids,
-                values: { certificate: c.subject, date: c.expires, days: String(Math.abs(days)) },
-            });
-    }
-
-    // vendors (the prototype's VendorRules, and vendor-former)
-    const confidentiality = new Map(componentRows(s).map((r) => [r.id, r.protection.confidentiality.need]));
-    const live = s.systems.filter((x) => x.state !== 'Retired');
-    const vendors = new Map(s.vendors.map((v) => [v.id, v]));
-    for (const v of s.vendors) {
-        if (v.state !== 'Active') continue;
-        // an expired contract is the server's contract-expired (model/findings.tarol)
-        if (v.contractEnds && v.contractEnds >= today) {
-            const by = (v.notice === null ? null : noticeBy(v.contractEnds, v.notice)) ?? v.contractEnds;
-            const days = daysBetween(today, by);
-            if (days >= 0 && days <= noticeWithinDays)
-                out.push({
-                    code: 'contract-notice',
-                    severity: 'warning',
-                    system: null,
-                    components: [],
-                    values: { vendor: v.name, date: by, ends: v.contractEnds, days: String(days) },
-                });
-        }
-        if (v.dpa || (v.roles.length > 0 && !v.roles.some((r) => dataRoles.includes(r)))) continue;
-        const what = sorted([
-            ...live
-                .filter(
-                    (x) =>
-                        (x.vendor === v.id || x.supportBy.includes(v.id)) &&
-                        needRank[x.confidentiality] >= needRank.High,
-                )
-                .map((x) => x.name),
-            ...s.components
-                .filter(
-                    (c) =>
-                        c.state === 'Active' &&
-                        c.vendor === v.id &&
-                        needRank[confidentiality.get(c.id) ?? 'Normal'] >= needRank.High,
-                )
-                .map((c) => label(c.id)),
-        ]);
-        if (what.length > 0)
-            out.push({
-                code: 'vendor-without-dpa',
-                severity: 'warning',
-                system: null,
-                components: [],
-                values: { vendor: v.name, items: what.join(', ') },
-            });
-    }
-    for (const x of live) {
-        for (const id of [x.vendor, ...x.supportBy]) {
-            const v = id ? vendors.get(id) : undefined;
-            if (v?.state === 'Former')
-                out.push({
-                    code: 'vendor-former',
-                    severity: 'warning',
-                    system: x.id,
-                    components: [],
-                    values: { vendor: v.name, item: x.name },
-                });
-        }
-    }
-    for (const c of s.components) {
-        if (c.state !== 'Active') continue;
-        // a component's former vendor is the server's vendor-former (model/findings.tarol); a system's is below
-        const sys = s.systems.find((x) => x.id === c.system);
-        if (c.kind === 'External' && !c.vendor && !sys?.vendor && (sys?.supportBy.length ?? 0) === 0)
-            out.push({
-                code: 'saas-without-vendor',
-                severity: 'warning',
-                system: c.system,
-                components: [c.id],
-                values: { component: label(c.id) },
-            });
-    }
-    return out;
 }

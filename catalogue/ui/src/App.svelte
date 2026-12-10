@@ -3,17 +3,15 @@
   The catalogue over the generated Landscape client: ScreenApp from the model's screens (navigation, routes, the detail
   pages and the command forms of every aggregate), with the catalogue's own pages where it computes more than the server
   lists: each list over the snapshot (inherited protection needs, what uses what), the system map, the databases and
-  shares, the findings and a system's page. The route is the URL's hash (#/map, #/systems, #/systems/<id>).
+  shares and a system's page. The route is the URL's hash (#/map, #/systems, #/systems/<id>).
 -->
 <script lang="ts">
     import type { Snippet } from 'svelte';
     import { createClient } from '@clorat/tarol-client';
-    import { connectPush } from '@clorat/tarol-client/push';
     import { detailRoute, ScreenActions, ScreenApp, SearchBox, type SearchHit } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
     import { query, setTarol, type Form } from '@clorat/tarol-svelte';
-    import { requests, rules, shapes, topics } from './lib/api';
-    import { findings as findingsOf } from './lib/findings';
+    import { requests, rules, shapes } from './lib/api';
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
@@ -27,13 +25,12 @@
 
     // Same origin: the generated paths start with /api. Development: Landscape.Host signs every request in.
     const client = createClient({ baseUrl: '' });
-    // the host's message hub: it says when the findings changed (another person's change), see reload below
-    const push = connectPush({ url: new URL('tarol/messages', document.baseURI).href });
-    setTarol(client, push);
+    // no push: another person's change shows on the next reload (the Reload button, or one's own change); D-22
+    setTarol(client);
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today);
-    // values on the generated pages as the catalogue's lists, CSV and findings write them (S-13): English, dates as
+    // values on the generated pages as the catalogue's lists and CSV write them (S-13): English, dates as
     // yyyy-mm-dd (en-CA writes them so, and numbers as en does), times on a 24-hour clock
     const locale = 'en-CA';
     const notation = { dateTime: { dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' } } as const;
@@ -56,10 +53,8 @@
     let snapshot = $state.raw<Snapshot | null>(null);
     let loading = $state(false);
     let failure = $state<string | null>(null);
-    const findings = $derived(snapshot ? findingsOf(snapshot, today) : []);
 
-    // a reload asked for while one runs runs once more after it (a change of one's own is told twice: by the client and
-    // by the push); `running` is no state, so the effect that starts the first reload doesn't depend on it
+    // a reload asked for while one runs runs once more after it; `running` is no state, so the effect that starts the first reload doesn't depend on it
     let running = false;
     let again = false;
     async function reload(): Promise<void> {
@@ -85,18 +80,13 @@
     $effect(() => {
         void reload();
         const changed = client.onChange(() => void reload());
-        // the findings are computed over the whole landscape, so a change that moves them reloads it all (304s mostly);
-        // after a reconnect too, since the hub doesn't replay. Findings only the clock moves are read on the next reload.
-        const pushed = push.subscribe(topics.findingsChanged.topic, () => void reload());
-        const reconnected = push.onReconnect(() => void reload());
+        // the lists are computed over the whole landscape, so a change reloads it all (304s mostly)
         const hash = (): void => {
             route = location.hash;
         };
         addEventListener('hashchange', hash);
         return () => {
             changed();
-            pushed();
-            reconnected();
             removeEventListener('hashchange', hash);
         };
     });
@@ -153,7 +143,6 @@
         snapshot={s}
         file="databases-and-shares"
     />{/snippet}
-{#snippet findingList(s: Snapshot)}<LandscapeList definition={lists.findings} snapshot={s} file="findings" />{/snippet}
 {#snippet systems()}{@render list(systemList, 'systems')}{/snippet}
 {#snippet components()}{@render list(componentList, 'components')}{/snippet}
 {#snippet links()}{@render list(linkList, 'links')}{/snippet}
@@ -162,20 +151,19 @@
 {#snippet certificates()}{@render list(certificateList, 'certificates')}{/snippet}
 {#snippet vendors()}{@render list(vendorList, 'vendors')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
-{#snippet findingPage()}{@render list(findingList)}{/snippet}
-{#snippet mapPage(s: Snapshot)}<SystemMap snapshot={s} {findings} {t} />{/snippet}
+{#snippet mapPage(s: Snapshot)}<SystemMap snapshot={s} {t} />{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
-    {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {findings} {t} />{/snippet}
+    {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
     {@render ready(page)}
 {/snippet}
 <!-- a link's interface, named with its component and what it offers (the default picker shows the bare name) -->
 {#snippet interfacePicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
     <InterfacePicker {form} {path} {label} interfaces={snapshot?.interfaces ?? []} />
 {/snippet}
-<!-- an entry of the app's own in the navigation: the map and the findings above the model's groups, the databases and
+<!-- an entry of the app's own in the navigation: the map above the model's groups, the databases and
      shares in the Landscape group (navGroups) -->
-{#snippet entry(to: string, icon: 'map' | 'findings' | 'stores', label: string)}
+{#snippet entry(to: string, icon: 'map' | 'stores', label: string)}
     <li>
         <!-- as ScreenApp marks its entries: closed, the menu keeps the icon and hides the label -->
         <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}>
@@ -204,7 +192,7 @@
     title={t('app.title')}
     navLabel={t('app.nav')}
     home="/map"
-    routes={{ '/map': map, '/stores': stores, '/findings': findingPage, '/systems/:id': system }}
+    routes={{ '/map': map, '/stores': stores, '/systems/:id': system }}
     pages={{ systems, components, links, frameworks: majors, accounts, certificates, vendors }}
     inputs={{ interface: interfacePicker }}
     navGroups={{ Landscape: landscapeNav }}
@@ -219,7 +207,6 @@
 >
     {#snippet nav()}
         {@render entry('/map', 'map', t('app.map'))}
-        {@render entry('/findings', 'findings', lists.findings.title)}
     {/snippet}
     {#snippet actions()}
         <SearchBox
