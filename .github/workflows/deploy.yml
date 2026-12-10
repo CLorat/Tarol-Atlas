@@ -59,6 +59,9 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          # a key with a passphrase cannot be used here, and ssh would only say "Permission denied (publickey)"
+          ssh-keygen -y -P '' -f ~/.ssh/id_ed25519 > /dev/null 2>&1 || {
+            echo "::error::STAGING_SSH_KEY cannot be read without a passphrase (remove it: ssh-keygen -p -f <key>), or it is not a private key"; exit 1; }
           printf 'Host staging\n  HostName %s\n  User deploy\n  StrictHostKeyChecking yes\n  BatchMode yes\n' "$HOST" > ~/.ssh/config
       - name: Copy the stack and write its settings
         env:
@@ -84,7 +87,8 @@ jobs:
           for host in "$DOMAIN" "catalogue.$DOMAIN"; do
             printf 'machine %s login %s password %s\n' "$host" "$AUTH_USER" "$AUTH_PASSWORD" >> "$netrc"
           done
-          check() { curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$@"; }
+          # curl prints 000 and fails while Caddy starts or gets its certificates: keep retrying (the step runs with bash -e)
+          check() { curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$@" || true; }
           for i in $(seq 24); do
             atlas=$(check --netrc-file "$netrc" "https://$DOMAIN/health/ready")
             catalogue=$(check --netrc-file "$netrc" "https://catalogue.$DOMAIN/api/me")
