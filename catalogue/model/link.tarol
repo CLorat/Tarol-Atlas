@@ -14,7 +14,7 @@ aggregate Link {
   authentication: Authentication?
   account: Account?
 
-  states
+  states en "State" de "Status"
     New initial en "New" de "Neu",
     Active en "Active" de "Aktiv",
     Removed en "Removed" de "Entfernt"

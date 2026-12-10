@@ -24,7 +24,7 @@ aggregate Component {
   /// The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.
   derived usesFrameworks: List<Framework> = map(frameworks, u => u.framework)
 
-  states
+  states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Decommissioned en "Decommissioned" de "Stillgelegt"
 

@@ -18,7 +18,7 @@ aggregate Vendor {
   dpa: Bool
   certifications: List<Certification>
 
-  states
+  states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Former en "Former" de "Ehemalig"
 

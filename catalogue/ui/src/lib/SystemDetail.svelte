@@ -119,7 +119,7 @@
                     <tr>
                         <th scope="col">{t('col.name')}</th>
                         <th scope="col">{t('col.kind')}</th>
-                        <th scope="col">{t('col.state')}</th>
+                        <th scope="col">{t('field.Component.state')}</th>
                         <th scope="col">{t('col.confidentiality')}</th>
                         <th scope="col">{t('col.integrity')}</th>
                         <th scope="col">{t('col.availability')}</th>

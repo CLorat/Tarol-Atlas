@@ -13,7 +13,7 @@ aggregate Interface {
   transport: Transport?
   description: Description?
 
-  states
+  states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Removed en "Removed" de "Entfernt"
 

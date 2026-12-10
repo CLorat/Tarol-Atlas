@@ -17,7 +17,7 @@ aggregate Account {
   rotationDays: RotationDays?
   rotatedOn: Date?
 
-  states
+  states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Disabled en "Disabled" de "Gesperrt"
 

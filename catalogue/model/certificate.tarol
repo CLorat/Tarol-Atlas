@@ -13,7 +13,7 @@ aggregate Certificate {
   /// The components that present it (a server certificate) or hold it (a client certificate).
   installedOn: List<Component>
 
-  states
+  states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Withdrawn en "Withdrawn" de "Zurückgezogen"
 

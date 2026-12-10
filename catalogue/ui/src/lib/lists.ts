@@ -165,7 +165,7 @@ export function definitions(t: Translate, today: string): Lists {
             needColumn<SystemRow>('availability', t('col.availability'), (r) => r.availability),
             {
                 key: 'state',
-                header: t('col.lifecycle'),
+                header: t('field.SoftwareSystem.state'),
                 text: (r) => t(`state.SoftwareSystem.${r.state}`),
                 sortBy: (r) => String(lifecycle.indexOf(r.state)),
                 tone: (r) => (r.state === 'Retired' ? 'muted' : r.state === 'Retiring' ? 'warn' : undefined),
@@ -186,7 +186,7 @@ export function definitions(t: Translate, today: string): Lists {
             needFilter<SystemRow>('availability', t('col.availability'), (r) => r.availability),
             {
                 key: 'state',
-                label: t('col.lifecycle'),
+                label: t('field.SoftwareSystem.state'),
                 values: (r) => [r.state],
                 textOf: (v) => t(`state.SoftwareSystem.${v}`),
             },
@@ -219,7 +219,7 @@ export function definitions(t: Translate, today: string): Lists {
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
             {
                 key: 'state',
-                header: t('col.state'),
+                header: t('field.Component.state'),
                 text: (r) => t(`state.Component.${r.state}`),
                 sortBy: (r) => r.state,
                 tone: (r) => (r.state === 'Decommissioned' ? 'muted' : undefined),
@@ -247,7 +247,12 @@ export function definitions(t: Translate, today: string): Lists {
         filters: [
             { key: 'system', label: t('col.system'), values: (r) => [r.system] },
             { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: kind },
-            { key: 'state', label: t('col.state'), values: (r) => [r.state], textOf: (v) => t(`state.Component.${v}`) },
+            {
+                key: 'state',
+                label: t('field.Component.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Component.${v}`),
+            },
             ...protectionFilters<ComponentRow>(),
             { key: 'framework', label: t('col.frameworks'), values: (r) => r.frameworks },
         ],
@@ -401,7 +406,7 @@ export function definitions(t: Translate, today: string): Lists {
             { key: 'purpose', header: t('col.purpose'), text: (r) => r.purpose ?? '', wrap: true },
             {
                 key: 'state',
-                header: t('col.state'),
+                header: t('field.Link.state'),
                 text: (r) => t(`state.Link.${r.state}`),
                 sortBy: (r) => r.state,
                 tone: (r) => (r.state === 'Removed' ? 'muted' : undefined),
@@ -422,7 +427,12 @@ export function definitions(t: Translate, today: string): Lists {
                 values: (r) => [r.authentication ?? 'unknown'],
                 textOf: (v) => (v === 'unknown' ? t('auth.unknown') : auth(v)),
             },
-            { key: 'state', label: t('col.state'), values: (r) => [r.state], textOf: (v) => t(`state.Link.${v}`) },
+            {
+                key: 'state',
+                label: t('field.Link.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Link.${v}`),
+            },
         ],
     };
 
@@ -469,7 +479,7 @@ export function definitions(t: Translate, today: string): Lists {
             },
             {
                 key: 'state',
-                header: t('col.state'),
+                header: t('field.Account.state'),
                 text: (r) => t(`state.Account.${r.state}`),
                 sortBy: (r) => r.state,
                 tone: (r) => (r.state === 'Disabled' ? 'muted' : undefined),
@@ -484,7 +494,12 @@ export function definitions(t: Translate, today: string): Lists {
                 values: (r) => (r.credential ? [r.credential] : []),
                 textOf: (v) => t(`enum.Credential.${v}`),
             },
-            { key: 'state', label: t('col.state'), values: (r) => [r.state], textOf: (v) => t(`state.Account.${v}`) },
+            {
+                key: 'state',
+                label: t('field.Account.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Account.${v}`),
+            },
         ],
     };
 
@@ -525,7 +540,7 @@ export function definitions(t: Translate, today: string): Lists {
             { key: 'owner', header: t('col.owner'), text: (r) => r.owner },
             {
                 key: 'state',
-                header: t('col.state'),
+                header: t('field.Certificate.state'),
                 text: (r) => t(`state.Certificate.${r.state}`),
                 sortBy: (r) => r.state,
             },
@@ -546,7 +561,7 @@ export function definitions(t: Translate, today: string): Lists {
             { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
             {
                 key: 'state',
-                label: t('col.state'),
+                label: t('field.Certificate.state'),
                 values: (r) => [r.state],
                 textOf: (v) => t(`state.Certificate.${v}`),
             },
@@ -587,7 +602,7 @@ export function definitions(t: Translate, today: string): Lists {
             { key: 'owner', header: t('col.owner'), text: (r) => r.owner },
             {
                 key: 'state',
-                header: t('col.state'),
+                header: t('field.Vendor.state'),
                 text: (r) => t(`state.Vendor.${r.state}`),
                 sortBy: (r) => r.state,
                 tone: (r) => (r.state === 'Former' ? 'muted' : undefined),
@@ -601,7 +616,12 @@ export function definitions(t: Translate, today: string): Lists {
                 values: (r) => [r.dpa ? 'yes' : 'no'],
                 textOf: (v) => t(`value.${v}`),
             },
-            { key: 'state', label: t('col.state'), values: (r) => [r.state], textOf: (v) => t(`state.Vendor.${v}`) },
+            {
+                key: 'state',
+                label: t('field.Vendor.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Vendor.${v}`),
+            },
         ],
     };
 
