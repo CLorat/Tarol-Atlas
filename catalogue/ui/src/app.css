@@ -2,3 +2,23 @@ html,
 body {
     margin: 0;
 }
+
+/* the header: the search box with its label beside it, then Reload, on one line (Field puts the label above) */
+.t-shell-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--t-space-3);
+}
+.t-shell-actions .t-field.t-field {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--t-space-2);
+}
+.t-shell-actions .t-combobox {
+    width: 18rem;
+}
+
+/* the app's own menu entries' icons, aligned as ScreenApp aligns the screens' (its style is scoped to it) */
+.t-shell-nav .t-nav-icon {
+    display: inline-flex;
+}

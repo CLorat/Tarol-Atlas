@@ -17,7 +17,10 @@ aggregate Account {
   rotationDays: RotationDays?
   rotatedOn: Date?
 
-  states
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name, kind weight D
+
+  states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Disabled en "Disabled" de "Gesperrt"
 
@@ -117,6 +120,7 @@ command EnableAccount on Account {
 /// An account with its credential.
 view AccountDetails of Account {
   shows all
+  title name
   related Links by account en "Used by links" de "Verwendet von Verbindungen"
 }
 

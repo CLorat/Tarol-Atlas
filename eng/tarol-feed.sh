@@ -5,10 +5,10 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 version="$(sed -n 's:.*<TarolVersion>\(.*\)</TarolVersion>.*:\1:p' "$root/Directory.Build.props")"
 feed="$root/artifacts/tarol-feed"
-# what Atlas references, and the Tarol packages those depend on (Tarol.Messaging.SignalR → Messaging → Sagas → …)
+# what Atlas references, and the Tarol packages those depend on (Tarol.Messaging.SignalR → Messaging, Queries → Sagas, Persistence → …)
 packages=(Options/Tarol.Options Results/Tarol.Results StronglyTypedId/Tarol.StronglyTypedId Validations/Tarol.Validations
   Changes/Tarol.Changes Primitives/Tarol.Primitives Persistence/Tarol.Persistence Kernel/Tarol.Kernel Sagas/Tarol.Sagas
-  Messaging/Tarol.Messaging Messaging/Tarol.Messaging.SignalR)
+  Messaging/Tarol.Messaging Queries/Tarol.Queries Messaging/Tarol.Messaging.SignalR)
 missing=()
 for p in "${packages[@]}"; do
   [[ -f "$feed/${p#*/}.$version.nupkg" ]] || missing+=("$p")

@@ -13,7 +13,10 @@ aggregate Certificate {
   /// The components that present it (a server certificate) or hold it (a client certificate).
   installedOn: List<Component>
 
-  states
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title subject, kind weight D
+
+  states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Withdrawn en "Withdrawn" de "Zurückgezogen"
 
@@ -86,6 +89,7 @@ command WithdrawCertificate on Certificate {
 /// A certificate with the components it is installed on.
 view CertificateDetails of Certificate {
   shows all
+  title subject
   related Accounts by certificate en "Accounts" de "Konten"
 }
 

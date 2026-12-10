@@ -8,10 +8,11 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
     import { createClient } from '@clorat/tarol-client';
-    import { ScreenActions, ScreenApp } from '@clorat/tarol-components';
+    import { connectPush } from '@clorat/tarol-client/push';
+    import { detailRoute, ScreenActions, ScreenApp, SearchBox, type SearchHit } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
     import { query, setTarol, type Form } from '@clorat/tarol-svelte';
-    import { requests, rules, shapes } from './lib/api';
+    import { requests, rules, shapes, topics } from './lib/api';
     import { findings as findingsOf } from './lib/findings';
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
@@ -21,47 +22,81 @@
     import { LoadError, loadSnapshot } from './lib/load';
     import SystemDetail from './lib/SystemDetail.svelte';
     import SystemMap from './lib/SystemMap.svelte';
-    import { app } from './lib/tarol/screens';
+    import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
     // Same origin: the generated paths start with /api. Development: Landscape.Host signs every request in.
     const client = createClient({ baseUrl: '' });
-    setTarol(client);
+    // the host's message hub: it says when the findings changed (another person's change), see reload below
+    const push = connectPush({ url: new URL('tarol/messages', document.baseURI).href });
+    setTarol(client, push);
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today);
+    // values on the generated pages as the catalogue's lists, CSV and findings write them (S-13): English, dates as
+    // yyyy-mm-dd (en-CA writes them so, and numbers as en does), times on a 24-hour clock
+    const locale = 'en-CA';
+    const notation = { dateTime: { dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' } } as const;
     // the caller's roles decide which screens and commands are offered (the server decides what is allowed)
     const me = query<{ roles: string[] }>(() => requests.tarolMe());
     const roles = $derived(me.value?.roles ?? []);
     let route = $state(location.hash);
     const current = $derived(route === '' || route === '#/' ? '#/map' : route);
 
+    // global search (D-54): a hit opens its aggregate's page, as the model's manifest maps its type
+    function open(hit: SearchHit): void {
+        const aggregate = search[hit.type];
+        const to = aggregate ? detailRoute(app, [], aggregate, hit.aggregate) : undefined;
+        if (to) location.hash = `#${to}`;
+    }
+
+    // the menu closes to its icons (AppShell's toggle), which leaves the map and the wide lists more room
+    let navClosed = $state(false);
+
     let snapshot = $state.raw<Snapshot | null>(null);
     let loading = $state(false);
     let failure = $state<string | null>(null);
     const findings = $derived(snapshot ? findingsOf(snapshot, today) : []);
 
+    // a reload asked for while one runs runs once more after it (a change of one's own is told twice: by the client and
+    // by the push); `running` is no state, so the effect that starts the first reload doesn't depend on it
+    let running = false;
+    let again = false;
     async function reload(): Promise<void> {
-        loading = true;
+        if (running) {
+            again = true;
+            return;
+        }
+        running = loading = true;
         try {
             snapshot = await loadSnapshot(client);
             failure = null;
         } catch (e) {
             failure = e instanceof LoadError ? e.code : 'error.generic';
         } finally {
-            loading = false;
+            running = loading = false;
+            if (again) {
+                again = false;
+                void reload();
+            }
         }
     }
 
     $effect(() => {
         void reload();
         const changed = client.onChange(() => void reload());
+        // the findings are computed over the whole landscape, so a change that moves them reloads it all (304s mostly);
+        // after a reconnect too, since the hub doesn't replay. Findings only the clock moves are read on the next reload.
+        const pushed = push.subscribe(topics.findingsChanged.topic, () => void reload());
+        const reconnected = push.onReconnect(() => void reload());
         const hash = (): void => {
             route = location.hash;
         };
         addEventListener('hashchange', hash);
         return () => {
             changed();
+            pushed();
+            reconnected();
             removeEventListener('hashchange', hash);
         };
     });
@@ -142,7 +177,12 @@
      shares in the Landscape group (navGroups) -->
 {#snippet entry(to: string, icon: 'map' | 'findings' | 'stores', label: string)}
     <li>
-        <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}><NavIcon name={icon} />{label}</a>
+        <!-- as ScreenApp marks its entries: closed, the menu keeps the icon and hides the label -->
+        <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name={icon} /></span><span class="t-nav-label">
+                {label}
+            </span>
+        </a>
     </li>
 {/snippet}
 {#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{/snippet}
@@ -158,6 +198,9 @@
     api={{ requests, rules, shapes }}
     {roles}
     {texts}
+    {locale}
+    {notation}
+    bind:navClosed
     title={t('app.title')}
     navLabel={t('app.nav')}
     home="/map"
@@ -179,6 +222,14 @@
         {@render entry('/findings', 'findings', lists.findings.title)}
     {/snippet}
     {#snippet actions()}
+        <SearchBox
+            label={t('search.label')}
+            placeholder={t('search.placeholder')}
+            path="/api/search"
+            snippets={false}
+            describe={(hit) => `${hit.title} · ${t(`search.type.${hit.type}`)}`}
+            onselect={open}
+        />
         <Button variant="ghost" {loading} onclick={() => void reload()}>{t('app.reload')}</Button>
     {/snippet}
 </ScreenApp>

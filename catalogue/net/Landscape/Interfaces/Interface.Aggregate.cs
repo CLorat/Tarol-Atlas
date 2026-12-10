@@ -6,13 +6,14 @@ namespace Landscape;
 /// `smb`: SMB 445/TCP). A link attaches to one (D-18), so a firewall rule is the link's source and this interface.
 /// The prototype's `interface &lt;id&gt; { protocol; port; app }` on an element.
 /// </summary>
+[Searchable]
 [Unique(nameof(Component), nameof(Name), Error = InterfaceErrors.InterfaceNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(InterfaceState.Removed)])]
 public partial class Interface : AggregateRoot<Interface>
 {
     public Id<Component> Component { get; private set; }
-    public InterfaceName Name { get; private set; }
+    [SearchTitle, Searchable(SearchWeight.A)] public InterfaceName Name { get; private set; }
     /// <summary>The application protocol: HTTPS, Oracle Net, SMB, AMQP …</summary>
-    public Protocol Protocol { get; private set; }
+    [Searchable(SearchWeight.C)] public Protocol Protocol { get; private set; }
     /// <summary>Empty where the component is reached without a port of its own (a SaaS behind a vendor's address, a library).</summary>
     public Option<Port> Port { get; private set; }
     public Option<Transport> Transport { get; private set; }

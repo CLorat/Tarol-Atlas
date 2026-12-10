@@ -1,17 +1,18 @@
 {
   "generator": "tarol",
   "files": {
-    "SKILL.md": "84f59c8c5070a7f03bcda923b355d6aab8b71af35f349e903617caf23bb478b6",
+    "SKILL.md": "84cd3e24698bb8c18d644ef23b624d09ade7c000fb9552192799d23c2f36ef6b",
     "reference/access.md": "9776d5bad398f80ccac1d5b60309ade3523f2ff4871d6d51adbc19c3611287cb",
-    "reference/aggregates.md": "aac87e97ef0befa9a2de4740eef10efee9ec45b18d51f2ed6456d9b179af79e8",
-    "reference/cannot-say.md": "1f96b6d629cd63985e518a41b856c3cf2f5ef9ac50fea603a3b599b392208175",
-    "reference/commands.md": "6b12f774600e98d0fa2e247f1a8b3976012529a5f3aa7be914dfe8d864e69435",
+    "reference/aggregates.md": "48c1a81b5aad184bb12570703ed205a99158ea35cf1f1965569cdc4fd4b87d7f",
+    "reference/cannot-say.md": "9c57c93a9e7908914b5a752bebb64589d757c6b88238ff324f8c7c328308e6fd",
+    "reference/commands.md": "0db8134b77f6fe91025c66d14275d9c3609d6fd2e9ee7420110bf2b6f0958add",
     "reference/expressions.md": "e11fd1dd98f630f485f6e15b639f7f228187d0f3b5abf2444a5693d24dd1591c",
     "reference/files-and-types.md": "e9ee242c1bda74bfd16a6c24edbf6ef073b474b96db6cbc6794b562f549565e9",
     "reference/findings.md": "2e6e7e7703d9ab43878540731170ce04067739c4bc8263dc7477253c7c9a48fd",
     "reference/lists.md": "09a77b819ab8a8a441134c6026ccd2c7d8ecf87eff93caccae8715e6167469a7",
     "reference/mistakes.md": "80f2f982ca4e15c7f75296e507ed4fb0e21e25bf84003fe572646793335366b6",
-    "reference/screens.md": "4645fd79d06f6d60982c6168bf5a7b2d79f310b3a179c84d0a0b038c2bedcb68",
+    "reference/screens.md": "c7bfc0cb9f0a0f7f992317d1dfd9a47e3181a9ad5b9ef1741bf25b7a2fbde907",
+    "reference/search.md": "a09dff98ad0e07d9c6a500aa402be82c7f4202d096f58893fa89d56ebe5fb623",
     "reference/tests.md": "1bd7c1ea0c66d99339a5cfdc0d552d365ded9be6bcfcfe31c42214f3d317d233"
   }
 }

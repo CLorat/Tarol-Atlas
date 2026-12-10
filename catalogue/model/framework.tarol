@@ -14,6 +14,9 @@ aggregate Framework {
   majors: List<Major>
 
   /// A framework is registered once, whatever the case of its name (D-13).
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name, category weight D
+
   unique name ignoring case raises NameTaken
 
   event Registered {
@@ -80,6 +83,7 @@ command RemoveMajor on Framework {
 /// A framework with its majors.
 view FrameworkDetails of Framework {
   shows all
+  title name
   // a major's support end is set, and a major removed, from its row
   on majors: SetEndOfSupport { version <- row.version }
   on majors: RemoveMajor { version <- row.version }

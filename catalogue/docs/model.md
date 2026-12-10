@@ -1,6 +1,6 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.20 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.20 with warnings as errors, its 47 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.21 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.21 with warnings as errors, its 47 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
@@ -236,6 +236,25 @@ both its components are active, and a rollup's condition can't read a copy. The 
 UI for the same reasons (table above). The Components list carries the own protection needs (Tarol-Net 0.1.0-preview.20:
 an optional enum column leaves the enum alone), so the browser reads no component's details.
 
+**What the model says about its screens (step 4l, preview.21).** A system's state field is its "Lifecycle"
+("Lebenszyklus"), every other aggregate's its "State" ("Status") (`states en … de …`, D-51); the catalogue's own lists read
+the same `field.<Aggregate>.state` texts. A generated detail is headed by its view's `title` (D-52): the name, a
+certificate's subject; a link has no member that names it and keeps the screen's title. The menu's groups are in the
+model's order, Landscape, Operations, Parties (`navigation order`, D-53).
+
+**Search (step 4l, D-54).** `searchable title name` on systems, components, interfaces, frameworks, accounts and vendors, a
+certificate by its subject; the required kinds (and an interface's protocol) weigh less. The optional members (owner,
+description, issuer, contact) can't be searched (`tarol check`, N-34), a vendor's roles are a list of an enum, and the
+model has no personal data. The host keeps the index in memory like the store (`AddSearch(s => s.AddLandscape())
+.UseInMemorySearch()`, `GET /api/search`); the header's search box opens a hit's page. It finds names only: an address
+finding its zone (network-aware search) stays the catalogue's own next step.
+
+**Fan-out (D-55): none.** The model has no reaction. Retiring a system doesn't decommission its components, removing an
+interface doesn't remove its links and decommissioning a component doesn't remove its links: the catalogue reports them
+(`component-of-retired-system`, `link-to-removed-interface`, `link-of-decommissioned`) until someone acts, as the
+prototype does. A cascade (a `reactsTo … for each` on DecommissionComponent, say) would be the owner's decision and would
+change what is reported.
+
 Every new single reference is checked to exist when written (`reads X at input.x` on an optional input, Tarol-Net
 0.1.0-preview.14's `[Read] Option<Id<X>>`, [request 06](upstream/tarol-net-06-read-optional.md)): a link's account, an
 account's system and certificate, a system's and a component's vendor. None is fine; an unknown id is 422 `X.NotFound`
@@ -259,7 +278,7 @@ from its snapshot, because protection inheritance and the findings need the whol
 | [Tarol-Net 02](upstream/tarol-net-02-json-fast-path.md) | value objects written as `{"value":…}` by a context's fast path | **done**: TVAL011 in Tarol-Net 0.1.0-preview.13, generated contexts by Tarol-Language D-31 |
 | [Tarol-Svelte 01](upstream/tarol-svelte-01-list-screen.md) | a list screen: rows in memory, client sort, clearable filters, CSV | **done**: `ListScreen` in Tarol-Svelte 0.1.0-preview.13; the stop-gaps are gone, `LandscapeList.svelte` adds the catalogue's cells (link, status mark) |
 | [Tarol-Net 03](upstream/tarol-net-03-reference-columns.md) | a list column that takes a value of a referenced aggregate (a component's system name) | **done**: `[From<TRow>]` in Tarol-Net 0.1.0-preview.13, `system.name` in Tarol-Language D-34; used by the Links list |
-| Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | `link-of-decommissioned` finding meanwhile |
+| Tarol-Net N-8 (planned there) | fan-out: a decommissioned component removes its links | possible since 0.1.0-preview.21 (D-55, over a list's rows); not used: the catalogue reports `link-of-decommissioned` instead (above), the owner's decision |
 | [Tarol-Net 04](upstream/tarol-net-04-history.md) | the change log shows memberless events (lifecycle steps), is in the OpenAPI document, takes several targets | **done** in Tarol-Net 0.1.0-preview.13: lifecycle steps in the history, rows typed by the generated `AuditRow`, one request for up to 100 targets (written by hand: Tarol-Svelte 03, Tarol-Net 05) |
 | [Tarol-Svelte 03](upstream/tarol-svelte-03-array-query.md) | an array query value sent as repeated keys | **done** in Tarol-Svelte 0.1.0-preview.14: the lists filter vendors by role, systems by supporting vendor, certificates by component on the server (`?roles=Support&roles=Hosting` **[verified]**); the history sends its targets as the generated array since Tarol-Net 0.1.0-preview.15 (`changeHistory`) |
 | [Tarol-Net 05](upstream/tarol-net-05-openapi-details.md) | the history's `target` as an array, a copied column required in the row schema, items of a list of ids | item 3 (list-of-ids items) **done** in Tarol-Net 0.1.0-preview.14; item 1 (history `target` as an array) merged in CLorat/Tarol-Net#161, in the next preview; item 2 open |
@@ -269,7 +288,7 @@ from its snapshot, because protection inheritance and the findings need the whol
 | [Tarol-Language 06](upstream/tarol-language-06-findings.md) | findings declared in the model (`finding code severity about X when …`), evaluated by the server, typed in OpenAPI | **done** in Tarol-Language 0.1.0-preview.15 (D-39), but only 8 of the 23 catalogue findings can be written and built: see 08 |
 | [Tarol-Language 08](upstream/tarol-language-08-findings-gaps.md) | what the catalogue's findings need from `finding`: a generator bug (a reference through a list item builds no C#), codes with keywords, `names` through a checked optional reference, durations from fields, months, generated rollups | **done** in Tarol-Language 0.1.0-preview.16 (Tarol-Language#15): 10 findings are in the model; 13 stay in the UI, each for a reason in the table above. findings.ts and parties.ts lose 87 lines of rules and gain 58 of mapping, the loader and its type 14 (−15 net), the bundle gains 0.9 kB raw (0.06 kB gzip: the typed findings route) |
 | [Tarol-Language 09](upstream/tarol-language-09-related-by-two-columns.md) | two related lists of one list on a view (a component's needs and needed-by): one message id for both | **done** in 0.1.0-preview.20 (D-49, with Tarol-Svelte 15): a component's needed-by and a vendor's supported systems on their pages |
-| [Tarol-Language 10](upstream/tarol-language-10-rollups.md) | rollup columns in lists and reverse questions in findings, generating Tarol-Net's `[Count]`/`[Collect]` (N-23): every column `lists.ts` computes from referring rows, the 6 findings that wait for it | **done** in 0.1.0-preview.20 (D-50): the Systems, Certificates and Vendors lists have their rollups; what is left (conditions over copies, collects of records, the six findings) in the request's status **[verified]** |
+| [Tarol-Language 10](upstream/tarol-language-10-rollups.md) | rollup columns in lists and reverse questions in findings, generating Tarol-Net's `[Count]`/`[Collect]` (N-23): every column `lists.ts` computes from referring rows, the 6 findings that wait for it | **done** in 0.1.0-preview.20 (D-50): the Systems, Certificates and Vendors lists have their rollups; what is left (conditions over copies, collects of records, the six findings) in the request's status **[verified]**; still refused in 0.1.0-preview.21 **[verified]** |
 | [Tarol-Svelte 05](upstream/tarol-svelte-05-change-history.md) | a `ChangeHistory` component and loader over Tarol.Audit: many targets, paging, grouping into events, labels from messages | **done** in Tarol-Svelte 0.1.0-preview.15; the system page uses `changeHistory` and `ChangeHistory` (`history.ts` and its test deleted, −217 lines; main chunk +2.9 kB gzip) |
 | [Tarol-Language 07](upstream/tarol-language-07-field-labels.md) | texts for a field of an enum or reference type (`confidentiality`, `system`, `source`) | open; meanwhile 34 `field.*` texts in `ui/src/lib/messages.ts`, English only |
 | [Tarol-Svelte 06](upstream/tarol-svelte-06-history-numbers.md) | the history groups a port's digits ("5,432") | open; shown as it is meanwhile |

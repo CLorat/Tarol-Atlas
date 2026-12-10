@@ -2,10 +2,11 @@
 namespace Landscape;
 
 /// <summary>What the business talks about. It owns its components; their state lives in their own streams.</summary>
+[Searchable]
 [Unique(nameof(Name), Error = SoftwareSystemErrors.NameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase)]
 public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
 {
-    public SystemName Name { get; private set; }
+    [SearchTitle, Searchable(SearchWeight.A)] public SystemName Name { get; private set; }
     public Option<Owner> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     /// <summary>Protection needs: what a breach of confidentiality, integrity or availability of the system's data and service costs.</summary>

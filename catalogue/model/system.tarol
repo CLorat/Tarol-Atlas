@@ -21,7 +21,10 @@ aggregate SoftwareSystem {
   /// Who supports or operates it under contract.
   supportBy: List<Vendor>
 
-  states
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name
+
+  states en "Lifecycle" de "Lebenszyklus"
     Planned initial en "Planned" de "Geplant",
     Live en "Live" de "In Betrieb",
     Retiring en "Retiring" de "Wird abgelöst",
@@ -140,6 +143,7 @@ command SetSystemVendors on SoftwareSystem {
 /// A system with its documentation links.
 view SystemDetails of SoftwareSystem {
   shows all
+  title name
 }
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).

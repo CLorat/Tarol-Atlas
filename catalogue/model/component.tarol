@@ -24,7 +24,10 @@ aggregate Component {
   /// The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.
   derived usesFrameworks: List<Framework> = map(frameworks, u => u.framework)
 
-  states
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name, kind weight D
+
+  states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Decommissioned en "Decommissioned" de "Stillgelegt"
 
@@ -136,6 +139,7 @@ command SetComponentVendor on Component {
 /// A component with its frameworks, its interfaces, what it needs, what needs it and the certificates installed on it.
 view ComponentDetails of Component {
   shows all
+  title name
   // a framework is dropped from its row: the form needs no choice of framework and major
   on frameworks: DropFramework { framework <- row.framework  major <- row.major }
   related Interfaces by component en "Interfaces" de "Schnittstellen"

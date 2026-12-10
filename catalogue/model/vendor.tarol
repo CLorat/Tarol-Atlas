@@ -18,7 +18,10 @@ aggregate Vendor {
   dpa: Bool
   certifications: List<Certification>
 
-  states
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name
+
+  states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Former en "Former" de "Ehemalig"
 
@@ -119,6 +122,7 @@ command ResumeVendor on Vendor {
 /// A vendor with its contract, the systems and components it makes or provides, and the systems it supports.
 view VendorDetails of Vendor {
   shows all
+  title name
   related Systems by vendor en "Makes or provides" de "Stellt her oder bereit"
   related Systems by supportBy en "Supports" de "Unterstützt"
   related Components by vendor en "Components" de "Komponenten"

@@ -18,6 +18,8 @@ test('map: every system, an arrow per pair of systems, findings per system', asy
 
 test("the navigation: the overview first, then the model's screens in their groups", async ({ page }) => {
     await page.goto('/');
+    // the groups in the model's navigation order (D-53)
+    await expect(page.locator('.t-nav-heading')).toHaveText(['Landscape', 'Operations', 'Parties']);
     // the app's own databases and shares page joins the Landscape group after the model's screens (navGroups)
     await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([
         'Systems',
@@ -252,4 +254,61 @@ test("a change form's pickers name the values it starts from; a list's entries f
     await expect(entries.getByRole('listitem')).toContainText('Rhein IT Services');
     const [box, chip] = await Promise.all([support.boundingBox(), entries.boundingBox()]);
     expect(chip?.y ?? 0).toBeGreaterThan(box?.y ?? Infinity);
+});
+
+test("a generated detail is headed by its view's title (D-52): a certificate by its subject, an account by its name", async ({
+    page,
+}) => {
+    await page.goto('/#/certificates');
+    await page.getByRole('link', { name: 'shop.example.com', exact: true }).click();
+    await expect(page).toHaveURL(/#\/certificates\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'shop.example.com', level: 1 })).toBeVisible();
+
+    await page.goto('/#/accounts');
+    await page.getByRole('link', { name: 'svc-shop-api', exact: true }).click();
+    await expect(page).toHaveURL(/#\/accounts\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'svc-shop-api', level: 1 })).toBeVisible();
+});
+
+test('global search finds an item by its name and opens its page (D-54)', async ({ page }) => {
+    await page.goto('/');
+    const find = page.getByRole('combobox', { name: 'Find' });
+    await find.fill('shop-db');
+    await page.getByRole('option', { name: /^shop-db · Component/ }).click();
+    await expect(page).toHaveURL(/#\/components\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'shop-db', level: 1 })).toBeVisible();
+
+    // a system opens the catalogue's own page
+    await find.fill('webshop');
+    const hits = page.locator(`#${await find.getAttribute('aria-controls')}`).getByRole('option');
+    await expect(hits).toHaveText([/^Webshop · System/, /^svc-webshop · Account/]);
+    await page.getByRole('option', { name: /^Webshop · System/ }).click();
+    await expect(page).toHaveURL(/#\/systems\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'Webshop', level: 1 })).toBeVisible();
+});
+
+test('a generated page writes dates as the lists do (S-13): yyyy-mm-dd', async ({ page }) => {
+    await page.goto('/#/certificates');
+    await expect(page.getByRole('row', { name: /shop\.example\.com/ })).toContainText('2027-01-20');
+    await page.getByRole('link', { name: 'shop.example.com', exact: true }).click();
+    await expect(page.getByRole('definition').filter({ hasText: /^2027-01-20$/ })).toBeVisible();
+});
+
+test('the menu closes to its icons and opens again (S-8)', async ({ page }) => {
+    await page.goto('/#/map');
+    const toggle = page.getByRole('button', { name: 'Menu' });
+    const map = page.getByRole('link', { name: 'System map' });
+    await expect(map.locator('.t-nav-label')).not.toHaveCSS('width', '1px');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    // closed, the app's own entries keep their icon and their name (visually hidden), as the model's screens do
+    await expect(map.locator('.t-nav-label')).toHaveCSS('width', '1px');
+    await expect(page.getByRole('link', { name: 'Systems', exact: true }).locator('.t-nav-label')).toHaveCSS(
+        'width',
+        '1px',
+    );
+    await map.click();
+    await expect(page).toHaveURL(/#\/map$/);
+    await toggle.click();
+    await expect(map.locator('.t-nav-label')).not.toHaveCSS('width', '1px');
 });

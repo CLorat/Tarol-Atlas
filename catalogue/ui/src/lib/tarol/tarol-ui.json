@@ -617,6 +617,7 @@
     "accountDetails": {
       "kind": "view",
       "aggregate": "Account",
+      "title": "name",
       "references": {
         "certificate": "Certificate",
         "system": "SoftwareSystem"
@@ -656,6 +657,7 @@
     "certificateDetails": {
       "kind": "view",
       "aggregate": "Certificate",
+      "title": "subject",
       "references": {
         "installedOn": "Component"
       },
@@ -688,6 +690,7 @@
     "componentDetails": {
       "kind": "view",
       "aggregate": "Component",
+      "title": "name",
       "references": {
         "system": "SoftwareSystem",
         "vendor": "Vendor"
@@ -756,6 +759,7 @@
     "frameworkDetails": {
       "kind": "view",
       "aggregate": "Framework",
+      "title": "name",
       "rowActions": [
         {
           "field": "majors",
@@ -792,6 +796,7 @@
     "interfaceDetails": {
       "kind": "view",
       "aggregate": "Interface",
+      "title": "name",
       "references": {
         "component": "Component"
       },
@@ -877,6 +882,7 @@
     "systemDetails": {
       "kind": "view",
       "aggregate": "SoftwareSystem",
+      "title": "name",
       "references": {
         "supportBy": "Vendor",
         "vendor": "Vendor"
@@ -908,6 +914,7 @@
     "vendorDetails": {
       "kind": "view",
       "aggregate": "Vendor",
+      "title": "name",
       "related": [
         {
           "request": "systems",
@@ -1418,5 +1425,14 @@
         "vendor"
       ]
     }
-  ]
+  ],
+  "search": {
+    "account": "Account",
+    "certificate": "Certificate",
+    "component": "Component",
+    "framework": "Framework",
+    "interface": "Interface",
+    "software_system": "SoftwareSystem",
+    "vendor": "Vendor"
+  }
 }

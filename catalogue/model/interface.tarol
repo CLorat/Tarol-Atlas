@@ -13,7 +13,10 @@ aggregate Interface {
   transport: Transport?
   description: Description?
 
-  states
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name, protocol weight C
+
+  states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Removed en "Removed" de "Entfernt"
 
@@ -75,6 +78,7 @@ command RemoveInterface on Interface {
 /// An interface with its component.
 view InterfaceDetails of Interface {
   shows all
+  title name
   related Links by interface en "Links to it" de "Verbindungen dorthin"
 }
 
