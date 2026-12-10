@@ -28,6 +28,9 @@ RUN dotnet publish src/Tarol.Atlas.Server -c Release -o /app --nologo \
 
 # --- runtime -----------------------------------------------------------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
+# links the GHCR package to the repository (its permissions and page)
+LABEL org.opencontainers.image.source=https://github.com/CLorat/Tarol-Atlas \
+      org.opencontainers.image.description="Tarol Atlas server"
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git ca-certificates openssh-client \
  && rm -rf /var/lib/apt/lists/* \
