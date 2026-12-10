@@ -1,6 +1,7 @@
 name: CI
 
-# Build, lint and test the .NET solution and the web app on every push and pull request.
+# Build, lint and test the .NET solution and the web apps on every push and pull request; on a push to main, publish the two
+# images that passed to GHCR and deploy them to the test site (docs/adr/004-test-deployment.md, deploy/README.md).
 # Actions are pinned to full SHAs (as in Tarol-Net and Tarol-Svelte).
 on:
   push:
@@ -13,7 +14,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # main is never cancelled: a cancelled run could stop between publishing and deploying
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   DOTNET_NOLOGO: '1'
@@ -191,7 +193,106 @@ jobs:
       - name: Start and check health
         run: |
           docker run -d --name atlas -p 8080:8080 -e Atlas__ExamplePath=/app/example tarol-atlas:ci
-          for i in $(seq 30); do curl -fs localhost:8080/health/live && break; sleep 1; done
+          for _ in $(seq 30); do curl -fs localhost:8080/health/live && break; sleep 1; done
           curl -fs -X POST localhost:8080/api/example | grep -q '"configured":true'
           curl -fs localhost:8080/health/ready
           curl -fs localhost:8080/ | grep -q '<div id="app"'
+      - name: Keep the tested image for publishing
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save tarol-atlas:ci | gzip -1 > atlas-image.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: image-atlas
+          path: atlas-image.tar.gz
+          retention-days: 1
+
+  catalogue-image:
+    name: catalogue image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read # the @clorat npm packages and the Tarol NuGet packages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        env:
+          PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: docker build --secret id=packages_token,env=PACKAGES_TOKEN -t tarol-atlas-catalogue:ci catalogue
+      - name: Start as Staging, check the seed, the fixed user and the app
+        run: |
+          docker run -d --name catalogue -p 8080:8080 -e ASPNETCORE_ENVIRONMENT=Staging \
+            -e Catalogue__TestUser__User=test -e Catalogue__TestUser__Roles=viewer,editor tarol-atlas-catalogue:ci
+          for _ in $(seq 60); do curl -fs localhost:8080/api/me > /dev/null && break; sleep 1; done
+          curl -fs localhost:8080/api/me | grep -q '"subject":"test"'
+          # the role header must not change the test user's roles
+          curl -fs -H 'X-Dev-Roles: viewer' localhost:8080/api/me | grep -q '"editor"'
+          curl -fs localhost:8080/api/systems | grep -q '"name":"ERP"'
+          curl -fs localhost:8080/ | grep -q '<title>Landscape catalogue</title>'
+      - name: Staging without a test user does not start; Production signs nobody in
+        run: |
+          if docker run --rm -e ASPNETCORE_ENVIRONMENT=Staging tarol-atlas-catalogue:ci; then
+            echo "::error::Staging started without Catalogue:TestUser"; exit 1
+          fi
+          docker run -d --name production -p 8081:8080 tarol-atlas-catalogue:ci
+          for _ in $(seq 60); do curl -s -o /dev/null localhost:8081/ && break; sleep 1; done
+          code=$(curl -s -o /dev/null -w '%{http_code}' localhost:8081/api/me)
+          [[ "$code" != 200 ]] || { echo "::error::Production answered /api/me with 200"; exit 1; }
+      - name: Keep the tested image for publishing
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save tarol-atlas-catalogue:ci | gzip -1 > catalogue-image.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: image-catalogue
+          path: catalogue-image.tar.gz
+          retention-days: 1
+
+  publish:
+    name: publish images
+    # only after every check passed, only for main: the images that were tested, tagged with the commit
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ui, catalogue, dotnet, e2e, container, catalogue-image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io/clorat with this job's token
+    outputs:
+      tag: ${{ steps.push.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+          merge-multiple: true
+      - name: Push to GHCR
+        id: push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          tag="sha-${GITHUB_SHA}"
+          printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+          for image in atlas:tarol-atlas catalogue:tarol-atlas-catalogue; do
+            gunzip -c "${image%%:*}-image.tar.gz" | docker load
+            docker tag "${image#*:}:ci" "ghcr.io/clorat/${image#*:}:$tag"
+            docker tag "${image#*:}:ci" "ghcr.io/clorat/${image#*:}:main"
+            docker push --quiet "ghcr.io/clorat/${image#*:}:$tag"
+            docker push --quiet "ghcr.io/clorat/${image#*:}:main"
+          done
+          docker logout ghcr.io
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: deploy
+    needs: publish
+    permissions:
+      contents: read
+      packages: read # the VM pulls with the deploy job's token
+    uses: ./.github/workflows/deploy.yml
+    with:
+      tag: ${{ needs.publish.outputs.tag }}
+    secrets: inherit
