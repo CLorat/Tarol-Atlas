@@ -89,3 +89,23 @@ test('the firewall rules: the tab of active links', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await page.screenshot({ path: join(out, 'links-firewall.png') });
 });
+
+test('global search: the hits of one box over the landscape', async ({ page }) => {
+    await page.goto('/#/map');
+    const find = page.getByRole('combobox', { name: 'Find' });
+    await find.fill('webshop');
+    await expect(
+        page
+            .locator(`#${await find.getAttribute('aria-controls')}`)
+            .getByRole('option')
+            .first(),
+    ).toBeVisible();
+    await page.screenshot({ path: join(out, 'search.png') });
+});
+
+test('the menu closed to its icons', async ({ page }) => {
+    await page.goto('/#/map');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
+    await page.screenshot({ path: join(out, 'menu-closed.png') });
+});
