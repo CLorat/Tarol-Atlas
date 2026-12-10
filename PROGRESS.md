@@ -92,6 +92,12 @@ Design: [docs/adr/004-test-deployment.md](docs/adr/004-test-deployment.md); setu
 Not done: a preview per pull request; a real login on the test site (ADR-003's providers would do for the Atlas server, the
 catalogue has none yet, upstream suggestion Tarol-Net 9).
 
+## One app (ADR-005, 2026-12): proposed
+
+The catalogue's structure with Atlas's look, better graph views and filtering: [docs/adr/005-one-app.md](docs/adr/005-one-app.md).
+Status **proposed**; nothing is built until the owner decides O-1 … O-11 there. Measured for it: layout times of the
+tarol-components layout, elkjs and dagre on the seed and on 300 components, and their bundle sizes **[verified]**.
+
 ## Known gaps
 
 * **Not built (by the brief, designed as extension points in `docs/extensions.md`):** live status (GLPI, Prometheus,
