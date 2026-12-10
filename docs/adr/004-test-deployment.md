@@ -1,7 +1,10 @@
 # ADR-004: A test deployment after every merge to `main`
 
-* Status: proposed (2026-12-10), **waiting for the owner's decision** (§6) before anything that costs money or needs cloud
-  credentials is created.
+* Status: accepted (2026-12-10)
+* Decided by the owner (2026-12-10): **option A, one Hetzner Cloud VM**; **basic auth** at the proxy for now (a fixed
+  test user behind it, no identity provider yet); the domain **`atlas.lorat.eu`** (the catalogue at
+  `catalogue.atlas.lorat.eu`).
+* Built as described below; how to set it up, roll back and tear down: [deploy/README.md](../../deploy/README.md).
 * Purpose: try the Atlas server and the catalogue in a browser after every merge. It is for prototyping: simple and cheap
   beat highly available.
 
@@ -24,9 +27,9 @@ What there is to deploy **[verified by reading]**:
 `ci.yml` already builds and tests everything (jobs `ui`, `catalogue`, `dotnet`, `e2e`, `container`) on every push and pull
 request, with `permissions: contents: read` and `packages: read`.
 
-## Decision (proposed)
+## Decision
 
-### 1. Where: one Hetzner Cloud VM with Docker Compose and Caddy
+### 1. Where: one Hetzner Cloud VM with Docker Compose and Caddy (decided)
 
 #### Comparison
 
@@ -37,7 +40,7 @@ request, with `permissions: contents: read` and `packages: read`.
 | Setup effort | small: `tofu apply` (server, firewall, SSH key, cloud-init that installs Docker), one DNS record, five GitHub secrets | medium: resource group, environment, two apps, a user-assigned identity or app registration with a federated credential for GitHub OIDC, a role assignment, GHCR credentials on the apps, Bicep |
 | Clicked by hand once | Hetzner: create a project and an API token. DNS: one A record (or a wildcard) | Azure: subscription and resource group; Entra: an app registration (or managed identity) with a federated credential for `repo:CLorat/Tarol-Atlas:ref:refs/heads/main` and *Contributor* on the resource group; custom domain validation if a domain is wanted |
 | How a deploy works | CI pushes images to GHCR; the deploy job copies `compose.yml` and `Caddyfile` over SSH, logs the VM in to GHCR with the job's short-lived token, `docker compose pull && up -d`, logs out | CI pushes images to GHCR; `azure/login` (OIDC) and `az containerapp update --image …` per app |
-| TLS and a domain | Caddy gets Let's Encrypt certificates automatically for `atlas.<domain>` and `catalogue.<domain>`. Without a domain, `<ip>.sslip.io` names work **[unverified]** | `*.azurecontainerapps.io` with TLS for free; a custom domain needs a TXT/CNAME validation and a managed certificate |
+| TLS and a domain | Caddy gets Let's Encrypt certificates automatically for `atlas.lorat.eu` and `catalogue.atlas.lorat.eu`. Without a domain, `<ip>.sslip.io` names work **[unverified]** | `*.azurecontainerapps.io` with TLS for free; a custom domain needs a TXT/CNAME validation and a managed certificate |
 | The lock | Caddy `basic_auth` on both sites, one user, bcrypt hash; optional IP allowlist. Standard and tested locally | no basic auth in the ingress; IP restrictions on the ingress, or *Easy Auth* with Entra ID (a real login, but more setup, and the apps still see no user of their own) |
 | Fits the product | Atlas targets on-premise Linux with Docker or systemd (ADR-002, `docs/operating.md`): the test VM is the same shape as a customer installation | a cloud runtime Atlas is not built for (git clone in an ephemeral replica, SSE and SignalR through a managed ingress) |
 | Rollback | redeploy an earlier `sha-…` tag (workflow input) | the same, or switch revisions |
@@ -65,8 +68,8 @@ per plan **[unverified]**) has the same lock problem and adds nothing here.
   3. `docker login ghcr.io` with the job's `GITHUB_TOKEN` (valid for the job only), `docker compose pull`,
      `docker compose up -d --force-recreate catalogue` and `up -d` for the rest, `docker logout ghcr.io`.
 * **Health check** after the deploy, from the runner through the public URLs with the basic-auth credentials:
-  `https://atlas.<domain>/health/ready` and `https://catalogue.<domain>/api/me` (200 with the test user). The job retries
-  for two minutes and fails if either does not answer.
+  `https://atlas.lorat.eu/health/ready` and `https://catalogue.atlas.lorat.eu/api/me` (200 with the test user), and both
+  must answer 401 without the password. The job retries for two minutes and fails otherwise.
 * **Rollback**: a `workflow_dispatch` input `tag` (e.g. `sha-3f74acb…`) runs only `deploy` with that tag. Every pushed
   `sha-` tag stays in GHCR until deleted.
 * Concurrency group `deploy-staging`, not cancelled in progress, so two merges deploy one after the other.
@@ -78,8 +81,9 @@ per plan **[unverified]**) has the same lock problem and adds nothing here.
 `catalogue/Dockerfile` (context `catalogue/`):
 
 1. `node:22` stage: `pnpm install --frozen-lockfile` with the `npm_token` secret, `pnpm build` → `dist/`.
-2. `dotnet/sdk:11.0` stage: restore with a `nuget_token` secret written into a temporary `nuget.config` credential **only in
-   that `RUN`** (a secret mount, never a layer), `dotnet publish net/Landscape.Host -c Release`.
+2. `dotnet/sdk:11.0` stage: restore with the same `packages_token` secret as NuGet's per-source credential variable
+   (`NuGetPackageSourceCredentials_github`) **only in that `RUN`** (a secret mount, never a layer), then
+   `dotnet publish Landscape.Host -c Release`.
 3. `dotnet/aspnet:11.0` runtime: the host, `dist/` as `wwwroot`, `seed/example-landscape.json` at `/app/seed/`, user
    `app`, port 8080, `Catalogue__Seed=/app/seed/example-landscape.json` by default.
 
@@ -100,9 +104,10 @@ The smallest safe option, in two layers:
 2. **Catalogue, environment `Staging`** (new): signs every request in as one **fixed test user** from configuration
    (`Catalogue:TestUser:User`, `:Roles`, `:Tenant`), with the role header **ignored**. Development keeps its behaviour
    (`X-Dev-Roles`); Production keeps refusing every call. The host refuses to start in Staging without
-   `Catalogue:TestUser` configured, so a misconfiguration fails loudly instead of serving anonymously. Development sign-in
-   is never run publicly as it is.
-   Tests: Staging ignores `X-Dev-Roles` (a viewer cannot be asked for), Production still answers 401.
+   `Catalogue:TestUser:User` configured, so a misconfiguration fails loudly instead of serving anonymously. Development
+   sign-in is never run publicly as it is.
+   Tests: `catalogue/net/Landscape.Tests/SignInTests.cs` (Staging ignores `X-Dev-Roles`, refuses to start without the user,
+   Production signs nobody in), and CI's `catalogue image` job checks the same on the built image.
 
    The Atlas server runs without an identity provider (`Atlas:Auth:Provider=none`): read-only for everyone who passes
    Caddy, on the bundled example (`Atlas__Source__Path=/app/example`).
@@ -117,11 +122,13 @@ once the catalogue needs real users; it is not needed for a test site. Gap recor
 
 ### 5. Infrastructure as code
 
-* `deploy/staging/tofu/`: OpenTofu with the `hetznercloud/hcloud` provider: SSH key (the deploy key's public half), firewall,
-  one `cx23` server with `cloud-init.yaml` (Docker from Docker's apt repository, a `deploy` user in the `docker` group with
-  the deploy key, `/opt/atlas`, unattended upgrades, SSH password login off). State stays local (one person, one VM); the
-  `HCLOUD_TOKEN` stays on the owner's machine, not in GitHub.
-* DNS is not in code (the domain's registrar varies): one manual record.
+* `deploy/staging/tofu/`: OpenTofu with the `hetznercloud/hcloud` provider: the owner's SSH key (root, for maintenance), a
+  firewall (22, 80, 443), one `cx23` server with `cloud-init.yaml` (Docker and Compose from Ubuntu's archive, a `deploy`
+  user in the `docker` group with the deploy key, `/opt/atlas`, unattended upgrades, SSH password login off). State stays
+  local (one person, one VM); the `HCLOUD_TOKEN` stays on the owner's machine, not in GitHub. The `deploy` user can run
+  docker and is therefore as powerful as root on the VM: the deploy key is the key to the machine, and it is the only
+  secret that is.
+* DNS is not in code (where `lorat.eu` is hosted is not part of this repository): two manual records.
 
 Secrets (GitHub → Settings → Environments → `staging`):
 
@@ -132,7 +139,7 @@ Secrets (GitHub → Settings → Environments → `staging`):
 | `STAGING_KNOWN_HOSTS` | the VM's host key line (`ssh-keyscan`), so the job does not trust on first use | – |
 | `STAGING_BASIC_AUTH_USER`, `STAGING_BASIC_AUTH_PASSWORD` | the lock's credentials, used by the health check | – |
 | `STAGING_BASIC_AUTH_HASH` | `caddy hash-password` of that password, written to the VM | – |
-| variable `STAGING_DOMAIN` | e.g. `test.example.com` → `atlas.test.example.com`, `catalogue.test.example.com` | – |
+| variable `STAGING_DOMAIN` (optional) | default `atlas.lorat.eu` → `atlas.lorat.eu`, `catalogue.atlas.lorat.eu` | – |
 
 No personal access token: pushing to GHCR and reading `@clorat` npm and Tarol NuGet packages use the workflow's
 `GITHUB_TOKEN` (`packages: write` in `publish`, `packages: read` elsewhere), and the VM pulls with the deploy job's token.
@@ -141,7 +148,7 @@ No personal access token: pushing to GHCR and reading `@clorat` npm and Tarol Nu
 
 1. Hetzner Console: create a project, create an API token (*Read & Write*), keep it locally as `HCLOUD_TOKEN`.
 2. `ssh-keygen -t ed25519 -f atlas-deploy` locally; `tofu apply` in `deploy/staging/tofu` (prints the IP).
-3. DNS at the registrar: `A *.test.<domain>` (or two A records) → that IP.
+3. DNS for `lorat.eu`: A records `atlas.lorat.eu` and `catalogue.atlas.lorat.eu` → that IP.
 4. GitHub: create the environment `staging` with the secrets above; `ssh-keyscan <ip>` for `STAGING_KNOWN_HOSTS`.
 5. Merge to `main`, or run the workflow by hand.
 
