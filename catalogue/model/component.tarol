@@ -151,7 +151,8 @@ view ComponentDetails of Component {
 /// Every component of the landscape, with its own protection needs (empty where inherited) and the reason for them: the UI
 /// computes the inherited needs from these rows. What it needs and what needs it are no rollups of the Links list: a link
 /// counts while both its components are active, and a rollup's condition can't read a copy (`target.state`, D-50).
-list Components of Component version 6 {
+/// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
+list Components of Component version 7 {
   columns name sort default, system, system.name, system.state, kind, vendor, frameworks, usesFrameworks, confidentiality,
     integrity, availability, assessmentReason, state
   filter system, systemName, kind, vendor, usesFrameworks, state

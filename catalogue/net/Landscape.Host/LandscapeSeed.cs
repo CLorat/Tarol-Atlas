@@ -3,6 +3,7 @@ using Tarol.Changes;
 using Tarol.Kernel;
 using Tarol.Options;
 using Tarol.Primitives;
+using Tarol.Queries;
 using Tarol.Results;
 using Tarol.StronglyTypedId;
 
@@ -183,7 +184,19 @@ public static class LandscapeSeed
             // a live system is retired through sunset (D-20)
             if (state is "Live" or "Retiring" or "Retired") await Change(new PutSystemLive(system), name);
             if (state is "Retiring" or "Retired") await Change(new StartRetiringSystem(system), name);
-            if (state is "Retired") await Change(new RetireSystem(system), name);
+            if (state is "Retired")
+            {
+                // a system is retired once none of its components is active (D-21)
+                foreach (var (where, component) in components)
+                    if (where.StartsWith(name + "/", StringComparison.Ordinal)) await Change(new DecommissionComponent(component), where);
+                // RetireSystem counts the active components in the Components list; the seed runs before the hosted projections
+                // start, so it brings them up to date itself (a list that has never run answers Projection.Building)
+                // (a list that copies another's columns is current only once that one is, so it takes more than one pass)
+                var hosts = services.GetRequiredService<ProjectionHosts>();
+                for (var pass = 0; hosts.Building.Count > 0 && pass < hosts.All.Count; pass++)
+                    foreach (var host in hosts.All) await host.CatchUp(cancellationToken);
+                await Change(new RetireSystem(system), name);
+            }
         }
 
         foreach (var (source, n, where) in needs)

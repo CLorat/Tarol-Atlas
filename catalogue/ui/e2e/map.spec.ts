@@ -8,7 +8,8 @@ test('map: every system, an arrow per pair of systems, findings per system', asy
     const nodes = map.getByRole('link');
     await expect(nodes).toHaveCount(8);
     const arrows = map.locator('details li');
-    await expect(arrows).toHaveCount(9);
+    // Legacy Intranet's components are decommissioned before it is retired (D-21), so the link to legacy-sso draws no arrow
+    await expect(arrows).toHaveCount(8);
     await expect(nodes.filter({ hasText: 'Document Archive' })).toContainText('6 findings');
     await expect(nodes.filter({ hasText: 'Webshop' })).toContainText('2 findings');
 
@@ -97,11 +98,24 @@ test('lists link to the detail', async ({ page }) => {
     await page.goto('/#/systems');
     await page.getByRole('link', { name: 'Legacy Intranet' }).click();
     await expect(page.getByRole('heading', { name: 'Legacy Intranet', level: 1 })).toBeVisible();
-    await expect(page.locator('.finding', { hasText: 'component-of-retired-system' })).toHaveCount(2);
+    // retired once its components were decommissioned (D-21): none of them is reported
+    await expect(page.locator('.finding', { hasText: 'component-of-retired-system' })).toHaveCount(0);
     // a lifecycle step has no fields, and is in the history all the same (Tarol-Net 0.1.0-preview.13)
     await expect(
         page.getByRole('list', { name: 'History' }).locator('strong', { hasText: /^Legacy Intranet: Retired$/ }),
     ).toHaveCount(1);
+});
+
+test('a system in sunset is not retired while a component of it is active (D-21)', async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('link', { name: 'Document Archive' }).click();
+    await expect(page.getByRole('heading', { name: 'Document Archive', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Retire system' }).click();
+    const form = page.getByRole('dialog', { name: 'Retire system' });
+    await form.getByRole('button', { name: 'Retire system' }).click();
+    await expect(form).toContainText('Components of the system are still active; decommission them first.');
+    await expect(page.getByText('Sunset', { exact: true }).first()).toBeVisible();
 });
 
 test("a system's page changes it through the model's form; a component's page is the generated detail", async ({

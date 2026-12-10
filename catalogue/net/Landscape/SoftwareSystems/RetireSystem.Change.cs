@@ -2,11 +2,16 @@
 namespace Landscape;
 
 /// <summary>
-/// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first. Its components
-/// still active are reported until they are decommissioned.
+/// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first, and it is retired
+/// once none of its components is active (D-21; the count is read from the Components list, so a component decommissioned
+/// a moment ago may still count).
 /// </summary>
 [Endpoint("POST /api/software-systems/{softwareSystem}/retire-system")]
-public sealed partial record RetireSystem(Id<SoftwareSystem> SoftwareSystem) : IChange<SoftwareSystem>, IValidatable
+public sealed partial record RetireSystem(Id<SoftwareSystem> SoftwareSystem) : IReads<SoftwareSystem, QueryRows, long>, IValidatable
 {
-    public Result Execute(SoftwareSystem softwareSystem, ChangeContext context) => softwareSystem.RetireSystem();
+    /// <summary>The rows of Components the guard componentsDecommissioned asks about: not any(Components where (system == this) and (state == Active)).</summary>
+    public ValueTask<Result<long>> Read(QueryRows reader, SoftwareSystem softwareSystem, ChangeContext context, CancellationToken cancellationToken)
+        => reader.Count<ComponentsRow>([new ColumnFilter("system", softwareSystem.Id.Value), new ColumnFilter("retire_system_components_decommissioned_where", true)], cancellationToken);
+
+    public Result Execute(SoftwareSystem softwareSystem, long data, ChangeContext context) => softwareSystem.RetireSystem(data);
 }

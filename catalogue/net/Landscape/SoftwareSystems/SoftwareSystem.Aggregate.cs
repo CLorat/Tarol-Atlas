@@ -74,13 +74,15 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     }
 
     /// <summary>
-    /// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first. Its components
-    /// still active are reported until they are decommissioned.
+    /// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first, and it is retired
+    /// once none of its components is active (D-21; the count is read from the Components list, so a component decommissioned
+    /// a moment ago may still count).
     /// </summary>
-    public Result RetireSystem()
+    public Result RetireSystem(long componentsCount)
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(SoftwareSystemState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (componentsCount > 0) return Error.Conflict(SoftwareSystemErrors.ComponentsActive);
         return Raise(new Retired());
     }
 

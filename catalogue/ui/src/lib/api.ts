@@ -260,6 +260,7 @@ export interface ComponentsRow {
   usesFrameworks: string[];
   systemsComponentsWhere: boolean;
   vendorsMakesComponentsWhere: boolean;
+  retireSystemComponentsDecommissionedWhere: boolean;
   systemName?: string;
   systemState?: SoftwareSystemState;
 }
@@ -1058,7 +1059,7 @@ export type ResumeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 export type ResumeVendorInput = { readonly vendor: VendorId } & ResumeVendor;
 
 /** The codes RetireSystem answers with, as the backend declares them (x-tarol-errors). */
-export type RetireSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type RetireSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "SoftwareSystem.ComponentsActive" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of RetireSystem. */
 export type RetireSystemInput = { readonly softwareSystem: SoftwareSystemId } & RetireSystem;
@@ -2715,6 +2716,9 @@ export const shapes = {
         vendorsMakesComponentsWhere: {
           type: "boolean",
         },
+        retireSystemComponentsDecommissionedWhere: {
+          type: "boolean",
+        },
         systemName: {
           type: "text",
           optional: true,
@@ -3982,7 +3986,7 @@ export const errors = {
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
-  retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "SoftwareSystem.ComponentsActive", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setAccountCredential: ["Account.CertificateMissing", "Account.CertificateNotUsed", "Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setCertificateInstallations: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],

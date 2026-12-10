@@ -62,6 +62,7 @@ aggregate SoftwareSystem {
 
   frozen in Retired raises SystemRetired
   error SystemRetired conflict en "The system is retired; it can't be changed." de "Das System ist abgelöst und kann nicht mehr geändert werden."
+  error ComponentsActive conflict en "Components of the system are still active; decommission them first." de "Komponenten des Systems sind noch aktiv; nehmen Sie sie zuerst außer Betrieb."
   error NameTaken conflict en "Another system has this name." de "Ein anderes System hat diesen Namen."
   error DocumentationLinkExists conflict en "The system already links to this address." de "Das System verweist schon auf diese Adresse."
 }
@@ -115,10 +116,12 @@ command StartRetiringSystem on SoftwareSystem {
   emits RetirementStarted { }
 }
 
-/// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first. Its components
-/// still active are reported until they are decommissioned.
+/// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first, and it is retired
+/// once none of its components is active (D-21; the count is read from the Components list, so a component decommissioned
+/// a moment ago may still count).
 command RetireSystem on SoftwareSystem {
   transitions Planned, Retiring -> Retired
+  guard componentsDecommissioned: not any(Components where system == this and state == Active) raises ComponentsActive
   emits Retired { }
 }
 

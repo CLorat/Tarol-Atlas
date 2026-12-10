@@ -22,6 +22,8 @@ public sealed class LandscapeModelTests
     public async Task SystemLifecycle()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
@@ -30,6 +32,7 @@ public sealed class LandscapeModelTests
         Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
         var outcome3 = await test.When(new StartRetiringSystem(shop), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given StartRetiringSystem: {outcome3.Result}");
+        await asked.CatchUp();
         var outcome4 = await test.When(new RetireSystem(shop), Actor.User("erik"));
         Assert.Equal(SoftwareSystemState.Retired, test.Load(shop).State);
     }
@@ -52,14 +55,64 @@ public sealed class LandscapeModelTests
     public async Task LiveSystemRetiresThroughSunset()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new PutSystemLive(softwareSystem), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
+        await asked.CatchUp();
         var outcome3 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SoftwareSystemState.NotAllowed");
         Assert.Equal("SoftwareSystemState.NotAllowed", Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A system in sunset is not retired while one of its components is active (D-21).</summary>
+    [Fact]
+    public async Task ActiveComponentKeepsSystemInSunset()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PutSystemLive(shop), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
+        var outcome3 = await test.When(new StartRetiringSystem(shop), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given StartRetiringSystem: {outcome3.Result}");
+        var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var db = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome5 = await test.When(new RetireSystem(shop), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ComponentsActive");
+        Assert.Equal(SoftwareSystemErrors.ComponentsActive, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>Once its components are decommissioned, the system is retired (D-21).</summary>
+    [Fact]
+    public async Task SystemRetiresOnceComponentsDecommissioned()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PutSystemLive(shop), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
+        var outcome3 = await test.When(new StartRetiringSystem(shop), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given StartRetiringSystem: {outcome3.Result}");
+        var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var db = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DecommissionComponent(db), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DecommissionComponent: {outcome5.Result}");
+        await asked.CatchUp();
+        var outcome6 = await test.When(new RetireSystem(shop), Actor.User("erik"));
+        Assert.Equal(SoftwareSystemState.Retired, test.Load(shop).State);
     }
 
     /// <summary>A retired system is history: it is not renamed.</summary>
@@ -67,9 +120,12 @@ public sealed class LandscapeModelTests
     public async Task RetiredSystemIsNotChanged()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
         var outcome3 = await test.When(new RenameSystem(softwareSystem, new SystemName("Intranet 2")), Actor.User("erik"));
@@ -82,9 +138,12 @@ public sealed class LandscapeModelTests
     public async Task RetiredSystemIsFrozen()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
         var outcome3 = await test.When(new UnlinkSystemDocumentation(softwareSystem, new Url("https://wiki.example.org/intranet")), Actor.User("erik"));
@@ -320,9 +379,12 @@ public sealed class LandscapeModelTests
     public async Task RetiredSystemIsNotClassified()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
         var outcome3 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
@@ -385,9 +447,12 @@ public sealed class LandscapeModelTests
     public async Task NoComponentInRetiredSystem()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(intranet), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
         var outcome3 = await test.When(new AddComponent(intranet, new ComponentName("intranet-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
@@ -400,9 +465,12 @@ public sealed class LandscapeModelTests
     public async Task NoMoveIntoRetiredSystem()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(intranet), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
         var outcome3 = await test.When(new PlanSystem(new SystemName("Portal"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
@@ -451,9 +519,12 @@ public sealed class LandscapeModelTests
     public async Task RetiredSystemKeepsItsName()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var old = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(old), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
         var outcome3 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
@@ -681,6 +752,8 @@ public sealed class LandscapeModelTests
     {
         var tenant = Id<ITenant>.New();
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
@@ -715,8 +788,8 @@ public sealed class LandscapeModelTests
         await rows3.CatchUp();
         var found3 = (await rows3.Findings(LinkToRetiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.DoesNotContain(found3.Items, f => f.Code == "link-to-retired");
-        var outcome9 = await test.When(new RetireSystem(erp), Actor.User("erik"));
-        Assert.True(outcome9.Result.IsSuccess, $"given RetireSystem: {outcome9.Result}");
+        var outcome9 = await test.When(new DecommissionComponent(db), Actor.User("erik"));
+        Assert.True(outcome9.Result.IsSuccess, $"given DecommissionComponent: {outcome9.Result}");
         var rows4 = ProjectionTest<LinkToRetiredFindingRow>.Over(test.Store);
         await rows4.CatchUp();
         var found4 = (await rows4.Findings(LinkToRetiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
@@ -725,6 +798,17 @@ public sealed class LandscapeModelTests
         await rows5.CatchUp();
         var found5 = (await rows5.Findings(LinkToRetiringFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.DoesNotContain(found5.Items, f => f.Code == "link-to-retiring");
+        await asked.CatchUp();
+        var outcome10 = await test.When(new RetireSystem(erp), Actor.User("erik"));
+        Assert.True(outcome10.Result.IsSuccess, $"given RetireSystem: {outcome10.Result}");
+        var rows6 = ProjectionTest<LinkToRetiredFindingRow>.Over(test.Store);
+        await rows6.CatchUp();
+        var found6 = (await rows6.Findings(LinkToRetiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found6.Items, f => f.Code == "link-to-retired");
+        var rows7 = ProjectionTest<LinkToRetiringFindingRow>.Over(test.Store);
+        await rows7.CatchUp();
+        var found7 = (await rows7.Findings(LinkToRetiringFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found7.Items, f => f.Code == "link-to-retiring");
     }
 
     /// <summary>A link through a disabled account; an account of one kind used with the other kind's authentication.</summary>
@@ -852,6 +936,8 @@ public sealed class LandscapeModelTests
     {
         var tenant = Id<ITenant>.New();
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
@@ -881,12 +967,15 @@ public sealed class LandscapeModelTests
         await rows3.CatchUp();
         var found3 = (await rows3.Findings(LinkToRetiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.DoesNotContain(found3.Items, f => f.Code == "link-to-retired");
-        var outcome7 = await test.When(new RetireSystem(shop), Actor.User("erik"));
-        Assert.True(outcome7.Result.IsSuccess, $"given RetireSystem: {outcome7.Result}");
+        var outcome7 = await test.When(new DecommissionComponent(db), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given DecommissionComponent: {outcome7.Result}");
+        await asked.CatchUp();
+        var outcome8 = await test.When(new RetireSystem(shop), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"given RetireSystem: {outcome8.Result}");
         var rows4 = ProjectionTest<ComponentOfRetiredSystemFindingRow>.Over(test.Store);
         await rows4.CatchUp();
         var found4 = (await rows4.Findings(ComponentOfRetiredSystemFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
-        Assert.Contains(found4.Items, f => f.Code == "component-of-retired-system");
+        Assert.DoesNotContain(found4.Items, f => f.Code == "component-of-retired-system");
         var rows5 = ProjectionTest<ComponentOfRetiredSystemFindingRow>.Over(test.Store);
         await rows5.CatchUp();
         var found5 = (await rows5.Findings(ComponentOfRetiredSystemFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = api.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();

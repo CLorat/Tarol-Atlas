@@ -11474,6 +11474,8 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "Projection.Building",
+          "SoftwareSystem.ComponentsActive",
           "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystem.SystemRetired",
@@ -16796,7 +16798,8 @@
           "state",
           "usesFrameworks",
           "systemsComponentsWhere",
-          "vendorsMakesComponentsWhere"
+          "vendorsMakesComponentsWhere",
+          "retireSystemComponentsDecommissionedWhere"
         ],
         "type": "object",
         "properties": {
@@ -16877,6 +16880,9 @@
             "type": "boolean"
           },
           "vendorsMakesComponentsWhere": {
+            "type": "boolean"
+          },
+          "retireSystemComponentsDecommissionedWhere": {
             "type": "boolean"
           },
           "systemName": {
