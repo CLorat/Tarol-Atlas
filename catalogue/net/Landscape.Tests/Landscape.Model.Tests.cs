@@ -47,6 +47,21 @@ public sealed class LandscapeModelTests
         Assert.Equal("SoftwareSystemState.NotAllowed", Assert.IsType<Error>(violation2).Code);
     }
 
+    /// <summary>A live system is retired through sunset, not directly (D-20).</summary>
+    [Fact]
+    public async Task LiveSystemRetiresThroughSunset()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PutSystemLive(softwareSystem), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
+        var outcome3 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SoftwareSystemState.NotAllowed");
+        Assert.Equal("SoftwareSystemState.NotAllowed", Assert.IsType<Error>(violation3).Code);
+    }
+
     /// <summary>A retired system is history: it is not renamed.</summary>
     [Fact]
     public async Task RetiredSystemIsNotChanged()

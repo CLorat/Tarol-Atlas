@@ -7,7 +7,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired (Planned and Live may retire directly) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description? | Active → Removed | AddInterface, ChangeInterface, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
@@ -215,6 +215,13 @@ components have been retired we can retire the system"). The state, the tab and 
 in sunset keeps running and keeps everything: its components, links and documentation. Only the texts change: the state
 stays `Retiring` in the events and the API, and the finding codes stay the prototype's (`component-of-retiring-system`,
 `link-to-retiring`; docs/port-notes.md).
+
+**D-20 A live system is retired through sunset** (owner, same request). RetireSystem runs from Sunset, or from Planned to
+drop a plan; from Live it is refused (`SoftwareSystemState.NotAllowed`, test `LiveSystemRetiresThroughSunset`). The
+seed's retired system goes Live → Sunset → Retired. The second half of the request, "retire the system once its
+components are retired", replaces D-5 when Tarol can say it: a guard `not any(Components where system == this and state
+== Active)` on RetireSystem (Tarol-Language D-58, Tarol-Net N-37; it comes with the next Tarol release). Until then D-5 stands and
+`component-of-retired-system` reports what is left.
 
 A system's page shows its connections twice: a diagram (`ConnectionsDiagram.svelte`, laid out by `connections.ts`) with
 its components as boxes, the interfaces they offer as points on their left edge, the components of other systems that

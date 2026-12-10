@@ -180,8 +180,9 @@ public static class LandscapeSeed
         // the lifecycle last: a retired system gets no new components (D-12), so its components are added while it is planned
         foreach (var (system, state, name) in lifecycles)
         {
-            if (state is "Live" or "Retiring") await Change(new PutSystemLive(system), name);
-            if (state is "Retiring") await Change(new StartRetiringSystem(system), name);
+            // a live system is retired through sunset (D-20)
+            if (state is "Live" or "Retiring" or "Retired") await Change(new PutSystemLive(system), name);
+            if (state is "Retiring" or "Retired") await Change(new StartRetiringSystem(system), name);
             if (state is "Retired") await Change(new RetireSystem(system), name);
         }
 

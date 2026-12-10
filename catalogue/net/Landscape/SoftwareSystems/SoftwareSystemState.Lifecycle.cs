@@ -7,7 +7,7 @@ namespace Landscape;
 public enum SoftwareSystemState
 {
     [To(Live, Retired)] Planned,
-    [To(Retiring, Retired)] Live,
+    [To(Retiring)] Live,
     [To(Retired)] Retiring,
     Retired
 }

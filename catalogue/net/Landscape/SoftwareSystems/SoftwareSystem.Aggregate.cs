@@ -73,7 +73,10 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
         return Raise(new RetirementStarted());
     }
 
-    /// <summary>The system is switched off (or a plan is dropped). Its components are reported until they are decommissioned.</summary>
+    /// <summary>
+    /// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first. Its components
+    /// still active are reported until they are decommissioned.
+    /// </summary>
     public Result RetireSystem()
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);

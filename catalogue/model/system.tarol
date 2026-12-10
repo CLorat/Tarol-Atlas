@@ -115,9 +115,10 @@ command StartRetiringSystem on SoftwareSystem {
   emits RetirementStarted { }
 }
 
-/// The system is switched off (or a plan is dropped). Its components are reported until they are decommissioned.
+/// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first. Its components
+/// still active are reported until they are decommissioned.
 command RetireSystem on SoftwareSystem {
-  transitions Planned, Live, Retiring -> Retired
+  transitions Planned, Retiring -> Retired
   emits Retired { }
 }
 

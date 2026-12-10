@@ -16,6 +16,14 @@ test NoRetiringBeforeLive {
   then error "SoftwareSystemState.NotAllowed"
 }
 
+/// A live system is retired through sunset, not directly (D-20).
+test LiveSystemRetiresThroughSunset {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik
+  given PutSystemLive by erik
+  when RetireSystem by erik
+  then error "SoftwareSystemState.NotAllowed"
+}
+
 /// A retired system is history: it is not renamed.
 test RetiredSystemIsNotChanged {
   given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
