@@ -61,6 +61,16 @@ around inside the frameworks.
    condition columns left out of the HTTP row (they serve only the projection's `Where`).
    **Still open** in 0.1.0-preview.21: `SystemsRow.components` and `CertificatesRow.accounts` are not required, and
    `ComponentsRow` still has `systemsComponentsWhere` and `vendorsMakesComponentsWhere` [verified] (`ui/openapi.json`).
+9. **A sign-in for development and a locked test site.** An app generated without an identity provider needs someone
+   signed in to run at all. The catalogue writes it by hand (`catalogue/net/Landscape.Host/DevelopmentSignIn.cs`,
+   `CatalogueSignIn.cs`): in Development every request is a configured user whose roles a header may change; on the test
+   site (ADR-004) the environment `Staging` signs in one fixed user from configuration, ignores the header and refuses to
+   start without that user, behind a proxy that asks for a password. Every Tarol app without an IdP writes the same thing,
+   and a copy that keeps the role header outside Development is a hole. Suggestion: a scheme in `Tarol.Security`
+   (`AddFixedUser(o => …)`) with the header allowed only in Development and a start-up check in any other environment.
+   Related: with `AddAuthentication()` and no scheme (the catalogue in Production), a call to a protected endpoint answers
+   500 ("no authenticationScheme was specified"), not 401 [verified] (the catalogue image without an environment); a start-up
+   warning or a default "refuse" scheme would say what is missing.
 
 ## Tarol-Svelte
 

@@ -72,10 +72,31 @@ application; vendors and suppliers.
 | Viewer: vendors panel (`v`), vendor / support rows in the sidebar, SaaS systems | done: `VendorsPanel`, `vendors.ts`, focus key `vendor:<id>`; unit tests and an e2e test (both fail without the vendor focus), screenshots in `docs/viewer.md`; e2e 26 passed. Main chunk 83.1 → 84.8 kB gzip (72.4 kB brotli) **[verified]**. The vendor findings now carry the vendor's id as first ref, so a risk can cover one vendor's contract **[verified]** |
 | Edit-session live updates over Tarol's `AddUiEvents` (SignalR) instead of Atlas's own SSE | done: Tarol 0.1.0-preview.12 (`eng/tarol-feed.sh` packs SignalR and its Tarol dependencies), `atlas.session-changed` keyed by session with presence `atlas.session-presence`, `SessionAccess` (viewer or editor, open session); the UI uses `@clorat/tarol-client/push`. `GET /api/drafts/{id}/events` and `DraftInfo.present` are gone (the sessions panel subscribes to presence). Tests: `DraftTests` with `MessagePushClient` (a refusal test fails when the key check allows everything) **[verified]**; `eng/apphost.sh` with Zitadel: both present, the edit live, 21/21 **[verified]**; e2e 26 passed. Main chunk 84.8 → 86.4 kB gzip (the push client). The landscape reload stays SSE: the hub needs a login (upstream §5) |
 
+## Test deployment (ADR-004, 2026-12)
+
+After every merge to `main` that passes CI, both apps run on one Hetzner Cloud VM behind Caddy (TLS, basic auth):
+`https://atlas.lorat.eu` (the Atlas server on its example) and `https://catalogue.atlas.lorat.eu` (the catalogue as
+`Staging`, one fixed test user). Decided by the owner (2026-12-10): Hetzner, basic auth for now, `atlas.lorat.eu`.
+Design: [docs/adr/004-test-deployment.md](docs/adr/004-test-deployment.md); setup, rollback, tear down:
+[deploy/README.md](deploy/README.md). **The catalogue keeps nothing: every deploy and restart starts from the seed.**
+
+| Part | Status |
+|---|---|
+| Catalogue host: `Staging` signs in `Catalogue:TestUser`, ignores `X-Dev-Roles`, refuses to start without the user; serves `wwwroot` | done: `CatalogueSignIn.cs`, `SignInTests.cs` (5 tests; letting Staging honour the header fails the Staging test) **[verified]** |
+| `catalogue/Dockerfile`: host + built app + seed, `packages_token` build secret for npm and NuGet | done: built locally and in CI; Staging answers `/api/me` as `test`, the seed is in, the app is served; Production does not sign in **[verified]** |
+| `deploy/staging`: `compose.yml`, `Caddyfile`, `deploy.sh`, OpenTofu (`hcloud`) and cloud-init | the stack ran locally with both images and Caddy on `*.localhost`: 401 without or with a wrong password, 200 with it, both apps in Chromium without console errors, the catalogue's hub WebSocket connected **[verified]**; `deploy.sh` with a docker shim for GHCR: catalogue recreated, Atlas untouched, the token only on stdin, logout on exit **[verified]**; `tofu fmt` passes, `tofu validate` not run (registry.opentofu.org blocked here) and cloud-init only parsed as YAML **[unverified]** |
+| CI: `catalogue image` job, `publish` (needs every check, pushes the tested images as `sha-<commit>` and `main`), `deploy.yml` (SSH, health check with and without the password, rollback by hand) | actionlint 1.7.12 with shellcheck 0.11.0: clean **[verified]**; the publish and deploy jobs have not run (they need `main` and the `staging` secrets) **[unverified]** |
+| Restore broken by a new advisory (Microsoft.Bcl.Cryptography 10.0.2 via JwtBearer, NU1903): `main` was red | pinned to 11.0.1 centrally; restore, Release build, 518 tests, format pass **[verified]** |
+
+Not done: a preview per pull request; a real login on the test site (ADR-003's providers would do for the Atlas server, the
+catalogue has none yet, upstream suggestion Tarol-Net 9).
+
 ## Known gaps
 
 * **Not built (by the brief, designed as extension points in `docs/extensions.md`):** live status (GLPI, Prometheus,
   Alertmanager), per-user visibility, more finding sources. Login and editing are milestone 2 (above).
+* **Catalogue in Production** answers 500, not 401, on a protected endpoint: no authentication scheme is registered
+  there (upstream suggestion Tarol-Net 9). The test site runs as Staging and is not affected.
 * **Milestone 2, not done:** connections drawn by drag in the diagram (added with a form instead); marking the file or
   element someone else is editing (the bar shows who is in the session, not where); simultaneous typing in one file
   (saves are merged three-way instead, as ADR-003 says). Real GitHub, Azure DevOps and Entra ID **[unverified]**: no

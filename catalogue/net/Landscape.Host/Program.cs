@@ -9,8 +9,9 @@ using Tarol.Search;
 using Tarol.Security;
 
 // The catalogue's host (hand-written). In memory for now: the store and the read models start empty on every start, and the
-// example landscape is seeded when Catalogue:Seed names a file. Development signs every request in as Catalogue:Dev
-// (no identity provider yet); other environments have no sign-in configured and refuse every call.
+// example landscape is seeded when Catalogue:Seed names a file. Development signs every request in as Catalogue:Dev and Staging
+// as the fixed test user Catalogue:TestUser (no identity provider yet, CatalogueSignIn); other environments have no sign-in
+// configured and refuse every call. The built app, when it is in wwwroot (the container image), is served from the same origin.
 var builder = WebApplication.CreateSlimBuilder(args);
 var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new SecurityModule(LandscapeSecurity.Map)))
     .UseInMemoryStore()
@@ -35,21 +36,18 @@ builder.Services.AddUiEvents("landscape", LandscapeJson.Default, e =>
     e.FindingsChanged();
     e.Rules.Subscribe("landscape.findings-changed");
 });
-if (builder.Environment.IsDevelopment())
-{
-    builder.Services.AddOptions<DevelopmentSignInOptions>(DevelopmentSignIn.SchemeName).Bind(builder.Configuration.GetSection("Catalogue:Dev"));
-    builder.Services.AddAuthentication(DevelopmentSignIn.SchemeName)
-        .AddScheme<DevelopmentSignInOptions, DevelopmentSignIn>(DevelopmentSignIn.SchemeName, _ => { });
-}
-else
-{
-    builder.Services.AddAuthentication();
-}
+builder.Services.AddCatalogueSignIn(builder.Environment, builder.Configuration);
 // the history: who may read the landscape may read how it came to be (the model's roles have no policy of their own yet)
 builder.Services.AddAuthorization(o => o.AddPolicy("history", p => p.RequireRole("viewer", "editor")));
 builder.Services.AddOpenApi(o => tarol.Modules.ConfigureOpenApi(o));
 
 var app = builder.Build();
+if (Directory.Exists(app.Environment.WebRootPath))
+{
+    // the app's routes are hash routes (#/map) and its assets relative: index.html and the files are all it needs
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapOpenApi();
@@ -76,8 +74,7 @@ if (args is ["openapi", var file])
 
 if (app.Configuration["Catalogue:Seed"] is { Length: > 0 } seed)
 {
-    var tenant = app.Configuration["Catalogue:Dev:Tenant"] ?? DevelopmentSignInOptions.DefaultTenant;
-    await LandscapeSeed.Run(app.Services, seed, Guid.Parse(tenant), app.Lifetime.ApplicationStopping);
+    await LandscapeSeed.Run(app.Services, seed, CatalogueSignIn.SeedTenant(app.Services), app.Lifetime.ApplicationStopping);
 }
 
 app.Run();

@@ -12,6 +12,8 @@
     <PackageReference Include="Tarol" />
     <PackageReference Include="xunit.v3.mtp-v2" />
     <ProjectReference Include="../Landscape/Landscape.csproj" />
+    <!-- the host's sign-in by environment (SignInTests.cs) -->
+    <ProjectReference Include="../Landscape.Host/Landscape.Host.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

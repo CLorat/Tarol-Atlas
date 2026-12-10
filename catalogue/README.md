@@ -52,7 +52,13 @@ cd ui && NODE_AUTH_TOKEN=<read:packages token> pnpm install && pnpm dev   # http
 ```
 
 In Development the host signs every request in as `dev` with the roles `viewer,editor` (`Catalogue:Dev`, or the
-`X-Dev-Roles` header); elsewhere it needs a real authentication scheme. The store is in memory: a restart reloads the seed.
+`X-Dev-Roles` header). In `Staging` (the locked test site, ADR-004) it signs every request in as the fixed user
+`Catalogue:TestUser` (`:User` required, `:Roles`, `:Tenant`) and ignores the header; it belongs only behind a proxy that asks
+for a password. Elsewhere it needs a real authentication scheme. The store is in memory: a restart reloads the seed.
+
+`Dockerfile` builds one image with the host, the built app (served from `wwwroot`) and the seed:
+`docker build --secret id=packages_token,env=NODE_AUTH_TOKEN -t tarol-atlas-catalogue catalogue` (a token with
+`read:packages`). After every merge to `main` it runs on the test site: [deploy/README.md](../deploy/README.md).
 
 The app is tarol-components' `ScreenApp` over the model's screens (`model/screens.tarol`): its navigation, routes, detail
 pages and command forms. It opens on the system map (`#/map`); a system's page is `#/systems/<id>` (facts, components with

@@ -19,12 +19,16 @@ public sealed class DevelopmentSignInOptions : AuthenticationSchemeOptions
 
     /// <summary>The tenant claim (a Guid).</summary>
     public string Tenant { get; set; } = DefaultTenant;
+
+    /// <summary>Whether the header <c>X-Dev-Roles</c> may ask for other roles: in Development only, never in Staging (set by
+    /// <see cref="CatalogueSignIn" />, not by configuration).</summary>
+    public bool RolesHeader { get; set; }
 }
 
 /// <summary>
-/// Development only: signs every request in as the configured user, so the app runs without an identity provider. A request
-/// may ask for other roles with the header <c>X-Dev-Roles</c> (the screenshots of a viewer use it). Never registered outside
-/// Development.
+/// Signs every request in as the configured user, so the app runs without an identity provider: in Development, where a request
+/// may ask for other roles with the header <c>X-Dev-Roles</c> (the screenshots of a viewer use it), and in Staging as a fixed
+/// test user without that header (<see cref="CatalogueSignIn" />). Never registered in any other environment.
 /// </summary>
 public sealed class DevelopmentSignIn(IOptionsMonitor<DevelopmentSignInOptions> options, ILoggerFactory logger, UrlEncoder encoder)
     : AuthenticationHandler<DevelopmentSignInOptions>(options, logger, encoder)
@@ -35,7 +39,7 @@ public sealed class DevelopmentSignIn(IOptionsMonitor<DevelopmentSignInOptions> 
     /// <inheritdoc />
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        var roles = Request.Headers["X-Dev-Roles"].ToString() is { Length: > 0 } asked ? asked : Options.Roles;
+        var roles = Options.RolesHeader && Request.Headers["X-Dev-Roles"].ToString() is { Length: > 0 } asked ? asked : Options.Roles;
         var claims = new List<Claim> { new("sub", Options.User), new("tenant", Options.Tenant) };
         claims.AddRange(roles.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(r => new Claim("role", r)));
         var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, SchemeName, "sub", "role"));
