@@ -1,0 +1,22 @@
+# The test site's proxy: TLS from Let's Encrypt for both names, and one password in front of everything.
+# ATLAS_DOMAIN (atlas.lorat.eu) serves the Atlas server, catalogue.ATLAS_DOMAIN the catalogue. BASIC_AUTH_HASH is the output
+# of `caddy hash-password` (bcrypt), never the password itself.
+
+(locked) {
+	basic_auth {
+		{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
+	}
+	header X-Robots-Tag "noindex, nofollow"
+	encode zstd gzip
+}
+
+{$ATLAS_DOMAIN} {
+	import locked
+	# server-sent events (/api/events) are flushed at once by reverse_proxy; WebSockets pass through
+	reverse_proxy atlas:8080
+}
+
+catalogue.{$ATLAS_DOMAIN} {
+	import locked
+	reverse_proxy catalogue:8080
+}

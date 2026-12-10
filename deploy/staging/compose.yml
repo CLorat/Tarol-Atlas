@@ -1,0 +1,51 @@
+# The test site (docs/adr/004-test-deployment.md): Caddy with automatic TLS and basic auth in front of the Atlas server and
+# the catalogue. Only Caddy publishes ports; the apps are reachable on the compose network only.
+#
+# .env next to this file (written by the deploy job, never committed; see .env.example): ATLAS_TAG, ATLAS_DOMAIN,
+# BASIC_AUTH_USER, BASIC_AUTH_HASH.
+#
+# The catalogue keeps everything in memory: every restart, every deploy and every reboot starts again from the example
+# landscape, and whatever was entered on the test site is lost.
+name: atlas-staging
+services:
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      ATLAS_DOMAIN: ${ATLAS_DOMAIN:?set ATLAS_DOMAIN}
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:?set BASIC_AUTH_USER}
+      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:?set BASIC_AUTH_HASH}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates: kept across deploys, or Let's Encrypt's rate limits are reached
+      - caddy-config:/config
+    depends_on:
+      - atlas
+      - catalogue
+
+  atlas:
+    image: ${REGISTRY:-ghcr.io/clorat}/tarol-atlas:${ATLAS_TAG:?set ATLAS_TAG}
+    restart: unless-stopped
+    environment:
+      # the bundled example, read-only for everyone who passes the lock (no identity provider: nobody edits)
+      Atlas__Source__Path: /app/example
+    volumes:
+      - atlas-data:/data
+
+  catalogue:
+    image: ${REGISTRY:-ghcr.io/clorat}/tarol-atlas-catalogue:${ATLAS_TAG:?set ATLAS_TAG}
+    restart: unless-stopped
+    environment:
+      # one fixed test user for everyone who passes the lock; X-Dev-Roles is ignored (CatalogueSignIn)
+      ASPNETCORE_ENVIRONMENT: Staging
+      Catalogue__TestUser__User: test
+      Catalogue__TestUser__Roles: viewer,editor
+
+volumes:
+  caddy-data:
+  caddy-config:
+  atlas-data:
