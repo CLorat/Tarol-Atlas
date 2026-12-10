@@ -138,30 +138,3 @@ test('vendors: notice dates, data processing agreements, what they make and supp
     await page.getByLabel('DPA').selectOption({ label: 'No' });
     expect(await column(page, 1)).toEqual(['Kundenwerk', 'Rhein IT Services']);
 });
-
-test('findings: every finding in one list, worst first', async ({ page }) => {
-    await page.goto('/#/findings');
-    await expect(rows(page).first().locator('td').nth(2)).toHaveText('certificate-expired');
-    await page.getByLabel('Code').selectOption('vendor-without-dpa');
-    await expect(rows(page)).toHaveCount(1);
-    await expect(rows(page)).toContainText('Rhein IT Services sees confidential data (CRM, ERP)');
-});
-
-test("the findings follow another person's change without a reload (pushed, N-10)", async ({ page, request }) => {
-    // the change goes to the host directly, not through the page: only the push can tell the page
-    const host = 'http://127.0.0.1:5080/api';
-    const accounts = (await (await request.get(`${host}/accounts?limit=200`)).json()) as {
-        items: { id: string; name: string }[];
-    };
-    const account = accounts.items.find((a) => a.name === 'svc-shop-api')?.id ?? '';
-    const finding = page.getByRole('row').filter({ hasText: 'with the disabled account svc-shop-api' });
-
-    await page.goto('/#/findings');
-    await expect(rows(page).first()).toBeVisible();
-    await expect(finding).toHaveCount(0);
-    expect((await request.post(`${host}/accounts/${account}/disable-account`, { data: {} })).ok()).toBe(true);
-    // two links use the account
-    await expect(finding).toHaveCount(2);
-    expect((await request.post(`${host}/accounts/${account}/enable-account`, { data: {} })).ok()).toBe(true);
-    await expect(finding).toHaveCount(0);
-});

@@ -6,7 +6,6 @@
     /** The icons, by the screen (SystemsScreen) or the catalogue's own page (map) they stand before. */
     const paths = {
         map: 'M6 6h.01M18 6h.01M12 18h.01M8 7.5l3 8.5M16 7.5l-3 8.5M8.5 6h7M4 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
-        findings: 'M12 3.5 2.5 20h19ZM12 10v4.5M12 17.5h.01',
         stores: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
         SystemsScreen: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.01M7 17h.01',
         ComponentsScreen: 'M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9',

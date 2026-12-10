@@ -15,7 +15,6 @@ import {
     type SystemRow,
 } from './landscape';
 import type { LinksRow, ProtectionNeed } from './api';
-import { findings, type Finding, type Severity } from './findings';
 import {
     accountRows,
     certificateRows,
@@ -51,16 +50,6 @@ export interface LinkRow extends LinksRow {
     readonly sourceSystemId: string;
 }
 
-/** A finding as the findings list shows it. */
-export interface FindingRow {
-    readonly id: string;
-    readonly severity: Severity;
-    readonly code: string;
-    readonly text: string;
-    readonly system: string;
-    readonly systemId: string | null;
-}
-
 /** The lists. */
 export interface Lists {
     readonly systems: ListDefinition<SystemRow>;
@@ -71,7 +60,6 @@ export interface Lists {
     readonly accounts: ListDefinition<AccountRow>;
     readonly certificates: ListDefinition<CertificateRow>;
     readonly vendors: ListDefinition<VendorRow>;
-    readonly findings: ListDefinition<FindingRow>;
 }
 
 /** The links: the names of both ends are the list's copied columns (sourceSystem, sourceName, …: Tarol-Language D-34). */
@@ -625,54 +613,5 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
-    // every finding, errors first: the ones of vendors and unused items belong to no system
-    const severityRank: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
-    const severityTone: Record<Severity, Tone> = { error: 'bad', warning: 'warn', info: 'muted' };
-    const findingRows = (s: Snapshot): FindingRow[] => {
-        const names = new Map(s.systems.map((x) => [x.id, x.name]));
-        return findings(s, today).map((f: Finding, i) => ({
-            id: String(i),
-            severity: f.severity,
-            code: f.code,
-            text: t(`findings.${f.code}`, f.values),
-            system: f.system ? (names.get(f.system) ?? f.system) : '',
-            systemId: f.system,
-        }));
-    };
-    const findingList: ListDefinition<FindingRow> = {
-        key: 'findings',
-        title: t('list.findings'),
-        rows: findingRows,
-        sort: 'severity',
-        rowKey: (r) => r.id,
-        columns: [
-            {
-                key: 'severity',
-                header: t('col.severity'),
-                text: (r) => t(`severity.${r.severity}`),
-                sortBy: (r) => severityRank[r.severity],
-                tone: (r) => severityTone[r.severity],
-            },
-            { key: 'text', header: t('col.finding'), text: (r) => r.text, wrap: true },
-            { key: 'code', header: t('col.code'), text: (r) => r.code },
-            {
-                key: 'system',
-                header: t('col.system'),
-                text: (r) => r.system,
-                href: (r) => (r.systemId ? `#/systems/${r.systemId}` : undefined),
-            },
-        ],
-        filters: [
-            {
-                key: 'severity',
-                label: t('col.severity'),
-                values: (r) => [r.severity],
-                textOf: (v) => t(`severity.${v}`),
-            },
-            { key: 'code', label: t('col.code'), values: (r) => [r.code] },
-            { key: 'system', label: t('col.system'), values: (r) => (r.system ? [r.system] : []) },
-        ],
-    };
-
-    return { systems, components, majors, stores, links, accounts, certificates, vendors, findings: findingList };
+    return { systems, components, majors, stores, links, accounts, certificates, vendors };
 }
