@@ -293,3 +293,22 @@ test('a generated page writes dates as the lists do (S-13): yyyy-mm-dd', async (
     await page.getByRole('link', { name: 'shop.example.com', exact: true }).click();
     await expect(page.getByRole('definition').filter({ hasText: /^2027-01-20$/ })).toBeVisible();
 });
+
+test('the menu closes to its icons and opens again (S-8)', async ({ page }) => {
+    await page.goto('/#/map');
+    const toggle = page.getByRole('button', { name: 'Menu' });
+    const map = page.getByRole('link', { name: 'System map' });
+    await expect(map.locator('.t-nav-label')).not.toHaveCSS('width', '1px');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    // closed, the app's own entries keep their icon and their name (visually hidden), as the model's screens do
+    await expect(map.locator('.t-nav-label')).toHaveCSS('width', '1px');
+    await expect(page.getByRole('link', { name: 'Systems', exact: true }).locator('.t-nav-label')).toHaveCSS(
+        'width',
+        '1px',
+    );
+    await map.click();
+    await expect(page).toHaveURL(/#\/map$/);
+    await toggle.click();
+    await expect(map.locator('.t-nav-label')).not.toHaveCSS('width', '1px');
+});

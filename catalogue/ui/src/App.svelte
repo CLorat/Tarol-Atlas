@@ -50,6 +50,9 @@
         if (to) location.hash = `#${to}`;
     }
 
+    // the menu closes to its icons (AppShell's toggle), which leaves the map and the wide lists more room
+    let navClosed = $state(false);
+
     let snapshot = $state.raw<Snapshot | null>(null);
     let loading = $state(false);
     let failure = $state<string | null>(null);
@@ -174,7 +177,12 @@
      shares in the Landscape group (navGroups) -->
 {#snippet entry(to: string, icon: 'map' | 'findings' | 'stores', label: string)}
     <li>
-        <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}><NavIcon name={icon} />{label}</a>
+        <!-- as ScreenApp marks its entries: closed, the menu keeps the icon and hides the label -->
+        <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name={icon} /></span><span class="t-nav-label">
+                {label}
+            </span>
+        </a>
     </li>
 {/snippet}
 {#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{/snippet}
@@ -192,6 +200,7 @@
     {texts}
     {locale}
     {notation}
+    bind:navClosed
     title={t('app.title')}
     navLabel={t('app.nav')}
     home="/map"
