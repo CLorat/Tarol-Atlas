@@ -286,3 +286,10 @@ test('global search finds an item by its name and opens its page (D-54)', async 
     await expect(page).toHaveURL(/#\/systems\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { name: 'Webshop', level: 1 })).toBeVisible();
 });
+
+test('a generated page writes dates as the lists do (S-13): yyyy-mm-dd', async ({ page }) => {
+    await page.goto('/#/certificates');
+    await expect(page.getByRole('row', { name: /shop\.example\.com/ })).toContainText('2027-01-20');
+    await page.getByRole('link', { name: 'shop.example.com', exact: true }).click();
+    await expect(page.getByRole('definition').filter({ hasText: /^2027-01-20$/ })).toBeVisible();
+});

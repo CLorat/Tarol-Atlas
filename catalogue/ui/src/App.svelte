@@ -33,6 +33,10 @@
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today);
+    // values on the generated pages as the catalogue's lists, CSV and findings write them (S-13): English, dates as
+    // yyyy-mm-dd (en-CA writes them so, and numbers as en does), times on a 24-hour clock
+    const locale = 'en-CA';
+    const notation = { dateTime: { dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' } } as const;
     // the caller's roles decide which screens and commands are offered (the server decides what is allowed)
     const me = query<{ roles: string[] }>(() => requests.tarolMe());
     const roles = $derived(me.value?.roles ?? []);
@@ -186,6 +190,8 @@
     api={{ requests, rules, shapes }}
     {roles}
     {texts}
+    {locale}
+    {notation}
     title={t('app.title')}
     navLabel={t('app.nav')}
     home="/map"
