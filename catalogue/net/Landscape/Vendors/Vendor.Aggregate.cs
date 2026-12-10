@@ -6,10 +6,11 @@ namespace Landscape;
 /// data processing agreement and certifications. Systems and components name who makes or provides them; systems also
 /// name who supports or operates them.
 /// </summary>
+[Searchable]
 [Unique(nameof(Name), Error = VendorErrors.NameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase)]
 public partial class Vendor : AggregateRoot<Vendor>
 {
-    public VendorName Name { get; private set; }
+    [SearchTitle, Searchable(SearchWeight.A)] public VendorName Name { get; private set; }
     public IReadOnlyList<VendorRole> Roles { get; private set; } = [];
     public Option<Owner> Owner { get; private set; }
     public Option<Contact> Contact { get; private set; }

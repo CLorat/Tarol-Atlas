@@ -17,6 +17,9 @@ aggregate Account {
   rotationDays: RotationDays?
   rotatedOn: Date?
 
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name, kind weight D
+
   states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Disabled en "Disabled" de "Gesperrt"

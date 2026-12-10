@@ -1070,3 +1070,14 @@ export const errorFields = {
 
 /** Everything a default screen app needs from the model: `<ScreenApp app={app} …>` of @clorat/tarol-components. */
 export const app = { screens, reads, pickers, hints, errorFields, navigation, actions, may: allows };
+
+/** Per search document type (a hit's `type` from GET /search): the aggregate whose detail opens it, at the route of its view in `screens`. */
+export const search: Readonly<Record<string, string>> = {
+  account: "Account",
+  certificate: "Certificate",
+  component: "Component",
+  framework: "Framework",
+  interface: "Interface",
+  software_system: "SoftwareSystem",
+  vendor: "Vendor"
+};

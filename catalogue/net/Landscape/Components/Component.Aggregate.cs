@@ -2,12 +2,13 @@
 namespace Landscape;
 
 /// <summary>A deployable part of exactly one system. What it needs and what needs it are Link aggregates.</summary>
+[Searchable]
 [Unique(nameof(System), nameof(Name), Error = ComponentErrors.NameTakenInSystem, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(ComponentState.Decommissioned)])]
 public partial class Component : AggregateRoot<Component>
 {
     public Id<SoftwareSystem> System { get; private set; }
-    public ComponentName Name { get; private set; }
-    public ComponentKind Kind { get; private set; }
+    [SearchTitle, Searchable(SearchWeight.A)] public ComponentName Name { get; private set; }
+    [Searchable(SearchWeight.D)] public ComponentKind Kind { get; private set; }
     public Option<Description> Description { get; private set; }
     public IReadOnlyList<FrameworkUse> Frameworks { get; private set; } = [];
     /// <summary>

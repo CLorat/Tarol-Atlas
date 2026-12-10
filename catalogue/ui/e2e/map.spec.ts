@@ -269,3 +269,20 @@ test("a generated detail is headed by its view's title (D-52): a certificate by 
     await expect(page).toHaveURL(/#\/accounts\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { name: 'svc-shop-api', level: 1 })).toBeVisible();
 });
+
+test('global search finds an item by its name and opens its page (D-54)', async ({ page }) => {
+    await page.goto('/');
+    const find = page.getByRole('combobox', { name: 'Find' });
+    await find.fill('shop-db');
+    await page.getByRole('option', { name: /^shop-db · Component/ }).click();
+    await expect(page).toHaveURL(/#\/components\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'shop-db', level: 1 })).toBeVisible();
+
+    // a system opens the catalogue's own page
+    await find.fill('webshop');
+    const hits = page.locator(`#${await find.getAttribute('aria-controls')}`).getByRole('option');
+    await expect(hits).toHaveText([/^Webshop · System/, /^svc-webshop · Account/]);
+    await page.getByRole('option', { name: /^Webshop · System/ }).click();
+    await expect(page).toHaveURL(/#\/systems\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'Webshop', level: 1 })).toBeVisible();
+});

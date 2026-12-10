@@ -14,6 +14,9 @@ aggregate Framework {
   majors: List<Major>
 
   /// A framework is registered once, whatever the case of its name (D-13).
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name, category weight D
+
   unique name ignoring case raises NameTaken
 
   event Registered {

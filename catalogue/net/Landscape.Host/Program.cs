@@ -4,6 +4,7 @@ using Tarol.Audit;
 using Tarol.Changes;
 using Tarol.Changes.AspNetCore;
 using Tarol.Queries;
+using Tarol.Search;
 using Tarol.Security;
 
 // The catalogue's host (hand-written). In memory for now: the store and the read models start empty on every start, and the
@@ -19,6 +20,9 @@ var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new 
     .UseInMemoryAudit()
     // the findings of the model (model/findings.tarol), read at query time; today is UTC, as the UI reads it
     .AddFindings(f => f.Add(LandscapeFindings.Rules))
+    // one search box over the landscape: the model's searchable aggregates (LandscapeSearch), in memory like the store
+    .AddSearch(s => s.AddLandscape())
+    .UseInMemorySearch()
     .AddSecurity(roles => { })
     .AddEndpoints();
 builder.Services.AddLandscapeRules();
@@ -43,6 +47,7 @@ app.MapOpenApi();
 app.MapModules();
 app.MapTarolMe("/api/me");
 app.MapTarolFindings("/api/findings");
+app.MapTarolSearch("/api/search");
 // not in the OpenAPI document (a RequestDelegate endpoint): the app reads it untyped, see ui/src/lib/history.ts
 app.MapAudit("/api/history", "history");
 

@@ -13,6 +13,9 @@ aggregate Interface {
   transport: Transport?
   description: Description?
 
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name, protocol weight C
+
   states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Removed en "Removed" de "Entfernt"

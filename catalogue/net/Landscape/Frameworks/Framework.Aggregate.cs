@@ -2,11 +2,12 @@
 namespace Landscape;
 
 /// <summary>A technology components rely on, with its majors. Components name a major by its version.</summary>
+[Searchable]
 [Unique(nameof(Name), Error = FrameworkErrors.NameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase)]
 public partial class Framework : AggregateRoot<Framework>
 {
-    public FrameworkName Name { get; private set; }
-    public FrameworkCategory Category { get; private set; }
+    [SearchTitle, Searchable(SearchWeight.A)] public FrameworkName Name { get; private set; }
+    [Searchable(SearchWeight.D)] public FrameworkCategory Category { get; private set; }
     public Option<Url> Website { get; private set; }
     public IReadOnlyList<Major> Majors { get; private set; } = [];
 

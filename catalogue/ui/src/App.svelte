@@ -8,7 +8,7 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
     import { createClient } from '@clorat/tarol-client';
-    import { ScreenActions, ScreenApp } from '@clorat/tarol-components';
+    import { detailRoute, ScreenActions, ScreenApp, SearchBox, type SearchHit } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
     import { query, setTarol, type Form } from '@clorat/tarol-svelte';
     import { requests, rules, shapes } from './lib/api';
@@ -21,7 +21,7 @@
     import { LoadError, loadSnapshot } from './lib/load';
     import SystemDetail from './lib/SystemDetail.svelte';
     import SystemMap from './lib/SystemMap.svelte';
-    import { app } from './lib/tarol/screens';
+    import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
     // Same origin: the generated paths start with /api. Development: Landscape.Host signs every request in.
@@ -35,6 +35,13 @@
     const roles = $derived(me.value?.roles ?? []);
     let route = $state(location.hash);
     const current = $derived(route === '' || route === '#/' ? '#/map' : route);
+
+    // global search (D-54): a hit opens its aggregate's page, as the model's manifest maps its type
+    function open(hit: SearchHit): void {
+        const aggregate = search[hit.type];
+        const to = aggregate ? detailRoute(app, [], aggregate, hit.aggregate) : undefined;
+        if (to) location.hash = `#${to}`;
+    }
 
     let snapshot = $state.raw<Snapshot | null>(null);
     let loading = $state(false);
@@ -179,6 +186,13 @@
         {@render entry('/findings', 'findings', lists.findings.title)}
     {/snippet}
     {#snippet actions()}
+        <SearchBox
+            label={t('search.label')}
+            placeholder={t('search.placeholder')}
+            path="/api/search"
+            describe={(hit) => `${hit.title} · ${t(`search.type.${hit.type}`)}`}
+            onselect={open}
+        />
         <Button variant="ghost" {loading} onclick={() => void reload()}>{t('app.reload')}</Button>
     {/snippet}
 </ScreenApp>

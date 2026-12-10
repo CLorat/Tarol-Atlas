@@ -1425,5 +1425,14 @@
         "vendor"
       ]
     }
-  ]
+  ],
+  "search": {
+    "account": "Account",
+    "certificate": "Certificate",
+    "component": "Component",
+    "framework": "Framework",
+    "interface": "Interface",
+    "software_system": "SoftwareSystem",
+    "vendor": "Vendor"
+  }
 }

@@ -6,11 +6,12 @@ namespace Landscape;
 /// Links name it; a system it belongs to answers "whose is it?". Its secret is never stored here, only how it is proven
 /// and when it was last changed.
 /// </summary>
+[Searchable]
 [Unique(nameof(Name), Error = AccountErrors.NameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase)]
 public partial class Account : AggregateRoot<Account>
 {
-    public AccountName Name { get; private set; }
-    public AccountKind Kind { get; private set; }
+    [SearchTitle, Searchable(SearchWeight.A)] public AccountName Name { get; private set; }
+    [Searchable(SearchWeight.D)] public AccountKind Kind { get; private set; }
     /// <summary>The system the account belongs to: whose team manages it and answers for its use.</summary>
     public Option<Id<SoftwareSystem>> System { get; private set; }
     public Option<DirectoryName> Directory { get; private set; }

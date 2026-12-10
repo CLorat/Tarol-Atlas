@@ -24,6 +24,9 @@ aggregate Component {
   /// The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.
   derived usesFrameworks: List<Framework> = map(frameworks, u => u.framework)
 
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name, kind weight D
+
   states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Decommissioned en "Decommissioned" de "Stillgelegt"

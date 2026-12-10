@@ -21,6 +21,9 @@ aggregate SoftwareSystem {
   /// Who supports or operates it under contract.
   supportBy: List<Vendor>
 
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name
+
   states en "Lifecycle" de "Lebenszyklus"
     Planned initial en "Planned" de "Geplant",
     Live en "Live" de "In Betrieb",

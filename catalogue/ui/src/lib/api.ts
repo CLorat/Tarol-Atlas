@@ -1216,6 +1216,29 @@ export type TarolFindingsRow = {
 /** The codes TarolMe answers with, as the backend declares them (x-tarol-errors). */
 export type TarolMeCode = "Auth.Tenant" | "Auth.Required";
 
+/** The codes TarolSearch answers with, as the backend declares them (x-tarol-errors). */
+export type TarolSearchCode = "Search.Building" | "Auth.Forbidden" | "Tenant.NotFound";
+
+/** The query-string parameters of TarolSearch. */
+export type TarolSearchQuery = {
+  /** The text: words (all must match), "a phrase", -word, a OR b; 1 to 256 characters */
+  readonly q: string;
+  /** Comma-separated document types; default: every type the caller may read */
+  readonly types?: string | undefined;
+  /** The last word is a prefix */
+  readonly prefix?: boolean | undefined;
+  /** Also count the matches per type */
+  readonly counts?: boolean | undefined;
+  /** Return a plain-text snippet and its highlights */
+  readonly snippets?: boolean | undefined;
+  /** The page size (1 to 50) */
+  readonly limit?: number | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The query's language (ISO 639-1); default: Accept-Language */
+  readonly lang?: string | undefined;
+};
+
 /** The codes UnlinkSystemDocumentation answers with, as the backend declares them (x-tarol-errors). */
 export type UnlinkSystemDocumentationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
@@ -3692,6 +3715,8 @@ export const requests = {
   tarolFindings: (query: TarolFindingsQuery = {}): ReadRequest => ({ path: `/api/findings`, query }),
   /** GET /api/me */
   tarolMe: (): ReadRequest => ({ path: `/api/me` }),
+  /** GET /api/search */
+  tarolSearch: (query: TarolSearchQuery): ReadRequest => ({ path: `/api/search`, query }),
   /** POST /api/software-systems/{softwareSystem}/unlink-system-documentation */
   unlinkSystemDocumentation: ({ softwareSystem, ...body }: UnlinkSystemDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/unlink-system-documentation`, body }),
   /** POST /api/components/{component}/use-framework */
@@ -3964,6 +3989,7 @@ export const errors = {
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
   tarolFindings: ["Projection.Building", "Findings.TooMany", "Auth.Forbidden", "Tenant.NotFound"],
   tarolMe: ["Auth.Tenant", "Auth.Required"],
+  tarolSearch: ["Search.Building", "Auth.Forbidden", "Tenant.NotFound"],
   unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   useFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
@@ -4247,6 +4273,89 @@ export function tarol(client: TarolClient) {
   tenant: string | null;
   roles: string[];
 }, TarolMeCode>>;
+      },
+      /** GET /api/search */
+      tarolSearch: (query: TarolSearchQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<{
+  items: {
+  /** The document type (a stream type, or an entity's <stream type>.<name>) */
+  type: string;
+  /** The document's id (an aggregate's or an entity's) */
+  id: string;
+  /** The aggregate it is shown through */
+  aggregate: string;
+  /** The display title (plain text) */
+  title: string;
+  /** The rank within this page */
+  score: number;
+  /** With snippets=true: plain text, never markup */
+  snippet?: string;
+  /** With snippets=true: the matched words of the snippet */
+  highlights?: {
+  start: number;
+  length: number;
+}[];
+}[];
+  /** With counts=true: matches per type */
+  counts?: Record<string, number>;
+  /** With counts=true: a count stopped at its cap */
+  countsCapped?: boolean;
+  /** The cursor of the next page (after); null on the last */
+  next: string | null;
+}, TarolSearchCode>> => {
+        const r = requests.tarolSearch(query);
+        return client.read<{
+  items: {
+  /** The document type (a stream type, or an entity's <stream type>.<name>) */
+  type: string;
+  /** The document's id (an aggregate's or an entity's) */
+  id: string;
+  /** The aggregate it is shown through */
+  aggregate: string;
+  /** The display title (plain text) */
+  title: string;
+  /** The rank within this page */
+  score: number;
+  /** With snippets=true: plain text, never markup */
+  snippet?: string;
+  /** With snippets=true: the matched words of the snippet */
+  highlights?: {
+  start: number;
+  length: number;
+}[];
+}[];
+  /** With counts=true: matches per type */
+  counts?: Record<string, number>;
+  /** With counts=true: a count stopped at its cap */
+  countsCapped?: boolean;
+  /** The cursor of the next page (after); null on the last */
+  next: string | null;
+}>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<{
+  items: {
+  /** The document type (a stream type, or an entity's <stream type>.<name>) */
+  type: string;
+  /** The document's id (an aggregate's or an entity's) */
+  id: string;
+  /** The aggregate it is shown through */
+  aggregate: string;
+  /** The display title (plain text) */
+  title: string;
+  /** The rank within this page */
+  score: number;
+  /** With snippets=true: plain text, never markup */
+  snippet?: string;
+  /** With snippets=true: the matched words of the snippet */
+  highlights?: {
+  start: number;
+  length: number;
+}[];
+}[];
+  /** With counts=true: matches per type */
+  counts?: Record<string, number>;
+  /** With counts=true: a count stopped at its cap */
+  countsCapped?: boolean;
+  /** The cursor of the next page (after); null on the last */
+  next: string | null;
+}, TarolSearchCode>>;
       },
       /** GET /api/vendors/{vendor} */
       vendorDetails: (p: { readonly vendor: VendorId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<VendorDetails, VendorDetailsCode>> => {

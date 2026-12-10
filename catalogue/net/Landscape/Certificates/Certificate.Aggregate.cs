@@ -5,10 +5,11 @@ namespace Landscape;
 /// An X.509 certificate (D-16): where it is installed, who issued it, when it expires and who renews it. A renewal keeps
 /// the item (the same name on the same components) with a new expiry and serial number; the old one is in its history.
 /// </summary>
+[Searchable]
 public partial class Certificate : AggregateRoot<Certificate>
 {
-    public CertificateSubject Subject { get; private set; }
-    public CertificateKind Kind { get; private set; }
+    [SearchTitle, Searchable(SearchWeight.A)] public CertificateSubject Subject { get; private set; }
+    [Searchable(SearchWeight.D)] public CertificateKind Kind { get; private set; }
     public Option<IssuerName> Issuer { get; private set; }
     public Option<SerialNumber> Serial { get; private set; }
     public DateOnly Expires { get; private set; }
