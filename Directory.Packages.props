@@ -12,6 +12,11 @@
     <PackageVersion Include="Tarol.Messaging.SignalR" Version="$(TarolVersion)" />
   </ItemGroup>
 
+  <ItemGroup Label="Pinned transitive dependencies (security advisories)">
+    <!-- GHSA-jhxf-6qff-p2jg flags 10.0.2, which Tarol.Messaging.SignalR brings in; NuGet's audit makes it NU1903 (as Tarol-Net) -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+  </ItemGroup>
+
   <ItemGroup Label="Runtime">
     <!-- YAML import (ADR-001); only the reflection-free representation model is used. -->
     <PackageVersion Include="YamlDotNet" Version="18.1.0" />
