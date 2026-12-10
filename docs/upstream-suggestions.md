@@ -71,6 +71,14 @@ around inside the frameworks.
    Related: with `AddAuthentication()` and no scheme (the catalogue in Production), a call to a protected endpoint answers
    500 ("no authenticationScheme was specified"), not 401 [verified] (the catalogue image without an environment); a start-up
    warning or a default "refuse" scheme would say what is missing.
+10. **A push when a list changes, not only when a finding does.** `AddUiEvents(…).FindingsChanged()` publishes when a
+   projection that a registered finding reads has written rows of a tenant; an app without findings has no such event, and
+   `Event<T>`/`Keyed<T>` need the host to publish by hand. The catalogue reloaded its lists on `landscape.findings-changed`,
+   so another person's change showed without a reload; since it dropped its findings (catalogue D-22) the push is gone and
+   the change shows after Reload [verified] (`catalogue/ui/e2e/lists.spec.ts` lost the test "the findings follow another
+   person's change"). Suggestion: `e.ListsChanged(name, lists…)` (or `ReadModelsChanged`) on the same projection observer
+   as `FindingsChanged`, throttled per tenant, carrying the position for `Tarol-Read-After` and no row data; and in
+   Tarol-Svelte a `live` option on `list(...)` that re-reads on it. The catalogue does not write its own observer meanwhile.
 
 ## Tarol-Svelte
 
@@ -182,7 +190,7 @@ around inside the frameworks.
     message under `finding.<code>`) that the app computes, merged into the list in the backend's order and counted with
     the rest; or a `filter`/`code` per finding so an app can add its own. Without either the catalogue moves to it only
     when all 23 are in the model. **Built** in 0.1.0-preview.20 (`Findings.extra`, `FindingsPage.extra`), **not adopted**: see
-    20.
+    20. **Not needed by the catalogue since its D-22** (no findings).
 19. **A related list shows every column of its list.** On a framework's page the related Components list repeats what the
     page fixes and what only serves the filter (`usesFrameworks`, "Uses frameworks: PostgreSQL" on every row), and shows a
     record column inline ("Framework: PostgreSQL; Major: 16") [verified] (screenshot `framework-postgresql.png`,
@@ -199,7 +207,7 @@ around inside the frameworks.
     such as the system), and a key an app's finding may set.
     **Still open** in 0.1.0-preview.21: `Findings` gained `live` and the icon, not filters, CSV or a key (it keys by
     code, aggregate and id) [verified by reading] `Findings.svelte`. The catalogue keeps its page and listens to the push
-    topic itself (step 4l).
+    topic itself (step 4l). **Not needed by the catalogue since its D-22** (no findings); left for other apps.
 21. **A related list links the copies of a reference.** On a component's page the "Needed by" rows link the protocol,
     port and transport (copies through `interface`), and the framework's users link "System state" (a copy through
     `system`) as links, as if each were the reference [verified] (screenshots `component-shop-db.png`,
