@@ -1,0 +1,109 @@
+[
+ {
+  "option": "fields",
+  "dev": "desktop",
+  "axeClosed": [],
+  "note": "native selects"
+ },
+ {
+  "option": "fields",
+  "dev": "ipad-portrait",
+  "axeClosed": [],
+  "note": "native selects"
+ },
+ {
+  "option": "columns",
+  "dev": "desktop",
+  "axeClosed": [],
+  "triggerName": "Filter by Availability",
+  "expanded": "true",
+  "focusAfterOpen": "button[menuitemradio] All",
+  "axeOpen": [],
+  "escapeCloses": true,
+  "focusBackOnTrigger": true,
+  "chosenByKeyboard": "2 of 8",
+  "focusBackAfterChoice": true,
+  "triggerNameAfter": "Filter by Availability: High"
+ },
+ {
+  "option": "columns",
+  "dev": "ipad-portrait",
+  "axeClosed": [],
+  "triggerName": "Filter by Availability",
+  "expanded": "true",
+  "focusAfterOpen": "button[menuitemradio] All",
+  "axeOpen": [],
+  "escapeCloses": true,
+  "focusBackOnTrigger": true,
+  "chosenByKeyboard": "2 of 8",
+  "focusBackAfterChoice": true,
+  "triggerNameAfter": "Filter by Availability: High"
+ },
+ {
+  "option": "sheet",
+  "dev": "desktop",
+  "axeClosed": [],
+  "triggerName": "Filters",
+  "expanded": "true",
+  "focusAfterOpen": "select[] AllHighNormal",
+  "axeOpen": [],
+  "escapeCloses": true,
+  "focusBackOnTrigger": true
+ },
+ {
+  "option": "sheet",
+  "dev": "ipad-portrait",
+  "axeClosed": [],
+  "triggerName": "Filters",
+  "expanded": "true",
+  "focusAfterOpen": "select[] AllHighNormal",
+  "axeOpen": [],
+  "escapeCloses": true,
+  "focusBackOnTrigger": true
+ },
+ {
+  "option": "fold",
+  "dev": "desktop",
+  "axeClosed": [],
+  "note": "unfolded at this width: native selects"
+ },
+ {
+  "option": "fold",
+  "dev": "ipad-portrait",
+  "axeClosed": [],
+  "triggerName": "Filters",
+  "expanded": "true",
+  "focusAfterOpen": "button[button] Filters",
+  "axeOpen": [],
+  "focusTab": "Confidentiality",
+  "closedByEnter": true
+ },
+ {
+  "option": "chips",
+  "dev": "desktop",
+  "axeClosed": [],
+  "triggerName": "Availability",
+  "expanded": "true",
+  "focusAfterOpen": "button[menuitemradio] All",
+  "axeOpen": [],
+  "escapeCloses": true,
+  "focusBackOnTrigger": true,
+  "chosenByKeyboard": "2 of 8",
+  "focusBackAfterChoice": true,
+  "triggerNameAfter": "Availability: High"
+ },
+ {
+  "option": "chips",
+  "dev": "ipad-portrait",
+  "axeClosed": [],
+  "triggerName": "Availability",
+  "expanded": "true",
+  "focusAfterOpen": "button[menuitemradio] All",
+  "axeOpen": [],
+  "escapeCloses": true,
+  "focusBackOnTrigger": true,
+  "chosenByKeyboard": "2 of 8",
+  "focusBackAfterChoice": true,
+  "triggerNameAfter": "Availability: High"
+ }
+]

@@ -1,0 +1,42 @@
+# ListScreen (with DataTable) and ScreenApp, bytes, built from src by sizes.sh on 2026-12-11 (Tarol-Svelte 63784a8)
+today      raw 18143 gzip 6014 brotli 5257
+today-app  raw 109168 gzip 26306 brotli 22359
+fields     raw 18181 gzip 6050 brotli 5297
+fields-app raw 109001 gzip 26409 brotli 22457
+columns    raw 32646 gzip 9238 brotli 8110
+columns-app raw 123629 gzip 29807 brotli 25141
+sheet      raw 27168 gzip 8247 brotli 7246
+sheet-app  raw 117997 gzip 28651 brotli 24216
+fold       raw 22351 gzip 6968 brotli 6108
+fold-app   raw 113170 gzip 27472 brotli 23271
+chips      raw 30378 gzip 8782 brotli 7709
+chips-app  raw 121279 gzip 29341 brotli 24775
+
+# size-limit over the same files
+chips-app.js gzip        29341
+chips-app.js brotli      24775
+chips.js gzip            8782
+chips.js brotli          7709
+columns-app.js gzip      29807
+columns-app.js brotli    25141
+columns.js gzip          9238
+columns.js brotli        8110
+fields-app.js gzip       26409
+fields-app.js brotli     22457
+fields.js gzip           6050
+fields.js brotli         5297
+fold-app.js gzip         27472
+fold-app.js brotli       23271
+fold.js gzip             6968
+fold.js brotli           6108
+sheet-app.js gzip        28651
+sheet-app.js brotli      24216
+sheet.js gzip            8247
+sheet.js brotli          7246
+today-app.js gzip        26306
+today-app.js brotli      22359
+today.js gzip            6014
+today.js brotli          5257
+
+# official pnpm size on main (dist): ListScreen 5.94 kB gzip / 5.2 kB brotli (budget 6 / 6 kB); ScreenApp 26.15 kB gzip / 22.28 kB brotli (budget 26.5 / 22.5 kB)
+# tarol-design ThemeRoot with the 8 texts (de+en): 3589 -> 3679 B gzip, 3047 -> 3120 B brotli (budget 3.6 kB)

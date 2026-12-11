@@ -1,0 +1,1122 @@
+[
+ {
+  "option": "chips",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 313,
+  "filters": 91,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "chips",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 313,
+  "filters": 91,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "chips",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 313,
+  "filters": 91,
+  "taps": 1,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "chips",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 274,
+  "filters": 91,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "chips",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 274,
+  "filters": 91,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "chips",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 274,
+  "filters": 91,
+  "taps": 1,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "chips",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 313,
+  "filters": 91,
+  "viewportHeight": 810
+ },
+ {
+  "option": "chips",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 313,
+  "filters": 91,
+  "viewportHeight": 810
+ },
+ {
+  "option": "chips",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 313,
+  "filters": 91,
+  "taps": 1,
+  "viewportHeight": 810
+ },
+ {
+  "option": "chips",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 274,
+  "filters": 91,
+  "viewportHeight": 810
+ },
+ {
+  "option": "chips",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 274,
+  "filters": 91,
+  "viewportHeight": 810
+ },
+ {
+  "option": "chips",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 274,
+  "filters": 91,
+  "taps": 1,
+  "viewportHeight": 810
+ },
+ {
+  "option": "chips",
+  "device": "phone",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 398,
+  "filters": 91,
+  "viewportHeight": 659
+ },
+ {
+  "option": "chips",
+  "device": "phone",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 408,
+  "filters": 91,
+  "viewportHeight": 659
+ },
+ {
+  "option": "chips",
+  "device": "phone",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 408,
+  "filters": 91,
+  "taps": 1,
+  "viewportHeight": 659
+ },
+ {
+  "option": "chips",
+  "device": "phone",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 359,
+  "filters": 91,
+  "viewportHeight": 659
+ },
+ {
+  "option": "chips",
+  "device": "phone",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 359,
+  "filters": 91,
+  "viewportHeight": 659
+ },
+ {
+  "option": "chips",
+  "device": "phone",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 359,
+  "filters": 91,
+  "taps": 1,
+  "viewportHeight": 659
+ },
+ {
+  "option": "chips",
+  "device": "desktop",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 280,
+  "filters": 58,
+  "viewportHeight": 900
+ },
+ {
+  "option": "chips",
+  "device": "desktop",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 280,
+  "filters": 58,
+  "viewportHeight": 900
+ },
+ {
+  "option": "chips",
+  "device": "desktop",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 280,
+  "filters": 58,
+  "taps": 1,
+  "viewportHeight": 900
+ },
+ {
+  "option": "chips",
+  "device": "desktop",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 274,
+  "filters": 91,
+  "viewportHeight": 900
+ },
+ {
+  "option": "chips",
+  "device": "desktop",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 274,
+  "filters": 91,
+  "viewportHeight": 900
+ },
+ {
+  "option": "chips",
+  "device": "desktop",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 274,
+  "filters": 91,
+  "taps": 1,
+  "viewportHeight": 900
+ },
+ {
+  "option": "columns",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 279,
+  "filters": 45,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "columns",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 310,
+  "filters": 58,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "columns",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 310,
+  "filters": 58,
+  "taps": 1,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "columns",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 253,
+  "filters": 58,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "columns",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 304,
+  "filters": 91,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "columns",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 304,
+  "filters": 91,
+  "taps": 1,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "columns",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 279,
+  "filters": 45,
+  "viewportHeight": 810
+ },
+ {
+  "option": "columns",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 310,
+  "filters": 58,
+  "viewportHeight": 810
+ },
+ {
+  "option": "columns",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 310,
+  "filters": 58,
+  "taps": 1,
+  "viewportHeight": 810
+ },
+ {
+  "option": "columns",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 253,
+  "filters": 58,
+  "viewportHeight": 810
+ },
+ {
+  "option": "columns",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 271,
+  "filters": 58,
+  "viewportHeight": 810
+ },
+ {
+  "option": "columns",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 271,
+  "filters": 58,
+  "taps": 1,
+  "viewportHeight": 810
+ },
+ {
+  "option": "columns",
+  "device": "phone",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 374,
+  "filters": 55,
+  "viewportHeight": 659
+ },
+ {
+  "option": "columns",
+  "device": "phone",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 467,
+  "filters": 91,
+  "viewportHeight": 659
+ },
+ {
+  "option": "columns",
+  "device": "phone",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 467,
+  "filters": 91,
+  "taps": 1,
+  "viewportHeight": 659
+ },
+ {
+  "option": "columns",
+  "device": "phone",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 371,
+  "filters": 91,
+  "viewportHeight": 659
+ },
+ {
+  "option": "columns",
+  "device": "phone",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 389,
+  "filters": 91,
+  "viewportHeight": 659
+ },
+ {
+  "option": "columns",
+  "device": "phone",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 389,
+  "filters": 91,
+  "taps": 1,
+  "viewportHeight": 659
+ },
+ {
+  "option": "columns",
+  "device": "desktop",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 279,
+  "filters": 45,
+  "viewportHeight": 900
+ },
+ {
+  "option": "columns",
+  "device": "desktop",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 310,
+  "filters": 58,
+  "viewportHeight": 900
+ },
+ {
+  "option": "columns",
+  "device": "desktop",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 310,
+  "filters": 58,
+  "taps": 1,
+  "viewportHeight": 900
+ },
+ {
+  "option": "columns",
+  "device": "desktop",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 253,
+  "filters": 58,
+  "viewportHeight": 900
+ },
+ {
+  "option": "columns",
+  "device": "desktop",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 271,
+  "filters": 58,
+  "viewportHeight": 900
+ },
+ {
+  "option": "columns",
+  "device": "desktop",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 271,
+  "filters": 58,
+  "taps": 1,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fields",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 471,
+  "filters": 249,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fields",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 471,
+  "filters": 249,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fields",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 471,
+  "filters": 249,
+  "taps": 1,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fields",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 490,
+  "filters": 308,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fields",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 490,
+  "filters": 308,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fields",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 490,
+  "filters": 308,
+  "taps": 1,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fields",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 354,
+  "filters": 132,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fields",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 354,
+  "filters": 132,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fields",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 354,
+  "filters": 132,
+  "taps": 1,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fields",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 373,
+  "filters": 191,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fields",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 373,
+  "filters": 191,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fields",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 373,
+  "filters": 191,
+  "taps": 1,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fields",
+  "device": "phone",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 731,
+  "filters": 425,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fields",
+  "device": "phone",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 731,
+  "filters": 425,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fields",
+  "device": "phone",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 731,
+  "filters": 425,
+  "taps": 1,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fields",
+  "device": "phone",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 868,
+  "filters": 600,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fields",
+  "device": "phone",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 868,
+  "filters": 600,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fields",
+  "device": "phone",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 868,
+  "filters": 600,
+  "taps": 1,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fields",
+  "device": "desktop",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 354,
+  "filters": 132,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fields",
+  "device": "desktop",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 354,
+  "filters": 132,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fields",
+  "device": "desktop",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 354,
+  "filters": 132,
+  "taps": 1,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fields",
+  "device": "desktop",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 315,
+  "filters": 132,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fields",
+  "device": "desktop",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 315,
+  "filters": 132,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fields",
+  "device": "desktop",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 315,
+  "filters": 132,
+  "taps": 1,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fold",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 276,
+  "filters": 54,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fold",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 276,
+  "filters": 54,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fold",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 276,
+  "filters": 54,
+  "taps": 2,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fold",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 237,
+  "filters": 54,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fold",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 237,
+  "filters": 54,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fold",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 237,
+  "filters": 54,
+  "taps": 2,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "fold",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 276,
+  "filters": 54,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fold",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 276,
+  "filters": 54,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fold",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 276,
+  "filters": 54,
+  "taps": 2,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fold",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 237,
+  "filters": 54,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fold",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 237,
+  "filters": 54,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fold",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 237,
+  "filters": 54,
+  "taps": 2,
+  "viewportHeight": 810
+ },
+ {
+  "option": "fold",
+  "device": "phone",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 361,
+  "filters": 54,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fold",
+  "device": "phone",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 408,
+  "filters": 54,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fold",
+  "device": "phone",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 408,
+  "filters": 54,
+  "taps": 2,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fold",
+  "device": "phone",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 322,
+  "filters": 54,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fold",
+  "device": "phone",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 322,
+  "filters": 54,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fold",
+  "device": "phone",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 322,
+  "filters": 54,
+  "taps": 2,
+  "viewportHeight": 659
+ },
+ {
+  "option": "fold",
+  "device": "desktop",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 390,
+  "filters": 168,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fold",
+  "device": "desktop",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 390,
+  "filters": 168,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fold",
+  "device": "desktop",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 390,
+  "filters": 168,
+  "taps": 1,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fold",
+  "device": "desktop",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 351,
+  "filters": 168,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fold",
+  "device": "desktop",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 351,
+  "filters": 168,
+  "viewportHeight": 900
+ },
+ {
+  "option": "fold",
+  "device": "desktop",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 351,
+  "filters": 168,
+  "taps": 1,
+  "viewportHeight": 900
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 276,
+  "filters": 54,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 321,
+  "filters": 99,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-portrait",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 321,
+  "filters": 99,
+  "taps": 2,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 237,
+  "filters": 54,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 282,
+  "filters": 99,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-portrait",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 282,
+  "filters": 99,
+  "taps": 2,
+  "viewportHeight": 1080
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 276,
+  "filters": 54,
+  "viewportHeight": 810
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 321,
+  "filters": 99,
+  "viewportHeight": 810
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-landscape",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 321,
+  "filters": 99,
+  "taps": 2,
+  "viewportHeight": 810
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 237,
+  "filters": 54,
+  "viewportHeight": 810
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 282,
+  "filters": 99,
+  "viewportHeight": 810
+ },
+ {
+  "option": "sheet",
+  "device": "ipad-landscape",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 282,
+  "filters": 99,
+  "taps": 2,
+  "viewportHeight": 810
+ },
+ {
+  "option": "sheet",
+  "device": "phone",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 361,
+  "filters": 54,
+  "viewportHeight": 659
+ },
+ {
+  "option": "sheet",
+  "device": "phone",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 448,
+  "filters": 141,
+  "viewportHeight": 659
+ },
+ {
+  "option": "sheet",
+  "device": "phone",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 448,
+  "filters": 141,
+  "taps": 2,
+  "viewportHeight": 659
+ },
+ {
+  "option": "sheet",
+  "device": "phone",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 322,
+  "filters": 54,
+  "viewportHeight": 659
+ },
+ {
+  "option": "sheet",
+  "device": "phone",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 409,
+  "filters": 141,
+  "viewportHeight": 659
+ },
+ {
+  "option": "sheet",
+  "device": "phone",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 409,
+  "filters": 141,
+  "taps": 2,
+  "viewportHeight": 659
+ },
+ {
+  "option": "sheet",
+  "device": "desktop",
+  "list": "systems",
+  "state": "none",
+  "firstRowTop": 276,
+  "filters": 54,
+  "viewportHeight": 900
+ },
+ {
+  "option": "sheet",
+  "device": "desktop",
+  "list": "systems",
+  "state": "two",
+  "firstRowTop": 321,
+  "filters": 99,
+  "viewportHeight": 900
+ },
+ {
+  "option": "sheet",
+  "device": "desktop",
+  "list": "systems",
+  "state": "choosing",
+  "firstRowTop": 321,
+  "filters": 99,
+  "taps": 2,
+  "viewportHeight": 900
+ },
+ {
+  "option": "sheet",
+  "device": "desktop",
+  "list": "components",
+  "state": "none",
+  "firstRowTop": 237,
+  "filters": 54,
+  "viewportHeight": 900
+ },
+ {
+  "option": "sheet",
+  "device": "desktop",
+  "list": "components",
+  "state": "two",
+  "firstRowTop": 282,
+  "filters": 99,
+  "viewportHeight": 900
+ },
+ {
+  "option": "sheet",
+  "device": "desktop",
+  "list": "components",
+  "state": "choosing",
+  "firstRowTop": 282,
+  "filters": 99,
+  "taps": 2,
+  "viewportHeight": 900
+ }
+]
