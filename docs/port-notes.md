@@ -106,7 +106,8 @@ The catalogue's map (`catalogue/ui/src/lib/map/`) is its own diagram (O-7 b), bu
 | Prototype / Atlas viewer | Catalogue map | Why |
 |---|---|---|
 | zones, hosts and nested elements as containers | systems as containers with their active components | the catalogue's model has no zones or hosts yet (O-5) |
-| an edge ends at an interface (a port) | an arrow ends at the component; the arrows as a list name the links | ports come with V2 (M5) |
+| an edge ends at an interface (a port) | on the landscape map an arrow ends at the component, the arrows as a list name the links; on a system's page (V2, M5) every link ends at its interface's port | one arrow per pair of boxes keeps the landscape readable; the system context has room for ports |
+| impact: what depends on an element | isolate a box with what it needs or what needs it, 1–3 links or all, from the map or a system's page (V3, M5) | the catalogue asks it per component: "what breaks if `erp-db` is down" |
 | colour by kind or C, I or A | colour by lifecycle, kind, C, I or A, as a stripe with a legend | the catalogue has lifecycles; a stripe keeps the text readable |
 | large-graph switch at 600 edges | at 150 arrows (`LARGE_ARROWS`) | measured in Chromium on nested systems: network simplex 113 ms at 121 arrows, 496 ms at 277, 2.9 s at 429; the fast settings 237 ms at 429 (`docs/adr/005/layout-chromium.txt`) |
 | findings and risks on the boxes | none | catalogue D-22 |

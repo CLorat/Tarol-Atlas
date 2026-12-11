@@ -142,8 +142,8 @@ around inside the frameworks.
     vendors follow their label, and the list isn't marked required [verified] (e2e "a change form's pickers …").
 12. **Graph nodes have no ports.** tarol-components' `Graph` draws a node as one box and an edge from box to box. A
     landscape's link attaches to one interface of its target (Atlas D-18), so the catalogue draws its own diagram
-    (`catalogue/ui/src/lib/ConnectionsDiagram.svelte`, layout in `connections.ts`: columns, points on a box's left edge,
-    lanes above the boxes for an edge that skips a column). Suggestion: named ports on a node, an edge to a port. *Not needed by the catalogue since ADR-005 O-7 (b): its map is its own diagram.*
+    (first `ConnectionsDiagram.svelte` with its own column layout; since ADR-005 M5 the system context on the map's ELK
+    engine with ports, `catalogue/ui/src/lib/map/`). Suggestion: named ports on a node, an edge to a port. *Not needed by the catalogue since ADR-005 O-7 (b): its map is its own diagram.*
 13. **A reference picker doesn't follow a value set by another input.** When the catalogue's `interface` input sets
     `form.values.target`, the default reference picker for `target` keeps an empty text box although the value is set and
     the command succeeds [verified] (0.1.0-preview.17, e2e). The catalogue shows `target` through its own input

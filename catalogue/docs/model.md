@@ -214,11 +214,11 @@ its checks; whether the one app has any is ADR-005's question. The upstream requ
 findings half of 10) are kept as history. Tests: the map and the detail end-to-end tests assert that no finding is shown
 (each fails once with a finding put back) **[verified]**.
 
-A system's page shows its connections twice: a diagram (`ConnectionsDiagram.svelte`, laid out by `connections.ts`) with
-its components as boxes, the interfaces they offer as points on their left edge, the components of other systems that
-reach it on the left and those it reaches on the right, each active link a line from its source to the interface it
-attaches to (a line that skips a column runs in a lane above the boxes); and per component a list of what it offers,
-what reaches it and what it reaches, each other end linked to its page. The Add link form names interfaces with their
+A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
+laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
+and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
+the interface it attaches to; and per component a list of what it offers, what reaches it and what it reaches, each other
+end linked to its page, with links to the map showing what needs the component and what it needs (V3). The Add link form names interfaces with their
 component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks no target.
 
 **Screens (steps 4j, 4k; Tarol-Language D-43 … D-45, D-49).** The screens are grouped in the navigation: Landscape (systems,
