@@ -14,6 +14,13 @@ unset token
 
 docker compose pull --quiet
 docker compose up -d --remove-orphans
+# A changed Caddyfile is a bind mount, not a new container: reload it (a running Caddy keeps its old config on an error).
+# A Caddy just recreated by up may not listen on its admin port yet: retry a few times, then fail the deploy.
+for i in 1 2 3 4 5 6; do
+  docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile && break
+  [ "$i" = 6 ] && exit 1
+  sleep 2
+done
 # The catalogue is in memory: recreate it even when its image did not change, so every deploy starts from the seed.
 docker compose up -d --force-recreate --no-deps catalogue
 # Unused images built more than a week ago go (until = creation time); a rollback to an older tag pulls it again.

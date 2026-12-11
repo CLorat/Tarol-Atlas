@@ -29,3 +29,5 @@ runcmd:
   - [systemctl, enable, --now, docker]
   - [systemctl, restart, docker]
   - [install, -d, -o, deploy, -g, deploy, -m, '0750', /opt/atlas]
+  # other test sites on this VM: their stacks, and the site files the edge proxy (Atlas's Caddy) imports
+  - [install, -d, -o, deploy, -g, deploy, -m, '0755', /opt/thermosphere, /opt/edge, /opt/edge/sites]

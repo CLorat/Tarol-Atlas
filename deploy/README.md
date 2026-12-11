@@ -37,6 +37,20 @@ kept in the volume `caddy-data`, basic auth on both sites), `atlas` and `catalog
 through Caddy). The catalogue runs as the environment `Staging`: every request is the fixed user `Catalogue:TestUser`, the
 header `X-Dev-Roles` is ignored, and the host refuses to start without that user. Development's sign-in never runs there.
 
+### Other test sites on the VM (the edge)
+
+Caddy is also the edge proxy for other test sites on the same VM, so one process holds ports 80 and 443 and all
+certificates. It imports every `/opt/edge/sites/*.caddy` (mounted read-only at `/etc/caddy/sites`; none is fine) and joins
+the network `edge`, which this stack creates under that fixed name. Another site's own deploy writes its file there, joins
+`edge` as an external network with aliases for its containers, and runs `caddy reload` in this Caddy; ThermoSphere's staging
+site (`thermosphere.lorat.eu`, CLorat/Thermosphere `deploy/README.md`) is the first. A broken site file is refused by the
+reload and the running config stays; `deploy.sh` reloads after `up`, so a changed `Caddyfile` takes effect. The folders
+come from cloud-init; on the VM created before them, once as root:
+
+```bash
+install -d -o deploy -g deploy -m 0755 /opt/thermosphere /opt/edge /opt/edge/sites
+```
+
 ### Setting it up once
 
 You need: the Hetzner account, OpenTofu (or Terraform) on your machine, the DNS zone of `lorat.eu`, and admin rights on
@@ -142,7 +156,8 @@ back.
 With images built locally (`docker build … -t ghcr.io/clorat/tarol-atlas:local .` and the catalogue's likewise), a `.env`
 from `.env.example` with `ATLAS_TAG=local` and `ATLAS_DOMAIN=atlas.localhost`, then `docker compose up -d` in
 `deploy/staging`: Caddy signs `*.localhost` with its own local CA
-(`docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .` to trust it).
+(`docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .` to trust it). Docker creates `/opt/edge/sites`
+if it is missing (owned by root, empty).
 
 ### What it does not do
 
