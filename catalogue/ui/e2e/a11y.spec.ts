@@ -12,9 +12,13 @@ async function audit(page: Page, name: string): Promise<void> {
     expect(summary, `${name}: axe violations`).toEqual([]);
 }
 
-test('the system map', async ({ page }) => {
+test('the landscape map, a box selected', async ({ page }) => {
     await page.goto('/#/map');
-    await expect(page.getByRole('figure', { name: 'System map' }).getByRole('link').first()).toBeVisible();
+    await page
+        .getByRole('button', { name: /^Webshop Live/ })
+        .locator('text.title')
+        .click();
+    await expect(page.getByRole('group', { name: 'Selected box' })).toBeVisible();
     await audit(page, 'map');
 });
 

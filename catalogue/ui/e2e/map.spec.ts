@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 const highlight = (page: Page) => page.getByRole('status').filter({ hasText: 'Highlighted' });
 const column = async (page: Page, index: number): Promise<string[]> =>
@@ -8,21 +9,95 @@ const column = async (page: Page, index: number): Promise<string[]> =>
 
 // The system map and a system's detail on the seeded example landscape (catalogue/seed/example-landscape.json).
 
-test('map: every system with its lifecycle, an arrow per pair of systems, no findings (D-22)', async ({ page }) => {
+const box = (page: Page, name: string | RegExp) =>
+    page.getByRole('application', { name: 'Landscape map' }).getByRole('button', { name });
+const system = (page: Page, name: string) => box(page, new RegExp(`^${name} (Planned|Live|Sunset|Retired)`));
+// a system's box holds its components' boxes: a click on its title selects the system
+const pick = (page: Page, name: string) => system(page, name).locator('text.title').click();
+
+test('map: every system a container with its active components, laid out by ELK, no findings (D-22)', async ({
+    page,
+}) => {
     await page.goto('/');
-    const map = page.getByRole('figure', { name: 'System map' });
-    const nodes = map.getByRole('link');
-    await expect(nodes).toHaveCount(8);
-    const arrows = map.locator('details li');
-    // Legacy Intranet's components are decommissioned before it is retired (D-21), so the link to legacy-sso draws no arrow
-    await expect(arrows).toHaveCount(8);
-    await expect(nodes.filter({ hasText: 'Document Archive' })).toContainText('Sunset');
+    const map = page.getByRole('figure', { name: 'Landscape map' });
+    await expect(map.getByRole('application')).toBeVisible();
+    await expect(map.locator('g.system')).toHaveCount(8);
+    // Legacy Intranet's components are decommissioned before it is retired (D-21): its box is empty
+    await expect(system(page, 'Legacy Intranet')).toHaveAccessibleName('Legacy Intranet Retired · 0 components');
+    await expect(system(page, 'Document Archive')).toHaveAccessibleName(/Sunset/);
+    await expect(page.getByText(/^8 systems, \d+ components, \d+ arrows$/)).toBeVisible();
+    const counts = (await page.getByText(/^8 systems,/).textContent()) ?? '';
+    const [, components, arrows] = /(\d+) components, (\d+) arrows/.exec(counts) ?? [];
+    await expect(map.locator('g.component')).toHaveCount(Number(components));
+    await expect(map.locator('path.arrow')).toHaveCount(Number(arrows));
+    // a component sits inside its system's box
+    const inner = await box(page, /^archive-share /).boundingBox();
+    const outer = await system(page, 'Document Archive').locator('rect.frame').boundingBox();
+    expect(
+        inner && outer && inner.x > outer.x && inner.y > outer.y && inner.x + inner.width < outer.x + outer.width,
+    ).toBe(true);
     // the catalogue reports no findings (D-22): neither on the map nor as a page of its own
-    await expect(map).not.toContainText(/finding/i);
+    await expect(page.getByRole('main')).not.toContainText(/finding/i);
     await expect(page.getByRole('navigation').getByRole('link', { name: 'Findings' })).toHaveCount(0);
 
-    await map.getByText('The arrows as a list').click();
-    await expect(arrows.getByText(/^ERP → Document Archive: erp-batch → archive-share \(mounts\)$/)).toBeVisible();
+    await page.getByText('The arrows as a list').click();
+    await expect(page.getByText(/^erp-batch → archive-share: erp-batch → archive-share \(mounts\)$/)).toBeVisible();
+});
+
+test('map: isolate, only its system, hide, collapse, search, colour by and SVG (ADR-005 M4)', async ({ page }) => {
+    await page.goto('/#/map');
+    await box(page, /^archive-share /).click();
+    const selection = page.getByRole('group', { name: 'Selected box' });
+    await expect(selection).toContainText('archive-share');
+    await expect(selection.getByRole('link', { name: 'Open its page' })).toHaveAttribute('href', /#\/components\//);
+
+    // isolated: archive-share and what is within one link of it, either way
+    await selection.getByRole('button', { name: 'Isolate' }).click();
+    await expect(page.getByText(/isolated: archive-share and what is within 1 links/)).toBeVisible();
+    const isolated = await page.locator('g.component').count();
+    expect(isolated).toBeGreaterThan(1);
+    expect(isolated).toBeLessThan(10);
+    await page.getByRole('button', { name: 'Show everything' }).click();
+    await expect(page.locator('g.system')).toHaveCount(8);
+
+    // only its system, then hidden, then collapsed into one box
+    await box(page, /^archive-share /).click();
+    await selection.getByRole('button', { name: 'Only its system' }).click();
+    await expect(page.locator('g.system')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Show everything' }).click();
+    await pick(page, 'ERP');
+    await selection.getByRole('button', { name: 'Hide its system' }).click();
+    await expect(page.locator('g.system')).toHaveCount(7);
+    await page.getByText('Systems shown').click();
+    await page.getByRole('checkbox', { name: 'ERP' }).check();
+    await expect(page.locator('g.system')).toHaveCount(8);
+    await pick(page, 'Webshop');
+    await selection.getByRole('button', { name: 'Collapse its system' }).click();
+    await expect(system(page, 'Webshop').locator('text.more')).toHaveText(/^\+\d+$/);
+    await expect(box(page, /^shop-api /)).toHaveCount(0);
+
+    // a search fades what doesn't match; colour by changes the legend
+    await page.getByRole('searchbox', { name: 'Search on the map' }).fill('archive');
+    await expect(page.getByText(/· \d+ components match/)).toBeVisible();
+    await expect(box(page, /^archive-share /)).not.toHaveClass(/dim/);
+    await expect(system(page, 'ERP')).toHaveClass(/dim/);
+    await page.getByLabel('Colour by').selectOption({ label: 'Confidentiality' });
+    await expect(page.getByRole('list', { name: 'Legend' }).getByRole('listitem')).toHaveText([
+        'Normal',
+        'High',
+        'Very high',
+    ]);
+
+    // the download is a standalone SVG: no custom properties left, every box in it
+    const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Download SVG' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('landscape-map.svg');
+    const svg = await readFile(await download.path(), 'utf8');
+    expect(svg).toMatch(/^<svg[^>]+xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+    expect(svg).not.toContain('var(--');
+    expect(svg).toContain('archive-share');
 });
 
 test("the navigation: the overview first, then the model's screens in their groups", async ({ page }) => {
@@ -45,10 +120,8 @@ test("the navigation: the overview first, then the model's screens in their grou
 
 test('detail: protection needs, connections and history of a system, no findings (D-22)', async ({ page }) => {
     await page.goto('/');
-    await page
-        .getByRole('figure', { name: 'System map' })
-        .getByRole('link', { name: /^Document Archive/ })
-        .click();
+    await pick(page, 'Document Archive');
+    await page.getByRole('group', { name: 'Selected box' }).getByRole('link', { name: 'Open its page' }).click();
     await expect(page.getByRole('heading', { name: 'Document Archive', level: 1 })).toBeVisible();
 
     // archive-share serves ERP too: confidentiality inherited, availability lowered by its own assessment
@@ -315,7 +388,7 @@ test('a generated page writes dates as the lists do (S-13): yyyy-mm-dd', async (
 test('the menu closes to its icons and opens again (S-8)', async ({ page }) => {
     await page.goto('/#/map');
     const toggle = page.getByRole('button', { name: 'Menu' });
-    const map = page.getByRole('link', { name: 'System map' });
+    const map = page.getByRole('link', { name: 'Landscape map' });
     await expect(map.locator('.t-nav-label')).not.toHaveCSS('width', '1px');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -337,11 +410,11 @@ test('show on map: the map dims the systems no row of the list stands on (ADR-00
     await expect(page.getByText('2 of 8')).toBeVisible();
     await page.getByRole('link', { name: 'Show on map' }).click();
 
-    const map = page.getByRole('figure', { name: 'System map' });
+    const map = page.getByRole('figure', { name: 'Landscape map' });
     await expect(highlight(page)).toContainText('Systems shows (2 of 8)');
-    const lit = map.locator('a.t-graph-node:not(.t-graph-node-dimmed)');
+    const lit = map.locator('g.system:not(.dim)');
     await expect(lit).toHaveCount(2);
-    expect((await lit.locator('.name').allTextContents()).sort()).toEqual(['Integration Platform', 'Webshop']);
+    expect((await lit.locator('.title').allTextContents()).sort()).toEqual(['Integration Platform', 'Webshop']);
 
     // the list: as many systems lit as its rows stand on (keptRows repeats ListScreen's rule)
     await page.goto('/?list=components&kind=Database&show=map#/map');
@@ -354,6 +427,6 @@ test('show on map: the map dims the systems no row of the list stands on (ADR-00
     await page.goto('/?list=components&kind=Database&show=map#/map');
     await page.getByRole('button', { name: 'Show all' }).click();
     await expect(highlight(page)).toHaveCount(0);
-    await expect(map.locator('.t-graph-node-dimmed')).toHaveCount(1);
+    await expect(map.locator('g.dim')).toHaveCount(0);
     await expect(page).toHaveURL(/\?list=components&kind=Database#\/map$/);
 });
