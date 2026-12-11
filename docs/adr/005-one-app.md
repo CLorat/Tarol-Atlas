@@ -1,6 +1,7 @@
 # ADR-005: One app — the catalogue's structure with Atlas's look
 
-* Status: **proposed** (2026-12-10). Nothing is built until the owner decides the open questions (§7).
+* Status: **accepted** (2026-12-11). Proposed 2026-12-10; the owner decided O-1, O-2, O-7 and O-9 on 2026-12-11 (§7); the
+  rest follow the recommendation until the owner says otherwise.
 * Asked by the owner (2026-12-10): one app with the catalogue's structure, Atlas's colours and look, better graph views
   than the catalogue's, and better filtering than the catalogue's lists.
 * Builds on: ADR-002 (architecture), ADR-003 (editing), ADR-004 (test deployment), catalogue D-22 (no findings).
@@ -182,12 +183,12 @@ Each step is one PR. CI and the test site deploy after every merge, and every st
 | M1 | Atlas's tokens and palettes in the catalogue (§2); screenshots retaken | – | `catalogue.atlas.lorat.eu` looks like Atlas; nothing else changes |
 | M2 | List state in the URL; "Show on map" highlights a list's rows on today's map; upstream suggestions for §4 and §3 written | – | new hash query parameters; old links still work |
 | M3 | Facet chips with counts, the query bar, multi-value filters | Tarol-Svelte release with §4's items | – |
-| M4 | V1 landscape map on ELK in a worker (systems as containers), isolate, show only, colour by | O-7; with (a), a Tarol-Svelte release with the `Graph` extension | `#/map` changes; the worker chunk is added; the Chromium layout time is measured on the seed and on 300 components |
+| M4 | V1 landscape map on ELK in a worker (systems as containers), isolate, show only, colour by: the app's own diagram component (O-7 b) | – | `#/map` changes; the worker chunk is added; the Chromium layout time is measured on the seed and on 300 components |
 | M5 | V2 system context and V3 dependencies on the same engine; `connections.ts` deleted | M4 | – |
 | M6 | Saved views per browser; shared views as a model aggregate if O-8 says so | M3 | – |
-| M7 | One site: `atlas.lorat.eu` serves the catalogue image; `catalogue.atlas.lorat.eu` redirects there (Caddy `redir`, permanent); the Atlas server moves to `legacy.atlas.lorat.eu` or is stopped (O-1) | M1–M5, persistence (O-9) | `deploy/staging/compose.yml` and `Caddyfile` change, the deploy health check follows the new names; the image is renamed (`ghcr.io/clorat/tarol-atlas` for the catalogue, the old one as `tarol-atlas-legacy`) or kept (O-10) |
-| M8 | Optional, if O-2 says so: import `.atlas` (a folder or git) into the catalogue as commands: `atlas export` → the seed's JSON format → `LandscapeSeed`'s commands, one way | O-2 | – |
-| M9 | Optional, if O-1 says so: delete `src/`, `ui/`, `editors/`, the root `Dockerfile` and their CI jobs | M7, M8 | the `container` and `e2e` jobs go; `publish` pushes one image |
+| M7 | One site: `atlas.lorat.eu` serves the catalogue image; `catalogue.atlas.lorat.eu` redirects there (Caddy `redir`, permanent); the Atlas server moves to `legacy.atlas.lorat.eu` or is stopped (O-1) | M1–M5; a DNS record for `legacy.atlas.lorat.eu` (owner) | `deploy/staging/compose.yml` and `Caddyfile` change, the deploy health check follows the new names; the image is renamed (`ghcr.io/clorat/tarol-atlas` for the catalogue, the old one as `tarol-atlas-legacy`) or kept (O-10) |
+| M8 | **Dropped** (O-2). Was: optional, if O-2 says so: import `.atlas` (a folder or git) into the catalogue as commands: `atlas export` → the seed's JSON format → `LandscapeSeed`'s commands, one way | O-2 | – |
+| M9 | **Not planned** (O-1: legacy kept). Was: optional, if O-1 says so: delete `src/`, `ui/`, `editors/`, the root `Dockerfile` and their CI jobs | M7, M8 | the `container` and `e2e` jobs go; `publish` pushes one image |
 
 The catalogue stays in `catalogue/` until M9. Moving it to the root is a pure rename PR afterwards, if wanted.
 
@@ -201,7 +202,21 @@ The catalogue stays in `catalogue/` until M9. Moving it to the root is a pure re
 * Until O-5, the landscape loses the network, servers, access and attack-surface views that Atlas has, unless the Atlas
   server stays as legacy.
 
-## 7. Open decisions for the owner
+## 7. Decisions
+
+Decided by the owner (2026-12-11):
+* **O-1: keep Atlas as legacy.** The Atlas server and viewer stay, at `legacy.atlas.lorat.eu` from M7 on.
+* **O-2: drop** the `.atlas` import: M8 is not built. The language, the CLI (O-3), the analysis engine (O-4) and the VS Code
+  extension (O-11) stay only inside the legacy app, unchanged; nothing of them moves to the catalogue.
+* **O-7: (b), the app's own diagram component**: "it is custom to this app". The landscape diagram is domain UI, not a
+  framework gap; tarol-components' `Graph` stays as it is and keeps serving small graphs. No upstream request for §3.
+* **O-9: in memory** for now: "we are only prototyping". M7 does not wait for persistence.
+
+Following the recommendation until the owner says otherwise: O-5 networks as a later model milestone, O-6 light only, O-8
+saved views per browser, O-10 the image renamed at M7. M9 (deleting `src/`, `ui/`) is not planned while Atlas is the legacy
+app.
+
+The options as proposed:
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|

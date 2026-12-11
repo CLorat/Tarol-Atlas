@@ -92,10 +92,11 @@ Design: [docs/adr/004-test-deployment.md](docs/adr/004-test-deployment.md); setu
 Not done: a preview per pull request; a real login on the test site (ADR-003's providers would do for the Atlas server, the
 catalogue has none yet, upstream suggestion Tarol-Net 9).
 
-## One app (ADR-005, 2026-12): proposed
+## One app (ADR-005, 2026-12): accepted
 
 The catalogue's structure with Atlas's look, better graph views and filtering: [docs/adr/005-one-app.md](docs/adr/005-one-app.md).
-Status **proposed**; nothing is built until the owner decides O-1 … O-11 there. Measured for it: layout times of the
+Accepted 2026-12-11: Atlas stays as legacy (O-1), no `.atlas` import (O-2), the app's own diagram component (O-7), in
+memory for now (O-9). Steps M1 … M7 follow, one PR each. Measured for it: layout times of the
 tarol-components layout, elkjs and dagre on the seed and on 300 components, and their bundle sizes **[verified]**.
 
 ## Known gaps
