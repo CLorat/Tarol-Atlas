@@ -1,0 +1,22 @@
+diff --git a/catalogue/ui/src/lib/lists.ts b/catalogue/ui/src/lib/lists.ts
+index 6801366..df13896 100644
+--- a/catalogue/ui/src/lib/lists.ts
++++ b/catalogue/ui/src/lib/lists.ts
+@@ -185,7 +185,7 @@ export function definitions(t: Translate, today: string): Lists {
+                 textOf: (v) => t(`state.SoftwareSystem.${v}`),
+             },
+             { key: 'owner', label: t('col.owner'), values: (r) => (r.owner ? [r.owner] : []) },
+-            { key: 'framework', label: t('col.frameworks'), values: (r) => r.frameworks },
++            { key: 'framework', label: t('col.frameworks'), values: (r) => r.frameworks, column: 'frameworks' },
+         ],
+     };
+ 
+@@ -249,7 +249,7 @@ export function definitions(t: Translate, today: string): Lists {
+                 textOf: (v) => t(`state.Component.${v}`),
+             },
+             ...protectionFilters<ComponentRow>(),
+-            { key: 'framework', label: t('col.frameworks'), values: (r) => r.frameworks },
++            { key: 'framework', label: t('col.frameworks'), values: (r) => r.frameworks, column: 'frameworks' },
+         ],
+     };
+ 

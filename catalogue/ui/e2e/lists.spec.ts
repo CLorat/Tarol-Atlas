@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { chip, choose } from './filters';
 
 // The lists on the seeded example landscape (catalogue/seed/example-landscape.json).
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
@@ -9,16 +10,16 @@ const column = async (page: Page, index: number): Promise<string[]> =>
 test('systems: filter by a protection need, sort by components', async ({ page }) => {
     await page.goto('/#/systems');
     await expect(rows(page)).toHaveCount(8);
-    await page.getByLabel('Availability').selectOption({ label: 'Very high' });
+    await choose(page, 'Availability', 'Very high');
     await expect(page.getByText('2 of 8')).toBeVisible();
     expect(await column(page, 1)).toEqual(['Integration Platform', 'Webshop']);
 
     await page.getByRole('button', { name: 'Components' }).click();
     expect(await column(page, 1)).toEqual(['Webshop', 'Integration Platform']);
 
-    await page.getByLabel('Availability').selectOption({ label: 'All' });
+    await choose(page, 'Availability', 'All');
     await expect(rows(page)).toHaveCount(8);
-    await page.getByRole('button', { name: 'Integrity' }).click();
+    await page.getByRole('grid').getByRole('button', { name: 'Integrity' }).click(); // the header, not the Integrity chip
     expect((await column(page, 1)).slice(0, 2)).toEqual(['Document Archive', 'ERP']);
     await expect(rows(page)).toHaveCount(8);
 });
@@ -28,16 +29,16 @@ test("the model's tabs: a list with fixed filter values", async ({ page }) => {
     await page.getByRole('tab', { name: 'Sunset' }).click();
     // the tab keeps the rows its value picks, and its filter is no choice there
     expect(await column(page, 1)).toEqual(['Document Archive']);
-    await expect(page.getByLabel('Lifecycle')).toHaveCount(0);
+    await expect(chip(page, 'Lifecycle')).toHaveCount(0);
     await page.getByRole('tab', { name: 'All' }).click();
     await expect(rows(page)).toHaveCount(8);
-    await expect(page.getByLabel('Lifecycle')).toBeVisible();
+    await expect(chip(page, 'Lifecycle')).toBeVisible();
 
     // the active links are the firewall rules (D-18): every link of the seed is active
     await page.goto('/#/components/links');
     await page.getByRole('tab', { name: 'Firewall rules' }).click();
     await expect(rows(page)).toHaveCount(28);
-    await expect(page.getByLabel('State')).toHaveCount(0);
+    await expect(chip(page, 'State')).toHaveCount(0);
 });
 
 test('components: what a component needs and what needs it', async ({ page }) => {
@@ -54,7 +55,7 @@ test('components: what a component needs and what needs it', async ({ page }) =>
 test('frameworks by major: ended support first', async ({ page }) => {
     await page.goto('/#/frameworks');
     await expect(rows(page).first()).toContainText('Ended');
-    await page.getByLabel('Support').selectOption({ label: 'Ended' });
+    await choose(page, 'Support', 'Ended');
     for (const support of await column(page, 5)) expect(support).toBe('Ended');
 });
 
@@ -68,13 +69,13 @@ test('stores: protection needs inherited from the systems served, or their own',
     const share = rows(page).filter({ has: page.getByRole('gridcell', { name: 'archive-share', exact: true }) });
     await expect(share.locator('td:nth-child(6)')).toHaveText('Normal (own)');
     await expect(share).toContainText('Document Archive, ERP');
-    await page.getByLabel('Own assessment').selectOption({ label: 'Own assessment' });
+    await choose(page, 'Own assessment', 'Own assessment');
     await expect(rows(page)).toHaveCount(1);
 });
 
 test('CSV holds exactly the rows shown', async ({ page }) => {
     await page.goto('/#/stores');
-    await page.getByLabel('Kind').selectOption({ label: 'File share' });
+    await choose(page, 'Kind', 'File share');
     const shown = await rows(page).count();
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download CSV' }).click();
@@ -92,7 +93,7 @@ test('CSV holds exactly the rows shown', async ({ page }) => {
 test('links: the interface a link reaches its target at, and how it authenticates', async ({ page }) => {
     await page.goto('/#/components/links');
     await expect(rows(page)).toHaveCount(28);
-    await page.getByLabel('Authentication').selectOption({ label: 'None (anonymous)' });
+    await choose(page, 'Authentication', 'None (anonymous)');
     await expect(rows(page)).toHaveCount(1);
     // the names of both ends are the server list's copied columns
     expect(await column(page, 1)).toEqual(['Webshop/shop-api']);
@@ -102,7 +103,7 @@ test('links: the interface a link reaches its target at, and how it authenticate
     expect(await column(page, 5)).toEqual(['NFS']);
     expect(await column(page, 6)).toEqual(['TCP 2049']);
 
-    await page.getByLabel('Authentication').selectOption({ label: 'Service account' });
+    await choose(page, 'Authentication', 'Service account');
     await page.getByLabel('Search').fill('svc-reporting-etl');
     await expect(rows(page)).toHaveCount(3);
 });
@@ -121,7 +122,7 @@ test('certificates: soonest expiry first, where each is installed', async ({ pag
     await page.goto('/#/certificates');
     await expect(rows(page)).toHaveCount(6);
     expect((await column(page, 1)).slice(0, 2)).toEqual(['archive.corp.example', '*.corp.example']);
-    await page.getByLabel('Kind').selectOption({ label: 'TLS client' });
+    await choose(page, 'Kind', 'TLS client');
     await expect(rows(page)).toHaveCount(1);
     // the active accounts that authenticate with it: the Certificates list's rollup over the Accounts list
     expect(await column(page, 7)).toEqual(['svc-erp-batch']);
@@ -135,13 +136,13 @@ test('vendors: notice dates, data processing agreements, what they make and supp
     await expect(rows(page).filter({ hasText: 'Rhein IT Services' })).toContainText('CRM, ERP, Warehouse');
     await expect(rows(page).filter({ hasText: 'Payflow' })).toContainText('Webshop/payflow');
     await expect(rows(page).filter({ hasText: 'Nordwerk Software' })).toContainText('ERP');
-    await page.getByLabel('DPA').selectOption({ label: 'No' });
+    await choose(page, 'DPA', 'No');
     expect(await column(page, 1)).toEqual(['Kundenwerk', 'Rhein IT Services']);
 });
 
 test('a list is a link: its filters, search, sort and tab are in the URL (ADR-005 M2)', async ({ page }) => {
     await page.goto('/#/components');
-    await page.getByLabel('Kind').selectOption({ label: 'Database' });
+    await choose(page, 'Kind', 'Database');
     await page.getByRole('searchbox', { name: 'Search' }).fill('shop');
     await page.getByRole('button', { name: 'Name' }).click();
     const kept = await column(page, 2);
@@ -149,7 +150,7 @@ test('a list is a link: its filters, search, sort and tab are in the URL (ADR-00
 
     // a reload, or the link in another tab, shows the same rows
     await page.reload();
-    await expect(page.getByLabel('Kind')).toHaveValue('Database');
+    await expect(chip(page, 'Kind')).toHaveAccessibleName('Kind: Database');
     await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('shop');
     expect(await column(page, 2)).toEqual(kept);
 
@@ -157,12 +158,12 @@ test('a list is a link: its filters, search, sort and tab are in the URL (ADR-00
     await page.getByRole('navigation').getByRole('link', { name: 'Systems' }).click();
     await expect(rows(page)).toHaveCount(8);
     await page.goBack();
-    await expect(page.getByLabel('Kind')).toHaveValue('Database');
+    await expect(chip(page, 'Kind')).toHaveAccessibleName('Kind: Database');
     expect(await column(page, 2)).toEqual(kept);
 
     // "All" everywhere: the URL is plain again, and a plain link (from before M2) shows every row
-    await page.getByLabel('Kind').selectOption({ label: 'All' });
+    await choose(page, 'Kind', 'All');
     await page.getByRole('searchbox', { name: 'Search' }).fill('');
     await page.goto('/#/components');
-    await expect(page.getByLabel('Kind')).toHaveValue('');
+    await expect(chip(page, 'Kind')).toHaveAccessibleName('Kind');
 });

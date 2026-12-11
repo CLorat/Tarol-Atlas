@@ -108,7 +108,7 @@ export function isolationQuery(id: string, direction: Direction, hops: number): 
 
 /**
  * The rows a ListScreen over `rows` keeps for a state: the selected tab's fixed values, the chosen values and the search
- * in a column's text. This is ListScreen's own rule (tarol-components 0.1.0-preview.23, ListScreen.svelte `all` and
+ * in a column's text. This is ListScreen's own rule (tarol-components 0.1.0-preview.24, ListScreen.svelte `all` and
  * `kept`), repeated because ListScreen doesn't give its rows out; map.spec.ts checks that the map highlights as many
  * systems as the list shows. Upstream suggestion Tarol-Svelte 25 removes this copy.
  */

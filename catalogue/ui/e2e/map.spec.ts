@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { choose } from './filters';
 
 const highlight = (page: Page) => page.getByRole('status').filter({ hasText: 'Highlighted' });
 const column = async (page: Page, index: number): Promise<string[]> =>
@@ -453,7 +454,7 @@ test('the menu closes to its icons and opens again (S-8)', async ({ page }) => {
 
 test('show on map: the map dims the systems no row of the list stands on (ADR-005 M2)', async ({ page }) => {
     await page.goto('/#/systems');
-    await page.getByLabel('Availability').selectOption({ label: 'Very high' });
+    await choose(page, 'Availability', 'Very high');
     await expect(page.getByText('2 of 8')).toBeVisible();
     await page.getByRole('link', { name: 'Show on map' }).click();
 
@@ -468,6 +469,7 @@ test('show on map: the map dims the systems no row of the list stands on (ADR-00
     await expect(highlight(page)).toContainText('Components shows');
     const status = (await highlight(page).textContent()) ?? '';
     await page.goto('/?list=components&kind=Database#/components');
+    await page.locator('table[role=grid] tbody tr').first().waitFor(); // the rows, not the table before they load
     const systems = new Set(await column(page, 1));
     expect(status).toContain(`(${systems.size} of 8)`);
 

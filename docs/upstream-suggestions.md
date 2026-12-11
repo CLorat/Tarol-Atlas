@@ -249,5 +249,8 @@ small and documented until they are released; 26–29 wait for a release (M3) an
 28. **Filters are a block of dropdowns, and the active ones aren't summarised.** Components has 10 dropdowns in two rows.
     Suggestion: a chip per filter with a popover of its values (checkboxes, counts, a search in long lists), and a row of
     removable chips for the active values with "Clear all".
+    **Done in 0.1.0-preview.24** for one value per filter (Tarol-Svelte step 23, CLorat/Tarol-Svelte#99): a chip per
+    filter, "label: value" when set, a menu of "All" and the values with their counts (27, over `rows`), a find field
+    above 8 values, "Clear filters"; a sheet on a phone. Several values per filter (26) stay open.
 29. **No query bar.** Suggestion: one input that reads and writes the filters (`kind:database,share c:very-high "nightly"`),
     completing filter keys and values from the filters' choices, and replacing the list's separate search box.
