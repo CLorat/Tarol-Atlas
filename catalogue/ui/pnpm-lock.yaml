@@ -20,6 +20,9 @@ importers:
       '@clorat/tarol-svelte':
         specifier: 0.1.0-preview.23
         version: 0.1.0-preview.23(svelte@5.59.2(@typescript-eslint/types@8.74.0))
+      elkjs:
+        specifier: 0.12.2
+        version: 0.12.2
     devDependencies:
       '@axe-core/playwright':
         specifier: 4.14.1
@@ -488,6 +491,9 @@ packages:
   devalue@6.0.4:
     resolution: {integrity: sha512-8L3d5HaKt6/wnWKRtwmJu7qrLM6YiGb6mxktIFfgjQzQzIAR5vAZdHioZv/252Pp4SN/xu47oxe7RlwoZzWTTA==}
     engines: {node: '>=18'}
+
+  elkjs@0.12.2:
+    resolution: {integrity: sha512-YC42gyUwsOeKWB/EVTr1abEnNhDEoz+qeLshCBufNW0qrJPcxk+/s1lih4Sbke4BOgjficJGvJ2D9jL/QTC/ew==}
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
@@ -1472,6 +1478,8 @@ snapshots:
   detect-libc@2.1.2: {}
 
   devalue@6.0.4: {}
+
+  elkjs@0.12.2: {}
 
   es-module-lexer@2.3.2: {}
 
