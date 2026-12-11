@@ -6,8 +6,7 @@
   `catalogue.atlas.lorat.eu`).
 * Changed by ADR-005 M7 (2026-12-11): `atlas.lorat.eu` serves the catalogue, the Atlas server moved to
   `legacy.atlas.lorat.eu`, and `catalogue.atlas.lorat.eu` redirects (308) to `atlas.lorat.eu`; the health check follows
-  (`deploy/README.md`); the images are published as `tarol-atlas` (the catalogue) and `tarol-atlas-legacy` (O-10). The
-  names below are those of 2026-12-10.
+  (`deploy/README.md`). The names below are those of 2026-12-10.
 * Built as described below; how to set it up, roll back and tear down: [deploy/README.md](../../deploy/README.md).
 * Purpose: try the Atlas server and the catalogue in a browser after every merge. It is for prototyping: simple and cheap
   beat highly available.
