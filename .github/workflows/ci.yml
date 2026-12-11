@@ -321,12 +321,17 @@ jobs:
         run: |
           tag="sha-${GITHUB_SHA}"
           printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
-          for image in atlas:tarol-atlas catalogue:tarol-atlas-catalogue; do
-            gunzip -c "${image%%:*}-image.tar.gz" | docker load
-            docker tag "${image#*:}:ci" "ghcr.io/clorat/${image#*:}:$tag"
-            docker tag "${image#*:}:ci" "ghcr.io/clorat/${image#*:}:main"
-            docker push --quiet "ghcr.io/clorat/${image#*:}:$tag"
-            docker push --quiet "ghcr.io/clorat/${image#*:}:main"
+          # <artifact>:<image built in CI>:<tag prefix>. Since ADR-005 M7 (O-10) the catalogue, the one app, is published as
+          # tarol-atlas:sha-<commit> and :main, the Atlas server as legacy in the same package, tarol-atlas:legacy-sha-<commit>
+          # and :legacy-main (GHCR refused a new package tarol-atlas-legacy to this job). Tags before it: Atlas as
+          # tarol-atlas:sha-…, the catalogue as tarol-atlas-catalogue:sha-…
+          for image in catalogue:tarol-atlas-catalogue: atlas:tarol-atlas:legacy-; do
+            IFS=: read -r artifact built prefix <<< "$image"
+            gunzip -c "$artifact-image.tar.gz" | docker load
+            for t in "$prefix$tag" "${prefix}main"; do
+              docker tag "$built:ci" "ghcr.io/clorat/tarol-atlas:$t"
+              docker push --quiet "ghcr.io/clorat/tarol-atlas:$t"
+            done
           done
           docker logout ghcr.io
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
