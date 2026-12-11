@@ -35,6 +35,10 @@ export interface ListDefinition<T> {
     readonly filters: readonly TableFilter<T>[];
     readonly sort: string;
     readonly rowKey: (row: T) => string;
+    /** The model's list it stands for (`systems`): its tabs (`tab … where state = Active` in screens.tarol). */
+    readonly read?: string;
+    /** The systems a row stands on, for "Show on map"; absent: the list has no place on the system map. */
+    readonly systemsOf?: (row: T) => readonly string[];
 }
 
 type Dimension = 'confidentiality' | 'integrity' | 'availability';
@@ -136,6 +140,8 @@ export function definitions(t: Translate, today: string): Lists {
     const systems: ListDefinition<SystemRow> = {
         key: 'systems',
         title: t('list.systems'),
+        read: 'systems',
+        systemsOf: (r) => [r.id],
         rows: systemRows,
         sort: 'name',
         rowKey: (r) => r.id,
@@ -186,6 +192,7 @@ export function definitions(t: Translate, today: string): Lists {
     const components: ListDefinition<ComponentRow> = {
         key: 'components',
         title: t('list.components'),
+        systemsOf: (r) => [r.systemId],
         rows: componentRows,
         sort: 'system',
         rowKey: (r) => r.id,
@@ -302,6 +309,7 @@ export function definitions(t: Translate, today: string): Lists {
     const stores: ListDefinition<StoreRow> = {
         key: 'stores',
         title: t('list.stores'),
+        systemsOf: (r) => [r.systemId],
         rows: storeRows,
         sort: 'confidentiality',
         rowKey: (r) => r.id,
@@ -342,6 +350,7 @@ export function definitions(t: Translate, today: string): Lists {
     const links: ListDefinition<LinkRow> = {
         key: 'links',
         title: t('list.links'),
+        read: 'links',
         rows: linkRows,
         sort: 'source',
         rowKey: (r) => r.id,
@@ -495,6 +504,7 @@ export function definitions(t: Translate, today: string): Lists {
     const certificates: ListDefinition<CertificateRow> = {
         key: 'certificates',
         title: t('list.certificates'),
+        read: 'certificates',
         rows: (s) => certificateRows(s, today),
         sort: 'expires',
         rowKey: (r) => r.id,

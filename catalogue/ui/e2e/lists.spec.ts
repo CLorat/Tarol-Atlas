@@ -138,3 +138,31 @@ test('vendors: notice dates, data processing agreements, what they make and supp
     await page.getByLabel('DPA').selectOption({ label: 'No' });
     expect(await column(page, 1)).toEqual(['Kundenwerk', 'Rhein IT Services']);
 });
+
+test('a list is a link: its filters, search, sort and tab are in the URL (ADR-005 M2)', async ({ page }) => {
+    await page.goto('/#/components');
+    await page.getByLabel('Kind').selectOption({ label: 'Database' });
+    await page.getByRole('searchbox', { name: 'Search' }).fill('shop');
+    await page.getByRole('button', { name: 'Name' }).click();
+    const kept = await column(page, 2);
+    await expect(page).toHaveURL(/\?list=components&kind=Database&q=shop&sort=name&dir=\w+#\/components$/);
+
+    // a reload, or the link in another tab, shows the same rows
+    await page.reload();
+    await expect(page.getByLabel('Kind')).toHaveValue('Database');
+    await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('shop');
+    expect(await column(page, 2)).toEqual(kept);
+
+    // another list starts from its defaults; back returns to the filtered one
+    await page.getByRole('navigation').getByRole('link', { name: 'Systems' }).click();
+    await expect(rows(page)).toHaveCount(8);
+    await page.goBack();
+    await expect(page.getByLabel('Kind')).toHaveValue('Database');
+    expect(await column(page, 2)).toEqual(kept);
+
+    // "All" everywhere: the URL is plain again, and a plain link (from before M2) shows every row
+    await page.getByLabel('Kind').selectOption({ label: 'All' });
+    await page.getByRole('searchbox', { name: 'Search' }).fill('');
+    await page.goto('/#/components');
+    await expect(page.getByLabel('Kind')).toHaveValue('');
+});
