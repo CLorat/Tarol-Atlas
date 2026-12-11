@@ -61,7 +61,8 @@ for a password. Elsewhere it needs a real authentication scheme. The store is in
 `read:packages`). After every merge to `main` it runs on the test site: [deploy/README.md](../deploy/README.md).
 
 The app is tarol-components' `ScreenApp` over the model's screens (`model/screens.tarol`): its navigation, routes, detail
-pages and command forms. It opens on the system map (`#/map`); a system's page is `#/systems/<id>` (facts, components with
+pages and command forms. It opens on the landscape map (`#/map`: every system a box with its active components inside, laid out by ELK in a web
+worker, with colour by, search, isolate, only, hide, collapse and an SVG download; `src/lib/map/`); a system's page is `#/systems/<id>` (facts, components with
 their protection needs, neighbours, history, and the system's changes in "Actions"). The lists are the catalogue's
 own, computed over a snapshot of every list: `#/systems`, `#/components`, `#/components/links`, `#/frameworks` (by major),
 `#/accounts`, `#/certificates`, `#/vendors` with the model's create buttons, and `#/stores`. The other

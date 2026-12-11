@@ -1,0 +1,9 @@
+seed, app's worker (first layout, a cold worker): 323 ms
+30 components, 39 arrows, network simplex: 42.0 ms
+30 components, 39 arrows, fast: 31.9 ms
+100 components, 121 arrows, network simplex: 114.1 ms
+100 components, 121 arrows, fast: 66.7 ms
+200 components, 277 arrows, network simplex: 496.1 ms
+200 components, 277 arrows, fast: 138.5 ms
+300 components, 429 arrows, network simplex: 2892.5 ms
+300 components, 429 arrows, fast: 236.6 ms

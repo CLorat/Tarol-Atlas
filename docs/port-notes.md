@@ -97,3 +97,16 @@ What the catalogue shows instead is in `catalogue/docs/model.md`, D-22.
 
 Earlier catalogue docs called all of these "the prototype's codes"; only the first four are. The prototype's live reload
 had no counterpart to drop: the catalogue's push existed only for its findings (`landscape.findings-changed`).
+
+## The catalogue's landscape map (ADR-005 M4, 2026-12-11)
+
+The catalogue's map (`catalogue/ui/src/lib/map/`) is its own diagram (O-7 b), built on the prototype viewer's way of drawing
+(ELK layered in a web worker, orthogonal routes, wheel zoom and drag pan, SVG export), not a port of it:
+
+| Prototype / Atlas viewer | Catalogue map | Why |
+|---|---|---|
+| zones, hosts and nested elements as containers | systems as containers with their active components | the catalogue's model has no zones or hosts yet (O-5) |
+| an edge ends at an interface (a port) | an arrow ends at the component; the arrows as a list name the links | ports come with V2 (M5) |
+| colour by kind or C, I or A | colour by lifecycle, kind, C, I or A, as a stripe with a legend | the catalogue has lifecycles; a stripe keeps the text readable |
+| large-graph switch at 600 edges | at 150 arrows (`LARGE_ARROWS`) | measured in Chromium on nested systems: network simplex 113 ms at 121 arrows, 496 ms at 277, 2.9 s at 429; the fast settings 237 ms at 429 (`docs/adr/005/layout-chromium.txt`) |
+| findings and risks on the boxes | none | catalogue D-22 |

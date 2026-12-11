@@ -1,0 +1,184 @@
+// The landscape map's content (ADR-005 §3 V1): every system a container with its active components inside, an arrow per
+// pair of drawn boxes for the active links between active components. What is drawn follows the view: systems shown only,
+// hidden or collapsed (a collapsed system is one box with its count, its arrows merged), and an isolated box with the
+// boxes within n links of it. Pure and deterministic: systems and components by name, arrows by their ends' names.
+import type { ComponentKind, LinkKind, ProtectionNeed, SoftwareSystemState } from '../api';
+import { componentRows, type Snapshot } from '../landscape';
+
+/** What a person chose to see. Isolate wins over only, only over hidden. */
+export interface MapView {
+    /** Systems not drawn. */
+    readonly hidden: ReadonlySet<string>;
+    /** When not empty: only these systems are drawn. */
+    readonly only: ReadonlySet<string>;
+    /** Systems drawn as one box. */
+    readonly collapsed: ReadonlySet<string>;
+    /** A component or system and the components within `hops` links of it, either way. */
+    readonly isolate?: { readonly id: string; readonly hops: number } | undefined;
+}
+
+export const emptyView: MapView = { hidden: new Set(), only: new Set(), collapsed: new Set() };
+
+export interface Needs {
+    readonly confidentiality: ProtectionNeed;
+    readonly integrity: ProtectionNeed;
+    readonly availability: ProtectionNeed;
+}
+
+export interface MapComponent extends Needs {
+    readonly id: string;
+    readonly name: string;
+    readonly kind: ComponentKind;
+    readonly system: string;
+}
+
+export interface MapSystem extends Needs {
+    readonly id: string;
+    readonly name: string;
+    readonly state: SoftwareSystemState;
+    /** The components drawn inside it, by name; none when it is collapsed. */
+    readonly components: readonly MapComponent[];
+    /** Its active components, drawn or not. */
+    readonly total: number;
+    readonly collapsed: boolean;
+}
+
+/** The links an arrow stands for, as `source → target (kind)` with the components' names. */
+export interface MapLink {
+    readonly id: string;
+    readonly source: string;
+    readonly target: string;
+    readonly kind: LinkKind;
+}
+
+export interface MapArrow {
+    /** `<source box>><target box>`. */
+    readonly id: string;
+    /** A component's id, or a collapsed system's. */
+    readonly source: string;
+    readonly target: string;
+    readonly links: readonly MapLink[];
+}
+
+export interface LandscapeGraph {
+    readonly systems: readonly MapSystem[];
+    readonly arrows: readonly MapArrow[];
+}
+
+const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
+
+/** The boxes within `hops` links of `id` (a component, or a system's components), following links either way. */
+export function neighbourhood(
+    components: readonly { readonly id: string; readonly system: string }[],
+    links: readonly { readonly source: string; readonly target: string }[],
+    id: string,
+    hops: number,
+): Set<string> {
+    const near = new Map<string, string[]>();
+    for (const l of links) {
+        near.set(l.source, [...(near.get(l.source) ?? []), l.target]);
+        near.set(l.target, [...(near.get(l.target) ?? []), l.source]);
+    }
+    let frontier = components.filter((c) => c.id === id || c.system === id).map((c) => c.id);
+    const seen = new Set(frontier);
+    for (let i = 0; i < hops && frontier.length > 0; i++) {
+        const next: string[] = [];
+        for (const c of frontier)
+            for (const n of near.get(c) ?? [])
+                if (!seen.has(n)) {
+                    seen.add(n);
+                    next.push(n);
+                }
+        frontier = next;
+    }
+    return seen;
+}
+
+/** The map of the landscape for a view. */
+export function landscapeGraph(s: Snapshot, view: MapView = emptyView): LandscapeGraph {
+    const rows = componentRows(s).filter((c) => c.state === 'Active');
+    const active = new Map(rows.map((c) => [c.id, c]));
+    const links = s.links.filter((l) => l.state === 'Active' && active.has(l.source) && active.has(l.target));
+    const names = new Map(rows.map((c) => [c.id, c.name]));
+
+    const isolated = view.isolate
+        ? neighbourhood(
+              rows.map((c) => ({ id: c.id, system: c.systemId })),
+              links,
+              view.isolate.id,
+              view.isolate.hops,
+          )
+        : undefined;
+    const systemShown = (id: string): boolean => {
+        if (isolated) return id === view.isolate?.id || rows.some((c) => c.systemId === id && isolated.has(c.id));
+        return view.only.size > 0 ? view.only.has(id) : !view.hidden.has(id);
+    };
+    const componentShown = (id: string, system: string): boolean => systemShown(system) && (isolated?.has(id) ?? true);
+
+    const systems: MapSystem[] = [...s.systems]
+        .filter((x) => systemShown(x.id))
+        .sort((a, b) => byText(a.name, b.name))
+        .map((x) => {
+            const own = rows.filter((c) => c.systemId === x.id);
+            const collapsed = view.collapsed.has(x.id);
+            return {
+                id: x.id,
+                name: x.name,
+                state: x.state,
+                confidentiality: x.confidentiality,
+                integrity: x.integrity,
+                availability: x.availability,
+                total: own.length,
+                collapsed,
+                components: collapsed
+                    ? []
+                    : own
+                          .filter((c) => componentShown(c.id, x.id))
+                          .sort((a, b) => byText(a.name, b.name))
+                          .map((c) => ({
+                              id: c.id,
+                              name: c.name,
+                              kind: c.kind,
+                              system: x.id,
+                              confidentiality: c.protection.confidentiality.need,
+                              integrity: c.protection.integrity.need,
+                              availability: c.protection.availability.need,
+                          })),
+            };
+        });
+
+    // a link's ends as drawn: the component, its collapsed system, or nothing
+    const drawnSystems = new Map(systems.map((x) => [x.id, x]));
+    const box = (component: string): string | undefined => {
+        const c = active.get(component);
+        const x = c ? drawnSystems.get(c.systemId) : undefined;
+        if (!c || !x) return undefined;
+        if (x.collapsed) return isolated && !isolated.has(component) ? undefined : x.id;
+        return x.components.some((m) => m.id === component) ? component : undefined;
+    };
+    const arrows = new Map<string, { id: string; source: string; target: string; links: MapLink[] }>();
+    for (const l of links) {
+        const source = box(l.source);
+        const target = box(l.target);
+        if (!source || !target || source === target) continue;
+        const id = `${source}>${target}`;
+        const arrow = arrows.get(id) ?? { id, source, target, links: [] };
+        arrow.links.push({
+            id: l.id,
+            source: names.get(l.source) ?? l.source,
+            target: names.get(l.target) ?? l.target,
+            kind: l.kind,
+        });
+        arrows.set(id, arrow);
+    }
+    const label = (id: string): string => drawnSystems.get(id)?.name ?? names.get(id) ?? id;
+    return {
+        systems,
+        arrows: [...arrows.values()]
+            .map((a) => ({
+                ...a,
+                links: a.links.sort((x, y) => byText(`${x.source}>${x.target}`, `${y.source}>${y.target}`)),
+            }))
+            .sort((a, b) => byText(`${label(a.source)}>${label(a.target)}`, `${label(b.source)}>${label(b.target)}`)),
+    };
+}

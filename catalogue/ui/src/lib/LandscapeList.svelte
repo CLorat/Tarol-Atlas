@@ -50,7 +50,7 @@
             history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`);
     });
 
-    // the map highlights the systems of the rows shown (SystemMap reads `show=map`)
+    // the map highlights the systems of the rows shown (LandscapeMap reads `show=map`)
     function showOnMap(e: MouseEvent): void {
         e.preventDefault();
         const query = writeState(definition, current, true);

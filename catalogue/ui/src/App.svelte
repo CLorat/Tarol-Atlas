@@ -15,11 +15,11 @@
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
+    import LandscapeMap from './lib/map/LandscapeMap.svelte';
     import NavIcon from './lib/NavIcon.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
     import SystemDetail from './lib/SystemDetail.svelte';
-    import SystemMap from './lib/SystemMap.svelte';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
@@ -148,7 +148,7 @@
 {#snippet certificates()}{@render list(certificateList, 'certificates')}{/snippet}
 {#snippet vendors()}{@render list(vendorList, 'vendors')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
-{#snippet mapPage(s: Snapshot)}<SystemMap snapshot={s} {t} {lists} />{/snippet}
+{#snippet mapPage(s: Snapshot)}<LandscapeMap snapshot={s} {t} {lists} />{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
     {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}

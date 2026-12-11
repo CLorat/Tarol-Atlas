@@ -35,4 +35,16 @@
     --atlas-cia-high: #b45309;
     --atlas-cia-very-high: #dc2626;
     --atlas-canvas: #f8fafc;
+
+    /* the map's "colour by" (a box's stripe and the legend; Atlas's KIND_COLOR, every one at least 3:1 on white) */
+    --atlas-kind-webapp: #2563eb;
+    --atlas-kind-service: #1e40af;
+    --atlas-kind-database: #7c3aed;
+    --atlas-kind-share: #b45309;
+    --atlas-kind-queue: #6d28d9;
+    --atlas-kind-external: #78716c;
+    --atlas-state-planned: #0369a1;
+    --atlas-state-live: #15803d;
+    --atlas-state-retiring: #b45309;
+    --atlas-state-retired: #64748b;
 }

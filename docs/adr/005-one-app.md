@@ -134,6 +134,11 @@ containers *and* ports, and Atlas's port of it is already tested against the pro
 worker's 346 kB brotli is the price; it is cached and lazy. The own layout stays for small graphs that need no containers
 (a related list's mini-map).
 
+*Measured in M4, in Chromium* (the app's `toElk` on generated landscapes, `elk.bundled` in the page, minimum of 5 runs;
+[005/layout-chromium.txt](005/layout-chromium.txt), `BENCH=1 pnpm e2e layout-bench` in `catalogue/ui`) **[verified]**:
+network simplex 42 ms at 39 arrows, 114 ms at 121, 496 ms at 277, 2893 ms at 429; the fast settings 32, 67, 139 and 237 ms.
+The threshold stays at **150 arrows**. The seed's first layout in the app's worker, cold, is 323 ms.
+
 **Where it belongs.** tarol-components' `Graph` draws flat boxes and has its own layout (upstream suggestion Svelte 12:
 "Graph nodes have no ports"). The app needs compound nodes, ports, a pluggable layout engine (`layout: (graph) =>
 Promise<placed>`), wheel zoom and drag pan, dim/highlight and SVG export. Two options (O-7):
