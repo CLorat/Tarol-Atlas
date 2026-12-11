@@ -2,7 +2,8 @@
   @component
   The landscape map (ADR-005 §3 V1, step M4): every system a container with its active components, an arrow for the active
   links between them, laid out by ELK in a web worker (loaded with this page only). Colour by lifecycle, kind, C, I or A; a
-  search fades what doesn't match; a selected box can be isolated with what is within n links, its system shown alone,
+  search fades what doesn't match; a selected box can be isolated with what is within n links (either way, what it needs or
+  what needs it: V3, also from the URL `?isolate=…&follow=…&hops=…`), its system shown alone,
   hidden or collapsed; zoom, pan, fit and an SVG download; the arrows as a list. Opened from a list's "Show on map"
   (`?list=…&show=map`), it fades every system no row of that list stands on.
 -->
@@ -12,10 +13,11 @@
     import { untrack } from 'svelte';
     import type { Snapshot } from '../landscape';
     import type { ListDefinition, Lists } from '../lists';
-    import { keptRows, readState, shownList, withoutShow } from '../url-state';
+    import { isolationOf, keptRows, readState, shownList, withoutIsolation, withoutShow } from '../url-state';
     import { colourings, legend, type ColourBy } from './colour';
-    import { layOut, type CanvasApi, type LayoutEngine, type Placed } from './elk-layout';
-    import { emptyView, landscapeGraph, type MapView } from './landscape-graph';
+    import type { CanvasApi } from './elk-layout';
+    import { directions, emptyView, landscapeGraph, type Direction, type MapView } from './landscape-graph';
+    import { LayoutRunner } from './layout-runner.svelte';
     import MapCanvas from './MapCanvas.svelte';
     import { downloadSvg } from './svg-export';
 
@@ -28,45 +30,26 @@
     const { snapshot, t, lists }: Props = $props();
     const ctx = getScreenContext();
 
-    let view = $state.raw<MapView>(emptyView);
+    // a box isolated by the URL (V3, e.g. a system page's "What needs it"), read once
+    const asked = isolationOf(location.search);
+    let view = $state.raw<MapView>(asked ? { ...emptyView, isolate: asked } : emptyView);
     let colourBy = $state<ColourBy>('lifecycle');
     let search = $state<string | null>('');
-    let selected = $state<string | undefined>(undefined);
-    let hops = $state<'1' | '2' | '3'>('1');
+    let selected = $state<string | undefined>(asked?.id);
+    let hops = $state<'1' | '2' | '3' | 'all'>(
+        asked ? (asked.hops === Infinity ? 'all' : (String(asked.hops) as '1' | '2' | '3')) : '1',
+    );
+    let follow = $state<Direction>(asked?.direction ?? 'both');
     const graph = $derived(landscapeGraph(snapshot, view));
 
-    // the layout: the worker is made on the first one (a dynamic import, its own chunk); a newer layout replaces an older one
-    let engine: (LayoutEngine & { abort(): void }) | undefined;
-    let placed = $state.raw<Placed | undefined>(undefined);
-    let laying = $state(false);
-    let failed = $state(false);
-    let ms = $state<number | undefined>(undefined);
-    let run = 0;
+    // the layout, in a worker made on the first one; a newer layout replaces an older one
+    const layout = new LayoutRunner();
     $effect(() => {
-        const g = graph;
-        const mine = ++run;
-        laying = true;
-        void (async () => {
-            try {
-                if (!engine) {
-                    const { WorkerLayout } = await import('./elk-worker');
-                    engine ??= new WorkerLayout();
-                }
-                engine.abort();
-                const start = performance.now();
-                const p = await layOut(g, engine);
-                if (mine !== run) return;
-                ms = performance.now() - start;
-                placed = p;
-                failed = false;
-            } catch {
-                if (mine === run) failed = true;
-            } finally {
-                if (mine === run) laying = false;
-            }
-        })();
+        void layout.run(graph);
     });
-    $effect(() => () => engine?.abort());
+    $effect(() => () => {
+        layout.stop();
+    });
 
     // the list whose rows the map highlights (M2), read once from the URL; "Show all" forgets it
     const shownKey = shownList(location.search);
@@ -117,7 +100,7 @@
     });
     const without = (set: ReadonlySet<string>, id: string): Set<string> => new Set([...set].filter((v) => v !== id));
     const isolate = (id: string): void => {
-        view = { ...view, isolate: { id, hops: Number(hops) } };
+        view = { ...view, isolate: { id, hops: hops === 'all' ? Infinity : Number(hops), direction: follow } };
     };
     const only = (system: string): void => {
         view = { ...view, isolate: undefined, only: new Set([system]), hidden: without(view.hidden, system) };
@@ -160,11 +143,37 @@
     const reset = (): void => {
         view = emptyView;
         selected = undefined;
+        // the URL's isolation is gone too, so a reload shows everything
+        history.replaceState(
+            history.state,
+            '',
+            `${location.pathname}${withoutIsolation(location.search)}${location.hash}`,
+        );
     };
 
     let canvas: CanvasApi | undefined = $state();
     const names = $derived(new Map([...systemOf.values()].map((x) => [x.id, x.name])));
     const boxName = (id: string): string => components.get(id)?.name ?? names.get(id) ?? id;
+    // the counts, what the search found and what is isolated, in one line
+    const statusText = $derived(
+        [
+            t('map.counts', {
+                systems: graph.systems.length,
+                components: components.size,
+                arrows: graph.arrows.length,
+            }),
+            ...(matches === undefined ? [] : [t('map.matches', { count: matches })]),
+            ...(view.isolate
+                ? [
+                      t(`map.isolated.${view.isolate.direction ?? 'both'}`, {
+                          name: boxName(view.isolate.id),
+                          hops: view.isolate.hops === Infinity ? t('map.anyNumber') : view.isolate.hops,
+                      }),
+                  ]
+                : []),
+        ].join(' · '),
+    );
+
     const sortedSystems = $derived([...snapshot.systems].sort((a, b) => a.name.localeCompare(b.name, 'en')));
 </script>
 
@@ -218,10 +227,10 @@
             </Button>
             <Button
                 variant="secondary"
-                disabled={!placed}
+                disabled={!layout.placed}
                 onclick={() => {
                     const svg = canvas?.svg();
-                    if (svg && placed) downloadSvg(svg, placed, 'landscape-map');
+                    if (svg && layout.placed) downloadSvg(svg, layout.placed, 'landscape-map');
                 }}
             >
                 {t('map.download')}
@@ -230,19 +239,13 @@
         </div>
     </div>
 
-    <p class="status" aria-live="polite" data-layout-ms={ms === undefined ? undefined : Math.round(ms)}>
-        {#if failed}
+    <p class="status" aria-live="polite" data-layout-ms={layout.ms === undefined ? undefined : Math.round(layout.ms)}>
+        {#if layout.failed}
             <span role="alert">{t('map.failed')}</span>
-        {:else if laying && !placed}
+        {:else if layout.laying && !layout.placed}
             {t('map.laying')}
         {:else}
-            {t('map.counts', {
-                systems: graph.systems.length,
-                components: components.size,
-                arrows: graph.arrows.length,
-            })}{#if matches !== undefined}
-                · {t('map.matches', { count: matches })}{/if}{#if view.isolate}
-                · {t('map.isolated', { name: boxName(view.isolate.id), hops: view.isolate.hops })}{/if}
+            {statusText}
         {/if}
     </p>
 
@@ -258,11 +261,22 @@
                     { value: '1', label: '1' },
                     { value: '2', label: '2' },
                     { value: '3', label: '3' },
+                    { value: 'all', label: t('map.allHops') },
                 ]}
                 bind:value={
                     () => hops,
                     (v) => {
                         hops = v;
+                    }
+                }
+            />
+            <Select
+                label={t('map.follow')}
+                options={directions.map((d) => ({ value: d, label: t(`map.follow.${d}`) }))}
+                bind:value={
+                    () => follow,
+                    (v) => {
+                        follow = v;
                     }
                 }
             />
@@ -302,22 +316,23 @@
     {/if}
 
     <figure aria-label={t('map.title')}>
-        {#if placed}
+        {#if layout.placed}
             <MapCanvas
                 bind:this={canvas}
                 {graph}
-                {placed}
+                placed={layout.placed}
                 {colourBy}
                 {selected}
                 {dimmed}
                 {t}
                 caption={t('map.title')}
+                keys="map-keys"
                 onselect={(id: string | undefined) => {
                     selected = id;
                 }}
             />
         {:else}
-            <div class="placeholder" aria-busy={laying}></div>
+            <div class="placeholder" aria-busy={layout.laying}></div>
         {/if}
         <p id="map-keys" class="keys">{t('map.keys')}</p>
     </figure>

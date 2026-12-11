@@ -5,10 +5,13 @@ import type { Snapshot } from './landscape';
 import { definitions, type ListDefinition } from './lists';
 import {
     initialState,
+    isolationOf,
+    isolationQuery,
     keptRows,
     readState,
     reserved,
     shownList,
+    withoutIsolation,
     withoutShow,
     writeState,
     type ListState,
@@ -88,5 +91,26 @@ describe('the rows a list keeps', () => {
     it("keeps a tab's values and ignores a chosen value of the filter it fixes", () => {
         const tabs = [{ key: 'stores', label: 'x', query: { kind: ['Database', 'Share'] } }];
         expect(kept({ tab: 'stores', chosen: { kind: 'Webapp' } }, tabs as never)).toEqual(['db', 'files']);
+    });
+});
+
+describe("the map's isolation in the URL (V3)", () => {
+    it('reads a box, the direction and the hops, all of them as Infinity', () => {
+        expect(isolationOf(isolationQuery('db', 'neededBy', Infinity))).toEqual({
+            id: 'db',
+            hops: Infinity,
+            direction: 'neededBy',
+        });
+        expect(isolationOf('?isolate=db&follow=needs&hops=2')).toEqual({ id: 'db', hops: 2, direction: 'needs' });
+    });
+    it('falls back to one link either way, and to nothing without a box', () => {
+        expect(isolationOf('?isolate=db&follow=sideways&hops=9')).toEqual({ id: 'db', hops: 1, direction: 'both' });
+        expect(isolationOf('?follow=needs')).toBeUndefined();
+    });
+    it("forgets the isolation and keeps a list's state", () => {
+        expect(withoutIsolation('?list=components&kind=Database&isolate=db&follow=needs&hops=all')).toBe(
+            '?list=components&kind=Database',
+        );
+        expect(withoutIsolation('?isolate=db')).toBe('');
     });
 });
