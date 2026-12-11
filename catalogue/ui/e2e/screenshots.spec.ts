@@ -31,7 +31,7 @@ for (const [path, name] of [
 
 test('map', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('figure', { name: 'System map' }).getByRole('link').first()).toBeVisible();
+    await expect(page.locator('g.component').first()).toBeVisible();
     await page.screenshot({ path: join(out, 'map.png') });
 });
 
@@ -42,10 +42,8 @@ for (const [system, name] of [
 ] as const) {
     test(`detail ${system}`, async ({ page }) => {
         await page.goto('/');
-        await page
-            .getByRole('figure', { name: 'System map' })
-            .getByRole('link', { name: new RegExp(`^${system}`) })
-            .click();
+        await page.locator('g.system', { hasText: system }).first().locator('text.title').click();
+        await page.getByRole('link', { name: 'Open its page' }).click();
         await expect(page.getByRole('heading', { name: system, level: 1 })).toBeVisible();
         await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
     });
@@ -105,6 +103,7 @@ test('global search: the hits of one box over the landscape', async ({ page }) =
 test("a list's rows on the map: the systems with very high availability", async ({ page }) => {
     await page.goto('/?list=systems&availability=VeryHigh&show=map#/map');
     await expect(page.getByRole('status').filter({ hasText: 'Highlighted' })).toBeVisible();
+    await expect(page.locator('g.component').first()).toBeVisible();
     await page.screenshot({ path: join(out, 'map-from-list.png') });
 });
 
