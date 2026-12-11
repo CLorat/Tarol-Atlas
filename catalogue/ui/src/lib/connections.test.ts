@@ -13,7 +13,6 @@ const s: Snapshot = {
         offered('pay', 'admin'),
         offered('wms', 'https'),
     ],
-    reported: [],
     accounts: [],
     certificates: [],
     vendors: [],

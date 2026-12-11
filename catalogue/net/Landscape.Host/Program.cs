@@ -3,7 +3,6 @@ using Landscape.Host;
 using Tarol.Audit;
 using Tarol.Changes;
 using Tarol.Changes.AspNetCore;
-using Tarol.Messaging.SignalR;
 using Tarol.Queries;
 using Tarol.Search;
 using Tarol.Security;
@@ -20,22 +19,12 @@ var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new 
     // the history of every item: each event of the four aggregates, field by field (in memory like the store)
     .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>())
     .UseInMemoryAudit()
-    // the findings of the model (model/findings.tarol), read at query time; today is UTC, as the UI reads it
-    .AddFindings(f => f.Add(LandscapeFindings.Rules))
     // one search box over the landscape: the model's searchable aggregates (LandscapeSearch), in memory like the store
     .AddSearch(s => s.AddLandscape())
     .UseInMemorySearch()
     .AddSecurity(roles => { })
     .AddEndpoints();
 builder.Services.AddLandscapeRules();
-// findings changed, pushed to the browser (landscape.findings-changed, at most once a second per tenant) when a list a
-// finding reads was written: the app reads the landscape again without a reload. It carries no row data, so every signed-in
-// user may subscribe.
-builder.Services.AddUiEvents("landscape", LandscapeJson.Default, e =>
-{
-    e.FindingsChanged();
-    e.Rules.Subscribe("landscape.findings-changed");
-});
 builder.Services.AddCatalogueSignIn(builder.Environment, builder.Configuration);
 // the history: who may read the landscape may read how it came to be (the model's roles have no policy of their own yet)
 builder.Services.AddAuthorization(o => o.AddPolicy("history", p => p.RequireRole("viewer", "editor")));
@@ -53,9 +42,7 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.MapModules();
 app.MapTarolMe("/api/me");
-app.MapTarolFindings("/api/findings");
 app.MapTarolSearch("/api/search");
-app.MapMessageHub();
 // not in the OpenAPI document (a RequestDelegate endpoint): the app reads it untyped, see ui/src/lib/history.ts
 app.MapAudit("/api/history", "history");
 

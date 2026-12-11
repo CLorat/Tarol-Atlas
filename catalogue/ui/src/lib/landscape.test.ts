@@ -4,7 +4,6 @@ import { componentRows, majorRows, storeRows, support, systemRows, type Snapshot
 
 const snapshot: Snapshot = {
     interfaces: [],
-    reported: [],
     accounts: [],
     certificates: [],
     vendors: [],
@@ -184,7 +183,6 @@ describe('protection needs along chains of links (D-11)', () => {
     // A (availability very high) -> B's service -> B's database; B itself needs little
     const chain: Snapshot = {
         interfaces: [],
-        reported: [],
         accounts: [],
         certificates: [],
         vendors: [],

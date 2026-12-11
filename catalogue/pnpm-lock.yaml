@@ -9,16 +9,16 @@ importers:
   .:
     devDependencies:
       '@clorat/tarol':
-        specifier: 0.1.0-preview.20
-        version: 0.1.0-preview.20
+        specifier: 0.1.0-preview.23
+        version: 0.1.0-preview.23
 
 packages:
 
-  '@clorat/tarol@0.1.0-preview.20':
-    resolution: {integrity: sha512-+YgfXprzxV+UszEKZ67C3TXZih+IdaUicNMAzUgSQxZgvO8WSTn6P3aEniQgoKLdtZ86FEaxd5JNZu94aZoRVw==, tarball: https://npm.pkg.github.com/download/@clorat/tarol/0.1.0-preview.20/86c5bff8c42fbe6db2a3f227b22b82b8da4a7dfa}
+  '@clorat/tarol@0.1.0-preview.23':
+    resolution: {integrity: sha512-F/3QYp+rl/NaTSszk4sGzaP+EsxrxjzfXIObZPC+1pfs77NOGLKmr95j0SLWEfZnkqKmdaAKNxPhbvskgNrg3A==, tarball: https://npm.pkg.github.com/download/@clorat/tarol/0.1.0-preview.23/63dcbe15618bcf84119fa5eb9a87cedff2bdfb2d}
     engines: {node: '>=22'}
     hasBin: true
 
 snapshots:
 
-  '@clorat/tarol@0.1.0-preview.20': {}
+  '@clorat/tarol@0.1.0-preview.23': {}

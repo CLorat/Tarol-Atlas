@@ -16,7 +16,6 @@ import type {
     ProtectionNeed,
     SoftwareSystemState,
     SystemsRow,
-    TarolFindingsRow,
     VendorsRow,
 } from './api';
 
@@ -31,8 +30,6 @@ export interface Snapshot {
     readonly accounts: readonly AccountsRow[];
     readonly certificates: readonly CertificatesRow[];
     readonly vendors: readonly VendorsRow[];
-    /** The findings the server reports (`GET /api/findings`, `model/findings.tarol`); findings.ts adds the rest. */
-    readonly reported: readonly TarolFindingsRow[];
 }
 
 /** One end of a link, as a list shows it. */

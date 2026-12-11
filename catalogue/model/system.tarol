@@ -27,7 +27,7 @@ aggregate SoftwareSystem {
   states en "Lifecycle" de "Lebenszyklus"
     Planned initial en "Planned" de "Geplant",
     Live en "Live" de "In Betrieb",
-    Retiring en "Retiring" de "Wird abgelöst",
+    Retiring en "Sunset" de "Auslaufend",
     Retired en "Retired" de "Abgelöst"
 
   /// A name names one system, whatever its case, and stays taken when the system is retired: its history still uses it (D-13).
@@ -62,6 +62,7 @@ aggregate SoftwareSystem {
 
   frozen in Retired raises SystemRetired
   error SystemRetired conflict en "The system is retired; it can't be changed." de "Das System ist abgelöst und kann nicht mehr geändert werden."
+  error ComponentsActive conflict en "Components of the system are still active; decommission them first." de "Komponenten des Systems sind noch aktiv; nehmen Sie sie zuerst außer Betrieb."
   error NameTaken conflict en "Another system has this name." de "Ein anderes System hat diesen Namen."
   error DocumentationLinkExists conflict en "The system already links to this address." de "Das System verweist schon auf diese Adresse."
 }
@@ -107,15 +108,20 @@ command PutSystemLive on SoftwareSystem {
   emits WentLive { }
 }
 
-/// A replacement is under way: the system still runs, but nothing new should depend on it.
+/// Sunset (owner, 2026-12-10): the system keeps running and keeps everything, but nothing new should depend on it; it is
+/// retired once its components are decommissioned.
 command StartRetiringSystem on SoftwareSystem {
+  label en "Start sunset" de "Auslaufen lassen"
   transitions Live -> Retiring
   emits RetirementStarted { }
 }
 
-/// The system is switched off (or a plan is dropped). Its components are reported until they are decommissioned.
+/// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first, and it is retired
+/// once none of its components is active (D-21; the count is read from the Components list, so a component decommissioned
+/// a moment ago may still count).
 command RetireSystem on SoftwareSystem {
-  transitions Planned, Live, Retiring -> Retired
+  transitions Planned, Retiring -> Retired
+  guard componentsDecommissioned: not any(Components where system == this and state == Active) raises ComponentsActive
   emits Retired { }
 }
 

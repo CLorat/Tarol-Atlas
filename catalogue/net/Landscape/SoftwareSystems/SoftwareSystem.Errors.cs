@@ -7,6 +7,9 @@ public static class SoftwareSystemErrors
     /// <summary>The system is retired; it can't be changed.</summary>
     public const string SystemRetired = "SoftwareSystem.SystemRetired";
 
+    /// <summary>Components of the system are still active; decommission them first.</summary>
+    public const string ComponentsActive = "SoftwareSystem.ComponentsActive";
+
     /// <summary>Another system has this name.</summary>
     public const string NameTaken = "SoftwareSystem.NameTaken";
 

@@ -62,7 +62,10 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
         return Raise(new WentLive());
     }
 
-    /// <summary>A replacement is under way: the system still runs, but nothing new should depend on it.</summary>
+    /// <summary>
+    /// Sunset (owner, 2026-12-10): the system keeps running and keeps everything, but nothing new should depend on it; it is
+    /// retired once its components are decommissioned.
+    /// </summary>
     public Result StartRetiringSystem()
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
@@ -70,11 +73,16 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
         return Raise(new RetirementStarted());
     }
 
-    /// <summary>The system is switched off (or a plan is dropped). Its components are reported until they are decommissioned.</summary>
-    public Result RetireSystem()
+    /// <summary>
+    /// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first, and it is retired
+    /// once none of its components is active (D-21; the count is read from the Components list, so a component decommissioned
+    /// a moment ago may still count).
+    /// </summary>
+    public Result RetireSystem(long componentsCount)
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(SoftwareSystemState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (componentsCount > 0) return Error.Conflict(SoftwareSystemErrors.ComponentsActive);
         return Raise(new Retired());
     }
 

@@ -54,6 +54,7 @@ deliberate difference.
 | File layout | free; the example is one file per topic | still free; the recommended layout is one file per app, server and vendor ([language/layout.md](language/layout.md)), `atlas split` moves a landscape into it, the editor follows it; the example is split | the owner's request: someone reading only the repository finds every app and server by name |
 | Unnamed connection ids | `from->to#N`, numbered in load order | the same; the impact analysis compares them as `from->to` (`from->to (2)` for the second), and the parity, CSV and API tests compare them without `#N` and the rows sorted, because splitting the example into more files changed the load order | an added file or connection must not show every later connection as changed |
 | Impact of nested values | – (no impact analysis) | a changed nested value is listed per field (`contract.ends`, `cia.c`), not as JSON | readable pull request descriptions |
+| Catalogue wording of `component-of-retiring-system`, `link-to-retiring` | "retiring" | "in sunset" until D-22; both codes are dropped from the catalogue since (below) | the owner calls the state Sunset (catalogue D-19) |
 
 ## Viewer differences
 
@@ -74,3 +75,25 @@ deliberate difference.
 | Status colours as text | the palette colour | `readable()`: darkened to 4.5:1 where it is text; strokes and fills unchanged | WCAG AA contrast |
 | Large diagrams | the same ELK settings at any size, on the main thread (37 s for 500 elements / 2000 connections, the page frozen) | above 600 edges ELK's fast settings and no space for edge labels; ELK in a web worker | the performance target (< 3 s) |
 | ELK failure | an error | one retry without port constraints (works around an elkjs 0.12.2 crash in vertical layouts of large graphs), and a note | the picture is more useful than an error |
+
+## The catalogue reports no findings (catalogue D-22, 2026-12-10)
+
+The owner doesn't want findings in the catalogue (`catalogue/`). Its 26 codes are dropped there; the Atlas analysis engine
+(`src/Tarol.Atlas.Analysis`) and `atlas check` keep every code of [language/findings.md](language/findings.md) unchanged.
+What the catalogue shows instead is in `catalogue/docs/model.md`, D-22.
+
+| Code (catalogue) | Severity there | In the prototype and the Atlas engine | What the catalogue shows instead |
+|---|---|---|---|
+| `contract-expired` | warning | yes, same code and meaning | the contract's end in the Vendors list |
+| `contract-notice` | warning | yes (`NoticeDays` 90, calendar months) | "Give notice by" in the Vendors list |
+| `vendor-without-dpa` | warning | yes | the DPA column and filter of the Vendors list |
+| `saas-without-vendor` | warning | yes | an external component's vendor (Components) and its system's vendors (Systems) |
+| `component-of-retired-system`, `component-of-retiring-system`, `link-to-retired`, `link-to-retiring`, `link-of-decommissioned`, `link-to-removed-interface` | warning / info | no: the catalogue's own, from its lifecycles; the prototype has no lifecycle | the states in the lists, the Sunset tab; D-21 refuses retiring a system with active components |
+| `major-out-of-support`, `major-support-ending`, `unknown-major` | warning / info / error | no (the prototype has no frameworks) | the frameworks-by-major list's Support column, filter and sort |
+| `unused-database`, `unused-share`, `database-without-engine`, `interface-unused` | warning / info | no | the "needed by" columns and related lists |
+| `account-rotation-overdue`, `account-unused`, `shared-account`, `link-with-disabled-account`, `account-kind-mismatch` | warning / info | no (the prototype has no accounts) | the Accounts list: rotation due, used by, state |
+| `certificate-expired`, `certificate-expiring`, `certificate-unused` | error / warning / info | no (the prototype has no certificates) | the Certificates list's expiry, coloured, and its "In use" tab |
+| `vendor-former` | warning | no | the vendor's state in the Vendors list |
+
+Earlier catalogue docs called all of these "the prototype's codes"; only the first four are. The prototype's live reload
+had no counterpart to drop: the catalogue's push existed only for its findings (`landscape.findings-changed`).

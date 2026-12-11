@@ -8,8 +8,8 @@ screen SystemsScreen {
   title en "Systems" de "Systeme"
   navigation group "Landscape" en "Landscape" de "Landschaft"
   shows Systems, SystemDetails
-  // What is being replaced: nothing new should come to depend on it.
-  tab "retiring" Systems where state = Retiring en "Retiring" de "Wird abgelöst"
+  // In sunset: still running, but nothing new should come to depend on it.
+  tab "retiring" Systems where state = Retiring en "Sunset" de "Auslaufend"
   actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
     StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors
 }

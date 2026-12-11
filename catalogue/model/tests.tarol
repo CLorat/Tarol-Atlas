@@ -16,6 +16,35 @@ test NoRetiringBeforeLive {
   then error "SoftwareSystemState.NotAllowed"
 }
 
+/// A live system is retired through sunset, not directly (D-20).
+test LiveSystemRetiresThroughSunset {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik
+  given PutSystemLive by erik
+  when RetireSystem by erik
+  then error "SoftwareSystemState.NotAllowed"
+}
+
+/// A system in sunset is not retired while one of its components is active (D-21).
+test ActiveComponentKeepsSystemInSunset {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PutSystemLive on shop by erik
+  given StartRetiringSystem on shop by erik
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  when RetireSystem on shop by erik
+  then error SoftwareSystem.ComponentsActive
+}
+
+/// Once its components are decommissioned, the system is retired (D-21).
+test SystemRetiresOnceComponentsDecommissioned {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PutSystemLive on shop by erik
+  given StartRetiringSystem on shop by erik
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given DecommissionComponent on db by erik
+  when RetireSystem on shop by erik
+  then state Retired of shop
+}
+
 /// A retired system is history: it is not renamed.
 test RetiredSystemIsNotChanged {
   given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
@@ -325,81 +354,6 @@ test SystemNamesItsVendors {
   when SetSystemVendors { vendor <- oracle supportBy <- [rhein] } on erp by erik
   then emits VendorsSet { vendor <- oracle }
 }
-/// A link to a component of a system that retires: info while it retires, a warning once it is retired (two references away).
-test FindingLinkToRetired {
-  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
-  given PlanSystem { name <- "ERP" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> erp
-  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddComponent { system <- erp name <- "erp-db" kind <- Database } by erik -> db
-  given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
-  given AddLink { source <- api interface <- dbAt kind <- Reads } by erik -> link
-  given PutSystemLive on erp by erik
-  then no finding link-to-retiring on link
-  given StartRetiringSystem on erp by erik
-  then finding link-to-retiring on link
-  then no finding link-to-retired on link
-  given RetireSystem on erp by erik
-  then finding link-to-retired on link
-  then no finding link-to-retiring on link
-}
-
-/// A link through a disabled account; an account of one kind used with the other kind's authentication.
-test FindingLinkAccounts {
-  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
-  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
-  given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
-  given CreateAccount { name <- "svc-shop" kind <- Service } by erik -> account
-  given AddLink { source <- api interface <- dbAt kind <- Reads authentication <- ApiAccount account <- account } by erik -> link
-  then finding account-kind-mismatch on link
-  then no finding link-with-disabled-account on link
-  given DisableAccount on account by erik
-  then finding link-with-disabled-account on link
-  then no finding account-kind-mismatch on link
-}
-
-/// A secret is overdue the day after its rotation period has passed.
-test FindingRotationOverdue {
-  given RegisterCertificate { subject <- "CN=svc-erp" kind <- Client expires <- 2028-06-30 renewal <- Manual } by erik -> cert
-  given CreateAccount { name <- "svc-erp" kind <- Service } by erik at 2026-01-01T09:00 -> account
-  given SetAccountCredential { credential <- Certificate certificate <- cert rotationDays <- 30 } on account by erik
-  then no finding account-rotation-overdue on account at 2026-12-31
-  given RotateAccountCredential { rotatedOn <- 2026-01-01 } on account by erik at 2026-01-02T09:00
-  then no finding account-rotation-overdue on account at 2026-01-31
-  then finding account-rotation-overdue on account at 2026-02-01
-}
-
-/// A contract that ended is a finding from the next day; a component still naming a vendor that ended is one at once.
-test FindingVendor {
-  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
-  given AddComponent { system <- shop name <- "shop-pay" kind <- External } by erik -> pay
-  given RegisterVendor { name <- "Payflow" roles <- [SaasProvider] } by erik -> payflow
-  given SetVendorContract { contractEnds <- 2026-06-30 notice <- "3m" } on payflow by erik
-  then no finding contract-expired on payflow at 2026-06-30
-  then finding contract-expired on payflow at 2026-07-01
-  given SetComponentVendor { vendor <- payflow } on pay by erik
-  then no finding vendor-former on pay
-  given EndVendor on payflow by erik
-  then finding vendor-former on pay
-  then no finding contract-expired on payflow at 2026-07-01
-}
-
-/// A link of a decommissioned component is that, not a link to something retired.
-test FindingLinkOfDecommissioned {
-  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
-  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
-  given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
-  given AddLink { source <- api interface <- dbAt kind <- Reads } by erik -> link
-  then no finding link-of-decommissioned on link
-  given DecommissionComponent on api by erik
-  then finding link-of-decommissioned on link
-  then no finding link-to-retired on link
-  given RetireSystem on shop by erik
-  then finding component-of-retired-system on db
-  then no finding component-of-retired-system on api
-}
-
 /// An interface's name names one interface of its component, case ignored; another component may use it (D-18).
 test InterfaceNameIsUniquePerComponent {
   given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
@@ -430,16 +384,14 @@ test LinkTargetIsTheInterfacesComponent {
   then emits LinkAdded { target <- db }
 }
 
-/// A removed interface takes no new link; a link that still attaches to it is reported (D-18).
+/// A removed interface takes no new link (D-18).
 test RemovedInterface {
   given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> sql
-  given AddLink { source <- api interface <- sql kind <- Reads } by erik -> link
-  then no finding link-to-removed-interface on link
+  given AddLink { source <- api interface <- sql kind <- Reads } by erik
   given RemoveInterface on sql by erik
-  then finding link-to-removed-interface on link
   when AddLink { source <- api interface <- sql kind <- Writes } by erik
   then error InterfaceNotActive
 }
