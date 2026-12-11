@@ -18,6 +18,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'list.csv': 'Download CSV',
     'list.count': '{shown} of {total}',
     'list.empty': 'No rows match.',
+    'list.showOnMap': 'Show on map',
     'list.systems': 'Systems',
     'list.components': 'Components',
     'list.majors': 'Frameworks by major',
@@ -91,6 +92,9 @@ export const appEn: Readonly<Record<string, string>> = {
     'map.hint':
         'Who needs what: an arrow from a system to a system one of its components needs. Select a system for its detail.',
     'map.components': '{count} components',
+    'map.highlighted': 'Highlighted: the systems of the rows {list} shows ({count} of {total}).',
+    'map.backToList': 'Back to the list',
+    'map.showAll': 'Show all',
     'detail.back': 'Back to the systems',
     'detail.notFound': 'This system does not exist (any more).',
     'detail.owner': 'Owner',

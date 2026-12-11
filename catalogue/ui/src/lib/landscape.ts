@@ -92,6 +92,7 @@ export interface StoreRow {
     readonly id: string;
     readonly name: string;
     readonly system: string;
+    readonly systemId: string;
     readonly kind: ComponentKind;
     /** The store's protection needs: inherited from the systems it serves, or its own assessment. */
     readonly protection: Protection;
@@ -322,6 +323,7 @@ export function storeRows(s: Snapshot): StoreRow[] {
             id: r.id,
             name: r.name,
             system: r.system,
+            systemId: r.systemId,
             kind: r.kind,
             protection: r.protection,
             engine: r.frameworks,
