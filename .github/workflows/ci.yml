@@ -175,6 +175,51 @@ jobs:
             ui/test-results
           retention-days: 14
 
+  catalogue-e2e:
+    name: catalogue end-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read # the @clorat UI packages and the Tarol NuGet packages on GitHub Packages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: catalogue/net/global.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: catalogue/ui/.nvmrc
+      - name: Build the host (Tarol packages from GitHub Packages)
+        working-directory: catalogue/net
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet nuget update source github --configfile nuget.config --username github-actions \
+            --password "$GITHUB_TOKEN" --store-password-in-clear-text
+          dotnet build Landscape.Host
+      - name: Install the web app and a browser
+        working-directory: catalogue/ui
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - name: End-to-end and accessibility tests (seeded host, built app)
+        working-directory: catalogue/ui
+        run: pnpm e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: catalogue-e2e-report
+          path: |
+            catalogue/ui/playwright-report
+            catalogue/ui/test-results
+          retention-days: 14
+
   container:
     name: container image
     runs-on: ubuntu-latest
@@ -255,7 +300,7 @@ jobs:
     name: publish images
     # only after every check passed, only for main: the images that were tested, tagged with the commit
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [ui, catalogue, dotnet, e2e, container, catalogue-image]
+    needs: [ui, catalogue, catalogue-e2e, dotnet, e2e, container, catalogue-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
