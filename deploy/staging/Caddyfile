@@ -20,3 +20,6 @@ catalogue.{$ATLAS_DOMAIN} {
 	import locked
 	reverse_proxy catalogue:8080
 }
+
+# Other test sites on this VM, one file each, written by their own deploys (deploy/README.md). No file is fine.
+import /etc/caddy/sites/*.caddy

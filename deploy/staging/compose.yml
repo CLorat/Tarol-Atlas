@@ -1,6 +1,9 @@
 # The test site (docs/adr/004-test-deployment.md): Caddy with automatic TLS and basic auth in front of the Atlas server and
 # the catalogue. Only Caddy publishes ports; the apps are reachable on the compose network only.
 #
+# Caddy is also the VM's edge for other test sites (deploy/README.md): it imports their site files from /opt/edge/sites and
+# reaches their containers on the network "edge", which this stack creates. Each site's own deploy writes its file there.
+#
 # .env next to this file (written by the deploy job, never committed; see .env.example): ATLAS_TAG, ATLAS_DOMAIN,
 # BASIC_AUTH_USER, BASIC_AUTH_HASH.
 #
@@ -23,6 +26,10 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data # certificates: kept across deploys, or Let's Encrypt's rate limits are reached
       - caddy-config:/config
+      - /opt/edge/sites:/etc/caddy/sites:ro # other test sites' Caddyfiles, imported by ours
+    networks:
+      - default
+      - edge
     depends_on:
       - atlas
       - catalogue
@@ -44,6 +51,11 @@ services:
       ASPNETCORE_ENVIRONMENT: Staging
       Catalogue__TestUser__User: test
       Catalogue__TestUser__Roles: viewer,editor
+
+networks:
+  default:
+  edge:
+    name: edge # fixed, so other stacks can join it as an external network
 
 volumes:
   caddy-data:
