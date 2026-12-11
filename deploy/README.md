@@ -28,7 +28,8 @@ Both apps ask for one shared user name and password first (basic auth at the pro
 
 ```
 merge to main ─▶ CI: ui, catalogue, .NET, e2e, container image, catalogue image   (any failure: nothing is published)
-                  └▶ publish: the tested images → ghcr.io/clorat/tarol-atlas[-catalogue]:sha-<commit> and :main
+                  └▶ publish: the tested images → ghcr.io/clorat/tarol-atlas: the catalogue as :sha-<commit> and :main,
+                      Atlas (legacy) as :legacy-sha-<commit> and :legacy-main
                       └▶ deploy (deploy.yml, environment "staging"):
                            scp compose.yml, Caddyfile, deploy.sh → /opt/atlas;  .env from the secrets
                            ssh: docker login with the job's token → compose pull → up → recreate caddy if the Caddyfile
@@ -115,6 +116,9 @@ the GitHub repository.
 tags listed under the repository's *Packages*). Only that job runs; it deploys both images of that commit and checks them.
 The next merge to `main` deploys the newest again.
 
+A rollback reaches back only to the image rename (ADR-005 M7, O-10): before it, `tarol-atlas:sha-…` was the Atlas server
+and there is no `legacy-sha-…` tag, so `docker compose pull` fails and the running containers stay as they are.
+
 ### Looking at the VM
 
 ```bash
@@ -140,12 +144,13 @@ cd deploy/staging/tofu && tofu destroy
 ```
 
 Then delete the two DNS records, the GitHub environment `staging`, and, if you like, the packages `tarol-atlas` and
-`tarol-atlas-catalogue` under the organisation's *Packages*. Remove the CI jobs `publish` and `deploy` if it is not coming
+`tarol-atlas-catalogue` (the catalogue's images before ADR-005 M7) under the organisation's *Packages*. Remove the CI jobs `publish` and `deploy` if it is not coming
 back.
 
 ### Run the stack locally
 
-With images built locally (`docker build … -t ghcr.io/clorat/tarol-atlas:local .` and the catalogue's likewise), a `.env`
+With images built locally (`docker build … -t ghcr.io/clorat/tarol-atlas:local catalogue` and
+`docker build … -t ghcr.io/clorat/tarol-atlas:legacy-local .`), a `.env`
 from `.env.example` with `ATLAS_TAG=local` and `ATLAS_DOMAIN=atlas.localhost`, then `docker compose up -d` in
 `deploy/staging`: Caddy signs `*.localhost` with its own local CA
 (`docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .` to trust it).

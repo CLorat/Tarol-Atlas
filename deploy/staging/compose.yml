@@ -1,5 +1,5 @@
-# The test site (docs/adr/004-test-deployment.md): Caddy with automatic TLS and basic auth in front of the Atlas server and
-# the catalogue. Only Caddy publishes ports; the apps are reachable on the compose network only.
+# The test site (docs/adr/004-test-deployment.md): Caddy with automatic TLS and basic auth in front of the catalogue (image
+# tarol-atlas:sha-…, the one app since ADR-005 M7) and the Atlas server as legacy (tarol-atlas:legacy-sha-…). Only Caddy publishes ports; the apps are reachable on the compose network only.
 #
 # .env next to this file (written by the deploy job, never committed; see .env.example): ATLAS_TAG, ATLAS_DOMAIN,
 # BASIC_AUTH_USER, BASIC_AUTH_HASH.
@@ -28,7 +28,7 @@ services:
       - catalogue
 
   atlas:
-    image: ${REGISTRY:-ghcr.io/clorat}/tarol-atlas:${ATLAS_TAG:?set ATLAS_TAG}
+    image: ${REGISTRY:-ghcr.io/clorat}/tarol-atlas:legacy-${ATLAS_TAG:?set ATLAS_TAG}
     restart: unless-stopped
     environment:
       # the bundled example, read-only for everyone who passes the lock (no identity provider: nobody edits)
@@ -37,7 +37,7 @@ services:
       - atlas-data:/data
 
   catalogue:
-    image: ${REGISTRY:-ghcr.io/clorat}/tarol-atlas-catalogue:${ATLAS_TAG:?set ATLAS_TAG}
+    image: ${REGISTRY:-ghcr.io/clorat}/tarol-atlas:${ATLAS_TAG:?set ATLAS_TAG}
     restart: unless-stopped
     environment:
       # one fixed test user for everyone who passes the lock; X-Dev-Roles is ignored (CatalogueSignIn)
