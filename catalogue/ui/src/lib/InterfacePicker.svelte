@@ -9,7 +9,7 @@
     import type { Form } from '@clorat/tarol-svelte';
     import { Select } from '@clorat/tarol-design';
     import type { InterfacesRow } from './api';
-    import { offers } from './connections';
+    import { offers } from './map/context';
 
     interface Props {
         form: Form<Record<string, unknown>, unknown>;

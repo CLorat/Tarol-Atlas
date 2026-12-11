@@ -1,8 +1,9 @@
 <!--
   @component
   One system: its facts and protection needs (from the generated SystemDetails read) with the model's changes of it, its
-  components with the needs they inherit, their connections (a diagram of the interfaces each offers and the links that
-  attach to them, and the same as a list per component, D-18), its vendors, accounts and certificates, and its history (the
+  components with the needs they inherit, their connections (the system context on the map's engine, V2: the interfaces
+  each offers as ports and the links that attach to them, and the same as a list per component with links to the map's
+  "what needs it" and "what it needs", V3, D-18), its vendors, accounts and certificates, and its history (the
   system's, its components' and their links'). Everything but the facts comes from the snapshot the lists use.
 -->
 <script lang="ts">
@@ -10,11 +11,13 @@
     import type { Translate } from '@clorat/tarol-design';
     import { changeHistory, query } from '@clorat/tarol-svelte';
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
-    import { systemConnections, type Connection } from './connections';
-    import ConnectionsDiagram from './ConnectionsDiagram.svelte';
+    import { systemContext, type Connection } from './map/context';
+    import SystemContext from './map/SystemContext.svelte';
     import { componentRows, needRank, type Need, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
     import { fieldEnums } from './tarol/messages';
+    import { isolationQuery } from './url-state';
+    import type { Direction } from './map/landscape-graph';
 
     interface Props {
         id: string;
@@ -34,7 +37,7 @@
         certificateRows(snapshot, today).filter((c) => row !== undefined && c.systems.includes(row.name)),
     );
     const names = $derived(new Map(snapshot.systems.map((x) => [x.id, x.name])));
-    const connections = $derived(systemConnections(snapshot, id));
+    const connections = $derived(systemContext(snapshot, id));
 
     // ids in the history by their names: systems, components (System/name), frameworks, accounts, certificates, vendors
     const labels = $derived(
@@ -82,6 +85,20 @@
     // the other end: this system's component by its page, another system's by that system's page
     const href = (c: Connection): string =>
         c.other.own ? `#/components/${c.other.id}` : `#/systems/${c.other.systemId}`;
+    // V3: the map with a component and everything that needs it (what breaks if it is down), or everything it needs
+    const onMap = (component: string, direction: Direction): string =>
+        `${isolationQuery(component, direction, Infinity)}#/map`;
+    const toMap = (component: string, direction: Direction) => (e: MouseEvent) => {
+        e.preventDefault();
+        window.history.replaceState(
+            window.history.state,
+            '',
+            `${location.pathname}${isolationQuery(component, direction, Infinity)}${location.hash}`,
+        );
+        location.hash = '#/map';
+        // the map starts at its top, not at the scroll position of this page
+        window.scrollTo(0, 0);
+    };
 </script>
 
 <p><a href="#/systems">{t('detail.back')}</a></p>
@@ -144,18 +161,28 @@
             </table>
 
             <h2 id="connections">{t('detail.connections')}</h2>
-            {#if connections.wires.length > 0}
-                <ConnectionsDiagram
-                    view={connections}
+            {#if connections.graph.arrows.length > 0}
+                <SystemContext
+                    system={id}
+                    graph={connections.graph}
                     label={t('detail.connectionsOf', { system: d.name })}
-                    {kindText}
-                    componentKind={(k) => t(`enum.ComponentKind.${k}`)}
+                    {t}
                 />
             {/if}
             <div class="connections">
                 {#each connections.components as c (c.id)}
                     <section aria-labelledby="conn-{c.id}">
                         <h3 id="conn-{c.id}"><a href="#/components/{c.id}">{c.name}</a></h3>
+                        {#if c.incoming.length > 0 || c.outgoing.length > 0}
+                            <p class="small to-map">
+                                <a href={onMap(c.id, 'neededBy')} onclick={toMap(c.id, 'neededBy')}>
+                                    {t('detail.neededBy', { name: c.name })}
+                                </a>
+                                <a href={onMap(c.id, 'needs')} onclick={toMap(c.id, 'needs')}>
+                                    {t('detail.needs', { name: c.name })}
+                                </a>
+                            </p>
+                        {/if}
                         {#if c.points.length > 0}
                             <p class="small">
                                 {t('detail.offers')}:
@@ -303,6 +330,11 @@
     }
     .connections p {
         margin-block: 0 var(--t-space-1);
+    }
+    .to-map {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--t-space-1) var(--t-space-3);
     }
     .conn-list {
         margin: 0;

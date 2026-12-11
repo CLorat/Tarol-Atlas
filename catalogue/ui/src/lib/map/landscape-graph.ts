@@ -13,9 +13,16 @@ export interface MapView {
     readonly only: ReadonlySet<string>;
     /** Systems drawn as one box. */
     readonly collapsed: ReadonlySet<string>;
-    /** A component or system and the components within `hops` links of it, either way. */
-    readonly isolate?: { readonly id: string; readonly hops: number } | undefined;
+    /**
+     * A component or system and the components within `hops` links of it (`Infinity`: all it reaches), following links
+     * either way, only to what it needs, or only to what needs it (V3, "what breaks if it is down").
+     */
+    readonly isolate?: { readonly id: string; readonly hops: number; readonly direction?: Direction } | undefined;
 }
+
+/** Which links isolation follows from a box: both ways, to what it needs, to what needs it. */
+export type Direction = 'both' | 'needs' | 'neededBy';
+export const directions: readonly Direction[] = ['both', 'needs', 'neededBy'];
 
 export const emptyView: MapView = { hidden: new Set(), only: new Set(), collapsed: new Set() };
 
@@ -25,11 +32,23 @@ export interface Needs {
     readonly availability: ProtectionNeed;
 }
 
+/** An interface a component offers, drawn as a port on its left edge (the system context, V2). */
+export interface MapPort {
+    readonly id: string;
+    readonly name: string;
+    /** `HTTPS 443/TCP`. */
+    readonly offers: string;
+    /** Whether an active link reaches it. */
+    readonly used: boolean;
+}
+
 export interface MapComponent extends Needs {
     readonly id: string;
     readonly name: string;
     readonly kind: ComponentKind;
     readonly system: string;
+    /** Its interfaces as ports; absent on the landscape map. */
+    readonly ports?: readonly MapPort[];
 }
 
 export interface MapSystem extends Needs {
@@ -57,6 +76,8 @@ export interface MapArrow {
     /** A component's id, or a collapsed system's. */
     readonly source: string;
     readonly target: string;
+    /** The target's port it ends at (an interface's id); absent on the landscape map. */
+    readonly port?: string;
     readonly links: readonly MapLink[];
 }
 
@@ -67,17 +88,24 @@ export interface LandscapeGraph {
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 
-/** The boxes within `hops` links of `id` (a component, or a system's components), following links either way. */
+/**
+ * The boxes within `hops` links of `id` (a component, or a system's components): following links either way, from a
+ * source to its target (what it needs), or from a target to its sources (what needs it).
+ */
 export function neighbourhood(
     components: readonly { readonly id: string; readonly system: string }[],
     links: readonly { readonly source: string; readonly target: string }[],
     id: string,
     hops: number,
+    direction: Direction = 'both',
 ): Set<string> {
     const near = new Map<string, string[]>();
+    const add = (from: string, to: string): void => {
+        near.set(from, [...(near.get(from) ?? []), to]);
+    };
     for (const l of links) {
-        near.set(l.source, [...(near.get(l.source) ?? []), l.target]);
-        near.set(l.target, [...(near.get(l.target) ?? []), l.source]);
+        if (direction !== 'neededBy') add(l.source, l.target);
+        if (direction !== 'needs') add(l.target, l.source);
     }
     let frontier = components.filter((c) => c.id === id || c.system === id).map((c) => c.id);
     const seen = new Set(frontier);
@@ -107,6 +135,7 @@ export function landscapeGraph(s: Snapshot, view: MapView = emptyView): Landscap
               links,
               view.isolate.id,
               view.isolate.hops,
+              view.isolate.direction,
           )
         : undefined;
     const systemShown = (id: string): boolean => {

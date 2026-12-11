@@ -6,6 +6,7 @@
 // `list` names the list the state belongs to: another list's page starts from its defaults.
 import type { ListTabModel, SortDirection } from '@clorat/tarol-components';
 import type { ListDefinition } from './lists';
+import { directions, type Direction } from './map/landscape-graph';
 
 /** What a person chose on a list: ListScreen's bindable `chosen`, `search`, `sort`, `sortDirection` and `tab`. */
 export interface ListState {
@@ -19,7 +20,7 @@ export interface ListState {
 }
 
 /** The query's own names; a filter's key must be none of them (lists.test.ts). */
-export const reserved: readonly string[] = ['list', 'q', 'sort', 'dir', 'tab', 'show'];
+export const reserved: readonly string[] = ['list', 'q', 'sort', 'dir', 'tab', 'show', 'isolate', 'follow', 'hops'];
 
 export const initialState: ListState = { chosen: {}, search: '', sort: undefined, direction: undefined, tab: '*' };
 
@@ -72,6 +73,37 @@ export function withoutShow(query: string): string {
     const p = new URLSearchParams(query);
     p.delete('show');
     return p.size === 0 ? '' : `?${p.toString()}`;
+}
+
+/** The map's isolation asked for by the query (`isolate=<id>&follow=needs|neededBy|both&hops=1|2|3|all`, V3). */
+export function isolationOf(
+    query: string,
+): { readonly id: string; readonly hops: number; readonly direction: Direction } | undefined {
+    const p = new URLSearchParams(query);
+    const id = p.get('isolate');
+    if (!id) return undefined;
+    const follow = p.get('follow');
+    const direction = directions.find((d) => d === follow) ?? 'both';
+    const h = p.get('hops');
+    const hops = h === 'all' ? Infinity : h === '2' || h === '3' ? Number(h) : 1;
+    return { id, hops, direction };
+}
+
+/** The query without the map's isolation: a reload then shows everything. */
+export function withoutIsolation(query: string): string {
+    const p = new URLSearchParams(query);
+    for (const k of ['isolate', 'follow', 'hops']) p.delete(k);
+    return p.size === 0 ? '' : `?${p.toString()}`;
+}
+
+/** The query that opens the map with a box isolated, e.g. what needs a component (`hops`: `Infinity` for all). */
+export function isolationQuery(id: string, direction: Direction, hops: number): string {
+    const p = new URLSearchParams([
+        ['isolate', id],
+        ['follow', direction],
+        ['hops', hops === Infinity ? 'all' : String(hops)],
+    ]);
+    return `?${p.toString()}`;
 }
 
 /**

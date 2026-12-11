@@ -2,12 +2,13 @@
   @component
   The landscape map's picture: the laid-out systems (containers) and components as SVG, the arrows routed by ELK, with pan
   (drag, shift+wheel, arrow keys), zoom (wheel, + and -, the buttons) and fit (0). A box is a button that selects it;
-  `dimmed` boxes are faded (search, a list's rows). The interaction follows Atlas's Canvas.svelte (ui/src/lib/view).
+  `dimmed` boxes are faded (search, a list's rows). A component's ports (the system context) are circles on its left edge
+  with the interface's name, an arrow ending at the one it reaches. The interaction follows Atlas's Canvas.svelte (ui/src/lib/view).
 -->
 <script lang="ts">
     import type { Translate } from '@clorat/tarol-design';
     import { componentColour, systemColour, type ColourBy } from './colour';
-    import { COLLAPSED_H, SYSTEM_HEADER, type Placed } from './elk-layout';
+    import { COLLAPSED_H, portId, SYSTEM_HEADER, type Placed } from './elk-layout';
     import type { LandscapeGraph } from './landscape-graph';
 
     interface Props {
@@ -22,8 +23,11 @@
         t: Translate;
         /** The picture's name. */
         caption: string;
+        /** The id of the text that names its keys. */
+        keys: string;
     }
-    const { graph, placed, colourBy, selected, dimmed, onselect, t, caption }: Props = $props();
+    const { graph, placed, colourBy, selected, dimmed, onselect, t, caption, keys }: Props = $props();
+    const uid = $props.id();
 
     let wrap: HTMLDivElement | undefined = $state();
     let svgEl: SVGSVGElement | undefined = $state();
@@ -165,7 +169,7 @@
     tabindex="0"
     role="application"
     aria-label={caption}
-    aria-describedby="map-keys"
+    aria-describedby={keys}
     onpointerdown={down}
     onpointermove={move}
     onpointerup={up}
@@ -175,7 +179,7 @@
     <svg bind:this={svgEl} width="100%" height="100%" aria-label={caption} role="group">
         <defs>
             <marker
-                id="map-arrow"
+                id="{uid}-arrow"
                 viewBox="0 0 10 10"
                 refX="9"
                 refY="5"
@@ -245,7 +249,7 @@
                         class:selected={selected === a.source || selected === a.target}
                         {d}
                         style:stroke-width={Math.min(1.2 + a.links.length * 0.4, 3)}
-                        marker-end="url(#map-arrow)"
+                        marker-end="url(#{uid}-arrow)"
                     >
                         <title>
                             {a.links
@@ -284,6 +288,16 @@
                             <text class="sub" x={b.x + 16} y={b.y + 40}>
                                 {t(`enum.ComponentKind.${c.kind}`)}
                             </text>
+                            {#each c.ports ?? [] as p (p.id)}
+                                {@const q = placed.boxes.get(portId(p.id))}
+                                {#if q}
+                                    <g class="port" class:unused={!p.used} data-id={p.id}>
+                                        <title>{p.name}: {p.offers}</title>
+                                        <circle cx={q.x + q.w / 2} cy={q.y + q.h / 2} r={q.w / 2} />
+                                        <text class="point" x={b.x + 12} y={q.y + q.h / 2 + 4}>{fit1(p.name, 22)}</text>
+                                    </g>
+                                {/if}
+                            {/each}
                         </g>
                     {/if}
                 {/each}
@@ -349,6 +363,18 @@
     .sub,
     .more {
         font-size: 12px;
+        fill: var(--t-color-fg-muted);
+    }
+    .port circle {
+        fill: var(--t-color-bg);
+        stroke: var(--t-color-fg-muted);
+        stroke-width: 1.5;
+    }
+    .port.unused circle {
+        stroke-dasharray: 2 2;
+    }
+    .point {
+        font-size: 11px;
         fill: var(--t-color-fg-muted);
     }
     .arrow {

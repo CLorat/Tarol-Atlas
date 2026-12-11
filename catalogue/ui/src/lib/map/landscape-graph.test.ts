@@ -67,6 +67,20 @@ describe('the landscape map', () => {
         expect(boxes({ isolate: { id: 'db', hops: 1 }, hidden: new Set(['shop']) })).toEqual(['Webshop:api,db']);
         expect(neighbourhood([], [], 'x', 3)).toEqual(new Set());
     });
+
+    it('follows what a box needs, or what needs it, transitively (V3)', () => {
+        // web -> api -> db, api -> core -> files
+        expect(boxes({ isolate: { id: 'api', hops: Infinity, direction: 'needs' } })).toEqual([
+            'ERP:core,files',
+            'Webshop:api,db',
+        ]);
+        expect(boxes({ isolate: { id: 'files', hops: Infinity, direction: 'neededBy' } })).toEqual([
+            'ERP:core,files',
+            'Webshop:api,web',
+        ]);
+        expect(boxes({ isolate: { id: 'files', hops: 1, direction: 'neededBy' } })).toEqual(['ERP:core,files']);
+        expect(arrows({ isolate: { id: 'db', hops: Infinity, direction: 'neededBy' } })).toEqual(['api>db', 'web>api']);
+    });
 });
 
 describe('its layout', () => {
