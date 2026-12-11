@@ -11,10 +11,14 @@
 
 After every merge to `main` that passes CI, the Atlas server and the catalogue run on one Hetzner VM:
 
-* <https://atlas.lorat.eu>: the Atlas server on its bundled example (read-only; no login of its own).
-* <https://catalogue.atlas.lorat.eu>: the catalogue, signed in as one fixed test user (`test`, roles `viewer` and `editor`).
+* <https://atlas.lorat.eu>: the catalogue, the one app (ADR-005), signed in as one fixed test user (`test`, roles `viewer`
+  and `editor`).
+* <https://legacy.atlas.lorat.eu>: the Atlas server on its bundled example, kept as legacy (ADR-005 O-1; read-only, no
+  login of its own).
+* <https://catalogue.atlas.lorat.eu>: the catalogue's old name, a permanent redirect (308) to <https://atlas.lorat.eu>
+  with the path and query.
 
-Both ask for one shared user name and password first (basic auth at the proxy).
+Both apps ask for one shared user name and password first (basic auth at the proxy).
 
 > **The catalogue keeps nothing.** Its store, read models, history and search are in memory. Every deploy, every restart
 > and every reboot starts again from the example landscape (`catalogue/seed/example-landscape.json`); whatever was entered
@@ -28,12 +32,13 @@ merge to main ─▶ CI: ui, catalogue, .NET, e2e, container image, catalogue im
                       └▶ deploy (deploy.yml, environment "staging"):
                            scp compose.yml, Caddyfile, deploy.sh → /opt/atlas;  .env from the secrets
                            ssh: docker login with the job's token → compose pull → up → recreate catalogue → logout
-                           health check: https://atlas.lorat.eu/health/ready and https://catalogue.atlas.lorat.eu/api/me
-                           with the password = 200, without = 401; otherwise the job fails
+                           health check: https://atlas.lorat.eu/api/me and https://legacy.atlas.lorat.eu/health/ready
+                           with the password = 200, without = 401; catalogue.atlas.lorat.eu = 308 to atlas.lorat.eu;
+                           otherwise the job fails
 ```
 
 On the VM (`/opt/atlas`), `compose.yml` runs three containers: `caddy` (ports 80 and 443, certificates from Let's Encrypt
-kept in the volume `caddy-data`, basic auth on both sites), `atlas` and `catalogue` (no published ports; reachable only
+kept in the volume `caddy-data`, basic auth on both apps), `atlas` and `catalogue` (no published ports; reachable only
 through Caddy). The catalogue runs as the environment `Staging`: every request is the fixed user `Catalogue:TestUser`, the
 header `X-Dev-Roles` is ignored, and the host refuses to start without that user. Development's sign-in never runs there.
 
@@ -73,8 +78,8 @@ the GitHub repository.
    that to install Docker; `ssh root@<ipv4> cloud-init status --wait` waits for it. The state (`terraform.tfstate`) stays
    in that folder, ignored by git; keep it, `tofu destroy` needs it.
 
-4. **DNS** for `lorat.eu`: two A records to that address (AAAA to `ipv6` if you like):
-   `atlas.lorat.eu` and `catalogue.atlas.lorat.eu` (or one `*.atlas.lorat.eu` plus `atlas.lorat.eu`).
+4. **DNS** for `lorat.eu`: three A records to that address (AAAA to `ipv6` if you like): `atlas.lorat.eu`,
+   `legacy.atlas.lorat.eu` and `catalogue.atlas.lorat.eu` (or one `*.atlas.lorat.eu` plus `atlas.lorat.eu`).
    Caddy gets the certificates on the first deploy once the names resolve.
 
 5. **The password**: choose a user name and a password, then hash it:

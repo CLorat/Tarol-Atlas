@@ -1,6 +1,6 @@
 name: Deploy
 
-# Deploys an image tag of both apps to the test site (docs/adr/004-test-deployment.md, deploy/README.md).
+# Deploys an image tag of both apps to the test site: the catalogue at the domain, Atlas as legacy at legacy.<domain> (docs/adr/004-test-deployment.md, deploy/README.md).
 # Called by CI after a push to main published the images; run it by hand with an earlier tag to roll back.
 on:
   workflow_call:
@@ -77,32 +77,39 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
         run: printf '%s\n%s\n' "$ACTOR" "$GITHUB_TOKEN" | ssh staging /opt/atlas/deploy.sh
-      - name: Health check through the proxy (TLS, the lock, both apps)
+      - name: Health check through the proxy (TLS, the lock, both apps, the old name's redirect)
         env:
           AUTH_USER: ${{ secrets.STAGING_BASIC_AUTH_USER }}
           AUTH_PASSWORD: ${{ secrets.STAGING_BASIC_AUTH_PASSWORD }}
         run: |
           netrc="$(mktemp)"
           trap 'rm -f "$netrc"' EXIT
-          for host in "$DOMAIN" "catalogue.$DOMAIN"; do
+          for host in "$DOMAIN" "legacy.$DOMAIN"; do
             printf 'machine %s login %s password %s\n' "$host" "$AUTH_USER" "$AUTH_PASSWORD" >> "$netrc"
           done
+          # the catalogue at the domain, the Atlas server as legacy (ADR-005 M7)
+          catalogue_url="https://$DOMAIN/api/me"
+          legacy_url="https://legacy.$DOMAIN/health/ready"
           # curl prints 000 and fails while Caddy starts or gets its certificates: keep retrying (the step runs with bash -e)
           check() { curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$@" || true; }
           for i in $(seq 24); do
-            atlas=$(check --netrc-file "$netrc" "https://$DOMAIN/health/ready")
-            catalogue=$(check --netrc-file "$netrc" "https://catalogue.$DOMAIN/api/me")
-            echo "attempt $i: atlas $atlas, catalogue $catalogue"
-            [[ "$atlas" == 200 && "$catalogue" == 200 ]] && break
+            catalogue=$(check --netrc-file "$netrc" "$catalogue_url")
+            legacy=$(check --netrc-file "$netrc" "$legacy_url")
+            echo "attempt $i: catalogue $catalogue, legacy $legacy"
+            [[ "$catalogue" == 200 && "$legacy" == 200 ]] && break
             sleep 5
           done
-          [[ "$atlas" == 200 && "$catalogue" == 200 ]] || { echo "::error::the test site did not answer after the deploy"; exit 1; }
-          # the lock is on: without the password both sites answer 401
-          for url in "https://$DOMAIN/health/ready" "https://catalogue.$DOMAIN/api/me"; do
+          [[ "$catalogue" == 200 && "$legacy" == 200 ]] || { echo "::error::the test site did not answer after the deploy"; exit 1; }
+          # the lock is on: without the password both apps answer 401
+          for url in "$catalogue_url" "$legacy_url"; do
             code=$(check "$url")
             [[ "$code" == 401 ]] || { echo "::error::$url answered $code without a password"; exit 1; }
           done
-          echo "Deployed $TAG to https://$DOMAIN and https://catalogue.$DOMAIN" >> "$GITHUB_STEP_SUMMARY"
+          # the catalogue's old name redirects to the domain, keeping the path and query
+          moved=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 10 "https://catalogue.$DOMAIN/api/me?x=1" || true)
+          [[ "$moved" == "308 https://$DOMAIN/api/me?x=1" ]] || {
+            echo "::error::https://catalogue.$DOMAIN answered '$moved', not a permanent redirect to https://$DOMAIN"; exit 1; }
+          echo "Deployed $TAG: the catalogue at https://$DOMAIN, Atlas as legacy at https://legacy.$DOMAIN" >> "$GITHUB_STEP_SUMMARY"
       - name: Remove the key
         if: always()
         run: rm -f ~/.ssh/id_ed25519

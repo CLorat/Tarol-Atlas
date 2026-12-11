@@ -1,6 +1,7 @@
-# The test site's proxy: TLS from Let's Encrypt for both names, and one password in front of everything.
-# ATLAS_DOMAIN (atlas.lorat.eu) serves the Atlas server, catalogue.ATLAS_DOMAIN the catalogue. BASIC_AUTH_HASH is the output
-# of `caddy hash-password` (bcrypt), never the password itself.
+# The test site's proxy: TLS from Let's Encrypt for every name, and one password in front of the apps.
+# ATLAS_DOMAIN (atlas.lorat.eu) serves the catalogue, the one app (ADR-005 M7); legacy.ATLAS_DOMAIN the Atlas server, kept
+# as legacy (O-1); catalogue.ATLAS_DOMAIN, the catalogue's old name, redirects to ATLAS_DOMAIN. BASIC_AUTH_HASH is the
+# output of `caddy hash-password` (bcrypt), never the password itself.
 
 (locked) {
 	basic_auth {
@@ -12,11 +13,18 @@
 
 {$ATLAS_DOMAIN} {
 	import locked
+	reverse_proxy catalogue:8080
+}
+
+legacy.{$ATLAS_DOMAIN} {
+	import locked
 	# server-sent events (/api/events) are flushed at once by reverse_proxy; WebSockets pass through
 	reverse_proxy atlas:8080
 }
 
+# old links keep working (308: permanent, the method kept): the path and query go along, the browser keeps the hash;
+# no password is asked here, the target asks for it
 catalogue.{$ATLAS_DOMAIN} {
-	import locked
-	reverse_proxy catalogue:8080
+	header X-Robots-Tag "noindex, nofollow"
+	redir https://{$ATLAS_DOMAIN}{uri} 308
 }
