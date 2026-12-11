@@ -1,0 +1,38 @@
+/*
+ * Atlas's look on top of tarol-design (ADR-005 §2): only tokens, no component restyled. tarol-design declares its tokens with
+ * :where(.t-root) (no specificity), so .t-root here wins without !important. Light only (O-6). Every text colour keeps at
+ * least 4.5:1 on white, every input border 3:1 (the ratios are in the ADR; e2e/a11y.spec.ts runs axe over the app).
+ */
+.t-root {
+    /* text and surfaces: Atlas's slate */
+    --t-color-fg: #0f172a;
+    --t-color-fg-muted: #5b6577;
+    --t-color-bg: #ffffff;
+    --t-color-bg-subtle: #f8fafc;
+    --t-color-bg-muted: #f1f5f9;
+    --t-color-border: #e2e8f0;
+    /* --t-color-border-strong stays tarol-design's #7b8291: Atlas's #cbd5e1 is 1.5:1, below 3:1 for an input's border */
+
+    /* accent and states */
+    --t-color-accent: #1d4ed8;
+    --t-color-accent-hover: #1e40af;
+    --t-color-focus: #1d4ed8;
+    --t-color-danger: #dc2626;
+    --t-color-danger-hover: #b91c1c;
+    /* amber 700: Atlas's amber #d97706 is 3.2:1 as text, so it is only a fill (--atlas-cia-high is the readable one) */
+    --t-color-warning: #b45309;
+    --t-color-success: #15803d;
+
+    /* Atlas is denser: 14 px for text, 13 px small; compact spacing comes from ThemeRoot's density */
+    --t-text-md: 0.875rem;
+    --t-text-sm: 0.8125rem;
+    --t-text-xs: 0.75rem;
+    --t-text-lg: 1rem;
+    --t-text-xl: 1.25rem;
+
+    /* the landscape's own palette: protection needs as Atlas's C/I/A chips (white letters, at least 4.5:1) */
+    --atlas-cia-normal: #15803d;
+    --atlas-cia-high: #b45309;
+    --atlas-cia-very-high: #dc2626;
+    --atlas-canvas: #f8fafc;
+}
