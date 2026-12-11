@@ -227,3 +227,27 @@ around inside the frameworks.
     `timeStyle: 'short'` ("Dec 10, 2026, 12:26 AM"), so it can't follow the app's dates (2026-12-10) [verified by
     reading] `ChangeHistory.svelte` (0.1.0-preview.21). Suggestion: `notation` on ChangeHistory, or read ScreenApp's format
     from the screen context when there is one.
+
+The items below come from ADR-005 §4 (filtering), written at step M2. Items 24 and 25 are behind code the catalogue keeps
+small and documented until they are released; 26–29 wait for a release (M3) and are not worked around.
+
+24. **A ScreenApp route can't carry a query.** `hashPath` returns the whole hash after `#`, so `#/components?kind=Database`
+    is the path `/components?kind=Database` and `matchRoute` finds no route [verified by reading] `screens.js`
+    (0.1.0-preview.23). The catalogue keeps a list's state in the page's query string before the hash
+    (`?list=components&kind=Database#/components`, `catalogue/ui/src/lib/url-state.ts`). Suggestion: `hashPath` ends the
+    path at `?`, ScreenApp gives the route's query to its page, and a helper binds a ListScreen's `chosen`, `search`,
+    `sort`, `sortDirection` and `tab` to it (repeated keys for several values, as tarol-client writes array queries).
+25. **ListScreen doesn't give out the rows it shows.** Over `rows` it filters by tab, chosen values and search, and only
+    its CSV sees the result. The catalogue's "Show on map" needs the same rows, so `keptRows` in `url-state.ts` repeats
+    ListScreen's rule, and `e2e/map.spec.ts` checks that both agree. Suggestion: export the rule
+    (`listRows(rows, filters, columns, state, tabs)`) or a bindable read-only `shown`.
+26. **A filter takes one value.** `ListFilter` is one value or "All", so "Database or File share" can't be chosen. Suggestion:
+    `chosen: Record<string, string[] | null>` (OR within a filter, AND across), over a server list as repeated query keys.
+27. **A filter's choices show no counts.** A choice can empty the list without warning. Suggestion: each choice with the
+    number of rows it keeps under the other filters (over `rows` counted in the browser; over a server list a facet count
+    in the list's response, a Tarol-Net change).
+28. **Filters are a block of dropdowns, and the active ones aren't summarised.** Components has 10 dropdowns in two rows.
+    Suggestion: a chip per filter with a popover of its values (checkboxes, counts, a search in long lists), and a row of
+    removable chips for the active values with "Clear all".
+29. **No query bar.** Suggestion: one input that reads and writes the filters (`kind:database,share c:very-high "nightly"`),
+    completing filter keys and values from the filters' choices, and replacing the list's separate search box.
