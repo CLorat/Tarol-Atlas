@@ -109,7 +109,7 @@ resource "hcloud_server" "this" {
 }
 
 output "ipv4" {
-  description = "For the DNS records atlas.<domain> and catalogue.atlas.<domain>, and the secret STAGING_HOST."
+  description = "For the DNS records atlas.<domain>, legacy.atlas.<domain> and catalogue.atlas.<domain>, and the secret STAGING_HOST."
   value       = hcloud_server.this.ipv4_address
 }
 
