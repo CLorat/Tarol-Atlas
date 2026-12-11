@@ -31,7 +31,8 @@ merge to main ─▶ CI: ui, catalogue, .NET, e2e, container image, catalogue im
                   └▶ publish: the tested images → ghcr.io/clorat/tarol-atlas[-catalogue]:sha-<commit> and :main
                       └▶ deploy (deploy.yml, environment "staging"):
                            scp compose.yml, Caddyfile, deploy.sh → /opt/atlas;  .env from the secrets
-                           ssh: docker login with the job's token → compose pull → up → recreate catalogue → logout
+                           ssh: docker login with the job's token → compose pull → up → recreate caddy if the Caddyfile
+                                changed → recreate catalogue → logout
                            health check: https://atlas.lorat.eu/api/me and https://legacy.atlas.lorat.eu/health/ready
                            with the password = 200, without = 401; catalogue.atlas.lorat.eu = 308 to atlas.lorat.eu;
                            otherwise the job fails

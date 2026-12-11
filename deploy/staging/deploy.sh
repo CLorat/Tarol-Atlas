@@ -14,6 +14,14 @@ unset token
 
 docker compose pull --quiet
 docker compose up -d --remove-orphans
+# Caddy reads its Caddyfile only when it starts, and compose doesn't see a changed bind-mounted file: recreate it when the
+# Caddyfile changed since the last deploy (a fresh container also sees a file scp replaced). Its certificates stay in the
+# volume caddy-data.
+caddyfile=$(sha256sum Caddyfile)
+if [[ "$caddyfile" != "$(cat .caddyfile.sha256 2>/dev/null || true)" ]]; then
+  docker compose up -d --force-recreate --no-deps caddy
+  printf '%s\n' "$caddyfile" > .caddyfile.sha256
+fi
 # The catalogue is in memory: recreate it even when its image did not change, so every deploy starts from the seed.
 docker compose up -d --force-recreate --no-deps catalogue
 # Unused images built more than a week ago go (until = creation time); a rollback to an older tag pulls it again.
