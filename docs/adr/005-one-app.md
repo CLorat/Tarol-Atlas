@@ -73,13 +73,15 @@ was computed with the WCAG formula **[verified]**:
 | `--t-font-sans` | system stack | the same | | Atlas already uses tarol-design's |
 | `--t-text-md` | `1rem` | `0.875rem` | | Atlas is denser (13 px on the canvas, 14 px in panels) |
 | `--t-text-sm` | `0.875rem` | `0.8125rem` | | |
+| `--t-text-lg`, `--t-text-xl` | `1.125rem`, `1.375rem` | `1rem`, `1.25rem` | | headings scaled with the body |
 | density | `1` | `data-density="compact"` (0.75) | | |
 | `--t-radius-3` | `0.5rem` | `0.5rem` | | unchanged (Atlas's 8 px groups) |
 | theme | auto (light and dark) | `light` | | Atlas forces light; dark values are open (O-6) |
 
 App palettes, not tarol-design tokens, because they are the landscape's vocabulary:
-* `--atlas-cia-normal: #16a34a`, `--atlas-cia-high: #d97706`, `--atlas-cia-very-high: #dc2626`: the C/I/A chip fills. White
-  text on amber and green is 3.2–3.3:1, so a chip's letter stays bold and large, as in Atlas.
+* `--atlas-cia-normal: #15803d`, `--atlas-cia-high: #b45309`, `--atlas-cia-very-high: #dc2626`: the C/I/A chip fills
+  (built in M1). Atlas's `#16a34a` and `#d97706` carry white letters at only 3.3:1 and 3.2:1, so the chips take the 700
+  shades (5.0:1); "+" and "++" mark high and very high, so the level reads without colour too.
 * `KIND_COLOR`, `CONNECTION_COLORS`/`CONNECTION_DASH` and `TRUST_STYLE` from `ui/src/lib/view/theme.ts`, mapped to the
   catalogue's component kinds and link kinds.
 

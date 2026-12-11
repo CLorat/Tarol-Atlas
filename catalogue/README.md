@@ -74,5 +74,7 @@ Playwright tests (`PW_CHROMIUM=<chromium>` where Playwright's own browser is not
 browser from every row of the generated lists (`src/lib/landscape.ts`): the inherited protection needs and what a rollup
 can't say yet; a system's components, a certificate's accounts and what a vendor makes or supports are the server's
 rollup columns.
+The look is Atlas's (ADR-005 §2): `src/atlas-theme.css` sets tarol-design's tokens; `e2e/a11y.spec.ts` runs axe (WCAG 2.1 AA)
+over the main pages, in CI too (`catalogue end-to-end`).
 Screenshots: [docs/screenshots](docs/screenshots).
 

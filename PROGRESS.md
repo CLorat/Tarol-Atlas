@@ -96,7 +96,11 @@ catalogue has none yet, upstream suggestion Tarol-Net 9).
 
 The catalogue's structure with Atlas's look, better graph views and filtering: [docs/adr/005-one-app.md](docs/adr/005-one-app.md).
 Accepted 2026-12-11: Atlas stays as legacy (O-1), no `.atlas` import (O-2), the app's own diagram component (O-7), in
-memory for now (O-9). Steps M1 … M7 follow, one PR each. Measured for it: layout times of the
+memory for now (O-9). Steps M1 … M7 follow, one PR each.
+
+| Step | Status |
+|---|---|
+| M1 Atlas's look: tokens on tarol-design (`catalogue/ui/src/atlas-theme.css`), compact density, C/I/A chips on the map; axe (WCAG 2.1 AA) over the map, a list, a system's page, a generated detail and a form; the catalogue's Playwright tests in CI (`catalogue end-to-end`, new: they ran only locally before) | done: 29 Playwright tests pass; axe found the connections diagram's links inside `role="img"` (now `group`) and fails with Atlas's amber `#d97706` as warning text **[verified]** | Measured for it: layout times of the
 tarol-components layout, elkjs and dagre on the seed and on 300 components, and their bundle sizes **[verified]**.
 
 ## Known gaps
