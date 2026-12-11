@@ -76,5 +76,7 @@ can't say yet; a system's components, a certificate's accounts and what a vendor
 rollup columns.
 The look is Atlas's (ADR-005 §2): `src/atlas-theme.css` sets tarol-design's tokens; `e2e/a11y.spec.ts` runs axe (WCAG 2.1 AA)
 over the main pages, in CI too (`catalogue end-to-end`).
+A list's filters, search, sort and tab are in the URL (`?list=…` before the hash), so a filtered list is a link; "Show on
+map" highlights the systems of the rows shown (`src/lib/url-state.ts`).
 Screenshots: [docs/screenshots](docs/screenshots).
 

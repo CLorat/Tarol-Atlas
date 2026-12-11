@@ -85,9 +85,17 @@
             route = location.hash;
         };
         addEventListener('hashchange', hash);
+        // a list keeps its state in the query (url-state.ts): Back between entries that differ in more than the hash
+        // fires popstate and no hashchange [verified, Chromium], so the routers (ScreenApp's, this one) are told; a second
+        // hashchange for the same hash changes nothing (Tarol-Svelte suggestion 24)
+        const popped = (): void => {
+            if (location.hash !== route) dispatchEvent(new HashChangeEvent('hashchange'));
+        };
+        addEventListener('popstate', popped);
         return () => {
             changed();
             removeEventListener('hashchange', hash);
+            removeEventListener('popstate', popped);
         };
     });
 </script>
@@ -108,23 +116,13 @@
     {@render ready(page)}
 {/snippet}
 
-{#snippet systemList(s: Snapshot)}<LandscapeList
-        definition={lists.systems}
-        snapshot={s}
-        file="systems"
-        read="systems"
-    />{/snippet}
+{#snippet systemList(s: Snapshot)}<LandscapeList definition={lists.systems} snapshot={s} file="systems" />{/snippet}
 {#snippet componentList(s: Snapshot)}<LandscapeList
         definition={lists.components}
         snapshot={s}
         file="components"
     />{/snippet}
-{#snippet linkList(s: Snapshot)}<LandscapeList
-        definition={lists.links}
-        snapshot={s}
-        file="links"
-        read="links"
-    />{/snippet}
+{#snippet linkList(s: Snapshot)}<LandscapeList definition={lists.links} snapshot={s} file="links" />{/snippet}
 {#snippet majorList(s: Snapshot)}<LandscapeList
         definition={lists.majors}
         snapshot={s}
@@ -135,7 +133,6 @@
         definition={lists.certificates}
         snapshot={s}
         file="certificates"
-        read="certificates"
     />{/snippet}
 {#snippet vendorList(s: Snapshot)}<LandscapeList definition={lists.vendors} snapshot={s} file="vendors" />{/snippet}
 {#snippet storeList(s: Snapshot)}<LandscapeList
@@ -151,7 +148,7 @@
 {#snippet certificates()}{@render list(certificateList, 'certificates')}{/snippet}
 {#snippet vendors()}{@render list(vendorList, 'vendors')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
-{#snippet mapPage(s: Snapshot)}<SystemMap snapshot={s} {t} />{/snippet}
+{#snippet mapPage(s: Snapshot)}<SystemMap snapshot={s} {t} {lists} />{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
     {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}

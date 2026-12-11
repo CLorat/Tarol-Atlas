@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+const highlight = (page: Page) => page.getByRole('status').filter({ hasText: 'Highlighted' });
+const column = async (page: Page, index: number): Promise<string[]> =>
+    (await page.locator(`table[role=grid] tbody tr:not([aria-hidden]) td:nth-child(${index})`).allTextContents()).map(
+        (s) => s.trim(),
+    );
 
 // The system map and a system's detail on the seeded example landscape (catalogue/seed/example-landscape.json).
 
@@ -323,4 +329,31 @@ test('the menu closes to its icons and opens again (S-8)', async ({ page }) => {
     await expect(page).toHaveURL(/#\/map$/);
     await toggle.click();
     await expect(map.locator('.t-nav-label')).not.toHaveCSS('width', '1px');
+});
+
+test('show on map: the map dims the systems no row of the list stands on (ADR-005 M2)', async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByLabel('Availability').selectOption({ label: 'Very high' });
+    await expect(page.getByText('2 of 8')).toBeVisible();
+    await page.getByRole('link', { name: 'Show on map' }).click();
+
+    const map = page.getByRole('figure', { name: 'System map' });
+    await expect(highlight(page)).toContainText('Systems shows (2 of 8)');
+    const lit = map.locator('a.t-graph-node:not(.t-graph-node-dimmed)');
+    await expect(lit).toHaveCount(2);
+    expect((await lit.locator('.name').allTextContents()).sort()).toEqual(['Integration Platform', 'Webshop']);
+
+    // the list: as many systems lit as its rows stand on (keptRows repeats ListScreen's rule)
+    await page.goto('/?list=components&kind=Database&show=map#/map');
+    await expect(highlight(page)).toContainText('Components shows');
+    const status = (await highlight(page).textContent()) ?? '';
+    await page.goto('/?list=components&kind=Database#/components');
+    const systems = new Set(await column(page, 1));
+    expect(status).toContain(`(${systems.size} of 8)`);
+
+    await page.goto('/?list=components&kind=Database&show=map#/map');
+    await page.getByRole('button', { name: 'Show all' }).click();
+    await expect(highlight(page)).toHaveCount(0);
+    await expect(map.locator('.t-graph-node-dimmed')).toHaveCount(1);
+    await expect(page).toHaveURL(/\?list=components&kind=Database#\/map$/);
 });
