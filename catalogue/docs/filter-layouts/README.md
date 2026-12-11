@@ -8,8 +8,7 @@ https://claude.ai/artifact/1oV5KpJUyjPDL4GeKYkSVX (private to the owner until sh
 
 The owner chose the chips (2026-12-11). They are built in Tarol-Svelte (PR #99, step 23 there): measured again with that
 build, 91 px above the first row on the iPad (systems and components), 58 / 91 px on the desktop, axe 0 open and closed.
-The catalogue takes them up after a release; its end-to-end tests (`selectOption` on the filters) and screenshots move
-then. Nothing here changes the catalogue.
+Released as 0.1.0-preview.24 (2026-12-11); the catalogue uses them from then on (PROGRESS.md, 4o).
 
 | File | What |
 |---|---|
