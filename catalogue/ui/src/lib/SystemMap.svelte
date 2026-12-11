@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
     import { Graph } from '@clorat/tarol-components';
+    import CiaChips from './CiaChips.svelte';
     import type { Translate } from '@clorat/tarol-design';
     import { systemMap, type MapEdge, type MapNode } from './graph';
     import type { Snapshot } from './landscape';
@@ -17,8 +18,6 @@
 
     const map = $derived(systemMap(snapshot));
     const systems = $derived(new Map(snapshot.systems.map((x) => [x.id, x])));
-    const short: Record<string, string> = { Normal: 'N', High: 'H', VeryHigh: 'VH' };
-    const need = (n: string): string => t(`enum.ProtectionNeed.${n}`);
     const linkList = (e: MapEdge): string =>
         e.links.map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`).join(', ');
 </script>
@@ -45,16 +44,12 @@
             </span>
             <span class="line">
                 {#if x}
-                    <span
-                        class="cia"
-                        title="{t('col.confidentiality')}: {need(x.confidentiality)}, {t('col.integrity')}: {need(
-                            x.integrity,
-                        )}, {t('col.availability')}: {need(x.availability)}"
-                    >
-                        <span class="need-{x.confidentiality}">C {short[x.confidentiality]}</span>
-                        <span class="need-{x.integrity}">I {short[x.integrity]}</span>
-                        <span class="need-{x.availability}">A {short[x.availability]}</span>
-                    </span>
+                    <CiaChips
+                        confidentiality={x.confidentiality}
+                        integrity={x.integrity}
+                        availability={x.availability}
+                        {t}
+                    />
                 {/if}
             </span>
         {/snippet}
@@ -79,16 +74,5 @@
         gap: var(--t-space-2);
         color: var(--t-color-fg-muted);
         font-size: var(--t-text-sm);
-    }
-    .cia {
-        display: inline-flex;
-        gap: var(--t-space-2);
-    }
-    .need-High {
-        color: var(--t-color-warning);
-    }
-    .need-VeryHigh {
-        color: var(--t-color-danger);
-        font-weight: var(--t-weight-medium);
     }
 </style>

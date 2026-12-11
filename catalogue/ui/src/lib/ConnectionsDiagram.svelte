@@ -50,7 +50,12 @@
 </script>
 
 <figure class="diagram" aria-label={label}>
-    <svg viewBox="0 0 {view.width} {view.height}" style:width="min(100%, {view.width}px)" role="img" aria-label={label}>
+    <svg
+        viewBox="0 0 {view.width} {view.height}"
+        style:width="min(100%, {view.width}px)"
+        role="group"
+        aria-label={label}
+    >
         <defs>
             <marker
                 id="conn-arrow"

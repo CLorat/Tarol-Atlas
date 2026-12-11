@@ -1,0 +1,44 @@
+// Accessibility: axe-core (WCAG 2.1 A and AA) on the main pages of the catalogue with Atlas's theme (ADR-005 §2), on the
+// seeded example landscape. The theme's colours were chosen for 4.5:1 text and 3:1 borders; this keeps them so.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+async function audit(page: Page, name: string): Promise<void> {
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const summary = result.violations.map(
+        (v) =>
+            `${v.id} (${v.impact ?? '?'}): ${v.help} — ${v.nodes.length}× e.g. ${v.nodes[0]?.target.join(' ') ?? ''}`,
+    );
+    expect(summary, `${name}: axe violations`).toEqual([]);
+}
+
+test('the system map', async ({ page }) => {
+    await page.goto('/#/map');
+    await expect(page.getByRole('figure', { name: 'System map' }).getByRole('link').first()).toBeVisible();
+    await audit(page, 'map');
+});
+
+test('a list with its filters', async ({ page }) => {
+    await page.goto('/#/components');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'components');
+});
+
+test("a system's page", async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('link', { name: 'Webshop', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Webshop', level: 1 })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'History' })).toBeVisible();
+    await audit(page, 'system');
+});
+
+test('a generated detail and a command form', async ({ page }) => {
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'shop-db', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'shop-db', level: 1 })).toBeVisible();
+    await audit(page, 'component');
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Assess component' }).click();
+    await expect(page.getByRole('dialog', { name: 'Assess component' })).toBeVisible();
+    await audit(page, 'form');
+});
