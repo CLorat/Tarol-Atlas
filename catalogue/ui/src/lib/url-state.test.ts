@@ -3,7 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { component, system } from './fixture';
 import type { Snapshot } from './landscape';
 import { definitions, type ListDefinition } from './lists';
-import { initialState, keptRows, readState, reserved, shownList, writeState, type ListState } from './url-state';
+import {
+    initialState,
+    keptRows,
+    readState,
+    reserved,
+    shownList,
+    withoutShow,
+    writeState,
+    type ListState,
+} from './url-state';
 
 const t: Translate = Object.assign((id: string) => id, { has: () => true });
 const lists = definitions(t, '2026-12-11');
@@ -22,7 +31,7 @@ const snapshot: Snapshot = {
     accounts: [],
     certificates: [],
     vendors: [],
-} as unknown as Snapshot;
+};
 
 describe('a list in the URL', () => {
     it('reads back what it wrote', () => {
@@ -46,6 +55,8 @@ describe('a list in the URL', () => {
         expect(writeState(components, initialState, true)).toBe('?list=components&show=map');
         expect(shownList('?list=components&show=map')).toBe('components');
         expect(shownList('?list=components')).toBeUndefined();
+        expect(withoutShow('?list=components&kind=Database&show=map')).toBe('?list=components&kind=Database');
+        expect(withoutShow('?list=components&show=map')).toBe('?list=components');
     });
 
     it("starts from the defaults on another list's query, and ignores what isn't a filter", () => {

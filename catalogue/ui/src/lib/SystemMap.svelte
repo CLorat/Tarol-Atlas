@@ -13,7 +13,7 @@
     import { systemMap, type MapEdge, type MapNode } from './graph';
     import type { Snapshot } from './landscape';
     import type { ListDefinition, Lists } from './lists';
-    import { keptRows, readState, shownList } from './url-state';
+    import { keptRows, readState, shownList, withoutShow } from './url-state';
 
     interface Props {
         snapshot: Snapshot;
@@ -42,10 +42,7 @@
     function showAll(): void {
         from = undefined;
         // the list keeps its state; only the map's request goes
-        const p = new URLSearchParams(location.search);
-        p.delete('show');
-        const query = p.size === 0 ? '' : `?${p.toString()}`;
-        history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`);
+        history.replaceState(history.state, '', `${location.pathname}${withoutShow(location.search)}${location.hash}`);
     }
 
     const map = $derived(systemMap(snapshot));

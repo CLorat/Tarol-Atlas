@@ -31,7 +31,7 @@
     const rows = $derived(definition.rows(snapshot));
 
     // the state the URL holds for this list (the defaults for another list's or none); a page is made per list
-    const start = untrack(() => readState(location.search, definition as ListDefinition<unknown>));
+    const start = untrack(() => readState(location.search, definition));
     let chosen = $state<Readonly<Record<string, string | null>>>(start.chosen);
     let search = $state<string | null>(start.search);
     let tab = $state(start.tab);
@@ -45,7 +45,7 @@
 
     // the URL follows the state without a history entry per keystroke; ScreenApp's route (the hash) stays
     $effect(() => {
-        const query = writeState(definition as ListDefinition<unknown>, current);
+        const query = writeState(definition, current);
         if (query !== location.search)
             history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`);
     });
@@ -53,7 +53,7 @@
     // the map highlights the systems of the rows shown (SystemMap reads `show=map`)
     function showOnMap(e: MouseEvent): void {
         e.preventDefault();
-        const query = writeState(definition as ListDefinition<unknown>, current, true);
+        const query = writeState(definition, current, true);
         history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`);
         location.hash = '#/map';
     }
@@ -61,7 +61,7 @@
 
 {#if definition.systemsOf}
     <p class="to-map">
-        <a href="{writeState(definition as ListDefinition<unknown>, current, true)}#/map" onclick={showOnMap}>
+        <a href="{writeState(definition, current, true)}#/map" onclick={showOnMap}>
             {t('list.showOnMap')}
         </a>
     </p>

@@ -24,7 +24,7 @@ export const reserved: readonly string[] = ['list', 'q', 'sort', 'dir', 'tab', '
 export const initialState: ListState = { chosen: {}, search: '', sort: undefined, direction: undefined, tab: '*' };
 
 /** The state of `list` in a query string (`location.search`); the initial state when the query is another list's. */
-export function readState(query: string, list: ListDefinition<unknown>): ListState {
+export function readState<T>(query: string, list: ListDefinition<T>): ListState {
     const p = new URLSearchParams(query);
     if (p.get('list') !== list.key) return initialState;
     const chosen: Record<string, string | null> = {};
@@ -43,7 +43,7 @@ export function readState(query: string, list: ListDefinition<unknown>): ListSta
 }
 
 /** The query string of a list's state (`?list=…`), empty when nothing differs from the list's initial state. */
-export function writeState(list: ListDefinition<unknown>, state: ListState, show = false): string {
+export function writeState<T>(list: ListDefinition<T>, state: ListState, show = false): string {
     const p = new URLSearchParams();
     for (const f of list.filters) {
         const v = state.chosen[f.key];
@@ -65,6 +65,13 @@ export function writeState(list: ListDefinition<unknown>, state: ListState, show
 export function shownList(query: string): string | undefined {
     const p = new URLSearchParams(query);
     return p.get('show') === 'map' ? (p.get('list') ?? undefined) : undefined;
+}
+
+/** The query without the map's request (`show=map`): the list's state stays. */
+export function withoutShow(query: string): string {
+    const p = new URLSearchParams(query);
+    p.delete('show');
+    return p.size === 0 ? '' : `?${p.toString()}`;
 }
 
 /**
