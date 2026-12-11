@@ -10,6 +10,12 @@ export const COMPONENT_H = 52;
 export const SYSTEM_HEADER = 44;
 export const COLLAPSED_W = 200;
 export const COLLAPSED_H = 76;
+/** A port's row in a component's box: the ports start below the name and kind (the system context, V2). */
+export const PORT_TOP = 52;
+export const PORT_ROW = 18;
+export const PORT_SIZE = 8;
+/** A port's id in the layout: the interface's id, kept apart from the boxes'. */
+export const portId = (iface: string): string => `port:${iface}`;
 /** Above this many arrows the layout takes ELK's fast settings (measured: ADR-005 §3, M4). */
 export const LARGE_ARROWS = 150;
 
@@ -27,7 +33,7 @@ export interface Box {
 export interface Placed {
     readonly width: number;
     readonly height: number;
-    /** Every system and component box, in the picture's coordinates. */
+    /** Every system, component and port (`portId`) box, in the picture's coordinates. */
     readonly boxes: ReadonlyMap<string, Box>;
     /** An arrow's route as SVG path data, by the arrow's id. */
     readonly paths: ReadonlyMap<string, string>;
@@ -79,10 +85,36 @@ export function toElk(graph: LandscapeGraph): ElkNode {
                           'elk.nodeSize.minimum': `(${String(COLLAPSED_W)}, ${String(COLLAPSED_H)})`,
                           'elk.nodeSize.constraints': 'MINIMUM_SIZE',
                       },
-                      children: x.components.map((c) => ({ id: c.id, width: COMPONENT_W, height: COMPONENT_H })),
+                      children: x.components.map((c) =>
+                          c.ports
+                              ? {
+                                    id: c.id,
+                                    width: COMPONENT_W,
+                                    height: Math.max(COMPONENT_H, PORT_TOP + c.ports.length * PORT_ROW + 4),
+                                    // fixed on the left edge, in the order the box lists them (Atlas: FIXED_POS)
+                                    layoutOptions: { 'elk.portConstraints': 'FIXED_POS' },
+                                    ports: c.ports.map((p, i) => ({
+                                        id: portId(p.id),
+                                        x: -PORT_SIZE / 2,
+                                        y: PORT_TOP + i * PORT_ROW + (PORT_ROW - PORT_SIZE) / 2,
+                                        width: PORT_SIZE,
+                                        height: PORT_SIZE,
+                                        // half inside the box: ELK puts a west port's right edge on the border, a negative offset moves it in
+                                        layoutOptions: {
+                                            'elk.port.side': 'WEST',
+                                            'elk.port.borderOffset': String(-PORT_SIZE / 2),
+                                        },
+                                    })),
+                                }
+                              : { id: c.id, width: COMPONENT_W, height: COMPONENT_H },
+                      ),
                   },
         ),
-        edges: graph.arrows.map((a) => ({ id: a.id, sources: [a.source], targets: [a.target] })),
+        edges: graph.arrows.map((a) => ({
+            id: a.id,
+            sources: [a.source],
+            targets: [a.port ? portId(a.port) : a.target],
+        })),
     };
 }
 
@@ -97,6 +129,8 @@ export function placed(root: ElkNode): Placed {
             const x = ox + (c.x ?? 0);
             const y = oy + (c.y ?? 0);
             boxes.set(c.id, { x, y, w: c.width ?? 0, h: c.height ?? 0 });
+            for (const p of c.ports ?? [])
+                boxes.set(p.id, { x: x + (p.x ?? 0), y: y + (p.y ?? 0), w: p.width ?? 0, h: p.height ?? 0 });
             walk(c, x, y);
         }
     };

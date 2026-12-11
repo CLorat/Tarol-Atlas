@@ -45,6 +45,13 @@ for (const [system, name] of [
         await page.locator('g.system', { hasText: system }).first().locator('text.title').click();
         await page.getByRole('link', { name: 'Open its page' }).click();
         await expect(page.getByRole('heading', { name: system, level: 1 })).toBeVisible();
+        // the system context is laid out in the worker
+        await expect(
+            page
+                .getByRole('figure', { name: /^The connections of/ })
+                .locator('g.component')
+                .first(),
+        ).toBeVisible();
         await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
     });
 }
@@ -105,6 +112,18 @@ test("a list's rows on the map: the systems with very high availability", async 
     await expect(page.getByRole('status').filter({ hasText: 'Highlighted' })).toBeVisible();
     await expect(page.locator('g.component').first()).toBeVisible();
     await page.screenshot({ path: join(out, 'map-from-list.png') });
+});
+
+test('what needs a component: the ERP database and everything that needs it, from its system page', async ({
+    page,
+}) => {
+    await page.goto('/');
+    await page.locator('g.system', { hasText: 'ERP' }).first().locator('text.title').click();
+    await page.getByRole('link', { name: 'Open its page' }).click();
+    await page.getByRole('link', { name: 'What needs erp-db, on the map' }).click();
+    await expect(page.getByText(/what needs it within any number of links/)).toBeVisible();
+    await expect(page.locator('g.component').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'map-needed-by.png') });
 });
 
 test('the menu closed to its icons', async ({ page }) => {

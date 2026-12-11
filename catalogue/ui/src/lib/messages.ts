@@ -111,7 +111,15 @@ export const appEn: Readonly<Record<string, string>> = {
     'map.failed': 'The map could not be laid out.',
     'map.counts': '{systems} systems, {components} components, {arrows} arrows',
     'map.matches': '{count} components match',
-    'map.isolated': 'isolated: {name} and what is within {hops} links',
+    'map.isolated.both': 'isolated: {name} and what is within {hops} links',
+    'map.isolated.needs': 'isolated: {name} and what it needs within {hops} links',
+    'map.isolated.neededBy': 'isolated: {name} and what needs it within {hops} links',
+    'map.anyNumber': 'any number of',
+    'map.follow': 'Follow',
+    'map.follow.both': 'Links either way',
+    'map.follow.needs': 'What it needs',
+    'map.follow.neededBy': 'What needs it',
+    'map.allHops': 'All',
     'map.selection': 'Selected box',
     'map.open': 'Open its page',
     'map.hops': 'Links away',
@@ -137,6 +145,10 @@ export const appEn: Readonly<Record<string, string>> = {
         'The connections of {system}: its components with their interfaces, and the links that attach to them',
     'detail.offers': 'Offers',
     'detail.noConnections': 'No active connections.',
+    'detail.neededBy': 'What needs {name}, on the map',
+    'detail.needs': 'What {name} needs, on the map',
+    'detail.contextKeys':
+        'Drag or use the arrow keys to move, the wheel or + and − to zoom, 0 to fit. Select a box to open its page.',
     'detail.history': 'History',
     // The change history's field labels the model can't give: fields of an enum or reference type have no label of their
     // own (upstream Tarol-Language 07). The generated messages hold the rest (`field.<Aggregate>.<field>`).

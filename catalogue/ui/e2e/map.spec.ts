@@ -130,10 +130,22 @@ test('detail: protection needs, connections and history of a system, no findings
     await expect(share.locator('td').nth(4)).toHaveText('Normal (own, from High)');
     await expect(share.locator('td').nth(5)).toHaveText('Document Archive, ERP');
 
-    // its connections: drawn, each link attached to the interface it reaches, and the same per component as a list
+    // its context (V2, on the map's engine): each link an arrow to the port of the interface it reaches, and the same per
+    // component as a list
     const diagram = page.getByRole('figure', { name: /^The connections of Document Archive/ });
-    await expect(diagram.locator('path.wire')).toHaveCount(3);
-    await expect(diagram.locator('circle.point')).toHaveCount(2);
+    await expect(diagram.locator('path.arrow')).toHaveCount(3);
+    await expect(diagram.locator('g.port')).toHaveCount(2);
+    const smb = await diagram.locator('g.port', { hasText: 'smb' }).locator('circle').boundingBox();
+    const shareBox = await diagram
+        .locator('g.component', { hasText: 'archive-share' })
+        .locator('rect.box')
+        .boundingBox();
+    // the port sits on the box's left edge
+    expect(smb && shareBox && Math.abs(smb.x + smb.width / 2 - shareBox.x) < 2).toBe(true);
+    // a selected box offers its page: another system's component opens its system
+    await diagram.locator('g.component', { hasText: 'erp-batch' }).locator('text.name').click();
+    await expect(diagram.getByRole('status')).toContainText('erp-batch');
+    await expect(diagram.getByRole('link', { name: 'Open its page' })).toHaveAttribute('href', /^#\/systems\//);
     const share2 = page.locator('.connections section', { has: page.getByRole('heading', { name: 'archive-share' }) });
     await expect(share2).toContainText('Offers: smb SMB 445/TCP');
     await expect(share2.getByRole('listitem')).toHaveText([
@@ -171,6 +183,41 @@ test('detail: protection needs, connections and history of a system, no findings
             .getByRole('listitem')
             .filter({ has: page.locator('strong', { hasText: 'reporting-etl → ERP/erp-db:sql (reads): Link added' }) }),
     ).toContainText(/Account:\s*—.*svc-reporting-etl/);
+});
+
+test('what needs a component, and what it needs: from its system to the map, the URL kept (V3, ADR-005 M5)', async ({
+    page,
+}) => {
+    await page.goto('/');
+    await pick(page, 'Document Archive');
+    await page.getByRole('group', { name: 'Selected box' }).getByRole('link', { name: 'Open its page' }).click();
+    await page.getByRole('link', { name: 'What needs archive-share, on the map' }).click();
+    await expect(page).toHaveURL(/\?isolate=[^&]+&follow=neededBy&hops=all#\/map$/);
+    const status = page.getByText(/^\d+ systems, \d+ components, \d+ arrows/);
+    await expect(status).toContainText('isolated: archive-share and what needs it within any number of links');
+    const map = page.getByRole('application', { name: 'Landscape map' });
+    const names = async (): Promise<string[]> =>
+        (await map.locator('g.component text.name').allTextContents()).map((s) => s.trim()).sort();
+    // what reads or mounts the share, and transitively what needs those
+    const neededBy = await names();
+    expect(neededBy).toContain('archive-share');
+    expect(neededBy).toContain('archive-web');
+    expect(neededBy).toContain('erp-batch');
+    // the URL keeps it: a reload shows the same
+    await page.reload();
+    await expect(status).toContainText('what needs it within any number of links');
+    expect(await names()).toEqual(neededBy);
+
+    const selection = page.getByRole('group', { name: 'Selected box' });
+    await selection.getByLabel('Follow').selectOption('needs');
+    await selection.getByRole('button', { name: 'Isolate' }).click();
+    await expect(status).toContainText('isolated: archive-share and what it needs within any number of links');
+    // a share needs nothing
+    expect(await names()).toEqual(['archive-share']);
+
+    await page.getByRole('button', { name: 'Show everything' }).click();
+    await expect(page).toHaveURL(/\/#\/map$/);
+    await expect(map.locator('g.system')).toHaveCount(8);
 });
 
 test('lists link to the detail', async ({ page }) => {
