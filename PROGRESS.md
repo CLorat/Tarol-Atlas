@@ -101,6 +101,7 @@ memory for now (O-9). Steps M1 … M7 follow, one PR each.
 | Step | Status |
 |---|---|
 | M1 Atlas's look: tokens on tarol-design (`catalogue/ui/src/atlas-theme.css`), compact density, C/I/A chips on the map; axe (WCAG 2.1 AA) over the map, a list, a system's page, a generated detail and a form; the catalogue's Playwright tests in CI (`catalogue end-to-end`, new: they ran only locally before) | done: 29 Playwright tests pass; axe found the connections diagram's links inside `role="img"` (now `group`) and fails with Atlas's amber `#d97706` as warning text **[verified]** | Measured for it: layout times of the
+| M2 A list's state in the URL (`?list=components&kind=Database&q=…#/components`, `url-state.ts`): its filters, search, sort and tab survive a reload and are a link; "Show on map" on Systems, Components and Databases and shares dims the systems no row stands on; Tarol-Svelte suggestions 24–29 written | done: the state goes before the hash because ScreenApp's router takes the whole hash as the path; Back across a changed query fires no `hashchange` in Chromium, so the app forwards `popstate` (found by the new test); 31 Playwright tests **[verified]** |
 tarol-components layout, elkjs and dagre on the seed and on 300 components, and their bundle sizes **[verified]**.
 
 ## Known gaps

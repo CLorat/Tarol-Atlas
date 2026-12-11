@@ -163,6 +163,8 @@ Promise<placed>`), wheel zoom and drag pan, dim/highlight and SVG export. Two op
 2. **One query bar**: `kind:database,share c:very-high system:ERP "nightly"`. It completes facet keys and values, and it
    syncs both ways with the chips. Free text searches the row's columns as today.
 3. **The state in the URL**: `#/components?kind=Database,FileShare&c=VeryHigh&q=nightly&sort=name`, so a view is a link.
+   *Built in M2 before the hash instead* (`?list=components&kind=Database&q=nightly#/components`): ScreenApp's router reads
+   the whole hash as the route's path, so a query there matches no route [verified by reading] (Tarol-Svelte suggestion 24).
 4. **Saved views**: a name for a query, sort and tab. At first per browser (`localStorage`); shared views are a
    `SavedView` aggregate in the model (owner, a person's or the team's), so they get history and roles like everything
    else (O-8).

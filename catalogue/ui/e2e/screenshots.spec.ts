@@ -102,6 +102,12 @@ test('global search: the hits of one box over the landscape', async ({ page }) =
     await page.screenshot({ path: join(out, 'search.png') });
 });
 
+test("a list's rows on the map: the systems with very high availability", async ({ page }) => {
+    await page.goto('/?list=systems&availability=VeryHigh&show=map#/map');
+    await expect(page.getByRole('status').filter({ hasText: 'Highlighted' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'map-from-list.png') });
+});
+
 test('the menu closed to its icons', async ({ page }) => {
     await page.goto('/#/map');
     await page.getByRole('button', { name: 'Menu' }).click();
