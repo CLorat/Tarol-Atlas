@@ -6,7 +6,10 @@ Today every list filter is a labelled select in a grid above the table; on an iP
 shot in each against the seeded host. The comparison with all screenshots:
 https://claude.ai/artifact/1oV5KpJUyjPDL4GeKYkSVX (private to the owner until shared).
 
-Waiting for the owner's choice; nothing here changes the catalogue.
+The owner chose the chips (2026-12-11). They are built in Tarol-Svelte (PR #99, step 23 there): measured again with that
+build, 91 px above the first row on the iPad (systems and components), 58 / 91 px on the desktop, axe 0 open and closed.
+The catalogue takes them up after a release; its end-to-end tests (`selectOption` on the filters) and screenshots move
+then. Nothing here changes the catalogue.
 
 | File | What |
 |---|---|
