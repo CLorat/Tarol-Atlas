@@ -609,6 +609,16 @@
       "version": 1,
       "fields": []
     },
+    "Landscape/host.patch_window_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "patchWindow",
+          "type": "MaintenanceWindow?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/host.registered": {
       "version": 1,
       "fields": [
@@ -955,6 +965,125 @@
           "pii": false
         }
       ]
+    },
+    "Landscape/maintenance_window.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "WindowName",
+          "pii": false
+        },
+        {
+          "name": "frequency",
+          "type": "WindowFrequency",
+          "pii": false
+        },
+        {
+          "name": "weekday",
+          "type": "Weekday",
+          "pii": false
+        },
+        {
+          "name": "week",
+          "type": "MonthWeek?",
+          "pii": false
+        },
+        {
+          "name": "offsetDays",
+          "type": "DayOffset?",
+          "pii": false
+        },
+        {
+          "name": "start",
+          "type": "ClockTime",
+          "pii": false
+        },
+        {
+          "name": "hours",
+          "type": "WindowHours",
+          "pii": false
+        },
+        {
+          "name": "timeZone",
+          "type": "TimeZoneName",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/maintenance_window.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "frequency",
+          "type": "WindowFrequency",
+          "pii": false
+        },
+        {
+          "name": "weekday",
+          "type": "Weekday",
+          "pii": false
+        },
+        {
+          "name": "week",
+          "type": "MonthWeek?",
+          "pii": false
+        },
+        {
+          "name": "offsetDays",
+          "type": "DayOffset?",
+          "pii": false
+        },
+        {
+          "name": "start",
+          "type": "ClockTime",
+          "pii": false
+        },
+        {
+          "name": "hours",
+          "type": "WindowHours",
+          "pii": false
+        },
+        {
+          "name": "timeZone",
+          "type": "TimeZoneName",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/maintenance_window.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "WindowName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/maintenance_window.retired": {
+      "version": 1,
+      "fields": []
     },
     "Landscape/segment.added": {
       "version": 1,
@@ -1863,7 +1992,7 @@
       ]
     },
     "Landscape/Hosts": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -1901,6 +2030,11 @@
           "pii": false
         },
         {
+          "name": "patchWindow",
+          "type": "MaintenanceWindow?",
+          "pii": false
+        },
+        {
           "name": "state",
           "type": "HostState",
           "pii": false
@@ -1924,10 +2058,22 @@
           "copied": "segment.name from Segments"
         },
         {
+          "name": "patchWindowName",
+          "type": "WindowName",
+          "pii": false,
+          "copied": "patchWindow.name from MaintenanceWindows"
+        },
+        {
           "name": "components",
           "type": "Int",
           "pii": false,
           "rollup": "count Components by host where state == Active"
+        },
+        {
+          "name": "maintenanceWindowsHostsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         },
         {
           "name": "segmentsHostsWhere",
@@ -1937,6 +2083,12 @@
         },
         {
           "name": "sitesHostsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "retireMaintenanceWindowNoActiveHostsWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -2171,6 +2323,67 @@
           "type": "AccountName",
           "pii": false,
           "copied": "account.name from Accounts"
+        }
+      ]
+    },
+    "Landscape/MaintenanceWindows": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "WindowName",
+          "pii": false
+        },
+        {
+          "name": "frequency",
+          "type": "WindowFrequency",
+          "pii": false
+        },
+        {
+          "name": "weekday",
+          "type": "Weekday",
+          "pii": false
+        },
+        {
+          "name": "week",
+          "type": "MonthWeek?",
+          "pii": false
+        },
+        {
+          "name": "offsetDays",
+          "type": "DayOffset?",
+          "pii": false
+        },
+        {
+          "name": "start",
+          "type": "ClockTime",
+          "pii": false
+        },
+        {
+          "name": "hours",
+          "type": "WindowHours",
+          "pii": false
+        },
+        {
+          "name": "timeZone",
+          "type": "TimeZoneName",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "MaintenanceWindowState",
+          "pii": false
+        },
+        {
+          "name": "hosts",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Hosts by patchWindow where state == Active"
         }
       ]
     },

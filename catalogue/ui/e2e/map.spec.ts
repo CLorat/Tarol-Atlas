@@ -120,8 +120,12 @@ test("the navigation: the overview first, then the model's screens in their grou
     ]);
     await expect(page.getByRole('list', { name: 'Operations' }).getByRole('link')).toHaveText([
         'Hosts',
+        'Patch windows',
         'Accounts',
         'Certificates',
+        // the app's own patch window pages (D-32) after the model's screens
+        'What goes down',
+        'Upcoming windows',
     ]);
     await expect(page.getByRole('list', { name: 'Identity' }).getByRole('link')).toHaveText(['Identity providers']);
     await expect(page.getByRole('list', { name: 'Network' }).getByRole('link')).toHaveText([

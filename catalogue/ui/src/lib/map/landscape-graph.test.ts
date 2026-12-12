@@ -33,6 +33,7 @@ const snapshot: Snapshot = {
     siteConnections: [],
     clientNetworks: [],
     identityProviders: [],
+    maintenanceWindows: [],
     segments: [],
     hosts: [],
 };

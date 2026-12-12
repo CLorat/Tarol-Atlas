@@ -61,6 +61,7 @@ const snapshot: Snapshot = {
     ],
     clientNetworks: [],
     identityProviders: [],
+    maintenanceWindows: [],
     segments: [],
     siteConnections: [
         siteConnection('vpn-ham', 'ham', 'fra', { siteName: 'Hamburg warehouse', peerName: 'Frankfurt DC' }),

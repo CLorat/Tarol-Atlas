@@ -31,6 +31,9 @@ for (const [path, name] of [
     ['#/identity-providers', 'identity-providers'],
     ['#/exposed', 'exposed'],
     ['#/openings', 'required-openings'],
+    ['#/patch-windows', 'patch-windows'],
+    ['#/patch-impact', 'what-goes-down'],
+    ['#/patch-calendar', 'upcoming-windows'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);

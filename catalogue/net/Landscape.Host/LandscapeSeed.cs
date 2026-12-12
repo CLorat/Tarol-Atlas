@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, hosts with their operating systems, sites and segments, systems with their vendors and recovery objectives, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, systems with their vendors and recovery objectives, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -135,6 +135,19 @@ public static class LandscapeSeed
                 Text(x, "description", v => V(Description.Create(v)))), name);
         }
 
+        // patch windows (D-32) before the hosts patched in them
+        var windows = new Dictionary<string, Id<MaintenanceWindow>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("maintenance-windows").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            windows[name] = (Id<MaintenanceWindow>)await Create(new AddMaintenanceWindow(V(WindowName.Create(name)),
+                Enum.Parse<WindowFrequency>(x.GetProperty("frequency").GetString()!), Enum.Parse<Weekday>(x.GetProperty("weekday").GetString()!),
+                Enumerated<MonthWeek>(x, "week"), x.TryGetProperty("offset-days", out var offset) ? V(DayOffset.Create(offset.GetInt32())) : Option.None,
+                V(ClockTime.Create(x.GetProperty("start").GetString()!)), V(WindowHours.Create(x.GetProperty("hours").GetInt32())),
+                V(TimeZoneName.Create(x.GetProperty("time-zone").GetString()!)), Text(x, "owner", v => V(Owner.Create(v))),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+
         var hosts = new Dictionary<string, Id<Host>>(StringComparer.Ordinal);
         var decommissionedHosts = new List<(Id<Host> Host, string Name)>();
         foreach (var h in root.GetProperty("hosts").EnumerateArray())
@@ -150,6 +163,11 @@ public static class LandscapeSeed
             {
                 if (!segments.TryGetValue(segment.GetString()!, out var inSegment)) throw new InvalidOperationException($"{name}: unknown segment {segment.GetString()}");
                 await Change(new AssignHostSegment(id, inSegment), name);
+            }
+            if (h.TryGetProperty("patch-window", out var window))
+            {
+                if (!windows.TryGetValue(window.GetString()!, out var inWindow)) throw new InvalidOperationException($"{name}: unknown patch window {window.GetString()}");
+                await Change(new AssignHostPatchWindow(id, inWindow), name);
             }
             if (h.TryGetProperty("state", out var state) && state.GetString() == "Decommissioned") decommissionedHosts.Add((id, name));
         }
