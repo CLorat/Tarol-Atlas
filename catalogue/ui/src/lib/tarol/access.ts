@@ -21,6 +21,9 @@ export const access = {
   addMajor: {
     editor: "always"
   },
+  addSegment: {
+    editor: "always"
+  },
   addSiteConnection: {
     editor: "always"
   },
@@ -28,6 +31,9 @@ export const access = {
     editor: "always"
   },
   assignComponentHost: {
+    editor: "always"
+  },
+  assignHostSegment: {
     editor: "always"
   },
   assignHostSite: {
@@ -59,6 +65,9 @@ export const access = {
   changeLink: {
     editor: "always"
   },
+  changeSegment: {
+    editor: "always"
+  },
   changeSite: {
     editor: "always"
   },
@@ -75,6 +84,9 @@ export const access = {
     editor: "always"
   },
   clearComponentHost: {
+    editor: "always"
+  },
+  clearHostSegment: {
     editor: "always"
   },
   clearHostSite: {
@@ -201,6 +213,9 @@ export const access = {
   renameHost: {
     editor: "always"
   },
+  renameSegment: {
+    editor: "always"
+  },
   renameSite: {
     editor: "always"
   },
@@ -219,10 +234,21 @@ export const access = {
   resumeVendor: {
     editor: "always"
   },
+  retireSegment: {
+    editor: "always"
+  },
   retireSystem: {
     editor: "always"
   },
   rotateAccountCredential: {
+    editor: "always"
+  },
+  segmentDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  segments: {
+    viewer: "always",
     editor: "always"
   },
   setAccountCredential: {

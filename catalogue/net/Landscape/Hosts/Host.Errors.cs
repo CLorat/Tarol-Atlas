@@ -16,6 +16,9 @@ public static class HostErrors
     /// <summary>The site is closed; no host is placed there.</summary>
     public const string SiteClosed = "Host.SiteClosed";
 
+    /// <summary>The segment is retired; no host is put in it.</summary>
+    public const string SegmentRetired = "Host.SegmentRetired";
+
     /// <summary>Name the operating system the version belongs to.</summary>
     public const string OsVersionWithoutOs = "Host.OsVersionWithoutOs";
 }

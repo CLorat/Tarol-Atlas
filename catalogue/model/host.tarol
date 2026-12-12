@@ -23,6 +23,8 @@ aggregate Host {
   description: Description?
   /// The site it is at (D-24): at most one; none where it isn't known.
   site: Site?
+  /// The segment it sits in (D-25): at most one; none where it isn't known.
+  segment: Segment?
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name, kind weight D
@@ -53,12 +55,14 @@ aggregate Host {
   }
   event Decommissioned { -> Decommissioned }
   event SiteAssigned { site: Site? }
+  event SegmentAssigned { segment: Segment? }
 
   frozen in Decommissioned raises HostDecommissioned
   error NameTaken conflict en "Another host has this name." de "Ein anderer Host hat diesen Namen."
   error HostDecommissioned conflict en "The host is decommissioned; it can't be changed." de "Der Host ist stillgelegt und kann nicht mehr geändert werden."
   error ComponentsOnHost conflict en "Active components still run on the host; move them to another host or clear their host first." de "Auf dem Host laufen noch aktive Komponenten; ordnen Sie sie zuerst einem anderen Host zu oder entfernen Sie die Zuordnung."
   error SiteClosed conflict en "The site is closed; no host is placed there." de "Der Standort ist geschlossen; dort wird kein Host mehr aufgestellt."
+  error SegmentRetired conflict en "The segment is retired; no host is put in it." de "Das Segment ist abgelöst; dort wird kein Host mehr eingeordnet."
   error OsVersionWithoutOs invalid en "Name the operating system the version belongs to." de "Nennen Sie das Betriebssystem, zu dem die Version gehört."
 }
 
@@ -116,6 +120,20 @@ command ClearHostSite on Host {
   emits SiteAssigned { site <- null }
 }
 
+/// The segment it sits in from now on, not a retired one (D-25); the same segment again is recorded again.
+command AssignHostSegment on Host {
+  segment: Segment
+  reads Segment at input.segment
+  guard segmentActive: Segment.state == Segment.Active raises SegmentRetired
+  emits SegmentAssigned from input
+}
+
+/// It sits in no known segment from now on.
+command ClearHostSegment on Host {
+  skip when segment == null
+  emits SegmentAssigned { segment <- null }
+}
+
 /// A host with the components that run on it.
 view HostDetails of Host {
   shows all
@@ -125,8 +143,9 @@ view HostDetails of Host {
 
 /// Every host, with its operating system and the number of active components on it (a rollup of the Components list).
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
-list Hosts of Host version 2 {
-  columns name sort default, kind, operatingSystem, operatingSystem.name, osVersion, owner, site, site.name, state,
-    count Components by host where state == Active as components en "Components" de "Komponenten"
-  filter kind, operatingSystem, site, state
+/// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
+list Hosts of Host version 3 {
+  columns name sort default, kind, operatingSystem, operatingSystem.name, osVersion, owner, site, site.name, segment,
+    segment.name, state, count Components by host where state == Active as components en "Components" de "Komponenten"
+  filter kind, operatingSystem, site, segment, state
 }

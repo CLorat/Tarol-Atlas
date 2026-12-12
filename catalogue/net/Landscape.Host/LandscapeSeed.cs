@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, hosts with their operating systems and sites, systems with their vendors, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, segments, hosts with their operating systems, sites and segments, systems with their vendors, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -103,6 +103,17 @@ public static class LandscapeSeed
                 Text(x, "description", v => V(Description.Create(v)))), name);
         }
 
+        var segments = new Dictionary<string, Id<Segment>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("segments").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            segments[name] = (Id<Segment>)await Create(new AddSegment(Text(x, "site", v => SiteOf(v, name)), V(SegmentName.Create(name)),
+                Enum.Parse<TrustLevel>(x.GetProperty("trust").GetString()!),
+                x.TryGetProperty("vlan", out var vlan) ? V(VlanId.Create(vlan.GetInt32())) : Option.None,
+                Strings(x, "cidrs", v => V(Cidr.Create(v))), Text(x, "owner", v => V(Owner.Create(v))),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+
         var hosts = new Dictionary<string, Id<Host>>(StringComparer.Ordinal);
         var decommissionedHosts = new List<(Id<Host> Host, string Name)>();
         foreach (var h in root.GetProperty("hosts").EnumerateArray())
@@ -114,6 +125,11 @@ public static class LandscapeSeed
                 Owner: Text(h, "owner", x => V(Owner.Create(x))), Description: Text(h, "description", x => V(Description.Create(x)))), name);
             hosts[name] = id;
             if (h.TryGetProperty("site", out var site)) await Change(new AssignHostSite(id, SiteOf(site.GetString()!, name)), name);
+            if (h.TryGetProperty("segment", out var segment))
+            {
+                if (!segments.TryGetValue(segment.GetString()!, out var inSegment)) throw new InvalidOperationException($"{name}: unknown segment {segment.GetString()}");
+                await Change(new AssignHostSegment(id, inSegment), name);
+            }
             if (h.TryGetProperty("state", out var state) && state.GetString() == "Decommissioned") decommissionedHosts.Add((id, name));
         }
 

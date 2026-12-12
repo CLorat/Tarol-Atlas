@@ -568,3 +568,52 @@ test EndedSiteConnectionIsFrozen {
   when AddSiteConnection { name <- "VPN Munich" kind <- SiteToSiteVpn site <- muc peer <- fra redundant <- false } by erik
   then ok
 }
+
+/// A segment's name names one segment, whatever its case, until it is retired (D-25, D-13).
+test SegmentNameIsUniqueUntilRetired {
+  given AddSegment { name <- "DMZ" trust <- Dmz vlan <- 110 cidrs <- ["10.10.110.0/24"] } by erik -> old
+  when AddSegment { name <- "dmz" trust <- Dmz cidrs <- [] } by erik
+  then error Segment.NameTaken
+  given RetireSegment on old by erik
+  when AddSegment { name <- "DMZ" trust <- Dmz cidrs <- ["2001:db8:110::/64"] } by erik
+  then ok
+}
+
+/// A host sits in one segment; it moves, and it can be in none (D-25).
+test HostSitsInASegment {
+  given AddSegment { name <- "Application" trust <- Internal cidrs <- [] } by erik -> app
+  given AddSegment { name <- "Database" trust <- Restricted cidrs <- [] } by erik -> db
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> vm
+  when AssignHostSegment { segment <- app } on vm by erik
+  then emits SegmentAssigned
+  when AssignHostSegment { segment <- db } on vm by erik
+  then emits SegmentAssigned
+  when ClearHostSegment on vm by erik
+  then emits SegmentAssigned
+  when ClearHostSegment on vm by erik
+  then emits nothing
+}
+
+/// A retired segment gets no host (D-25).
+test NoHostInARetiredSegment {
+  given AddSegment { name <- "Old DMZ" trust <- Dmz cidrs <- [] } by erik -> old
+  given RetireSegment on old by erik
+  given RegisterHost { name <- "web-fra1-01" kind <- Virtual } by erik -> vm
+  when AssignHostSegment { segment <- old } on vm by erik
+  then error Host.SegmentRetired
+}
+
+/// A segment is not retired while an active host is in it; once the host is elsewhere it is, and then frozen (D-25, D-22).
+test ActiveHostKeepsSegment {
+  given AddSegment { name <- "DMZ" trust <- Dmz cidrs <- [] } by erik -> dmz
+  given AddSegment { name <- "DMZ 2" trust <- Dmz cidrs <- [] } by erik -> dmz2
+  given RegisterHost { name <- "web-fra1-01" kind <- Virtual } by erik -> vm
+  given AssignHostSegment { segment <- dmz } on vm by erik
+  when RetireSegment on dmz by erik
+  then error HostsInSegment
+  given AssignHostSegment { segment <- dmz2 } on vm by erik
+  when RetireSegment on dmz by erik
+  then state Retired of dmz
+  when ChangeSegment { trust <- Internal cidrs <- [] } on dmz by erik
+  then error Segment.SegmentRetired
+}

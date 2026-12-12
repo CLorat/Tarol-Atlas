@@ -19,6 +19,8 @@ public partial class Host : AggregateRoot<Host>
     public Option<Description> Description { get; private set; }
     /// <summary>The site it is at (D-24): at most one; none where it isn't known.</summary>
     public Option<Id<Site>> Site { get; private set; }
+    /// <summary>The segment it sits in (D-25): at most one; none where it isn't known.</summary>
+    public Option<Id<Segment>> Segment { get; private set; }
     public HostState State { get; private set; }
 
     /// <summary>
@@ -74,5 +76,21 @@ public partial class Host : AggregateRoot<Host>
         if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
         if (Site.IsNone) return Result.Success();
         return Raise(new SiteAssigned(default));
+    }
+
+    /// <summary>The segment it sits in from now on, not a retired one (D-25); the same segment again is recorded again.</summary>
+    public Result AssignHostSegment(Id<Segment> segment, Segment segmentAggregate)
+    {
+        if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
+        if (segmentAggregate.State != SegmentState.Active) return Error.Conflict(HostErrors.SegmentRetired);
+        return Raise(new SegmentAssigned(segment));
+    }
+
+    /// <summary>It sits in no known segment from now on.</summary>
+    public Result ClearHostSegment()
+    {
+        if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
+        if (Segment.IsNone) return Result.Success();
+        return Raise(new SegmentAssigned(default));
     }
 }

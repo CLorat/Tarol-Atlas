@@ -1189,4 +1189,101 @@ public sealed class LandscapeModelTests
         var outcome6 = await test.When(new AddSiteConnection(muc, Option.None, new SiteConnectionName("VPN Munich"), SiteConnectionKind.SiteToSiteVpn, fra, Option.None, false, Option.None, null, Option.None), Actor.User("erik"));
         Assert.True(outcome6.Result.IsSuccess, $"{outcome6.Result}");
     }
+
+    /// <summary>A segment's name names one segment, whatever its case, until it is retired (D-25, D-13).</summary>
+    [Fact]
+    public async Task SegmentNameIsUniqueUntilRetired()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new AddSegment(Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, new VlanId(110), new Cidr[] { new Cidr("10.10.110.0/24") }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
+        var old = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("dmz"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(SegmentErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireSegment(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireSegment: {outcome3.Result}");
+        var outcome4 = await test.When(new AddSegment(Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { new Cidr("2001:db8:110::/64") }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"{outcome4.Result}");
+    }
+
+    /// <summary>A host sits in one segment; it moves, and it can be in none (D-25).</summary>
+    [Fact]
+    public async Task HostSitsInASegment()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new AddSegment(Option.None, new SegmentName("Application"), TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
+        var app = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("Database"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
+        var db = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignHostSegment(vm, app), Actor.User("erik"));
+        var segmentAssigned4 = Assert.Single(outcome4.Events.OfType<Host.SegmentAssigned>());
+        var outcome5 = await test.When(new AssignHostSegment(vm, db), Actor.User("erik"));
+        var segmentAssigned5 = Assert.Single(outcome5.Events.OfType<Host.SegmentAssigned>());
+        var outcome6 = await test.When(new ClearHostSegment(vm), Actor.User("erik"));
+        var segmentAssigned6 = Assert.Single(outcome6.Events.OfType<Host.SegmentAssigned>());
+        var outcome7 = await test.When(new ClearHostSegment(vm), Actor.User("erik"));
+        Assert.Empty(outcome7.Events);
+    }
+
+    /// <summary>A retired segment gets no host (D-25).</summary>
+    [Fact]
+    public async Task NoHostInARetiredSegment()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new AddSegment(Option.None, new SegmentName("Old DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
+        var old = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new RetireSegment(old), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSegment: {outcome2.Result}");
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignHostSegment(vm, old), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SegmentRetired");
+        Assert.Equal(HostErrors.SegmentRetired, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>A segment is not retired while an active host is in it; once the host is elsewhere it is, and then frozen (D-25, D-22).</summary>
+    [Fact]
+    public async Task ActiveHostKeepsSegment()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new AddSegment(Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
+        var dmz = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("DMZ 2"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
+        var dmz2 = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignHostSegment(vm, dmz), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AssignHostSegment: {outcome4.Result}");
+        await asked.CatchUp();
+        var outcome5 = await test.When(new RetireSegment(dmz), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error HostsInSegment");
+        Assert.Equal(SegmentErrors.HostsInSegment, Assert.IsType<Error>(violation5).Code);
+        var outcome6 = await test.When(new AssignHostSegment(vm, dmz2), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AssignHostSegment: {outcome6.Result}");
+        await asked.CatchUp();
+        var outcome7 = await test.When(new RetireSegment(dmz), Actor.User("erik"));
+        Assert.Equal(SegmentState.Retired, test.Load(dmz).State);
+        var outcome8 = await test.When(new ChangeSegment(dmz, Option.None, TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error SegmentRetired");
+        Assert.Equal(SegmentErrors.SegmentRetired, Assert.IsType<Error>(violation8).Code);
+    }
 }

@@ -455,6 +455,20 @@ export const screens = [
         label: "command.ClearHostSite",
         aggregate: "Host",
         kind: "change"
+      },
+      {
+        operation: "AssignHostSegment",
+        request: "assignHostSegment",
+        label: "command.AssignHostSegment",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "ClearHostSegment",
+        request: "clearHostSegment",
+        label: "command.ClearHostSegment",
+        aggregate: "Host",
+        kind: "change"
       }
     ],
     roles: [
@@ -749,6 +763,75 @@ export const screens = [
         request: "endSiteConnection",
         label: "command.EndSiteConnection",
         aggregate: "SiteConnection",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    }
+  },
+  {
+    name: "SegmentsScreen",
+    context: "Landscape",
+    route: "/segments",
+    title: "screen.SegmentsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Segments",
+        request: "segments",
+        aggregate: "Segment",
+        route: "/segments",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SegmentsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SegmentDetails",
+        request: "segmentDetails",
+        aggregate: "Segment",
+        route: "/segments/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddSegment",
+        request: "addSegment",
+        label: "command.AddSegment",
+        aggregate: "Segment",
+        kind: "create"
+      },
+      {
+        operation: "RenameSegment",
+        request: "renameSegment",
+        label: "command.RenameSegment",
+        aggregate: "Segment",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSegment",
+        request: "changeSegment",
+        label: "command.ChangeSegment",
+        aggregate: "Segment",
+        kind: "change"
+      },
+      {
+        operation: "RetireSegment",
+        request: "retireSegment",
+        label: "command.RetireSegment",
+        aggregate: "Segment",
         kind: "change"
       }
     ],
@@ -1065,6 +1148,7 @@ export const reads = {
     title: "name",
     references: {
       operatingSystem: "Framework",
+      segment: "Segment",
       site: "Site"
     },
     related: [
@@ -1087,15 +1171,19 @@ export const reads = {
       "owner",
       "site",
       "siteName",
+      "segment",
+      "segmentName",
       "state",
       "components"
     ],
     references: {
       operatingSystem: "Framework",
+      segment: "Segment",
       site: "Site"
     },
     copies: {
       operatingSystemName: "operatingSystem",
+      segmentName: "segment",
       siteName: "site"
     }
   },
@@ -1185,6 +1273,42 @@ export const reads = {
       transport: "interface"
     }
   },
+  segmentDetails: {
+    kind: "view",
+    aggregate: "Segment",
+    title: "name",
+    references: {
+      site: "Site"
+    },
+    related: [
+      {
+        request: "hosts",
+        column: "segment",
+        label: "related.SegmentDetails.Hosts"
+      }
+    ]
+  },
+  segments: {
+    kind: "list",
+    aggregate: "Segment",
+    columns: [
+      "name",
+      "trust",
+      "vlan",
+      "cidrs",
+      "site",
+      "siteName",
+      "owner",
+      "state",
+      "hosts"
+    ],
+    references: {
+      site: "Site"
+    },
+    copies: {
+      siteName: "site"
+    }
+  },
   siteConnectionDetails: {
     kind: "view",
     aggregate: "SiteConnection",
@@ -1236,6 +1360,11 @@ export const reads = {
         request: "hosts",
         column: "site",
         label: "related.SiteDetails.Hosts"
+      },
+      {
+        request: "segments",
+        column: "site",
+        label: "related.SiteDetails.Segments"
       },
       {
         request: "siteConnections",
@@ -1385,6 +1514,10 @@ export const pickers = {
     list: "links",
     label: "sourceName"
   },
+  Segment: {
+    list: "segments",
+    label: "name"
+  },
   Site: {
     list: "sites",
     label: "name"
@@ -1411,6 +1544,9 @@ export const hints = {
   addInterface: {
     description: "multiline"
   },
+  addSegment: {
+    description: "multiline"
+  },
   addSiteConnection: {
     description: "multiline"
   },
@@ -1421,6 +1557,9 @@ export const hints = {
     description: "multiline"
   },
   changeInterface: {
+    description: "multiline"
+  },
+  changeSegment: {
     description: "multiline"
   },
   changeSite: {
@@ -1451,6 +1590,9 @@ export const hints = {
 
 /** The input a coded refusal belongs to (a 409 of a `unique` field the command sets): a form shows the code at that input. */
 export const errorFields = {
+  addSegment: {
+    "Segment.NameTaken": "name"
+  },
   addSiteConnection: {
     "SiteConnection.NameTaken": "name"
   },
@@ -1481,6 +1623,9 @@ export const errorFields = {
   renameHost: {
     "Host.NameTaken": "name"
   },
+  renameSegment: {
+    "Segment.NameTaken": "name"
+  },
   renameSite: {
     "Site.NameTaken": "name"
   },
@@ -1506,6 +1651,7 @@ export const search: Readonly<Record<string, string>> = {
   framework: "Framework",
   host: "Host",
   interface: "Interface",
+  segment: "Segment",
   site: "Site",
   site_connection: "SiteConnection",
   software_system: "SoftwareSystem",
