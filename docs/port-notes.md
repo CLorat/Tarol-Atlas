@@ -142,3 +142,14 @@ them. The catalogue has no business processes yet (E-30), so:
 | a duration as text (`4h`, `90m`) | one of seven steps, 15 min … 1 week | the lists sort, filter and compare them without parsing; an organisation agrees on a few tiers |
 | not passed to elements | a component inherits the strictest RTO and RPO of every system that uses it along the links, and a host shows the strictest RTO on it | the owner's question: "a shared database used by a 1-hour system needs 1 hour" (as protection needs, D-11) |
 | no finding | none, columns only | catalogue D-22 |
+
+## The catalogue's environments (ADR-006 §2.6 E-28, 2026-12-12)
+
+The prototype has no environment: a landscape file describes one landscape, and a test landscape would be another folder.
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| none; another landscape per environment | a required label per system: production, QA/test, development (catalogue D-34); a test copy is a system of its own | the owner's "a label if the system is prod, qa/test, dev": one catalogue answers "only production" and shows a test system reaching into production |
+| — | the environment as a column and filter on Systems, Components, Hosts and Links, and a choice on the map and the network view | "show me only production" everywhere |
+| — | a link between environments is marked on Links, not reported | catalogue D-22 |
+
