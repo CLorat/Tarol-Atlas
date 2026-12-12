@@ -17,7 +17,6 @@
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
-    import MapPage from './lib/map/MapPage.svelte';
     import NavIcon from './lib/NavIcon.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
@@ -210,7 +209,10 @@
         file="upcoming-windows"
     />{/snippet}
 {#snippet patchCalendar()}{@render list(patchCalendarList)}{/snippet}
-{#snippet mapPage(s: Snapshot)}<MapPage snapshot={s} {t} {lists} />{/snippet}
+<!-- the map and the network view in a chunk of their own, loaded when the map opens (the main chunk stays under 500 kB) -->
+{#snippet mapPage(s: Snapshot)}
+    {#await import('./lib/map/MapPage.svelte') then { default: MapPage }}<MapPage snapshot={s} {t} {lists} />{/await}
+{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
     {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
