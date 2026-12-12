@@ -893,7 +893,7 @@ export const reads = {
       },
       {
         request: "hosts",
-        column: "os",
+        column: "operatingSystem",
         label: "related.FrameworkDetails.Hosts"
       }
     ]
@@ -912,7 +912,7 @@ export const reads = {
     aggregate: "Host",
     title: "name",
     references: {
-      os: "Framework"
+      operatingSystem: "Framework"
     },
     related: [
       {
@@ -928,18 +928,18 @@ export const reads = {
     columns: [
       "name",
       "kind",
-      "os",
-      "osName",
+      "operatingSystem",
+      "operatingSystemName",
       "osVersion",
       "owner",
       "state",
       "components"
     ],
     references: {
-      os: "Framework"
+      operatingSystem: "Framework"
     },
     copies: {
-      osName: "os"
+      operatingSystemName: "operatingSystem"
     }
   },
   interfaceDetails: {

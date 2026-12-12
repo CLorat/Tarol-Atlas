@@ -88,7 +88,7 @@ view FrameworkDetails of Framework {
   on majors: SetEndOfSupport { version <- row.version }
   on majors: RemoveMajor { version <- row.version }
   related Components by usesFrameworks en "Used by" de "Verwendet von"
-  related Hosts by os en "Hosts running it" de "Hosts mit diesem Betriebssystem"
+  related Hosts by operatingSystem en "Hosts running it" de "Hosts mit diesem Betriebssystem"
 }
 
 /// Every framework, with its majors and their end of support.

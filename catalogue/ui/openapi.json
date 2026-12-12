@@ -7909,9 +7909,9 @@
             }
           },
           {
-            "name": "os",
+            "name": "operatingSystem",
             "in": "query",
-            "description": "Equal to the row\u0027s os; absent: any",
+            "description": "Equal to the row\u0027s operating_system; absent: any",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -17825,7 +17825,7 @@
       },
       "ChangeHost": {
         "required": [
-          "os",
+          "operatingSystem",
           "kind",
           "osVersion",
           "owner",
@@ -17833,7 +17833,7 @@
         ],
         "type": "object",
         "properties": {
-          "os": {
+          "operatingSystem": {
             "oneOf": [
               {
                 "type": "null"
@@ -18659,7 +18659,7 @@
           "id",
           "name",
           "kind",
-          "os",
+          "operatingSystem",
           "osVersion",
           "owner",
           "description",
@@ -18677,7 +18677,7 @@
           "kind": {
             "$ref": "#/components/schemas/HostKind"
           },
-          "os": {
+          "operatingSystem": {
             "oneOf": [
               {
                 "type": "null"
@@ -18762,7 +18762,7 @@
           "id",
           "name",
           "kind",
-          "os",
+          "operatingSystem",
           "osVersion",
           "owner",
           "state"
@@ -18779,7 +18779,7 @@
           "kind": {
             "$ref": "#/components/schemas/HostKind"
           },
-          "os": {
+          "operatingSystem": {
             "type": [
               "null",
               "string"
@@ -18801,7 +18801,7 @@
           "state": {
             "$ref": "#/components/schemas/HostState"
           },
-          "osName": {
+          "operatingSystemName": {
             "type": "string"
           },
           "components": {
@@ -19482,7 +19482,7 @@
       },
       "RegisterHost": {
         "required": [
-          "os",
+          "operatingSystem",
           "name",
           "kind",
           "osVersion",
@@ -19491,7 +19491,7 @@
         ],
         "type": "object",
         "properties": {
-          "os": {
+          "operatingSystem": {
             "oneOf": [
               {
                 "type": "null"

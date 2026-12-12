@@ -3,12 +3,12 @@ namespace Landscape;
 
 public partial class Host
 {
-    public sealed record Registered(HostName Name, HostKind Kind, Option<Id<Framework>> Os, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : Event;
+    public sealed record Registered(HostName Name, HostKind Kind, Option<Id<Framework>> OperatingSystem, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : Event;
     private void On(Registered e)
     {
         Name = e.Name;
         Kind = e.Kind;
-        Os = e.Os;
+        OperatingSystem = e.OperatingSystem;
         OsVersion = e.OsVersion;
         Owner = e.Owner;
         Description = e.Description;
@@ -18,11 +18,11 @@ public partial class Host
     public sealed record Renamed(HostName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(HostKind Kind, Option<Id<Framework>> Os, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : Event;
+    public sealed record Changed(HostKind Kind, Option<Id<Framework>> OperatingSystem, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Kind = e.Kind;
-        Os = e.Os;
+        OperatingSystem = e.OperatingSystem;
         OsVersion = e.OsVersion;
         Owner = e.Owner;
         Description = e.Description;

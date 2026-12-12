@@ -195,7 +195,7 @@ export interface ChangeComponentKind {
 }
 
 export interface ChangeHost {
-  os: IdOfFramework | null;
+  operatingSystem: IdOfFramework | null;
   kind: HostKind;
   osVersion: MajorVersion | null;
   owner: Owner | null;
@@ -360,7 +360,7 @@ export interface HostDetails {
   id: string;
   name: HostName;
   kind: HostKind;
-  os: IdOfFramework | null;
+  operatingSystem: IdOfFramework | null;
   osVersion: MajorVersion | null;
   owner: Owner | null;
   description: Description | null;
@@ -377,11 +377,11 @@ export interface HostsRow {
   id: string;
   name: string;
   kind: HostKind;
-  os: string | null;
+  operatingSystem: string | null;
   osVersion: string | null;
   owner: string | null;
   state: HostState;
-  osName?: string;
+  operatingSystemName?: string;
   components?: number;
 }
 
@@ -526,7 +526,7 @@ export interface RegisterFramework {
 }
 
 export interface RegisterHost {
-  os: IdOfFramework | null;
+  operatingSystem: IdOfFramework | null;
   name: HostName;
   kind: HostKind;
   osVersion: MajorVersion | null;
@@ -996,8 +996,8 @@ export type HostsCode = "Auth.Forbidden" | "Projection.Building";
 export type HostsQuery = {
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Physical" | "Virtual" | "Cloud" | "Appliance" | undefined;
-  /** Equal to the row's os; absent: any */
-  readonly os?: string | undefined;
+  /** Equal to the row's operating_system; absent: any */
+  readonly operatingSystem?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Decommissioned" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1637,7 +1637,7 @@ export const shapes = {
         },
       },
       fields: {
-        os: {
+        operatingSystem: {
           type: "id",
           id: "Framework",
           nullable: true,
@@ -2056,7 +2056,7 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
-        os: {
+        operatingSystem: {
           type: "id",
           id: "Framework",
           nullable: true,
@@ -3083,7 +3083,7 @@ export const shapes = {
           type: "enum",
           enum: "HostKind",
         },
-        os: {
+        operatingSystem: {
           type: "id",
           id: "Framework",
           nullable: true,
@@ -3120,7 +3120,7 @@ export const shapes = {
           type: "enum",
           enum: "HostKind",
         },
-        os: {
+        operatingSystem: {
           type: "uuid",
           nullable: true,
         },
@@ -3136,7 +3136,7 @@ export const shapes = {
           type: "enum",
           enum: "HostState",
         },
-        osName: {
+        operatingSystemName: {
           type: "text",
           optional: true,
         },
@@ -3151,7 +3151,7 @@ export const shapes = {
           values: ["Physical", "Virtual", "Cloud", "Appliance"],
           optional: true,
         },
-        os: {
+        operatingSystem: {
           type: "uuid",
           optional: true,
         },

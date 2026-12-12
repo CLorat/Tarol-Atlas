@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>Its kind, operating system, owner and description; a reinstall with another operating system is a change, not a new host.</summary>
 [Endpoint("POST /api/hosts/{host}/change-host")]
-public sealed partial record ChangeHost(Id<Host> Host, [Read] Option<Id<Framework>> Os, HostKind Kind, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : IChange<Host>, IValidatable
+public sealed partial record ChangeHost(Id<Host> Host, [Read] Option<Id<Framework>> OperatingSystem, HostKind Kind, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : IChange<Host>, IValidatable
 {
-    public Result Execute(Host host, ChangeContext context) => host.ChangeHost(Kind, Os, OsVersion, Owner, Description);
+    public Result Execute(Host host, ChangeContext context) => host.ChangeHost(Kind, OperatingSystem, OsVersion, Owner, Description);
 }

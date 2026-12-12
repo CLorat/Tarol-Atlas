@@ -85,7 +85,7 @@ public static class LandscapeSeed
         {
             var name = h.GetProperty("name").GetString()!;
             var os = Text(h, "os", x => FrameworkMajor(x, name));
-            var id = (Id<Host>)await Create(new RegisterHost(Os: os.Map(o => o.Framework), Name: V(HostName.Create(name)),
+            var id = (Id<Host>)await Create(new RegisterHost(OperatingSystem: os.Map(o => o.Framework), Name: V(HostName.Create(name)),
                 Kind: Enum.Parse<HostKind>(h.GetProperty("kind").GetString()!), OsVersion: os.Map(o => o.Major),
                 Owner: Text(h, "owner", x => V(Owner.Create(x))), Description: Text(h, "description", x => V(Description.Create(x)))), name);
             hosts[name] = id;

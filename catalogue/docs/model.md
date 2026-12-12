@@ -221,7 +221,7 @@ up when decommissioned so a rebuilt machine can take it, as a component's, D-13)
 cloud instance, appliance), its operating system, an owner and a description. The operating system is a framework of the
 category OperatingSystem and one of its majors (D-4 said so for milestone 2), so the Frameworks list's end of support covers
 operating systems too and a framework's page lists the hosts that run it; that the framework is an operating system and has
-the major is not checked (an optional `reads` has no fields to read). A version without an operating system is refused
+the major is not checked (an optional `reads` has no fields to read). The field is `operatingSystem`, not `os`: the generated page labels a reference field by its name (Tarol-Language 07). A version without an operating system is refused
 (`Host.OsVersionWithoutOs`). The model has no environment or location yet (the prototype's zones are network, not catalogue),
 so a host has neither; they come with the network.
 * **A component runs on at most one host**, or none (an external service, or not known). `AssignComponentHost` sets or

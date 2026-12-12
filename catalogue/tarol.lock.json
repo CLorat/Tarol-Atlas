@@ -435,7 +435,7 @@
           "pii": false
         },
         {
-          "name": "os",
+          "name": "operatingSystem",
           "type": "Framework?",
           "pii": false
         },
@@ -474,7 +474,7 @@
           "pii": false
         },
         {
-          "name": "os",
+          "name": "operatingSystem",
           "type": "Framework?",
           "pii": false
         },
@@ -1180,7 +1180,7 @@
           "pii": false
         },
         {
-          "name": "os",
+          "name": "operatingSystem",
           "type": "Framework?",
           "pii": false
         },
@@ -1200,10 +1200,10 @@
           "pii": false
         },
         {
-          "name": "osName",
+          "name": "operatingSystemName",
           "type": "FrameworkName",
           "pii": false,
-          "copied": "os.name from Frameworks"
+          "copied": "operatingSystem.name from Frameworks"
         },
         {
           "name": "components",

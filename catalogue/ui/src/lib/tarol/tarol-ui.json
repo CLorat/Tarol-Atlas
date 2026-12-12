@@ -872,7 +872,7 @@
         },
         {
           "request": "hosts",
-          "column": "os",
+          "column": "operatingSystem",
           "label": "related.FrameworkDetails.Hosts"
         }
       ]
@@ -891,7 +891,7 @@
       "aggregate": "Host",
       "title": "name",
       "references": {
-        "os": "Framework"
+        "operatingSystem": "Framework"
       },
       "related": [
         {
@@ -907,18 +907,18 @@
       "columns": [
         "name",
         "kind",
-        "os",
-        "osName",
+        "operatingSystem",
+        "operatingSystemName",
         "osVersion",
         "owner",
         "state",
         "components"
       ],
       "references": {
-        "os": "Framework"
+        "operatingSystem": "Framework"
       },
       "copies": {
-        "osName": "os"
+        "operatingSystemName": "operatingSystem"
       }
     },
     "interfaceDetails": {

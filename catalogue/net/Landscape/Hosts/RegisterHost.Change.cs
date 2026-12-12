@@ -6,7 +6,7 @@ namespace Landscape;
 /// checked (a read optional reference has no fields to read).
 /// </summary>
 [Endpoint("POST /api/hosts")]
-public sealed partial record RegisterHost([Read] Option<Id<Framework>> Os, HostName Name, HostKind Kind, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : ICreation<Host>, IValidatable
+public sealed partial record RegisterHost([Read] Option<Id<Framework>> OperatingSystem, HostName Name, HostKind Kind, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : ICreation<Host>, IValidatable
 {
-    public Result<Host> Execute(ChangeContext context) => Host.RegisterHost(Name, Kind, Os, OsVersion, Owner, Description, context.Now);
+    public Result<Host> Execute(ChangeContext context) => Host.RegisterHost(Name, Kind, OperatingSystem, OsVersion, Owner, Description, context.Now);
 }

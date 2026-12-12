@@ -415,7 +415,7 @@ test HostOsVersionNeedsOs {
 /// A host runs an operating system: a framework and one of its majors (D-4).
 test HostRunsAnOperatingSystem {
   given RegisterFramework { name <- "Ubuntu" category <- OperatingSystem } by erik -> ubuntu
-  when RegisterHost { name <- "app-fra1-01" kind <- Virtual os <- ubuntu osVersion <- "24.04" } by erik
+  when RegisterHost { name <- "app-fra1-01" kind <- Virtual operatingSystem <- ubuntu osVersion <- "24.04" } by erik
   then emits Host.Registered { osVersion <- "24.04" }
 }
 

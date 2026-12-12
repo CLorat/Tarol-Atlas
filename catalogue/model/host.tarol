@@ -17,7 +17,7 @@ aggregate Host {
   name: HostName
   kind: HostKind
   /// The operating system: a framework (D-4), with the major it runs.
-  os: Framework?
+  operatingSystem: Framework?
   osVersion: MajorVersion?
   owner: Owner?
   description: Description?
@@ -35,7 +35,7 @@ aggregate Host {
   event Registered {
     name: HostName
     kind: HostKind
-    os: Framework?
+    operatingSystem: Framework?
     osVersion: MajorVersion?
     owner: Owner?
     description: Description?
@@ -44,7 +44,7 @@ aggregate Host {
   event Renamed { name: HostName }
   event Changed {
     kind: HostKind
-    os: Framework?
+    operatingSystem: Framework?
     osVersion: MajorVersion?
     owner: Owner?
     description: Description?
@@ -63,12 +63,12 @@ aggregate Host {
 command RegisterHost creates Host {
   name: HostName
   kind: HostKind
-  os: Framework?
+  operatingSystem: Framework?
   osVersion: MajorVersion?
   owner: Owner?
   description: Description?
-  reads Framework at input.os
-  guard osNamed: input.osVersion == null or input.os != null raises OsVersionWithoutOs at osVersion
+  reads Framework at input.operatingSystem
+  guard osNamed: input.osVersion == null or input.operatingSystem != null raises OsVersionWithoutOs at osVersion
   emits Registered from input
 }
 
@@ -81,12 +81,12 @@ command RenameHost on Host {
 /// Its kind, operating system, owner and description; a reinstall with another operating system is a change, not a new host.
 command ChangeHost on Host {
   kind: HostKind
-  os: Framework?
+  operatingSystem: Framework?
   osVersion: MajorVersion?
   owner: Owner?
   description: Description?
-  reads Framework at input.os
-  guard osNamed: input.osVersion == null or input.os != null raises OsVersionWithoutOs at osVersion
+  reads Framework at input.operatingSystem
+  guard osNamed: input.osVersion == null or input.operatingSystem != null raises OsVersionWithoutOs at osVersion
   emits Changed from input
 }
 
@@ -107,7 +107,7 @@ view HostDetails of Host {
 
 /// Every host, with its operating system and the number of active components on it (a rollup of the Components list).
 list Hosts of Host version 1 {
-  columns name sort default, kind, os, os.name, osVersion, owner, state,
+  columns name sort default, kind, operatingSystem, operatingSystem.name, osVersion, owner, state,
     count Components by host where state == Active as components en "Components" de "Komponenten"
-  filter kind, os, state
+  filter kind, operatingSystem, state
 }
