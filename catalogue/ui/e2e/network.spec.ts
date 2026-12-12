@@ -269,3 +269,44 @@ test('the network view names the hosts that expose an interface', async ({ page 
     await expect(page.locator('g.component', { hasText: 'app-fra1-01' })).toContainText('↗ Internet');
     await expect(page.locator('g.component', { hasText: 'erp-fra1-01' })).toContainText('↗ Partners');
 });
+
+test('required openings: from, to, port and protocol, derived from the links and remote access (D-28)', async ({
+    page,
+}) => {
+    await page.goto('/#/openings');
+    await expect(rows(page).first()).toBeVisible();
+    // the web front end calls into the application segment: one opening for both of its systems' links
+    const web = rows(page)
+        .filter({ hasText: 'web-fra1-01 (FRA DMZ)' })
+        .filter({ hasText: 'app-fra1-01 (FRA Application)' });
+    await expect(web).toHaveCount(1);
+    await expect(web).toContainText('10.10.110.0/24');
+    await expect(web).toContainText('10.10.120.0/24');
+    await expect(web).toContainText('HTTPS');
+    await expect(web).toContainText('443/TCP');
+    await expect(web).toContainText('Into higher trust');
+    await expect(web).toContainText('Webshop/shop-web → Webshop/shop-api');
+    // the admins' pool to the databases
+    await choose(page, 'Remote access', 'Admins');
+    const admins = rows(page).filter({ hasText: 'db-fra1-01 (FRA Database)' }).filter({ hasText: 'PostgreSQL' });
+    await expect(admins).toHaveCount(1);
+    await expect(admins).toContainText('10.40.0.0/24');
+    await expect(admins).toContainText('remote access: Admins');
+    // inside one segment no firewall is passed
+    await choose(page, 'Remote access', 'All');
+    await choose(page, 'Through a firewall', 'No (one segment)');
+    for (const text of await rows(page).allTextContents()) expect(text).toContain('No (one segment)');
+
+    await choose(page, 'Through a firewall', 'All');
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download CSV' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('required-openings.csv');
+    const lines = (await readFile(await file.path(), 'utf8'))
+        .replace(/^\uFEFF/, '')
+        .trimEnd()
+        .split('\r\n');
+    expect(lines[0]).toBe(
+        'From,Source addresses,To,Destination addresses,Protocol,Port,Through a firewall,Crosses,Needed by,Systems',
+    );
+});

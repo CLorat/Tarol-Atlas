@@ -25,6 +25,7 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
+import { openingRows, type OpeningRow } from './openings';
 import {
     clientNetworkRows,
     exposedRows,
@@ -96,6 +97,7 @@ export interface Lists {
     readonly segments: ListDefinition<SegmentRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
     readonly exposed: ListDefinition<ExposedRow>;
+    readonly openings: ListDefinition<OpeningRow>;
 }
 
 /** A database or share with the client networks that may reach it (D-26). */
@@ -1178,6 +1180,73 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
+    // required openings (D-28): what the firewalls must let through, derived from the links and the remote access
+    const portText = (r: OpeningRow): string =>
+        r.port === null ? '' : `${String(r.port)}${r.transport ? `/${t(`enum.Transport.${r.transport}`)}` : ''}`;
+    const side = (name: string, segment: string): string => (segment ? `${name} (${segment})` : name);
+    const openings: ListDefinition<OpeningRow> = {
+        key: 'openings',
+        title: t('list.openings'),
+        systemsOf: (r) => r.systemIds,
+        rows: openingRows,
+        sort: 'from',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'from',
+                header: t('col.from'),
+                text: (r) => side(r.from, r.fromSegment),
+                sortBy: (r) => `${r.from} ${r.to}`,
+            },
+            { key: 'sources', header: t('col.sourceAddresses'), text: (r) => list(r.sources), wrap: true },
+            { key: 'to', header: t('col.to'), text: (r) => side(r.to, r.toSegment), sortBy: (r) => r.to },
+            {
+                key: 'destinations',
+                header: t('col.destinationAddresses'),
+                text: (r) => list(r.destinations),
+                wrap: true,
+            },
+            { key: 'protocol', header: t('col.protocol'), text: (r) => r.protocol, sortBy: (r) => r.protocol },
+            { key: 'port', header: t('col.port'), text: portText, sortBy: (r) => r.port ?? 0, align: 'end' },
+            {
+                key: 'firewall',
+                header: t('col.firewall'),
+                text: (r) => t(`firewall.${r.firewall}`),
+                sortBy: (r) => ['yes', 'unknown', 'no'].indexOf(r.firewall),
+            },
+            {
+                key: 'crossing',
+                header: t('col.crosses'),
+                text: (r) => (r.crossing ? t(`crossing.${r.crossing}`) : ''),
+                sortBy: (r) => (r.crossing ? ['up', 'level', 'down', 'inside'].indexOf(r.crossing) : 9),
+            },
+            { key: 'reasons', header: t('col.reasons'), text: (r) => list(r.reasons), wrap: true },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+        ],
+        filters: [
+            {
+                key: 'firewall',
+                label: t('col.firewall'),
+                values: (r) => [r.firewall],
+                textOf: (v) => t(`firewall.${v}`),
+            },
+            {
+                key: 'crossing',
+                label: t('col.crosses'),
+                values: (r) => [r.crossing ?? 'unknown'],
+                textOf: (v) => t(`crossing.${v}`),
+            },
+            {
+                key: 'remote',
+                label: t('col.remote'),
+                values: (r) => [r.remote ?? noRemote],
+                textOf: (v) => (v === noRemote ? t('remote.links') : v),
+            },
+            { key: 'protocol', label: t('col.protocol'), values: (r) => [r.protocol] },
+            { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+        ],
+    };
+
     return {
         systems,
         components,
@@ -1193,5 +1262,6 @@ export function definitions(t: Translate, today: string): Lists {
         segments,
         clientNetworks,
         exposed,
+        openings,
     };
 }
