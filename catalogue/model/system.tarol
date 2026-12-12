@@ -29,6 +29,11 @@ aggregate SoftwareSystem {
   /// Which copy it is (D-34): production, QA/test or development. Required; a system stored before it was recorded is
   /// production (the upcast of Planned).
   environment: EnvironmentKind
+  /// The data it holds (D-35): how confidential it is, the special categories among it, and the compliance regimes it falls
+  /// under (D-36). None and empty: not described yet.
+  dataClassification: DataClassification?
+  dataCategories: List<DataCategory>
+  regimes: List<ComplianceRegime>
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name
@@ -64,6 +69,11 @@ aggregate SoftwareSystem {
     title: String
     url: Url
     add documentation { title <- event.title  url <- event.url }
+  }
+  event DataDescribed en "Data held described" de "Gehaltene Daten beschrieben" {
+    dataClassification: DataClassification?
+    dataCategories: List<DataCategory>
+    regimes: List<ComplianceRegime>
   }
   event EnvironmentChanged en "Environment changed" de "Umgebung geändert" { environment: EnvironmentKind }
   event VendorsSet { vendor: Vendor?  supportBy: List<Vendor> }
@@ -183,6 +193,18 @@ command ChangeSystemEnvironment on SoftwareSystem {
   emits EnvironmentChanged from input
 }
 
+/// The data the system holds (D-35): its classification, the special categories among it and the regimes it falls under
+/// (D-36), described together. Its components carry the categories along the links (computed where shown). The regimes are
+/// stored unchecked: `reads` takes one id (upstream, as `supportBy`). The same values again are recorded again (a skip
+/// can't compare lists).
+command DescribeSystemData on SoftwareSystem {
+  label en "Describe data held" de "Gehaltene Daten beschreiben"
+  dataClassification: DataClassification?
+  dataCategories: List<DataCategory>
+  regimes: List<ComplianceRegime>
+  emits DataDescribed from input
+}
+
 /// A system with its documentation links.
 view SystemDetails of SoftwareSystem {
   shows all
@@ -191,9 +213,9 @@ view SystemDetails of SoftwareSystem {
 }
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
-/// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34).
-list Systems of SoftwareSystem version 5 {
-  columns name sort default, owner, environment, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
+/// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
+list Systems of SoftwareSystem version 6 {
+  columns name sort default, owner, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten"
-  filter environment, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
+  filter environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
 }

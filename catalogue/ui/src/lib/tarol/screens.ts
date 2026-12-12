@@ -124,6 +124,13 @@ export const screens = [
         label: "command.ChangeSystemEnvironment",
         aggregate: "SoftwareSystem",
         kind: "change"
+      },
+      {
+        operation: "DescribeSystemData",
+        request: "describeSystemData",
+        label: "command.DescribeSystemData",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       }
     ],
     roles: [
@@ -1266,6 +1273,75 @@ export const screens = [
       hidden: false,
       group: "Parties"
     }
+  },
+  {
+    name: "RegimesScreen",
+    context: "Landscape",
+    route: "/regimes",
+    title: "screen.RegimesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Regimes",
+        request: "regimes",
+        aggregate: "ComplianceRegime",
+        route: "/regimes",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.RegimesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "RegimeDetails",
+        request: "regimeDetails",
+        aggregate: "ComplianceRegime",
+        route: "/regimes/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RegisterRegime",
+        request: "registerRegime",
+        label: "command.RegisterRegime",
+        aggregate: "ComplianceRegime",
+        kind: "create"
+      },
+      {
+        operation: "RenameRegime",
+        request: "renameRegime",
+        label: "command.RenameRegime",
+        aggregate: "ComplianceRegime",
+        kind: "change"
+      },
+      {
+        operation: "ChangeRegime",
+        request: "changeRegime",
+        label: "command.ChangeRegime",
+        aggregate: "ComplianceRegime",
+        kind: "change"
+      },
+      {
+        operation: "RetireRegime",
+        request: "retireRegime",
+        label: "command.RetireRegime",
+        aggregate: "ComplianceRegime",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance"
+    }
   }
 ] as const;
 
@@ -1760,6 +1836,29 @@ export const reads = {
       "hosts"
     ]
   },
+  regimeDetails: {
+    kind: "view",
+    aggregate: "ComplianceRegime",
+    title: "name",
+    related: [
+      {
+        request: "systems",
+        column: "regimes",
+        label: "related.RegimeDetails.Systems"
+      }
+    ]
+  },
+  regimes: {
+    kind: "list",
+    aggregate: "ComplianceRegime",
+    columns: [
+      "name",
+      "owner",
+      "description",
+      "state",
+      "systems"
+    ]
+  },
   segmentDetails: {
     kind: "view",
     aggregate: "Segment",
@@ -1933,6 +2032,7 @@ export const reads = {
     aggregate: "SoftwareSystem",
     title: "name",
     references: {
+      regimes: "ComplianceRegime",
       supportBy: "Vendor",
       vendor: "Vendor"
     },
@@ -1951,6 +2051,9 @@ export const reads = {
       "name",
       "owner",
       "environment",
+      "dataClassification",
+      "dataCategories",
+      "regimes",
       "confidentiality",
       "integrity",
       "availability",
@@ -1963,6 +2066,7 @@ export const reads = {
       "components"
     ],
     references: {
+      regimes: "ComplianceRegime",
       supportBy: "Vendor",
       vendor: "Vendor"
     },
@@ -2036,6 +2140,10 @@ export const pickers = {
   },
   ClientNetwork: {
     list: "clientNetworks",
+    label: "name"
+  },
+  ComplianceRegime: {
+    list: "regimes",
     label: "name"
   },
   Component: {
@@ -2133,6 +2241,9 @@ export const hints = {
   changeMaintenanceWindow: {
     description: "multiline"
   },
+  changeRegime: {
+    description: "multiline"
+  },
   changeSegment: {
     description: "multiline"
   },
@@ -2164,6 +2275,9 @@ export const hints = {
     description: "multiline"
   },
   registerIdentityProvider: {
+    description: "multiline"
+  },
+  registerRegime: {
     description: "multiline"
   }
 } as const;
@@ -2200,6 +2314,9 @@ export const errorFields = {
   registerIdentityProvider: {
     "IdentityProvider.NameTaken": "name"
   },
+  registerRegime: {
+    "ComplianceRegime.NameTaken": "name"
+  },
   registerVendor: {
     "Vendor.NameTaken": "name"
   },
@@ -2220,6 +2337,9 @@ export const errorFields = {
   },
   renameMaintenanceWindow: {
     "MaintenanceWindow.NameTaken": "name"
+  },
+  renameRegime: {
+    "ComplianceRegime.NameTaken": "name"
   },
   renameSegment: {
     "Segment.NameTaken": "name"
@@ -2246,6 +2366,7 @@ export const search: Readonly<Record<string, string>> = {
   account: "Account",
   certificate: "Certificate",
   client_network: "ClientNetwork",
+  compliance_regime: "ComplianceRegime",
   component: "Component",
   framework: "Framework",
   host: "Host",

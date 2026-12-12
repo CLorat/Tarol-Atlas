@@ -1,0 +1,92 @@
+context Landscape
+
+/// How confidential a system's data is (D-35): the organisation's four classes, lowest first. A class, not a protection
+/// need: it says what the data is, the need says what a breach costs.
+enum DataClassification:
+  Public en "Public" de "Öffentlich",
+  Internal en "Internal" de "Intern",
+  Confidential en "Confidential" de "Vertraulich",
+  StrictlyConfidential en "Strictly confidential" de "Streng vertraulich"
+
+/// Data that law or contracts treat specially (D-35). Extendable: a new kind is a new member here.
+enum DataCategory:
+  PersonalData en "Personal data" de "Personenbezogene Daten",
+  SpecialPersonalData en "Special categories of personal data (GDPR Art. 9)" de "Besondere Kategorien personenbezogener Daten (DSGVO Art. 9)",
+  MinorsData en "Data of minors" de "Daten Minderjähriger",
+  FinancialData en "Financial data" de "Finanzdaten",
+  PaymentCardData en "Payment card data" de "Zahlungskartendaten",
+  Credentials en "Credentials and secrets" de "Zugangsdaten und Geheimnisse",
+  TradeSecrets en "Trade secrets" de "Geschäftsgeheimnisse"
+
+value RegimeName: String (length 1..100) en "Name" de "Name"
+
+/// A compliance regime (D-36): a law, a standard or an internal rule that systems fall under: GDPR, PCI DSS, NIS2, the
+/// scope of an ISO 27001 certificate. Its own item, so a regime has an owner and a description, and "every system under
+/// PCI DSS" is its page.
+aggregate ComplianceRegime {
+  name: RegimeName
+  description: Description?
+  owner: Owner?
+
+  /// Global search (D-54): its name finds it.
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In force" de "In Kraft",
+    Retired en "Retired" de "Aufgehoben"
+
+  /// A name names one regime, whatever its case; a retired one keeps it (D-13).
+  unique name ignoring case raises NameTaken
+
+  event Registered { name: RegimeName  description: Description?  owner: Owner?  -> Active }
+  event Renamed { name: RegimeName }
+  event Changed { description: Description?  owner: Owner? }
+  event Retired { -> Retired }
+
+  frozen in Retired raises RegimeRetired
+  error NameTaken conflict en "Another regime has this name." de "Ein anderes Regelwerk hat diesen Namen."
+  error RegimeRetired conflict en "The regime is retired; it can't be changed." de "Das Regelwerk ist aufgehoben und kann nicht mehr geändert werden."
+}
+
+command RegisterRegime creates ComplianceRegime {
+  label en "Register regime" de "Regelwerk erfassen"
+  name: RegimeName
+  description: Description?
+  owner: Owner?
+  emits Registered from input
+}
+
+command RenameRegime on ComplianceRegime {
+  label en "Rename regime" de "Regelwerk umbenennen"
+  name: RegimeName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command ChangeRegime on ComplianceRegime {
+  label en "Change regime" de "Regelwerk ändern"
+  description: Description?
+  owner: Owner?
+  emits Changed from input
+}
+
+/// The regime no longer applies. Systems that still name it keep it until someone changes their data (no fan-out, D-55).
+command RetireRegime on ComplianceRegime {
+  label en "Retire regime" de "Regelwerk aufheben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+/// A regime with the systems under it.
+view RegimeDetails of ComplianceRegime {
+  shows all
+  title name
+  related Systems by regimes en "Systems under it" de "Betroffene Systeme"
+}
+
+/// Every regime, with the systems under it that are not retired.
+list Regimes of ComplianceRegime {
+  columns name sort default, owner, description, state,
+    collect Systems.name by regimes where state != Retired as systems en "Systems" de "Systeme"
+  filter state
+}

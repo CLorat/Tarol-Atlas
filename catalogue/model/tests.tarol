@@ -902,3 +902,39 @@ test RetiredSystemKeepsEnvironment {
   when ChangeSystemEnvironment { environment <- QaTest } on intranet by erik
   then error SoftwareSystem.SystemRetired
 }
+
+/// A system's data is described with its classification, categories and regimes, and described again as nothing (D-35, D-36).
+test SystemHoldsData {
+  given RegisterRegime { name <- "GDPR" owner <- "Data Protection Officer" } by erik -> gdpr
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> crm
+  when DescribeSystemData { dataClassification <- Confidential dataCategories <- [PersonalData] regimes <- [gdpr] } on crm by erik
+  then emits DataDescribed { dataClassification <- Confidential }
+  when DescribeSystemData { dataCategories <- [] regimes <- [] } on crm by erik
+  then emits DataDescribed
+}
+
+/// A retired system's data doesn't change (D-35, frozen like the rest of it).
+test RetiredSystemKeepsData {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> intranet
+  given RetireSystem on intranet by erik
+  when DescribeSystemData { dataCategories <- [Credentials] regimes <- [] } on intranet by erik
+  then error SoftwareSystem.SystemRetired
+}
+
+/// A regime's name names one regime, whatever its case, also once it is retired (D-36).
+test RegimeNameIsUnique {
+  given RegisterRegime { name <- "PCI DSS" } by erik -> pci
+  given RetireRegime on pci by erik
+  when RegisterRegime { name <- "pci dss" } by erik
+  then error ComplianceRegime.NameTaken
+}
+
+/// A retired regime can't be changed (D-36).
+test RetiredRegimeIsFrozen {
+  given RegisterRegime { name <- "NIS2" } by erik -> nis2
+  given RetireRegime on nis2 by erik
+  when ChangeRegime { owner <- "CISO" } on nis2 by erik
+  then error ComplianceRegime.RegimeRetired
+  when RenameRegime { name <- "NIS-2" } on nis2 by erik
+  then error ComplianceRegime.RegimeRetired
+}

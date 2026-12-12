@@ -1860,4 +1860,73 @@ public sealed class LandscapeModelTests
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
         Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
     }
+
+    /// <summary>A system's data is described with its classification, categories and regimes, and described again as nothing (D-35, D-36).</summary>
+    [Fact]
+    public async Task SystemHoldsData()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterRegime(new RegimeName("GDPR"), Option.None, new Owner("Data Protection Officer")), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterRegime: {outcome1.Result}");
+        var gdpr = (Id<ComplianceRegime>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var crm = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DescribeSystemData(crm, DataClassification.Confidential, new DataCategory[] { DataCategory.PersonalData }, new Id<ComplianceRegime>[] { gdpr }), Actor.User("erik"));
+        var dataDescribed3 = Assert.Single(outcome3.Events.OfType<SoftwareSystem.DataDescribed>());
+        Assert.Equal(DataClassification.Confidential, dataDescribed3.DataClassification);
+        var outcome4 = await test.When(new DescribeSystemData(crm, null, new DataCategory[] { }, new Id<ComplianceRegime>[] { }), Actor.User("erik"));
+        var dataDescribed4 = Assert.Single(outcome4.Events.OfType<SoftwareSystem.DataDescribed>());
+    }
+
+    /// <summary>A retired system's data doesn't change (D-35, frozen like the rest of it).</summary>
+    [Fact]
+    public async Task RetiredSystemKeepsData()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new RetireSystem(intranet), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
+        var outcome3 = await test.When(new DescribeSystemData(intranet, null, new DataCategory[] { DataCategory.Credentials }, new Id<ComplianceRegime>[] { }), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
+        Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A regime's name names one regime, whatever its case, also once it is retired (D-36).</summary>
+    [Fact]
+    public async Task RegimeNameIsUnique()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterRegime(new RegimeName("PCI DSS"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterRegime: {outcome1.Result}");
+        var pci = (Id<ComplianceRegime>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireRegime(pci), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireRegime: {outcome2.Result}");
+        var outcome3 = await test.When(new RegisterRegime(new RegimeName("pci dss"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NameTaken");
+        Assert.Equal(ComplianceRegimeErrors.NameTaken, Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A retired regime can't be changed (D-36).</summary>
+    [Fact]
+    public async Task RetiredRegimeIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterRegime(new RegimeName("NIS2"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterRegime: {outcome1.Result}");
+        var nis2 = (Id<ComplianceRegime>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireRegime(nis2), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireRegime: {outcome2.Result}");
+        var outcome3 = await test.When(new ChangeRegime(nis2, Option.None, new Owner("CISO")), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error RegimeRetired");
+        Assert.Equal(ComplianceRegimeErrors.RegimeRetired, Assert.IsType<Error>(violation3).Code);
+        var outcome4 = await test.When(new RenameRegime(nis2, new RegimeName("NIS-2")), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error RegimeRetired");
+        Assert.Equal(ComplianceRegimeErrors.RegimeRetired, Assert.IsType<Error>(violation4).Code);
+    }
 }

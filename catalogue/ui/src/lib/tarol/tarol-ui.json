@@ -122,6 +122,13 @@
           "label": "command.ChangeSystemEnvironment",
           "aggregate": "SoftwareSystem",
           "kind": "change"
+        },
+        {
+          "operation": "DescribeSystemData",
+          "request": "describeSystemData",
+          "label": "command.DescribeSystemData",
+          "aggregate": "SoftwareSystem",
+          "kind": "change"
         }
       ],
       "roles": [
@@ -1264,6 +1271,75 @@
         "hidden": false,
         "group": "Parties"
       }
+    },
+    {
+      "name": "RegimesScreen",
+      "context": "Landscape",
+      "route": "/regimes",
+      "title": "screen.RegimesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Regimes",
+          "request": "regimes",
+          "aggregate": "ComplianceRegime",
+          "route": "/regimes",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.RegimesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "RegimeDetails",
+          "request": "regimeDetails",
+          "aggregate": "ComplianceRegime",
+          "route": "/regimes/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "RegisterRegime",
+          "request": "registerRegime",
+          "label": "command.RegisterRegime",
+          "aggregate": "ComplianceRegime",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameRegime",
+          "request": "renameRegime",
+          "label": "command.RenameRegime",
+          "aggregate": "ComplianceRegime",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeRegime",
+          "request": "changeRegime",
+          "label": "command.ChangeRegime",
+          "aggregate": "ComplianceRegime",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireRegime",
+          "request": "retireRegime",
+          "label": "command.RetireRegime",
+          "aggregate": "ComplianceRegime",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Compliance"
+      }
     }
   ],
   "reads": {
@@ -1739,6 +1815,29 @@
         "hosts"
       ]
     },
+    "regimeDetails": {
+      "kind": "view",
+      "aggregate": "ComplianceRegime",
+      "title": "name",
+      "related": [
+        {
+          "request": "systems",
+          "column": "regimes",
+          "label": "related.RegimeDetails.Systems"
+        }
+      ]
+    },
+    "regimes": {
+      "kind": "list",
+      "aggregate": "ComplianceRegime",
+      "columns": [
+        "name",
+        "owner",
+        "description",
+        "state",
+        "systems"
+      ]
+    },
     "segmentDetails": {
       "kind": "view",
       "aggregate": "Segment",
@@ -1912,6 +2011,7 @@
       "aggregate": "SoftwareSystem",
       "title": "name",
       "references": {
+        "regimes": "ComplianceRegime",
         "supportBy": "Vendor",
         "vendor": "Vendor"
       },
@@ -1930,6 +2030,9 @@
         "name",
         "owner",
         "environment",
+        "dataClassification",
+        "dataCategories",
+        "regimes",
         "confidentiality",
         "integrity",
         "availability",
@@ -1942,6 +2045,7 @@
         "components"
       ],
       "references": {
+        "regimes": "ComplianceRegime",
         "supportBy": "Vendor",
         "vendor": "Vendor"
       },
@@ -2013,6 +2117,10 @@
     },
     "ClientNetwork": {
       "list": "clientNetworks",
+      "label": "name"
+    },
+    "ComplianceRegime": {
+      "list": "regimes",
       "label": "name"
     },
     "Component": {
@@ -2108,6 +2216,9 @@
     "changeMaintenanceWindow": {
       "description": "multiline"
     },
+    "changeRegime": {
+      "description": "multiline"
+    },
     "changeSegment": {
       "description": "multiline"
     },
@@ -2139,6 +2250,9 @@
       "description": "multiline"
     },
     "registerIdentityProvider": {
+      "description": "multiline"
+    },
+    "registerRegime": {
       "description": "multiline"
     }
   },
@@ -2173,6 +2287,9 @@
     "registerIdentityProvider": {
       "IdentityProvider.NameTaken": "name"
     },
+    "registerRegime": {
+      "ComplianceRegime.NameTaken": "name"
+    },
     "registerVendor": {
       "Vendor.NameTaken": "name"
     },
@@ -2193,6 +2310,9 @@
     },
     "renameMaintenanceWindow": {
       "MaintenanceWindow.NameTaken": "name"
+    },
+    "renameRegime": {
+      "ComplianceRegime.NameTaken": "name"
     },
     "renameSegment": {
       "Segment.NameTaken": "name"
@@ -2296,6 +2416,9 @@
     "changeMaintenanceWindow": {
       "editor": "always"
     },
+    "changeRegime": {
+      "editor": "always"
+    },
     "changeSegment": {
       "editor": "always"
     },
@@ -2364,6 +2487,9 @@
       "editor": "always"
     },
     "describeSystem": {
+      "editor": "always"
+    },
+    "describeSystemData": {
       "editor": "always"
     },
     "disableAccount": {
@@ -2447,6 +2573,14 @@
     "putSystemLive": {
       "editor": "always"
     },
+    "regimeDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "regimes": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "registerCertificate": {
       "editor": "always"
     },
@@ -2457,6 +2591,9 @@
       "editor": "always"
     },
     "registerIdentityProvider": {
+      "editor": "always"
+    },
+    "registerRegime": {
       "editor": "always"
     },
     "registerVendor": {
@@ -2495,6 +2632,9 @@
     "renameMaintenanceWindow": {
       "editor": "always"
     },
+    "renameRegime": {
+      "editor": "always"
+    },
     "renameSegment": {
       "editor": "always"
     },
@@ -2523,6 +2663,9 @@
       "editor": "always"
     },
     "retireMaintenanceWindow": {
+      "editor": "always"
+    },
+    "retireRegime": {
       "editor": "always"
     },
     "retireSegment": {
@@ -2635,6 +2778,7 @@
     "account": "Account",
     "certificate": "Certificate",
     "client_network": "ClientNetwork",
+    "compliance_regime": "ComplianceRegime",
     "component": "Component",
     "framework": "Framework",
     "host": "Host",

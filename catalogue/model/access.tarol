@@ -2,14 +2,15 @@ context Landscape
 
 /// Reads the whole landscape and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, MaintenanceWindow, IdentityProvider, SignIn
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, MaintenanceWindow, IdentityProvider, SignIn
 }
 
 /// Changes the landscape. Every change is an event with its actor and time.
 role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem
   can execute PutSystemLive, StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation
-  can execute SetSystemRecoveryObjectives, ChangeSystemEnvironment
+  can execute SetSystemRecoveryObjectives, ChangeSystemEnvironment, DescribeSystemData
+  can execute RegisterRegime, RenameRegime, ChangeRegime, RetireRegime
   can execute AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent
   can execute AssessComponent, UseFramework, DropFramework, AddLink, ChangeLink, RemoveLink, DecommissionComponent
   can execute RegisterFramework, RenameFramework, AddMajor, SetEndOfSupport, RemoveMajor
@@ -28,5 +29,5 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute RetireIdentityProvider, AddSignIn, ChangeSignIn, RemoveSignIn
   can execute AddMaintenanceWindow, RenameMaintenanceWindow, ChangeMaintenanceWindow, RetireMaintenanceWindow
   can execute AssignHostPatchWindow, ClearHostPatchWindow
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, MaintenanceWindow, IdentityProvider, SignIn
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, MaintenanceWindow, IdentityProvider, SignIn
 }

@@ -52,6 +52,17 @@ public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Con
 public enum RecoveryObjective { Minutes15, Hour1, Hours4, Hours8, Day1, Days3, Week1 }
 
 /// <summary>
+/// How confidential a system's data is (D-35): the organisation's four classes, lowest first. A class, not a protection
+/// need: it says what the data is, the need says what a breach costs.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DataClassification>))]
+public enum DataClassification { Public, Internal, Confidential, StrictlyConfidential }
+
+/// <summary>Data that law or contracts treat specially (D-35). Extendable: a new kind is a new member here.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DataCategory>))]
+public enum DataCategory { PersonalData, SpecialPersonalData, MinorsData, FinancialData, PaymentCardData, Credentials, TradeSecrets }
+
+/// <summary>
 /// Which copy of the landscape a system is (D-34): the one the business runs on, one to test changes in, or one to build them
 /// in. A label per system, not a copy of its components and hosts (ADR-006 E-28, reduced by the owner 2026-12-12).
 /// </summary>
