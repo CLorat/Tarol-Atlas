@@ -2,6 +2,7 @@
 import type { Translate } from '@clorat/tarol-design';
 import {
     componentRows,
+    dataOrder,
     environmentOrder,
     majorRows,
     recoveryOrder,
@@ -19,7 +20,14 @@ import {
     type Support,
     type SystemRow,
 } from './landscape';
-import type { EnvironmentKind, LinksRow, ProtectionNeed, RecoveryObjective } from './api';
+import type {
+    DataCategory,
+    DataClassification,
+    EnvironmentKind,
+    LinksRow,
+    ProtectionNeed,
+    RecoveryObjective,
+} from './api';
 import {
     accountRows,
     certificateRows,
@@ -251,6 +259,76 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         values: (r) => [...get(r)],
         options: environmentOptions,
     });
+    // the data a row holds (D-35): classification, special categories, and where the confidentiality is lower than the data
+    // suggests, marked, never reported (D-22)
+    const category = (k: string): string => t(`enum.DataCategory.${k}`);
+    const classificationOrder = ['Public', 'Internal', 'Confidential', 'StrictlyConfidential'] as const;
+    const noData = '-';
+    const classificationColumn = <R>(get: (r: R) => DataClassification | null): TableColumn<R> => ({
+        key: 'classification',
+        header: t('col.classification'),
+        text: (r) => {
+            const c = get(r);
+            return c ? t(`enum.DataClassification.${c}`) : '';
+        },
+        sortBy: (r) => {
+            const c = get(r);
+            return c ? classificationOrder.indexOf(c) : -1;
+        },
+        sortFirst: 'descending',
+    });
+    const classificationFilter = <R>(get: (r: R) => DataClassification | null): TableFilter<R> => ({
+        key: 'classification',
+        label: t('col.classification'),
+        values: (r) => [get(r) ?? noData],
+        options: [...classificationOrder, noData].map((value) => ({
+            value,
+            label: value === noData ? t('data.unclassified') : t(`enum.DataClassification.${value}`),
+        })),
+    });
+    const categoryFilter = <R>(get: (r: R) => readonly DataCategory[]): TableFilter<R> => ({
+        key: 'data',
+        label: t('col.dataCategories'),
+        values: (r) => (get(r).length > 0 ? [...get(r)] : [noData]),
+        options: [...dataOrder, noData].map((value) => ({
+            value,
+            label: value === noData ? t('data.none') : category(value),
+        })),
+    });
+    // where the data suggests more confidentiality than the row has: "Very high (data)"
+    const lowerThanData = (has: ProtectionNeed, suggests: ProtectionNeed): boolean =>
+        needRank[suggests] > needRank[has];
+    const suggestsColumn = <R>(get: (r: R) => { has: ProtectionNeed; suggests: ProtectionNeed }): TableColumn<R> => ({
+        key: 'dataSuggests',
+        header: t('col.dataSuggests'),
+        text: (r) => {
+            const { has, suggests } = get(r);
+            return lowerThanData(has, suggests)
+                ? t('data.higher', { need: need(suggests), has: need(has) })
+                : need(suggests);
+        },
+        sortBy: (r) => {
+            const { has, suggests } = get(r);
+            return (lowerThanData(has, suggests) ? 10 : 0) + needRank[suggests];
+        },
+        sortFirst: 'descending',
+        tone: (r) => {
+            const { has, suggests } = get(r);
+            return lowerThanData(has, suggests) ? 'warn' : undefined;
+        },
+    });
+    const suggestsFilter = <R>(get: (r: R) => { has: ProtectionNeed; suggests: ProtectionNeed }): TableFilter<R> => ({
+        key: 'lowerThanData',
+        label: t('col.lowerThanData'),
+        values: (r) => {
+            const { has, suggests } = get(r);
+            return [lowerThanData(has, suggests) ? 'yes' : 'no'];
+        },
+        options: [
+            { value: 'yes', label: t('data.lower.yes') },
+            { value: 'no', label: t('data.lower.no') },
+        ],
+    });
     const kind = (k: string): string => t(`enum.ComponentKind.${k}`);
     // a window's coming on its wall clock: `2026-12-15 22:00–02:00`, marked while it runs (D-32)
     const occurrenceText = (o: Occurrence | null): string => {
@@ -339,6 +417,25 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
             { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
             environmentColumn<SystemListRow>((r) => r.environment),
+            classificationColumn<SystemListRow>((r) => r.classification),
+            {
+                key: 'categories',
+                header: t('col.dataCategories'),
+                text: (r) => list(r.categories.map(category)),
+                wrap: true,
+            },
+            { key: 'regimes', header: t('col.regimes'), text: (r) => list(r.regimes), wrap: true },
+            suggestsColumn<SystemListRow>((r) => ({ has: r.confidentiality, suggests: r.dataSuggests })),
+            // personal data on a system that isn't production: "production data in test" (D-34, D-35)
+            {
+                key: 'personalOutsideProduction',
+                header: t('col.personalOutsideProduction'),
+                text: (r) => list(r.personalOutsideProduction.map(category)),
+                sortBy: (r) => r.personalOutsideProduction.length,
+                sortFirst: 'descending',
+                tone: (r) => (r.personalOutsideProduction.length > 0 ? 'warn' : undefined),
+                wrap: true,
+            },
             needColumn<SystemListRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
             needColumn<SystemListRow>('integrity', t('col.integrity'), (r) => r.integrity),
             needColumn<SystemListRow>('availability', t('col.availability'), (r) => r.availability),
@@ -401,6 +498,19 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
         filters: [
             environmentFilter<SystemListRow>((r) => [r.environment]),
+            classificationFilter<SystemListRow>((r) => r.classification),
+            categoryFilter<SystemListRow>((r) => r.categories),
+            { key: 'regime', label: t('col.regimes'), values: (r) => [...r.regimes] },
+            suggestsFilter<SystemListRow>((r) => ({ has: r.confidentiality, suggests: r.dataSuggests })),
+            {
+                key: 'personalOutsideProduction',
+                label: t('col.personalOutsideProduction'),
+                values: (r) => [r.personalOutsideProduction.length > 0 ? 'yes' : 'no'],
+                options: [
+                    { value: 'yes', label: t('data.lower.yes') },
+                    { value: 'no', label: t('data.lower.no') },
+                ],
+            },
             needFilter<SystemListRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
             needFilter<SystemListRow>('integrity', t('col.integrity'), (r) => r.integrity),
             needFilter<SystemListRow>('availability', t('col.availability'), (r) => r.availability),
@@ -466,6 +576,26 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
             environmentColumn<ComponentRow>((r) => r.environment),
+            // the data it holds (D-35), with the systems it comes from when they are not only its own
+            {
+                key: 'data',
+                header: t('col.data'),
+                text: (r) =>
+                    list(
+                        r.data.map((d) =>
+                            d.own && d.systems.length === 1
+                                ? category(d.category)
+                                : t('data.from', { category: category(d.category), systems: list(d.systems) }),
+                        ),
+                    ),
+                sortBy: (r) => r.data.length,
+                sortFirst: 'descending',
+                wrap: true,
+            },
+            suggestsColumn<ComponentRow>((r) => ({
+                has: r.protection.confidentiality.need,
+                suggests: r.dataSuggests,
+            })),
             {
                 key: 'host',
                 header: t('col.host'),
@@ -504,6 +634,16 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         filters: [
             { key: 'system', label: t('col.system'), values: (r) => [r.system] },
             environmentFilter<ComponentRow>((r) => [r.environment]),
+            categoryFilter<ComponentRow>((r) => r.data.map((d) => d.category)),
+            {
+                key: 'dataFrom',
+                label: t('col.dataFrom'),
+                values: (r) => sortedUnique(r.data.flatMap((d) => d.systems)),
+            },
+            suggestsFilter<ComponentRow>((r) => ({
+                has: r.protection.confidentiality.need,
+                suggests: r.dataSuggests,
+            })),
             { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: kind },
             // a component without a host is found too: "(none)"
             {

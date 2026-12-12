@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { chip, choose, queryBar } from './filters';
 
-// Hosts (D-23) on the seeded example landscape: 14 hosts, one decommissioned (intranet-01), 34 of 35 components on a host.
+// Hosts (D-23) on the seeded example landscape: 14 hosts, one decommissioned (intranet-01), 36 of 37 components on a host.
 // The tests run in order on one server; what one changes it changes back.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const column = async (page: Page, index: number): Promise<string[]> =>

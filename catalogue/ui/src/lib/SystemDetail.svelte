@@ -14,7 +14,7 @@
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
     import { systemContext, type Connection } from './map/context';
     import SystemContext from './map/SystemContext.svelte';
-    import { componentRows, needRank, type Need, type Objective, type Snapshot } from './landscape';
+    import { componentRows, needRank, type HeldData, type Need, type Objective, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
     import { noSignIn, systemSignIns } from './identity';
     import { fieldEnums } from './tarol/messages';
@@ -91,6 +91,16 @@
             : o.own
               ? objective(o.objective)
               : t('recovery.from', { objective: objective(o.objective), system: o.system });
+    // the data a component holds (D-35), with the systems it comes from when they are not only its own
+    const regimeNames = $derived(new Map(snapshot.regimes.map((r) => [r.id, r.name])));
+    const dataText = (held: readonly HeldData[]): string =>
+        held
+            .map((h) =>
+                h.own && h.systems.length === 1
+                    ? t(`enum.DataCategory.${h.category}`)
+                    : t('data.from', { category: t(`enum.DataCategory.${h.category}`), systems: h.systems.join(', ') }),
+            )
+            .join(', ');
     const lowered = (n: Need): boolean => n.local && needRank[n.need] < needRank[n.inherited];
     const kindText = (k: string): string => t(`enum.LinkKind.${k}`);
     // the other end: this system's component by its page, another system's by that system's page
@@ -151,6 +161,22 @@
                 {/if}
             </dl>
 
+            <h2>{t('detail.data')}</h2>
+            <dl class="cia data">
+                <dt>{t('col.classification')}</dt>
+                <dd>
+                    {d.dataClassification
+                        ? t(`enum.DataClassification.${d.dataClassification}`)
+                        : t('data.unclassified')}
+                </dd>
+                <dt>{t('col.dataCategories')}</dt>
+                <dd>{d.dataCategories.map((k) => t(`enum.DataCategory.${k}`)).join(', ') || t('data.none')}</dd>
+                <dt>{t('col.regimes')}</dt>
+                <dd>
+                    {d.regimes.map((r) => regimeNames.get(r) ?? r).join(', ') || t('data.none')}
+                </dd>
+            </dl>
+
             <h2>{t('detail.components')}</h2>
             <table class="components">
                 <thead>
@@ -165,6 +191,7 @@
                         <th scope="col">{t('detail.assessment')}</th>
                         <th scope="col">{t('col.rto')}</th>
                         <th scope="col">{t('col.rpo')}</th>
+                        <th scope="col">{t('col.data')}</th>
                         <th scope="col">{t('col.frameworks')}</th>
                     </tr>
                 </thead>
@@ -182,6 +209,7 @@
                             <td>{p.reason ?? ''}</td>
                             <td>{objectiveText(r.recovery.rto)}</td>
                             <td>{objectiveText(r.recovery.rpo)}</td>
+                            <td>{dataText(r.data)}</td>
                             <td>{r.frameworks.join(', ')}</td>
                         </tr>
                     {/each}

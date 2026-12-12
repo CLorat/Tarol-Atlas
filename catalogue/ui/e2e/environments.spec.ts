@@ -45,12 +45,12 @@ test('links: where a link crosses environments, marked, never a finding', async 
 test('the map and the network view show one environment when asked', async ({ page }) => {
     await page.goto('/');
     const map = page.getByRole('figure', { name: 'Landscape map' });
-    await expect(map.locator('g.system')).toHaveCount(11);
+    await expect(map.locator('g.system')).toHaveCount(12);
     await page.getByLabel('Environment').selectOption({ label: 'QA/Test' });
     await expect(map.locator('g.system')).toHaveCount(2);
     await expect(page.getByText(/^2 systems, 5 components, \d+ arrows$/)).toBeVisible();
     await page.getByLabel('Environment').selectOption({ label: 'Production' });
-    await expect(map.locator('g.system')).toHaveCount(8);
+    await expect(map.locator('g.system')).toHaveCount(9);
 
     await page.goto('/?view=network#/map');
     await expect(page.locator('p.status')).toContainText('13 hosts');

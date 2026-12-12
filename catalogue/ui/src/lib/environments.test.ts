@@ -36,6 +36,7 @@ const snapshot: Snapshot = {
     hosts: [host('db-01', null), host('test-01', null), host('idle-01', null)],
     identityProviders: [],
     maintenanceWindows: [],
+    regimes: [],
     signIns: [],
 };
 

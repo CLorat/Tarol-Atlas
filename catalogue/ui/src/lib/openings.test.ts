@@ -62,6 +62,7 @@ const snapshot: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    regimes: [],
 };
 
 describe('required openings', () => {
