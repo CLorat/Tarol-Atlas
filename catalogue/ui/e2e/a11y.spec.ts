@@ -58,3 +58,15 @@ test('the hosts list and the choice of a host', async ({ page }) => {
     await expect(page.getByRole('dialog', { name: 'Assign component host' })).toBeVisible();
     await audit(page, 'assign host');
 });
+
+test('the network lists and the choice of two sites', async ({ page }) => {
+    await page.goto('/#/sites');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'sites');
+    await page.goto('/#/site-connections');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'site connections');
+    await page.getByRole('button', { name: 'Add site connection' }).click();
+    await expect(page.getByRole('dialog', { name: 'Add site connection' })).toBeVisible();
+    await audit(page, 'add site connection');
+});

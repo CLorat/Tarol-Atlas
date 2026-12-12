@@ -21,6 +21,8 @@
     import NavIcon from './lib/NavIcon.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
+    import { siteRows } from './lib/network';
+    import SitePicker from './lib/SitePicker.svelte';
     import SystemDetail from './lib/SystemDetail.svelte';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
@@ -137,6 +139,12 @@
         file="certificates"
     />{/snippet}
 {#snippet hostList(s: Snapshot)}<LandscapeList definition={lists.hosts} snapshot={s} file="hosts" />{/snippet}
+{#snippet siteList(s: Snapshot)}<LandscapeList definition={lists.sites} snapshot={s} file="sites" />{/snippet}
+{#snippet siteConnectionList(s: Snapshot)}<LandscapeList
+        definition={lists.siteConnections}
+        snapshot={s}
+        file="site-connections"
+    />{/snippet}
 {#snippet vendorList(s: Snapshot)}<LandscapeList definition={lists.vendors} snapshot={s} file="vendors" />{/snippet}
 {#snippet storeList(s: Snapshot)}<LandscapeList
         definition={lists.stores}
@@ -151,6 +159,8 @@
 {#snippet certificates()}{@render list(certificateList, 'certificates')}{/snippet}
 {#snippet vendors()}{@render list(vendorList, 'vendors')}{/snippet}
 {#snippet hosts()}{@render list(hostList, 'hosts')}{/snippet}
+{#snippet sites()}{@render list(siteList, 'sites')}{/snippet}
+{#snippet siteConnections()}{@render list(siteConnectionList, 'siteConnections')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
 {#snippet mapPage(s: Snapshot)}<LandscapeMap snapshot={s} {t} {lists} />{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
@@ -170,6 +180,16 @@
         {label}
         hosts={snapshot ? hostRows(snapshot, today) : []}
         kindText={(k) => t(`enum.HostKind.${k}`)}
+    />
+{/snippet}
+<!-- a host's site and a connection's two sites, named with kind and location; only open sites (D-24) -->
+{#snippet sitePicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <SitePicker
+        {form}
+        {path}
+        {label}
+        sites={snapshot ? siteRows(snapshot) : []}
+        kindText={(k) => t(`enum.SiteKind.${k}`)}
     />
 {/snippet}
 <!-- an entry of the app's own in the navigation: the map above the model's groups, the databases and
@@ -192,6 +212,8 @@
 {#snippet certificatesIcon()}<NavIcon name="CertificatesScreen" />{/snippet}
 {#snippet vendorsIcon()}<NavIcon name="VendorsScreen" />{/snippet}
 {#snippet hostsIcon()}<NavIcon name="HostsScreen" />{/snippet}
+{#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
+{#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -205,8 +227,19 @@
     navLabel={t('app.nav')}
     home="/map"
     routes={{ '/map': map, '/stores': stores, '/systems/:id': system }}
-    pages={{ systems, components, links, frameworks: majors, accounts, certificates, vendors, hosts }}
-    inputs={{ interface: interfacePicker, host: hostPicker }}
+    pages={{
+        systems,
+        components,
+        links,
+        frameworks: majors,
+        accounts,
+        certificates,
+        vendors,
+        hosts,
+        sites,
+        siteConnections,
+    }}
+    inputs={{ interface: interfacePicker, host: hostPicker, site: sitePicker, peer: sitePicker }}
     navGroups={{ Landscape: landscapeNav }}
     icons={{
         SystemsScreen: systemsIcon,
@@ -216,6 +249,8 @@
         CertificatesScreen: certificatesIcon,
         VendorsScreen: vendorsIcon,
         HostsScreen: hostsIcon,
+        SitesScreen: sitesIcon,
+        SiteConnectionsScreen: siteConnectionsIcon,
     }}
 >
     {#snippet nav()}

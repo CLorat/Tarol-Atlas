@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { chip, choose, queryBar } from './filters';
 
-// Hosts (D-23) on the seeded example landscape: 11 hosts, one decommissioned (intranet-01), 28 of 29 components on a host.
+// Hosts (D-23) on the seeded example landscape: 12 hosts, one decommissioned (intranet-01), 28 of 29 components on a host.
 // The tests run in order on one server; what one changes it changes back.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const column = async (page: Page, index: number): Promise<string[]> =>
@@ -13,7 +13,7 @@ test('hosts: the operating system and its support, the components on each, filte
     page,
 }) => {
     await page.goto('/#/hosts');
-    await expect(rows(page)).toHaveCount(11);
+    await expect(rows(page)).toHaveCount(12);
     await expect(row(page, 'app-fra1-01')).toContainText('Ubuntu 24.04');
     await expect(row(page, 'app-fra1-01')).toContainText('Warehouse/wms-api');
     // the archive's Ubuntu 20.04 is out of support: the major's end of support, as on the Frameworks list
@@ -43,7 +43,9 @@ test('hosts: the operating system and its support, the components on each, filte
         .replace(/^\uFEFF/, '')
         .trimEnd()
         .split('\r\n');
-    expect(lines[0]).toBe('Name,Kind,Operating system,OS support,End of support,Components,Runs,Systems,Owner,State');
+    expect(lines[0]).toBe(
+        'Name,Kind,Operating system,OS support,End of support,Components,Runs,Systems,Site,Owner,State',
+    );
     expect(lines.slice(1).map((l) => l.split(',')[0])).toEqual(['db-fra1-01', 'ora-fra1-01']);
 });
 

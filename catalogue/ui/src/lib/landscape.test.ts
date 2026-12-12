@@ -7,6 +7,8 @@ const snapshot: Snapshot = {
     accounts: [],
     certificates: [],
     vendors: [],
+    sites: [],
+    siteConnections: [],
     hosts: [],
     systems: [
         {
@@ -187,6 +189,8 @@ describe('protection needs along chains of links (D-11)', () => {
         accounts: [],
         certificates: [],
         vendors: [],
+        sites: [],
+        siteConnections: [],
         hosts: [],
         systems: [
             { ...system('a', 'Shop'), availability: 'VeryHigh', confidentiality: 'High' },

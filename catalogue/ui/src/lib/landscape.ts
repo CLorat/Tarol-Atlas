@@ -15,6 +15,8 @@ import type {
     LinkKind,
     LinksRow,
     ProtectionNeed,
+    SiteConnectionsRow,
+    SitesRow,
     SoftwareSystemState,
     SystemsRow,
     VendorsRow,
@@ -33,6 +35,9 @@ export interface Snapshot {
     readonly vendors: readonly VendorsRow[];
     /** The machines or VMs components run on (D-23). */
     readonly hosts: readonly HostsRow[];
+    /** Where hosts are (D-24), and the lines and VPNs between them. */
+    readonly sites: readonly SitesRow[];
+    readonly siteConnections: readonly SiteConnectionsRow[];
 }
 
 /** One end of a link, as a list shows it. */

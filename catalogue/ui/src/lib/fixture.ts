@@ -9,6 +9,8 @@ import type {
     HostsRow,
     InterfacesRow,
     LinksRow,
+    SiteConnectionsRow,
+    SitesRow,
     SoftwareSystemId,
     SystemsRow,
     VendorId,
@@ -160,7 +162,42 @@ export const host = (
     operatingSystem: os ? os[0] : null,
     osVersion: os ? os[1] : null,
     owner: null,
+    site: null,
     state,
+    // the condition columns the Sites list's rollup and CloseSite's guard count by (generated, D-50, D-58)
+    sitesHostsWhere: state === 'Active',
+    closeSiteNoActiveHostsWhere: state === 'Active',
     ...more,
 });
 export const hostId = (id: string): HostId => id as HostId;
+/** A site (D-24). */
+export const site = (id: string, kind: SitesRow['kind'] = 'DataCentre', more: Partial<SitesRow> = {}): SitesRow => ({
+    id,
+    name: id,
+    kind,
+    location: null,
+    provider: null,
+    owner: null,
+    state: 'Active',
+    ...more,
+});
+/** A connection between the sites `site` and `peer` (D-24). */
+export const siteConnection = (
+    id: string,
+    site: string,
+    peer: string,
+    more: Partial<SiteConnectionsRow> = {},
+): SiteConnectionsRow => ({
+    id,
+    name: id,
+    kind: 'SiteToSiteVpn',
+    site,
+    peer,
+    provider: null,
+    bandwidth: null,
+    redundant: false,
+    contractId: null,
+    contractEnds: null,
+    state: 'Active',
+    ...more,
+});

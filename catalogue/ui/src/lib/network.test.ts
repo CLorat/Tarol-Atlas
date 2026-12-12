@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import { component, host, hostId, link, offered, site, siteConnection, system } from './fixture';
+import { hostRows } from './hosts';
+import type { Snapshot } from './landscape';
+import { siteConnectionRows, siteRows } from './network';
+
+const on = (c: ReturnType<typeof component>, h: string): ReturnType<typeof component> => ({ ...c, host: hostId(h) });
+const at = (h: ReturnType<typeof host>, s: string): ReturnType<typeof host> => ({ ...h, site: s });
+// Frankfurt runs the WMS; Hamburg the scanner gateway, which calls the WMS; Munich only a host whose component is gone.
+const snapshot: Snapshot = {
+    systems: [system('wms', 'Warehouse'), system('erp', 'ERP')],
+    components: [
+        on(component('api', 'wms', 'Service'), 'app-fra'),
+        on(component('db', 'wms', 'Database'), 'db-fra'),
+        on(component('gateway', 'wms', 'Service'), 'gw-ham'),
+        on(component('old', 'erp', 'Service', [], 'Decommissioned'), 'old-muc'),
+        on(component('erp', 'erp', 'Service'), 'old-muc'),
+    ],
+    frameworks: [],
+    interfaces: [offered('api'), offered('db', 'sql'), offered('erp')],
+    links: [
+        link('gateway', 'api', 'Calls'),
+        link('api', 'db', 'Reads', 'Active', 'sql'),
+        link('old', 'erp', 'Calls'),
+        link('erp', 'api', 'Calls'),
+    ],
+    accounts: [],
+    certificates: [],
+    vendors: [],
+    hosts: [
+        at(host('app-fra'), 'fra'),
+        at(host('db-fra'), 'fra'),
+        at(host('gw-ham'), 'ham'),
+        at(host('old-muc', null, 'Decommissioned'), 'muc'),
+        host('nowhere'),
+    ],
+    sites: [
+        site('fra', 'DataCentre', { name: 'Frankfurt DC', providerName: 'Colo' }),
+        site('ham', 'Office', { name: 'Hamburg warehouse' }),
+        site('muc', 'Office', { name: 'Munich office' }),
+        site('ber', 'Office', { name: 'Berlin office', state: 'Closed' }),
+    ],
+    siteConnections: [
+        siteConnection('vpn-ham', 'ham', 'fra', { siteName: 'Hamburg warehouse', peerName: 'Frankfurt DC' }),
+        siteConnection('mpls-ham', 'fra', 'ham', {
+            siteName: 'Frankfurt DC',
+            peerName: 'Hamburg warehouse',
+            kind: 'Mpls',
+        }),
+        siteConnection('mpls-muc', 'muc', 'fra', { siteName: 'Munich office', peerName: 'Frankfurt DC' }),
+        siteConnection('old-ber', 'ber', 'fra', { state: 'Ended' }),
+    ],
+};
+
+describe('sites', () => {
+    const rows = new Map(siteRows(snapshot).map((r) => [r.id, r]));
+
+    it('lists the active hosts at a site and the systems running there', () => {
+        expect(rows.get('fra')?.hosts).toEqual(['app-fra', 'db-fra']);
+        expect(rows.get('fra')?.systems).toEqual(['Warehouse']);
+        expect(rows.get('fra')?.provider).toBe('Colo');
+        // a decommissioned host is not at the site any more, nor what ran on it
+        expect(rows.get('muc')?.hosts).toEqual([]);
+        expect(rows.get('muc')?.systems).toEqual([]);
+    });
+
+    it('lists the sites it is joined to by an active connection, whichever end it is', () => {
+        expect(rows.get('fra')?.connectedTo).toEqual(['Hamburg warehouse', 'Munich office']);
+        expect(rows.get('ham')?.connectedTo).toEqual(['Frankfurt DC']);
+        // an ended connection joins nothing
+        expect(rows.get('ber')?.connectedTo).toEqual([]);
+    });
+});
+
+describe('site connections', () => {
+    const rows = new Map(siteConnectionRows(snapshot).map((r) => [r.id, r]));
+
+    it('carries the active links between components at its two sites, in either direction', () => {
+        expect(rows.get('vpn-ham')?.carries).toEqual(['Warehouse/gateway → Warehouse/api']);
+        expect(rows.get('vpn-ham')?.systems).toEqual(['Warehouse']);
+        // the same pair, written the other way round, carries the same links
+        expect(rows.get('mpls-ham')?.carries).toEqual(['Warehouse/gateway → Warehouse/api']);
+        // a link inside one site crosses no connection; a component on a decommissioned host is at no site
+        expect(rows.get('mpls-muc')?.carries).toEqual([]);
+        expect(rows.get('old-ber')?.carries).toEqual([]);
+    });
+
+    it('names the other active paths between the same sites', () => {
+        expect(rows.get('vpn-ham')?.otherPaths).toEqual(['mpls-ham']);
+        expect(rows.get('mpls-ham')?.otherPaths).toEqual(['vpn-ham']);
+        expect(rows.get('mpls-muc')?.otherPaths).toEqual([]);
+    });
+
+    it('names its sites from the list and its kind', () => {
+        expect(rows.get('mpls-ham')).toMatchObject({ site: 'Frankfurt DC', peer: 'Hamburg warehouse', kind: 'Mpls' });
+        // without the copies, the names come from the sites
+        expect(rows.get('old-ber')).toMatchObject({ site: 'Berlin office', peer: 'Frankfurt DC', state: 'Ended' });
+    });
+});
+
+describe("a host's site", () => {
+    it('is the site it is at, named', () => {
+        const rows = new Map(hostRows(snapshot, '2026-12-12').map((r) => [r.id, r]));
+        expect(rows.get('gw-ham')).toMatchObject({ site: 'Hamburg warehouse', siteId: 'ham' });
+        expect(rows.get('nowhere')).toMatchObject({ site: '', siteId: null });
+    });
+});
