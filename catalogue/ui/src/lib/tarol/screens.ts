@@ -492,6 +492,89 @@ export const screens = [
         label: "command.ClearHostSegment",
         aggregate: "Host",
         kind: "change"
+      },
+      {
+        operation: "AssignHostPatchWindow",
+        request: "assignHostPatchWindow",
+        label: "command.AssignHostPatchWindow",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "ClearHostPatchWindow",
+        request: "clearHostPatchWindow",
+        label: "command.ClearHostPatchWindow",
+        aggregate: "Host",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Operations"
+    }
+  },
+  {
+    name: "MaintenanceWindowsScreen",
+    context: "Landscape",
+    route: "/patch-windows",
+    title: "screen.MaintenanceWindowsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "MaintenanceWindows",
+        request: "maintenanceWindows",
+        aggregate: "MaintenanceWindow",
+        route: "/patch-windows",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.MaintenanceWindowsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "MaintenanceWindowDetails",
+        request: "maintenanceWindowDetails",
+        aggregate: "MaintenanceWindow",
+        route: "/patch-windows/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddMaintenanceWindow",
+        request: "addMaintenanceWindow",
+        label: "command.AddMaintenanceWindow",
+        aggregate: "MaintenanceWindow",
+        kind: "create"
+      },
+      {
+        operation: "RenameMaintenanceWindow",
+        request: "renameMaintenanceWindow",
+        label: "command.RenameMaintenanceWindow",
+        aggregate: "MaintenanceWindow",
+        kind: "change"
+      },
+      {
+        operation: "ChangeMaintenanceWindow",
+        request: "changeMaintenanceWindow",
+        label: "command.ChangeMaintenanceWindow",
+        aggregate: "MaintenanceWindow",
+        kind: "change"
+      },
+      {
+        operation: "RetireMaintenanceWindow",
+        request: "retireMaintenanceWindow",
+        label: "command.RetireMaintenanceWindow",
+        aggregate: "MaintenanceWindow",
+        kind: "change"
       }
     ],
     roles: [
@@ -1299,6 +1382,7 @@ export const reads = {
     title: "name",
     references: {
       operatingSystem: "Framework",
+      patchWindow: "MaintenanceWindow",
       segment: "Segment",
       site: "Site"
     },
@@ -1324,16 +1408,20 @@ export const reads = {
       "siteName",
       "segment",
       "segmentName",
+      "patchWindow",
+      "patchWindowName",
       "state",
       "components"
     ],
     references: {
       operatingSystem: "Framework",
+      patchWindow: "MaintenanceWindow",
       segment: "Segment",
       site: "Site"
     },
     copies: {
       operatingSystemName: "operatingSystem",
+      patchWindowName: "patchWindow",
       segmentName: "segment",
       siteName: "site"
     }
@@ -1424,6 +1512,35 @@ export const reads = {
       targetSystem: "target",
       transport: "interface"
     }
+  },
+  maintenanceWindowDetails: {
+    kind: "view",
+    aggregate: "MaintenanceWindow",
+    title: "name",
+    related: [
+      {
+        request: "hosts",
+        column: "patchWindow",
+        label: "related.MaintenanceWindowDetails.Hosts"
+      }
+    ]
+  },
+  maintenanceWindows: {
+    kind: "list",
+    aggregate: "MaintenanceWindow",
+    columns: [
+      "name",
+      "frequency",
+      "weekday",
+      "week",
+      "offsetDays",
+      "start",
+      "hours",
+      "timeZone",
+      "owner",
+      "state",
+      "hosts"
+    ]
   },
   segmentDetails: {
     kind: "view",
@@ -1682,6 +1799,10 @@ export const pickers = {
     list: "links",
     label: "sourceName"
   },
+  MaintenanceWindow: {
+    list: "maintenanceWindows",
+    label: "name"
+  },
   Segment: {
     list: "segments",
     label: "name"
@@ -1715,6 +1836,9 @@ export const hints = {
   addInterface: {
     description: "multiline"
   },
+  addMaintenanceWindow: {
+    description: "multiline"
+  },
   addSegment: {
     description: "multiline"
   },
@@ -1731,6 +1855,9 @@ export const hints = {
     description: "multiline"
   },
   changeInterface: {
+    description: "multiline"
+  },
+  changeMaintenanceWindow: {
     description: "multiline"
   },
   changeSegment: {
@@ -1766,6 +1893,9 @@ export const hints = {
 export const errorFields = {
   addClientNetwork: {
     "ClientNetwork.NameTaken": "name"
+  },
+  addMaintenanceWindow: {
+    "MaintenanceWindow.NameTaken": "name"
   },
   addSegment: {
     "Segment.NameTaken": "name"
@@ -1803,6 +1933,9 @@ export const errorFields = {
   renameHost: {
     "Host.NameTaken": "name"
   },
+  renameMaintenanceWindow: {
+    "MaintenanceWindow.NameTaken": "name"
+  },
   renameSegment: {
     "Segment.NameTaken": "name"
   },
@@ -1832,6 +1965,7 @@ export const search: Readonly<Record<string, string>> = {
   framework: "Framework",
   host: "Host",
   interface: "Interface",
+  maintenance_window: "MaintenanceWindow",
   segment: "Segment",
   site: "Site",
   site_connection: "SiteConnection",

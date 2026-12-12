@@ -27,6 +27,8 @@ export type HostId = Id<'Host'>;
 export type InterfaceId = Id<'Interface'>;
 /** The id of a Link (a UUID string). */
 export type LinkId = Id<'Link'>;
+/** The id of a MaintenanceWindow (a UUID string). */
+export type MaintenanceWindowId = Id<'MaintenanceWindow'>;
 /** The id of a Segment (a UUID string). */
 export type SegmentId = Id<'Segment'>;
 /** The id of a Site (a UUID string). */
@@ -118,6 +120,19 @@ export interface AddLink {
   authentication: Authentication | null;
 }
 
+export interface AddMaintenanceWindow {
+  name: WindowName;
+  frequency: WindowFrequency;
+  weekday: Weekday;
+  week: MonthWeek | null;
+  offsetDays: DayOffset | null;
+  start: ClockTime;
+  hours: WindowHours;
+  timeZone: TimeZoneName;
+  owner: Owner | null;
+  description: Description | null;
+}
+
 export interface AddMajor {
   version: MajorVersion;
   endOfSupport: string | null;
@@ -157,6 +172,10 @@ export type AssessmentReason = string;
 
 export interface AssignComponentHost {
   host: IdOfHost;
+}
+
+export interface AssignHostPatchWindow {
+  patchWindow: IdOfMaintenanceWindow;
 }
 
 export interface AssignHostSegment {
@@ -286,6 +305,18 @@ export interface ChangeLink {
   authentication: Authentication | null;
 }
 
+export interface ChangeMaintenanceWindow {
+  frequency: WindowFrequency;
+  weekday: Weekday;
+  week: MonthWeek | null;
+  offsetDays: DayOffset | null;
+  start: ClockTime;
+  hours: WindowHours;
+  timeZone: TimeZoneName;
+  owner: Owner | null;
+  description: Description | null;
+}
+
 export interface ChangeSegment {
   site: IdOfSite | null;
   trust: TrustLevel;
@@ -335,6 +366,8 @@ export interface ClassifySystem {
 
 export type ClearComponentHost = object;
 
+export type ClearHostPatchWindow = object;
+
 export type ClearHostSegment = object;
 
 export type ClearHostSite = object;
@@ -380,6 +413,8 @@ export interface ClientNetworksRow {
   segmentName?: string;
   providerName?: string;
 }
+
+export type ClockTime = string;
 
 export type CloseSite = object;
 
@@ -443,6 +478,8 @@ export interface CreateAccount {
 }
 
 export type Credential = "Password" | "Secret" | "Certificate" | "Keytab" | "ManagedIdentity";
+
+export type DayOffset = number;
 
 export type DecommissionComponent = object;
 
@@ -514,6 +551,7 @@ export interface HostDetails {
   description: Description | null;
   site: IdOfSite | null;
   segment: IdOfSegment | null;
+  patchWindow: IdOfMaintenanceWindow | null;
   state: HostState;
 }
 
@@ -532,14 +570,18 @@ export interface HostsRow {
   owner: string | null;
   site: string | null;
   segment: string | null;
+  patchWindow: string | null;
   state: HostState;
+  maintenanceWindowsHostsWhere: boolean;
   segmentsHostsWhere: boolean;
   sitesHostsWhere: boolean;
+  retireMaintenanceWindowNoActiveHostsWhere: boolean;
   retireSegmentNoActiveHostsWhere: boolean;
   closeSiteNoActiveHostsWhere: boolean;
   operatingSystemName?: string;
   siteName?: string;
   segmentName?: string;
+  patchWindowName?: string;
   components?: number;
 }
 
@@ -554,6 +596,8 @@ export type IdOfFramework = FrameworkId;
 export type IdOfHost = HostId;
 
 export type IdOfInterface = InterfaceId;
+
+export type IdOfMaintenanceWindow = MaintenanceWindowId;
 
 export type IdOfSegment = SegmentId;
 
@@ -639,12 +683,46 @@ export interface LinksRow {
   accountName?: string;
 }
 
+export interface MaintenanceWindowDetails {
+  id: string;
+  name: WindowName;
+  frequency: WindowFrequency;
+  weekday: Weekday;
+  week: MonthWeek | null;
+  offsetDays: DayOffset | null;
+  start: ClockTime;
+  hours: WindowHours;
+  timeZone: TimeZoneName;
+  owner: Owner | null;
+  description: Description | null;
+  state: MaintenanceWindowState;
+}
+
+export type MaintenanceWindowState = "Active" | "Retired";
+
+export interface MaintenanceWindowsRow {
+  id: string;
+  name: string;
+  frequency: WindowFrequency;
+  weekday: Weekday;
+  week: MonthWeek | null;
+  offsetDays: number | null;
+  start: string;
+  hours: number;
+  timeZone: string;
+  owner: string | null;
+  state: MaintenanceWindowState;
+  hosts?: number;
+}
+
 export interface Major {
   version: MajorVersion;
   endOfSupport: string | null;
 }
 
 export type MajorVersion = string;
+
+export type MonthWeek = "First" | "Second" | "Third" | "Fourth" | "Last";
 
 export interface MoveClientNetworkGateway {
   site: IdOfSite;
@@ -757,6 +835,10 @@ export interface RenameHost {
   name: HostName;
 }
 
+export interface RenameMaintenanceWindow {
+  name: WindowName;
+}
+
 export interface RenameSegment {
   name: SegmentName;
 }
@@ -787,6 +869,8 @@ export type Renewal = "Manual" | "Automatic";
 export type ResumeVendor = object;
 
 export type RetireClientNetwork = object;
+
+export type RetireMaintenanceWindow = object;
 
 export type RetireSegment = object;
 
@@ -997,6 +1081,8 @@ export interface SystemsRow {
   components?: number;
 }
 
+export type TimeZoneName = string;
+
 export type Transport = "Tcp" | "Udp";
 
 export type TrustLevel = "Untrusted" | "Dmz" | "Internal" | "Restricted";
@@ -1052,6 +1138,14 @@ export interface VendorsRow {
 
 export type VlanId = number;
 
+export type Weekday = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
+
+export type WindowFrequency = "Weekly" | "Monthly" | "Quarterly";
+
+export type WindowHours = number;
+
+export type WindowName = string;
+
 export type WithdrawCertificate = object;
 
 /** The codes AccountDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -1106,6 +1200,12 @@ export type AddLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Component.Not
 /** The input of AddLink. */
 export type AddLinkInput = AddLink;
 
+/** The codes AddMaintenanceWindow answers with, as the backend declares them (x-tarol-errors). */
+export type AddMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.NameTaken" | "MaintenanceWindow.WeekNeeded" | "MaintenanceWindow.WeeklyHasNoWeek" | "Stream.VersionConflict";
+
+/** The input of AddMaintenanceWindow. */
+export type AddMaintenanceWindowInput = AddMaintenanceWindow;
+
 /** The codes AddMajor answers with, as the backend declares them (x-tarol-errors). */
 export type AddMajorCode = "Auth.Forbidden" | "Framework.MajorExists" | "Framework.NameTaken" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1135,6 +1235,12 @@ export type AssignComponentHostCode = "Auth.Forbidden" | "Component.ComponentDec
 
 /** The input of AssignComponentHost. */
 export type AssignComponentHostInput = { readonly component: ComponentId } & AssignComponentHost;
+
+/** The codes AssignHostPatchWindow answers with, as the backend declares them (x-tarol-errors). */
+export type AssignHostPatchWindowCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Host.WindowRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.NotFound" | "Stream.VersionConflict";
+
+/** The input of AssignHostPatchWindow. */
+export type AssignHostPatchWindowInput = { readonly host: HostId } & AssignHostPatchWindow;
 
 /** The codes AssignHostSegment answers with, as the backend declares them (x-tarol-errors). */
 export type AssignHostSegmentCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Host.SegmentRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Stream.VersionConflict";
@@ -1216,6 +1322,12 @@ export type ChangeLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Idempotenc
 /** The input of ChangeLink. */
 export type ChangeLinkInput = ChangeLink;
 
+/** The codes ChangeMaintenanceWindow answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.NameTaken" | "MaintenanceWindow.NotFound" | "MaintenanceWindow.WeekNeeded" | "MaintenanceWindow.WeeklyHasNoWeek" | "MaintenanceWindow.WindowRetired" | "Stream.VersionConflict";
+
+/** The input of ChangeMaintenanceWindow. */
+export type ChangeMaintenanceWindowInput = { readonly maintenanceWindow: MaintenanceWindowId } & ChangeMaintenanceWindow;
+
 /** The codes ChangeSegment answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "Site.NotFound" | "Stream.VersionConflict";
 
@@ -1257,6 +1369,12 @@ export type ClearComponentHostCode = "Auth.Forbidden" | "Component.ComponentDeco
 
 /** The input of ClearComponentHost. */
 export type ClearComponentHostInput = { readonly component: ComponentId } & ClearComponentHost;
+
+/** The codes ClearHostPatchWindow answers with, as the backend declares them (x-tarol-errors). */
+export type ClearHostPatchWindowCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClearHostPatchWindow. */
+export type ClearHostPatchWindowInput = { readonly host: HostId } & ClearHostPatchWindow;
 
 /** The codes ClearHostSegment answers with, as the backend declares them (x-tarol-errors). */
 export type ClearHostSegmentCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -1436,6 +1554,8 @@ export type HostsQuery = {
   readonly site?: string | undefined;
   /** Equal to the row's segment; absent: any */
   readonly segment?: string | undefined;
+  /** Equal to the row's patch_window; absent: any */
+  readonly patchWindow?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Decommissioned" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1508,6 +1628,30 @@ export type LinksQuery = {
   readonly state?: "New" | "Active" | "Removed" | undefined;
   /** The order (default Kind); the id breaks ties */
   readonly sort?: "Kind" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes MaintenanceWindowDetails answers with, as the backend declares them (x-tarol-errors). */
+export type MaintenanceWindowDetailsCode = "Auth.Forbidden" | "MaintenanceWindow.NotFound";
+
+/** The codes MaintenanceWindows answers with, as the backend declares them (x-tarol-errors). */
+export type MaintenanceWindowsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of MaintenanceWindows. */
+export type MaintenanceWindowsQuery = {
+  /** Equal to the row's frequency; absent: any */
+  readonly frequency?: "Weekly" | "Monthly" | "Quarterly" | undefined;
+  /** Equal to the row's weekday; absent: any */
+  readonly weekday?: "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
   readonly after?: string | undefined;
   /** The page size (default and maximum: the endpoint options) */
@@ -1618,6 +1762,12 @@ export type RenameHostCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Hos
 /** The input of RenameHost. */
 export type RenameHostInput = { readonly host: HostId } & RenameHost;
 
+/** The codes RenameMaintenanceWindow answers with, as the backend declares them (x-tarol-errors). */
+export type RenameMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.NameTaken" | "MaintenanceWindow.NotFound" | "MaintenanceWindow.WindowRetired" | "Stream.VersionConflict";
+
+/** The input of RenameMaintenanceWindow. */
+export type RenameMaintenanceWindowInput = { readonly maintenanceWindow: MaintenanceWindowId } & RenameMaintenanceWindow;
+
 /** The codes RenameSegment answers with, as the backend declares them (x-tarol-errors). */
 export type RenameSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "Stream.VersionConflict";
 
@@ -1665,6 +1815,12 @@ export type RetireClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNe
 
 /** The input of RetireClientNetwork. */
 export type RetireClientNetworkInput = { readonly clientNetwork: ClientNetworkId } & RetireClientNetwork;
+
+/** The codes RetireMaintenanceWindow answers with, as the backend declares them (x-tarol-errors). */
+export type RetireMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.HostsInWindow" | "MaintenanceWindow.NameTaken" | "MaintenanceWindow.NotFound" | "MaintenanceWindow.WindowRetired" | "MaintenanceWindowState.NotAllowed" | "Projection.Building" | "Stream.VersionConflict";
+
+/** The input of RetireMaintenanceWindow. */
+export type RetireMaintenanceWindowInput = { readonly maintenanceWindow: MaintenanceWindowId } & RetireMaintenanceWindow;
 
 /** The codes RetireSegment answers with, as the backend declares them (x-tarol-errors). */
 export type RetireSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Segment.HostsInSegment" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "SegmentState.NotAllowed" | "Stream.VersionConflict";
@@ -1986,6 +2142,8 @@ export const shapes = {
     InterfaceState: ["Active", "Removed"],
     LinkKind: ["Calls", "Reads", "Writes", "ReadsWrites", "Mounts", "Publishes", "Consumes"],
     LinkState: ["New", "Active", "Removed"],
+    MaintenanceWindowState: ["Active", "Retired"],
+    MonthWeek: ["First", "Second", "Third", "Fourth", "Last"],
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
     RecoveryObjective: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
     Renewal: ["Manual", "Automatic"],
@@ -1999,6 +2157,8 @@ export const shapes = {
     TrustLevel: ["Untrusted", "Dmz", "Internal", "Restricted"],
     VendorRole: ["Maker", "SaasProvider", "Hosting", "Support", "Supplier", "Contractor", "Carrier"],
     VendorState: ["Active", "Former"],
+    Weekday: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    WindowFrequency: ["Weekly", "Monthly", "Quarterly"],
   },
   changes: {
     addClientNetwork: {
@@ -2149,6 +2309,49 @@ export const shapes = {
         },
       },
     },
+    addMaintenanceWindow: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        frequency: {
+          type: "enum",
+          enum: "WindowFrequency",
+        },
+        weekday: {
+          type: "enum",
+          enum: "Weekday",
+        },
+        week: {
+          type: "enum",
+          enum: "MonthWeek",
+          nullable: true,
+        },
+        offsetDays: {
+          type: "integer",
+          nullable: true,
+        },
+        start: {
+          type: "text",
+        },
+        hours: {
+          type: "integer",
+        },
+        timeZone: {
+          type: "text",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     addMajor: {
       kind: "change",
       params: {
@@ -2290,6 +2493,21 @@ export const shapes = {
         host: {
           type: "id",
           id: "Host",
+        },
+      },
+    },
+    assignHostPatchWindow: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        patchWindow: {
+          type: "id",
+          id: "MaintenanceWindow",
         },
       },
     },
@@ -2535,6 +2753,51 @@ export const shapes = {
         },
       },
     },
+    changeMaintenanceWindow: {
+      kind: "change",
+      params: {
+        maintenanceWindow: {
+          type: "id",
+          id: "MaintenanceWindow",
+        },
+      },
+      fields: {
+        frequency: {
+          type: "enum",
+          enum: "WindowFrequency",
+        },
+        weekday: {
+          type: "enum",
+          enum: "Weekday",
+        },
+        week: {
+          type: "enum",
+          enum: "MonthWeek",
+          nullable: true,
+        },
+        offsetDays: {
+          type: "integer",
+          nullable: true,
+        },
+        start: {
+          type: "text",
+        },
+        hours: {
+          type: "integer",
+        },
+        timeZone: {
+          type: "text",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeSegment: {
       kind: "change",
       params: {
@@ -2722,6 +2985,16 @@ export const shapes = {
         component: {
           type: "id",
           id: "Component",
+        },
+      },
+      fields: {},
+    },
+    clearHostPatchWindow: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
         },
       },
       fields: {},
@@ -3237,6 +3510,20 @@ export const shapes = {
         },
       },
     },
+    renameMaintenanceWindow: {
+      kind: "change",
+      params: {
+        maintenanceWindow: {
+          type: "id",
+          id: "MaintenanceWindow",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameSegment: {
       kind: "change",
       params: {
@@ -3341,6 +3628,16 @@ export const shapes = {
         clientNetwork: {
           type: "id",
           id: "ClientNetwork",
+        },
+      },
+      fields: {},
+    },
+    retireMaintenanceWindow: {
+      kind: "change",
+      params: {
+        maintenanceWindow: {
+          type: "id",
+          id: "MaintenanceWindow",
         },
       },
       fields: {},
@@ -4446,6 +4743,11 @@ export const shapes = {
           id: "Segment",
           nullable: true,
         },
+        patchWindow: {
+          type: "id",
+          id: "MaintenanceWindow",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
@@ -4486,14 +4788,24 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
+        patchWindow: {
+          type: "uuid",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
+        },
+        maintenanceWindowsHostsWhere: {
+          type: "boolean",
         },
         segmentsHostsWhere: {
           type: "boolean",
         },
         sitesHostsWhere: {
+          type: "boolean",
+        },
+        retireMaintenanceWindowNoActiveHostsWhere: {
           type: "boolean",
         },
         retireSegmentNoActiveHostsWhere: {
@@ -4511,6 +4823,10 @@ export const shapes = {
           optional: true,
         },
         segmentName: {
+          type: "text",
+          optional: true,
+        },
+        patchWindowName: {
           type: "text",
           optional: true,
         },
@@ -4534,6 +4850,10 @@ export const shapes = {
           optional: true,
         },
         segment: {
+          type: "uuid",
+          optional: true,
+        },
+        patchWindow: {
           type: "uuid",
           optional: true,
         },
@@ -4825,6 +5145,129 @@ export const shapes = {
         },
       },
       sort: ["Kind"],
+    },
+    maintenanceWindowDetails: {
+      kind: "view",
+      params: {
+        maintenanceWindow: {
+          type: "id",
+          id: "MaintenanceWindow",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        frequency: {
+          type: "enum",
+          enum: "WindowFrequency",
+        },
+        weekday: {
+          type: "enum",
+          enum: "Weekday",
+        },
+        week: {
+          type: "enum",
+          enum: "MonthWeek",
+          nullable: true,
+        },
+        offsetDays: {
+          type: "integer",
+          nullable: true,
+        },
+        start: {
+          type: "text",
+        },
+        hours: {
+          type: "integer",
+        },
+        timeZone: {
+          type: "text",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "MaintenanceWindowState",
+        },
+      },
+    },
+    maintenanceWindows: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        frequency: {
+          type: "enum",
+          enum: "WindowFrequency",
+        },
+        weekday: {
+          type: "enum",
+          enum: "Weekday",
+        },
+        week: {
+          type: "enum",
+          enum: "MonthWeek",
+          nullable: true,
+        },
+        offsetDays: {
+          type: "integer",
+          nullable: true,
+        },
+        start: {
+          type: "text",
+        },
+        hours: {
+          type: "integer",
+        },
+        timeZone: {
+          type: "text",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "MaintenanceWindowState",
+        },
+        hosts: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        frequency: {
+          type: "enum",
+          values: ["Weekly", "Monthly", "Quarterly"],
+          optional: true,
+        },
+        weekday: {
+          type: "enum",
+          values: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
     },
     segmentDetails: {
       kind: "view",
@@ -5653,6 +6096,8 @@ export const requests = {
   addInterface: (body: AddInterfaceInput): ChangeRequest<Created<InterfaceId>> => ({ method: 'POST', path: `/api/interfaces`, body }),
   /** POST /api/links/add-link */
   addLink: (body: AddLinkInput): ChangeRequest<Created<LinkId> | undefined> => ({ method: 'POST', path: `/api/links/add-link`, body }),
+  /** POST /api/maintenance-windows */
+  addMaintenanceWindow: (body: AddMaintenanceWindowInput): ChangeRequest<Created<MaintenanceWindowId>> => ({ method: 'POST', path: `/api/maintenance-windows`, body }),
   /** POST /api/frameworks/{framework}/add-major */
   addMajor: ({ framework, ...body }: AddMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/add-major`, body }),
   /** POST /api/segments */
@@ -5663,6 +6108,8 @@ export const requests = {
   assessComponent: ({ component, ...body }: AssessComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assess-component`, body }),
   /** POST /api/components/{component}/assign-component-host */
   assignComponentHost: ({ component, ...body }: AssignComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assign-component-host`, body }),
+  /** POST /api/hosts/{host}/assign-host-patch-window */
+  assignHostPatchWindow: ({ host, ...body }: AssignHostPatchWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-patch-window`, body }),
   /** POST /api/hosts/{host}/assign-host-segment */
   assignHostSegment: ({ host, ...body }: AssignHostSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-segment`, body }),
   /** POST /api/hosts/{host}/assign-host-site */
@@ -5685,6 +6132,8 @@ export const requests = {
   changeInterface: ({ interface: interface_, ...body }: ChangeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface`, body }),
   /** POST /api/links/change-link */
   changeLink: (body: ChangeLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/change-link`, body }),
+  /** POST /api/maintenance-windows/{maintenanceWindow}/change-maintenance-window */
+  changeMaintenanceWindow: ({ maintenanceWindow, ...body }: ChangeMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/change-maintenance-window`, body }),
   /** POST /api/segments/{segment}/change-segment */
   changeSegment: ({ segment, ...body }: ChangeSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/change-segment`, body }),
   /** POST /api/sites/{site}/change-site */
@@ -5699,6 +6148,8 @@ export const requests = {
   classifySystem: ({ softwareSystem, ...body }: ClassifySystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/classify-system`, body }),
   /** POST /api/components/{component}/clear-component-host */
   clearComponentHost: ({ component, ...body }: ClearComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/clear-component-host`, body }),
+  /** POST /api/hosts/{host}/clear-host-patch-window */
+  clearHostPatchWindow: ({ host, ...body }: ClearHostPatchWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/clear-host-patch-window`, body }),
   /** POST /api/hosts/{host}/clear-host-segment */
   clearHostSegment: ({ host, ...body }: ClearHostSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/clear-host-segment`, body }),
   /** POST /api/hosts/{host}/clear-host-site */
@@ -5751,6 +6202,10 @@ export const requests = {
   linkSystemDocumentation: ({ softwareSystem, ...body }: LinkSystemDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/link-system-documentation`, body }),
   /** GET /api/links */
   links: (query: LinksQuery = {}): ReadRequest => ({ path: `/api/links`, query }),
+  /** GET /api/maintenance-windows/{maintenanceWindow} */
+  maintenanceWindowDetails: ({ maintenanceWindow }: { readonly maintenanceWindow: MaintenanceWindowId }): ReadRequest => ({ path: `/api/maintenance-windows/${enc(maintenanceWindow)}`, subject: maintenanceWindow, stream: "MaintenanceWindow" }),
+  /** GET /api/maintenance-windows */
+  maintenanceWindows: (query: MaintenanceWindowsQuery = {}): ReadRequest => ({ path: `/api/maintenance-windows`, query }),
   /** POST /api/client-networks/{clientNetwork}/move-client-network-gateway */
   moveClientNetworkGateway: ({ clientNetwork, ...body }: MoveClientNetworkGatewayInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/move-client-network-gateway`, body }),
   /** POST /api/components/{component}/move-component */
@@ -5785,6 +6240,8 @@ export const requests = {
   renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
   /** POST /api/hosts/{host}/rename-host */
   renameHost: ({ host, ...body }: RenameHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/rename-host`, body }),
+  /** POST /api/maintenance-windows/{maintenanceWindow}/rename-maintenance-window */
+  renameMaintenanceWindow: ({ maintenanceWindow, ...body }: RenameMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/rename-maintenance-window`, body }),
   /** POST /api/segments/{segment}/rename-segment */
   renameSegment: ({ segment, ...body }: RenameSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/rename-segment`, body }),
   /** POST /api/sites/{site}/rename-site */
@@ -5801,6 +6258,8 @@ export const requests = {
   resumeVendor: ({ vendor, ...body }: ResumeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/resume-vendor`, body }),
   /** POST /api/client-networks/{clientNetwork}/retire-client-network */
   retireClientNetwork: ({ clientNetwork, ...body }: RetireClientNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/retire-client-network`, body }),
+  /** POST /api/maintenance-windows/{maintenanceWindow}/retire-maintenance-window */
+  retireMaintenanceWindow: ({ maintenanceWindow, ...body }: RetireMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/retire-maintenance-window`, body }),
   /** POST /api/segments/{segment}/retire-segment */
   retireSegment: ({ segment, ...body }: RetireSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/retire-segment`, body }),
   /** POST /api/software-systems/{softwareSystem}/retire-system */
@@ -5899,6 +6358,17 @@ export const rules = {
     "kind": [{"rule":"Required","code":"Required"}],
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
   },
+  addMaintenanceWindow: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "frequency": [{"rule":"Required","code":"Required"}],
+    "weekday": [{"rule":"Required","code":"Required"}],
+    "offsetDays": [{"rule":"Range","code":"Range","min":1,"max":27}],
+    "start": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":5,"max":5}, {"rule":"Pattern","code":"Pattern","pattern":"^([01][0-9]|2[0-3]):[0-5][0-9]$"}],
+    "hours": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":72}],
+    "timeZone": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":64}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$"}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addMajor: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
   },
@@ -5925,6 +6395,9 @@ export const rules = {
   },
   assignComponentHost: {
     "host": [{"rule":"Required","code":"Required"}],
+  },
+  assignHostPatchWindow: {
+    "patchWindow": [{"rule":"Required","code":"Required"}],
   },
   assignHostSegment: {
     "segment": [{"rule":"Required","code":"Required"}],
@@ -5973,6 +6446,16 @@ export const rules = {
     "interface": [{"rule":"Required","code":"Required"}],
     "kind": [{"rule":"Required","code":"Required"}],
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
+  },
+  changeMaintenanceWindow: {
+    "frequency": [{"rule":"Required","code":"Required"}],
+    "weekday": [{"rule":"Required","code":"Required"}],
+    "offsetDays": [{"rule":"Range","code":"Range","min":1,"max":27}],
+    "start": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":5,"max":5}, {"rule":"Pattern","code":"Pattern","pattern":"^([01][0-9]|2[0-3]):[0-5][0-9]$"}],
+    "hours": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":72}],
+    "timeZone": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":64}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$"}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeSegment: {
     "trust": [{"rule":"Required","code":"Required"}],
@@ -6104,6 +6587,9 @@ export const rules = {
   renameHost: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
   },
+  renameMaintenanceWindow: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameSegment: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -6179,11 +6665,13 @@ export const errors = {
   addComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addInterface: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOfDecommissioned", "Stream.VersionConflict"],
   addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.NotFound", "Link.InterfaceNotActive", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
+  addMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "Stream.VersionConflict"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   addSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Site.NotFound", "Stream.VersionConflict"],
   addSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "SiteConnection.NameTaken", "SiteConnection.SameSite", "SiteConnection.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.HostDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignHostPatchWindow: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.WindowRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NotFound", "Stream.VersionConflict"],
   assignHostSegment: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.SegmentRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Stream.VersionConflict"],
   assignHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Stream.VersionConflict"],
   certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],
@@ -6195,6 +6683,7 @@ export const errors = {
   changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
+  changeMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict"],
   changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
   changeSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
@@ -6202,6 +6691,7 @@ export const errors = {
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  clearHostPatchWindow: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostSegment: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clientNetworkDetails: ["Auth.Forbidden", "ClientNetwork.NotFound"],
@@ -6228,6 +6718,8 @@ export const errors = {
   linkDetails: ["Auth.Forbidden", "Link.NotFound"],
   linkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DocumentationLinkExists", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   links: ["Auth.Forbidden", "Projection.Building"],
+  maintenanceWindowDetails: ["Auth.Forbidden", "MaintenanceWindow.NotFound"],
+  maintenanceWindows: ["Auth.Forbidden", "Projection.Building"],
   moveClientNetworkGateway: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict"],
   moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Stream.VersionConflict", "Vendor.NotFound"],
@@ -6245,6 +6737,7 @@ export const errors = {
   renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHost: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict"],
   renameSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict"],
   renameSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
@@ -6253,6 +6746,7 @@ export const errors = {
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   retireClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.HostsInWindow", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "MaintenanceWindowState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Segment.HostsInSegment", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "SegmentState.NotAllowed", "Stream.VersionConflict"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "SoftwareSystem.ComponentsActive", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -6302,6 +6796,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/links/add-link */
       addLink: (input: AddLinkInput, options?: ChangeOptions): Promise<Result<Created<LinkId> | undefined, AddLinkCode>> =>
         client.change<Created<LinkId> | undefined>(requests.addLink(input), options) as Promise<Result<Created<LinkId> | undefined, AddLinkCode>>,
+      /** POST /api/maintenance-windows */
+      addMaintenanceWindow: (input: AddMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<Created<MaintenanceWindowId>, AddMaintenanceWindowCode>> =>
+        client.change<Created<MaintenanceWindowId>>(requests.addMaintenanceWindow(input), options) as Promise<Result<Created<MaintenanceWindowId>, AddMaintenanceWindowCode>>,
       /** POST /api/frameworks/{framework}/add-major */
       addMajor: (input: AddMajorInput, options?: ChangeOptions): Promise<Result<undefined, AddMajorCode>> =>
         client.change(requests.addMajor(input), options) as Promise<Result<undefined, AddMajorCode>>,
@@ -6317,6 +6814,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/assign-component-host */
       assignComponentHost: (input: AssignComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, AssignComponentHostCode>> =>
         client.change(requests.assignComponentHost(input), options) as Promise<Result<undefined, AssignComponentHostCode>>,
+      /** POST /api/hosts/{host}/assign-host-patch-window */
+      assignHostPatchWindow: (input: AssignHostPatchWindowInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostPatchWindowCode>> =>
+        client.change(requests.assignHostPatchWindow(input), options) as Promise<Result<undefined, AssignHostPatchWindowCode>>,
       /** POST /api/hosts/{host}/assign-host-segment */
       assignHostSegment: (input: AssignHostSegmentInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostSegmentCode>> =>
         client.change(requests.assignHostSegment(input), options) as Promise<Result<undefined, AssignHostSegmentCode>>,
@@ -6344,6 +6844,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/links/change-link */
       changeLink: (input: ChangeLinkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeLinkCode>> =>
         client.change(requests.changeLink(input), options) as Promise<Result<undefined, ChangeLinkCode>>,
+      /** POST /api/maintenance-windows/{maintenanceWindow}/change-maintenance-window */
+      changeMaintenanceWindow: (input: ChangeMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<undefined, ChangeMaintenanceWindowCode>> =>
+        client.change(requests.changeMaintenanceWindow(input), options) as Promise<Result<undefined, ChangeMaintenanceWindowCode>>,
       /** POST /api/segments/{segment}/change-segment */
       changeSegment: (input: ChangeSegmentInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSegmentCode>> =>
         client.change(requests.changeSegment(input), options) as Promise<Result<undefined, ChangeSegmentCode>>,
@@ -6365,6 +6868,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/clear-component-host */
       clearComponentHost: (input: ClearComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, ClearComponentHostCode>> =>
         client.change(requests.clearComponentHost(input), options) as Promise<Result<undefined, ClearComponentHostCode>>,
+      /** POST /api/hosts/{host}/clear-host-patch-window */
+      clearHostPatchWindow: (input: ClearHostPatchWindowInput, options?: ChangeOptions): Promise<Result<undefined, ClearHostPatchWindowCode>> =>
+        client.change(requests.clearHostPatchWindow(input), options) as Promise<Result<undefined, ClearHostPatchWindowCode>>,
       /** POST /api/hosts/{host}/clear-host-segment */
       clearHostSegment: (input: ClearHostSegmentInput, options?: ChangeOptions): Promise<Result<undefined, ClearHostSegmentCode>> =>
         client.change(requests.clearHostSegment(input), options) as Promise<Result<undefined, ClearHostSegmentCode>>,
@@ -6458,6 +6964,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/hosts/{host}/rename-host */
       renameHost: (input: RenameHostInput, options?: ChangeOptions): Promise<Result<undefined, RenameHostCode>> =>
         client.change(requests.renameHost(input), options) as Promise<Result<undefined, RenameHostCode>>,
+      /** POST /api/maintenance-windows/{maintenanceWindow}/rename-maintenance-window */
+      renameMaintenanceWindow: (input: RenameMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<undefined, RenameMaintenanceWindowCode>> =>
+        client.change(requests.renameMaintenanceWindow(input), options) as Promise<Result<undefined, RenameMaintenanceWindowCode>>,
       /** POST /api/segments/{segment}/rename-segment */
       renameSegment: (input: RenameSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RenameSegmentCode>> =>
         client.change(requests.renameSegment(input), options) as Promise<Result<undefined, RenameSegmentCode>>,
@@ -6482,6 +6991,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/client-networks/{clientNetwork}/retire-client-network */
       retireClientNetwork: (input: RetireClientNetworkInput, options?: ChangeOptions): Promise<Result<undefined, RetireClientNetworkCode>> =>
         client.change(requests.retireClientNetwork(input), options) as Promise<Result<undefined, RetireClientNetworkCode>>,
+      /** POST /api/maintenance-windows/{maintenanceWindow}/retire-maintenance-window */
+      retireMaintenanceWindow: (input: RetireMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<undefined, RetireMaintenanceWindowCode>> =>
+        client.change(requests.retireMaintenanceWindow(input), options) as Promise<Result<undefined, RetireMaintenanceWindowCode>>,
       /** POST /api/segments/{segment}/retire-segment */
       retireSegment: (input: RetireSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RetireSegmentCode>> =>
         client.change(requests.retireSegment(input), options) as Promise<Result<undefined, RetireSegmentCode>>,
@@ -6617,6 +7129,16 @@ export function tarol(client: TarolClient) {
       links: (query?: LinksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<LinksRow>, LinksCode>> => {
         const r = requests.links(query);
         return client.read<Page<LinksRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<LinksRow>, LinksCode>>;
+      },
+      /** GET /api/maintenance-windows/{maintenanceWindow} */
+      maintenanceWindowDetails: (p: { readonly maintenanceWindow: MaintenanceWindowId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<MaintenanceWindowDetails, MaintenanceWindowDetailsCode>> => {
+        const r = requests.maintenanceWindowDetails(p);
+        return client.read<MaintenanceWindowDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<MaintenanceWindowDetails, MaintenanceWindowDetailsCode>>;
+      },
+      /** GET /api/maintenance-windows */
+      maintenanceWindows: (query?: MaintenanceWindowsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<MaintenanceWindowsRow>, MaintenanceWindowsCode>> => {
+        const r = requests.maintenanceWindows(query);
+        return client.read<Page<MaintenanceWindowsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<MaintenanceWindowsRow>, MaintenanceWindowsCode>>;
       },
       /** GET /api/segments/{segment} */
       segmentDetails: (p: { readonly segment: SegmentId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SegmentDetails, SegmentDetailsCode>> => {

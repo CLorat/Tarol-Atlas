@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A host with the components that run on it.</summary>
 [Endpoint("GET /api/hosts/{host}")]
-public sealed record HostDetails(Guid Id, HostName Name, HostKind Kind, Option<Id<Framework>> OperatingSystem, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description, Option<Id<Site>> Site, Option<Id<Segment>> Segment, HostState State) : IView<Host, HostDetails>
+public sealed record HostDetails(Guid Id, HostName Name, HostKind Kind, Option<Id<Framework>> OperatingSystem, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description, Option<Id<Site>> Site, Option<Id<Segment>> Segment, Option<Id<MaintenanceWindow>> PatchWindow, HostState State) : IView<Host, HostDetails>
 {
-    public static HostDetails From(Host host) => new(host.Id.Value, host.Name, host.Kind, host.OperatingSystem, host.OsVersion, host.Owner, host.Description, host.Site, host.Segment, host.State);
+    public static HostDetails From(Host host) => new(host.Id.Value, host.Name, host.Kind, host.OperatingSystem, host.OsVersion, host.Owner, host.Description, host.Site, host.Segment, host.PatchWindow, host.State);
 }

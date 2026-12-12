@@ -701,3 +701,56 @@ test RetiredSystemKeepsRecoveryObjectives {
   when SetSystemRecoveryObjectives { recoveryTime <- Week1 } on intranet by erik
   then error SoftwareSystem.SystemRetired
 }
+
+/// A weekly window comes every week; a monthly or quarterly one counts from a weekday of the month (D-31).
+test PatchWindowScheduleIsReadable {
+  when AddMaintenanceWindow { name <- "Tuesday night" frequency <- Weekly weekday <- Tuesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik
+  then emits MaintenanceWindow.Added { hours <- 4 }
+  when AddMaintenanceWindow { name <- "Weekly, second week" frequency <- Weekly weekday <- Tuesday week <- Second start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik
+  then error WeeklyHasNoWeek
+  when AddMaintenanceWindow { name <- "Monthly, no week" frequency <- Monthly weekday <- Tuesday start <- "06:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik
+  then error WeekNeeded
+  when AddMaintenanceWindow { name <- "After Patch Tuesday" frequency <- Monthly weekday <- Tuesday week <- Second offsetDays <- 4 start <- "06:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik
+  then emits MaintenanceWindow.Added { offsetDays <- 4 }
+}
+
+/// A host is patched in one window; it moves, and it can have none (D-31).
+test HostIsPatchedInAWindow {
+  given AddMaintenanceWindow { name <- "Tuesday night" frequency <- Weekly weekday <- Tuesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik -> tue
+  given AddMaintenanceWindow { name <- "Quarterly" frequency <- Quarterly weekday <- Saturday week <- First start <- "06:00" hours <- 8 timeZone <- "Europe/Berlin" } by erik -> q
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> vm
+  when AssignHostPatchWindow { patchWindow <- tue } on vm by erik
+  then emits PatchWindowAssigned
+  when AssignHostPatchWindow { patchWindow <- q } on vm by erik
+  then emits PatchWindowAssigned
+  when ClearHostPatchWindow on vm by erik
+  then emits PatchWindowAssigned
+  when ClearHostPatchWindow on vm by erik
+  then emits nothing
+}
+
+/// A retired window gets no host (D-31).
+test NoHostInARetiredWindow {
+  given AddMaintenanceWindow { name <- "Old window" frequency <- Weekly weekday <- Sunday start <- "02:00" hours <- 2 timeZone <- "UTC" } by erik -> old
+  given RetireMaintenanceWindow on old by erik
+  given RegisterHost { name <- "web-fra1-01" kind <- Virtual } by erik -> vm
+  when AssignHostPatchWindow { patchWindow <- old } on vm by erik
+  then error Host.WindowRetired
+}
+
+/// A window is not retired while an active host is in it; then it is frozen and its name is free again (D-31, D-13).
+test ActiveHostKeepsPatchWindow {
+  given AddMaintenanceWindow { name <- "Tuesday night" frequency <- Weekly weekday <- Tuesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik -> tue
+  given AddMaintenanceWindow { name <- "Wednesday night" frequency <- Weekly weekday <- Wednesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik -> wed
+  given RegisterHost { name <- "web-fra1-01" kind <- Virtual } by erik -> vm
+  given AssignHostPatchWindow { patchWindow <- tue } on vm by erik
+  when RetireMaintenanceWindow on tue by erik
+  then error HostsInWindow
+  given AssignHostPatchWindow { patchWindow <- wed } on vm by erik
+  when RetireMaintenanceWindow on tue by erik
+  then state Retired of tue
+  when ChangeMaintenanceWindow { frequency <- Weekly weekday <- Monday start <- "22:00" hours <- 4 timeZone <- "UTC" } on tue by erik
+  then error MaintenanceWindow.WindowRetired
+  when AddMaintenanceWindow { name <- "tuesday NIGHT" frequency <- Weekly weekday <- Tuesday start <- "23:00" hours <- 2 timeZone <- "UTC" } by erik
+  then ok
+}
