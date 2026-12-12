@@ -58,7 +58,7 @@ public sealed class EventJsonTests
     [Fact]
     public void An_account_stored_with_a_directory_name_reads_back_with_no_identity_provider()
     {
-        // stored before D-32: the directory was text; version 2 names an identity provider, which a text can't be
+        // stored before D-33: the directory was text; version 2 names an identity provider, which a text can't be
         var payload = System.Text.Json.Nodes.JsonNode.Parse("""{"name":"svc-shop-api","kind":"Service","system":null,"directory":"Active Directory corp","owner":null,"description":null}""")!.AsObject();
 
         new AccountCreatedV1ToV2().Upcast(payload);

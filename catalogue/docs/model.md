@@ -1,25 +1,25 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.25 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.25 with warnings as errors, its 50 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.25 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.25 with warnings as errors, its 71 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
-| **Account** (D-15) | name (unique), kind (service, API), system?, identity provider? (D-32), owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
+| **Account** (D-15) | name (unique), kind (service, API), system?, identity provider? (D-33), owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
 | **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
 | **Vendor** (D-17) | name (unique), roles, owner?, contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
 | **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description?, site? (D-24), segment? (D-25) | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost; AssignHostSite, ClearHostSite, AssignHostSegment, ClearHostSegment |
 | **Site** (D-24) | name (unique, released when closed), kind (data centre, office, cloud region), location?, provider? (a vendor), owner?, description? | Active → Closed (frozen), once no active host is at it | Open, Rename, Change, Close |
 | **SiteConnection** (D-24) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
-| **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, identity provider? (D-32), reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
+| **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, identity provider? (D-33), reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen), once no active sign-in goes through it | Register, Rename, Change, SetFederation, Retire |
 | **SignIn** (D-31) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
 
@@ -124,7 +124,7 @@ and refuse a retired one (`Component.SystemRetired`): a guard on a read aggregat
 retiring system still gets components. D-5 stands: retiring is not refused by what depends on it, so components that were
 there before stay, and `component-of-retired-system` reports them. The seeder adds a system's components before its
 lifecycle steps. Two aggregates now declare `SystemRetired`; Tarol-Language resolved a plain name to the first one, so the
-system's own guards raised the component's code. Fixed there (its D-32, CLorat/Tarol-Language#4); the model's tests name
+system's own guards raised the component's code. Fixed there (its D-33, CLorat/Tarol-Language#4); the model's tests name
 `SoftwareSystem.SystemRetired` and `Component.SystemRetired`.
 
 **D-13 Names are unique, case ignored** (owner, 2026-12-05: Tarol-Language request 03 and Tarol-Net request 01).
@@ -369,6 +369,36 @@ Not ported: the prototype's status against the rule base (allowed, missing, deni
 model has nothing new: the page reads the lists the snapshot already has. Unit tests in `openings.test.ts`; each rule failed
 them once when broken **[verified]**.
 
+**D-30 A system has recovery objectives; its components inherit the strictest along the links** (owner, 2026-12-12, ADR-006
+§2.6 E-26, P-11: "Also a session for surviving a failure, but start with RTO/RPO. Patch windows, I guess."). The question:
+"how long may it be down, how much data may it lose, and what does that ask of what it runs on?".
+* **A system's RTO and RPO** (`recoveryTime`, `recoveryPoint`): how long it may be down, how much data (as time before the
+  failure) it may lose. Each is optional (none: not agreed) and one of seven steps, strictest first: 15 min, 1 h, 4 h, 8 h,
+  1 day, 3 days, 1 week (`RecoveryObjective`). Steps, not a free duration: an organisation agrees on a few tiers, and the
+  lists sort, filter and compare them without parsing. A reason may go with them (`recoveryReason`). `SetSystemRecoveryObjectives`
+  sets all three together, like ClassifySystem the needs (they are agreed together); the same values again are recorded
+  again, because a skip can't compare two optionals (upstream Tarol-Language 9). A retired system is frozen (its error). The
+  fields are named in words, not `rto`: a form labels an enum field by its name (upstream Tarol-Language 07); the lists head
+  them RTO and RPO.
+* **A component inherits the strictest RTO and RPO of every system that uses it**, along every chain of active links, as
+  protection needs do (D-11): its own system's, and the effective objectives of the active components that use it. A shared
+  database used by a 1-hour system must be back in an hour, whatever its own system says. On a tie its own system's stays.
+  Unlike a protection need there is no own assessment of a component: an objective is what the business needs from the
+  system, and a component can't need less than what uses it. Computed where it is shown (`recoveries` in
+  `ui/src/lib/landscape.ts`), not stored, like D-11 and for the same reason; cycles end because an objective only becomes
+  stricter. On the seed `crm-db` and `crm-api` need the Webshop's RPO of 15 min ("15 min (from Webshop)"), and `archive-share`
+  the ERP's 4 h and 15 min **[verified]**.
+* **Lists.** Systems (list version 4): RTO and RPO as columns and filters, strictest first, "(none)" for a system without.
+  Components: the effective RTO and RPO, marked "(from <system>)" when another system sets them, and the filter "Objectives
+  from". Hosts: the strictest RTO of the active components on the host (when the host is down, everything on it is), with
+  the component that needs it. A system's page shows its objectives and reason and each component's effective ones.
+* Shown, never reported (D-22): a component with a stricter objective than its host's other components, or a system without
+  objectives, is a column value, not a finding.
+Tests: `SystemHasRecoveryObjectives`, `RetiredSystemKeepsRecoveryObjectives`; the inheritance and the host's strictest RTO in
+`landscape.test.ts` and `hosts.test.ts`, the lists and the form in `e2e/continuity.spec.ts`; each failed once when its rule
+was reversed **[verified]**. The seed gives every live system objectives, from 1 h (Webshop, CRM, Integration Platform) to
+1 week (Reporting); the retired intranet has none. Backups, a DR site and redundancy are the next steps of E-26.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
@@ -474,7 +504,7 @@ release failed them once when reversed or removed **[verified]**. The seed gives
 Entra ID (Webshop's back office, ERP, CRM, Reporting) or AD corp (Warehouse, Integration Platform, Legacy Intranet), the
 webshop's customers through Customer login, the ERP's partners and the archive's staff with their own passwords.
 
-**D-32 Accounts and client networks name their identity provider** (owner, 2026-12-12, ADR-006 E-24, P-10, step 3: "all
+**D-33 Accounts and client networks name their identity provider** (owner, 2026-12-12, ADR-006 E-24, P-10, step 3: "all
 service accounts in AD forest corp" and "everything that breaks if Entra is down" are answers, not searches).
 * **An account is in an identity provider** (`identityProvider: IdentityProvider?`) in place of the directory's name as text
   (`DirectoryName` is gone). `Account.Created` and `Account.Changed` are version 2; a stored version 1 reads with no provider

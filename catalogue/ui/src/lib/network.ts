@@ -299,7 +299,7 @@ export interface ClientNetworkRow {
     readonly site: string;
     readonly segment: string;
     readonly mfa: boolean;
-    /** The identity provider its clients sign in with (D-32): its name, empty when none is recorded, and its id. */
+    /** The identity provider its clients sign in with (D-33): its name, empty when none is recorded, and its id. */
     readonly identityProvider: string;
     readonly identityProviderId: string | null;
     readonly clients: number | null;

@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data. An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -97,6 +97,7 @@
         {"provider": "Customer login", "users": "Customers", "protocol": "Oidc", "sso": false, "mfa": false, "provisioning": "SelfService", "description": "Customers register themselves; a second factor if they turn it on."},
         {"provider": "Entra ID", "users": "Staff", "protocol": "Oidc", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The shop's back office for the e-commerce team."}
       ],
+      "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders stop; an hour down costs a day's margin of the online shop." },
       "description": "The online shop: catalogue, basket, checkout.",
       "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
       "components": [
@@ -123,6 +124,7 @@
         {"provider": "Entra ID", "users": "Staff", "protocol": "Saml", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"},
         {"provider": "ERP users", "users": "Partners", "protocol": "LocalPassword", "sso": false, "mfa": false, "provisioning": "Manual", "description": "Nordwerk's support staff, over the partner VPN."}
       ],
+      "recovery": { "rto": "4h", "rpo": "15min", "reason": "Invoices and postings can wait a morning; booked data must not be lost." },
       "vendor": "Nordwerk Software", "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "erp-core", "kind": "Service", "host": "erp-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Partners" }], "frameworks": ["Java 17", "Spring Boot 3"],
@@ -141,6 +143,7 @@
       "sign-ins": [
         {"provider": "Entra ID", "users": "Staff", "protocol": "Saml", "sso": true, "mfa": false, "provisioning": "Scim"}
       ],
+      "recovery": { "rto": "1h", "rpo": "1h", "reason": "The call centre answers customers from it." },
       "vendor": "Kundenwerk", "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "crm-web", "kind": "Webapp", "host": "win-fra1-01", "frameworks": [".NET 6"],
@@ -156,6 +159,7 @@
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The warehouse PCs and scanners, signed in to the domain."}
       ],
+      "recovery": { "rto": "4h", "rpo": "1h", "reason": "The scanners buffer a shift; picking stops after that." },
       "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "wms-web", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
@@ -175,6 +179,7 @@
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "LdapBind", "sso": false, "mfa": false, "provisioning": "DirectoryGroups", "description": "The broker's admin console, for the platform team."}
       ],
+      "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders flow from the shop to the ERP and the warehouse through it." },
       "components": [
         { "name": "broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP" }], "frameworks": ["RabbitMQ 3"] },
         { "name": "order-events", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP", "port": 5672, "transport": "tcp" }], "description": "Exchange order.events on the broker.",
@@ -188,6 +193,7 @@
       "sign-ins": [
         {"provider": "Entra ID", "users": "Staff", "protocol": "Oidc", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"}
       ],
+      "recovery": { "rto": "1w", "rpo": "1d", "reason": "Rebuilt from the sources overnight; nobody decides on today's numbers." },
       "support-by": ["Klartext Consulting"],
       "components": [
         { "name": "reporting-etl", "kind": "Service", "host": "int-fra1-01", "description": "Nightly batch.", "frameworks": ["Python 3.12"],
@@ -204,6 +210,7 @@
       "sign-ins": [
         {"provider": "Archive users", "users": "Staff", "protocol": "LocalPassword", "sso": false, "mfa": false, "provisioning": "Manual", "description": "Accounts kept by Finance IT; the archive predates the domain login."}
       ],
+      "recovery": { "rto": "3d", "rpo": "1d" },
       "vendor": "Archivium", "support-by": ["Archivium"],
       "description": "Replaced by the ERP's own archive in 2027.",
       "components": [

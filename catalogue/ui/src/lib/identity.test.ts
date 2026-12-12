@@ -119,7 +119,7 @@ describe('sign-ins (D-31)', () => {
     });
 });
 
-describe('what depends on a provider (D-32)', () => {
+describe('what depends on a provider (D-33)', () => {
     it('names its active accounts and the active client networks signing in through it', () => {
         const rows = new Map(identityProviderRows(snapshot).map((r) => [r.id, r]));
         expect(rows.get('ad')).toMatchObject({ accounts: ['svc-wms'], clientNetworks: [] });

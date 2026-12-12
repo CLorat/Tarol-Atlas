@@ -20,7 +20,7 @@ public partial class ClientNetwork : AggregateRoot<ClientNetwork>
     public Id<Segment> Segment { get; private set; }
     /// <summary>The clients authenticate with a second factor.</summary>
     public bool Mfa { get; private set; }
-    /// <summary>The identity provider the clients sign in with, and so the one that asks for their second factor (D-32).</summary>
+    /// <summary>The identity provider the clients sign in with, and so the one that asks for their second factor (D-33).</summary>
     public Option<Id<IdentityProvider>> IdentityProvider { get; private set; }
     /// <summary>The segments and systems the clients may reach.</summary>
     public IReadOnlyList<Id<Segment>> ReachesSegments { get; private set; } = [];

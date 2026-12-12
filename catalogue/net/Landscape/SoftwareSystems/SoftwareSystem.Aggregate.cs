@@ -18,6 +18,14 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     public Option<Id<Vendor>> Vendor { get; private set; }
     /// <summary>Who supports or operates it under contract.</summary>
     public IReadOnlyList<Id<Vendor>> SupportBy { get; private set; } = [];
+    /// <summary>
+    /// Its recovery time objective, RTO (D-30): how long it may be down; none where it isn't agreed. Named in words: a form
+    /// labels an enum field by its name (upstream Tarol-Language 07).
+    /// </summary>
+    public Option<RecoveryObjective> RecoveryTime { get; private set; }
+    /// <summary>Its recovery point objective, RPO (D-30): how much data, as time before the failure, it may lose.</summary>
+    public Option<RecoveryObjective> RecoveryPoint { get; private set; }
+    public Option<RecoveryReason> RecoveryReason { get; private set; }
     public SoftwareSystemState State { get; private set; }
 
     /// <summary>A new system starts as planned; an existing one is put live right after.</summary>
@@ -105,5 +113,16 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new VendorsSet(vendor, supportBy));
+    }
+
+    /// <summary>
+    /// How long the system may be down and how much data it may lose (D-30); both empty: not agreed. The reason is kept with
+    /// them. The same values again are recorded again: a skip can't compare two optionals (upstream Tarol-Language 9). Its
+    /// components inherit the strictest objectives of every system that uses them (computed where shown, as D-11).
+    /// </summary>
+    public Result SetSystemRecoveryObjectives(RecoveryObjective? recoveryTime, RecoveryObjective? recoveryPoint, Option<RecoveryReason> recoveryReason)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        return Raise(new RecoveryObjectivesSet(recoveryTime.ToOption(), recoveryPoint.ToOption(), recoveryReason));
     }
 }

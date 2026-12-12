@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { also, choose, queryBar } from './filters';
 
-// Identity (D-29, D-31, D-32) on the seeded example landscape: AD corp in Frankfurt, Entra ID in the cloud (users
+// Identity (D-29, D-31, D-33) on the seeded example landscape: AD corp in Frankfurt, Entra ID in the cloud (users
 // synchronised from AD corp, sign-in federated to it, MFA for everyone), a Keycloak for the webshop's customers, Payflow's
 // merchant portal, and the own stores of the document archive, the ERP, the shop search and the warehouse API. Every system
 // has a way in: staff through Entra ID or AD corp, the ERP's partners and the archive's staff with their own passwords. The
@@ -112,7 +112,7 @@ test("a provider isn't retired while systems sign in through it (D-31)", async (
     );
 });
 
-test('everything that breaks if Entra ID is down is one page (D-32)', async ({ page }) => {
+test('everything that breaks if Entra ID is down is one page (D-33)', async ({ page }) => {
     await page.goto('/#/identity-providers');
     await row(page, 'Entra ID').getByRole('link', { name: 'Entra ID', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Entra ID', level: 1 })).toBeVisible();
@@ -124,7 +124,7 @@ test('everything that breaks if Entra ID is down is one page (D-32)', async ({ p
     for (const n of ['Admins', 'Field staff']) await expect(remote).toContainText(n);
 });
 
-test('accounts and remote access name their identity provider (D-32)', async ({ page }) => {
+test('accounts and remote access name their identity provider (D-33)', async ({ page }) => {
     await page.goto('/#/accounts');
     await choose(page, 'Identity provider', 'AD corp');
     await expect(rows(page)).toHaveCount(9);

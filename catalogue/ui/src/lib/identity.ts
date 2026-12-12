@@ -1,4 +1,4 @@
-// Identity (D-29, D-31, D-32): the providers people and accounts sign in with and how users sign in to each system,
+// Identity (D-29, D-31, D-33): the providers people and accounts sign in with and how users sign in to each system,
 // computed over the snapshot like the other lists (landscape.ts says why): where each provider runs, whom it takes its
 // users from and trusts, who takes users from it or trusts it, and the systems, accounts and client networks that depend
 // on it; per system its ways in, whether people still have a password of that application alone, and whether staff get in
@@ -39,7 +39,7 @@ export interface IdentityProviderRow {
     /** The systems with an active way in through it (D-31), by name. */
     readonly systems: readonly string[];
     readonly systemIds: readonly string[];
-    /** The active accounts in it and the active client networks signing in through it (D-32), by name. */
+    /** The active accounts in it and the active client networks signing in through it (D-33), by name. */
     readonly accounts: readonly string[];
     readonly clientNetworks: readonly string[];
     readonly owner: string;

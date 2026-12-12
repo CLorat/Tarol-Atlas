@@ -1,7 +1,7 @@
 context Landscape
 
 /// A technical identity components authenticate with (D-15): a service account in a directory, an API account at a provider.
-/// It is in an identity provider (D-32): an Active Directory, Entra ID, a provider's own account store.
+/// It is in an identity provider (D-33): an Active Directory, Entra ID, a provider's own account store.
 /// Links name it; a system it belongs to answers "whose is it?". Its secret is never stored here, only how it is proven
 /// and when it was last changed.
 aggregate Account {
@@ -9,7 +9,7 @@ aggregate Account {
   kind: AccountKind
   /// The system the account belongs to: whose team manages it and answers for its use.
   system: SoftwareSystem?
-  /// The identity provider it is in (D-32); it was a directory's name as text before.
+  /// The identity provider it is in (D-33); it was a directory's name as text before.
   identityProvider: IdentityProvider?
   owner: Owner?
   description: Description?
@@ -29,7 +29,7 @@ aggregate Account {
   /// A name names one account, whatever its case (D-13); a disabled account keeps it: links and history still use it.
   unique name ignoring case raises NameTaken
 
-  /// Version 2 (D-32): the identity provider in place of the directory's name; a stored directory name has no provider.
+  /// Version 2 (D-33): the identity provider in place of the directory's name; a stored directory name has no provider.
   event Created version 2 {
     name: AccountName
     kind: AccountKind

@@ -3,18 +3,22 @@ import type { Translate } from '@clorat/tarol-design';
 import {
     componentRows,
     majorRows,
+    recoveryOrder,
+    recoveryRank,
     storeRows,
     systemRows,
     type ComponentRow,
     type Protection,
     type MajorRow,
     type Neighbour,
+    type Objective,
+    type Recovery,
     type Snapshot,
     type StoreRow,
     type Support,
     type SystemRow,
 } from './landscape';
-import type { LinksRow, ProtectionNeed } from './api';
+import type { LinksRow, ProtectionNeed, RecoveryObjective } from './api';
 import {
     accountRows,
     certificateRows,
@@ -76,6 +80,8 @@ const lifecycle = ['Planned', 'Live', 'Retiring', 'Retired'] as const;
 const supportOrder: readonly Support[] = ['ended', 'ending', 'unknown', 'supported'];
 const supportTone: Record<Support, Tone> = { ended: 'bad', ending: 'warn', unknown: 'muted', supported: 'ok' };
 const list = (values: readonly string[]): string => values.join(', ');
+const sortedUnique = (values: readonly string[]): string[] =>
+    [...new Set(values)].sort((a, b) => a.localeCompare(b, 'en'));
 // the host filter's value for a component that runs on no recorded host
 const noHost = '-';
 // the site filter's value for a host at no recorded site
@@ -88,6 +94,8 @@ const nowhere = '-';
 // the sign-in filter's value for a system without a recorded way in, and the staff-MFA filter's for one no staff sign in to
 const noSignInValue = '-';
 const noStaff = '-';
+// the recovery filters' value for a row without an objective (D-30)
+const noObjective = '-';
 
 /** A link with the system of its source, for the link to the system's page. */
 export interface LinkRow extends LinksRow {
@@ -154,6 +162,55 @@ export function definitions(t: Translate, today: string): Lists {
         values: (r) => [get(r)],
         textOf: need,
     });
+    // recovery objectives (D-30): strictest first, as a column and as a filter whose choices keep that order
+    const objectiveText = (o: string): string =>
+        o === noObjective ? t('recovery.none') : t(`enum.RecoveryObjective.${o}`);
+    const objectiveOptions = [...recoveryOrder, noObjective].map((value) => ({ value, label: objectiveText(value) }));
+    const objectiveColumn = <R>(
+        key: string,
+        header: string,
+        get: (r: R) => RecoveryObjective | null,
+    ): TableColumn<R> => ({
+        key,
+        header,
+        text: (r) => {
+            const o = get(r);
+            return o ? objectiveText(o) : '';
+        },
+        sortBy: (r) => recoveryRank(get(r)),
+    });
+    const objectiveFilter = <R>(
+        key: string,
+        label: string,
+        get: (r: R) => RecoveryObjective | null,
+    ): TableFilter<R> => ({
+        key,
+        label,
+        values: (r) => [get(r) ?? noObjective],
+        options: objectiveOptions,
+    });
+    // a component's objective: its own system's alone, else marked with the system it inherits it from
+    const inheritedText = (o: Objective | null): string =>
+        !o
+            ? ''
+            : o.own
+              ? objectiveText(o.objective)
+              : t('recovery.from', { objective: objectiveText(o.objective), system: o.system });
+    const recoveryColumns = <R extends { readonly recovery: Recovery }>(): TableColumn<R>[] =>
+        (['rto', 'rpo'] as const).map((k) => ({
+            ...objectiveColumn<R>(k, t(`col.${k}`), (r) => r.recovery[k]?.objective ?? null),
+            text: (r: R) => inheritedText(r.recovery[k]),
+        }));
+    const recoveryFilters = <R extends { readonly recovery: Recovery }>(): TableFilter<R>[] => [
+        ...(['rto', 'rpo'] as const).map((k) =>
+            objectiveFilter<R>(k, t(`col.${k}`), (r) => r.recovery[k]?.objective ?? null),
+        ),
+        {
+            key: 'recoveryFrom',
+            label: t('col.recoveryFrom'),
+            values: (r) => sortedUnique([r.recovery.rto, r.recovery.rpo].flatMap((o) => (o ? [o.system] : []))),
+        },
+    ];
     const kind = (k: string): string => t(`enum.ComponentKind.${k}`);
     // a component's need: the effective value, marked when its own assessment set it (D-9, D-10)
     interface Protected {
@@ -224,6 +281,8 @@ export function definitions(t: Translate, today: string): Lists {
             needColumn<SignedSystemRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
             needColumn<SignedSystemRow>('integrity', t('col.integrity'), (r) => r.integrity),
             needColumn<SignedSystemRow>('availability', t('col.availability'), (r) => r.availability),
+            objectiveColumn<SignedSystemRow>('rto', t('col.rto'), (r) => r.rto),
+            objectiveColumn<SignedSystemRow>('rpo', t('col.rpo'), (r) => r.rpo),
             {
                 key: 'state',
                 header: t('field.SoftwareSystem.state'),
@@ -262,6 +321,8 @@ export function definitions(t: Translate, today: string): Lists {
             needFilter<SignedSystemRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
             needFilter<SignedSystemRow>('integrity', t('col.integrity'), (r) => r.integrity),
             needFilter<SignedSystemRow>('availability', t('col.availability'), (r) => r.availability),
+            objectiveFilter<SignedSystemRow>('rto', t('col.rto'), (r) => r.rto),
+            objectiveFilter<SignedSystemRow>('rpo', t('col.rpo'), (r) => r.rpo),
             {
                 key: 'state',
                 label: t('field.SoftwareSystem.state'),
@@ -330,6 +391,7 @@ export function definitions(t: Translate, today: string): Lists {
             },
             // the systems it serves and its assessment's reason: on the component's detail (step 4), the list stays readable
             ...protectionColumns<ComponentRow>().slice(0, 3),
+            ...recoveryColumns<ComponentRow>(),
             { key: 'frameworks', header: t('col.frameworks'), text: (r) => list(r.frameworks), wrap: true },
             {
                 key: 'needs',
@@ -365,6 +427,7 @@ export function definitions(t: Translate, today: string): Lists {
                 textOf: (v) => t(`state.Component.${v}`),
             },
             ...protectionFilters<ComponentRow>(),
+            ...recoveryFilters<ComponentRow>(),
             { key: 'framework', label: t('col.frameworks'), values: (r) => r.frameworks },
         ],
     };
@@ -821,6 +884,15 @@ export function definitions(t: Translate, today: string): Lists {
             },
             { key: 'components', header: t('col.runs'), text: (r) => list(r.components), wrap: true },
             { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            // when the host is down, everything on it is: the strictest RTO of what runs on it, and what needs it (D-30)
+            {
+                ...objectiveColumn<HostRow>('rto', t('col.strictestRto'), (r) => r.rto?.objective ?? null),
+                text: (r) =>
+                    r.rto
+                        ? t('recovery.for', { objective: objectiveText(r.rto.objective), component: r.rto.component })
+                        : '',
+                wrap: true,
+            },
             {
                 key: 'site',
                 header: t('col.site'),
@@ -854,6 +926,7 @@ export function definitions(t: Translate, today: string): Lists {
                 textOf: (v) => t(`support.${v}`),
             },
             { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            objectiveFilter<HostRow>('rto', t('col.strictestRto'), (r) => r.rto?.objective ?? null),
             {
                 key: 'site',
                 label: t('col.site'),
@@ -1125,7 +1198,7 @@ export function definitions(t: Translate, today: string): Lists {
                 text: (r) => t(r.mfa ? 'value.yes' : 'value.no'),
                 sortBy: (r) => (r.mfa ? 1 : 0),
             },
-            // where its clients sign in, and so who asks for the second factor (D-32)
+            // where its clients sign in, and so who asks for the second factor (D-33)
             {
                 key: 'identityProvider',
                 header: t('col.signsInWith'),

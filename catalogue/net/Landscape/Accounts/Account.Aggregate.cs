@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>
 /// A technical identity components authenticate with (D-15): a service account in a directory, an API account at a provider.
-/// It is in an identity provider (D-32): an Active Directory, Entra ID, a provider's own account store.
+/// It is in an identity provider (D-33): an Active Directory, Entra ID, a provider's own account store.
 /// Links name it; a system it belongs to answers "whose is it?". Its secret is never stored here, only how it is proven
 /// and when it was last changed.
 /// </summary>
@@ -15,7 +15,7 @@ public partial class Account : AggregateRoot<Account>
     [Searchable(SearchWeight.D)] public AccountKind Kind { get; private set; }
     /// <summary>The system the account belongs to: whose team manages it and answers for its use.</summary>
     public Option<Id<SoftwareSystem>> System { get; private set; }
-    /// <summary>The identity provider it is in (D-32); it was a directory's name as text before.</summary>
+    /// <summary>The identity provider it is in (D-33); it was a directory's name as text before.</summary>
     public Option<Id<IdentityProvider>> IdentityProvider { get; private set; }
     public Option<Owner> Owner { get; private set; }
     public Option<Description> Description { get; private set; }

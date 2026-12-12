@@ -14,7 +14,7 @@
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
     import { systemContext, type Connection } from './map/context';
     import SystemContext from './map/SystemContext.svelte';
-    import { componentRows, needRank, type Need, type Snapshot } from './landscape';
+    import { componentRows, needRank, type Need, type Objective, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
     import { noSignIn, systemSignIns } from './identity';
     import { fieldEnums } from './tarol/messages';
@@ -83,6 +83,14 @@
         if (n.need === n.inherited) return t('need.local', { need: need(n.need) });
         return t('need.ownShort', { need: need(n.need), inherited: need(n.inherited) });
     };
+    const objective = (o: string | null): string => (o ? t(`enum.RecoveryObjective.${o}`) : t('recovery.notAgreed'));
+    // a component's objective: its own system's alone, else with the system it inherits it from (D-30)
+    const objectiveText = (o: Objective | null): string =>
+        !o
+            ? ''
+            : o.own
+              ? objective(o.objective)
+              : t('recovery.from', { objective: objective(o.objective), system: o.system });
     const lowered = (n: Need): boolean => n.local && needRank[n.need] < needRank[n.inherited];
     const kindText = (k: string): string => t(`enum.LinkKind.${k}`);
     // the other end: this system's component by its page, another system's by that system's page
@@ -130,6 +138,18 @@
                 <dd class="need-{d.availability}">{need(d.availability)}</dd>
             </dl>
 
+            <h2>{t('detail.recovery')}</h2>
+            <dl class="cia">
+                <dt>{t('field.SoftwareSystem.recoveryTime')}</dt>
+                <dd>{objective(d.recoveryTime)}</dd>
+                <dt>{t('field.SoftwareSystem.recoveryPoint')}</dt>
+                <dd>{objective(d.recoveryPoint)}</dd>
+                {#if d.recoveryReason}
+                    <dt>{t('field.SoftwareSystem.recoveryReason')}</dt>
+                    <dd>{d.recoveryReason}</dd>
+                {/if}
+            </dl>
+
             <h2>{t('detail.components')}</h2>
             <table class="components">
                 <thead>
@@ -142,6 +162,8 @@
                         <th scope="col">{t('col.availability')}</th>
                         <th scope="col">{t('detail.served')}</th>
                         <th scope="col">{t('detail.assessment')}</th>
+                        <th scope="col">{t('col.rto')}</th>
+                        <th scope="col">{t('col.rpo')}</th>
                         <th scope="col">{t('col.frameworks')}</th>
                     </tr>
                 </thead>
@@ -157,6 +179,8 @@
                             {/each}
                             <td>{p.servedSystems.join(', ')}</td>
                             <td>{p.reason ?? ''}</td>
+                            <td>{objectiveText(r.recovery.rto)}</td>
+                            <td>{objectiveText(r.recovery.rpo)}</td>
                             <td>{r.frameworks.join(', ')}</td>
                         </tr>
                     {/each}

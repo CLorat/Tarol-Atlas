@@ -19,7 +19,7 @@ aggregate ClientNetwork {
   segment: Segment
   /// The clients authenticate with a second factor.
   mfa: Bool
-  /// The identity provider the clients sign in with, and so the one that asks for their second factor (D-32).
+  /// The identity provider the clients sign in with, and so the one that asks for their second factor (D-33).
   identityProvider: IdentityProvider?
   /// The segments and systems the clients may reach.
   reachesSegments: List<Segment>
@@ -40,7 +40,7 @@ aggregate ClientNetwork {
   /// A name names one client network, whatever its case; a retired one gives its name up (D-13).
   unique name ignoring case raises NameTaken released in Retired
 
-  /// Version 2 (D-32): the identity provider its clients sign in with.
+  /// Version 2 (D-33): the identity provider its clients sign in with.
   event Added version 2 {
     name: ClientNetworkName
     trust: TrustLevel

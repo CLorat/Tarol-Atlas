@@ -56,7 +56,7 @@ export interface AccountRow {
     readonly kind: AccountKind;
     readonly system: string;
     readonly systemId: string | null;
-    /** The identity provider it is in (D-32): its name, empty when none is recorded, and its id. */
+    /** The identity provider it is in (D-33): its name, empty when none is recorded, and its id. */
     readonly identityProvider: string;
     readonly identityProviderId: string | null;
     readonly credential: Credential | null;

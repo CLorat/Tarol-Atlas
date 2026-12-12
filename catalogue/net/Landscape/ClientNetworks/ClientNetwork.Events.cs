@@ -3,7 +3,7 @@ namespace Landscape;
 
 public partial class ClientNetwork
 {
-    /// <summary>Version 2 (D-32): the identity provider its clients sign in with.</summary>
+    /// <summary>Version 2 (D-33): the identity provider its clients sign in with.</summary>
     [EventType("client_network.added", 2)]
     public sealed record Added(ClientNetworkName Name, TrustLevel Trust, IReadOnlyList<Cidr> Pool, Id<Site> Site, Id<Segment> Segment, bool Mfa, Option<Id<IdentityProvider>> IdentityProvider, IReadOnlyList<Id<Segment>> ReachesSegments, IReadOnlyList<Id<SoftwareSystem>> ReachesSystems, Option<Id<Vendor>> Provider, Option<ClientCount> Clients, Option<Owner> Owner, Option<Description> Description) : Event;
     private void On(Added e)
