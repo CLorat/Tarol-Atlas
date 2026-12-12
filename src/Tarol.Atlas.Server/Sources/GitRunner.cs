@@ -79,6 +79,8 @@ internal sealed class GitRunner(string url, IReadOnlyList<string> config)
         catch (OperationCanceledException)
         {
             process.Kill(entireProcessTree: true);
+            // Kill only signals: wait until git is gone, so it writes nothing into the folder after the caller has given up on it
+            await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
             throw cancellationToken.IsCancellationRequested ? new OperationCanceledException(cancellationToken) : new SourceException($"git {list[0]} timed out");
         }
 
