@@ -31,6 +31,7 @@ const snapshot: Snapshot = {
     sites: [],
     siteConnections: [],
     clientNetworks: [],
+    identityProviders: [],
     segments: [],
     hosts: [
         host('app-01', ['ubuntu', '24.04']),

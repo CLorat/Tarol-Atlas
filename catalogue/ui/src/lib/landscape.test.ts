@@ -10,6 +10,7 @@ const snapshot: Snapshot = {
     sites: [],
     siteConnections: [],
     clientNetworks: [],
+    identityProviders: [],
     segments: [],
     hosts: [],
     systems: [
@@ -194,6 +195,7 @@ describe('protection needs along chains of links (D-11)', () => {
         sites: [],
         siteConnections: [],
         clientNetworks: [],
+        identityProviders: [],
         segments: [],
         hosts: [],
         systems: [

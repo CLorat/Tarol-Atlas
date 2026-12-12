@@ -46,6 +46,7 @@ const snapshot: Snapshot = {
     sites: [],
     siteConnections: [],
     clientNetworks: [],
+    identityProviders: [],
     segments: [
         segment('data', 'Restricted', { vlan: 130 }),
         segment('app', 'Internal'),

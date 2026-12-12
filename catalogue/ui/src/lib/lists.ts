@@ -25,6 +25,7 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
+import { identityProviderRows, type IdentityProviderRow } from './identity';
 import { openingRows, type OpeningRow } from './openings';
 import {
     clientNetworkRows,
@@ -73,6 +74,9 @@ const noHost = '-';
 const noSite = '-';
 // the remote-access filter's value for a store no client network reaches
 const noRemote = '-';
+// the runs-at filter's values for a cloud service and a provider at no recorded site (D-29)
+const inCloud = '+cloud';
+const nowhere = '-';
 
 /** A link with the system of its source, for the link to the system's page. */
 export interface LinkRow extends LinksRow {
@@ -96,6 +100,7 @@ export interface Lists {
     readonly siteConnections: ListDefinition<SiteConnectionRow>;
     readonly segments: ListDefinition<SegmentRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
+    readonly identityProviders: ListDefinition<IdentityProviderRow>;
     readonly exposed: ListDefinition<ExposedRow>;
     readonly openings: ListDefinition<OpeningRow>;
 }
@@ -1247,6 +1252,82 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
+    // identity providers (D-29): where each runs, MFA, and the providers on both sides of its synchronisations and trusts
+    const runsAt = (r: IdentityProviderRow): string => (r.cloud ? inCloud : r.site || nowhere);
+    const runsAtText = (v: string): string =>
+        v === inCloud ? t('runsAt.cloud') : v === nowhere ? t('runsAt.none') : v;
+    const identityProviders: ListDefinition<IdentityProviderRow> = {
+        key: 'identityProviders',
+        title: t('list.identityProviders'),
+        read: 'identityProviders',
+        rows: identityProviderRows,
+        sort: 'name',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/identity-providers/${r.id}`,
+            },
+            {
+                key: 'kind',
+                header: t('col.kind'),
+                text: (r) => t(`enum.IdentityProviderKind.${r.kind}`),
+                sortBy: (r) => r.kind,
+            },
+            { key: 'product', header: t('col.product'), text: (r) => r.product, sortBy: (r) => r.product },
+            { key: 'domain', header: t('col.domain'), text: (r) => r.domain, wrap: true },
+            {
+                key: 'runsAt',
+                header: t('col.runsAt'),
+                text: (r) => (r.cloud ? t('runsAt.cloud') : r.site),
+                sortBy: (r) => runsAtText(runsAt(r)),
+                href: (r) => (r.siteId ? `#/sites/${r.siteId}` : undefined),
+            },
+            {
+                key: 'mfa',
+                header: t('col.mfa'),
+                text: (r) => t(r.mfa ? 'value.yes' : 'value.no'),
+                sortBy: (r) => (r.mfa ? 1 : 0),
+            },
+            { key: 'syncedFrom', header: t('col.syncedFrom'), text: (r) => list(r.syncedFrom), wrap: true },
+            { key: 'trusts', header: t('col.trusts'), text: (r) => list(r.trusts), wrap: true },
+            { key: 'syncedTo', header: t('col.syncedTo'), text: (r) => list(r.syncedTo), wrap: true },
+            { key: 'trustedBy', header: t('col.trustedBy'), text: (r) => list(r.trustedBy), wrap: true },
+            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            {
+                key: 'state',
+                header: t('field.IdentityProvider.state'),
+                text: (r) => t(`state.IdentityProvider.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            {
+                key: 'kind',
+                label: t('col.kind'),
+                values: (r) => [r.kind],
+                textOf: (v) => t(`enum.IdentityProviderKind.${v}`),
+            },
+            { key: 'runsAt', label: t('col.runsAt'), values: (r) => [runsAt(r)], textOf: runsAtText },
+            {
+                key: 'mfa',
+                label: t('col.mfa'),
+                values: (r) => [r.mfa ? 'yes' : 'no'],
+                textOf: (v) => t(`value.${v}`),
+            },
+            {
+                key: 'state',
+                label: t('field.IdentityProvider.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.IdentityProvider.${v}`),
+            },
+        ],
+    };
+
     return {
         systems,
         components,
@@ -1261,6 +1342,7 @@ export function definitions(t: Translate, today: string): Lists {
         siteConnections,
         segments,
         clientNetworks,
+        identityProviders,
         exposed,
         openings,
     };

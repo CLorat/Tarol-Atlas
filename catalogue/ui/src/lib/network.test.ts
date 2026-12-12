@@ -60,6 +60,7 @@ const snapshot: Snapshot = {
         site('ber', 'Office', { name: 'Berlin office', state: 'Closed' }),
     ],
     clientNetworks: [],
+    identityProviders: [],
     segments: [],
     siteConnections: [
         siteConnection('vpn-ham', 'ham', 'fra', { siteName: 'Hamburg warehouse', peerName: 'Frankfurt DC' }),

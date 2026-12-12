@@ -97,3 +97,12 @@ test('the required openings', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'openings');
 });
+
+test("the identity providers list and a provider's page", async ({ page }) => {
+    await page.goto('/#/identity-providers');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'identity providers');
+    await page.getByRole('link', { name: 'AD corp', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'AD corp', level: 1 })).toBeVisible();
+    await audit(page, 'identity provider');
+});
