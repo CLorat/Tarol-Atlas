@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { component, host, hostId, link, offered, site, siteConnection, system } from './fixture';
+import { component, host, hostId, link, offered, segment, site, siteConnection, system } from './fixture';
 import { hostRows } from './hosts';
 import type { Snapshot } from './landscape';
-import { siteConnectionRows, siteRows } from './network';
+import { linkCrossings, segmentRows, siteConnectionRows, siteRows } from './network';
 
 const on = (c: ReturnType<typeof component>, h: string): ReturnType<typeof component> => ({ ...c, host: hostId(h) });
 const at = (h: ReturnType<typeof host>, s: string): ReturnType<typeof host> => ({ ...h, site: s });
@@ -40,6 +40,7 @@ const snapshot: Snapshot = {
         site('muc', 'Office', { name: 'Munich office' }),
         site('ber', 'Office', { name: 'Berlin office', state: 'Closed' }),
     ],
+    segments: [],
     siteConnections: [
         siteConnection('vpn-ham', 'ham', 'fra', { siteName: 'Hamburg warehouse', peerName: 'Frankfurt DC' }),
         siteConnection('mpls-ham', 'fra', 'ham', {
@@ -103,5 +104,38 @@ describe("a host's site", () => {
         const rows = new Map(hostRows(snapshot, '2026-12-12').map((r) => [r.id, r]));
         expect(rows.get('gw-ham')).toMatchObject({ site: 'Hamburg warehouse', siteId: 'ham' });
         expect(rows.get('nowhere')).toMatchObject({ site: '', siteId: null });
+    });
+});
+
+describe('segments', () => {
+    const inside = (h: ReturnType<typeof host>, x: string): ReturnType<typeof host> => ({ ...h, segment: x });
+    const s: Snapshot = {
+        ...snapshot,
+        hosts: [
+            inside(at(host('app-fra'), 'fra'), 'app'),
+            inside(at(host('db-fra'), 'fra'), 'data'),
+            inside(at(host('gw-ham'), 'ham'), 'app'),
+            inside(at(host('old-muc', null, 'Decommissioned'), 'muc'), 'dmz'),
+        ],
+        segments: [segment('app', 'Internal'), segment('data', 'Restricted'), segment('dmz', 'Dmz')],
+        // and the database calls back down into the application segment
+        links: [...snapshot.links, link('db', 'gateway', 'Calls')],
+    };
+
+    it('crosses into higher trust from a lower level, and inside one segment not at all', () => {
+        const c = linkCrossings(s);
+        expect(c.get('api>db')).toMatchObject({ from: 'app', to: 'data', crossing: 'up' });
+        expect(c.get('gateway>api')).toMatchObject({ crossing: 'inside' });
+        // an end on a decommissioned host sits in no known segment
+        expect(c.has('old>erp')).toBe(false);
+    });
+
+    it('lists its hosts, where its links come from, and how many from lower trust', () => {
+        const rows = new Map(segmentRows(s).map((r) => [r.id, r]));
+        expect(rows.get('app')?.hosts).toEqual(['app-fra', 'gw-ham']);
+        expect(rows.get('data')).toMatchObject({ reachedFrom: ['app'], fromLowerTrust: 1, reaches: ['app'] });
+        // from higher trust: reached, but not counted as from lower trust
+        expect(rows.get('app')).toMatchObject({ reachedFrom: ['data'], fromLowerTrust: 0, reaches: ['data'] });
+        expect(rows.get('dmz')?.hosts).toEqual([]);
     });
 });

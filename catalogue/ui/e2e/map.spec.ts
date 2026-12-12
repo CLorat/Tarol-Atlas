@@ -120,6 +120,7 @@ test("the navigation: the overview first, then the model's screens in their grou
     await expect(page.getByRole('list', { name: 'Network' }).getByRole('link')).toHaveText([
         'Sites',
         'Site connections',
+        'Segments',
     ]);
     await expect(page.getByRole('list', { name: 'Parties' }).getByRole('link')).toHaveText(['Vendors']);
 });

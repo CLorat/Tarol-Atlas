@@ -1,7 +1,7 @@
 // Runs the layouts of one picture: the ELK worker is made on the first one (a dynamic import, its own chunk), a newer
 // layout replaces an older one (the worker can't cancel, so it is replaced), and the time of the last one is kept.
 import { layOut, type LayoutEngine, type Placed } from './elk-layout';
-import type { LandscapeGraph } from './landscape-graph';
+import type { CanvasGraph } from './canvas';
 
 export class LayoutRunner {
     placed = $state.raw<Placed | undefined>(undefined);
@@ -12,7 +12,7 @@ export class LayoutRunner {
     #engine: (LayoutEngine & { abort(): void }) | undefined;
     #run = 0;
 
-    async run(graph: LandscapeGraph): Promise<void> {
+    async run(graph: CanvasGraph): Promise<void> {
         const mine = ++this.#run;
         this.laying = true;
         try {

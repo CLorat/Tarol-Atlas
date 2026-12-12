@@ -9,6 +9,7 @@ import type {
     HostsRow,
     InterfacesRow,
     LinksRow,
+    SegmentsRow,
     SiteConnectionsRow,
     SitesRow,
     SoftwareSystemId,
@@ -163,10 +164,14 @@ export const host = (
     osVersion: os ? os[1] : null,
     owner: null,
     site: null,
+    segment: null,
     state,
-    // the condition columns the Sites list's rollup and CloseSite's guard count by (generated, D-50, D-58)
+    // the condition columns the Sites and Segments lists' rollups and CloseSite's and RetireSegment's guards count by
+    // (generated, D-50, D-58)
     sitesHostsWhere: state === 'Active',
     closeSiteNoActiveHostsWhere: state === 'Active',
+    segmentsHostsWhere: state === 'Active',
+    retireSegmentNoActiveHostsWhere: state === 'Active',
     ...more,
 });
 export const hostId = (id: string): HostId => id as HostId;
@@ -198,6 +203,18 @@ export const siteConnection = (
     redundant: false,
     contractId: null,
     contractEnds: null,
+    state: 'Active',
+    ...more,
+});
+/** A segment (D-25) of a trust level. */
+export const segment = (id: string, trust: SegmentsRow['trust'], more: Partial<SegmentsRow> = {}): SegmentsRow => ({
+    id,
+    name: id,
+    trust,
+    vlan: null,
+    cidrs: [],
+    site: null,
+    owner: null,
     state: 'Active',
     ...more,
 });

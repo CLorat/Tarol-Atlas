@@ -8,11 +8,13 @@ import {
     initialState,
     isolationOf,
     isolationQuery,
+    mapViewOf,
     readState,
     reserved,
     shownList,
     withoutIsolation,
     withoutShow,
+    withMapView,
     writeState,
     type ListState,
 } from './url-state';
@@ -36,6 +38,7 @@ const snapshot: Snapshot = {
     vendors: [],
     sites: [],
     siteConnections: [],
+    segments: [],
     hosts: [],
 };
 
@@ -134,5 +137,14 @@ describe("the map's isolation in the URL (V3)", () => {
             '?list=components&kind=Database',
         );
         expect(withoutIsolation('?isolate=db')).toBe('');
+    });
+});
+
+describe("the map's view", () => {
+    it('is the network view only when the query says so, and leaves the rest of the query alone', () => {
+        expect(mapViewOf('')).toBe('systems');
+        expect(mapViewOf('?view=network&list=hosts')).toBe('network');
+        expect(withMapView('?list=hosts', 'network')).toBe('?list=hosts&view=network');
+        expect(withMapView('?view=network', 'systems')).toBe('');
     });
 });

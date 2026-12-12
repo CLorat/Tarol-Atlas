@@ -30,6 +30,7 @@ const snapshot: Snapshot = {
     vendors: [],
     sites: [],
     siteConnections: [],
+    segments: [],
     hosts: [
         host('app-01', ['ubuntu', '24.04']),
         host('db-01', ['ubuntu', '20.04']),

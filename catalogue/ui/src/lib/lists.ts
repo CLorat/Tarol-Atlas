@@ -25,7 +25,17 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
-import { siteConnectionRows, siteRows, type SiteConnectionRow, type SiteRow } from './network';
+import {
+    linkCrossings,
+    segmentRows,
+    siteConnectionRows,
+    siteRows,
+    trustRank,
+    type LinkCrossing,
+    type SegmentRow,
+    type SiteConnectionRow,
+    type SiteRow,
+} from './network';
 import type { TableColumn, TableFilter, Tone } from './table';
 
 /** A list screen: its rows from the snapshot and how they are shown. */
@@ -58,6 +68,8 @@ const noSite = '-';
 /** A link with the system of its source, for the link to the system's page. */
 export interface LinkRow extends LinksRow {
     readonly sourceSystemId: string;
+    /** The segments it crosses (D-25); absent when an end sits in no known segment. */
+    readonly crossing: LinkCrossing | undefined;
 }
 
 /** The lists. */
@@ -73,12 +85,14 @@ export interface Lists {
     readonly hosts: ListDefinition<HostRow>;
     readonly sites: ListDefinition<SiteRow>;
     readonly siteConnections: ListDefinition<SiteConnectionRow>;
+    readonly segments: ListDefinition<SegmentRow>;
 }
 
 /** The links: the names of both ends are the list's copied columns (sourceSystem, sourceName, …: Tarol-Language D-34). */
 export function linkRows(s: Snapshot): LinkRow[] {
     const systemOf = new Map(s.components.map((c) => [c.id, c.system]));
-    return s.links.map((l) => ({ ...l, sourceSystemId: systemOf.get(l.source) ?? '' }));
+    const crossings = linkCrossings(s);
+    return s.links.map((l) => ({ ...l, sourceSystemId: systemOf.get(l.source) ?? '', crossing: crossings.get(l.id) }));
 }
 
 /** The lists with the app's texts; `today` (ISO date) decides a major's support. */
@@ -423,6 +437,22 @@ export function definitions(t: Translate, today: string): Lists {
                 text: (r) => r.accountName ?? '',
                 sortBy: (r) => r.accountName ?? '',
             },
+            {
+                key: 'crosses',
+                header: t('col.crosses'),
+                text: (r) =>
+                    r.crossing
+                        ? r.crossing.crossing === 'inside'
+                            ? t('crossing.insideOf', { segment: r.crossing.from })
+                            : `${r.crossing.from} → ${r.crossing.to}${r.crossing.crossing === 'up' ? ` (${t('crossing.upNote')})` : ''}`
+                        : '',
+                // into higher trust first, then by the step
+                sortBy: (r) =>
+                    r.crossing
+                        ? `${String(9 - trustRank(r.crossing.toTrust) + trustRank(r.crossing.fromTrust))} ${r.crossing.from}`
+                        : '99',
+                wrap: true,
+            },
             { key: 'purpose', header: t('col.purpose'), text: (r) => r.purpose ?? '', wrap: true },
             {
                 key: 'state',
@@ -434,6 +464,12 @@ export function definitions(t: Translate, today: string): Lists {
         ],
         filters: [
             { key: 'sourceSystem', label: t('col.sourceSystem'), values: (r) => [r.sourceSystem ?? ''] },
+            {
+                key: 'crosses',
+                label: t('col.crosses'),
+                values: (r) => [r.crossing?.crossing ?? 'unknown'],
+                textOf: (v) => t(`crossing.${v}`),
+            },
             { key: 'targetSystem', label: t('col.targetSystem'), values: (r) => [r.targetSystem ?? ''] },
             {
                 key: 'transport',
@@ -692,6 +728,13 @@ export function definitions(t: Translate, today: string): Lists {
                 sortBy: (r) => r.site,
                 href: (r) => (r.siteId ? `#/sites/${r.siteId}` : undefined),
             },
+            {
+                key: 'segment',
+                header: t('col.segment'),
+                text: (r) => r.segment,
+                sortBy: (r) => r.segment,
+                href: (r) => (r.segmentId ? `#/segments/${r.segmentId}` : undefined),
+            },
             { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
             {
                 key: 'state',
@@ -715,6 +758,12 @@ export function definitions(t: Translate, today: string): Lists {
                 key: 'site',
                 label: t('col.site'),
                 values: (r) => [r.site || noSite],
+                textOf: (v) => (v === noSite ? t('site.none') : v),
+            },
+            {
+                key: 'segment',
+                label: t('col.segment'),
+                values: (r) => [r.segment || noSite],
                 textOf: (v) => (v === noSite ? t('site.none') : v),
             },
             { key: 'owner', label: t('col.owner'), values: (r) => (r.owner ? [r.owner] : []) },
@@ -872,6 +921,86 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
+    // segments (D-25): trust level, VLAN and ranges, the hosts in each, and where its links come from and go to
+    const trust = (v: string): string => t(`enum.TrustLevel.${v}`);
+    const segments: ListDefinition<SegmentRow> = {
+        key: 'segments',
+        title: t('list.segments'),
+        read: 'segments',
+        systemsOf: (r) => r.systemIds,
+        rows: segmentRows,
+        sort: 'name',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/segments/${r.id}`,
+            },
+            { key: 'trust', header: t('col.trust'), text: (r) => trust(r.trust), sortBy: (r) => trustRank(r.trust) },
+            {
+                key: 'vlan',
+                header: t('col.vlan'),
+                text: (r) => (r.vlan === null ? '' : String(r.vlan)),
+                sortBy: (r) => r.vlan ?? 0,
+                align: 'end',
+            },
+            { key: 'cidrs', header: t('col.cidrs'), text: (r) => list(r.cidrs), wrap: true },
+            {
+                key: 'site',
+                header: t('col.site'),
+                text: (r) => r.site,
+                sortBy: (r) => r.site,
+                href: (r) => (r.siteId ? `#/sites/${r.siteId}` : undefined),
+            },
+            {
+                key: 'count',
+                header: t('col.hosts'),
+                text: (r) => String(r.hosts.length),
+                sortBy: (r) => r.hosts.length,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            { key: 'reachedFrom', header: t('col.reachedFrom'), text: (r) => list(r.reachedFrom), wrap: true },
+            {
+                key: 'fromLowerTrust',
+                header: t('col.fromLowerTrust'),
+                text: (r) => String(r.fromLowerTrust),
+                sortBy: (r) => r.fromLowerTrust,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            { key: 'reaches', header: t('col.reaches'), text: (r) => list(r.reaches), wrap: true },
+            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            {
+                key: 'state',
+                header: t('field.Segment.state'),
+                text: (r) => t(`state.Segment.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'trust', label: t('col.trust'), values: (r) => [r.trust], textOf: trust },
+            {
+                key: 'site',
+                label: t('col.site'),
+                values: (r) => [r.site || noSite],
+                textOf: (v) => (v === noSite ? t('site.none') : v),
+            },
+            { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            {
+                key: 'state',
+                label: t('field.Segment.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Segment.${v}`),
+            },
+        ],
+    };
+
     return {
         systems,
         components,
@@ -884,5 +1013,6 @@ export function definitions(t: Translate, today: string): Lists {
         hosts,
         sites,
         siteConnections,
+        segments,
     };
 }
