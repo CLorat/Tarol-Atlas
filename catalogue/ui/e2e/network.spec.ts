@@ -224,3 +224,48 @@ test('the network view draws the client networks and what they may reach', async
         page.locator('.arrows li[data-crossing=up]', { hasText: 'Admins (Point-to-site VPN) → FRA Database' }),
     ).toHaveCount(1);
 });
+
+test('exposed: what the internet and partners can reach, where it sits and what it holds (D-27)', async ({ page }) => {
+    await page.goto('/#/exposed');
+    await expect(rows(page)).toHaveCount(3);
+    // widest first: the internet, then partners
+    expect(await column(page, 1)).toEqual(['Webshop/payflow:https', 'Webshop/shop-api:https', 'ERP/erp-core:https']);
+    const api = rows(page).filter({ hasText: 'Webshop/shop-api:https' });
+    await expect(api).toContainText('HTTPS 443/TCP');
+    await expect(api).toContainText('app-fra1-01');
+    await expect(api).toContainText('FRA Application');
+    await choose(page, 'Reachable from', 'Partners');
+    expect(await column(page, 1)).toEqual(['ERP/erp-core:https']);
+});
+
+test("an interface's exposure is set from its page, and the model's tab lists what the internet reaches", async ({
+    page,
+}) => {
+    await page.goto('/#/components/interfaces');
+    await page.getByRole('tab', { name: 'From the internet' }).click();
+    await expect(rows(page)).toHaveCount(2);
+    await page.getByRole('tab', { name: 'All' }).click();
+    await rows(page).filter({ hasText: 'crm-api' }).getByRole('link', { name: 'https' }).click();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Set interface exposure' }).click();
+    const form = page.getByRole('dialog', { name: 'Set interface exposure' });
+    await form.getByLabel('Exposure').selectOption({ label: 'Partners' });
+    await form.getByRole('button', { name: 'Set interface exposure' }).click();
+    await expect(form).toBeHidden();
+    await page.goto('/#/exposed');
+    await expect(rows(page)).toHaveCount(4);
+    // back to internal only
+    await page.goto('/#/components/interfaces');
+    await rows(page).filter({ hasText: 'crm-api' }).getByRole('link', { name: 'https' }).click();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Set interface exposure' }).click();
+    await form.getByLabel('Exposure').selectOption({ label: 'Internal only' });
+    await form.getByRole('button', { name: 'Set interface exposure' }).click();
+    await expect(form).toBeHidden();
+});
+
+test('the network view names the hosts that expose an interface', async ({ page }) => {
+    await page.goto('/?view=network#/map');
+    await expect(page.locator('g.component', { hasText: 'app-fra1-01' })).toContainText('↗ Internet');
+    await expect(page.locator('g.component', { hasText: 'erp-fra1-01' })).toContainText('↗ Partners');
+});

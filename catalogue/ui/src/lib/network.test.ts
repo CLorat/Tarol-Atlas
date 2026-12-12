@@ -13,7 +13,15 @@ import {
 } from './fixture';
 import { hostRows } from './hosts';
 import type { Snapshot } from './landscape';
-import { clientNetworkRows, linkCrossings, remoteAccess, segmentRows, siteConnectionRows, siteRows } from './network';
+import {
+    clientNetworkRows,
+    exposedRows,
+    linkCrossings,
+    remoteAccess,
+    segmentRows,
+    siteConnectionRows,
+    siteRows,
+} from './network';
 
 const on = (c: ReturnType<typeof component>, h: string): ReturnType<typeof component> => ({ ...c, host: hostId(h) });
 const at = (h: ReturnType<typeof host>, s: string): ReturnType<typeof host> => ({ ...h, site: s });
@@ -184,5 +192,45 @@ describe('client networks', () => {
         expect(remote.get('db')).toEqual(['admins']);
         expect(remote.get('erp')).toEqual(['partner']);
         expect(remote.get('api')).toBeUndefined();
+    });
+});
+
+describe('exposed interfaces', () => {
+    const inside = (h: ReturnType<typeof host>, x: string): ReturnType<typeof host> => ({ ...h, segment: x });
+    const s: Snapshot = {
+        ...snapshot,
+        systems: [{ ...system('wms', 'Warehouse'), confidentiality: 'High' }, system('erp', 'ERP')],
+        hosts: [at(inside(host('app-fra'), 'app'), 'fra'), host('db-fra'), at(host('gw-ham'), 'ham')],
+        segments: [segment('app', 'Internal', { name: 'FRA Application' })],
+        interfaces: [
+            { ...offered('api'), exposure: 'Internet' },
+            { ...offered('db', 'sql'), exposure: 'Partners' },
+            { ...offered('erp'), exposure: 'Internet' },
+            { ...offered('gateway'), exposure: 'Internal' },
+            { ...offered('gateway', 'old'), exposure: 'Internet', state: 'Removed' },
+            offered('api', 'admin'),
+        ],
+    };
+
+    it('lists the active interfaces reachable from the internet or partners, of active components, and where they sit', () => {
+        const rows = exposedRows(s);
+        expect(rows.map((r) => [r.label, r.exposure])).toEqual([
+            ['Warehouse/api:api', 'Internet'],
+            ['Warehouse/db:sql', 'Partners'],
+            ['ERP/erp:api', 'Internet'],
+        ]);
+        expect(rows[0]).toMatchObject({
+            offers: 'HTTPS 443/TCP',
+            host: 'app-fra',
+            segment: 'FRA Application',
+            trust: 'Internal',
+            site: 'Frankfurt DC',
+            confidentiality: 'High',
+            // the gateway's and the ERP's calls
+            linksIn: 2,
+        });
+        expect(rows[1]).toMatchObject({ segment: '', trust: null, linksIn: 1 });
+        // an active component on a decommissioned host: exposed, at no known place
+        expect(rows[2]).toMatchObject({ host: '', segment: '', site: '' });
     });
 });

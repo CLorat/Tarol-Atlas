@@ -27,7 +27,10 @@ import {
 import { hostRows, type HostRow } from './hosts';
 import {
     clientNetworkRows,
+    exposedRows,
+    exposures,
     remoteAccess,
+    type ExposedRow,
     type ClientNetworkRow,
     linkCrossings,
     segmentRows,
@@ -92,6 +95,7 @@ export interface Lists {
     readonly siteConnections: ListDefinition<SiteConnectionRow>;
     readonly segments: ListDefinition<SegmentRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
+    readonly exposed: ListDefinition<ExposedRow>;
 }
 
 /** A database or share with the client networks that may reach it (D-26). */
@@ -1110,6 +1114,70 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
+    // exposed interfaces (D-27): what the internet and partners can reach, where it sits and what it holds
+    const exposure = (v: string): string => t(`enum.Exposure.${v}`);
+    const exposed: ListDefinition<ExposedRow> = {
+        key: 'exposed',
+        title: t('list.exposed'),
+        systemsOf: (r) => [r.systemId],
+        rows: exposedRows,
+        sort: 'exposure',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'interface',
+                header: t('col.interface'),
+                text: (r) => r.label,
+                sortBy: (r) => r.label,
+                href: (r) => `#/components/interface-details/${r.id}`,
+            },
+            {
+                key: 'exposure',
+                header: t('col.exposure'),
+                text: (r) => exposure(r.exposure),
+                sortBy: (r) => `${String(exposures.indexOf(r.exposure))} ${r.label}`,
+            },
+            { key: 'offers', header: t('col.offers'), text: (r) => r.offers },
+            {
+                key: 'host',
+                header: t('col.host'),
+                text: (r) => r.host,
+                sortBy: (r) => r.host,
+                href: (r) => (r.hostId ? `#/hosts/${r.hostId}` : undefined),
+            },
+            { key: 'segment', header: t('col.segment'), text: (r) => r.segment, sortBy: (r) => r.segment },
+            {
+                key: 'trust',
+                header: t('col.trust'),
+                text: (r) => (r.trust ? trust(r.trust) : ''),
+                sortBy: (r) => (r.trust ? trustRank(r.trust) : -1),
+            },
+            { key: 'site', header: t('col.site'), text: (r) => r.site, sortBy: (r) => r.site },
+            needColumn<ExposedRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
+            needColumn<ExposedRow>('integrity', t('col.integrity'), (r) => r.integrity),
+            needColumn<ExposedRow>('availability', t('col.availability'), (r) => r.availability),
+            {
+                key: 'linksIn',
+                header: t('col.linksIn'),
+                text: (r) => String(r.linksIn),
+                sortBy: (r) => r.linksIn,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+        ],
+        filters: [
+            { key: 'exposure', label: t('col.exposure'), values: (r) => [r.exposure], textOf: exposure },
+            {
+                key: 'trust',
+                label: t('col.trust'),
+                values: (r) => [r.trust ?? noSite],
+                textOf: (v) => (v === noSite ? t('site.none') : trust(v)),
+            },
+            { key: 'system', label: t('col.systems'), values: (r) => [r.system] },
+            needFilter<ExposedRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
+        ],
+    };
+
     return {
         systems,
         components,
@@ -1124,5 +1192,6 @@ export function definitions(t: Translate, today: string): Lists {
         siteConnections,
         segments,
         clientNetworks,
+        exposed,
     };
 }

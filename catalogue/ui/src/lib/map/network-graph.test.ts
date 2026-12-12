@@ -128,3 +128,21 @@ describe('client networks in the network view', () => {
         expect(p.paths.get('admins>data')).toMatch(/^M/);
     });
 });
+
+describe('exposure in the network view', () => {
+    it('marks a host with its widest exposure: an active interface of an active component on it (D-27)', () => {
+        const g = networkGraph({
+            ...snapshot,
+            interfaces: [
+                { ...offered('api'), exposure: 'Partners' },
+                { ...offered('batch', 'api'), exposure: 'Internet' },
+                { ...offered('db', 'sql'), exposure: 'Internet', state: 'Removed' },
+                { ...offered('web'), exposure: 'Internal' },
+            ],
+        });
+        const hosts = new Map(g.systems.flatMap((x) => x.components.map((h) => [h.id, h.exposed])));
+        expect(hosts.get('app-01')).toBe('Internet');
+        expect(hosts.get('db-01')).toBeUndefined();
+        expect(hosts.get('web-01')).toBeUndefined();
+    });
+});

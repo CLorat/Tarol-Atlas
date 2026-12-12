@@ -305,6 +305,14 @@
                                 style:fill={look.boxColour(c.id)}
                             />
                             <text class="name" x={b.x + 16} y={b.y + 22}>{fit1(c.name, 20)}</text>
+                            {#if look.boxTag}{@const tag = look.boxTag(c.id)}{#if tag}<text
+                                        class="tag"
+                                        x={b.x + b.w - 8}
+                                        y={b.y + 16}
+                                        text-anchor="end"
+                                    >
+                                        {tag}
+                                    </text>{/if}{/if}
                             <text class="sub" x={b.x + 16} y={b.y + 40}>
                                 {fit1(look.boxSub(c.id), 22)}
                             </text>
@@ -412,6 +420,11 @@
         stroke-dasharray: 6 3;
     }
     .arrow-head.up {
+        fill: var(--atlas-crossing-up);
+    }
+    .tag {
+        font-size: 10px;
+        font-weight: 700;
         fill: var(--atlas-crossing-up);
     }
     .badge circle {

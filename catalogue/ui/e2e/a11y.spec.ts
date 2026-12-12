@@ -85,3 +85,9 @@ test('the remote access list', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'remote access');
 });
+
+test('the exposed interfaces', async ({ page }) => {
+    await page.goto('/#/exposed');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'exposed');
+});

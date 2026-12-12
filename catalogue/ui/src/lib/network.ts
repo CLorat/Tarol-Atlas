@@ -4,10 +4,12 @@
 // connections between the same sites, so "the VPN to Hamburg is down: what is affected?" is one row. A segment (D-25) lists
 // its hosts and the segments its links come from and go to; a link that crosses from a lower trust level into a higher
 // one is marked `up` (a column and the network view show it; never a finding, D-22). A client network (D-26) lists what its
-// clients may reach and the highest protection need among it ("who can reach the very-high database from home?"). Pure
+// clients may reach and the highest protection need among it ("who can reach the very-high database from home?"). An
+// exposed interface (D-27) is listed with where it sits (host, segment, trust, site) and the needs of its component. Pure
 // functions, unit-tested in network.test.ts.
 import type {
     ClientNetworkState,
+    Exposure,
     ProtectionNeed,
     SegmentState,
     SiteConnectionKind,
@@ -355,5 +357,70 @@ export function clientNetworkRows(s: Snapshot): ClientNetworkRow[] {
                     .map((c) => `${rows.get(c)?.system ?? ''}/${rows.get(c)?.name ?? c}`),
             ),
         };
+    });
+}
+
+/** Exposures, widest first (the model's order, D-27); none recorded is internal only. */
+export const exposures: readonly Exposure[] = ['Internet', 'Partners', 'Internal'];
+
+export interface ExposedRow {
+    readonly id: string;
+    /** `System/component:interface`. */
+    readonly label: string;
+    readonly component: string;
+    readonly componentId: string;
+    readonly system: string;
+    readonly systemId: string;
+    /** `HTTPS 443/TCP`. */
+    readonly offers: string;
+    readonly exposure: Exposure;
+    readonly host: string;
+    readonly hostId: string | null;
+    readonly segment: string;
+    readonly trust: TrustLevel | null;
+    readonly site: string;
+    readonly confidentiality: ProtectionNeed;
+    readonly integrity: ProtectionNeed;
+    readonly availability: ProtectionNeed;
+    /** Active links from active components that reach it. */
+    readonly linksIn: number;
+}
+
+/** Every active interface of an active component reachable from the internet or partners (D-27): "what do we expose?" */
+export function exposedRows(s: Snapshot): ExposedRow[] {
+    const components = new Map(componentRows(s).map((c) => [c.id, c]));
+    const hosts = new Map(s.hosts.filter((h) => h.state === 'Active').map((h) => [h.id, h]));
+    const segments = new Map(s.segments.filter((x) => x.state === 'Active').map((x) => [x.id, x]));
+    const siteNames = new Map(s.sites.map((x) => [x.id, x.name]));
+    const activeComponents = new Set([...components.values()].filter((c) => c.state === 'Active').map((c) => c.id));
+    return s.interfaces.flatMap((i) => {
+        const c = components.get(i.component);
+        if (i.state !== 'Active' || !i.exposure || i.exposure === 'Internal' || c?.state !== 'Active') return [];
+        const h = c.hostId ? hosts.get(c.hostId) : undefined;
+        const x = h?.segment ? segments.get(h.segment) : undefined;
+        const port = i.port === null ? '' : ` ${String(i.port)}${i.transport ? `/${i.transport.toUpperCase()}` : ''}`;
+        return [
+            {
+                id: i.id,
+                label: `${c.system}/${c.name}:${i.name}`,
+                component: c.name,
+                componentId: c.id,
+                system: c.system,
+                systemId: c.systemId,
+                offers: `${i.protocol}${port}`,
+                exposure: i.exposure,
+                host: h?.name ?? '',
+                hostId: h?.id ?? null,
+                segment: x?.name ?? '',
+                trust: x?.trust ?? null,
+                site: h?.site ? (h.siteName ?? siteNames.get(h.site) ?? '') : '',
+                confidentiality: c.protection.confidentiality.need,
+                integrity: c.protection.integrity.need,
+                availability: c.protection.availability.need,
+                linksIn: s.links.filter(
+                    (l) => l.interface === i.id && l.state === 'Active' && activeComponents.has(l.source),
+                ).length,
+            },
+        ];
     });
 }
