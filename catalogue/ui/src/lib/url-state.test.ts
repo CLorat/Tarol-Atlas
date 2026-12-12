@@ -34,6 +34,8 @@ const snapshot: Snapshot = {
     accounts: [],
     certificates: [],
     vendors: [],
+    sites: [],
+    siteConnections: [],
     hosts: [],
 };
 

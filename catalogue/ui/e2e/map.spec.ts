@@ -104,7 +104,7 @@ test('map: isolate, only its system, hide, collapse, search, colour by and SVG (
 test("the navigation: the overview first, then the model's screens in their groups", async ({ page }) => {
     await page.goto('/');
     // the groups in the model's navigation order (D-53)
-    await expect(page.locator('.t-nav-heading')).toHaveText(['Landscape', 'Operations', 'Parties']);
+    await expect(page.locator('.t-nav-heading')).toHaveText(['Landscape', 'Operations', 'Network', 'Parties']);
     // the app's own databases and shares page joins the Landscape group after the model's screens (navGroups)
     await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([
         'Systems',
@@ -116,6 +116,10 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Hosts',
         'Accounts',
         'Certificates',
+    ]);
+    await expect(page.getByRole('list', { name: 'Network' }).getByRole('link')).toHaveText([
+        'Sites',
+        'Site connections',
     ]);
     await expect(page.getByRole('list', { name: 'Parties' }).getByRole('link')).toHaveText(['Vendors']);
 });

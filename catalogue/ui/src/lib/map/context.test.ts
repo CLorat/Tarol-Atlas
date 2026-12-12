@@ -18,6 +18,8 @@ const s: Snapshot = {
     accounts: [],
     certificates: [],
     vendors: [],
+    sites: [],
+    siteConnections: [],
     hosts: [],
     systems: [system('shop', 'Webshop'), system('wh', 'Warehouse'), system('pays', 'Payments')],
     components: [

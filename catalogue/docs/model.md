@@ -15,10 +15,13 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Account** (D-15) | name (unique), kind (service, API), system?, directory?, owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
 | **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
 | **Vendor** (D-17) | name (unique), roles, owner?, contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
-| **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description? | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost |
+| **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description?, site? (D-24) | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost; AssignHostSite, ClearHostSite |
+| **Site** (D-24) | name (unique, released when closed), kind (data centre, office, cloud region), location?, provider? (a vendor), owner?, description? | Active → Closed (frozen), once no active host is at it | Open, Rename, Change, Close |
+| **SiteConnection** (D-24) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
 
 A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
-vendor (`SetComponentVendor`) and its host (`AssignComponentHost`, `ClearComponentHost`), a link its account.
+vendor (`SetComponentVendor`) and its host (`AssignComponentHost`, `ClearComponentHost`), a host its site (`AssignHostSite`,
+`ClearHostSite`), a link its account.
 
 Roles: **Viewer** reads everything, **Editor** runs every command. Every command is an event with actor and time; the
 history of an item is its stream, shown through Tarol.Audit: the host audits the seven aggregates (`AddAudit`,
@@ -246,6 +249,36 @@ and the name's release failed them once when reversed or removed **[verified]**.
 three operating systems (Ubuntu, Red Hat Enterprise Linux, Windows Server) and 28 of its 29 components on a host; the
 external `payflow` runs on none.
 
+**D-24 Sites and site connections; a host is at a site; closing a site with active hosts is refused** (owner, 2026-12-12,
+ADR-006 §2.5 E-20, P-9: "build the network, as far as people's questions need it"). The questions: "the VPN to Hamburg is
+down: what is affected?", "which sites depend on which line, and on which provider?".
+* **A site** is a data centre, an office or a cloud region: a name (unique, case ignored, given up when closed, D-13), its
+  kind, its location (text: an address, a city, a region's name), its provider (a vendor: the colocation, the cloud; none for
+  the organisation's own), an owner and a description. Closing it is refused while an active host is at it
+  (`Site.HostsAtSite`), asked in the Hosts list as D-23 asks the Components list; its connections are not asked (one question
+  per command, D-58): end them. A closed site is frozen.
+* **A host is at one site**, or none where it isn't known. `AssignHostSite` refuses a closed site (`Host.SiteClosed`),
+  `ClearHostSite` removes it: two commands for D-23's reason (Tarol-Language 1). The Hosts list (version 2) carries the site and
+  its name; the Sites list counts the active hosts (a rollup). A component's site is its host's.
+* **A site connection** joins two different sites (`SiteConnection.SameSite`, a field error at `peer`): a site-to-site VPN,
+  MPLS, a leased line or a cloud interconnect, with its provider (a vendor of the new role Carrier, or any vendor), its
+  bandwidth in Mbit/s, whether it is redundant (a second path of its own) and its contract (id and end; the vendor holds the
+  notice and SLA). Its ends are `site` and `peer`; which is which says nothing, and they don't change: another pair is another
+  connection. Its first site must be open (`SiteConnection.SiteClosed`); the peer's state is not checked, because a command
+  can read one aggregate of a type by name ([Tarol-Language 4](../../docs/upstream-suggestions.md)). Ended connections keep
+  their sites and provider as history, and are frozen.
+* A remote-access (point-to-site) VPN is no site connection: its far end is a client network, not a site (E-21a, next).
+* **What a connection carries** is computed in the browser (`ui/src/lib/network.ts`): the active links between active
+  components whose hosts (active) are at its two sites, in either direction, their systems, and the other active connections
+  between the same two sites ("Other paths"). Shown, never reported (D-22): a connection that carries links and has no other
+  path is a column's empty cell, not a finding.
+Tests: `SiteNameIsUniqueUntilClosed`, `HostIsAtASite`, `NoHostAtAClosedSite`, `ActiveHostKeepsSiteOpen`,
+`SiteClosedOnceItsHostsAreGone`, `SiteConnectionJoinsTwoSites`, `SiteConnectionNeedsTwoSites`, `NoConnectionFromAClosedSite`,
+`EndedSiteConnectionIsFrozen`; each guard, the frozen state and the name's release failed them once when reversed or removed
+**[verified]**. The seed has three sites (Frankfurt DC at the colocation Mainhaus, the Hamburg warehouse, the Munich office),
+every host at one (the scanner gateway moved to `wms-ham-01` in Hamburg), a site-to-site VPN Hamburg – Frankfurt and a
+redundant MPLS line Munich – Frankfurt, both from the carrier Telekabel.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
@@ -254,8 +287,8 @@ end linked to its page, with links to the map showing what needs the component a
 component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks no target.
 
 **Screens (steps 4j, 4k; Tarol-Language D-43 … D-45, D-49).** The screens are grouped in the navigation: Landscape (systems,
-components, frameworks, and the app's databases and shares through ScreenApp's `navGroups`), Operations (accounts,
-certificates), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
+components, frameworks, and the app's databases and shares through ScreenApp's `navGroups`), Operations (hosts, accounts,
+certificates), Network (sites, site connections; D-24), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
 rules (the active links) and the certificates in use; the three lists are computed pages, and ListScreen shows the model's
 tabs over their rows. Related lists on the generated details: a component's interfaces, what it needs, what needs it and
 its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a vendor makes or

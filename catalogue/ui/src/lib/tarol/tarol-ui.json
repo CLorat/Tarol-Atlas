@@ -439,6 +439,20 @@
           "label": "command.DecommissionHost",
           "aggregate": "Host",
           "kind": "change"
+        },
+        {
+          "operation": "AssignHostSite",
+          "request": "assignHostSite",
+          "label": "command.AssignHostSite",
+          "aggregate": "Host",
+          "kind": "change"
+        },
+        {
+          "operation": "ClearHostSite",
+          "request": "clearHostSite",
+          "label": "command.ClearHostSite",
+          "aggregate": "Host",
+          "kind": "change"
         }
       ],
       "roles": [
@@ -605,6 +619,144 @@
       "navigation": {
         "hidden": false,
         "group": "Operations"
+      }
+    },
+    {
+      "name": "SitesScreen",
+      "context": "Landscape",
+      "route": "/sites",
+      "title": "screen.SitesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Sites",
+          "request": "sites",
+          "aggregate": "Site",
+          "route": "/sites",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.SitesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "SiteDetails",
+          "request": "siteDetails",
+          "aggregate": "Site",
+          "route": "/sites/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "OpenSite",
+          "request": "openSite",
+          "label": "command.OpenSite",
+          "aggregate": "Site",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameSite",
+          "request": "renameSite",
+          "label": "command.RenameSite",
+          "aggregate": "Site",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeSite",
+          "request": "changeSite",
+          "label": "command.ChangeSite",
+          "aggregate": "Site",
+          "kind": "change"
+        },
+        {
+          "operation": "CloseSite",
+          "request": "closeSite",
+          "label": "command.CloseSite",
+          "aggregate": "Site",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Network"
+      }
+    },
+    {
+      "name": "SiteConnectionsScreen",
+      "context": "Landscape",
+      "route": "/site-connections",
+      "title": "screen.SiteConnectionsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "SiteConnections",
+          "request": "siteConnections",
+          "aggregate": "SiteConnection",
+          "route": "/site-connections",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.SiteConnectionsScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "SiteConnectionDetails",
+          "request": "siteConnectionDetails",
+          "aggregate": "SiteConnection",
+          "route": "/site-connections/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "AddSiteConnection",
+          "request": "addSiteConnection",
+          "label": "command.AddSiteConnection",
+          "aggregate": "SiteConnection",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameSiteConnection",
+          "request": "renameSiteConnection",
+          "label": "command.RenameSiteConnection",
+          "aggregate": "SiteConnection",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeSiteConnection",
+          "request": "changeSiteConnection",
+          "label": "command.ChangeSiteConnection",
+          "aggregate": "SiteConnection",
+          "kind": "change"
+        },
+        {
+          "operation": "EndSiteConnection",
+          "request": "endSiteConnection",
+          "label": "command.EndSiteConnection",
+          "aggregate": "SiteConnection",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Network"
       }
     },
     {
@@ -891,7 +1043,8 @@
       "aggregate": "Host",
       "title": "name",
       "references": {
-        "operatingSystem": "Framework"
+        "operatingSystem": "Framework",
+        "site": "Site"
       },
       "related": [
         {
@@ -911,14 +1064,18 @@
         "operatingSystemName",
         "osVersion",
         "owner",
+        "site",
+        "siteName",
         "state",
         "components"
       ],
       "references": {
-        "operatingSystem": "Framework"
+        "operatingSystem": "Framework",
+        "site": "Site"
       },
       "copies": {
-        "operatingSystemName": "operatingSystem"
+        "operatingSystemName": "operatingSystem",
+        "siteName": "site"
       }
     },
     "interfaceDetails": {
@@ -1007,6 +1164,90 @@
         "transport": "interface"
       }
     },
+    "siteConnectionDetails": {
+      "kind": "view",
+      "aggregate": "SiteConnection",
+      "title": "name",
+      "references": {
+        "peer": "Site",
+        "provider": "Vendor",
+        "site": "Site"
+      }
+    },
+    "siteConnections": {
+      "kind": "list",
+      "aggregate": "SiteConnection",
+      "columns": [
+        "name",
+        "kind",
+        "site",
+        "siteName",
+        "peer",
+        "peerName",
+        "provider",
+        "providerName",
+        "bandwidth",
+        "redundant",
+        "contractId",
+        "contractEnds",
+        "state"
+      ],
+      "references": {
+        "peer": "Site",
+        "provider": "Vendor",
+        "site": "Site"
+      },
+      "copies": {
+        "peerName": "peer",
+        "providerName": "provider",
+        "siteName": "site"
+      }
+    },
+    "siteDetails": {
+      "kind": "view",
+      "aggregate": "Site",
+      "title": "name",
+      "references": {
+        "provider": "Vendor"
+      },
+      "related": [
+        {
+          "request": "hosts",
+          "column": "site",
+          "label": "related.SiteDetails.Hosts"
+        },
+        {
+          "request": "siteConnections",
+          "column": "site",
+          "label": "related.SiteDetails.SiteConnections.site"
+        },
+        {
+          "request": "siteConnections",
+          "column": "peer",
+          "label": "related.SiteDetails.SiteConnections.peer"
+        }
+      ]
+    },
+    "sites": {
+      "kind": "list",
+      "aggregate": "Site",
+      "columns": [
+        "name",
+        "kind",
+        "location",
+        "provider",
+        "providerName",
+        "owner",
+        "state",
+        "hosts"
+      ],
+      "references": {
+        "provider": "Vendor"
+      },
+      "copies": {
+        "providerName": "provider"
+      }
+    },
     "systemDetails": {
       "kind": "view",
       "aggregate": "SoftwareSystem",
@@ -1058,6 +1299,16 @@
           "request": "components",
           "column": "vendor",
           "label": "related.VendorDetails.Components"
+        },
+        {
+          "request": "sites",
+          "column": "provider",
+          "label": "related.VendorDetails.Sites"
+        },
+        {
+          "request": "siteConnections",
+          "column": "provider",
+          "label": "related.VendorDetails.SiteConnections"
         }
       ]
     },
@@ -1111,6 +1362,14 @@
       "list": "links",
       "label": "sourceName"
     },
+    "Site": {
+      "list": "sites",
+      "label": "name"
+    },
+    "SiteConnection": {
+      "list": "siteConnections",
+      "label": "name"
+    },
     "SoftwareSystem": {
       "list": "systems",
       "label": "name"
@@ -1127,6 +1386,9 @@
     "addInterface": {
       "description": "multiline"
     },
+    "addSiteConnection": {
+      "description": "multiline"
+    },
     "changeAccount": {
       "description": "multiline"
     },
@@ -1134,6 +1396,12 @@
       "description": "multiline"
     },
     "changeInterface": {
+      "description": "multiline"
+    },
+    "changeSite": {
+      "description": "multiline"
+    },
+    "changeSiteConnection": {
       "description": "multiline"
     },
     "createAccount": {
@@ -1145,6 +1413,9 @@
     "describeSystem": {
       "description": "multiline"
     },
+    "openSite": {
+      "description": "multiline"
+    },
     "planSystem": {
       "description": "multiline"
     },
@@ -1153,8 +1424,14 @@
     }
   },
   "errorFields": {
+    "addSiteConnection": {
+      "SiteConnection.NameTaken": "name"
+    },
     "createAccount": {
       "Account.NameTaken": "name"
+    },
+    "openSite": {
+      "Site.NameTaken": "name"
     },
     "planSystem": {
       "SoftwareSystem.NameTaken": "name"
@@ -1176,6 +1453,12 @@
     },
     "renameHost": {
       "Host.NameTaken": "name"
+    },
+    "renameSite": {
+      "Site.NameTaken": "name"
+    },
+    "renameSiteConnection": {
+      "SiteConnection.NameTaken": "name"
     },
     "renameSystem": {
       "SoftwareSystem.NameTaken": "name"
@@ -1205,10 +1488,16 @@
     "addMajor": {
       "editor": "always"
     },
+    "addSiteConnection": {
+      "editor": "always"
+    },
     "assessComponent": {
       "editor": "always"
     },
     "assignComponentHost": {
+      "editor": "always"
+    },
+    "assignHostSite": {
       "editor": "always"
     },
     "certificateDetails": {
@@ -1237,6 +1526,12 @@
     "changeLink": {
       "editor": "always"
     },
+    "changeSite": {
+      "editor": "always"
+    },
+    "changeSiteConnection": {
+      "editor": "always"
+    },
     "changeSystemOwner": {
       "editor": "always"
     },
@@ -1247,6 +1542,12 @@
       "editor": "always"
     },
     "clearComponentHost": {
+      "editor": "always"
+    },
+    "clearHostSite": {
+      "editor": "always"
+    },
+    "closeSite": {
       "editor": "always"
     },
     "componentDetails": {
@@ -1279,6 +1580,9 @@
       "editor": "always"
     },
     "enableAccount": {
+      "editor": "always"
+    },
+    "endSiteConnection": {
       "editor": "always"
     },
     "endVendor": {
@@ -1322,6 +1626,9 @@
     "moveComponent": {
       "editor": "always"
     },
+    "openSite": {
+      "editor": "always"
+    },
     "planSystem": {
       "editor": "always"
     },
@@ -1359,6 +1666,12 @@
       "editor": "always"
     },
     "renameHost": {
+      "editor": "always"
+    },
+    "renameSite": {
+      "editor": "always"
+    },
+    "renameSiteConnection": {
       "editor": "always"
     },
     "renameSystem": {
@@ -1403,6 +1716,22 @@
     "setVendorContract": {
       "editor": "always"
     },
+    "siteConnectionDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "siteConnections": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "siteDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "sites": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "startRetiringSystem": {
       "editor": "always"
     },
@@ -1439,6 +1768,8 @@
     "framework": "Framework",
     "host": "Host",
     "interface": "Interface",
+    "site": "Site",
+    "site_connection": "SiteConnection",
     "software_system": "SoftwareSystem",
     "vendor": "Vendor"
   }

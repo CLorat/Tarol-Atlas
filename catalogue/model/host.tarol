@@ -21,6 +21,8 @@ aggregate Host {
   osVersion: MajorVersion?
   owner: Owner?
   description: Description?
+  /// The site it is at (D-24): at most one; none where it isn't known.
+  site: Site?
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name, kind weight D
@@ -50,11 +52,13 @@ aggregate Host {
     description: Description?
   }
   event Decommissioned { -> Decommissioned }
+  event SiteAssigned { site: Site? }
 
   frozen in Decommissioned raises HostDecommissioned
   error NameTaken conflict en "Another host has this name." de "Ein anderer Host hat diesen Namen."
   error HostDecommissioned conflict en "The host is decommissioned; it can't be changed." de "Der Host ist stillgelegt und kann nicht mehr geändert werden."
   error ComponentsOnHost conflict en "Active components still run on the host; move them to another host or clear their host first." de "Auf dem Host laufen noch aktive Komponenten; ordnen Sie sie zuerst einem anderen Host zu oder entfernen Sie die Zuordnung."
+  error SiteClosed conflict en "The site is closed; no host is placed there." de "Der Standort ist geschlossen; dort wird kein Host mehr aufgestellt."
   error OsVersionWithoutOs invalid en "Name the operating system the version belongs to." de "Nennen Sie das Betriebssystem, zu dem die Version gehört."
 }
 
@@ -98,6 +102,20 @@ command DecommissionHost on Host {
   emits Decommissioned { }
 }
 
+/// The site it is at from now on, not a closed one (D-24); the same site again is recorded again.
+command AssignHostSite on Host {
+  site: Site
+  reads Site at input.site
+  guard siteOpen: Site.state == Site.Active raises SiteClosed
+  emits SiteAssigned from input
+}
+
+/// It is at no known site from now on.
+command ClearHostSite on Host {
+  skip when site == null
+  emits SiteAssigned { site <- null }
+}
+
 /// A host with the components that run on it.
 view HostDetails of Host {
   shows all
@@ -106,8 +124,9 @@ view HostDetails of Host {
 }
 
 /// Every host, with its operating system and the number of active components on it (a rollup of the Components list).
-list Hosts of Host version 1 {
-  columns name sort default, kind, operatingSystem, operatingSystem.name, osVersion, owner, state,
+/// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
+list Hosts of Host version 2 {
+  columns name sort default, kind, operatingSystem, operatingSystem.name, osVersion, owner, site, site.name, state,
     count Components by host where state == Active as components en "Components" de "Komponenten"
-  filter kind, operatingSystem, state
+  filter kind, operatingSystem, site, state
 }

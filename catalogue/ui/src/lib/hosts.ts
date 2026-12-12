@@ -19,6 +19,9 @@ export interface HostRow {
     /** The support of the operating system's major on `today`; `null` without an operating system. */
     readonly support: Support | null;
     readonly owner: string;
+    /** The site it is at (D-24): its name, empty when none is recorded, and its id. */
+    readonly site: string;
+    readonly siteId: string | null;
     readonly state: HostState;
     /** Active components on it, as `System/component`, sorted. */
     readonly components: readonly string[];
@@ -31,6 +34,7 @@ export interface HostRow {
 export function hostRows(s: Snapshot, today: string): HostRow[] {
     const systems = new Map(s.systems.map((x) => [x.id, x.name]));
     const frameworks = new Map(s.frameworks.map((f) => [f.id, f]));
+    const sites = new Map(s.sites.map((x) => [x.id, x.name]));
     return s.hosts.map((h) => {
         const on = s.components.filter((c) => c.host === h.id && c.state === 'Active');
         const os = h.operatingSystem ? frameworks.get(h.operatingSystem) : undefined;
@@ -45,6 +49,8 @@ export function hostRows(s: Snapshot, today: string): HostRow[] {
             endOfSupport,
             support: h.operatingSystem ? support(endOfSupport, today) : null,
             owner: h.owner ?? '',
+            site: h.site ? (h.siteName ?? sites.get(h.site) ?? '') : '',
+            siteId: h.site,
             state: h.state,
             components: sorted(on.map((c) => `${systems.get(c.system) ?? c.system}/${c.name}`)),
             systems: sorted(on.map((c) => systems.get(c.system) ?? c.system)),

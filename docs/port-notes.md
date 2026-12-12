@@ -112,3 +112,13 @@ The catalogue's map (`catalogue/ui/src/lib/map/`) is its own diagram (O-7 b), bu
 | large-graph switch at 600 edges | at 150 arrows (`LARGE_ARROWS`) | measured in Chromium on nested systems: network simplex 113 ms at 121 arrows, 496 ms at 277, 2.9 s at 429; the fast settings 237 ms at 429 (`docs/adr/005/layout-chromium.txt`) |
 | findings and risks on the boxes | none | catalogue D-22 |
 | several systems at once: the Systems panel toggles systems into `SystemFilter.only` | a list's filters take several values each (M3): System, Kind, C/I/A …, OR within a filter, AND across; "Show on map" lights the systems of exactly the rows the list shows (tarol-components' `listRows`) | one way to choose for every list, and the map follows the list instead of a filter of its own |
+
+## The catalogue's network (ADR-006 §2.5, 2026-12-12)
+
+The prototype models the network as zones (nested, with trust, VLAN and CIDRs), firewall rules, policies and VPNs; it has no
+sites. The catalogue builds it step by step from the questions people ask (P-9), without a rule base, routing or IPAM.
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| no site; a site-to-site `vpn` names its gateways and the networks behind them (`site <gateway> { zones; networks }`) | a site (data centre, office, cloud region) and a site connection between two sites (VPN, MPLS, leased line, cloud interconnect) with provider, bandwidth, redundancy and contract; a host is at a site (catalogue D-24) | the operator's and manager's questions ("the VPN is down: what is affected?", "which provider?") are about places and lines; tunnel selectors and crypto (`vpn-not-covered`, `vpn-weak-crypto` …) are firewall configuration, not catalogue |
+| a host's place is its zone (`element … { zone dc }`) | a host's site; its segment follows (E-21) | the site answers where; the segment answers trust |

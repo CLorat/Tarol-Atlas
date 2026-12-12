@@ -28,6 +28,8 @@ const base: Snapshot = {
     accounts: [account('svc-api', 'shop'), account('erp-key', 'erp', 'Api'), account('pay-key', 'shop', 'Api')],
     certificates: [certificate('shop.example', '2027-06-01', ['web'])],
     vendors: [vendor('payco', ['SaasProvider'], { dpa: true })],
+    sites: [],
+    siteConnections: [],
     hosts: [],
 };
 const clean: Snapshot = {

@@ -991,4 +991,202 @@ public sealed class LandscapeModelTests
         Assert.True(outcome10.Result.TryGetValue(out Violation? violation10), "expected the error HostDecommissioned");
         Assert.Equal(HostErrors.HostDecommissioned, Assert.IsType<Error>(violation10).Code);
     }
+
+    /// <summary>A site's name names one site, whatever its case, until the site is closed (D-24, D-13).</summary>
+    [Fact]
+    public async Task SiteNameIsUniqueUntilClosed()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var old = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("FRANKFURT DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(SiteErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+        await asked.CatchUp();
+        var outcome3 = await test.When(new CloseSite(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given CloseSite: {outcome3.Result}");
+        var outcome4 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"{outcome4.Result}");
+    }
+
+    /// <summary>A host is at one site; it moves, and it can be at none (D-24).</summary>
+    [Fact]
+    public async Task HostIsAtASite()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var muc = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignHostSite(vm, fra), Actor.User("erik"));
+        var siteAssigned4 = Assert.Single(outcome4.Events.OfType<Host.SiteAssigned>());
+        var outcome5 = await test.When(new AssignHostSite(vm, muc), Actor.User("erik"));
+        var siteAssigned5 = Assert.Single(outcome5.Events.OfType<Host.SiteAssigned>());
+        var outcome6 = await test.When(new ClearHostSite(vm), Actor.User("erik"));
+        var siteAssigned6 = Assert.Single(outcome6.Events.OfType<Host.SiteAssigned>());
+        var outcome7 = await test.When(new ClearHostSite(vm), Actor.User("erik"));
+        Assert.Empty(outcome7.Events);
+    }
+
+    /// <summary>A closed site gets no host (D-24).</summary>
+    [Fact]
+    public async Task NoHostAtAClosedSite()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var muc = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new CloseSite(muc), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given CloseSite: {outcome2.Result}");
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-muc-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignHostSite(vm, muc), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SiteClosed");
+        Assert.Equal(HostErrors.SiteClosed, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>A site is not closed while an active host is there: refused, not reported (D-24, D-22).</summary>
+    [Fact]
+    public async Task ActiveHostKeepsSiteOpen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterHost: {outcome2.Result}");
+        var vm = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AssignHostSite(vm, fra), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AssignHostSite: {outcome3.Result}");
+        await asked.CatchUp();
+        var outcome4 = await test.When(new CloseSite(fra), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error HostsAtSite");
+        Assert.Equal(SiteErrors.HostsAtSite, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>Once its hosts are elsewhere, the site is closed, and then frozen. (A decommissioned host counts as gone too; a test can't show it here: DecommissionHost asks another list, and a test projects one.)</summary>
+    [Fact]
+    public async Task SiteClosedOnceItsHostsAreGone()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var muc = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var app = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RegisterHost(Option.None, new HostName("db-fra1-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterHost: {outcome4.Result}");
+        var db = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AssignHostSite(app, fra), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AssignHostSite: {outcome5.Result}");
+        var outcome6 = await test.When(new AssignHostSite(db, fra), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AssignHostSite: {outcome6.Result}");
+        var outcome7 = await test.When(new ClearHostSite(app), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given ClearHostSite: {outcome7.Result}");
+        var outcome8 = await test.When(new AssignHostSite(db, muc), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"given AssignHostSite: {outcome8.Result}");
+        await asked.CatchUp();
+        var outcome9 = await test.When(new CloseSite(fra), Actor.User("erik"));
+        Assert.Equal(SiteState.Closed, test.Load(fra).State);
+        var outcome10 = await test.When(new RenameSite(fra, new SiteName("Frankfurt DC old")), Actor.User("erik"));
+        Assert.True(outcome10.Result.TryGetValue(out Violation? violation10), "expected the error SiteClosed");
+        Assert.Equal(SiteErrors.SiteClosed, Assert.IsType<Error>(violation10).Code);
+    }
+
+    /// <summary>A site connection joins two sites with its provider, bandwidth and redundancy (D-24).</summary>
+    [Fact]
+    public async Task SiteConnectionJoinsTwoSites()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterVendor(new VendorName("Telekabel"), new VendorRole[] { VendorRole.Carrier }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterVendor: {outcome1.Result}");
+        var carrier = (Id<Vendor>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var fra = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given OpenSite: {outcome3.Result}");
+        var muc = (Id<Site>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSiteConnection(muc, carrier, new SiteConnectionName("MPLS Munich"), SiteConnectionKind.Mpls, fra, new Bandwidth(500), true, Option.None, null, Option.None), Actor.User("erik"));
+        var siteConnection = (Id<SiteConnection>)outcome4.Result.GetValueOrThrow().StreamId;
+        var added4 = Assert.Single(outcome4.Events.OfType<SiteConnection.Added>());
+        Assert.Equal(500, added4.Bandwidth.GetValueOrThrow().Value);
+    }
+
+    /// <summary>A connection joins two different sites (D-24).</summary>
+    [Fact]
+    public async Task SiteConnectionNeedsTwoSites()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSiteConnection(fra, Option.None, new SiteConnectionName("Loop"), SiteConnectionKind.LeasedLine, fra, Option.None, false, Option.None, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error SameSite");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == SiteConnectionErrors.SameSite);
+    }
+
+    /// <summary>A closed site gets no new connection (D-24).</summary>
+    [Fact]
+    public async Task NoConnectionFromAClosedSite()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var muc = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new CloseSite(muc), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given CloseSite: {outcome3.Result}");
+        var outcome4 = await test.When(new AddSiteConnection(muc, Option.None, new SiteConnectionName("VPN Munich"), SiteConnectionKind.SiteToSiteVpn, fra, Option.None, false, Option.None, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SiteClosed");
+        Assert.Equal(SiteConnectionErrors.SiteClosed, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>An ended connection is history: its name is free again, and it is frozen.</summary>
+    [Fact]
+    public async Task EndedSiteConnectionIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var muc = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSiteConnection(muc, Option.None, new SiteConnectionName("VPN Munich"), SiteConnectionKind.SiteToSiteVpn, fra, Option.None, false, Option.None, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSiteConnection: {outcome3.Result}");
+        var vpn = (Id<SiteConnection>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new EndSiteConnection(vpn), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given EndSiteConnection: {outcome4.Result}");
+        var outcome5 = await test.When(new ChangeSiteConnection(vpn, Option.None, SiteConnectionKind.Mpls, Option.None, true, Option.None, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ConnectionEnded");
+        Assert.Equal(SiteConnectionErrors.ConnectionEnded, Assert.IsType<Error>(violation5).Code);
+        var outcome6 = await test.When(new AddSiteConnection(muc, Option.None, new SiteConnectionName("VPN Munich"), SiteConnectionKind.SiteToSiteVpn, fra, Option.None, false, Option.None, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"{outcome6.Result}");
+    }
 }

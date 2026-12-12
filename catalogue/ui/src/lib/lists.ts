@@ -25,6 +25,7 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
+import { siteConnectionRows, siteRows, type SiteConnectionRow, type SiteRow } from './network';
 import type { TableColumn, TableFilter, Tone } from './table';
 
 /** A list screen: its rows from the snapshot and how they are shown. */
@@ -51,6 +52,8 @@ const supportTone: Record<Support, Tone> = { ended: 'bad', ending: 'warn', unkno
 const list = (values: readonly string[]): string => values.join(', ');
 // the host filter's value for a component that runs on no recorded host
 const noHost = '-';
+// the site filter's value for a host at no recorded site
+const noSite = '-';
 
 /** A link with the system of its source, for the link to the system's page. */
 export interface LinkRow extends LinksRow {
@@ -68,6 +71,8 @@ export interface Lists {
     readonly certificates: ListDefinition<CertificateRow>;
     readonly vendors: ListDefinition<VendorRow>;
     readonly hosts: ListDefinition<HostRow>;
+    readonly sites: ListDefinition<SiteRow>;
+    readonly siteConnections: ListDefinition<SiteConnectionRow>;
 }
 
 /** The links: the names of both ends are the list's copied columns (sourceSystem, sourceName, …: Tarol-Language D-34). */
@@ -680,6 +685,13 @@ export function definitions(t: Translate, today: string): Lists {
             },
             { key: 'components', header: t('col.runs'), text: (r) => list(r.components), wrap: true },
             { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            {
+                key: 'site',
+                header: t('col.site'),
+                text: (r) => r.site,
+                sortBy: (r) => r.site,
+                href: (r) => (r.siteId ? `#/sites/${r.siteId}` : undefined),
+            },
             { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
             {
                 key: 'state',
@@ -699,6 +711,12 @@ export function definitions(t: Translate, today: string): Lists {
                 textOf: (v) => t(`support.${v}`),
             },
             { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            {
+                key: 'site',
+                label: t('col.site'),
+                values: (r) => [r.site || noSite],
+                textOf: (v) => (v === noSite ? t('site.none') : v),
+            },
             { key: 'owner', label: t('col.owner'), values: (r) => (r.owner ? [r.owner] : []) },
             {
                 key: 'state',
@@ -709,5 +727,162 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
-    return { systems, components, majors, stores, links, accounts, certificates, vendors, hosts };
+    // sites (D-24): where hosts are, what runs there and which sites each is joined to
+    const siteKind = (v: string): string => t(`enum.SiteKind.${v}`);
+    const sites: ListDefinition<SiteRow> = {
+        key: 'sites',
+        title: t('list.sites'),
+        read: 'sites',
+        systemsOf: (r) => r.systemIds,
+        rows: siteRows,
+        sort: 'name',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/sites/${r.id}`,
+            },
+            { key: 'kind', header: t('col.kind'), text: (r) => siteKind(r.kind), sortBy: (r) => siteKind(r.kind) },
+            { key: 'location', header: t('col.location'), text: (r) => r.location, wrap: true },
+            { key: 'provider', header: t('col.provider'), text: (r) => r.provider, sortBy: (r) => r.provider },
+            {
+                key: 'count',
+                header: t('col.hosts'),
+                text: (r) => String(r.hosts.length),
+                sortBy: (r) => r.hosts.length,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            { key: 'connectedTo', header: t('col.connectedTo'), text: (r) => list(r.connectedTo), wrap: true },
+            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            {
+                key: 'state',
+                header: t('field.Site.state'),
+                text: (r) => t(`state.Site.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Closed' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: siteKind },
+            { key: 'provider', label: t('col.provider'), values: (r) => (r.provider ? [r.provider] : []) },
+            { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            {
+                key: 'state',
+                label: t('field.Site.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Site.${v}`),
+            },
+        ],
+    };
+
+    // site connections (D-24): the line or VPN, its provider and contract, the links it carries and the other paths between
+    // its sites ("the VPN is down: what is affected?")
+    const connectionKind = (v: string): string => t(`enum.SiteConnectionKind.${v}`);
+    const ends = (r: SiteConnectionRow): string[] => [r.site, r.peer];
+    const siteConnections: ListDefinition<SiteConnectionRow> = {
+        key: 'siteConnections',
+        title: t('list.siteConnections'),
+        read: 'siteConnections',
+        systemsOf: (r) => r.systemIds,
+        rows: siteConnectionRows,
+        sort: 'name',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/site-connections/${r.id}`,
+            },
+            {
+                key: 'kind',
+                header: t('col.kind'),
+                text: (r) => connectionKind(r.kind),
+                sortBy: (r) => connectionKind(r.kind),
+            },
+            {
+                key: 'sites',
+                header: t('col.sites'),
+                text: (r) => `${r.site} – ${r.peer}`,
+                sortBy: (r) => `${r.site} ${r.peer}`,
+            },
+            { key: 'provider', header: t('col.provider'), text: (r) => r.provider, sortBy: (r) => r.provider },
+            {
+                key: 'bandwidth',
+                header: t('col.bandwidth'),
+                text: (r) => (r.bandwidth === null ? '' : String(r.bandwidth)),
+                sortBy: (r) => r.bandwidth ?? -1,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            {
+                key: 'redundant',
+                header: t('col.redundant'),
+                text: (r) => t(r.redundant ? 'value.yes' : 'value.no'),
+                sortBy: (r) => (r.redundant ? 1 : 0),
+            },
+            {
+                key: 'count',
+                header: t('col.carries'),
+                text: (r) => String(r.carries.length),
+                sortBy: (r) => r.carries.length,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            { key: 'carries', header: t('col.links'), text: (r) => list(r.carries), wrap: true },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            { key: 'otherPaths', header: t('col.otherPaths'), text: (r) => list(r.otherPaths), wrap: true },
+            {
+                key: 'contractEnds',
+                header: t('col.contractEnds'),
+                text: (r) => r.contractEnds ?? '',
+                sortBy: (r) => r.contractEnds ?? '9999',
+            },
+            {
+                key: 'state',
+                header: t('field.SiteConnection.state'),
+                text: (r) => t(`state.SiteConnection.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Ended' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: connectionKind },
+            { key: 'sites', label: t('col.sites'), values: ends },
+            { key: 'provider', label: t('col.provider'), values: (r) => (r.provider ? [r.provider] : []) },
+            {
+                key: 'redundant',
+                label: t('col.redundant'),
+                values: (r) => [r.redundant ? 'yes' : 'no'],
+                textOf: (v) => t(`value.${v}`),
+            },
+            { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            {
+                key: 'state',
+                label: t('field.SiteConnection.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.SiteConnection.${v}`),
+            },
+        ],
+    };
+
+    return {
+        systems,
+        components,
+        majors,
+        stores,
+        links,
+        accounts,
+        certificates,
+        vendors,
+        hosts,
+        sites,
+        siteConnections,
+    };
 }

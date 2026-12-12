@@ -441,6 +441,20 @@ export const screens = [
         label: "command.DecommissionHost",
         aggregate: "Host",
         kind: "change"
+      },
+      {
+        operation: "AssignHostSite",
+        request: "assignHostSite",
+        label: "command.AssignHostSite",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "ClearHostSite",
+        request: "clearHostSite",
+        label: "command.ClearHostSite",
+        aggregate: "Host",
+        kind: "change"
       }
     ],
     roles: [
@@ -607,6 +621,144 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Operations"
+    }
+  },
+  {
+    name: "SitesScreen",
+    context: "Landscape",
+    route: "/sites",
+    title: "screen.SitesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Sites",
+        request: "sites",
+        aggregate: "Site",
+        route: "/sites",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SitesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SiteDetails",
+        request: "siteDetails",
+        aggregate: "Site",
+        route: "/sites/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "OpenSite",
+        request: "openSite",
+        label: "command.OpenSite",
+        aggregate: "Site",
+        kind: "create"
+      },
+      {
+        operation: "RenameSite",
+        request: "renameSite",
+        label: "command.RenameSite",
+        aggregate: "Site",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSite",
+        request: "changeSite",
+        label: "command.ChangeSite",
+        aggregate: "Site",
+        kind: "change"
+      },
+      {
+        operation: "CloseSite",
+        request: "closeSite",
+        label: "command.CloseSite",
+        aggregate: "Site",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    }
+  },
+  {
+    name: "SiteConnectionsScreen",
+    context: "Landscape",
+    route: "/site-connections",
+    title: "screen.SiteConnectionsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "SiteConnections",
+        request: "siteConnections",
+        aggregate: "SiteConnection",
+        route: "/site-connections",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SiteConnectionsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SiteConnectionDetails",
+        request: "siteConnectionDetails",
+        aggregate: "SiteConnection",
+        route: "/site-connections/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddSiteConnection",
+        request: "addSiteConnection",
+        label: "command.AddSiteConnection",
+        aggregate: "SiteConnection",
+        kind: "create"
+      },
+      {
+        operation: "RenameSiteConnection",
+        request: "renameSiteConnection",
+        label: "command.RenameSiteConnection",
+        aggregate: "SiteConnection",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSiteConnection",
+        request: "changeSiteConnection",
+        label: "command.ChangeSiteConnection",
+        aggregate: "SiteConnection",
+        kind: "change"
+      },
+      {
+        operation: "EndSiteConnection",
+        request: "endSiteConnection",
+        label: "command.EndSiteConnection",
+        aggregate: "SiteConnection",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
     }
   },
   {
@@ -912,7 +1064,8 @@ export const reads = {
     aggregate: "Host",
     title: "name",
     references: {
-      operatingSystem: "Framework"
+      operatingSystem: "Framework",
+      site: "Site"
     },
     related: [
       {
@@ -932,14 +1085,18 @@ export const reads = {
       "operatingSystemName",
       "osVersion",
       "owner",
+      "site",
+      "siteName",
       "state",
       "components"
     ],
     references: {
-      operatingSystem: "Framework"
+      operatingSystem: "Framework",
+      site: "Site"
     },
     copies: {
-      operatingSystemName: "operatingSystem"
+      operatingSystemName: "operatingSystem",
+      siteName: "site"
     }
   },
   interfaceDetails: {
@@ -1028,6 +1185,90 @@ export const reads = {
       transport: "interface"
     }
   },
+  siteConnectionDetails: {
+    kind: "view",
+    aggregate: "SiteConnection",
+    title: "name",
+    references: {
+      peer: "Site",
+      provider: "Vendor",
+      site: "Site"
+    }
+  },
+  siteConnections: {
+    kind: "list",
+    aggregate: "SiteConnection",
+    columns: [
+      "name",
+      "kind",
+      "site",
+      "siteName",
+      "peer",
+      "peerName",
+      "provider",
+      "providerName",
+      "bandwidth",
+      "redundant",
+      "contractId",
+      "contractEnds",
+      "state"
+    ],
+    references: {
+      peer: "Site",
+      provider: "Vendor",
+      site: "Site"
+    },
+    copies: {
+      peerName: "peer",
+      providerName: "provider",
+      siteName: "site"
+    }
+  },
+  siteDetails: {
+    kind: "view",
+    aggregate: "Site",
+    title: "name",
+    references: {
+      provider: "Vendor"
+    },
+    related: [
+      {
+        request: "hosts",
+        column: "site",
+        label: "related.SiteDetails.Hosts"
+      },
+      {
+        request: "siteConnections",
+        column: "site",
+        label: "related.SiteDetails.SiteConnections.site"
+      },
+      {
+        request: "siteConnections",
+        column: "peer",
+        label: "related.SiteDetails.SiteConnections.peer"
+      }
+    ]
+  },
+  sites: {
+    kind: "list",
+    aggregate: "Site",
+    columns: [
+      "name",
+      "kind",
+      "location",
+      "provider",
+      "providerName",
+      "owner",
+      "state",
+      "hosts"
+    ],
+    references: {
+      provider: "Vendor"
+    },
+    copies: {
+      providerName: "provider"
+    }
+  },
   systemDetails: {
     kind: "view",
     aggregate: "SoftwareSystem",
@@ -1079,6 +1320,16 @@ export const reads = {
         request: "components",
         column: "vendor",
         label: "related.VendorDetails.Components"
+      },
+      {
+        request: "sites",
+        column: "provider",
+        label: "related.VendorDetails.Sites"
+      },
+      {
+        request: "siteConnections",
+        column: "provider",
+        label: "related.VendorDetails.SiteConnections"
       }
     ]
   },
@@ -1134,6 +1385,14 @@ export const pickers = {
     list: "links",
     label: "sourceName"
   },
+  Site: {
+    list: "sites",
+    label: "name"
+  },
+  SiteConnection: {
+    list: "siteConnections",
+    label: "name"
+  },
   SoftwareSystem: {
     list: "systems",
     label: "name"
@@ -1152,6 +1411,9 @@ export const hints = {
   addInterface: {
     description: "multiline"
   },
+  addSiteConnection: {
+    description: "multiline"
+  },
   changeAccount: {
     description: "multiline"
   },
@@ -1161,6 +1423,12 @@ export const hints = {
   changeInterface: {
     description: "multiline"
   },
+  changeSite: {
+    description: "multiline"
+  },
+  changeSiteConnection: {
+    description: "multiline"
+  },
   createAccount: {
     description: "multiline"
   },
@@ -1168,6 +1436,9 @@ export const hints = {
     description: "multiline"
   },
   describeSystem: {
+    description: "multiline"
+  },
+  openSite: {
     description: "multiline"
   },
   planSystem: {
@@ -1180,8 +1451,14 @@ export const hints = {
 
 /** The input a coded refusal belongs to (a 409 of a `unique` field the command sets): a form shows the code at that input. */
 export const errorFields = {
+  addSiteConnection: {
+    "SiteConnection.NameTaken": "name"
+  },
   createAccount: {
     "Account.NameTaken": "name"
+  },
+  openSite: {
+    "Site.NameTaken": "name"
   },
   planSystem: {
     "SoftwareSystem.NameTaken": "name"
@@ -1204,6 +1481,12 @@ export const errorFields = {
   renameHost: {
     "Host.NameTaken": "name"
   },
+  renameSite: {
+    "Site.NameTaken": "name"
+  },
+  renameSiteConnection: {
+    "SiteConnection.NameTaken": "name"
+  },
   renameSystem: {
     "SoftwareSystem.NameTaken": "name"
   },
@@ -1223,6 +1506,8 @@ export const search: Readonly<Record<string, string>> = {
   framework: "Framework",
   host: "Host",
   interface: "Interface",
+  site: "Site",
+  site_connection: "SiteConnection",
   software_system: "SoftwareSystem",
   vendor: "Vendor"
 };

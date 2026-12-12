@@ -1,7 +1,7 @@
 context Landscape
 
 // The menu: the landscape first, then what runs it, then who supplies it.
-navigation order "Landscape", "Operations", "Parties"
+navigation order "Landscape", "Operations", "Network", "Parties"
 
 screen SystemsScreen {
   route "/systems"
@@ -40,7 +40,7 @@ screen HostsScreen {
   navigation group "Operations" en "Operations" de "Betrieb"
   shows Hosts, HostDetails
   tab "active" Hosts where state = Active en "In use" de "In Betrieb"
-  actions RegisterHost, RenameHost, ChangeHost, DecommissionHost
+  actions RegisterHost, RenameHost, ChangeHost, DecommissionHost, AssignHostSite, ClearHostSite
 }
 
 screen AccountsScreen {
@@ -58,6 +58,24 @@ screen CertificatesScreen {
   shows Certificates, CertificateDetails
   tab "active" Certificates where state = Active en "In use" de "In Verwendung"
   actions RegisterCertificate, ChangeCertificate, RenewCertificate, SetCertificateInstallations, WithdrawCertificate
+}
+
+screen SitesScreen {
+  route "/sites"
+  title en "Sites" de "Standorte"
+  navigation group "Network" en "Network" de "Netzwerk"
+  shows Sites, SiteDetails
+  tab "active" Sites where state = Active en "Open" de "In Betrieb"
+  actions OpenSite, RenameSite, ChangeSite, CloseSite
+}
+
+screen SiteConnectionsScreen {
+  route "/site-connections"
+  title en "Site connections" de "Standortverbindungen"
+  navigation group "Network"
+  shows SiteConnections, SiteConnectionDetails
+  tab "active" SiteConnections where state = Active en "Active" de "Aktiv"
+  actions AddSiteConnection, RenameSiteConnection, ChangeSiteConnection, EndSiteConnection
 }
 
 screen VendorsScreen {
