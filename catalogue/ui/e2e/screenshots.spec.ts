@@ -29,6 +29,7 @@ for (const [path, name] of [
     ['#/segments', 'segments'],
     ['#/client-networks', 'remote-access'],
     ['#/exposed', 'exposed'],
+    ['#/openings', 'required-openings'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);

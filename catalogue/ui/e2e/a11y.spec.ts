@@ -91,3 +91,9 @@ test('the exposed interfaces', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'exposed');
 });
+
+test('the required openings', async ({ page }) => {
+    await page.goto('/#/openings');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'openings');
+});
