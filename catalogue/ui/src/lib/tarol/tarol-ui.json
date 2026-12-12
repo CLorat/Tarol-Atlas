@@ -108,6 +108,13 @@
           "label": "command.SetSystemVendors",
           "aggregate": "SoftwareSystem",
           "kind": "change"
+        },
+        {
+          "operation": "SetSystemRecoveryObjectives",
+          "request": "setSystemRecoveryObjectives",
+          "label": "command.SetSystemRecoveryObjectives",
+          "aggregate": "SoftwareSystem",
+          "kind": "change"
         }
       ],
       "roles": [
@@ -1782,6 +1789,8 @@
         "confidentiality",
         "integrity",
         "availability",
+        "recoveryTime",
+        "recoveryPoint",
         "vendor",
         "vendorName",
         "supportBy",
@@ -2366,6 +2375,9 @@
       "editor": "always"
     },
     "setInterfaceExposure": {
+      "editor": "always"
+    },
+    "setSystemRecoveryObjectives": {
       "editor": "always"
     },
     "setSystemVendors": {

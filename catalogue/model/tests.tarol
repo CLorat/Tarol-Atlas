@@ -685,6 +685,23 @@ test RemovedInterfaceKeepsItsExposure {
   then error InterfaceRemoved
 }
 
+/// A system's recovery objectives are set with their reason, and cleared again (D-30).
+test SystemHasRecoveryObjectives {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  when SetSystemRecoveryObjectives { recoveryTime <- Hour1 recoveryPoint <- Minutes15 recoveryReason <- "Orders stop" } on shop by erik
+  then emits RecoveryObjectivesSet { recoveryTime <- Hour1  recoveryPoint <- Minutes15 }
+  when SetSystemRecoveryObjectives { } on shop by erik
+  then emits RecoveryObjectivesSet
+}
+
+/// A retired system's recovery objectives don't change (D-30, frozen like the rest of it).
+test RetiredSystemKeepsRecoveryObjectives {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> intranet
+  given RetireSystem on intranet by erik
+  when SetSystemRecoveryObjectives { recoveryTime <- Week1 } on intranet by erik
+  then error SoftwareSystem.SystemRetired
+}
+
 /// An identity provider: an AD forest at a site, an Entra tenant in the cloud that takes its users from it (D-29).
 test IdentityProviderRunsAtASiteOrInTheCloud {
   given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra

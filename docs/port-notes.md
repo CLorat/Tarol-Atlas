@@ -130,6 +130,19 @@ sites. The catalogue builds it step by step from the questions people ask (P-9),
 | an interface's `exposure` (zones it may be reached from); `over-exposed`, `exposure-violation`, `public-not-reachable`, `public-in-trusted-zone` | an interface is reachable from the internet, partners or only inside (catalogue D-27); the Exposed page lists the first two with where they sit | the owner's three levels; no rule base to check them against, and D-22 |
 | `Views.RequiredFlows`: flows between endpoints (an element up its `runs-on` chain), zones, addresses (IPs or zone CIDRs), status allowed / missing / denied / unfiltered against the rule base, CSV | the Required openings page: openings between hosts (a component on no host is its own endpoint), segments, the segments' ranges, "through a firewall" yes / no / not known, the trust crossing, the links or the client network as the reason, CSV (catalogue D-28) | no rule base and no IP addresses (ADR-006); the client networks' openings are new (E-21a) |
 
+## The catalogue's continuity (ADR-006 §2.6 E-26, 2026-12-12)
+
+The prototype gives a business `process` an `rto` and an `rpo` (free durations: `4h`, `1d`), and a system takes the
+strictest of the processes it serves (`CiaRules`, with its CIA); nothing passes them on to elements, and no finding reads
+them. The catalogue has no business processes yet (E-30), so:
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| `rto`, `rpo` on a process; a system the strictest of its processes | `recoveryTime`, `recoveryPoint` and a reason on the system itself, set with SetSystemRecoveryObjectives (catalogue D-30) | the system is the catalogue's business item until processes come; then a process's objectives can raise a system's as they do in the prototype |
+| a duration as text (`4h`, `90m`) | one of seven steps, 15 min … 1 week | the lists sort, filter and compare them without parsing; an organisation agrees on a few tiers |
+| not passed to elements | a component inherits the strictest RTO and RPO of every system that uses it along the links, and a host shows the strictest RTO on it | the owner's question: "a shared database used by a 1-hour system needs 1 hour" (as protection needs, D-11) |
+| no finding | none, columns only | catalogue D-22 |
+
 ## The catalogue's identity (ADR-006 §2.6, 2026-12-12)
 
 | Prototype | Catalogue | Why |

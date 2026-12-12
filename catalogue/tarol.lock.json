@@ -1417,6 +1417,26 @@
         }
       ]
     },
+    "Landscape/software_system.recovery_objectives_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "recoveryTime",
+          "type": "RecoveryObjective?",
+          "pii": false
+        },
+        {
+          "name": "recoveryPoint",
+          "type": "RecoveryObjective?",
+          "pii": false
+        },
+        {
+          "name": "recoveryReason",
+          "type": "RecoveryReason?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/software_system.renamed": {
       "version": 1,
       "fields": [
@@ -2480,7 +2500,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -2505,6 +2525,16 @@
         {
           "name": "availability",
           "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "recoveryTime",
+          "type": "RecoveryObjective?",
+          "pii": false
+        },
+        {
+          "name": "recoveryPoint",
+          "type": "RecoveryObjective?",
           "pii": false
         },
         {

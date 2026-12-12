@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, hosts with their operating systems, sites and segments, systems with their vendors and sign-ins, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, hosts with their operating systems, sites and segments, systems with their vendors, recovery objectives and sign-ins, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -170,6 +170,11 @@ public static class LandscapeSeed
             if (s.TryGetProperty("vendor", out _) || s.TryGetProperty("support-by", out _))
             {
                 await Change(new SetSystemVendors(SoftwareSystem: system, Vendor: Text(s, "vendor", v => VendorOf(v, name)), SupportBy: Strings(s, "support-by", v => VendorOf(v, name))), name);
+            }
+            if (s.TryGetProperty("recovery", out var recovery))
+            {
+                await Change(new SetSystemRecoveryObjectives(system, Objective(recovery, "rto"), Objective(recovery, "rpo"),
+                    Text(recovery, "reason", v => V(RecoveryReason.Create(v)))), name);
             }
             if (s.TryGetProperty("documentation", out var docs))
             {
@@ -345,6 +350,20 @@ public static class LandscapeSeed
             "high" => ProtectionNeed.High,
             "very-high" => ProtectionNeed.VeryHigh,
             var other => throw new InvalidOperationException($"seed: protection need '{other}' is not normal, high or very-high"),
+        };
+
+    // a recovery objective as the file writes it (D-30): 15min, 1h, 4h, 8h, 1d, 3d, 1w; missing: none agreed
+    private static RecoveryObjective? Objective(JsonElement recovery, string name)
+        => !recovery.TryGetProperty(name, out var v) ? null : v.GetString() switch
+        {
+            "15min" => RecoveryObjective.Minutes15,
+            "1h" => RecoveryObjective.Hour1,
+            "4h" => RecoveryObjective.Hours4,
+            "8h" => RecoveryObjective.Hours8,
+            "1d" => RecoveryObjective.Day1,
+            "3d" => RecoveryObjective.Days3,
+            "1w" => RecoveryObjective.Week1,
+            var other => throw new InvalidOperationException($"seed: recovery objective '{other}' is not 15min, 1h, 4h, 8h, 1d, 3d or 1w"),
         };
 
     // an enum by its name, case ignored ("tcp", "ServiceAccount")

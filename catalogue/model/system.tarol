@@ -20,6 +20,12 @@ aggregate SoftwareSystem {
   vendor: Vendor?
   /// Who supports or operates it under contract.
   supportBy: List<Vendor>
+  /// Its recovery time objective, RTO (D-30): how long it may be down; none where it isn't agreed. Named in words: a form
+  /// labels an enum field by its name (upstream Tarol-Language 07).
+  recoveryTime: RecoveryObjective?
+  /// Its recovery point objective, RPO (D-30): how much data, as time before the failure, it may lose.
+  recoveryPoint: RecoveryObjective?
+  recoveryReason: RecoveryReason?
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name
@@ -55,6 +61,11 @@ aggregate SoftwareSystem {
     add documentation { title <- event.title  url <- event.url }
   }
   event VendorsSet { vendor: Vendor?  supportBy: List<Vendor> }
+  event RecoveryObjectivesSet en "Recovery objectives set" de "Wiederanlaufziele gesetzt" {
+    recoveryTime: RecoveryObjective?
+    recoveryPoint: RecoveryObjective?
+    recoveryReason: RecoveryReason?
+  }
   event DocumentationUnlinked {
     url: Url
     remove documentation where d => d.url == event.url
@@ -146,6 +157,17 @@ command SetSystemVendors on SoftwareSystem {
   emits VendorsSet from input
 }
 
+/// How long the system may be down and how much data it may lose (D-30); both empty: not agreed. The reason is kept with
+/// them. The same values again are recorded again: a skip can't compare two optionals (upstream Tarol-Language 9). Its
+/// components inherit the strictest objectives of every system that uses them (computed where shown, as D-11).
+command SetSystemRecoveryObjectives on SoftwareSystem {
+  label en "Set recovery objectives" de "Wiederanlaufziele setzen"
+  recoveryTime: RecoveryObjective?
+  recoveryPoint: RecoveryObjective?
+  recoveryReason: RecoveryReason?
+  emits RecoveryObjectivesSet from input
+}
+
 /// A system with its documentation links.
 view SystemDetails of SoftwareSystem {
   shows all
@@ -154,8 +176,9 @@ view SystemDetails of SoftwareSystem {
 }
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
-list Systems of SoftwareSystem version 3 {
-  columns name sort default, owner, confidentiality, integrity, availability, vendor, vendor.name, supportBy, state,
+/// Version 4: its recovery objectives (D-30).
+list Systems of SoftwareSystem version 4 {
+  columns name sort default, owner, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten"
-  filter confidentiality, integrity, availability, vendor, supportBy, state
+  filter confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
 }
