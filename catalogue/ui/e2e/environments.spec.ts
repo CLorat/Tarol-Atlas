@@ -35,7 +35,7 @@ test("components and hosts: their systems' environments; a host shared by produc
 });
 
 test('links: where a link crosses environments, marked, never a finding', async ({ page }) => {
-    await page.goto('/#/links');
+    await page.goto('/#/components/links');
     await choose(page, 'Across environments', 'Yes, between two environments');
     expect(await column(page, 1)).toEqual(['Reporting Dev/reporting-dev-etl', 'Webshop Test/shop-test-api']);
     await expect(row(page, 'Webshop Test/shop-test-api')).toContainText('QA/Test → Production');

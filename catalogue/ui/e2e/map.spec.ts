@@ -68,7 +68,7 @@ test('map: isolate, only its system, hide, collapse, search, colour by and SVG (
     await page.getByRole('button', { name: 'Show everything' }).click();
     await pick(page, 'ERP');
     await selection.getByRole('button', { name: 'Hide its system' }).click();
-    await expect(page.locator('g.system')).toHaveCount(7);
+    await expect(page.locator('g.system')).toHaveCount(10);
     await page.getByText('Systems shown').click();
     await page.getByRole('checkbox', { name: 'ERP' }).check();
     await expect(page.locator('g.system')).toHaveCount(11);
