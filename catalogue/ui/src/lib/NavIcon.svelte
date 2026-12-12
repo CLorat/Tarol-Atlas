@@ -10,11 +10,14 @@
         exposed:
             'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9',
         openings: 'M4 4h16v16H4ZM4 10h16M4 16h16M10 4v6M14 10v6M10 16v4M14 13h6',
+        impact: 'M12 3 2 20h20ZM12 9v5M12 17h.01',
+        calendar: 'M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2',
         SystemsScreen: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.01M7 17h.01',
         ComponentsScreen: 'M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9',
         FrameworksScreen: 'M12 3 21 8l-9 5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5',
         AccountsScreen: 'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21c0-4 3.6-7 8-7s8 3 8 7',
         CertificatesScreen: 'M8 9a4 4 0 1 0 8 0 4 4 0 1 0-8 0M9.5 12.2 8 21l4-2 4 2-1.5-8.8',
+        MaintenanceWindowsScreen: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 8v4l3 2M19 3l2 2M5 3 3 5',
         HostsScreen: 'M7 7h10v10H7ZM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
         SitesScreen:
             'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11ZM9.5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',

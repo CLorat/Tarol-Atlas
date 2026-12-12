@@ -33,6 +33,7 @@ const snapshot: Snapshot = {
     clientNetworks: [],
     identityProviders: [],
     signIns: [],
+    maintenanceWindows: [],
     segments: [],
     hosts: [
         host('app-01', ['ubuntu', '24.04']),

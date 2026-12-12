@@ -32,6 +32,7 @@ const snapshot: Snapshot = {
         clientNetwork('Admins', 'Internal', true, {}, { identityProvider: 'entra' }),
         clientNetwork('Gone', 'Internal', true, {}, { identityProvider: 'entra', state: 'Retired' }),
     ],
+    maintenanceWindows: [],
     identityProviders: [
         identityProvider('ad', 'ActiveDirectory', { name: 'AD corp', site: 'fra' }),
         identityProvider('entra', 'EntraId', {
