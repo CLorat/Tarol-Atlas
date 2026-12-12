@@ -172,4 +172,5 @@ an element holds.
 | `data` on a connection: free names of what travels | a system's data: a classification, special categories (an enum) and compliance regimes (catalogue D-35, D-36); what a component holds is carried along the links by their kind (what it reads, what is written to it) | the owner's questions are about what a system holds and under which regime; the link's kind already says which way data goes, so nobody keeps a second list per link in step |
 | no classification, no regimes | `DataClassification` and `ComplianceRegime` items | the owner's "data sensitivity, special compliance data" |
 | — | "Data suggests" where the confidentiality is lower than the data, "Personal data outside production" | shown, not reported (catalogue D-22) |
+| no retention | a retention per system and data category: months or until the purpose ends, basis, deletion (catalogue D-37); the Retention page and its CSV | the owner's "special compliance data with data retention"; the record of processing activities |
 
