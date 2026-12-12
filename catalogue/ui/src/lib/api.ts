@@ -51,7 +51,7 @@ export interface AccountDetails {
   name: AccountName;
   kind: AccountKind;
   system: IdOfSoftwareSystem | null;
-  directory: DirectoryName | null;
+  identityProvider: IdOfIdentityProvider | null;
   owner: Owner | null;
   description: Description | null;
   credential: Credential | null;
@@ -72,7 +72,7 @@ export interface AccountsRow {
   name: string;
   kind: AccountKind;
   system: string | null;
-  directory: string | null;
+  identityProvider: string | null;
   owner: string | null;
   credential: Credential | null;
   certificate: string | null;
@@ -81,9 +81,11 @@ export interface AccountsRow {
   state: AccountState;
   certificatesAccountsWhere: boolean;
   systemName?: string;
+  identityProviderName?: string;
 }
 
 export interface AddClientNetwork {
+  identityProvider: IdOfIdentityProvider | null;
   site: IdOfSite;
   segment: IdOfSegment;
   provider: IdOfVendor | null;
@@ -267,8 +269,8 @@ export type Certification = string;
 
 export interface ChangeAccount {
   system: IdOfSoftwareSystem | null;
+  identityProvider: IdOfIdentityProvider | null;
   kind: AccountKind;
-  directory: DirectoryName | null;
   owner: Owner | null;
   description: Description | null;
 }
@@ -282,6 +284,7 @@ export interface ChangeCertificate {
 }
 
 export interface ChangeClientNetwork {
+  identityProvider: IdOfIdentityProvider | null;
   provider: IdOfVendor | null;
   trust: TrustLevel;
   pool: Cidr[];
@@ -415,6 +418,7 @@ export interface ClientNetworkDetails {
   site: IdOfSite;
   segment: IdOfSegment;
   mfa: boolean;
+  identityProvider: IdOfIdentityProvider | null;
   reachesSegments: IdOfSegment[];
   reachesSystems: IdOfSoftwareSystem[];
   provider: IdOfVendor | null;
@@ -436,6 +440,7 @@ export interface ClientNetworksRow {
   site: string;
   segment: string;
   mfa: boolean;
+  identityProvider: string | null;
   reachesSegments: string[];
   reachesSystems: string[];
   provider: string | null;
@@ -444,6 +449,7 @@ export interface ClientNetworksRow {
   state: ClientNetworkState;
   siteName?: string;
   segmentName?: string;
+  identityProviderName?: string;
   providerName?: string;
 }
 
@@ -503,9 +509,9 @@ export type ContractId = string;
 
 export interface CreateAccount {
   system: IdOfSoftwareSystem | null;
+  identityProvider: IdOfIdentityProvider | null;
   name: AccountName;
   kind: AccountKind;
-  directory: DirectoryName | null;
   owner: Owner | null;
   description: Description | null;
 }
@@ -527,8 +533,6 @@ export interface DescribeSystem {
 }
 
 export type Description = string;
-
-export type DirectoryName = string;
 
 export type DisableAccount = object;
 
@@ -1302,6 +1306,8 @@ export type AccountsQuery = {
   readonly kind?: "Service" | "Api" | undefined;
   /** Equal to the row's system; absent: any */
   readonly system?: string | undefined;
+  /** Equal to the row's identity_provider; absent: any */
+  readonly identityProvider?: string | undefined;
   /** Equal to the row's credential; absent: any */
   readonly credential?: "Password" | "Secret" | "Certificate" | "Keytab" | "ManagedIdentity" | undefined;
   /** Equal to the row's certificate; absent: any */
@@ -1319,7 +1325,7 @@ export type AccountsQuery = {
 };
 
 /** The codes AddClientNetwork answers with, as the backend declares them (x-tarol-errors). */
-export type AddClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.NameTaken" | "ClientNetwork.SegmentRetired" | "ClientNetwork.SiteClosed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Site.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound";
+export type AddClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.NameTaken" | "ClientNetwork.SegmentRetired" | "ClientNetwork.SiteClosed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Segment.NotFound" | "Site.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound";
 
 /** The input of AddClientNetwork. */
 export type AddClientNetworkInput = AddClientNetwork;
@@ -1429,7 +1435,7 @@ export type CertificatesQuery = {
 };
 
 /** The codes ChangeAccount answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+export type ChangeAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
 
 /** The input of ChangeAccount. */
 export type ChangeAccountInput = { readonly account: AccountId } & ChangeAccount;
@@ -1441,7 +1447,7 @@ export type ChangeCertificateCode = "Auth.Forbidden" | "Certificate.CertificateW
 export type ChangeCertificateInput = { readonly certificate: CertificateId } & ChangeCertificate;
 
 /** The codes ChangeClientNetwork answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound";
+export type ChangeClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound";
 
 /** The input of ChangeClientNetwork. */
 export type ChangeClientNetworkInput = { readonly clientNetwork: ClientNetworkId } & ChangeClientNetwork;
@@ -1564,6 +1570,8 @@ export type ClientNetworksQuery = {
   readonly segment?: string | undefined;
   /** Equal to the row's mfa; absent: any */
   readonly mfa?: boolean | undefined;
+  /** Equal to the row's identity_provider; absent: any */
+  readonly identityProvider?: string | undefined;
   /** A value (repeat the key for more) in the row's reaches_segments; absent: any */
   readonly reachesSegments?: readonly string[] | undefined;
   /** A value (repeat the key for more) in the row's reaches_systems; absent: any */
@@ -1619,7 +1627,7 @@ export type ComponentsQuery = {
 };
 
 /** The codes CreateAccount answers with, as the backend declares them (x-tarol-errors). */
-export type CreateAccountCode = "Account.NameTaken" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+export type CreateAccountCode = "Account.NameTaken" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
 
 /** The input of CreateAccount. */
 export type CreateAccountInput = CreateAccount;
@@ -2429,6 +2437,11 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
         site: {
           type: "id",
           id: "Site",
@@ -2856,13 +2869,14 @@ export const shapes = {
           id: "SoftwareSystem",
           nullable: true,
         },
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
         kind: {
           type: "enum",
           enum: "AccountKind",
-        },
-        directory: {
-          type: "text",
-          nullable: true,
         },
         owner: {
           type: "text",
@@ -2913,6 +2927,11 @@ export const shapes = {
         },
       },
       fields: {
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
         provider: {
           type: "id",
           id: "Vendor",
@@ -3407,16 +3426,17 @@ export const shapes = {
           id: "SoftwareSystem",
           nullable: true,
         },
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
         name: {
           type: "text",
         },
         kind: {
           type: "enum",
           enum: "AccountKind",
-        },
-        directory: {
-          type: "text",
-          nullable: true,
         },
         owner: {
           type: "text",
@@ -4459,8 +4479,9 @@ export const shapes = {
           id: "SoftwareSystem",
           nullable: true,
         },
-        directory: {
-          type: "text",
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
           nullable: true,
         },
         owner: {
@@ -4513,8 +4534,8 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
-        directory: {
-          type: "text",
+        identityProvider: {
+          type: "uuid",
           nullable: true,
         },
         owner: {
@@ -4549,6 +4570,10 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        identityProviderName: {
+          type: "text",
+          optional: true,
+        },
       },
       filters: {
         kind: {
@@ -4557,6 +4582,10 @@ export const shapes = {
           optional: true,
         },
         system: {
+          type: "uuid",
+          optional: true,
+        },
+        identityProvider: {
           type: "uuid",
           optional: true,
         },
@@ -4737,6 +4766,11 @@ export const shapes = {
         mfa: {
           type: "boolean",
         },
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
         reachesSegments: {
           type: "list",
           of: {
@@ -4803,6 +4837,10 @@ export const shapes = {
         mfa: {
           type: "boolean",
         },
+        identityProvider: {
+          type: "uuid",
+          nullable: true,
+        },
         reachesSegments: {
           type: "list",
           of: {
@@ -4839,6 +4877,10 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        identityProviderName: {
+          type: "text",
+          optional: true,
+        },
         providerName: {
           type: "text",
           optional: true,
@@ -4860,6 +4902,10 @@ export const shapes = {
         },
         mfa: {
           type: "boolean",
+          optional: true,
+        },
+        identityProvider: {
+          type: "uuid",
           optional: true,
         },
         reachesSegments: {
@@ -7232,7 +7278,6 @@ export const rules = {
   },
   changeAccount: {
     "kind": [{"rule":"Required","code":"Required"}],
-    "directory": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -7334,7 +7379,6 @@ export const rules = {
   createAccount: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
     "kind": [{"rule":"Required","code":"Required"}],
-    "directory": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -7519,7 +7563,7 @@ export const limits = {
 export const errors = {
   accountDetails: ["Account.NotFound", "Auth.Forbidden"],
   accounts: ["Auth.Forbidden", "Projection.Building"],
-  addClientNetwork: ["Auth.Forbidden", "ClientNetwork.NameTaken", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
+  addClientNetwork: ["Auth.Forbidden", "ClientNetwork.NameTaken", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   addComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addInterface: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOfDecommissioned", "Stream.VersionConflict"],
   addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.NotFound", "Link.InterfaceNotActive", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
@@ -7535,9 +7579,9 @@ export const errors = {
   assignHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Stream.VersionConflict"],
   certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],
   certificates: ["Auth.Forbidden", "Projection.Building"],
-  changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   changeCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  changeClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
+  changeClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Site.NotFound", "Stream.VersionConflict"],
@@ -7560,7 +7604,7 @@ export const errors = {
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Site.HostsAtSite", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "SiteState.NotAllowed", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
-  createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   decommissionComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   decommissionHost: ["Auth.Forbidden", "Host.ComponentsOnHost", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],

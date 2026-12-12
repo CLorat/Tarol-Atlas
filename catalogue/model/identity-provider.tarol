@@ -141,6 +141,8 @@ view IdentityProviderDetails of IdentityProvider {
   shows all
   title name
   related SignIns by identityProvider en "Systems signing in through it" de "Systeme, die darüber anmelden"
+  related Accounts by identityProvider en "Accounts in it" de "Konten darin"
+  related ClientNetworks by identityProvider en "Remote access signing in through it" de "Fernzugriff, der darüber anmeldet"
   related IdentityProviders by syncedFrom en "Take their users from it" de "Übernehmen ihre Benutzer von ihm"
   related IdentityProviders by trusts en "Trust it" de "Vertrauen ihm"
 }

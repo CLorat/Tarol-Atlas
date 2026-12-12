@@ -65,6 +65,10 @@
     { "name": "Customer login", "kind": "OtherIdp", "product": "Keycloak 24", "domain": "https://login.example.com/realms/customers", "site": "Frankfurt DC", "mfa": false,
       "owner": "E-Commerce", "description": "The webshop's customer accounts: self-registration, social login optional, a second factor only if the customer turns it on." },
     { "name": "Archive users", "kind": "Local", "mfa": false, "owner": "Finance IT", "description": "The document archive's own user table: user name and password, kept by hand." },
+    { "name": "Payflow merchant portal", "kind": "OtherIdp", "cloud": true, "mfa": true, "owner": "E-Commerce",
+      "description": "Payflow's own account store for its merchants: the webshop's API account is in it." },
+    { "name": "Shop search keys", "kind": "Local", "mfa": false, "owner": "E-Commerce", "description": "The shop search service's own API keys." },
+    { "name": "WMS API keys", "kind": "Local", "mfa": false, "owner": "Logistics IT", "description": "The warehouse API's own API keys, for the scanner gateway." },
     { "name": "ERP users", "kind": "Local", "mfa": false, "owner": "Finance IT", "description": "The ERP's own user store from before the Entra ID roll-out; Nordwerk's support staff sign in here too." }
   ],
   "segments": [
@@ -76,12 +80,12 @@
     { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "owner": "Workplace IT" }
   ],
   "client-networks": [
-    { "name": "Admins", "trust": "Internal", "pool": ["10.40.0.0/24"], "site": "Frankfurt DC", "segment": "FRA Management", "mfa": true,
+    { "name": "Admins", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.40.0.0/24"], "site": "Frankfurt DC", "segment": "FRA Management", "mfa": true,
       "reaches-segments": ["FRA Management", "FRA Application", "FRA Database"], "clients": 14, "owner": "IT Operations",
       "description": "Operations and database administrators working from home or on call; certificate and second factor." },
-    { "name": "Field staff", "trust": "Internal", "pool": ["10.41.0.0/22"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": true,
+    { "name": "Field staff", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.41.0.0/22"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": true,
       "reaches-systems": ["CRM", "Warehouse"], "clients": 180, "owner": "Sales IT", "description": "Sales and logistics on the road." },
-    { "name": "Partner Nordwerk", "trust": "Untrusted", "pool": ["10.50.0.0/27"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": false,
+    { "name": "Partner Nordwerk", "identity-provider": "AD corp", "trust": "Untrusted", "pool": ["10.50.0.0/27"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": false,
       "reaches-systems": ["ERP"], "provider": "Nordwerk Software", "clients": 4, "owner": "Finance IT",
       "description": "The ERP maker's support staff; user name and password only." }
   ],
@@ -247,20 +251,20 @@
     { "subject": "Corp Issuing CA 2", "kind": "Authority", "issuer": "Corp Root CA", "expires": "2031-05-01", "renewal": "Manual", "owner": "IT Security" }
   ],
   "accounts": [
-    { "name": "svc-shop-api", "kind": "Service", "system": "Webshop", "directory": "Active Directory corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2025-10-01" },
-    { "name": "shop-api", "kind": "Api", "system": "Webshop", "directory": "shop-search", "credential": "Secret", "rotation-days": 180, "rotated-on": "2026-09-01" },
-    { "name": "payflow-merchant-4711", "kind": "Api", "system": "Webshop", "directory": "Payflow merchant portal", "owner": "E-Commerce", "credential": "Secret", "rotation-days": 365, "rotated-on": "2026-03-15" },
-    { "name": "svc-webshop", "kind": "Api", "system": "Webshop", "directory": "Entra ID", "credential": "Secret", "rotation-days": 365, "rotated-on": "2026-06-01" },
-    { "name": "svc-erp-core", "kind": "Service", "system": "ERP", "directory": "Active Directory corp", "credential": "Keytab", "rotation-days": 365, "rotated-on": "2026-02-01" },
-    { "name": "svc-erp-batch", "kind": "Service", "system": "ERP", "directory": "Active Directory corp", "credential": "Certificate", "certificate": "CN=svc-erp-batch" },
-    { "name": "svc-crm-api", "kind": "Service", "system": "CRM", "directory": "Active Directory corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-07-01" },
-    { "name": "svc-wms-api", "kind": "Service", "system": "Warehouse", "directory": "Active Directory corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-05-10" },
-    { "name": "svc-wms", "kind": "Api", "system": "Warehouse", "directory": "Entra ID", "credential": "Secret", "rotation-days": 180, "rotated-on": "2026-04-01" },
-    { "name": "scanner-gateway", "kind": "Api", "system": "Warehouse", "directory": "wms-api", "credential": "Secret" },
-    { "name": "svc-integration-hub", "kind": "Service", "system": "Integration Platform", "directory": "Entra ID", "credential": "ManagedIdentity" },
-    { "name": "svc-reporting-etl", "kind": "Service", "system": "Reporting", "directory": "Active Directory corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-01-15" },
-    { "name": "svc-reporting-portal", "kind": "Service", "system": "Reporting", "directory": "Active Directory corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-08-01" },
-    { "name": "svc-archive-web", "kind": "Service", "system": "Document Archive", "directory": "Active Directory corp", "credential": "Password" },
-    { "name": "svc-legacy-sso", "kind": "Service", "system": "Legacy Intranet", "directory": "Active Directory corp", "credential": "Password", "state": "Disabled" }
+    { "name": "svc-shop-api", "kind": "Service", "system": "Webshop", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2025-10-01" },
+    { "name": "shop-api", "kind": "Api", "system": "Webshop", "identity-provider": "Shop search keys", "credential": "Secret", "rotation-days": 180, "rotated-on": "2026-09-01" },
+    { "name": "payflow-merchant-4711", "kind": "Api", "system": "Webshop", "identity-provider": "Payflow merchant portal", "owner": "E-Commerce", "credential": "Secret", "rotation-days": 365, "rotated-on": "2026-03-15" },
+    { "name": "svc-webshop", "kind": "Api", "system": "Webshop", "identity-provider": "Entra ID", "credential": "Secret", "rotation-days": 365, "rotated-on": "2026-06-01" },
+    { "name": "svc-erp-core", "kind": "Service", "system": "ERP", "identity-provider": "AD corp", "credential": "Keytab", "rotation-days": 365, "rotated-on": "2026-02-01" },
+    { "name": "svc-erp-batch", "kind": "Service", "system": "ERP", "identity-provider": "AD corp", "credential": "Certificate", "certificate": "CN=svc-erp-batch" },
+    { "name": "svc-crm-api", "kind": "Service", "system": "CRM", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-07-01" },
+    { "name": "svc-wms-api", "kind": "Service", "system": "Warehouse", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-05-10" },
+    { "name": "svc-wms", "kind": "Api", "system": "Warehouse", "identity-provider": "Entra ID", "credential": "Secret", "rotation-days": 180, "rotated-on": "2026-04-01" },
+    { "name": "scanner-gateway", "kind": "Api", "system": "Warehouse", "identity-provider": "WMS API keys", "credential": "Secret" },
+    { "name": "svc-integration-hub", "kind": "Service", "system": "Integration Platform", "identity-provider": "Entra ID", "credential": "ManagedIdentity" },
+    { "name": "svc-reporting-etl", "kind": "Service", "system": "Reporting", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-01-15" },
+    { "name": "svc-reporting-portal", "kind": "Service", "system": "Reporting", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-08-01" },
+    { "name": "svc-archive-web", "kind": "Service", "system": "Document Archive", "identity-provider": "AD corp", "credential": "Password" },
+    { "name": "svc-legacy-sso", "kind": "Service", "system": "Legacy Intranet", "identity-provider": "AD corp", "credential": "Password", "state": "Disabled" }
   ]
 }

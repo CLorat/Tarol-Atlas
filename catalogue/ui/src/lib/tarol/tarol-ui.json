@@ -1266,6 +1266,7 @@
       "title": "name",
       "references": {
         "certificate": "Certificate",
+        "identityProvider": "IdentityProvider",
         "system": "SoftwareSystem"
       },
       "related": [
@@ -1284,7 +1285,8 @@
         "kind",
         "system",
         "systemName",
-        "directory",
+        "identityProvider",
+        "identityProviderName",
         "owner",
         "credential",
         "certificate",
@@ -1294,9 +1296,11 @@
       ],
       "references": {
         "certificate": "Certificate",
+        "identityProvider": "IdentityProvider",
         "system": "SoftwareSystem"
       },
       "copies": {
+        "identityProviderName": "identityProvider",
         "systemName": "system"
       }
     },
@@ -1338,6 +1342,7 @@
       "aggregate": "ClientNetwork",
       "title": "name",
       "references": {
+        "identityProvider": "IdentityProvider",
         "provider": "Vendor",
         "reachesSegments": "Segment",
         "reachesSystems": "SoftwareSystem",
@@ -1357,6 +1362,8 @@
         "segment",
         "segmentName",
         "mfa",
+        "identityProvider",
+        "identityProviderName",
         "reachesSegments",
         "reachesSystems",
         "provider",
@@ -1366,6 +1373,7 @@
         "state"
       ],
       "references": {
+        "identityProvider": "IdentityProvider",
         "provider": "Vendor",
         "reachesSegments": "Segment",
         "reachesSystems": "SoftwareSystem",
@@ -1373,6 +1381,7 @@
         "site": "Site"
       },
       "copies": {
+        "identityProviderName": "identityProvider",
         "providerName": "provider",
         "segmentName": "segment",
         "siteName": "site"
@@ -1558,6 +1567,16 @@
           "request": "signIns",
           "column": "identityProvider",
           "label": "related.IdentityProviderDetails.SignIns"
+        },
+        {
+          "request": "accounts",
+          "column": "identityProvider",
+          "label": "related.IdentityProviderDetails.Accounts"
+        },
+        {
+          "request": "clientNetworks",
+          "column": "identityProvider",
+          "label": "related.IdentityProviderDetails.ClientNetworks"
         },
         {
           "request": "identityProviders",

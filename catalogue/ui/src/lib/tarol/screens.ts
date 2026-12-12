@@ -1287,6 +1287,7 @@ export const reads = {
     title: "name",
     references: {
       certificate: "Certificate",
+      identityProvider: "IdentityProvider",
       system: "SoftwareSystem"
     },
     related: [
@@ -1305,7 +1306,8 @@ export const reads = {
       "kind",
       "system",
       "systemName",
-      "directory",
+      "identityProvider",
+      "identityProviderName",
       "owner",
       "credential",
       "certificate",
@@ -1315,9 +1317,11 @@ export const reads = {
     ],
     references: {
       certificate: "Certificate",
+      identityProvider: "IdentityProvider",
       system: "SoftwareSystem"
     },
     copies: {
+      identityProviderName: "identityProvider",
       systemName: "system"
     }
   },
@@ -1359,6 +1363,7 @@ export const reads = {
     aggregate: "ClientNetwork",
     title: "name",
     references: {
+      identityProvider: "IdentityProvider",
       provider: "Vendor",
       reachesSegments: "Segment",
       reachesSystems: "SoftwareSystem",
@@ -1378,6 +1383,8 @@ export const reads = {
       "segment",
       "segmentName",
       "mfa",
+      "identityProvider",
+      "identityProviderName",
       "reachesSegments",
       "reachesSystems",
       "provider",
@@ -1387,6 +1394,7 @@ export const reads = {
       "state"
     ],
     references: {
+      identityProvider: "IdentityProvider",
       provider: "Vendor",
       reachesSegments: "Segment",
       reachesSystems: "SoftwareSystem",
@@ -1394,6 +1402,7 @@ export const reads = {
       site: "Site"
     },
     copies: {
+      identityProviderName: "identityProvider",
       providerName: "provider",
       segmentName: "segment",
       siteName: "site"
@@ -1579,6 +1588,16 @@ export const reads = {
         request: "signIns",
         column: "identityProvider",
         label: "related.IdentityProviderDetails.SignIns"
+      },
+      {
+        request: "accounts",
+        column: "identityProvider",
+        label: "related.IdentityProviderDetails.Accounts"
+      },
+      {
+        request: "clientNetworks",
+        column: "identityProvider",
+        label: "related.IdentityProviderDetails.ClientNetworks"
       },
       {
         request: "identityProviders",

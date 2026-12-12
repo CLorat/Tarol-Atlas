@@ -867,3 +867,21 @@ test ProviderKeptWhileSystemsSignInThroughIt {
   when RetireIdentityProvider on adfs by erik
   then state Retired of adfs
 }
+
+/// An account is in an identity provider, when it is created and when it is changed (D-33).
+test AccountInAnIdentityProvider {
+  given RegisterIdentityProvider { name <- "AD corp" kind <- ActiveDirectory cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> ad
+  given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
+  given CreateAccount { name <- "svc-shop-api" kind <- Service identityProvider <- ad } by erik -> svc
+  when ChangeAccount { kind <- Service identityProvider <- entra } on svc by erik
+  then emits Account.Changed { identityProvider <- entra }
+}
+
+/// A client network's clients sign in with an identity provider, which asks for their second factor (D-33).
+test ClientNetworkSignsInThroughAProvider {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given AddSegment { name <- "FRA DMZ" trust <- Dmz cidrs <- [] } by erik -> dmz
+  given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
+  when AddClientNetwork { name <- "Field staff" trust <- Internal pool <- [] site <- fra segment <- dmz mfa <- true identityProvider <- entra reachesSegments <- [] reachesSystems <- [] } by erik
+  then emits ClientNetwork.Added { identityProvider <- entra }
+}
