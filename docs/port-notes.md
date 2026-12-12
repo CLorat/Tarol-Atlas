@@ -111,3 +111,4 @@ The catalogue's map (`catalogue/ui/src/lib/map/`) is its own diagram (O-7 b), bu
 | colour by kind or C, I or A | colour by lifecycle, kind, C, I or A, as a stripe with a legend | the catalogue has lifecycles; a stripe keeps the text readable |
 | large-graph switch at 600 edges | at 150 arrows (`LARGE_ARROWS`) | measured in Chromium on nested systems: network simplex 113 ms at 121 arrows, 496 ms at 277, 2.9 s at 429; the fast settings 237 ms at 429 (`docs/adr/005/layout-chromium.txt`) |
 | findings and risks on the boxes | none | catalogue D-22 |
+| several systems at once: the Systems panel toggles systems into `SystemFilter.only` | a list's filters take several values each (M3): System, Kind, C/I/A …, OR within a filter, AND across; "Show on map" lights the systems of exactly the rows the list shows (tarol-components' `listRows`) | one way to choose for every list, and the map follows the list instead of a filter of its own |

@@ -168,6 +168,8 @@ Promise<placed>`), wheel zoom and drag pan, dim/highlight and SVG export. Two op
 2. **One query bar**: `kind:database,share c:very-high system:ERP "nightly"`. It completes facet keys and values, and it
    syncs both ways with the chips. Free text searches the row's columns as today.
 3. **The state in the URL**: `#/components?kind=Database,FileShare&c=VeryHigh&q=nightly&sort=name`, so a view is a link.
+   (Built in M2 before the hash, `?list=components&kind=Database#/components`; M3 writes several values as repeated keys,
+   `kind=Database&kind=Share`, not a comma list: an owner's or a system's name may hold a comma.)
    *Built in M2 before the hash instead* (`?list=components&kind=Database&q=nightly#/components`): ScreenApp's router reads
    the whole hash as the route's path, so a query there matches no route [verified by reading] (Tarol-Svelte suggestion 24).
 4. **Saved views**: a name for a query, sort and tab. At first per browser (`localStorage`); shared views are a
@@ -191,7 +193,7 @@ Each step is one PR. CI and the test site deploy after every merge, and every st
 |---|---|---|---|
 | M1 | Atlas's tokens and palettes in the catalogue (§2); screenshots retaken | – | `catalogue.atlas.lorat.eu` looks like Atlas; nothing else changes |
 | M2 | List state in the URL; "Show on map" highlights a list's rows on today's map; upstream suggestions for §4 and §3 written | – | new hash query parameters; old links still work |
-| M3 | Facet chips with counts, the query bar, multi-value filters | Tarol-Svelte release with §4's items | – |
+| M3 | Facet chips with counts, the query bar, multi-value filters (**done**, on tarol-svelte 0.1.0-preview.25) | Tarol-Svelte release with §4's items | – |
 | M4 | V1 landscape map on ELK in a worker (systems as containers), isolate, show only, colour by: the app's own diagram component (O-7 b) | – | `#/map` changes; the worker chunk is added; the Chromium layout time is measured on the seed and on 300 components |
 | M5 | V2 system context and V3 dependencies on the same engine; `connections.ts` deleted | M4 | – |
 | M6 | Saved views per browser; shared views as a model aggregate if O-8 says so | M3 | – |
