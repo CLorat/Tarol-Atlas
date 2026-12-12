@@ -60,6 +60,7 @@ const snapshot: Snapshot = {
         site('ber', 'Office', { name: 'Berlin office', state: 'Closed' }),
     ],
     clientNetworks: [],
+    identityProviders: [],
     maintenanceWindows: [],
     segments: [],
     siteConnections: [

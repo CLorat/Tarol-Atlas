@@ -57,6 +57,16 @@
     { "name": "Hamburg warehouse", "kind": "Office", "location": "Hamburg, Am Hafen 12", "owner": "Logistics IT", "description": "The central warehouse: its scanners and their gateway." },
     { "name": "Munich office", "kind": "Office", "location": "Munich, Leopoldstraße 40", "owner": "Workplace IT", "description": "Head office and sales." }
   ],
+  "identity-providers": [
+    { "name": "AD corp", "kind": "ActiveDirectory", "domain": "corp.example.com", "site": "Frankfurt DC", "mfa": false, "owner": "IT Operations",
+      "description": "The forest every employee and every service account is in; two domain controllers in Frankfurt." },
+    { "name": "Entra ID", "kind": "EntraId", "domain": "example.onmicrosoft.com", "cloud": true, "mfa": true, "synced-from": ["AD corp"], "trusts": ["AD corp"],
+      "owner": "Workplace IT", "description": "The Microsoft 365 tenant: users and groups synchronised from AD corp by Entra Connect, sign-in federated to AD corp; conditional access asks every user for a second factor." },
+    { "name": "Customer login", "kind": "OtherIdp", "product": "Keycloak 24", "domain": "https://login.example.com/realms/customers", "site": "Frankfurt DC", "mfa": false,
+      "owner": "E-Commerce", "description": "The webshop's customer accounts: self-registration, social login optional, a second factor only if the customer turns it on." },
+    { "name": "Archive users", "kind": "Local", "mfa": false, "owner": "Finance IT", "description": "The document archive's own user table: user name and password, kept by hand." },
+    { "name": "ERP users", "kind": "Local", "mfa": false, "owner": "Finance IT", "description": "The ERP's own user store from before the Entra ID roll-out; Nordwerk's support staff sign in here too." }
+  ],
   "segments": [
     { "name": "FRA DMZ", "trust": "Dmz", "vlan": 110, "cidrs": ["10.10.110.0/24"], "site": "Frankfurt DC", "owner": "Network Team", "description": "Behind the perimeter firewall: the web front ends." },
     { "name": "FRA Application", "trust": "Internal", "vlan": 120, "cidrs": ["10.10.120.0/24"], "site": "Frankfurt DC", "owner": "Network Team" },

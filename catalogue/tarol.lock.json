@@ -684,6 +684,135 @@
         }
       ]
     },
+    "Landscape/identity_provider.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "product",
+          "type": "IdentityProduct?",
+          "pii": false
+        },
+        {
+          "name": "domain",
+          "type": "IdentityDomain?",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "cloud",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/identity_provider.federation_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "syncedFrom",
+          "type": "List<IdentityProvider>",
+          "pii": false
+        },
+        {
+          "name": "trusts",
+          "type": "List<IdentityProvider>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/identity_provider.registered": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "IdentityProviderName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "IdentityProviderKind",
+          "pii": false
+        },
+        {
+          "name": "product",
+          "type": "IdentityProduct?",
+          "pii": false
+        },
+        {
+          "name": "domain",
+          "type": "IdentityDomain?",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "cloud",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "syncedFrom",
+          "type": "List<IdentityProvider>",
+          "pii": false
+        },
+        {
+          "name": "trusts",
+          "type": "List<IdentityProvider>",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/identity_provider.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "IdentityProviderName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/identity_provider.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/interface.exposure_set": {
       "version": 1,
       "fields": [
@@ -1975,6 +2104,74 @@
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
+        }
+      ]
+    },
+    "Landscape/IdentityProviders": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "IdentityProviderName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "IdentityProviderKind",
+          "pii": false
+        },
+        {
+          "name": "product",
+          "type": "IdentityProduct?",
+          "pii": false
+        },
+        {
+          "name": "domain",
+          "type": "IdentityDomain?",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "cloud",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "syncedFrom",
+          "type": "List<IdentityProvider>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "trusts",
+          "type": "List<IdentityProvider>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "IdentityProviderState",
+          "pii": false
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
         }
       ]
     },

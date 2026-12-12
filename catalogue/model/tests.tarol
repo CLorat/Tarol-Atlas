@@ -754,3 +754,45 @@ test ActiveHostKeepsPatchWindow {
   when AddMaintenanceWindow { name <- "tuesday NIGHT" frequency <- Weekly weekday <- Tuesday start <- "23:00" hours <- 2 timeZone <- "UTC" } by erik
   then ok
 }
+/// An identity provider: an AD forest at a site, an Entra tenant in the cloud that takes its users from it (D-29).
+test IdentityProviderRunsAtASiteOrInTheCloud {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given RegisterIdentityProvider { name <- "AD corp" kind <- ActiveDirectory domain <- "corp.example.com" site <- fra cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> ad
+  when RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [ad] trusts <- [] } by erik
+  then emits IdentityProvider.Registered { kind <- EntraId }
+}
+
+/// A cloud service is at no site of the landscape, when it is registered and when it is changed (D-29).
+test NoCloudIdentityProviderAtASite {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  when RegisterIdentityProvider { name <- "Okta" kind <- OtherIdp site <- fra cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik
+  then error CloudAtSite
+  given RegisterIdentityProvider { name <- "Okta" kind <- OtherIdp cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> okta
+  when ChangeIdentityProvider { site <- fra cloud <- true mfa <- true } on okta by erik
+  then error CloudAtSite
+  when ChangeIdentityProvider { site <- fra cloud <- false mfa <- true } on okta by erik
+  then emits IdentityProvider.Changed { site <- fra }
+}
+
+/// An identity provider's name is unique until it is retired; a retired one is frozen (D-29, D-13).
+test IdentityProviderNameIsUniqueUntilRetired {
+  given RegisterIdentityProvider { name <- "Archive users" kind <- Local cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> old
+  when RegisterIdentityProvider { name <- "ARCHIVE USERS" kind <- Local cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik
+  then error IdentityProvider.NameTaken
+  given RetireIdentityProvider on old by erik
+  when SetIdentityProviderFederation { syncedFrom <- [] trusts <- [] } on old by erik
+  then error IdentityProviderRetired
+  when RegisterIdentityProvider { name <- "Archive users" kind <- Local cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik
+  then ok
+}
+
+/// A provider names the providers it takes users from and those it trusts (D-29).
+test IdentityProviderFederation {
+  given RegisterIdentityProvider { name <- "AD corp" kind <- ActiveDirectory cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> ad
+  given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
+  given RegisterIdentityProvider { name <- "Customer login" kind <- OtherIdp cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> customers
+  when SetIdentityProviderFederation { syncedFrom <- [ad] trusts <- [] } on entra by erik
+  then emits FederationSet
+  when SetIdentityProviderFederation { syncedFrom <- [] trusts <- [entra] } on customers by erik
+  then emits FederationSet
+}

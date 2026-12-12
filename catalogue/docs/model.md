@@ -20,6 +20,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **SiteConnection** (D-24) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
 | **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
+| **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen) | Register, Rename, Change, SetFederation, Retire |
 | **MaintenanceWindow** (D-32, shown as "Patch window") | name (unique, released when retired), frequency (weekly, monthly, quarterly), weekday, week of the month?, days after?, start, hours, time zone, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostPatchWindow, ClearHostPatchWindow |
 
 A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
@@ -485,6 +486,29 @@ system's supporting vendors, a certificate's components) are not checked: `[Read
 `sourceName`, `sourceSystem` (a copy of the component list's copy), `targetName`, `targetSystem`; a rename re-copies them in
 the same batch **[verified: renaming CRM shows "CRM Online" on its components' rows]**. The browser still derives most rows
 from its snapshot, because protection inheritance needs the whole graph; the Links list uses the copies.
+
+**D-29 An identity provider is its own item** (owner, 2026-12-12, ADR-006 §2.6 E-24, P-10: "at the end of the day we run
+applications, so everything we do should support those"). The model said nothing about how people sign in: an account's
+directory was free text. The first of three steps:
+* **An identity provider** is an Active Directory (forest or domain), an Entra ID tenant, another IdP (Keycloak, Okta,
+  Zitadel, ADFS: the product is text) or an application's own user store (kind "local"). Its kind is fixed (an AD doesn't
+  become a user store; a new kind is a new item); its name is unique until it is retired, then it is history and frozen.
+* **Where it runs:** a site (D-24), or the cloud (a service its vendor runs, at no site); both at once is refused
+  (`IdentityProvider.CloudAtSite`). That the site is open is not checked: an optional reference's state can't be read
+  (Tarol-Language suggestion 1). An application's own store has neither: it runs where its system runs.
+* **MFA:** whether every sign-in through it asks for a second factor (Entra's conditional access, yes; AD, no).
+* **Federation:** the providers it takes its users from (synchronised: Entra Connect from AD) and those whose sign-ins it
+  accepts (trusts: Entra federated to ADFS on AD, an IdP trusting Entra), as two lists of providers. Their ids are not checked
+  (a list of references can't be read), nor that a provider names itself (a guard can't name its own aggregate's id:
+  Tarol-Language suggestion 10). A provider's page lists the providers that take their users from it and those that trust
+  it, so what fails with it starts on its page; the Identity providers list shows both directions as columns.
+* The model's tab "Own user stores" is the first answer to "which applications still have their own passwords?"; step 2
+  (how users sign in to each system) makes it per system.
+Tests: `IdentityProviderRunsAtASiteOrInTheCloud`, `NoCloudIdentityProviderAtASite`, `IdentityProviderNameIsUniqueUntilRetired`,
+`IdentityProviderFederation`; the guard (in either command), the frozen state and the name's release failed them once when
+reversed or removed **[verified]**. The seed has five: AD corp (Frankfurt DC), Entra ID (cloud, MFA, synchronised from and
+federated to AD corp), Customer login (Keycloak 24 in Frankfurt, for the webshop's customers), and the own user stores of the
+document archive and the ERP.
 
 ## Upstream requests (`upstream/`)
 

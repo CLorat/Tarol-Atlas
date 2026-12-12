@@ -151,6 +151,11 @@
         snapshot={s}
         file="remote-access"
     />{/snippet}
+{#snippet identityProviderList(s: Snapshot)}<LandscapeList
+        definition={lists.identityProviders}
+        snapshot={s}
+        file="identity-providers"
+    />{/snippet}
 {#snippet vendorList(s: Snapshot)}<LandscapeList definition={lists.vendors} snapshot={s} file="vendors" />{/snippet}
 {#snippet storeList(s: Snapshot)}<LandscapeList
         definition={lists.stores}
@@ -169,6 +174,7 @@
 {#snippet siteConnections()}{@render list(siteConnectionList, 'siteConnections')}{/snippet}
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
+{#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
 {#snippet exposedList(s: Snapshot)}<LandscapeList definition={lists.exposed} snapshot={s} file="exposed" />{/snippet}
 {#snippet exposed()}{@render list(exposedList)}{/snippet}
@@ -297,6 +303,7 @@
 {#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
+{#snippet identityProvidersIcon()}<NavIcon name="IdentityProvidersScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -331,6 +338,7 @@
         siteConnections,
         segments,
         clientNetworks,
+        identityProviders,
         maintenanceWindows: patchWindows,
     }}
     inputs={{
@@ -355,6 +363,7 @@
         SiteConnectionsScreen: siteConnectionsIcon,
         SegmentsScreen: segmentsIcon,
         ClientNetworksScreen: clientNetworksIcon,
+        IdentityProvidersScreen: identityProvidersIcon,
     }}
 >
     {#snippet nav()}

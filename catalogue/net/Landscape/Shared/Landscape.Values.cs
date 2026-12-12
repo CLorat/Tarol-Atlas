@@ -55,6 +55,10 @@ public enum RecoveryObjective { Minutes15, Hour1, Hours4, Hours8, Day1, Days3, W
 [JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
 public enum HostKind { Physical, Virtual, Cloud, Appliance }
 
+/// <summary>What an identity provider is (D-29).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<IdentityProviderKind>))]
+public enum IdentityProviderKind { ActiveDirectory, EntraId, OtherIdp, Local }
+
 /// <summary>How often a window comes (D-32). Quarterly: in January, April, July and October.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<WindowFrequency>))]
 public enum WindowFrequency { Weekly, Monthly, Quarterly }

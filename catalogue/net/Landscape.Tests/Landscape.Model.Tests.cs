@@ -1558,4 +1558,83 @@ public sealed class LandscapeModelTests
         var outcome9 = await test.When(new AddMaintenanceWindow(new WindowName("tuesday NIGHT"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("23:00"), new WindowHours(2), new TimeZoneName("UTC"), Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome9.Result.IsSuccess, $"{outcome9.Result}");
     }
+
+    /// <summary>An identity provider: an AD forest at a site, an Entra tenant in the cloud that takes its users from it (D-29).</summary>
+    [Fact]
+    public async Task IdentityProviderRunsAtASiteOrInTheCloud()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(fra, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, new IdentityDomain("corp.example.com"), false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
+        var ad = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { ad }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var identityProvider = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
+        var registered3 = Assert.Single(outcome3.Events.OfType<IdentityProvider.Registered>());
+        Assert.Equal(IdentityProviderKind.EntraId, registered3.Kind);
+    }
+
+    /// <summary>A cloud service is at no site of the landscape, when it is registered and when it is changed (D-29).</summary>
+    [Fact]
+    public async Task NoCloudIdentityProviderAtASite()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(fra, new IdentityProviderName("Okta"), IdentityProviderKind.OtherIdp, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error CloudAtSite");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == IdentityProviderErrors.CloudAtSite);
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Okta"), IdentityProviderKind.OtherIdp, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
+        var okta = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ChangeIdentityProvider(okta, fra, Option.None, Option.None, true, true, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error CloudAtSite");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == IdentityProviderErrors.CloudAtSite);
+        var outcome5 = await test.When(new ChangeIdentityProvider(okta, fra, Option.None, Option.None, false, true, Option.None, Option.None), Actor.User("erik"));
+        var changed5 = Assert.Single(outcome5.Events.OfType<IdentityProvider.Changed>());
+        Assert.Equal(fra, changed5.Site);
+    }
+
+    /// <summary>An identity provider's name is unique until it is retired; a retired one is frozen (D-29, D-13).</summary>
+    [Fact]
+    public async Task IdentityProviderNameIsUniqueUntilRetired()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Archive users"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome1.Result}");
+        var old = (Id<IdentityProvider>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("ARCHIVE USERS"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(IdentityProviderErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+        var outcome3 = await test.When(new RetireIdentityProvider(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireIdentityProvider: {outcome3.Result}");
+        var outcome4 = await test.When(new SetIdentityProviderFederation(old, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error IdentityProviderRetired");
+        Assert.Equal(IdentityProviderErrors.IdentityProviderRetired, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Archive users"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"{outcome5.Result}");
+    }
+
+    /// <summary>A provider names the providers it takes users from and those it trusts (D-29).</summary>
+    [Fact]
+    public async Task IdentityProviderFederation()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome1.Result}");
+        var ad = (Id<IdentityProvider>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
+        var entra = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Customer login"), IdentityProviderKind.OtherIdp, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
+        var customers = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetIdentityProviderFederation(entra, new Id<IdentityProvider>[] { ad }, new Id<IdentityProvider>[] { }), Actor.User("erik"));
+        var federationSet4 = Assert.Single(outcome4.Events.OfType<IdentityProvider.FederationSet>());
+        var outcome5 = await test.When(new SetIdentityProviderFederation(customers, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { entra }), Actor.User("erik"));
+        var federationSet5 = Assert.Single(outcome5.Events.OfType<IdentityProvider.FederationSet>());
+    }
 }
