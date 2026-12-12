@@ -938,3 +938,38 @@ test RetiredRegimeIsFrozen {
   when RenameRegime { name <- "NIS-2" } on nis2 by erik
   then error ComplianceRegime.RegimeRetired
 }
+
+/// A category's retention is set once, changed, cleared, and set again; a recorded one is changed, not set (D-37).
+test SystemKeepsDataForAPeriod {
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> crm
+  given SetDataRetention { system <- crm category <- PersonalData kind <- Fixed months <- 36 basis <- "Contract plus limitation" deletion <- Automatic } by erik -> kept
+  when SetDataRetention { system <- crm category <- PersonalData kind <- Fixed months <- 12 deletion <- Automatic } by erik
+  then error "DataRetentionState.NotAllowed"
+  when ChangeDataRetention { system <- crm category <- PersonalData kind <- UntilPurposeEnds note <- "Until the customer account is closed" deletion <- Manual } by erik
+  then emits DataRetention.Changed { kind <- UntilPurposeEnds }
+  when ClearDataRetention { system <- crm category <- PersonalData } by erik
+  then state Cleared of kept
+  when ChangeDataRetention { system <- crm category <- PersonalData kind <- Fixed months <- 6 deletion <- Manual } by erik
+  then error NotRecorded
+  when ClearDataRetention { system <- crm category <- PersonalData } by erik
+  then error "DataRetentionState.NotAllowed"
+  when SetDataRetention { system <- crm category <- PersonalData kind <- Fixed months <- 24 deletion <- Automatic } by erik
+  then state Recorded of kept
+}
+
+/// A fixed period needs its months, "until the purpose ends" a note (D-37).
+test RetentionNeedsItsPeriod {
+  given PlanSystem { name <- "HR" confidentiality <- VeryHigh integrity <- High availability <- Normal environment <- Production } by erik -> hr
+  when SetDataRetention { system <- hr category <- SpecialPersonalData kind <- Fixed deletion <- Manual } by erik
+  then error MonthsNeeded
+  when SetDataRetention { system <- hr category <- SpecialPersonalData kind <- UntilPurposeEnds deletion <- Manual } by erik
+  then error PurposeNoteNeeded
+}
+
+/// A retired system's retention doesn't change (D-37).
+test RetiredSystemKeepsRetention {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> intranet
+  given RetireSystem on intranet by erik
+  when SetDataRetention { system <- intranet category <- Credentials kind <- Fixed months <- 1 deletion <- Automatic } by erik
+  then error DataRetention.SystemRetired
+}

@@ -564,6 +564,85 @@
         }
       ]
     },
+    "Landscape/data_retention.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "RetentionKind",
+          "pii": false
+        },
+        {
+          "name": "months",
+          "type": "RetentionMonths?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "RetentionBasis?",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "RetentionNote?",
+          "pii": false
+        },
+        {
+          "name": "deletion",
+          "type": "Deletion",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/data_retention.cleared": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/data_retention.set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "RetentionKind",
+          "pii": false
+        },
+        {
+          "name": "months",
+          "type": "RetentionMonths?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "RetentionBasis?",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "RetentionNote?",
+          "pii": false
+        },
+        {
+          "name": "deletion",
+          "type": "Deletion",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/data_retention.started": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/framework.major_added": {
       "version": 1,
       "fields": [
@@ -2610,6 +2689,57 @@
           "type": "List<SystemName>",
           "pii": false,
           "rollup": "collect Systems.name by regimes where state != Retired"
+        }
+      ]
+    },
+    "Landscape/Retentions": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "RetentionKind",
+          "pii": false
+        },
+        {
+          "name": "months",
+          "type": "RetentionMonths?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "RetentionBasis?",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "RetentionNote?",
+          "pii": false
+        },
+        {
+          "name": "deletion",
+          "type": "Deletion",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DataRetentionState",
+          "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from Systems"
         }
       ]
     },

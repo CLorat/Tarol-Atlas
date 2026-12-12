@@ -88,6 +88,14 @@ public enum Weekday { Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Su
 [JsonConverter(typeof(JsonStringEnumConverter<MonthWeek>))]
 public enum MonthWeek { First, Second, Third, Fourth, Last }
 
+/// <summary>How long a system keeps one category of its data (D-37): a number of months, or until the purpose ends.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RetentionKind>))]
+public enum RetentionKind { Fixed, UntilPurposeEnds }
+
+/// <summary>How data is deleted when its retention ends (D-37).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Deletion>))]
+public enum Deletion { Automatic, Manual, NotDeleted }
+
 /// <summary>How far a segment is trusted, lowest first (D-25): a link from a lower to a higher level crosses into higher trust.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<TrustLevel>))]
 public enum TrustLevel { Untrusted, Dmz, Internal, Restricted }

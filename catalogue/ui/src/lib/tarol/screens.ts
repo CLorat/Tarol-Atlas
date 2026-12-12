@@ -1302,6 +1302,20 @@ export const screens = [
         request: "regimeDetails",
         aggregate: "ComplianceRegime",
         route: "/regimes/:id"
+      },
+      {
+        kind: "list",
+        operation: "Retentions",
+        request: "retentions",
+        aggregate: "DataRetention",
+        route: "/regimes/retentions"
+      },
+      {
+        kind: "view",
+        operation: "DataRetentionDetails",
+        request: "dataRetentionDetails",
+        aggregate: "DataRetention",
+        route: "/regimes/data-retention-details/:id"
       }
     ],
     actions: [
@@ -1332,6 +1346,27 @@ export const screens = [
         label: "command.RetireRegime",
         aggregate: "ComplianceRegime",
         kind: "change"
+      },
+      {
+        operation: "SetDataRetention",
+        request: "setDataRetention",
+        label: "command.SetDataRetention",
+        aggregate: "DataRetention",
+        kind: "create"
+      },
+      {
+        operation: "ChangeDataRetention",
+        request: "changeDataRetention",
+        label: "command.ChangeDataRetention",
+        aggregate: "DataRetention",
+        kind: "create"
+      },
+      {
+        operation: "ClearDataRetention",
+        request: "clearDataRetention",
+        label: "command.ClearDataRetention",
+        aggregate: "DataRetention",
+        kind: "create"
       }
     ],
     roles: [
@@ -1563,6 +1598,13 @@ export const reads = {
       hostName: "host",
       systemName: "system",
       systemState: "system"
+    }
+  },
+  dataRetentionDetails: {
+    kind: "view",
+    aggregate: "DataRetention",
+    references: {
+      system: "SoftwareSystem"
     }
   },
   frameworkDetails: {
@@ -1859,6 +1901,27 @@ export const reads = {
       "systems"
     ]
   },
+  retentions: {
+    kind: "list",
+    aggregate: "DataRetention",
+    columns: [
+      "system",
+      "systemName",
+      "category",
+      "kind",
+      "months",
+      "basis",
+      "note",
+      "deletion",
+      "state"
+    ],
+    references: {
+      system: "SoftwareSystem"
+    },
+    copies: {
+      systemName: "system"
+    }
+  },
   segmentDetails: {
     kind: "view",
     aggregate: "Segment",
@@ -2149,6 +2212,10 @@ export const pickers = {
   Component: {
     list: "components",
     label: "name"
+  },
+  DataRetention: {
+    list: "retentions",
+    label: "systemName"
   },
   Framework: {
     list: "frameworks",

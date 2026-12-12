@@ -21,6 +21,8 @@ export type ClientNetworkId = Id<'ClientNetwork'>;
 export type ComplianceRegimeId = Id<'ComplianceRegime'>;
 /** The id of a Component (a UUID string). */
 export type ComponentId = Id<'Component'>;
+/** The id of a DataRetention (a UUID string). */
+export type DataRetentionId = Id<'DataRetention'>;
 /** The id of a Framework (a UUID string). */
 export type FrameworkId = Id<'Framework'>;
 /** The id of a Host (a UUID string). */
@@ -300,6 +302,16 @@ export interface ChangeComponentKind {
   kind: ComponentKind;
 }
 
+export interface ChangeDataRetention {
+  system: IdOfSoftwareSystem;
+  category: DataCategory;
+  kind: RetentionKind;
+  months: RetentionMonths | null;
+  basis: RetentionBasis | null;
+  note: RetentionNote | null;
+  deletion: Deletion;
+}
+
 export interface ChangeHost {
   operatingSystem: IdOfFramework | null;
   kind: HostKind;
@@ -412,6 +424,11 @@ export interface ClassifySystem {
 }
 
 export type ClearComponentHost = object;
+
+export interface ClearDataRetention {
+  system: IdOfSoftwareSystem;
+  category: DataCategory;
+}
 
 export type ClearHostPatchWindow = object;
 
@@ -535,11 +552,27 @@ export type DataCategory = "PersonalData" | "SpecialPersonalData" | "MinorsData"
 
 export type DataClassification = "Public" | "Internal" | "Confidential" | "StrictlyConfidential";
 
+export interface DataRetentionDetails {
+  id: string;
+  system: IdOfSoftwareSystem;
+  category: DataCategory;
+  kind: RetentionKind;
+  months: RetentionMonths | null;
+  basis: RetentionBasis | null;
+  note: RetentionNote | null;
+  deletion: Deletion;
+  state: DataRetentionState;
+}
+
+export type DataRetentionState = "New" | "Recorded" | "Cleared";
+
 export type DayOffset = number;
 
 export type DecommissionComponent = object;
 
 export type DecommissionHost = object;
+
+export type Deletion = "Automatic" | "Manual" | "NotDeleted";
 
 export interface DescribeComponent {
   description: Description | null;
@@ -1028,6 +1061,27 @@ export type Renewal = "Manual" | "Automatic";
 
 export type ResumeVendor = object;
 
+export type RetentionBasis = string;
+
+export type RetentionKind = "Fixed" | "UntilPurposeEnds";
+
+export type RetentionMonths = number;
+
+export type RetentionNote = string;
+
+export interface RetentionsRow {
+  id: string;
+  system: string;
+  category: DataCategory;
+  kind: RetentionKind;
+  months: number | null;
+  basis: string | null;
+  note: string | null;
+  deletion: Deletion;
+  state: DataRetentionState;
+  systemName?: string;
+}
+
 export type RetireClientNetwork = object;
 
 export type RetireIdentityProvider = object;
@@ -1100,6 +1154,16 @@ export interface SetComponentVendor {
 
 export interface SetDataProcessingAgreement {
   dpa: boolean;
+}
+
+export interface SetDataRetention {
+  system: IdOfSoftwareSystem;
+  category: DataCategory;
+  kind: RetentionKind;
+  months: RetentionMonths | null;
+  basis: RetentionBasis | null;
+  note: RetentionNote | null;
+  deletion: Deletion;
 }
 
 export interface SetEndOfSupport {
@@ -1526,6 +1590,12 @@ export type ChangeComponentKindCode = "Auth.Forbidden" | "Component.ComponentDec
 /** The input of ChangeComponentKind. */
 export type ChangeComponentKindInput = { readonly component: ComponentId } & ChangeComponentKind;
 
+/** The codes ChangeDataRetention answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeDataRetentionCode = "Auth.Forbidden" | "DataRetention.MonthsNeeded" | "DataRetention.NotFound" | "DataRetention.NotRecorded" | "DataRetention.PurposeNoteNeeded" | "DataRetention.SystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+
+/** The input of ChangeDataRetention. */
+export type ChangeDataRetentionInput = ChangeDataRetention;
+
 /** The codes ChangeHost answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeHostCode = "Auth.Forbidden" | "Framework.NotFound" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Host.OsVersionWithoutOs" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1615,6 +1685,12 @@ export type ClearComponentHostCode = "Auth.Forbidden" | "Component.ComponentDeco
 
 /** The input of ClearComponentHost. */
 export type ClearComponentHostInput = { readonly component: ComponentId } & ClearComponentHost;
+
+/** The codes ClearDataRetention answers with, as the backend declares them (x-tarol-errors). */
+export type ClearDataRetentionCode = "Auth.Forbidden" | "DataRetention.NotFound" | "DataRetentionState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClearDataRetention. */
+export type ClearDataRetentionInput = ClearDataRetention;
 
 /** The codes ClearHostPatchWindow answers with, as the backend declares them (x-tarol-errors). */
 export type ClearHostPatchWindowCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -1711,6 +1787,9 @@ export type CreateAccountCode = "Account.NameTaken" | "Auth.Forbidden" | "Idempo
 
 /** The input of CreateAccount. */
 export type CreateAccountInput = CreateAccount;
+
+/** The codes DataRetentionDetails answers with, as the backend declares them (x-tarol-errors). */
+export type DataRetentionDetailsCode = "Auth.Forbidden" | "DataRetention.NotFound";
 
 /** The codes DecommissionComponent answers with, as the backend declares them (x-tarol-errors). */
 export type DecommissionComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "ComponentState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2146,6 +2225,31 @@ export type ResumeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 /** The input of ResumeVendor. */
 export type ResumeVendorInput = { readonly vendor: VendorId } & ResumeVendor;
 
+/** The codes Retentions answers with, as the backend declares them (x-tarol-errors). */
+export type RetentionsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Retentions. */
+export type RetentionsQuery = {
+  /** Equal to the row's system; absent: any */
+  readonly system?: string | undefined;
+  /** Equal to the row's category; absent: any */
+  readonly category?: "PersonalData" | "SpecialPersonalData" | "MinorsData" | "FinancialData" | "PaymentCardData" | "Credentials" | "TradeSecrets" | undefined;
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Fixed" | "UntilPurposeEnds" | undefined;
+  /** Equal to the row's deletion; absent: any */
+  readonly deletion?: "Automatic" | "Manual" | "NotDeleted" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "New" | "Recorded" | "Cleared" | undefined;
+  /** The order (default SystemName); the id breaks ties */
+  readonly sort?: "SystemName" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes RetireClientNetwork answers with, as the backend declares them (x-tarol-errors). */
 export type RetireClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "ClientNetworkState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2241,6 +2345,12 @@ export type SetDataProcessingAgreementCode = "Auth.Forbidden" | "Idempotency.Dup
 
 /** The input of SetDataProcessingAgreement. */
 export type SetDataProcessingAgreementInput = { readonly vendor: VendorId } & SetDataProcessingAgreement;
+
+/** The codes SetDataRetention answers with, as the backend declares them (x-tarol-errors). */
+export type SetDataRetentionCode = "Auth.Forbidden" | "DataRetention.MonthsNeeded" | "DataRetention.PurposeNoteNeeded" | "DataRetention.SystemRetired" | "DataRetentionState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+
+/** The input of SetDataRetention. */
+export type SetDataRetentionInput = SetDataRetention;
 
 /** The codes SetEndOfSupport answers with, as the backend declares them (x-tarol-errors). */
 export type SetEndOfSupportCode = "Auth.Forbidden" | "Framework.NameTaken" | "Framework.NotFound" | "Framework.UnknownMajor" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2536,6 +2646,8 @@ export const shapes = {
     Credential: ["Password", "Secret", "Certificate", "Keytab", "ManagedIdentity"],
     DataCategory: ["PersonalData", "SpecialPersonalData", "MinorsData", "FinancialData", "PaymentCardData", "Credentials", "TradeSecrets"],
     DataClassification: ["Public", "Internal", "Confidential", "StrictlyConfidential"],
+    DataRetentionState: ["New", "Recorded", "Cleared"],
+    Deletion: ["Automatic", "Manual", "NotDeleted"],
     EnvironmentKind: ["Production", "QaTest", "Development"],
     Exposure: ["Internet", "Partners", "Internal"],
     FrameworkCategory: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
@@ -2552,6 +2664,7 @@ export const shapes = {
     Provisioning: ["Scim", "DirectoryGroups", "SelfService", "Manual"],
     RecoveryObjective: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
     Renewal: ["Manual", "Automatic"],
+    RetentionKind: ["Fixed", "UntilPurposeEnds"],
     SegmentState: ["Active", "Retired"],
     SignInProtocol: ["Oidc", "Saml", "Kerberos", "LdapBind", "LocalPassword"],
     SignInState: ["Active", "Removed"],
@@ -3115,6 +3228,40 @@ export const shapes = {
         },
       },
     },
+    changeDataRetention: {
+      kind: "change",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        category: {
+          type: "enum",
+          enum: "DataCategory",
+        },
+        kind: {
+          type: "enum",
+          enum: "RetentionKind",
+        },
+        months: {
+          type: "integer",
+          nullable: true,
+        },
+        basis: {
+          type: "text",
+          nullable: true,
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        deletion: {
+          type: "enum",
+          enum: "Deletion",
+        },
+      },
+    },
     changeHost: {
       kind: "change",
       params: {
@@ -3546,6 +3693,20 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    clearDataRetention: {
+      kind: "change",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        category: {
+          type: "enum",
+          enum: "DataCategory",
+        },
+      },
     },
     clearHostPatchWindow: {
       kind: "change",
@@ -4495,6 +4656,40 @@ export const shapes = {
         },
       },
     },
+    setDataRetention: {
+      kind: "change",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        category: {
+          type: "enum",
+          enum: "DataCategory",
+        },
+        kind: {
+          type: "enum",
+          enum: "RetentionKind",
+        },
+        months: {
+          type: "integer",
+          nullable: true,
+        },
+        basis: {
+          type: "text",
+          nullable: true,
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        deletion: {
+          type: "enum",
+          enum: "Deletion",
+        },
+      },
+    },
     setEndOfSupport: {
       kind: "change",
       params: {
@@ -5389,6 +5584,52 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    dataRetentionDetails: {
+      kind: "view",
+      params: {
+        dataRetention: {
+          type: "id",
+          id: "DataRetention",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        category: {
+          type: "enum",
+          enum: "DataCategory",
+        },
+        kind: {
+          type: "enum",
+          enum: "RetentionKind",
+        },
+        months: {
+          type: "integer",
+          nullable: true,
+        },
+        basis: {
+          type: "text",
+          nullable: true,
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        deletion: {
+          type: "enum",
+          enum: "Deletion",
+        },
+        state: {
+          type: "enum",
+          enum: "DataRetentionState",
+        },
+      },
+    },
     frameworkDetails: {
       kind: "view",
       params: {
@@ -6272,6 +6513,77 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+    },
+    retentions: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "uuid",
+        },
+        category: {
+          type: "enum",
+          enum: "DataCategory",
+        },
+        kind: {
+          type: "enum",
+          enum: "RetentionKind",
+        },
+        months: {
+          type: "integer",
+          nullable: true,
+        },
+        basis: {
+          type: "text",
+          nullable: true,
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        deletion: {
+          type: "enum",
+          enum: "Deletion",
+        },
+        state: {
+          type: "enum",
+          enum: "DataRetentionState",
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        system: {
+          type: "uuid",
+          optional: true,
+        },
+        category: {
+          type: "enum",
+          values: ["PersonalData", "SpecialPersonalData", "MinorsData", "FinancialData", "PaymentCardData", "Credentials", "TradeSecrets"],
+          optional: true,
+        },
+        kind: {
+          type: "enum",
+          values: ["Fixed", "UntilPurposeEnds"],
+          optional: true,
+        },
+        deletion: {
+          type: "enum",
+          values: ["Automatic", "Manual", "NotDeleted"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["New", "Recorded", "Cleared"],
+          optional: true,
+        },
+      },
+      sort: ["SystemName"],
     },
     segmentDetails: {
       kind: "view",
@@ -7352,6 +7664,8 @@ export const requests = {
   changeClientNetwork: ({ clientNetwork, ...body }: ChangeClientNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/change-client-network`, body }),
   /** POST /api/components/{component}/change-component-kind */
   changeComponentKind: ({ component, ...body }: ChangeComponentKindInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/change-component-kind`, body }),
+  /** POST /api/data-retentions/change-data-retention */
+  changeDataRetention: (body: ChangeDataRetentionInput): ChangeRequest => ({ method: 'POST', path: `/api/data-retentions/change-data-retention`, body }),
   /** POST /api/hosts/{host}/change-host */
   changeHost: ({ host, ...body }: ChangeHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/change-host`, body }),
   /** POST /api/identity-providers/{identityProvider}/change-identity-provider */
@@ -7382,6 +7696,8 @@ export const requests = {
   classifySystem: ({ softwareSystem, ...body }: ClassifySystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/classify-system`, body }),
   /** POST /api/components/{component}/clear-component-host */
   clearComponentHost: ({ component, ...body }: ClearComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/clear-component-host`, body }),
+  /** POST /api/data-retentions/clear-data-retention */
+  clearDataRetention: (body: ClearDataRetentionInput): ChangeRequest => ({ method: 'POST', path: `/api/data-retentions/clear-data-retention`, body }),
   /** POST /api/hosts/{host}/clear-host-patch-window */
   clearHostPatchWindow: ({ host, ...body }: ClearHostPatchWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/clear-host-patch-window`, body }),
   /** POST /api/hosts/{host}/clear-host-segment */
@@ -7400,6 +7716,8 @@ export const requests = {
   components: (query: ComponentsQuery = {}): ReadRequest => ({ path: `/api/components`, query }),
   /** POST /api/accounts */
   createAccount: (body: CreateAccountInput): ChangeRequest<Created<AccountId>> => ({ method: 'POST', path: `/api/accounts`, body }),
+  /** GET /api/data-retentions/{dataRetention} */
+  dataRetentionDetails: ({ dataRetention }: { readonly dataRetention: DataRetentionId }): ReadRequest => ({ path: `/api/data-retentions/${enc(dataRetention)}`, subject: dataRetention, stream: "DataRetention" }),
   /** POST /api/components/{component}/decommission-component */
   decommissionComponent: ({ component, ...body }: DecommissionComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/decommission-component`, body }),
   /** POST /api/hosts/{host}/decommission-host */
@@ -7510,6 +7828,8 @@ export const requests = {
   renewCertificate: ({ certificate, ...body }: RenewCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/renew-certificate`, body }),
   /** POST /api/vendors/{vendor}/resume-vendor */
   resumeVendor: ({ vendor, ...body }: ResumeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/resume-vendor`, body }),
+  /** GET /api/retentions */
+  retentions: (query: RetentionsQuery = {}): ReadRequest => ({ path: `/api/retentions`, query }),
   /** POST /api/client-networks/{clientNetwork}/retire-client-network */
   retireClientNetwork: ({ clientNetwork, ...body }: RetireClientNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/retire-client-network`, body }),
   /** POST /api/identity-providers/{identityProvider}/retire-identity-provider */
@@ -7538,6 +7858,8 @@ export const requests = {
   setComponentVendor: ({ component, ...body }: SetComponentVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/set-component-vendor`, body }),
   /** POST /api/vendors/{vendor}/set-data-processing-agreement */
   setDataProcessingAgreement: ({ vendor, ...body }: SetDataProcessingAgreementInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-data-processing-agreement`, body }),
+  /** POST /api/data-retentions/set-data-retention */
+  setDataRetention: (body: SetDataRetentionInput): ChangeRequest<Created<DataRetentionId> | undefined> => ({ method: 'POST', path: `/api/data-retentions/set-data-retention`, body }),
   /** POST /api/frameworks/{framework}/set-end-of-support */
   setEndOfSupport: ({ framework, ...body }: SetEndOfSupportInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/set-end-of-support`, body }),
   /** POST /api/identity-providers/{identityProvider}/set-identity-provider-federation */
@@ -7701,6 +8023,15 @@ export const rules = {
   changeComponentKind: {
     "kind": [{"rule":"Required","code":"Required"}],
   },
+  changeDataRetention: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "category": [{"rule":"Required","code":"Required"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "months": [{"rule":"Range","code":"Range","min":1,"max":1200}],
+    "basis": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "note": [{"rule":"Length","code":"Length","min":1,"max":500}],
+    "deletion": [{"rule":"Required","code":"Required"}],
+  },
   changeHost: {
     "kind": [{"rule":"Required","code":"Required"}],
     "osVersion": [{"rule":"Length","code":"Length","min":1,"max":20}],
@@ -7784,6 +8115,10 @@ export const rules = {
     "confidentiality": [{"rule":"Required","code":"Required"}],
     "integrity": [{"rule":"Required","code":"Required"}],
     "availability": [{"rule":"Required","code":"Required"}],
+  },
+  clearDataRetention: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "category": [{"rule":"Required","code":"Required"}],
   },
   createAccount: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
@@ -7946,6 +8281,15 @@ export const rules = {
   setDataProcessingAgreement: {
     "dpa": [{"rule":"Required","code":"Required"}],
   },
+  setDataRetention: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "category": [{"rule":"Required","code":"Required"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "months": [{"rule":"Range","code":"Range","min":1,"max":1200}],
+    "basis": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "note": [{"rule":"Length","code":"Length","min":1,"max":500}],
+    "deletion": [{"rule":"Required","code":"Required"}],
+  },
   setEndOfSupport: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
   },
@@ -8005,6 +8349,7 @@ export const errors = {
   changeCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeDataRetention: ["Auth.Forbidden", "DataRetention.MonthsNeeded", "DataRetention.NotFound", "DataRetention.NotRecorded", "DataRetention.PurposeNoteNeeded", "DataRetention.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Site.NotFound", "Stream.VersionConflict"],
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
@@ -8020,6 +8365,7 @@ export const errors = {
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  clearDataRetention: ["Auth.Forbidden", "DataRetention.NotFound", "DataRetentionState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostPatchWindow: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostSegment: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -8029,6 +8375,7 @@ export const errors = {
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
   createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  dataRetentionDetails: ["Auth.Forbidden", "DataRetention.NotFound"],
   decommissionComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   decommissionHost: ["Auth.Forbidden", "Host.ComponentsOnHost", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -8084,6 +8431,7 @@ export const errors = {
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
+  retentions: ["Auth.Forbidden", "Projection.Building"],
   retireClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "IdentityProvider.SignInsThrough", "IdentityProviderState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.HostsInWindow", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "MaintenanceWindowState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
@@ -8098,6 +8446,7 @@ export const errors = {
   setClientNetworkReach: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setComponentVendor: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   setDataProcessingAgreement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
+  setDataRetention: ["Auth.Forbidden", "DataRetention.MonthsNeeded", "DataRetention.PurposeNoteNeeded", "DataRetention.SystemRetired", "DataRetentionState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   setEndOfSupport: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Framework.UnknownMajor", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setIdentityProviderFederation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Stream.VersionConflict"],
   setInterfaceExposure: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
@@ -8182,6 +8531,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/change-component-kind */
       changeComponentKind: (input: ChangeComponentKindInput, options?: ChangeOptions): Promise<Result<undefined, ChangeComponentKindCode>> =>
         client.change(requests.changeComponentKind(input), options) as Promise<Result<undefined, ChangeComponentKindCode>>,
+      /** POST /api/data-retentions/change-data-retention */
+      changeDataRetention: (input: ChangeDataRetentionInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDataRetentionCode>> =>
+        client.change(requests.changeDataRetention(input), options) as Promise<Result<undefined, ChangeDataRetentionCode>>,
       /** POST /api/hosts/{host}/change-host */
       changeHost: (input: ChangeHostInput, options?: ChangeOptions): Promise<Result<undefined, ChangeHostCode>> =>
         client.change(requests.changeHost(input), options) as Promise<Result<undefined, ChangeHostCode>>,
@@ -8227,6 +8579,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/clear-component-host */
       clearComponentHost: (input: ClearComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, ClearComponentHostCode>> =>
         client.change(requests.clearComponentHost(input), options) as Promise<Result<undefined, ClearComponentHostCode>>,
+      /** POST /api/data-retentions/clear-data-retention */
+      clearDataRetention: (input: ClearDataRetentionInput, options?: ChangeOptions): Promise<Result<undefined, ClearDataRetentionCode>> =>
+        client.change(requests.clearDataRetention(input), options) as Promise<Result<undefined, ClearDataRetentionCode>>,
       /** POST /api/hosts/{host}/clear-host-patch-window */
       clearHostPatchWindow: (input: ClearHostPatchWindowInput, options?: ChangeOptions): Promise<Result<undefined, ClearHostPatchWindowCode>> =>
         client.change(requests.clearHostPatchWindow(input), options) as Promise<Result<undefined, ClearHostPatchWindowCode>>,
@@ -8401,6 +8756,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/set-data-processing-agreement */
       setDataProcessingAgreement: (input: SetDataProcessingAgreementInput, options?: ChangeOptions): Promise<Result<undefined, SetDataProcessingAgreementCode>> =>
         client.change(requests.setDataProcessingAgreement(input), options) as Promise<Result<undefined, SetDataProcessingAgreementCode>>,
+      /** POST /api/data-retentions/set-data-retention */
+      setDataRetention: (input: SetDataRetentionInput, options?: ChangeOptions): Promise<Result<Created<DataRetentionId> | undefined, SetDataRetentionCode>> =>
+        client.change<Created<DataRetentionId> | undefined>(requests.setDataRetention(input), options) as Promise<Result<Created<DataRetentionId> | undefined, SetDataRetentionCode>>,
       /** POST /api/frameworks/{framework}/set-end-of-support */
       setEndOfSupport: (input: SetEndOfSupportInput, options?: ChangeOptions): Promise<Result<undefined, SetEndOfSupportCode>> =>
         client.change(requests.setEndOfSupport(input), options) as Promise<Result<undefined, SetEndOfSupportCode>>,
@@ -8476,6 +8834,11 @@ export function tarol(client: TarolClient) {
         const r = requests.components(query);
         return client.read<Page<ComponentsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ComponentsRow>, ComponentsCode>>;
       },
+      /** GET /api/data-retentions/{dataRetention} */
+      dataRetentionDetails: (p: { readonly dataRetention: DataRetentionId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataRetentionDetails, DataRetentionDetailsCode>> => {
+        const r = requests.dataRetentionDetails(p);
+        return client.read<DataRetentionDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataRetentionDetails, DataRetentionDetailsCode>>;
+      },
       /** GET /api/frameworks/{framework} */
       frameworkDetails: (p: { readonly framework: FrameworkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<FrameworkDetails, FrameworkDetailsCode>> => {
         const r = requests.frameworkDetails(p);
@@ -8545,6 +8908,11 @@ export function tarol(client: TarolClient) {
       regimes: (query?: RegimesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RegimesRow>, RegimesCode>> => {
         const r = requests.regimes(query);
         return client.read<Page<RegimesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RegimesRow>, RegimesCode>>;
+      },
+      /** GET /api/retentions */
+      retentions: (query?: RetentionsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RetentionsRow>, RetentionsCode>> => {
+        const r = requests.retentions(query);
+        return client.read<Page<RetentionsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RetentionsRow>, RetentionsCode>>;
       },
       /** GET /api/segments/{segment} */
       segmentDetails: (p: { readonly segment: SegmentId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SegmentDetails, SegmentDetailsCode>> => {
