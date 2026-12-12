@@ -1,0 +1,172 @@
+# ADR-006: What Atlas should do for the people who run, plan and review a landscape
+
+* Status: **proposed** (2026-12-12). This is a thinking phase about the product: what a person should be able to do, see
+  and feel. Technical prerequisites (persistence, sign-in, framework work) are left out on purpose; they follow from the
+  features the owner picks.
+* Asked by the owner (2026-12-12): "what we need to easily manage a landscape, so that the tool is helpful for operations,
+  planning and reviewing", meaning "from the final user experience, what the tool should do feature-wise".
+
+## 1. Who uses it, and what for
+
+| Person | Comes to the tool when… | Leaves happy when… |
+|---|---|---|
+| **Operator / on-call** | something is down, a host is patched tonight, a certificate warning arrived by mail | within a minute they know what is affected, whom to call and where the runbook is |
+| **System owner** | they are asked to keep their systems' entries right, or a review is due | they see "my systems" on one page, fix what is wrong in place, and confirm the rest with one click |
+| **Architect / planner** | a system is replaced, a framework reaches end of support, next year is planned | they can sketch the change, see what it touches, and show a timeline to others |
+| **Security / ISMS** | the yearly review, an audit, a new protection-need rule | they get the state of reviews, the gaps and a report they can hand over |
+| **Manager** | a budget round, a vendor renegotiation, a question from above | they get an overview in plain words and numbers, without learning the model |
+
+Today the app serves the architect best: lists, a map and detail pages over the whole landscape
+**[verified by reading]**. The other four start from a question ("what is mine?", "what breaks?", "what is due?"), and the
+app makes them translate that question into list filters.
+
+## 2. The experience, by job
+
+### 2.1 Operations: answer in a minute
+
+**E-1 "What is affected?" from anywhere.** On a host, a system, a component, a framework version, a vendor or a selection
+of list rows, one button opens an **impact page**:
+* what goes down with it, directly and down the chain;
+* each affected system with its protection needs and owner, the most critical first;
+* a mini map of the chain, and a sentence on top: "Patching host app-fra1-01 affects 4 systems, 2 of them with very high
+  availability."
+* a copy or share button, so the page can go into a change ticket or a chat.
+
+**E-2 Contact card everywhere.** Wherever an item appears (list row, map box, detail page), its owner shows as a card:
+name, team, how to reach them, on call. "Whom do I call?" is never a search.
+
+**E-3 Runbooks and links where you need them.** Every system and component can carry links (runbook, monitoring
+dashboard, logs, ticket queue, repository), shown as buttons at the top of its page and on the impact page. The question
+"where do I look?" ends in the tool.
+
+**E-4 The "Due" inbox.** One page, sorted by date: certificates expiring, credentials to rotate, framework and OS
+versions running out of support, contracts whose notice period starts, reviews due. Each line says what, when, whose and
+what to do ("Renew", "Rotate", "Plan migration"). The page filters by "mine", "my team" or everything, and by the next
+30, 90 or 365 days. It is a to-do list, not alarms (D-22 stays: nothing turns red on its own).
+
+**E-5 Notes on an item.** A short note pinned to an item ("Migration to new DB in Q2, don't touch config"), visible on
+its page, in lists and on the map. It is the quick context people otherwise keep in chat.
+
+### 2.2 Planning: sketch, see, share
+
+**E-6 Plans (what-if).** A person starts a plan ("Replace CRM", "Move to new data centre") and changes the landscape
+inside it without touching the real one: add the new system, move components to new hosts, retire the old system. The
+plan shows:
+* a **before/after map**, with new items green, removed ones struck through and moved ones with an arrow;
+* the **impact** of the plan (E-1), including what still depends on what is removed;
+* a **checklist** that the plan generates: "Re-point 3 links to new-crm", "Move 2 accounts", "Notify owners of 4
+  systems".
+
+Others can comment on a plan. When it is done, it is applied step by step or all at once, and every step lands in the
+history.
+
+**E-7 Roadmap.** A timeline (quarters across, systems down) with go-live, sunset and retirement dates, end of support of
+the frameworks and OS versions in use, contract ends and plans (E-6). The timeline filters by team, system, protection
+need or plan, and exports as a picture for slides. Dates that pass without the change show as overdue on the timeline.
+
+**E-8 Lifecycle in place.** Moving a system from Planned to Live, or into Sunset, asks for the date and a short reason,
+and offers what usually follows: "Sunset started. 3 systems still depend on it. Notify their owners? Add a retirement
+date?"
+
+**E-9 Compare.** Two points in time (or now against a plan) side by side: what was added, retired, moved, reclassified.
+"What changed since last quarter's review?" becomes one page.
+
+### 2.3 Review: confirm, don't re-enter
+
+**E-10 My landscape.** A home page for a person: their systems, hosts, accounts and certificates, what is due for them
+(E-4), the reviews waiting, recent changes by others to their items. It is the start page after sign-in.
+
+**E-11 Review campaigns.** Security starts a campaign ("Yearly review 2027: all live systems", due 31 March). Every
+owner gets their items as a checklist. Per item:
+* the facts on one screen (owner, protection needs with reasons, components, hosts, vendors, dependencies);
+* "Still right" with one click;
+* or a fix in place, or a "Not mine" that hands it back.
+
+Security sees the progress per team, who is late, and what changed during the review. Reclassifying protection needs is
+part of it, with the reason required.
+
+**E-12 Gaps as a to-do, not as findings.** "What is incomplete": systems without an owner, components without a host,
+links without authentication, live systems on unsupported versions. Each is a named list with a count and a fix in
+place: pick a host right in the row. It is framed as "help complete the landscape", sorted by importance (protection
+needs), never as red errors (D-22).
+
+**E-13 Reports.** One click per item or for the whole landscape: a system sheet, the inventory as a PDF or Excel file,
+the review result per campaign, or the landscape "as of" a date. Each is a clean page made to print or attach, without
+the app's chrome.
+
+**E-14 Activity.** A landscape-wide feed: who changed what and when, filterable by person, team, system and period. Each
+entry links to the item and to the before/after.
+
+### 2.4 Everyday ease
+
+**E-15 Edit where you look.** Change a field right in a list row or on the detail page, without a separate form. Bulk
+edit: select 12 components, "assign host" or "set owner" once.
+
+**E-16 Add a system in one flow.** A guided "new system" flow: name, owner, protection needs (with help on what high and
+very high mean), then its components, hosts, interfaces and who it talks to. At the end a preview of it on the map.
+
+**E-17 Import from what people have.** Paste or upload a spreadsheet (hosts from an inventory, certificates from a
+scanner), map its columns once, review the matches ("12 new, 30 updated, 3 unclear") and apply. Real landscapes start in
+Excel.
+
+**E-18 Ask in plain words.** The search box understands questions: "what runs on app-fra1-01", "systems of team
+Payments", "what expires in March". It answers with the matching list, map or impact page. The query bar (M3) is the
+engine; this is the friendly front.
+
+**E-19 Notifications that respect people.** An opt-in weekly digest per person: what is due for me, what changed on my
+items, reviews waiting. Nothing else, and no per-event spam.
+
+## 3. What matters most
+
+Not every feature is equal. Value for each kind of user, against the effort felt in the product:
+
+| Feature | Operator | Owner | Architect | Security | Manager | Size |
+|---|---|---|---|---|---|---|
+| E-1 impact page | ●●● | ● | ●● | ●● | ● | S–M |
+| E-2 contact cards | ●●● | ● | ● | ● | ● | S (needs owners as people/teams) |
+| E-3 runbook links | ●●● | ● | | | | S |
+| E-4 due inbox | ●● | ●●● | ● | ●● | ● | M |
+| E-5 notes | ●● | ●● | ● | | | S |
+| E-6 plans (what-if) | | ● | ●●● | ● | ●● | L |
+| E-7 roadmap | | ● | ●●● | ● | ●●● | M |
+| E-8 lifecycle in place | | ●● | ●● | | | S |
+| E-9 compare | | ● | ●● | ●● | ● | M |
+| E-10 my landscape | ● | ●●● | ● | | | M |
+| E-11 review campaigns | | ●●● | | ●●● | ● | M–L |
+| E-12 gaps to-do | | ●● | ● | ●●● | | S–M |
+| E-13 reports | | ● | ● | ●●● | ●●● | M |
+| E-14 activity | ● | ●● | ● | ●● | | S–M |
+| E-15 edit in place, bulk | ● | ●●● | ●● | | | M |
+| E-16 new system flow | | ●● | ●● | | | M |
+| E-17 spreadsheet import | | ●● | ●●● | ● | | M–L |
+| E-18 plain-words search | ●● | ● | ● | | ●● | M |
+| E-19 weekly digest | | ●● | | ● | ● | S–M |
+
+## 4. Proposed order
+
+Three themes, each a usable whole before the next starts:
+
+1. **"Answer in a minute" (operations):** E-1 impact page, E-2 contact cards, E-3 runbook links, E-5 notes. This is the
+   quickest visible value, and it reuses the dependency logic of the map (M5).
+2. **"Mine, and what is due" (owners):** E-10 my landscape, E-4 due inbox, E-15 edit in place and bulk, E-12 gaps
+   to-do. This turns owners from people who are asked into people who keep their part right.
+3. **"Plan and confirm" (architects and security):** E-7 roadmap with E-8, E-11 review campaigns, E-14 activity, E-13
+   reports. Then E-6 plans and E-9 compare, the largest pieces.
+
+E-16, E-17, E-18 and E-19 fit in between wherever a theme needs them: E-17 before a real landscape is loaded, E-19 with
+E-4.
+
+Each feature is built like the hosts feature: one or two PRs, merged when green, deployed, with screenshots.
+
+## 5. Questions for the owner
+
+| # | Question | Options | Recommendation |
+|---|---|---|---|
+| P-1 | Who is the main user in the next months? | architects / owners and operations / security and audit / management | owners and operations: they make the data right and use it daily |
+| P-2 | Start with which theme? | 1 operations / 2 owners / 3 plan and confirm | 1, then 2 |
+| P-3 | Due inbox and gaps under D-22 ("no findings") | not at all / due dates only / due dates and gaps, as to-do lists without severity | due dates and gaps, framed as to-do lists |
+| P-4 | Owners as people or teams | teams / people / both | teams, with people as members |
+| P-5 | Plans (what-if, E-6) | yes, as the planning centre / a roadmap with dates is enough | a roadmap first; plans when theme 3 is reached |
+| P-6 | Review campaigns (E-11) | per system / also hosts, accounts, vendors, certificates | per system first |
+| P-7 | Spreadsheet import (E-17) | yes, early / later / no | early, if a real landscape is to be loaded soon |
+| P-8 | Anything missing from this list that the tool must do? | | |
