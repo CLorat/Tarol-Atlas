@@ -37,8 +37,6 @@ value Protocol: String (length 1..30) en "Protocol" de "Protokoll"
 value Port: Int (range 1..65535) en "Port" de "Port"
 /// An account's name as the directory or provider knows it: `svc-shop-api`, `payflow-merchant-4711`.
 value AccountName: String (length 1..200) en "Account" de "Konto"
-/// Where an account lives: "Active Directory corp", "Entra ID", "PostgreSQL shop-db", "Payflow merchant portal".
-value DirectoryName: String (length 1..100) en "Directory" de "Verzeichnis"
 /// How often an account's secret must be changed, in days.
 value RotationDays: Int (range 1..3650) en "Rotate every (days)" de "Wechsel alle (Tage)"
 /// A certificate's subject or its main name: `shop.example.com`, `*.corp.example`, `CN=svc-erp-batch`.

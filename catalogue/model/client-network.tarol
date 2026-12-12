@@ -19,6 +19,8 @@ aggregate ClientNetwork {
   segment: Segment
   /// The clients authenticate with a second factor.
   mfa: Bool
+  /// The identity provider the clients sign in with, and so the one that asks for their second factor (D-32).
+  identityProvider: IdentityProvider?
   /// The segments and systems the clients may reach.
   reachesSegments: List<Segment>
   reachesSystems: List<SoftwareSystem>
@@ -38,30 +40,35 @@ aggregate ClientNetwork {
   /// A name names one client network, whatever its case; a retired one gives its name up (D-13).
   unique name ignoring case raises NameTaken released in Retired
 
-  event Added {
+  /// Version 2 (D-32): the identity provider its clients sign in with.
+  event Added version 2 {
     name: ClientNetworkName
     trust: TrustLevel
     pool: List<Cidr>
     site: Site
     segment: Segment
     mfa: Bool
+    identityProvider: IdentityProvider?
     reachesSegments: List<Segment>
     reachesSystems: List<SoftwareSystem>
     provider: Vendor?
     clients: ClientCount?
     owner: Owner?
     description: Description?
+    upcast from 1 { identityProvider <- null }
     -> Active
   }
   event Renamed { name: ClientNetworkName }
-  event Changed {
+  event Changed version 2 {
     trust: TrustLevel
     pool: List<Cidr>
     mfa: Bool
+    identityProvider: IdentityProvider?
     provider: Vendor?
     clients: ClientCount?
     owner: Owner?
     description: Description?
+    upcast from 1 { identityProvider <- null }
   }
   event GatewayMoved { site: Site  segment: Segment }
   event ReachSet { reachesSegments: List<Segment>  reachesSystems: List<SoftwareSystem> }
@@ -83,12 +90,14 @@ command AddClientNetwork creates ClientNetwork {
   site: Site
   segment: Segment
   mfa: Bool
+  identityProvider: IdentityProvider?
   reachesSegments: List<Segment>
   reachesSystems: List<SoftwareSystem>
   provider: Vendor?
   clients: ClientCount?
   owner: Owner?
   description: Description?
+  reads IdentityProvider at input.identityProvider
   reads Site at input.site
   reads Segment at input.segment
   reads Vendor at input.provider
@@ -103,11 +112,13 @@ command RenameClientNetwork on ClientNetwork {
   emits Renamed from input
 }
 
-/// Its trust level, pool, authentication, provider, size, owner and description.
+/// Its trust level, pool, authentication (MFA and the identity provider), provider, size, owner and description.
 command ChangeClientNetwork on ClientNetwork {
   trust: TrustLevel
   pool: List<Cidr>
   mfa: Bool
+  identityProvider: IdentityProvider?
+  reads IdentityProvider at input.identityProvider
   provider: Vendor?
   clients: ClientCount?
   owner: Owner?
@@ -146,8 +157,8 @@ view ClientNetworkDetails of ClientNetwork {
 }
 
 /// Every client network, with its gateway's names and what it may reach.
-list ClientNetworks of ClientNetwork version 1 {
-  columns name sort default, trust, pool, site, site.name, segment, segment.name, mfa, reachesSegments, reachesSystems,
+list ClientNetworks of ClientNetwork version 2 {
+  columns name sort default, trust, pool, site, site.name, segment, segment.name, mfa, identityProvider, identityProvider.name, reachesSegments, reachesSystems,
     provider, provider.name, clients, owner, state
-  filter trust, site, segment, mfa, reachesSegments, reachesSystems, state
+  filter trust, site, segment, mfa, identityProvider, reachesSegments, reachesSystems, state
 }

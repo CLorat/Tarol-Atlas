@@ -593,7 +593,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new CreateAccount(shop, new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new CreateAccount(shop, Option.None, new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given CreateAccount: {outcome2.Result}");
         var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
@@ -617,10 +617,10 @@ public sealed class LandscapeModelTests
     public async Task AccountNameIsUnique()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new CreateAccount(Option.None, new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new CreateAccount(Option.None, Option.None, new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given CreateAccount: {outcome1.Result}");
         var account = (Id<Account>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new CreateAccount(Option.None, new AccountName("SVC-Shop-API"), AccountKind.Api, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new CreateAccount(Option.None, Option.None, new AccountName("SVC-Shop-API"), AccountKind.Api, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(AccountErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
     }
@@ -633,7 +633,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new RegisterCertificate(new CertificateSubject("CN=svc-erp-batch"), CertificateKind.Client, Option.None, Option.None, new DateOnly(2027, 6, 30), Renewal.Manual, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterCertificate: {outcome1.Result}");
         var cert = (Id<Certificate>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new CreateAccount(Option.None, new AccountName("svc-erp-batch"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new CreateAccount(Option.None, Option.None, new AccountName("svc-erp-batch"), AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given CreateAccount: {outcome2.Result}");
         var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new SetAccountCredential(account, Option.None, Credential.Certificate, Option.None), Actor.User("erik"));
@@ -653,7 +653,7 @@ public sealed class LandscapeModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new CreateAccount(Option.None, new AccountName("svc-crm-api"), AccountKind.Service, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new CreateAccount(Option.None, Option.None, new AccountName("svc-crm-api"), AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given CreateAccount: {outcome1.Result}");
         var account = (Id<Account>)outcome1.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
@@ -1301,7 +1301,7 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddSegment(fra, new SegmentName("FRA Database"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
         var db = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddClientNetwork(fra, mgmt, Option.None, new ClientNetworkName("Admins"), TrustLevel.Internal, new Cidr[] { new Cidr("10.40.0.0/24") }, true, new Id<Segment>[] { mgmt, db }, new Id<SoftwareSystem>[] { }, new ClientCount(12), Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddClientNetwork(Option.None, fra, mgmt, Option.None, new ClientNetworkName("Admins"), TrustLevel.Internal, new Cidr[] { new Cidr("10.40.0.0/24") }, true, new Id<Segment>[] { mgmt, db }, new Id<SoftwareSystem>[] { }, new ClientCount(12), Option.None, Option.None), Actor.User("erik"));
         var clientNetwork = (Id<ClientNetwork>)outcome4.Result.GetValueOrThrow().StreamId;
         var added4 = Assert.Single(outcome4.Events.OfType<ClientNetwork.Added>());
         Assert.Equal(12, added4.Clients.GetValueOrThrow().Value);
@@ -1318,10 +1318,10 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("FRA DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
         var dmz = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddClientNetwork(fra, dmz, Option.None, new ClientNetworkName("Partner"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddClientNetwork(Option.None, fra, dmz, Option.None, new ClientNetworkName("Partner"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddClientNetwork: {outcome3.Result}");
         var old = (Id<ClientNetwork>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddClientNetwork(fra, dmz, Option.None, new ClientNetworkName("PARTNER"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddClientNetwork(Option.None, fra, dmz, Option.None, new ClientNetworkName("PARTNER"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error NameTaken");
         Assert.Equal(ClientNetworkErrors.NameTaken, Assert.IsType<Error>(violation4).Code);
         var outcome5 = await test.When(new RetireClientNetwork(old), Actor.User("erik"));
@@ -1329,7 +1329,7 @@ public sealed class LandscapeModelTests
         var outcome6 = await test.When(new SetClientNetworkReach(old, new Id<Segment>[] { dmz }, new Id<SoftwareSystem>[] { }), Actor.User("erik"));
         Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error ClientNetworkRetired");
         Assert.Equal(ClientNetworkErrors.ClientNetworkRetired, Assert.IsType<Error>(violation6).Code);
-        var outcome7 = await test.When(new AddClientNetwork(fra, dmz, Option.None, new ClientNetworkName("Partner"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome7 = await test.When(new AddClientNetwork(Option.None, fra, dmz, Option.None, new ClientNetworkName("Partner"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome7.Result.IsSuccess, $"{outcome7.Result}");
     }
 
@@ -1349,7 +1349,7 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddSegment(Option.None, new SegmentName("MUC LAN"), TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
         var lan = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddClientNetwork(muc, lan, Option.None, new ClientNetworkName("Sales"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddClientNetwork(Option.None, muc, lan, Option.None, new ClientNetworkName("Sales"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SiteClosed");
         Assert.Equal(ClientNetworkErrors.SiteClosed, Assert.IsType<Error>(violation4).Code);
     }
@@ -1373,10 +1373,10 @@ public sealed class LandscapeModelTests
         await asked.CatchUp();
         var outcome4 = await test.When(new RetireSegment(old), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given RetireSegment: {outcome4.Result}");
-        var outcome5 = await test.When(new AddClientNetwork(fra, old, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome5 = await test.When(new AddClientNetwork(Option.None, fra, old, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SegmentRetired");
         Assert.Equal(ClientNetworkErrors.SegmentRetired, Assert.IsType<Error>(violation5).Code);
-        var outcome6 = await test.When(new AddClientNetwork(fra, dmz, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome6 = await test.When(new AddClientNetwork(Option.None, fra, dmz, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome6.Result.IsSuccess, $"given AddClientNetwork: {outcome6.Result}");
         var field = (Id<ClientNetwork>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new MoveClientNetworkGateway(field, fra, old), Actor.User("erik"));
@@ -1655,5 +1655,44 @@ public sealed class LandscapeModelTests
         await asked.CatchUp();
         var outcome6 = await test.When(new RetireIdentityProvider(adfs), Actor.User("erik"));
         Assert.Equal(IdentityProviderState.Retired, test.Load(adfs).State);
+    }
+
+    /// <summary>An account is in an identity provider, when it is created and when it is changed (D-32).</summary>
+    [Fact]
+    public async Task AccountInAnIdentityProvider()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome1.Result}");
+        var ad = (Id<IdentityProvider>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
+        var entra = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new CreateAccount(Option.None, ad, new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given CreateAccount: {outcome3.Result}");
+        var svc = (Id<Account>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ChangeAccount(svc, Option.None, entra, AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
+        var changed4 = Assert.Single(outcome4.Events.OfType<Account.Changed>());
+        Assert.Equal(entra, changed4.IdentityProvider);
+    }
+
+    /// <summary>A client network's clients sign in with an identity provider, which asks for their second factor (D-32).</summary>
+    [Fact]
+    public async Task ClientNetworkSignsInThroughAProvider()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("FRA DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
+        var dmz = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
+        var entra = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddClientNetwork(entra, fra, dmz, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var clientNetwork = (Id<ClientNetwork>)outcome4.Result.GetValueOrThrow().StreamId;
+        var added4 = Assert.Single(outcome4.Events.OfType<ClientNetwork.Added>());
+        Assert.Equal(entra, added4.IdentityProvider);
     }
 }

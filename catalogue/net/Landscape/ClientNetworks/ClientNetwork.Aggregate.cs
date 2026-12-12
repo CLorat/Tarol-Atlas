@@ -20,6 +20,8 @@ public partial class ClientNetwork : AggregateRoot<ClientNetwork>
     public Id<Segment> Segment { get; private set; }
     /// <summary>The clients authenticate with a second factor.</summary>
     public bool Mfa { get; private set; }
+    /// <summary>The identity provider the clients sign in with, and so the one that asks for their second factor (D-32).</summary>
+    public Option<Id<IdentityProvider>> IdentityProvider { get; private set; }
     /// <summary>The segments and systems the clients may reach.</summary>
     public IReadOnlyList<Id<Segment>> ReachesSegments { get; private set; } = [];
     public IReadOnlyList<Id<SoftwareSystem>> ReachesSystems { get; private set; } = [];
@@ -34,12 +36,12 @@ public partial class ClientNetwork : AggregateRoot<ClientNetwork>
     /// A new client network at its gateway, an open site and an active segment there (that the segment is at the site is not
     /// checked), with what it may reach.
     /// </summary>
-    public static Result<ClientNetwork> AddClientNetwork(ClientNetworkName name, TrustLevel trust, IReadOnlyList<Cidr> pool, Id<Site> site, Id<Segment> segment, bool mfa, IReadOnlyList<Id<Segment>> reachesSegments, IReadOnlyList<Id<SoftwareSystem>> reachesSystems, Option<Id<Vendor>> provider, Option<ClientCount> clients, Option<Owner> owner, Option<Description> description, Site siteAggregate, Segment segmentAggregate, DateTimeOffset now)
+    public static Result<ClientNetwork> AddClientNetwork(ClientNetworkName name, TrustLevel trust, IReadOnlyList<Cidr> pool, Id<Site> site, Id<Segment> segment, bool mfa, Option<Id<IdentityProvider>> identityProvider, IReadOnlyList<Id<Segment>> reachesSegments, IReadOnlyList<Id<SoftwareSystem>> reachesSystems, Option<Id<Vendor>> provider, Option<ClientCount> clients, Option<Owner> owner, Option<Description> description, Site siteAggregate, Segment segmentAggregate, DateTimeOffset now)
     {
         if (siteAggregate.State != SiteState.Active) return Error.Conflict(ClientNetworkErrors.SiteClosed);
         if (segmentAggregate.State != SegmentState.Active) return Error.Conflict(ClientNetworkErrors.SegmentRetired);
         var clientNetwork = new ClientNetwork(Id<ClientNetwork>.New(now));
-        clientNetwork.Raise(new Added(name, trust, pool, site, segment, mfa, reachesSegments, reachesSystems, provider, clients, owner, description));
+        clientNetwork.Raise(new Added(name, trust, pool, site, segment, mfa, identityProvider, reachesSegments, reachesSystems, provider, clients, owner, description));
         return clientNetwork;
     }
 
@@ -50,11 +52,11 @@ public partial class ClientNetwork : AggregateRoot<ClientNetwork>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its trust level, pool, authentication, provider, size, owner and description.</summary>
-    public Result ChangeClientNetwork(TrustLevel trust, IReadOnlyList<Cidr> pool, bool mfa, Option<Id<Vendor>> provider, Option<ClientCount> clients, Option<Owner> owner, Option<Description> description)
+    /// <summary>Its trust level, pool, authentication (MFA and the identity provider), provider, size, owner and description.</summary>
+    public Result ChangeClientNetwork(TrustLevel trust, IReadOnlyList<Cidr> pool, bool mfa, Option<Id<IdentityProvider>> identityProvider, Option<Id<Vendor>> provider, Option<ClientCount> clients, Option<Owner> owner, Option<Description> description)
     {
         if (State is ClientNetworkState.Retired) return Error.Conflict(ClientNetworkErrors.ClientNetworkRetired);
-        return Raise(new Changed(trust, pool, mfa, provider, clients, owner, description));
+        return Raise(new Changed(trust, pool, mfa, identityProvider, provider, clients, owner, description));
     }
 
     /// <summary>The gateway it arrives at from now on: an open site and an active segment.</summary>

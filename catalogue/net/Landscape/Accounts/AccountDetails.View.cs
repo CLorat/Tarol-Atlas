@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>An account with its credential.</summary>
 [Endpoint("GET /api/accounts/{account}")]
-public sealed record AccountDetails(Guid Id, AccountName Name, AccountKind Kind, Option<Id<SoftwareSystem>> System, Option<DirectoryName> Directory, Option<Owner> Owner, Option<Description> Description, Option<Credential> Credential, Option<Id<Certificate>> Certificate, Option<RotationDays> RotationDays, Option<DateOnly> RotatedOn, AccountState State) : IView<Account, AccountDetails>
+public sealed record AccountDetails(Guid Id, AccountName Name, AccountKind Kind, Option<Id<SoftwareSystem>> System, Option<Id<IdentityProvider>> IdentityProvider, Option<Owner> Owner, Option<Description> Description, Option<Credential> Credential, Option<Id<Certificate>> Certificate, Option<RotationDays> RotationDays, Option<DateOnly> RotatedOn, AccountState State) : IView<Account, AccountDetails>
 {
-    public static AccountDetails From(Account account) => new(account.Id.Value, account.Name, account.Kind, account.System, account.Directory, account.Owner, account.Description, account.Credential, account.Certificate, account.RotationDays, account.RotatedOn, account.State);
+    public static AccountDetails From(Account account) => new(account.Id.Value, account.Name, account.Kind, account.System, account.IdentityProvider, account.Owner, account.Description, account.Credential, account.Certificate, account.RotationDays, account.RotatedOn, account.State);
 }
