@@ -268,6 +268,15 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     picker (`HostPicker.svelte`: active hosts only, named with kind and operating system), as it did for interfaces
     (`InterfacePicker.svelte`). Suggestion: a reference input's picker takes a row filter (from the model: the guard's
     `Host.state == Host.Active`, or `pick … where state = Active`) and a label of several columns.
+    The sites (D-24) need the same: `SitePicker.svelte` offers the open sites, named with kind and location, for a host's
+    site and both ends of a site connection.
+31. **A command form puts the read references first.** AddSiteConnection's form asks Site, Provider, Name, Kind, Peer …
+    [verified, 0.1.0-preview.25]: the generated record lists its `[Read]` parameters first, and the form follows it, not the
+    model's order (Name, Kind, Site, Peer, Provider …). Suggestion: the form keeps the order of the command's inputs in the
+    model (the manifest could carry it).
+32. **A custom input gets a field error as its code.** In an `inputs` snippet, `form.error(path)` is the code
+    (`SiteConnection.SameSite`), where the generated fields show its text [verified]. `SitePicker.svelte` translates it with
+    `getMessages()`. Suggestion: `form.error` gives the text, or the snippet gets the translated error.
 
 ## Tarol-Language
 
@@ -285,3 +294,9 @@ small and documented until they are released; 26–29 wait for a release (M3) an
    errors). Tarol-Language 05 refuses names that hide a .NET namespace, but can't know the app's projects. The catalogue moved
    its host project's namespace to `Landscape.Hosting`. Suggestion: name the clash in the skill's mistakes, or let `tarol check`
    take the solution's root namespaces into account.
+4. **A command reads one aggregate of a type.** AddSiteConnection joins two sites; `reads Site at input.site` lets a guard
+   ask `Site.state`, but a second `reads Site at input.peer` has no name to read it by, so only the first site is checked to be
+   open (D-24). Suggestion: `reads Site at input.peer as Peer`, then `Peer.state`.
+5. **A test's expected Bool is written as `Assert.Equal(true, …)`.** `then emits SiteConnection.Added { redundant <- true }`
+   generates `Assert.Equal(true, e.Redundant)`, which xUnit's analyzer refuses (xUnit2004, an error with warnings as errors)
+   [verified]. The catalogue's test checks the bandwidth only. Suggestion: generate `Assert.True` / `Assert.False` for Bool.
