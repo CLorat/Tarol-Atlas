@@ -1,6 +1,7 @@
 # ADR-006: What Atlas should do for the people who run, plan and review a landscape
 
-* Status: **proposed** (2026-12-12). This is a thinking phase about the product: what a person should be able to do, see
+* Status: **proposed** (2026-12-12); P-9 decided by the owner the same day: the network is built (§2.5), remote access
+  as point-to-site VPN with grouped client networks. This is a thinking phase about the product: what a person should be able to do, see
   and feel. Technical prerequisites (persistence, sign-in, framework work) are left out on purpose; they follow from the
   features the owner picks.
 * Asked by the owner (2026-12-12): "what we need to easily manage a landscape, so that the tool is helpful for operations,
@@ -125,6 +126,13 @@ ranges. A host sits in one or more segments. Then:
 * a link that crosses from low to high trust, or into a restricted segment, is visible on the map and in the link list
   (a column "crosses", not a finding, D-22).
 
+**E-21a Remote access: point-to-site VPN with client networks** (owner, 2026-12-12: "remote access is just instead of
+site to site: point to site, with grouped client networks"). A remote-access VPN is a connection like a site-to-site one,
+but its far end is a **client network**: a named group of clients (for example "Admins", "Field staff", "Partner X"),
+each with its address pool, the gateway (site, segment) they arrive at, its authentication (MFA or not) and the
+segments or systems it may reach. A client network behaves like a segment with its own trust level. So "who can reach
+the very-high database from home?" is answered by the same paths, map and impact page as any other network question.
+
 **E-22 Required openings, derived.** From links, interfaces and segments, the tool lists the firewall openings each link
 needs: from, to, port, protocol, and the reason (the link). This is the legacy app's derivation. It answers the
 architect's "which rules come along" and gives security something to compare with the real firewall, without the tool
@@ -136,8 +144,6 @@ expose?" becomes one list, and the impact page shows when an affected path start
 **Not proposed:**
 * modelling the real firewall rule base, routing or IP address management (IPAM): tools like NetBox or the firewall's
   own manager do that better. Atlas links to them (E-3) and may import from them (E-17).
-* remote-access VPN and device profiles (the legacy app's `roles` and `profiles`): only if security reviews ask for
-  "who can reach what from home" (P-9).
 
 ### 2.4 Everyday ease
 
@@ -187,6 +193,7 @@ Not every feature is equal. Value for each kind of user, against the effort felt
 | E-21 network segments, network view | ●● | | ●● | ●●● | | M–L |
 | E-22 required openings | ● | | ●●● | ●●● | | M |
 | E-23 exposure | ● | | ● | ●●● | ● | S |
+| E-21a point-to-site VPN, client networks | ● | | ● | ●●● | | M |
 
 ## 4. Proposed order
 
@@ -218,5 +225,5 @@ Each feature is built like the hosts feature: one or two PRs, merged when green,
 | P-5 | Plans (what-if, E-6) | yes, as the planning centre / a roadmap with dates is enough | a roadmap first; plans when theme 3 is reached |
 | P-6 | Review campaigns (E-11) | per system / also hosts, accounts, vendors, certificates | per system first |
 | P-7 | Spreadsheet import (E-17) | yes, early / later / no | early, if a real landscape is to be loaded soon |
-| P-9 | How much network | none (the legacy app keeps it) / sites and site connections (E-20) / also segments, exposure and required openings (E-21 … E-23) / also remote access | sites and site connections first, then segments, exposure and required openings; no firewall rule base, routing or IPAM |
+| P-9 | How much network | **decided (owner, 2026-12-12): build it**: sites and site connections (E-20), segments and the network view (E-21), point-to-site VPN with client networks (E-21a), exposure (E-23), required openings (E-22); no firewall rule base, routing or IPAM | |
 | P-8 | Anything missing from this list that the tool must do? | | |
