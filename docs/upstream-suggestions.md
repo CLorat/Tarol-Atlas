@@ -300,3 +300,6 @@ small and documented until they are released; 26–29 wait for a release (M3) an
 5. **A test's expected Bool is written as `Assert.Equal(true, …)`.** `then emits SiteConnection.Added { redundant <- true }`
    generates `Assert.Equal(true, e.Redundant)`, which xUnit's analyzer refuses (xUnit2004, an error with warnings as errors)
    [verified]. The catalogue's test checks the bandwidth only. Suggestion: generate `Assert.True` / `Assert.False` for Bool.
+6. **A model test can't name a validation failure.** `then error "Validation.Pattern"` on an input that breaks a value's
+   pattern fails: the pipeline answers `Invalid` (field errors), not an `Error` [verified]. The catalogue tests the CIDR
+   pattern in hand-written C# (`CidrTests`). Suggestion: `then invalid cidrs` (the field, optionally the rule).
