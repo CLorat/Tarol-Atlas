@@ -9,7 +9,7 @@ role Viewer claim "viewer" en "Viewer" de "Lesende" {
 role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem
   can execute PutSystemLive, StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation
-  can execute SetSystemRecoveryObjectives
+  can execute SetSystemRecoveryObjectives, ChangeSystemEnvironment
   can execute AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent
   can execute AssessComponent, UseFramework, DropFramework, AddLink, ChangeLink, RemoveLink, DecommissionComponent
   can execute RegisterFramework, RenameFramework, AddMajor, SetEndOfSupport, RemoveMajor

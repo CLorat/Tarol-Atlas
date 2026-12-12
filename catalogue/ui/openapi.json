@@ -18365,6 +18365,218 @@
         ]
       }
     },
+    "/api/software-systems/{softwareSystem}/change-system-environment": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "ChangeSystemEnvironment",
+        "parameters": [
+          {
+            "name": "softwareSystem",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "SoftwareSystem"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeSystemEnvironment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "SoftwareSystem.NameTaken",
+          "SoftwareSystem.NotFound",
+          "SoftwareSystem.SystemRetired",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
     "/api/software-systems/{softwareSystem}/change-system-owner": {
       "post": {
         "tags": [
@@ -20708,6 +20920,19 @@
         ],
         "operationId": "Systems",
         "parameters": [
+          {
+            "name": "environment",
+            "in": "query",
+            "description": "Equal to the row\u0027s environment; absent: any",
+            "schema": {
+              "enum": [
+                "Production",
+                "QaTest",
+                "Development"
+              ],
+              "type": "string"
+            }
+          },
           {
             "name": "confidentiality",
             "in": "query",
@@ -25421,6 +25646,17 @@
           }
         }
       },
+      "ChangeSystemEnvironment": {
+        "required": [
+          "environment"
+        ],
+        "type": "object",
+        "properties": {
+          "environment": {
+            "$ref": "#/components/schemas/EnvironmentKind"
+          }
+        }
+      },
       "ChangeSystemOwner": {
         "required": [
           "owner"
@@ -26251,6 +26487,14 @@
       },
       "EndVendor": {
         "type": "object"
+      },
+      "EnvironmentKind": {
+        "enum": [
+          "Production",
+          "QaTest",
+          "Development"
+        ],
+        "type": "string"
       },
       "Exposure": {
         "enum": [
@@ -27184,7 +27428,8 @@
           "description",
           "confidentiality",
           "integrity",
-          "availability"
+          "availability",
+          "environment"
         ],
         "type": "object",
         "properties": {
@@ -27219,6 +27464,9 @@
           },
           "availability": {
             "$ref": "#/components/schemas/ProtectionNeed"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/EnvironmentKind"
           }
         }
       },
@@ -28553,6 +28801,7 @@
           "recoveryTime",
           "recoveryPoint",
           "recoveryReason",
+          "environment",
           "state"
         ],
         "type": "object",
@@ -28645,6 +28894,9 @@
               }
             ]
           },
+          "environment": {
+            "$ref": "#/components/schemas/EnvironmentKind"
+          },
           "state": {
             "$ref": "#/components/schemas/SoftwareSystemState"
           }
@@ -28668,6 +28920,7 @@
           "id",
           "name",
           "owner",
+          "environment",
           "confidentiality",
           "integrity",
           "availability",
@@ -28693,6 +28946,9 @@
               "null",
               "string"
             ]
+          },
+          "environment": {
+            "$ref": "#/components/schemas/EnvironmentKind"
           },
           "confidentiality": {
             "$ref": "#/components/schemas/ProtectionNeed"

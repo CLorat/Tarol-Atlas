@@ -115,6 +115,13 @@
           "label": "command.SetSystemRecoveryObjectives",
           "aggregate": "SoftwareSystem",
           "kind": "change"
+        },
+        {
+          "operation": "ChangeSystemEnvironment",
+          "request": "changeSystemEnvironment",
+          "label": "command.ChangeSystemEnvironment",
+          "aggregate": "SoftwareSystem",
+          "kind": "change"
         }
       ],
       "roles": [
@@ -1554,6 +1561,7 @@
       "columns": [
         "name",
         "owner",
+        "environment",
         "confidentiality",
         "integrity",
         "availability",
@@ -1870,6 +1878,9 @@
       "editor": "always"
     },
     "changeSiteConnection": {
+      "editor": "always"
+    },
+    "changeSystemEnvironment": {
       "editor": "always"
     },
     "changeSystemOwner": {

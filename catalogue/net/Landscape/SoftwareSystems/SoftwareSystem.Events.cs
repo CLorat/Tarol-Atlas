@@ -3,7 +3,8 @@ namespace Landscape;
 
 public partial class SoftwareSystem
 {
-    public sealed record Planned(SystemName Name, Option<Owner> Owner, Option<Description> Description, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : Event;
+    [EventType("software_system.planned", 2)]
+    public sealed record Planned(SystemName Name, Option<Owner> Owner, Option<Description> Description, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, EnvironmentKind Environment) : Event;
     private void On(Planned e)
     {
         Name = e.Name;
@@ -12,6 +13,7 @@ public partial class SoftwareSystem
         Confidentiality = e.Confidentiality;
         Integrity = e.Integrity;
         Availability = e.Availability;
+        Environment = e.Environment;
         State = SoftwareSystemState.Planned;
     }
 
@@ -43,6 +45,9 @@ public partial class SoftwareSystem
 
     public sealed record DocumentationLinked(string Title, Url Url) : Event;
     private void On(DocumentationLinked e) => Documentation = [.. Documentation, new DocLink(e.Title, e.Url)];
+
+    public sealed record EnvironmentChanged(EnvironmentKind Environment) : Event;
+    private void On(EnvironmentChanged e) => Environment = e.Environment;
 
     public sealed record VendorsSet(Option<Id<Vendor>> Vendor, IReadOnlyList<Id<Vendor>> SupportBy) : Event;
     private void On(VendorsSet e)

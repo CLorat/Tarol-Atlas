@@ -1159,6 +1159,16 @@
         }
       ]
     },
+    "Landscape/software_system.environment_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "environment",
+          "type": "EnvironmentKind",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/software_system.owner_changed": {
       "version": 1,
       "fields": [
@@ -1170,7 +1180,7 @@
       ]
     },
     "Landscape/software_system.planned": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -1200,6 +1210,11 @@
         {
           "name": "availability",
           "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "environment",
+          "type": "EnvironmentKind",
           "pii": false
         }
       ]
@@ -2151,7 +2166,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "name",
@@ -2161,6 +2176,11 @@
         {
           "name": "owner",
           "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "environment",
+          "type": "EnvironmentKind",
           "pii": false
         },
         {

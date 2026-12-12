@@ -1,0 +1,8 @@
+context Landscape
+
+/// Which copy of the landscape a system is (D-34): the one the business runs on, one to test changes in, or one to build them
+/// in. A label per system, not a copy of its components and hosts (ADR-006 E-28, reduced by the owner 2026-12-12).
+enum EnvironmentKind:
+  Production en "Production" de "Produktion",
+  QaTest en "QA/Test" de "QS/Test",
+  Development en "Development" de "Entwicklung"
