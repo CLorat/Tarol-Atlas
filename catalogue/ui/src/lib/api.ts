@@ -17,6 +17,8 @@ export type AccountId = Id<'Account'>;
 export type CertificateId = Id<'Certificate'>;
 /** The id of a ClientNetwork (a UUID string). */
 export type ClientNetworkId = Id<'ClientNetwork'>;
+/** The id of a ComplianceRegime (a UUID string). */
+export type ComplianceRegimeId = Id<'ComplianceRegime'>;
 /** The id of a Component (a UUID string). */
 export type ComponentId = Id<'Component'>;
 /** The id of a Framework (a UUID string). */
@@ -345,6 +347,11 @@ export interface ChangeMaintenanceWindow {
   description: Description | null;
 }
 
+export interface ChangeRegime {
+  description: Description | null;
+  owner: Owner | null;
+}
+
 export interface ChangeSegment {
   site: IdOfSite | null;
   trust: TrustLevel;
@@ -461,6 +468,8 @@ export type ClockTime = string;
 
 export type CloseSite = object;
 
+export type ComplianceRegimeState = "Active" | "Retired";
+
 export interface ComponentDetails {
   id: string;
   system: IdOfSoftwareSystem;
@@ -522,6 +531,10 @@ export interface CreateAccount {
 
 export type Credential = "Password" | "Secret" | "Certificate" | "Keytab" | "ManagedIdentity";
 
+export type DataCategory = "PersonalData" | "SpecialPersonalData" | "MinorsData" | "FinancialData" | "PaymentCardData" | "Credentials" | "TradeSecrets";
+
+export type DataClassification = "Public" | "Internal" | "Confidential" | "StrictlyConfidential";
+
 export type DayOffset = number;
 
 export type DecommissionComponent = object;
@@ -534,6 +547,12 @@ export interface DescribeComponent {
 
 export interface DescribeSystem {
   description: Description | null;
+}
+
+export interface DescribeSystemData {
+  dataClassification: DataClassification | null;
+  dataCategories: DataCategory[];
+  regimes: IdOfComplianceRegime[];
 }
 
 export type Description = string;
@@ -631,6 +650,8 @@ export interface HostsRow {
 export type IdOfAccount = AccountId;
 
 export type IdOfCertificate = CertificateId;
+
+export type IdOfComplianceRegime = ComplianceRegimeId;
 
 export type IdOfComponent = ComponentId;
 
@@ -859,6 +880,25 @@ export type RecoveryObjective = "Minutes15" | "Hour1" | "Hours4" | "Hours8" | "D
 
 export type RecoveryReason = string;
 
+export interface RegimeDetails {
+  id: string;
+  name: RegimeName;
+  description: Description | null;
+  owner: Owner | null;
+  state: ComplianceRegimeState;
+}
+
+export type RegimeName = string;
+
+export interface RegimesRow {
+  id: string;
+  name: string;
+  owner: string | null;
+  description: string | null;
+  state: ComplianceRegimeState;
+  systems?: string[];
+}
+
 export interface RegisterCertificate {
   subject: CertificateSubject;
   kind: CertificateKind;
@@ -896,6 +936,12 @@ export interface RegisterIdentityProvider {
   trusts: IdOfIdentityProvider[];
   owner: Owner | null;
   description: Description | null;
+}
+
+export interface RegisterRegime {
+  name: RegimeName;
+  description: Description | null;
+  owner: Owner | null;
 }
 
 export interface RegisterVendor {
@@ -949,6 +995,10 @@ export interface RenameMaintenanceWindow {
   name: WindowName;
 }
 
+export interface RenameRegime {
+  name: RegimeName;
+}
+
 export interface RenameSegment {
   name: SegmentName;
 }
@@ -983,6 +1033,8 @@ export type RetireClientNetwork = object;
 export type RetireIdentityProvider = object;
 
 export type RetireMaintenanceWindow = object;
+
+export type RetireRegime = object;
 
 export type RetireSegment = object;
 
@@ -1210,6 +1262,9 @@ export interface SystemDetails {
   recoveryPoint: RecoveryObjective | null;
   recoveryReason: RecoveryReason | null;
   environment: EnvironmentKind;
+  dataClassification: DataClassification | null;
+  dataCategories: DataCategory[];
+  regimes: IdOfComplianceRegime[];
   state: SoftwareSystemState;
 }
 
@@ -1220,6 +1275,9 @@ export interface SystemsRow {
   name: string;
   owner: string | null;
   environment: EnvironmentKind;
+  dataClassification: DataClassification | null;
+  dataCategories: DataCategory[];
+  regimes: string[];
   confidentiality: ProtectionNeed;
   integrity: ProtectionNeed;
   availability: ProtectionNeed;
@@ -1228,6 +1286,7 @@ export interface SystemsRow {
   vendor: string | null;
   supportBy: string[];
   state: SoftwareSystemState;
+  regimesSystemsWhere: boolean;
   vendorsMakesSystemsWhere: boolean;
   vendorsSupportsWhere: boolean;
   vendorName?: string;
@@ -1497,6 +1556,12 @@ export type ChangeMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.Duplic
 /** The input of ChangeMaintenanceWindow. */
 export type ChangeMaintenanceWindowInput = { readonly maintenanceWindow: MaintenanceWindowId } & ChangeMaintenanceWindow;
 
+/** The codes ChangeRegime answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "ComplianceRegime.NotFound" | "ComplianceRegime.RegimeRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeRegime. */
+export type ChangeRegimeInput = { readonly complianceRegime: ComplianceRegimeId } & ChangeRegime;
+
 /** The codes ChangeSegment answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "Site.NotFound" | "Stream.VersionConflict";
 
@@ -1670,6 +1735,12 @@ export type DescribeSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" |
 
 /** The input of DescribeSystem. */
 export type DescribeSystemInput = { readonly softwareSystem: SoftwareSystemId } & DescribeSystem;
+
+/** The codes DescribeSystemData answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeSystemDataCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of DescribeSystemData. */
+export type DescribeSystemDataInput = { readonly softwareSystem: SoftwareSystemId } & DescribeSystemData;
 
 /** The codes DisableAccount answers with, as the backend declares them (x-tarol-errors). */
 export type DisableAccountCode = "Account.NameTaken" | "Account.NotFound" | "AccountState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -1905,6 +1976,26 @@ export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 /** The input of PutSystemLive. */
 export type PutSystemLiveInput = { readonly softwareSystem: SoftwareSystemId } & PutSystemLive;
 
+/** The codes RegimeDetails answers with, as the backend declares them (x-tarol-errors). */
+export type RegimeDetailsCode = "Auth.Forbidden" | "ComplianceRegime.NotFound";
+
+/** The codes Regimes answers with, as the backend declares them (x-tarol-errors). */
+export type RegimesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Regimes. */
+export type RegimesQuery = {
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes RegisterCertificate answers with, as the backend declares them (x-tarol-errors). */
 export type RegisterCertificateCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1928,6 +2019,12 @@ export type RegisterIdentityProviderCode = "Auth.Forbidden" | "Idempotency.Dupli
 
 /** The input of RegisterIdentityProvider. */
 export type RegisterIdentityProviderInput = RegisterIdentityProvider;
+
+/** The codes RegisterRegime answers with, as the backend declares them (x-tarol-errors). */
+export type RegisterRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RegisterRegime. */
+export type RegisterRegimeInput = RegisterRegime;
 
 /** The codes RegisterVendor answers with, as the backend declares them (x-tarol-errors). */
 export type RegisterVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken";
@@ -2001,6 +2098,12 @@ export type RenameMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.Duplic
 /** The input of RenameMaintenanceWindow. */
 export type RenameMaintenanceWindowInput = { readonly maintenanceWindow: MaintenanceWindowId } & RenameMaintenanceWindow;
 
+/** The codes RenameRegime answers with, as the backend declares them (x-tarol-errors). */
+export type RenameRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "ComplianceRegime.NotFound" | "ComplianceRegime.RegimeRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameRegime. */
+export type RenameRegimeInput = { readonly complianceRegime: ComplianceRegimeId } & RenameRegime;
+
 /** The codes RenameSegment answers with, as the backend declares them (x-tarol-errors). */
 export type RenameSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "Stream.VersionConflict";
 
@@ -2060,6 +2163,12 @@ export type RetireMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.Duplic
 
 /** The input of RetireMaintenanceWindow. */
 export type RetireMaintenanceWindowInput = { readonly maintenanceWindow: MaintenanceWindowId } & RetireMaintenanceWindow;
+
+/** The codes RetireRegime answers with, as the backend declares them (x-tarol-errors). */
+export type RetireRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "ComplianceRegime.NotFound" | "ComplianceRegime.RegimeRetired" | "ComplianceRegimeState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireRegime. */
+export type RetireRegimeInput = { readonly complianceRegime: ComplianceRegimeId } & RetireRegime;
 
 /** The codes RetireSegment answers with, as the backend declares them (x-tarol-errors). */
 export type RetireSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Segment.HostsInSegment" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "SegmentState.NotAllowed" | "Stream.VersionConflict";
@@ -2279,6 +2388,12 @@ export type SystemsCode = "Auth.Forbidden" | "Projection.Building";
 export type SystemsQuery = {
   /** Equal to the row's environment; absent: any */
   readonly environment?: "Production" | "QaTest" | "Development" | undefined;
+  /** Equal to the row's data_classification; absent: any */
+  readonly dataClassification?: "Public" | "Internal" | "Confidential" | "StrictlyConfidential" | undefined;
+  /** A value (repeat the key for more) in the row's data_categories; absent: any */
+  readonly dataCategories?: readonly ("PersonalData" | "SpecialPersonalData" | "MinorsData" | "FinancialData" | "PaymentCardData" | "Credentials" | "TradeSecrets")[] | undefined;
+  /** A value (repeat the key for more) in the row's regimes; absent: any */
+  readonly regimes?: readonly string[] | undefined;
   /** Equal to the row's confidentiality; absent: any */
   readonly confidentiality?: "Normal" | "High" | "VeryHigh" | undefined;
   /** Equal to the row's integrity; absent: any */
@@ -2415,9 +2530,12 @@ export const shapes = {
     CertificateKind: ["Server", "Client", "Signing", "Authority"],
     CertificateState: ["Active", "Withdrawn"],
     ClientNetworkState: ["Active", "Retired"],
+    ComplianceRegimeState: ["Active", "Retired"],
     ComponentKind: ["Webapp", "Service", "Database", "Share", "Queue", "External"],
     ComponentState: ["Active", "Decommissioned"],
     Credential: ["Password", "Secret", "Certificate", "Keytab", "ManagedIdentity"],
+    DataCategory: ["PersonalData", "SpecialPersonalData", "MinorsData", "FinancialData", "PaymentCardData", "Credentials", "TradeSecrets"],
+    DataClassification: ["Public", "Internal", "Confidential", "StrictlyConfidential"],
     EnvironmentKind: ["Production", "QaTest", "Development"],
     Exposure: ["Internet", "Partners", "Internal"],
     FrameworkCategory: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
@@ -3174,6 +3292,25 @@ export const shapes = {
         },
       },
     },
+    changeRegime: {
+      kind: "change",
+      params: {
+        complianceRegime: {
+          type: "id",
+          id: "ComplianceRegime",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeSegment: {
       kind: "change",
       params: {
@@ -3531,6 +3668,36 @@ export const shapes = {
         },
       },
     },
+    describeSystemData: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        dataClassification: {
+          type: "enum",
+          enum: "DataClassification",
+          nullable: true,
+        },
+        dataCategories: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "DataCategory",
+          },
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "ComplianceRegime",
+          },
+        },
+      },
+    },
     disableAccount: {
       kind: "change",
       params: {
@@ -3846,6 +4013,23 @@ export const shapes = {
         },
       },
     },
+    registerRegime: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     registerVendor: {
       kind: "creation",
       params: {},
@@ -4028,6 +4212,20 @@ export const shapes = {
         },
       },
     },
+    renameRegime: {
+      kind: "change",
+      params: {
+        complianceRegime: {
+          type: "id",
+          id: "ComplianceRegime",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameSegment: {
       kind: "change",
       params: {
@@ -4152,6 +4350,16 @@ export const shapes = {
         maintenanceWindow: {
           type: "id",
           id: "MaintenanceWindow",
+        },
+      },
+      fields: {},
+    },
+    retireRegime: {
+      kind: "change",
+      params: {
+        complianceRegime: {
+          type: "id",
+          id: "ComplianceRegime",
         },
       },
       fields: {},
@@ -5997,6 +6205,74 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    regimeDetails: {
+      kind: "view",
+      params: {
+        complianceRegime: {
+          type: "id",
+          id: "ComplianceRegime",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ComplianceRegimeState",
+        },
+      },
+    },
+    regimes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ComplianceRegimeState",
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+          optional: true,
+        },
+      },
+      filters: {
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     segmentDetails: {
       kind: "view",
       params: {
@@ -6573,6 +6849,25 @@ export const shapes = {
           type: "enum",
           enum: "EnvironmentKind",
         },
+        dataClassification: {
+          type: "enum",
+          enum: "DataClassification",
+          nullable: true,
+        },
+        dataCategories: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "DataCategory",
+          },
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "ComplianceRegime",
+          },
+        },
         state: {
           type: "enum",
           enum: "SoftwareSystemState",
@@ -6596,6 +6891,24 @@ export const shapes = {
         environment: {
           type: "enum",
           enum: "EnvironmentKind",
+        },
+        dataClassification: {
+          type: "enum",
+          enum: "DataClassification",
+          nullable: true,
+        },
+        dataCategories: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "DataCategory",
+          },
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         confidentiality: {
           type: "enum",
@@ -6633,6 +6946,9 @@ export const shapes = {
           type: "enum",
           enum: "SoftwareSystemState",
         },
+        regimesSystemsWhere: {
+          type: "boolean",
+        },
         vendorsMakesSystemsWhere: {
           type: "boolean",
         },
@@ -6652,6 +6968,26 @@ export const shapes = {
         environment: {
           type: "enum",
           values: ["Production", "QaTest", "Development"],
+          optional: true,
+        },
+        dataClassification: {
+          type: "enum",
+          values: ["Public", "Internal", "Confidential", "StrictlyConfidential"],
+          optional: true,
+        },
+        dataCategories: {
+          type: "list",
+          of: {
+            type: "enum",
+            values: ["PersonalData", "SpecialPersonalData", "MinorsData", "FinancialData", "PaymentCardData", "Credentials", "TradeSecrets"],
+          },
+          optional: true,
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
           optional: true,
         },
         confidentiality: {
@@ -7026,6 +7362,8 @@ export const requests = {
   changeLink: (body: ChangeLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/change-link`, body }),
   /** POST /api/maintenance-windows/{maintenanceWindow}/change-maintenance-window */
   changeMaintenanceWindow: ({ maintenanceWindow, ...body }: ChangeMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/change-maintenance-window`, body }),
+  /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
+  changeRegime: ({ complianceRegime, ...body }: ChangeRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/change-regime`, body }),
   /** POST /api/segments/{segment}/change-segment */
   changeSegment: ({ segment, ...body }: ChangeSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/change-segment`, body }),
   /** POST /api/sign-ins/{signIn}/change-sign-in */
@@ -7070,6 +7408,8 @@ export const requests = {
   describeComponent: ({ component, ...body }: DescribeComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/describe-component`, body }),
   /** POST /api/software-systems/{softwareSystem}/describe-system */
   describeSystem: ({ softwareSystem, ...body }: DescribeSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/describe-system`, body }),
+  /** POST /api/software-systems/{softwareSystem}/describe-system-data */
+  describeSystemData: ({ softwareSystem, ...body }: DescribeSystemDataInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/describe-system-data`, body }),
   /** POST /api/accounts/{account}/disable-account */
   disableAccount: ({ account, ...body }: DisableAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/disable-account`, body }),
   /** POST /api/components/{component}/drop-framework */
@@ -7116,6 +7456,10 @@ export const requests = {
   planSystem: (body: PlanSystemInput): ChangeRequest<Created<SoftwareSystemId>> => ({ method: 'POST', path: `/api/software-systems`, body }),
   /** POST /api/software-systems/{softwareSystem}/put-system-live */
   putSystemLive: ({ softwareSystem, ...body }: PutSystemLiveInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/put-system-live`, body }),
+  /** GET /api/compliance-regimes/{complianceRegime} */
+  regimeDetails: ({ complianceRegime }: { readonly complianceRegime: ComplianceRegimeId }): ReadRequest => ({ path: `/api/compliance-regimes/${enc(complianceRegime)}`, subject: complianceRegime, stream: "ComplianceRegime" }),
+  /** GET /api/regimes */
+  regimes: (query: RegimesQuery = {}): ReadRequest => ({ path: `/api/regimes`, query }),
   /** POST /api/certificates */
   registerCertificate: (body: RegisterCertificateInput): ChangeRequest<Created<CertificateId>> => ({ method: 'POST', path: `/api/certificates`, body }),
   /** POST /api/frameworks */
@@ -7124,6 +7468,8 @@ export const requests = {
   registerHost: (body: RegisterHostInput): ChangeRequest<Created<HostId>> => ({ method: 'POST', path: `/api/hosts`, body }),
   /** POST /api/identity-providers */
   registerIdentityProvider: (body: RegisterIdentityProviderInput): ChangeRequest<Created<IdentityProviderId>> => ({ method: 'POST', path: `/api/identity-providers`, body }),
+  /** POST /api/compliance-regimes */
+  registerRegime: (body: RegisterRegimeInput): ChangeRequest<Created<ComplianceRegimeId>> => ({ method: 'POST', path: `/api/compliance-regimes`, body }),
   /** POST /api/vendors */
   registerVendor: (body: RegisterVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
   /** POST /api/interfaces/{interface}/remove-interface */
@@ -7148,6 +7494,8 @@ export const requests = {
   renameIdentityProvider: ({ identityProvider, ...body }: RenameIdentityProviderInput): ChangeRequest => ({ method: 'POST', path: `/api/identity-providers/${enc(identityProvider)}/rename-identity-provider`, body }),
   /** POST /api/maintenance-windows/{maintenanceWindow}/rename-maintenance-window */
   renameMaintenanceWindow: ({ maintenanceWindow, ...body }: RenameMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/rename-maintenance-window`, body }),
+  /** POST /api/compliance-regimes/{complianceRegime}/rename-regime */
+  renameRegime: ({ complianceRegime, ...body }: RenameRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/rename-regime`, body }),
   /** POST /api/segments/{segment}/rename-segment */
   renameSegment: ({ segment, ...body }: RenameSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/rename-segment`, body }),
   /** POST /api/sites/{site}/rename-site */
@@ -7168,6 +7516,8 @@ export const requests = {
   retireIdentityProvider: ({ identityProvider, ...body }: RetireIdentityProviderInput): ChangeRequest => ({ method: 'POST', path: `/api/identity-providers/${enc(identityProvider)}/retire-identity-provider`, body }),
   /** POST /api/maintenance-windows/{maintenanceWindow}/retire-maintenance-window */
   retireMaintenanceWindow: ({ maintenanceWindow, ...body }: RetireMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/retire-maintenance-window`, body }),
+  /** POST /api/compliance-regimes/{complianceRegime}/retire-regime */
+  retireRegime: ({ complianceRegime, ...body }: RetireRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/retire-regime`, body }),
   /** POST /api/segments/{segment}/retire-segment */
   retireSegment: ({ segment, ...body }: RetireSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/retire-segment`, body }),
   /** POST /api/software-systems/{softwareSystem}/retire-system */
@@ -7387,6 +7737,10 @@ export const rules = {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  changeRegime: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   changeSegment: {
     "trust": [{"rule":"Required","code":"Required"}],
     "vlan": [{"rule":"Range","code":"Range","min":1,"max":4094}],
@@ -7442,6 +7796,10 @@ export const rules = {
   },
   describeSystem: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  describeSystemData: {
+    "dataCategories": [{"rule":"Required","code":"Required"}],
+    "regimes": [{"rule":"Required","code":"Required"}],
   },
   dropFramework: {
     "framework": [{"rule":"Required","code":"Required"}],
@@ -7507,6 +7865,11 @@ export const rules = {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  registerRegime: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   registerVendor: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "roles": [{"rule":"Required","code":"Required"}],
@@ -7542,6 +7905,9 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameMaintenanceWindow: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  renameRegime: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameSegment: {
@@ -7644,6 +8010,7 @@ export const errors = {
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
   changeMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict"],
+  changeRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict"],
   changeSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SignIn.NotFound", "SignIn.PasswordNotLocal", "SignIn.SignInExists", "SignIn.SignInRemoved", "Stream.VersionConflict"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
@@ -7666,6 +8033,7 @@ export const errors = {
   decommissionHost: ["Auth.Forbidden", "Host.ComponentsOnHost", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  describeSystemData: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   disableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   dropFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   enableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -7689,10 +8057,13 @@ export const errors = {
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Stream.VersionConflict", "Vendor.NotFound"],
   planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict"],
   putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  regimeDetails: ["Auth.Forbidden", "ComplianceRegime.NotFound"],
+  regimes: ["Auth.Forbidden", "Projection.Building"],
   registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerFramework: ["Auth.Forbidden", "Framework.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerHost: ["Auth.Forbidden", "Framework.NotFound", "Host.NameTaken", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.NameTaken", "Site.NotFound", "Stream.VersionConflict"],
+  registerRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken"],
   removeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
@@ -7705,6 +8076,7 @@ export const errors = {
   renameHost: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Stream.VersionConflict"],
   renameMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict"],
+  renameRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict"],
   renameSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
@@ -7715,6 +8087,7 @@ export const errors = {
   retireClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "IdentityProvider.SignInsThrough", "IdentityProviderState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.HostsInWindow", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "MaintenanceWindowState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
+  retireRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "ComplianceRegimeState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Segment.HostsInSegment", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "SegmentState.NotAllowed", "Stream.VersionConflict"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "SoftwareSystem.ComponentsActive", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -7824,6 +8197,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/maintenance-windows/{maintenanceWindow}/change-maintenance-window */
       changeMaintenanceWindow: (input: ChangeMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<undefined, ChangeMaintenanceWindowCode>> =>
         client.change(requests.changeMaintenanceWindow(input), options) as Promise<Result<undefined, ChangeMaintenanceWindowCode>>,
+      /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
+      changeRegime: (input: ChangeRegimeInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRegimeCode>> =>
+        client.change(requests.changeRegime(input), options) as Promise<Result<undefined, ChangeRegimeCode>>,
       /** POST /api/segments/{segment}/change-segment */
       changeSegment: (input: ChangeSegmentInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSegmentCode>> =>
         client.change(requests.changeSegment(input), options) as Promise<Result<undefined, ChangeSegmentCode>>,
@@ -7878,6 +8254,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/describe-system */
       describeSystem: (input: DescribeSystemInput, options?: ChangeOptions): Promise<Result<undefined, DescribeSystemCode>> =>
         client.change(requests.describeSystem(input), options) as Promise<Result<undefined, DescribeSystemCode>>,
+      /** POST /api/software-systems/{softwareSystem}/describe-system-data */
+      describeSystemData: (input: DescribeSystemDataInput, options?: ChangeOptions): Promise<Result<undefined, DescribeSystemDataCode>> =>
+        client.change(requests.describeSystemData(input), options) as Promise<Result<undefined, DescribeSystemDataCode>>,
       /** POST /api/accounts/{account}/disable-account */
       disableAccount: (input: DisableAccountInput, options?: ChangeOptions): Promise<Result<undefined, DisableAccountCode>> =>
         client.change(requests.disableAccount(input), options) as Promise<Result<undefined, DisableAccountCode>>,
@@ -7923,6 +8302,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/identity-providers */
       registerIdentityProvider: (input: RegisterIdentityProviderInput, options?: ChangeOptions): Promise<Result<Created<IdentityProviderId>, RegisterIdentityProviderCode>> =>
         client.change<Created<IdentityProviderId>>(requests.registerIdentityProvider(input), options) as Promise<Result<Created<IdentityProviderId>, RegisterIdentityProviderCode>>,
+      /** POST /api/compliance-regimes */
+      registerRegime: (input: RegisterRegimeInput, options?: ChangeOptions): Promise<Result<Created<ComplianceRegimeId>, RegisterRegimeCode>> =>
+        client.change<Created<ComplianceRegimeId>>(requests.registerRegime(input), options) as Promise<Result<Created<ComplianceRegimeId>, RegisterRegimeCode>>,
       /** POST /api/vendors */
       registerVendor: (input: RegisterVendorInput, options?: ChangeOptions): Promise<Result<Created<VendorId>, RegisterVendorCode>> =>
         client.change<Created<VendorId>>(requests.registerVendor(input), options) as Promise<Result<Created<VendorId>, RegisterVendorCode>>,
@@ -7959,6 +8341,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/maintenance-windows/{maintenanceWindow}/rename-maintenance-window */
       renameMaintenanceWindow: (input: RenameMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<undefined, RenameMaintenanceWindowCode>> =>
         client.change(requests.renameMaintenanceWindow(input), options) as Promise<Result<undefined, RenameMaintenanceWindowCode>>,
+      /** POST /api/compliance-regimes/{complianceRegime}/rename-regime */
+      renameRegime: (input: RenameRegimeInput, options?: ChangeOptions): Promise<Result<undefined, RenameRegimeCode>> =>
+        client.change(requests.renameRegime(input), options) as Promise<Result<undefined, RenameRegimeCode>>,
       /** POST /api/segments/{segment}/rename-segment */
       renameSegment: (input: RenameSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RenameSegmentCode>> =>
         client.change(requests.renameSegment(input), options) as Promise<Result<undefined, RenameSegmentCode>>,
@@ -7989,6 +8374,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/maintenance-windows/{maintenanceWindow}/retire-maintenance-window */
       retireMaintenanceWindow: (input: RetireMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<undefined, RetireMaintenanceWindowCode>> =>
         client.change(requests.retireMaintenanceWindow(input), options) as Promise<Result<undefined, RetireMaintenanceWindowCode>>,
+      /** POST /api/compliance-regimes/{complianceRegime}/retire-regime */
+      retireRegime: (input: RetireRegimeInput, options?: ChangeOptions): Promise<Result<undefined, RetireRegimeCode>> =>
+        client.change(requests.retireRegime(input), options) as Promise<Result<undefined, RetireRegimeCode>>,
       /** POST /api/segments/{segment}/retire-segment */
       retireSegment: (input: RetireSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RetireSegmentCode>> =>
         client.change(requests.retireSegment(input), options) as Promise<Result<undefined, RetireSegmentCode>>,
@@ -8147,6 +8535,16 @@ export function tarol(client: TarolClient) {
       maintenanceWindows: (query?: MaintenanceWindowsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<MaintenanceWindowsRow>, MaintenanceWindowsCode>> => {
         const r = requests.maintenanceWindows(query);
         return client.read<Page<MaintenanceWindowsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<MaintenanceWindowsRow>, MaintenanceWindowsCode>>;
+      },
+      /** GET /api/compliance-regimes/{complianceRegime} */
+      regimeDetails: (p: { readonly complianceRegime: ComplianceRegimeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RegimeDetails, RegimeDetailsCode>> => {
+        const r = requests.regimeDetails(p);
+        return client.read<RegimeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<RegimeDetails, RegimeDetailsCode>>;
+      },
+      /** GET /api/regimes */
+      regimes: (query?: RegimesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RegimesRow>, RegimesCode>> => {
+        const r = requests.regimes(query);
+        return client.read<Page<RegimesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RegimesRow>, RegimesCode>>;
       },
       /** GET /api/segments/{segment} */
       segmentDetails: (p: { readonly segment: SegmentId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SegmentDetails, SegmentDetailsCode>> => {

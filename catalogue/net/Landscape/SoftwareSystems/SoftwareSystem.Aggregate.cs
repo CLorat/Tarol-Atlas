@@ -31,6 +31,13 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     /// production (the upcast of Planned).
     /// </summary>
     public EnvironmentKind Environment { get; private set; }
+    /// <summary>
+    /// The data it holds (D-35): how confidential it is, the special categories among it, and the compliance regimes it falls
+    /// under (D-36). None and empty: not described yet.
+    /// </summary>
+    public Option<DataClassification> DataClassification { get; private set; }
+    public IReadOnlyList<DataCategory> DataCategories { get; private set; } = [];
+    public IReadOnlyList<Id<ComplianceRegime>> Regimes { get; private set; } = [];
     public SoftwareSystemState State { get; private set; }
 
     /// <summary>A new system starts as planned; an existing one is put live right after.</summary>
@@ -137,5 +144,17 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (Environment == environment) return Result.Success();
         return Raise(new EnvironmentChanged(environment));
+    }
+
+    /// <summary>
+    /// The data the system holds (D-35): its classification, the special categories among it and the regimes it falls under
+    /// (D-36), described together. Its components carry the categories along the links (computed where shown). The regimes are
+    /// stored unchecked: `reads` takes one id (upstream, as `supportBy`). The same values again are recorded again (a skip
+    /// can't compare lists).
+    /// </summary>
+    public Result DescribeSystemData(DataClassification? dataClassification, IReadOnlyList<DataCategory> dataCategories, IReadOnlyList<Id<ComplianceRegime>> regimes)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        return Raise(new DataDescribed(dataClassification.ToOption(), dataCategories, regimes));
     }
 }

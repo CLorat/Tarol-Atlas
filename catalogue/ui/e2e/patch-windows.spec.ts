@@ -20,7 +20,7 @@ test('patch windows: schedule, next window, hosts and what goes down', async ({ 
     await expect(weekly).toContainText(coming);
     const pt = row(page, 'After Patch Tuesday');
     await expect(pt).toContainText('Monthly, 4 days after the second Tuesday, 06:00, 4 h');
-    await expect(pt).toContainText('CRM, CRM Test, Document Archive, ERP, Reporting, Warehouse, Webshop');
+    await expect(pt).toContainText('CRM, CRM Test, Document Archive, ERP, HR, Reporting, Warehouse, Webshop');
     await expect(row(page, 'Quarterly Saturday')).toContainText('Quarterly (Jan, Apr, Jul, Oct), the first Saturday');
     await choose(page, 'Frequency', 'Weekly');
     expect(await column(page, 1)).toEqual(['Tuesday night']);
@@ -68,9 +68,9 @@ test('upcoming windows: the next four weeks, earliest first', async ({ page }) =
 test('systems: one window for all hosts; hosts: the window and its next coming', async ({ page }) => {
     await page.goto('/#/systems');
     await choose(page, 'One window for all hosts', 'Yes');
-    // the CRM (RTO 1 h) runs on two hosts, both after Patch Tuesday; the integration platform, Reporting Dev and Webshop
+    // the CRM (RTO 1 h) and HR each run on two hosts, both after Patch Tuesday; the integration platform, Reporting Dev and Webshop
     // Test on one each
-    expect(await column(page, 1)).toEqual(['CRM', 'Integration Platform', 'Reporting Dev', 'Webshop Test']);
+    expect(await column(page, 1)).toEqual(['CRM', 'HR', 'Integration Platform', 'Reporting Dev', 'Webshop Test']);
     await expect(row(page, 'CRM')).toContainText('After Patch Tuesday');
     await choose(page, 'One window for all hosts', 'Runs on no host');
     expect(await column(page, 1)).toEqual(['Legacy Intranet']);

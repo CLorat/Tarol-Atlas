@@ -307,6 +307,7 @@
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
 {#snippet identityProvidersIcon()}<NavIcon name="IdentityProvidersScreen" />{/snippet}
 {#snippet signInsIcon()}<NavIcon name="SignInsScreen" />{/snippet}
+{#snippet regimesIcon()}<NavIcon name="RegimesScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -369,6 +370,7 @@
         ClientNetworksScreen: clientNetworksIcon,
         IdentityProvidersScreen: identityProvidersIcon,
         SignInsScreen: signInsIcon,
+        RegimesScreen: regimesIcon,
     }}
 >
     {#snippet nav()}

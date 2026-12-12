@@ -124,3 +124,16 @@ test('the sign-ins list', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'sign-ins');
 });
+
+test("the regimes list, a regime's page and a system's data (D-35, D-36)", async ({ page }) => {
+    await page.goto('/#/regimes');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'regimes');
+    await page.getByRole('link', { name: 'GDPR', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'GDPR', level: 1 })).toBeVisible();
+    await audit(page, 'regime');
+    await page.goto('/#/systems');
+    await page.getByRole('link', { name: 'HR', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'HR', level: 1 })).toBeVisible();
+    await audit(page, 'system with its data');
+});

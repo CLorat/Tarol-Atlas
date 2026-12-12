@@ -1,7 +1,7 @@
 context Landscape
 
 // The menu: the landscape first, then what runs it, then who supplies it.
-navigation order "Landscape", "Operations", "Identity", "Network", "Parties"
+navigation order "Landscape", "Operations", "Identity", "Network", "Parties", "Compliance"
 
 screen SystemsScreen {
   route "/systems"
@@ -12,7 +12,7 @@ screen SystemsScreen {
   tab "retiring" Systems where state = Retiring en "Sunset" de "Auslaufend"
   actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
     StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors,
-    SetSystemRecoveryObjectives, ChangeSystemEnvironment
+    SetSystemRecoveryObjectives, ChangeSystemEnvironment, DescribeSystemData
 }
 
 screen ComponentsScreen {
@@ -139,4 +139,13 @@ screen VendorsScreen {
   shows Vendors, VendorDetails
   actions RegisterVendor, RenameVendor, ChangeVendor, SetVendorContract, SetDataProcessingAgreement, SetVendorCertifications,
     EndVendor, ResumeVendor
+}
+
+screen RegimesScreen {
+  route "/regimes"
+  title en "Compliance regimes" de "Regelwerke"
+  navigation group "Compliance" en "Compliance" de "Compliance"
+  shows Regimes, RegimeDetails
+  tab "active" Regimes where state = Active en "In force" de "In Kraft"
+  actions RegisterRegime, RenameRegime, ChangeRegime, RetireRegime
 }

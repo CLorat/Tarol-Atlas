@@ -86,6 +86,9 @@ export const access = {
   changeMaintenanceWindow: {
     editor: "always"
   },
+  changeRegime: {
+    editor: "always"
+  },
   changeSegment: {
     editor: "always"
   },
@@ -154,6 +157,9 @@ export const access = {
     editor: "always"
   },
   describeSystem: {
+    editor: "always"
+  },
+  describeSystemData: {
     editor: "always"
   },
   disableAccount: {
@@ -237,6 +243,14 @@ export const access = {
   putSystemLive: {
     editor: "always"
   },
+  regimeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  regimes: {
+    viewer: "always",
+    editor: "always"
+  },
   registerCertificate: {
     editor: "always"
   },
@@ -247,6 +261,9 @@ export const access = {
     editor: "always"
   },
   registerIdentityProvider: {
+    editor: "always"
+  },
+  registerRegime: {
     editor: "always"
   },
   registerVendor: {
@@ -285,6 +302,9 @@ export const access = {
   renameMaintenanceWindow: {
     editor: "always"
   },
+  renameRegime: {
+    editor: "always"
+  },
   renameSegment: {
     editor: "always"
   },
@@ -313,6 +333,9 @@ export const access = {
     editor: "always"
   },
   retireMaintenanceWindow: {
+    editor: "always"
+  },
+  retireRegime: {
     editor: "always"
   },
   retireSegment: {

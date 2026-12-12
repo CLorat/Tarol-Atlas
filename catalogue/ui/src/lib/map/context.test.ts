@@ -24,6 +24,7 @@ const s: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    regimes: [],
     segments: [],
     hosts: [],
     systems: [system('shop', 'Webshop'), system('wh', 'Warehouse'), system('pays', 'Payments')],

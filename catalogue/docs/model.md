@@ -7,7 +7,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, environment (production, QA/test, development; D-34), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
@@ -459,6 +459,44 @@ network view's filters in `environments.test.ts`; the lists and the form in `e2e
 its rule was reversed or removed **[verified]**. The seed: every existing system production; CRM Test and Webshop Test
 (QA/Test) and Reporting Dev (Development) on two new hosts, Webshop Test publishing to production's `order-events` and
 Reporting Dev reading production's `dwh`.
+
+**D-35 A system says what data it holds; its components carry it along the links** (owner, 2026-12-12: "data sensitivity,
+special compliance data with data retention"; ADR-006 §2.6 E-25). The questions: "where does personal data go?", "is it
+protected as its data asks?", "is production data in test?".
+* **What a system holds**, set together by `DescribeSystemData`: a **classification** (`DataClassification`: public, internal,
+  confidential, strictly confidential; none: not classified yet), the **special categories** among its data
+  (`DataCategory`: personal data, special categories of personal data (GDPR Art. 9), data of minors, financial data,
+  payment card data, credentials and secrets, trade secrets; a new kind is a new member of the enum) and the **compliance
+  regimes** it falls under (D-36). The regimes are stored unchecked (`reads` takes one id, as `supportBy`). A retired system
+  is frozen. Systems list version 6: the three as columns and filters.
+* **Data doesn't change the protection needs.** A class or a category suggests a confidentiality (confidential, personal,
+  financial data, trade secrets: high; strictly confidential, special categories, minors, payment cards, credentials: very
+  high; `suggestedConfidentiality` in `ui/src/lib/landscape.ts`). Where the system's (or a component's effective)
+  confidentiality is lower, the column "Data suggests" shows "Very high (has High)", marked, with the filter "Confidentiality
+  below data". Shown, never reported (D-22); the owner of the system decides.
+* **Data flows along the links**, as protection needs do (D-11): every component holds its own system's categories and,
+  along every chain of active links between active components, those of what it reads, consumes or calls (the target's data
+  comes back to the source) and of what writes or publishes to it, or mounts it (the source's data reaches the target);
+  `reads and writes` and `mounts` carry both ways. Each category keeps the systems it comes from: the Components list's
+  "Data held" says "Personal data (from CRM, HR)", with the filters "Data categories" and "Data from", so "where does
+  personal data go?" is one list. Computed where shown (`heldData`), like D-11 and D-30; the sets only grow, so cycles end.
+* **Production data in test**: a system that isn't production (D-34) and holds personal data, special categories or data of
+  minors shows them in the column "Personal data outside production".
+* The system's page shows its data and each component's.
+
+**D-36 A compliance regime is its own item** (owner, 2026-12-12: "Model them as their own items if the tarol-model skill allows
+it cleanly"). It does: `ComplianceRegime` is an aggregate like Vendor (D-17), with a name (unique, case ignored, kept when
+retired, D-13), a description and an owner; In force → Retired, frozen when retired; RegisterRegime, RenameRegime,
+ChangeRegime, RetireRegime. The Compliance regimes page (a new menu group, Compliance) lists them with the systems under each
+(a rollup `collect Systems.name by regimes`), and a regime's page lists them too. An enum was the other choice: fixed names,
+no owner, no description, and a new regime would need a release; GDPR, PCI DSS, NIS2, an ISO 27001 scope and internal rules
+differ per organisation. Retiring a regime doesn't remove it from the systems that name it (no fan-out, D-55).
+Tests: `SystemHoldsData`, `RetiredSystemKeepsData`, `RegimeNameIsUnique`, `RetiredRegimeIsFrozen` (each failed once with
+its frozen check or unique key removed); `data.test.ts` (the directions, chains, removed links, the suggestion, production
+data in test; the flow's direction and the environment check each failed it once); `e2e/data.spec.ts` (the components'
+"Data held" failed it once when it kept only own data) and an axe check of the regimes and a system's data **[verified]**.
+The seed: GDPR, PCI DSS, NIS2 and ISO 27001 scope; every system's data, a new HR system with special categories, the
+Webshop with payment card data under PCI DSS, CRM Test with a copy of the CRM's personal data.
 
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,

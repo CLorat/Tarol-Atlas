@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data. Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -97,9 +97,16 @@
     { "name": "MPLS Munich – Frankfurt", "kind": "Mpls", "site": "Munich office", "peer": "Frankfurt DC", "provider": "Telekabel", "bandwidth": 1000, "redundant": true,
       "contract": { "id": "TK-MPLS-4471", "ends": "2028-03-31" }, "description": "Two lines on separate paths." }
   ],
+  "regimes": [
+    { "name": "GDPR", "owner": "Data Protection Officer", "description": "EU General Data Protection Regulation: personal data of customers and staff." },
+    { "name": "PCI DSS", "owner": "E-Commerce", "description": "Payment Card Industry Data Security Standard: the checkout and anything that sees card data." },
+    { "name": "NIS2", "owner": "Information Security", "description": "EU directive on the security of network and information systems: the services the business can't run without." },
+    { "name": "ISO 27001 scope", "owner": "Information Security", "description": "The systems inside the ISO/IEC 27001 certificate's scope." }
+  ],
   "systems": [
     {
       "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "data": { "classification": "Confidential", "categories": ["PersonalData", "PaymentCardData"], "regimes": ["GDPR", "PCI DSS", "NIS2", "ISO 27001 scope"] },
       "sign-ins": [
         {"provider": "Customer login", "users": "Customers", "protocol": "Oidc", "sso": false, "mfa": false, "provisioning": "SelfService", "description": "Customers register themselves; a second factor if they turn it on."},
         {"provider": "Entra ID", "users": "Staff", "protocol": "Oidc", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The shop's back office for the e-commerce team."}
@@ -127,6 +134,7 @@
     },
     {
       "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "environment": "production",
+      "data": { "classification": "Confidential", "categories": ["FinancialData", "PersonalData"], "regimes": ["GDPR", "NIS2", "ISO 27001 scope"] },
       "sign-ins": [
         {"provider": "Entra ID", "users": "Staff", "protocol": "Saml", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"},
         {"provider": "ERP users", "users": "Partners", "protocol": "LocalPassword", "sso": false, "mfa": false, "provisioning": "Manual", "description": "Nordwerk's support staff, over the partner VPN."}
@@ -147,6 +155,7 @@
     },
     {
       "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
+      "data": { "classification": "Confidential", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "sign-ins": [
         {"provider": "Entra ID", "users": "Staff", "protocol": "Saml", "sso": true, "mfa": false, "provisioning": "Scim"}
       ],
@@ -163,6 +172,7 @@
     },
     {
       "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "environment": "production",
+      "data": { "classification": "Internal", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The warehouse PCs and scanners, signed in to the domain."}
       ],
@@ -183,6 +193,7 @@
     },
     {
       "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "data": { "classification": "Confidential", "categories": ["PersonalData", "Credentials"], "regimes": ["GDPR", "NIS2", "ISO 27001 scope"] },
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "LdapBind", "sso": false, "mfa": false, "provisioning": "DirectoryGroups", "description": "The broker's admin console, for the platform team."}
       ],
@@ -197,6 +208,7 @@
     },
     {
       "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "production",
+      "data": { "classification": "Confidential", "categories": ["FinancialData"], "regimes": [] },
       "sign-ins": [
         {"provider": "Entra ID", "users": "Staff", "protocol": "Oidc", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"}
       ],
@@ -213,7 +225,19 @@
       ]
     },
     {
+      "name": "HR", "owner": "People Team", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
+      "data": { "classification": "StrictlyConfidential", "categories": ["PersonalData", "SpecialPersonalData"], "regimes": ["GDPR"] },
+      "description": "Staff records, payroll input and sick notes.",
+      "recovery": { "rto": "1d", "rpo": "4h", "reason": "Payroll runs monthly; sick notes are kept on paper for a day." },
+      "components": [
+        { "name": "hr-web", "kind": "Webapp", "host": "win-fra1-01", "frameworks": [".NET 8"],
+          "needs": [{ "target": "HR/hr-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount" }] },
+        { "name": "hr-db", "kind": "Database", "host": "sql-fra1-01", "interfaces": [{ "name": "sql", "protocol": "TDS", "port": 1433, "transport": "tcp" }], "frameworks": ["SQL Server 2019"] }
+      ]
+    },
+    {
       "name": "CRM Test", "owner": "Sales IT", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "data": { "classification": "Confidential", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "description": "Acceptance tests of CRM releases, loaded each quarter from a copy of the production database.",
       "components": [
         { "name": "crm-test-web", "kind": "Webapp", "host": "test-fra1-01", "frameworks": [".NET 6"],
@@ -223,6 +247,7 @@
     },
     {
       "name": "Webshop Test", "owner": "E-Commerce", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "data": { "classification": "Internal", "categories": [], "regimes": [] },
       "description": "Release tests of the shop with generated orders.",
       "components": [
         { "name": "shop-test-web", "kind": "Webapp", "host": "test-fra1-01", "frameworks": ["Angular 20"],
@@ -235,6 +260,7 @@
     },
     {
       "name": "Reporting Dev", "owner": "BI Team", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "development",
+      "data": { "classification": "Internal", "categories": [], "regimes": [] },
       "description": "Where new reports are built.",
       "components": [
         { "name": "reporting-dev-etl", "kind": "Service", "host": "dev-fra1-01", "frameworks": ["Python 3.12"],
@@ -243,6 +269,7 @@
     },
     {
       "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring", "environment": "production",
+      "data": { "classification": "StrictlyConfidential", "categories": ["FinancialData", "PersonalData", "TradeSecrets"], "regimes": ["GDPR"] },
       "sign-ins": [
         {"provider": "Archive users", "users": "Staff", "protocol": "LocalPassword", "sso": false, "mfa": false, "provisioning": "Manual", "description": "Accounts kept by Finance IT; the archive predates the domain login."}
       ],
@@ -259,6 +286,7 @@
     },
     {
       "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired", "environment": "production",
+      "data": { "classification": "Internal", "categories": ["Credentials"], "regimes": [] },
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"}
       ],

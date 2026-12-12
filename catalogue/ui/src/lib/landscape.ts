@@ -20,6 +20,9 @@ import type {
     MaintenanceWindowsRow,
     ProtectionNeed,
     RecoveryObjective,
+    RegimesRow,
+    DataCategory,
+    DataClassification,
     SegmentsRow,
     SignInsRow,
     SiteConnectionsRow,
@@ -55,6 +58,8 @@ export interface Snapshot {
     readonly signIns: readonly SignInsRow[];
     /** The patch windows hosts are patched in (D-32). */
     readonly maintenanceWindows: readonly MaintenanceWindowsRow[];
+    /** The compliance regimes systems fall under (D-36). */
+    readonly regimes: readonly RegimesRow[];
 }
 
 /** One end of a link, as a list shows it. */
@@ -74,6 +79,14 @@ export interface SystemRow {
     readonly availability: ProtectionNeed;
     /** Which copy it is (D-34): production, QA/test or development. */
     readonly environment: EnvironmentKind;
+    /** The data it holds (D-35): its classification (null: not classified), its special categories, the regimes it falls under (D-36), by name. */
+    readonly classification: DataClassification | null;
+    readonly categories: readonly DataCategory[];
+    readonly regimes: readonly string[];
+    /** The confidentiality its data suggests (D-35): above its own, the column marks it. */
+    readonly dataSuggests: ProtectionNeed;
+    /** The personal categories it holds outside production (D-34, D-35): "production data in test". */
+    readonly personalOutsideProduction: readonly DataCategory[];
     /** Its recovery objectives (D-30): how long it may be down, how much data it may lose; null where none is agreed. */
     readonly rto: RecoveryObjective | null;
     readonly rpo: RecoveryObjective | null;
@@ -91,6 +104,10 @@ export interface ComponentRow {
     readonly systemId: string;
     /** Its system's environment (D-34). */
     readonly environment: EnvironmentKind;
+    /** The data categories it holds (D-35): its own system's and those that reach it along the links. */
+    readonly data: readonly HeldData[];
+    /** The confidentiality its data suggests: its system's classification and every category it holds. */
+    readonly dataSuggests: ProtectionNeed;
     readonly kind: ComponentKind;
     readonly state: ComponentState;
     readonly frameworks: readonly string[];
@@ -188,6 +205,61 @@ export const recoveryOrder: readonly RecoveryObjective[] = [
 export const recoveryRank = (o: RecoveryObjective | null | undefined): number =>
     o ? recoveryOrder.indexOf(o) : recoveryOrder.length;
 
+/** One data category a component holds (D-35): its own system's, or carried to it along the links from other systems. */
+export interface HeldData {
+    readonly category: DataCategory;
+    /** The systems it comes from, by name, sorted (its own among them when `own`). */
+    readonly systems: readonly string[];
+    /** `true`: its own system holds this category. */
+    readonly own: boolean;
+}
+
+/** The data categories in the model's order (personal data first). */
+export const dataOrder: readonly DataCategory[] = [
+    'PersonalData',
+    'SpecialPersonalData',
+    'MinorsData',
+    'FinancialData',
+    'PaymentCardData',
+    'Credentials',
+    'TradeSecrets',
+];
+/** The categories that are personal data (GDPR): the ones "production data in test" is about. */
+export const personalCategories: ReadonlySet<DataCategory> = new Set([
+    'PersonalData',
+    'SpecialPersonalData',
+    'MinorsData',
+]);
+
+// what confidentiality data asks for (D-35): a class, and each special category; nothing changes C/I/A by itself
+const classificationNeed: Record<DataClassification, ProtectionNeed> = {
+    Public: 'Normal',
+    Internal: 'Normal',
+    Confidential: 'High',
+    StrictlyConfidential: 'VeryHigh',
+};
+const categoryNeed: Record<DataCategory, ProtectionNeed> = {
+    PersonalData: 'High',
+    FinancialData: 'High',
+    TradeSecrets: 'High',
+    SpecialPersonalData: 'VeryHigh',
+    MinorsData: 'VeryHigh',
+    PaymentCardData: 'VeryHigh',
+    Credentials: 'VeryHigh',
+};
+
+/** The confidentiality a classification and data categories suggest (D-35): the highest any of them asks for. */
+export function suggestedConfidentiality(
+    classification: DataClassification | null,
+    categories: readonly DataCategory[],
+): ProtectionNeed {
+    const needs = [
+        classification ? classificationNeed[classification] : 'Normal',
+        ...categories.map((c) => categoryNeed[c]),
+    ];
+    return needs.reduce<ProtectionNeed>((a, b) => (needRank[b] > needRank[a] ? b : a), 'Normal');
+}
+
 /** The environments (D-34), production first (the model's enum order). */
 export const environmentOrder: readonly EnvironmentKind[] = ['Production', 'QaTest', 'Development'];
 
@@ -231,6 +303,7 @@ function index(s: Snapshot) {
 /** The systems list: owner, protection needs (C, I, A), lifecycle, number of components, frameworks. */
 export function systemRows(s: Snapshot): SystemRow[] {
     const { uses } = index(s);
+    const regimes = new Map(s.regimes.map((r) => [r.id, r.name]));
     return s.systems.map((x) => {
         const own = s.components.filter((c) => c.system === x.id && c.state === 'Active');
         return {
@@ -241,6 +314,14 @@ export function systemRows(s: Snapshot): SystemRow[] {
             integrity: x.integrity,
             availability: x.availability,
             environment: x.environment,
+            classification: x.dataClassification,
+            categories: dataOrder.filter((k) => x.dataCategories.includes(k)),
+            regimes: sorted(x.regimes.map((r) => regimes.get(r) ?? r)),
+            dataSuggests: suggestedConfidentiality(x.dataClassification, x.dataCategories),
+            personalOutsideProduction:
+                x.environment === 'Production'
+                    ? []
+                    : dataOrder.filter((k) => personalCategories.has(k) && x.dataCategories.includes(k)),
             rto: x.recoveryTime,
             rpo: x.recoveryPoint,
             state: x.state,
@@ -255,6 +336,7 @@ export function componentRows(s: Snapshot): ComponentRow[] {
     const { systems, label, uses, active } = index(s);
     const protection = protections(s, systems, active);
     const recovery = recoveries(s, systems, active);
+    const held = heldData(s, systems, active);
     const hosts = new Map(s.hosts.map((h) => [h.id, h.name]));
     const neighbour = (component: string, kind: LinkKind): Neighbour => ({ component, label: label(component), kind });
     const byLabel = (a: Neighbour, b: Neighbour): number => byText(a.label, b.label);
@@ -269,6 +351,11 @@ export function componentRows(s: Snapshot): ComponentRow[] {
             system: systems.get(c.system)?.name ?? c.system,
             systemId: c.system,
             environment: systems.get(c.system)?.environment ?? 'Production',
+            data: held.get(c.id) ?? [],
+            dataSuggests: suggestedConfidentiality(
+                systems.get(c.system)?.dataClassification ?? null,
+                (held.get(c.id) ?? []).map((d) => d.category),
+            ),
             kind: c.kind,
             state: c.state,
             frameworks: uses(c),
@@ -414,6 +501,70 @@ function recoveries(
         s.components.map((c): [string, Recovery] => {
             const e = effective.get(c.id);
             return [c.id, { rto: objective(c, e?.rto ?? null), rpo: objective(c, e?.rpo ?? null) }];
+        }),
+    );
+}
+
+// which way data travels over an active link (D-35): a component holds what it reads, consumes or calls for (the target's
+// data comes back to the source), and what is written or published to it (the source's data goes to the target)
+const toSource: ReadonlySet<LinkKind> = new Set(['Calls', 'Reads', 'ReadsWrites', 'Mounts', 'Consumes']);
+const toTarget: ReadonlySet<LinkKind> = new Set(['Writes', 'ReadsWrites', 'Mounts', 'Publishes']);
+
+// D-35: every component holds its own system's data categories, and along every chain of active links the categories of the
+// components it reads from or is written by, as protection needs travel (D-11), each with the systems it comes from. The
+// sets only grow and are finite, so repeating until nothing changes ends, also on cycles.
+function heldData(
+    s: Snapshot,
+    systems: ReadonlyMap<string, SystemsRow>,
+    active: readonly LinksRow[],
+): Map<string, HeldData[]> {
+    const held = new Map(
+        s.components.map((c) => [
+            c.id,
+            new Map((systems.get(c.system)?.dataCategories ?? []).map((k) => [k, new Set([c.system])])),
+        ]),
+    );
+    const from = new Map<string, string[]>();
+    const add = (to: string, source: string): void => {
+        from.set(to, [...(from.get(to) ?? []), source]);
+    };
+    for (const l of active) {
+        if (toSource.has(l.kind)) add(l.source, l.target);
+        if (toTarget.has(l.kind)) add(l.target, l.source);
+    }
+    for (let changed = true; changed;) {
+        changed = false;
+        for (const [id, sources] of from) {
+            const mine = held.get(id);
+            if (!mine) continue;
+            for (const other of sources)
+                for (const [k, origins] of held.get(other) ?? new Map<DataCategory, Set<string>>()) {
+                    const set = mine.get(k) ?? new Set<string>();
+                    for (const o of origins)
+                        if (!set.has(o)) {
+                            set.add(o);
+                            changed = true;
+                        }
+                    mine.set(k, set);
+                }
+        }
+    }
+    return new Map(
+        s.components.map((c): [string, HeldData[]] => {
+            const mine = held.get(c.id) ?? new Map<DataCategory, Set<string>>();
+            return [
+                c.id,
+                dataOrder
+                    .filter((k) => mine.has(k))
+                    .map((k) => {
+                        const ids = [...(mine.get(k) ?? [])];
+                        return {
+                            category: k,
+                            systems: sorted(ids.map((id) => systems.get(id)?.name ?? id)),
+                            own: ids.includes(c.system),
+                        };
+                    }),
+            ];
         }),
     );
 }

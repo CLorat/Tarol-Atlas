@@ -161,3 +161,15 @@ The prototype has no environment: a landscape file describes one landscape, and 
 | none; another landscape per environment | a required label per system: production, QA/test, development (catalogue D-34); a test copy is a system of its own | the owner's "a label if the system is prod, qa/test, dev": one catalogue answers "only production" and shows a test system reaching into production |
 | — | the environment as a column and filter on Systems, Components, Hosts and Links, and a choice on the map and the network view | "show me only production" everywhere |
 | — | a link between environments is marked on Links, not reported | catalogue D-22 |
+
+## The catalogue's data (ADR-006 §2.6 E-25, 2026-12-12)
+
+The prototype says which data classes travel over a connection (`data` on a connection, a free list) and nothing about what
+an element holds.
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| `data` on a connection: free names of what travels | a system's data: a classification, special categories (an enum) and compliance regimes (catalogue D-35, D-36); what a component holds is carried along the links by their kind (what it reads, what is written to it) | the owner's questions are about what a system holds and under which regime; the link's kind already says which way data goes, so nobody keeps a second list per link in step |
+| no classification, no regimes | `DataClassification` and `ComplianceRegime` items | the owner's "data sensitivity, special compliance data" |
+| — | "Data suggests" where the confidentiality is lower than the data, "Personal data outside production" | shown, not reported (catalogue D-22) |
+

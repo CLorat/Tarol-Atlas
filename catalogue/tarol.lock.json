@@ -371,6 +371,55 @@
       "version": 1,
       "fields": []
     },
+    "Landscape/compliance_regime.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/compliance_regime.registered": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "RegimeName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/compliance_regime.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "RegimeName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/compliance_regime.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/component.added": {
       "version": 1,
       "fields": [
@@ -1476,6 +1525,26 @@
         }
       ]
     },
+    "Landscape/software_system.data_described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "dataClassification",
+          "type": "DataClassification?",
+          "pii": false
+        },
+        {
+          "name": "dataCategories",
+          "type": "List<DataCategory>",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<ComplianceRegime>",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/software_system.described": {
       "version": 1,
       "fields": [
@@ -2513,6 +2582,37 @@
         }
       ]
     },
+    "Landscape/Regimes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "RegimeName",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ComplianceRegimeState",
+          "pii": false
+        },
+        {
+          "name": "systems",
+          "type": "List<SystemName>",
+          "pii": false,
+          "rollup": "collect Systems.name by regimes where state != Retired"
+        }
+      ]
+    },
     "Landscape/Segments": {
       "version": 1,
       "columns": [
@@ -2755,7 +2855,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 5,
+      "version": 6,
       "columns": [
         {
           "name": "name",
@@ -2771,6 +2871,23 @@
           "name": "environment",
           "type": "EnvironmentKind",
           "pii": false
+        },
+        {
+          "name": "dataClassification",
+          "type": "DataClassification?",
+          "pii": false
+        },
+        {
+          "name": "dataCategories",
+          "type": "List<DataCategory>",
+          "pii": false,
+          "column": "int[]"
+        },
+        {
+          "name": "regimes",
+          "type": "List<ComplianceRegime>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "confidentiality",
@@ -2824,6 +2941,12 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Components by system where state == Active"
+        },
+        {
+          "name": "regimesSystemsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
         },
         {
           "name": "vendorsMakesSystemsWhere",
