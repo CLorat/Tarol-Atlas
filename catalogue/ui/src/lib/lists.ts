@@ -24,6 +24,7 @@ import {
     type CertificateRow,
     type VendorRow,
 } from './parties';
+import { hostRows, type HostRow } from './hosts';
 import type { TableColumn, TableFilter, Tone } from './table';
 
 /** A list screen: its rows from the snapshot and how they are shown. */
@@ -48,6 +49,8 @@ const lifecycle = ['Planned', 'Live', 'Retiring', 'Retired'] as const;
 const supportOrder: readonly Support[] = ['ended', 'ending', 'unknown', 'supported'];
 const supportTone: Record<Support, Tone> = { ended: 'bad', ending: 'warn', unknown: 'muted', supported: 'ok' };
 const list = (values: readonly string[]): string => values.join(', ');
+// the host filter's value for a component that runs on no recorded host
+const noHost = '-';
 
 /** A link with the system of its source, for the link to the system's page. */
 export interface LinkRow extends LinksRow {
@@ -64,6 +67,7 @@ export interface Lists {
     readonly accounts: ListDefinition<AccountRow>;
     readonly certificates: ListDefinition<CertificateRow>;
     readonly vendors: ListDefinition<VendorRow>;
+    readonly hosts: ListDefinition<HostRow>;
 }
 
 /** The links: the names of both ends are the list's copied columns (sourceSystem, sourceName, …: Tarol-Language D-34). */
@@ -213,6 +217,13 @@ export function definitions(t: Translate, today: string): Lists {
             },
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
             {
+                key: 'host',
+                header: t('col.host'),
+                text: (r) => r.host,
+                sortBy: (r) => r.host || '\uffff',
+                href: (r) => (r.hostId ? `#/hosts/${r.hostId}` : undefined),
+            },
+            {
                 key: 'state',
                 header: t('field.Component.state'),
                 text: (r) => t(`state.Component.${r.state}`),
@@ -242,6 +253,13 @@ export function definitions(t: Translate, today: string): Lists {
         filters: [
             { key: 'system', label: t('col.system'), values: (r) => [r.system] },
             { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: kind },
+            // a component without a host is found too: "(none)"
+            {
+                key: 'host',
+                label: t('col.host'),
+                values: (r) => [r.host || noHost],
+                textOf: (v) => (v === noHost ? t('host.none') : v),
+            },
             {
                 key: 'state',
                 label: t('field.Component.state'),
@@ -284,7 +302,7 @@ export function definitions(t: Translate, today: string): Lists {
             },
             {
                 key: 'count',
-                header: t('col.components'),
+                header: t('col.userCount'),
                 text: (r) => String(r.usedBy.length),
                 sortBy: (r) => r.usedBy.length,
                 sortFirst: 'descending',
@@ -623,5 +641,73 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
-    return { systems, components, majors, stores, links, accounts, certificates, vendors };
+    // hosts (D-23): the operating system and its support, the active components on each and their systems
+    const hostKind = (v: string): string => t(`enum.HostKind.${v}`);
+    const os = (r: HostRow): string => `${r.os} ${r.osVersion}`.trim();
+    const hosts: ListDefinition<HostRow> = {
+        key: 'hosts',
+        title: t('list.hosts'),
+        read: 'hosts',
+        systemsOf: (r) => r.systemIds,
+        rows: (s) => hostRows(s, today),
+        sort: 'name',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/hosts/${r.id}`,
+            },
+            { key: 'kind', header: t('col.kind'), text: (r) => hostKind(r.kind), sortBy: (r) => hostKind(r.kind) },
+            { key: 'os', header: t('col.os'), text: os, sortBy: os },
+            {
+                key: 'support',
+                header: t('col.osSupport'),
+                text: (r) => (r.support ? t(`support.${r.support}`) : ''),
+                sortBy: (r) => (r.support ? `${String(supportOrder.indexOf(r.support))} ${r.endOfSupport ?? ''}` : '9'),
+                tone: (r) => (r.support && r.state === 'Active' ? supportTone[r.support] : undefined),
+            },
+            { key: 'endOfSupport', header: t('col.endOfSupport'), text: (r) => r.endOfSupport ?? '' },
+            {
+                key: 'count',
+                header: t('col.components'),
+                text: (r) => String(r.components.length),
+                sortBy: (r) => r.components.length,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            { key: 'components', header: t('col.runs'), text: (r) => list(r.components), wrap: true },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            {
+                key: 'state',
+                header: t('field.Host.state'),
+                text: (r) => t(`state.Host.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Decommissioned' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: hostKind },
+            { key: 'os', label: t('col.os'), values: (r) => (r.os ? [r.os] : []) },
+            {
+                key: 'support',
+                label: t('col.osSupport'),
+                values: (r) => (r.support ? [r.support] : []),
+                textOf: (v) => t(`support.${v}`),
+            },
+            { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            { key: 'owner', label: t('col.owner'), values: (r) => (r.owner ? [r.owner] : []) },
+            {
+                key: 'state',
+                label: t('field.Host.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Host.${v}`),
+            },
+        ],
+    };
+
+    return { systems, components, majors, stores, links, accounts, certificates, vendors, hosts };
 }

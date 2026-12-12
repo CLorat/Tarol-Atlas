@@ -5,6 +5,8 @@ import type {
     ComponentsRow,
     FrameworksRow,
     FrameworkId,
+    HostId,
+    HostsRow,
     InterfacesRow,
     LinksRow,
     SoftwareSystemId,
@@ -145,3 +147,20 @@ export const vendor = (id: string, roles: VendorsRow['roles'], more: Partial<Ven
     ...more,
 });
 export const vendorId = (id: string): VendorId => id as VendorId;
+/** A host; `os` is a framework's id and the major it runs. */
+export const host = (
+    id: string,
+    os: [string, string] | null = null,
+    state: HostsRow['state'] = 'Active',
+    more: Partial<HostsRow> = {},
+): HostsRow => ({
+    id,
+    name: id,
+    kind: 'Virtual',
+    operatingSystem: os ? os[0] : null,
+    osVersion: os ? os[1] : null,
+    owner: null,
+    state,
+    ...more,
+});
+export const hostId = (id: string): HostId => id as HostId;

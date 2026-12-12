@@ -12,6 +12,8 @@
     import { Button, getMessages } from '@clorat/tarol-design';
     import { query, setTarol, type Form } from '@clorat/tarol-svelte';
     import { requests, rules, shapes } from './lib/api';
+    import HostPicker from './lib/HostPicker.svelte';
+    import { hostRows } from './lib/hosts';
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
@@ -134,6 +136,7 @@
         snapshot={s}
         file="certificates"
     />{/snippet}
+{#snippet hostList(s: Snapshot)}<LandscapeList definition={lists.hosts} snapshot={s} file="hosts" />{/snippet}
 {#snippet vendorList(s: Snapshot)}<LandscapeList definition={lists.vendors} snapshot={s} file="vendors" />{/snippet}
 {#snippet storeList(s: Snapshot)}<LandscapeList
         definition={lists.stores}
@@ -147,6 +150,7 @@
 {#snippet accounts()}{@render list(accountList, 'accounts')}{/snippet}
 {#snippet certificates()}{@render list(certificateList, 'certificates')}{/snippet}
 {#snippet vendors()}{@render list(vendorList, 'vendors')}{/snippet}
+{#snippet hosts()}{@render list(hostList, 'hosts')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
 {#snippet mapPage(s: Snapshot)}<LandscapeMap snapshot={s} {t} {lists} />{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
@@ -157,6 +161,16 @@
 <!-- a link's interface, named with its component and what it offers (the default picker shows the bare name) -->
 {#snippet interfacePicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
     <InterfacePicker {form} {path} {label} interfaces={snapshot?.interfaces ?? []} />
+{/snippet}
+<!-- a component's host, named with its kind and operating system; only active hosts (D-23) -->
+{#snippet hostPicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <HostPicker
+        {form}
+        {path}
+        {label}
+        hosts={snapshot ? hostRows(snapshot, today) : []}
+        kindText={(k) => t(`enum.HostKind.${k}`)}
+    />
 {/snippet}
 <!-- an entry of the app's own in the navigation: the map above the model's groups, the databases and
      shares in the Landscape group (navGroups) -->
@@ -177,6 +191,7 @@
 {#snippet accountsIcon()}<NavIcon name="AccountsScreen" />{/snippet}
 {#snippet certificatesIcon()}<NavIcon name="CertificatesScreen" />{/snippet}
 {#snippet vendorsIcon()}<NavIcon name="VendorsScreen" />{/snippet}
+{#snippet hostsIcon()}<NavIcon name="HostsScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -190,8 +205,8 @@
     navLabel={t('app.nav')}
     home="/map"
     routes={{ '/map': map, '/stores': stores, '/systems/:id': system }}
-    pages={{ systems, components, links, frameworks: majors, accounts, certificates, vendors }}
-    inputs={{ interface: interfacePicker }}
+    pages={{ systems, components, links, frameworks: majors, accounts, certificates, vendors, hosts }}
+    inputs={{ interface: interfacePicker, host: hostPicker }}
     navGroups={{ Landscape: landscapeNav }}
     icons={{
         SystemsScreen: systemsIcon,
@@ -200,6 +215,7 @@
         AccountsScreen: accountsIcon,
         CertificatesScreen: certificatesIcon,
         VendorsScreen: vendorsIcon,
+        HostsScreen: hostsIcon,
     }}
 >
     {#snippet nav()}

@@ -10,6 +10,7 @@ import type {
     ComponentState,
     FrameworkCategory,
     FrameworksRow,
+    HostsRow,
     InterfacesRow,
     LinkKind,
     LinksRow,
@@ -30,6 +31,8 @@ export interface Snapshot {
     readonly accounts: readonly AccountsRow[];
     readonly certificates: readonly CertificatesRow[];
     readonly vendors: readonly VendorsRow[];
+    /** The machines or VMs components run on (D-23). */
+    readonly hosts: readonly HostsRow[];
 }
 
 /** One end of a link, as a list shows it. */
@@ -62,6 +65,9 @@ export interface ComponentRow {
     readonly kind: ComponentKind;
     readonly state: ComponentState;
     readonly frameworks: readonly string[];
+    /** The host it runs on (D-23): its name, empty when none is recorded, and its id. */
+    readonly host: string;
+    readonly hostId: string | null;
     /** Its protection needs: inherited from the systems it serves, or its own assessment. */
     readonly protection: Protection;
     /** Active links from this component to active components. */
@@ -82,7 +88,7 @@ export interface MajorRow {
     readonly major: string;
     readonly endOfSupport: string | null;
     readonly support: Support;
-    /** Active components using this major, as `System/component`, sorted. */
+    /** Active components using this major, as `System/component`, and for an operating system the active hosts running it, sorted. */
     readonly usedBy: readonly string[];
     /** Systems of those components, sorted. */
     readonly systems: readonly string[];
@@ -182,6 +188,7 @@ export function systemRows(s: Snapshot): SystemRow[] {
 export function componentRows(s: Snapshot): ComponentRow[] {
     const { systems, label, uses, active } = index(s);
     const protection = protections(s, systems, active);
+    const hosts = new Map(s.hosts.map((h) => [h.id, h.name]));
     const neighbour = (component: string, kind: LinkKind): Neighbour => ({ component, label: label(component), kind });
     const byLabel = (a: Neighbour, b: Neighbour): number => byText(a.label, b.label);
     return s.components.map((c) => {
@@ -197,6 +204,8 @@ export function componentRows(s: Snapshot): ComponentRow[] {
             kind: c.kind,
             state: c.state,
             frameworks: uses(c),
+            host: c.host ? (hosts.get(c.host) ?? c.hostName ?? c.host) : '',
+            hostId: c.host,
             protection: protection.get(c.id) ?? emptyProtection,
             needs: active
                 .filter((l) => l.source === c.id)
@@ -300,6 +309,11 @@ export function majorRows(s: Snapshot, today: string): MajorRow[] {
             const users = s.components.filter(
                 (c) => c.state === 'Active' && c.frameworks.some((u) => u.framework === f.id && u.major === m.version),
             );
+            // an operating system's major is used by the active hosts that run it (D-23), and so by their active components
+            const hosts = s.hosts.filter(
+                (h) => h.state === 'Active' && h.operatingSystem === f.id && h.osVersion === m.version,
+            );
+            const onHosts = s.components.filter((c) => c.state === 'Active' && hosts.some((h) => h.id === c.host));
             return {
                 id: `${f.id}/${m.version}`,
                 frameworkId: f.id,
@@ -308,8 +322,8 @@ export function majorRows(s: Snapshot, today: string): MajorRow[] {
                 major: m.version,
                 endOfSupport: m.endOfSupport,
                 support: support(m.endOfSupport, today),
-                usedBy: sorted(users.map((c) => label(c.id))),
-                systems: sorted(users.map((c) => systems.get(c.system)?.name ?? c.system)),
+                usedBy: sorted([...users.map((c) => label(c.id)), ...hosts.map((h) => h.name)]),
+                systems: sorted([...users, ...onHosts].map((c) => systems.get(c.system)?.name ?? c.system)),
             };
         }),
     );

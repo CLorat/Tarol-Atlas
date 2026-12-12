@@ -23,6 +23,7 @@ for (const [path, name] of [
     ['#/accounts', 'accounts'],
     ['#/certificates', 'certificates'],
     ['#/vendors', 'vendors'],
+    ['#/hosts', 'hosts'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);
@@ -131,4 +132,19 @@ test('the menu closed to its icons', async ({ page }) => {
     await page.getByRole('button', { name: 'Menu' }).click();
     await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
     await page.screenshot({ path: join(out, 'menu-closed.png') });
+});
+
+test("a host and the choice of a component's host", async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'app-fra1-01', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'app-fra1-01', level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'wms-api', exact: true })).toBeVisible();
+    await page.screenshot({ path: join(out, 'host-app-fra1-01.png'), fullPage: true });
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'payflow', exact: true }).click();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Assign component host' }).click();
+    const form = page.getByRole('dialog', { name: 'Assign component host' });
+    await form.getByLabel('Host').selectOption({ label: 'nas-fra1-01 · Appliance' });
+    await form.screenshot({ path: join(out, 'form-assign-host.png') });
 });

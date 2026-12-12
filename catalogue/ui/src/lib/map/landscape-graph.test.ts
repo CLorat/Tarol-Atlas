@@ -29,6 +29,7 @@ const snapshot: Snapshot = {
     accounts: [],
     certificates: [],
     vendors: [],
+    hosts: [],
 };
 const view = (v: Partial<MapView>): MapView => ({ ...emptyView, ...v });
 const boxes = (v: Partial<MapView> = {}) =>
