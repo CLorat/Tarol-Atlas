@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, systems with their environment, vendors, recovery objectives and sign-ins, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data, vendors, recovery objectives and sign-ins, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -172,6 +172,15 @@ public static class LandscapeSeed
             if (h.TryGetProperty("state", out var state) && state.GetString() == "Decommissioned") decommissionedHosts.Add((id, name));
         }
 
+        // compliance regimes (D-36) before the systems that fall under them
+        var regimes = new Dictionary<string, Id<ComplianceRegime>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("regimes").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            regimes[name] = (Id<ComplianceRegime>)await Create(new RegisterRegime(V(RegimeName.Create(name)),
+                Text(x, "description", v => V(Description.Create(v))), Text(x, "owner", v => V(Owner.Create(v)))), name);
+        }
+
         var components = new Dictionary<string, Id<Component>>(StringComparer.Ordinal);
         // "System/component:interface"
         var interfaces = new Dictionary<string, Id<Interface>>(StringComparer.Ordinal);
@@ -188,6 +197,12 @@ public static class LandscapeSeed
             if (s.TryGetProperty("vendor", out _) || s.TryGetProperty("support-by", out _))
             {
                 await Change(new SetSystemVendors(SoftwareSystem: system, Vendor: Text(s, "vendor", v => VendorOf(v, name)), SupportBy: Strings(s, "support-by", v => VendorOf(v, name))), name);
+            }
+            if (s.TryGetProperty("data", out var data))
+            {
+                await Change(new DescribeSystemData(system, Enumerated<DataClassification>(data, "classification"),
+                    Strings(data, "categories", v => Enum.Parse<DataCategory>(v, ignoreCase: true)),
+                    Strings(data, "regimes", v => regimes.TryGetValue(v, out var regime) ? regime : throw new InvalidOperationException($"{name}: unknown regime {v}"))), name);
             }
             if (s.TryGetProperty("recovery", out var recovery))
             {
