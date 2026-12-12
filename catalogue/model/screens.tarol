@@ -22,7 +22,7 @@ screen ComponentsScreen {
   // The active links: with the interface's protocol, port and transport, the firewall rules the landscape needs (D-18).
   tab "firewall" Links where state = Active en "Firewall rules" de "Firewall-Regeln"
   actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, AssessComponent, UseFramework, DropFramework,
-    SetComponentVendor, AddInterface, ChangeInterface, RemoveInterface,
+    SetComponentVendor, AssignComponentHost, ClearComponentHost, AddInterface, ChangeInterface, RemoveInterface,
     AddLink, ChangeLink, RemoveLink, DecommissionComponent
 }
 
@@ -34,10 +34,19 @@ screen FrameworksScreen {
   actions RegisterFramework, RenameFramework, AddMajor, SetEndOfSupport, RemoveMajor
 }
 
+screen HostsScreen {
+  route "/hosts"
+  title en "Hosts" de "Hosts"
+  navigation group "Operations" en "Operations" de "Betrieb"
+  shows Hosts, HostDetails
+  tab "active" Hosts where state = Active en "In use" de "In Betrieb"
+  actions RegisterHost, RenameHost, ChangeHost, DecommissionHost
+}
+
 screen AccountsScreen {
   route "/accounts"
   title en "Accounts" de "Konten"
-  navigation group "Operations" en "Operations" de "Betrieb"
+  navigation group "Operations"
   shows Accounts, AccountDetails
   actions CreateAccount, RenameAccount, ChangeAccount, SetAccountCredential, RotateAccountCredential, DisableAccount, EnableAccount
 }

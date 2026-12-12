@@ -242,6 +242,20 @@
           "kind": "change"
         },
         {
+          "operation": "AssignComponentHost",
+          "request": "assignComponentHost",
+          "label": "command.AssignComponentHost",
+          "aggregate": "Component",
+          "kind": "change"
+        },
+        {
+          "operation": "ClearComponentHost",
+          "request": "clearComponentHost",
+          "label": "command.ClearComponentHost",
+          "aggregate": "Component",
+          "kind": "change"
+        },
+        {
           "operation": "AddInterface",
           "request": "addInterface",
           "label": "command.AddInterface",
@@ -365,6 +379,75 @@
       "navigation": {
         "hidden": false,
         "group": "Landscape"
+      }
+    },
+    {
+      "name": "HostsScreen",
+      "context": "Landscape",
+      "route": "/hosts",
+      "title": "screen.HostsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Hosts",
+          "request": "hosts",
+          "aggregate": "Host",
+          "route": "/hosts",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.HostsScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "HostDetails",
+          "request": "hostDetails",
+          "aggregate": "Host",
+          "route": "/hosts/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "RegisterHost",
+          "request": "registerHost",
+          "label": "command.RegisterHost",
+          "aggregate": "Host",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameHost",
+          "request": "renameHost",
+          "label": "command.RenameHost",
+          "aggregate": "Host",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeHost",
+          "request": "changeHost",
+          "label": "command.ChangeHost",
+          "aggregate": "Host",
+          "kind": "change"
+        },
+        {
+          "operation": "DecommissionHost",
+          "request": "decommissionHost",
+          "label": "command.DecommissionHost",
+          "aggregate": "Host",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Operations"
       }
     },
     {
@@ -692,6 +775,7 @@
       "aggregate": "Component",
       "title": "name",
       "references": {
+        "host": "Host",
         "system": "SoftwareSystem",
         "vendor": "Vendor"
       },
@@ -738,6 +822,8 @@
         "systemState",
         "kind",
         "vendor",
+        "host",
+        "hostName",
         "frameworks",
         "usesFrameworks",
         "confidentiality",
@@ -747,11 +833,13 @@
         "state"
       ],
       "references": {
+        "host": "Host",
         "system": "SoftwareSystem",
         "usesFrameworks": "Framework",
         "vendor": "Vendor"
       },
       "copies": {
+        "hostName": "host",
         "systemName": "system",
         "systemState": "system"
       }
@@ -781,6 +869,11 @@
           "request": "components",
           "column": "usesFrameworks",
           "label": "related.FrameworkDetails.Components"
+        },
+        {
+          "request": "hosts",
+          "column": "operatingSystem",
+          "label": "related.FrameworkDetails.Hosts"
         }
       ]
     },
@@ -792,6 +885,41 @@
         "category",
         "majors"
       ]
+    },
+    "hostDetails": {
+      "kind": "view",
+      "aggregate": "Host",
+      "title": "name",
+      "references": {
+        "operatingSystem": "Framework"
+      },
+      "related": [
+        {
+          "request": "components",
+          "column": "host",
+          "label": "related.HostDetails.Components"
+        }
+      ]
+    },
+    "hosts": {
+      "kind": "list",
+      "aggregate": "Host",
+      "columns": [
+        "name",
+        "kind",
+        "operatingSystem",
+        "operatingSystemName",
+        "osVersion",
+        "owner",
+        "state",
+        "components"
+      ],
+      "references": {
+        "operatingSystem": "Framework"
+      },
+      "copies": {
+        "operatingSystemName": "operatingSystem"
+      }
     },
     "interfaceDetails": {
       "kind": "view",
@@ -971,6 +1099,10 @@
       "list": "frameworks",
       "label": "name"
     },
+    "Host": {
+      "list": "hosts",
+      "label": "name"
+    },
     "Interface": {
       "list": "interfaces",
       "label": "name"
@@ -998,6 +1130,9 @@
     "changeAccount": {
       "description": "multiline"
     },
+    "changeHost": {
+      "description": "multiline"
+    },
     "changeInterface": {
       "description": "multiline"
     },
@@ -1012,6 +1147,9 @@
     },
     "planSystem": {
       "description": "multiline"
+    },
+    "registerHost": {
+      "description": "multiline"
     }
   },
   "errorFields": {
@@ -1024,6 +1162,9 @@
     "registerFramework": {
       "Framework.NameTaken": "name"
     },
+    "registerHost": {
+      "Host.NameTaken": "name"
+    },
     "registerVendor": {
       "Vendor.NameTaken": "name"
     },
@@ -1032,6 +1173,9 @@
     },
     "renameFramework": {
       "Framework.NameTaken": "name"
+    },
+    "renameHost": {
+      "Host.NameTaken": "name"
     },
     "renameSystem": {
       "SoftwareSystem.NameTaken": "name"
@@ -1064,6 +1208,9 @@
     "assessComponent": {
       "editor": "always"
     },
+    "assignComponentHost": {
+      "editor": "always"
+    },
     "certificateDetails": {
       "viewer": "always",
       "editor": "always"
@@ -1081,6 +1228,9 @@
     "changeComponentKind": {
       "editor": "always"
     },
+    "changeHost": {
+      "editor": "always"
+    },
     "changeInterface": {
       "editor": "always"
     },
@@ -1096,6 +1246,9 @@
     "classifySystem": {
       "editor": "always"
     },
+    "clearComponentHost": {
+      "editor": "always"
+    },
     "componentDetails": {
       "viewer": "always",
       "editor": "always"
@@ -1108,6 +1261,9 @@
       "editor": "always"
     },
     "decommissionComponent": {
+      "editor": "always"
+    },
+    "decommissionHost": {
       "editor": "always"
     },
     "describeComponent": {
@@ -1133,6 +1289,14 @@
       "editor": "always"
     },
     "frameworks": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "hostDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "hosts": {
       "viewer": "always",
       "editor": "always"
     },
@@ -1170,6 +1334,9 @@
     "registerFramework": {
       "editor": "always"
     },
+    "registerHost": {
+      "editor": "always"
+    },
     "registerVendor": {
       "editor": "always"
     },
@@ -1189,6 +1356,9 @@
       "editor": "always"
     },
     "renameFramework": {
+      "editor": "always"
+    },
+    "renameHost": {
       "editor": "always"
     },
     "renameSystem": {
@@ -1267,6 +1437,7 @@
     "certificate": "Certificate",
     "component": "Component",
     "framework": "Framework",
+    "host": "Host",
     "interface": "Interface",
     "software_system": "SoftwareSystem",
     "vendor": "Vendor"

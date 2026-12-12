@@ -1,5 +1,5 @@
 using Landscape;
-using Landscape.Host;
+using Landscape.Hosting;
 using Tarol.Audit;
 using Tarol.Changes;
 using Tarol.Changes.AspNetCore;

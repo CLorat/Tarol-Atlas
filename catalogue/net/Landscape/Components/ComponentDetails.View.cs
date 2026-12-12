@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A component with its frameworks, its interfaces, what it needs, what needs it and the certificates installed on it.</summary>
 [Endpoint("GET /api/components/{component}")]
-public sealed record ComponentDetails(Guid Id, Id<SoftwareSystem> System, ComponentName Name, ComponentKind Kind, Option<Description> Description, IReadOnlyList<FrameworkUse> Frameworks, Option<ProtectionNeed> Confidentiality, Option<ProtectionNeed> Integrity, Option<ProtectionNeed> Availability, Option<AssessmentReason> AssessmentReason, Option<Id<Vendor>> Vendor, ComponentState State) : IView<Component, ComponentDetails>
+public sealed record ComponentDetails(Guid Id, Id<SoftwareSystem> System, ComponentName Name, ComponentKind Kind, Option<Description> Description, IReadOnlyList<FrameworkUse> Frameworks, Option<ProtectionNeed> Confidentiality, Option<ProtectionNeed> Integrity, Option<ProtectionNeed> Availability, Option<AssessmentReason> AssessmentReason, Option<Id<Vendor>> Vendor, Option<Id<Host>> Host, ComponentState State) : IView<Component, ComponentDetails>
 {
-    public static ComponentDetails From(Component component) => new(component.Id.Value, component.System, component.Name, component.Kind, component.Description, component.Frameworks, component.Confidentiality, component.Integrity, component.Availability, component.AssessmentReason, component.Vendor, component.State);
+    public static ComponentDetails From(Component component) => new(component.Id.Value, component.System, component.Name, component.Kind, component.Description, component.Frameworks, component.Confidentiality, component.Integrity, component.Availability, component.AssessmentReason, component.Vendor, component.Host, component.State);
 }

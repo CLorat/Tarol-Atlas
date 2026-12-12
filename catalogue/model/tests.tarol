@@ -395,3 +395,79 @@ test RemovedInterface {
   when AddLink { source <- api interface <- sql kind <- Writes } by erik
   then error InterfaceNotActive
 }
+
+/// A host's name is unique, case ignored; a decommissioned host gives it up for the one that replaces it (D-23).
+test HostNameIsUniqueUntilDecommissioned {
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> old
+  when RegisterHost { name <- "APP-FRA1-01" kind <- Virtual } by erik
+  then error Host.NameTaken
+  given DecommissionHost on old by erik
+  when RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik
+  then ok
+}
+
+/// An operating system's version needs the operating system it belongs to.
+test HostOsVersionNeedsOs {
+  when RegisterHost { name <- "db-fra1-01" kind <- Physical osVersion <- "2022" } by erik
+  then error OsVersionWithoutOs
+}
+
+/// A host runs an operating system: a framework and one of its majors (D-4).
+test HostRunsAnOperatingSystem {
+  given RegisterFramework { name <- "Ubuntu" category <- OperatingSystem } by erik -> ubuntu
+  when RegisterHost { name <- "app-fra1-01" kind <- Virtual operatingSystem <- ubuntu osVersion <- "24.04" } by erik
+  then emits Host.Registered { osVersion <- "24.04" }
+}
+
+/// A component runs on a host; it can be moved to another one and its host cleared.
+test ComponentRunsOnAHost {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> first
+  given RegisterHost { name <- "app-fra1-02" kind <- Virtual } by erik -> second
+  when AssignComponentHost { host <- first } on api by erik
+  then emits HostAssigned
+  when AssignComponentHost { host <- second } on api by erik
+  then emits HostAssigned
+  when ClearComponentHost on api by erik
+  then emits HostAssigned
+  when ClearComponentHost on api by erik
+  then ok
+  then emits nothing
+}
+
+/// Nothing new runs on a decommissioned host (D-23).
+test NoComponentOnADecommissionedHost {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> old
+  given DecommissionHost on old by erik
+  when AssignComponentHost { host <- old } on api by erik
+  then error Component.HostDecommissioned
+}
+
+/// A host is not decommissioned while an active component runs on it: it is refused, not reported (D-23, D-22).
+test ActiveComponentKeepsHostRunning {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> vm
+  given AssignComponentHost { host <- vm } on api by erik
+  when DecommissionHost on vm by erik
+  then error ComponentsOnHost
+}
+
+/// Once its components run elsewhere or are decommissioned, the host is decommissioned, and then frozen.
+test HostDecommissionedOnceItsComponentsAreGone {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> vm
+  given AssignComponentHost { host <- vm } on api by erik
+  given AssignComponentHost { host <- vm } on db by erik
+  given ClearComponentHost on api by erik
+  given DecommissionComponent on db by erik
+  when DecommissionHost on vm by erik
+  then state Decommissioned of vm
+  when RenameHost { name <- "app-fra1-99" } on vm by erik
+  then error Host.HostDecommissioned
+}

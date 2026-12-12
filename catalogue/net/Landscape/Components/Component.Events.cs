@@ -37,6 +37,9 @@ public partial class Component
     public sealed record VendorSet(Option<Id<Vendor>> Vendor) : Event;
     private void On(VendorSet e) => Vendor = e.Vendor;
 
+    public sealed record HostAssigned(Option<Id<Host>> Host) : Event;
+    private void On(HostAssigned e) => Host = e.Host;
+
     public sealed record Assessed(Option<ProtectionNeed> Confidentiality, Option<ProtectionNeed> Integrity, Option<ProtectionNeed> Availability, Option<AssessmentReason> AssessmentReason) : Event;
     private void On(Assessed e)
     {

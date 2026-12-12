@@ -19,6 +19,8 @@ export type CertificateId = Id<'Certificate'>;
 export type ComponentId = Id<'Component'>;
 /** The id of a Framework (a UUID string). */
 export type FrameworkId = Id<'Framework'>;
+/** The id of a Host (a UUID string). */
+export type HostId = Id<'Host'>;
 /** The id of a Interface (a UUID string). */
 export type InterfaceId = Id<'Interface'>;
 /** The id of a Link (a UUID string). */
@@ -106,6 +108,10 @@ export interface AssessComponent {
 
 export type AssessmentReason = string;
 
+export interface AssignComponentHost {
+  host: IdOfHost;
+}
+
 export interface AuditActorView {
   kind: string;
   id: string;
@@ -188,6 +194,14 @@ export interface ChangeComponentKind {
   kind: ComponentKind;
 }
 
+export interface ChangeHost {
+  operatingSystem: IdOfFramework | null;
+  kind: HostKind;
+  osVersion: MajorVersion | null;
+  owner: Owner | null;
+  description: Description | null;
+}
+
 export interface ChangeInterface {
   name: InterfaceName;
   protocol: Protocol;
@@ -223,6 +237,8 @@ export interface ClassifySystem {
   availability: ProtectionNeed;
 }
 
+export type ClearComponentHost = object;
+
 export interface ComponentDetails {
   id: string;
   system: IdOfSoftwareSystem;
@@ -235,6 +251,7 @@ export interface ComponentDetails {
   availability: ProtectionNeed | null;
   assessmentReason: AssessmentReason | null;
   vendor: IdOfVendor | null;
+  host: IdOfHost | null;
   state: ComponentState;
 }
 
@@ -250,6 +267,7 @@ export interface ComponentsRow {
   system: string;
   kind: ComponentKind;
   vendor: string | null;
+  host: string | null;
   frameworks: FrameworkUse[];
   confidentiality: ProtectionNeed | null;
   integrity: ProtectionNeed | null;
@@ -257,11 +275,14 @@ export interface ComponentsRow {
   assessmentReason: string | null;
   state: ComponentState;
   usesFrameworks: string[];
+  hostsComponentsWhere: boolean;
   systemsComponentsWhere: boolean;
   vendorsMakesComponentsWhere: boolean;
+  decommissionHostNoActiveComponentsWhere: boolean;
   retireSystemComponentsDecommissionedWhere: boolean;
   systemName?: string;
   systemState?: SoftwareSystemState;
+  hostName?: string;
 }
 
 export type Contact = string;
@@ -280,6 +301,8 @@ export interface CreateAccount {
 export type Credential = "Password" | "Secret" | "Certificate" | "Keytab" | "ManagedIdentity";
 
 export type DecommissionComponent = object;
+
+export type DecommissionHost = object;
 
 export interface DescribeComponent {
   description: Description | null;
@@ -333,6 +356,35 @@ export interface FrameworksRow {
   majors: Major[];
 }
 
+export interface HostDetails {
+  id: string;
+  name: HostName;
+  kind: HostKind;
+  operatingSystem: IdOfFramework | null;
+  osVersion: MajorVersion | null;
+  owner: Owner | null;
+  description: Description | null;
+  state: HostState;
+}
+
+export type HostKind = "Physical" | "Virtual" | "Cloud" | "Appliance";
+
+export type HostName = string;
+
+export type HostState = "Active" | "Decommissioned";
+
+export interface HostsRow {
+  id: string;
+  name: string;
+  kind: HostKind;
+  operatingSystem: string | null;
+  osVersion: string | null;
+  owner: string | null;
+  state: HostState;
+  operatingSystemName?: string;
+  components?: number;
+}
+
 export type IdOfAccount = AccountId;
 
 export type IdOfCertificate = CertificateId;
@@ -340,6 +392,8 @@ export type IdOfCertificate = CertificateId;
 export type IdOfComponent = ComponentId;
 
 export type IdOfFramework = FrameworkId;
+
+export type IdOfHost = HostId;
 
 export type IdOfInterface = InterfaceId;
 
@@ -471,6 +525,15 @@ export interface RegisterFramework {
   website: Url | null;
 }
 
+export interface RegisterHost {
+  operatingSystem: IdOfFramework | null;
+  name: HostName;
+  kind: HostKind;
+  osVersion: MajorVersion | null;
+  owner: Owner | null;
+  description: Description | null;
+}
+
 export interface RegisterVendor {
   name: VendorName;
   roles: VendorRole[];
@@ -502,6 +565,10 @@ export interface RenameComponent {
 
 export interface RenameFramework {
   name: FrameworkName;
+}
+
+export interface RenameHost {
+  name: HostName;
 }
 
 export interface RenameSystem {
@@ -721,6 +788,12 @@ export type AssessComponentCode = "Auth.Forbidden" | "Component.AssessmentReason
 /** The input of AssessComponent. */
 export type AssessComponentInput = { readonly component: ComponentId } & AssessComponent;
 
+/** The codes AssignComponentHost answers with, as the backend declares them (x-tarol-errors). */
+export type AssignComponentHostCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.HostDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignComponentHost. */
+export type AssignComponentHostInput = { readonly component: ComponentId } & AssignComponentHost;
+
 /** The codes CertificateDetails answers with, as the backend declares them (x-tarol-errors). */
 export type CertificateDetailsCode = "Auth.Forbidden" | "Certificate.NotFound";
 
@@ -765,6 +838,12 @@ export type ChangeComponentKindCode = "Auth.Forbidden" | "Component.ComponentDec
 /** The input of ChangeComponentKind. */
 export type ChangeComponentKindInput = { readonly component: ComponentId } & ChangeComponentKind;
 
+/** The codes ChangeHost answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeHostCode = "Auth.Forbidden" | "Framework.NotFound" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Host.OsVersionWithoutOs" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeHost. */
+export type ChangeHostInput = { readonly host: HostId } & ChangeHost;
+
 /** The codes ChangeInterface answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRemoved" | "Interface.NotFound" | "Stream.VersionConflict";
 
@@ -795,6 +874,12 @@ export type ClassifySystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" |
 /** The input of ClassifySystem. */
 export type ClassifySystemInput = { readonly softwareSystem: SoftwareSystemId } & ClassifySystem;
 
+/** The codes ClearComponentHost answers with, as the backend declares them (x-tarol-errors). */
+export type ClearComponentHostCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClearComponentHost. */
+export type ClearComponentHostInput = { readonly component: ComponentId } & ClearComponentHost;
+
 /** The codes ComponentDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ComponentDetailsCode = "Auth.Forbidden" | "Component.NotFound";
 
@@ -811,6 +896,8 @@ export type ComponentsQuery = {
   readonly kind?: "Webapp" | "Service" | "Database" | "Share" | "Queue" | "External" | undefined;
   /** Equal to the row's vendor; absent: any */
   readonly vendor?: string | undefined;
+  /** Equal to the row's host; absent: any */
+  readonly host?: string | undefined;
   /** A value (repeat the key for more) in the row's uses_frameworks; absent: any */
   readonly usesFrameworks?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
@@ -836,6 +923,12 @@ export type DecommissionComponentCode = "Auth.Forbidden" | "Component.ComponentD
 
 /** The input of DecommissionComponent. */
 export type DecommissionComponentInput = { readonly component: ComponentId } & DecommissionComponent;
+
+/** The codes DecommissionHost answers with, as the backend declares them (x-tarol-errors). */
+export type DecommissionHostCode = "Auth.Forbidden" | "Host.ComponentsOnHost" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "HostState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict";
+
+/** The input of DecommissionHost. */
+export type DecommissionHostInput = { readonly host: HostId } & DecommissionHost;
 
 /** The codes DescribeComponent answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -883,6 +976,30 @@ export type FrameworksCode = "Auth.Forbidden" | "Projection.Building";
 export type FrameworksQuery = {
   /** Equal to the row's category; absent: any */
   readonly category?: "Runtime" | "Library" | "DatabaseEngine" | "Broker" | "Product" | "OperatingSystem" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes HostDetails answers with, as the backend declares them (x-tarol-errors). */
+export type HostDetailsCode = "Auth.Forbidden" | "Host.NotFound";
+
+/** The codes Hosts answers with, as the backend declares them (x-tarol-errors). */
+export type HostsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Hosts. */
+export type HostsQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Physical" | "Virtual" | "Cloud" | "Appliance" | undefined;
+  /** Equal to the row's operating_system; absent: any */
+  readonly operatingSystem?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Decommissioned" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -989,6 +1106,12 @@ export type RegisterFrameworkCode = "Auth.Forbidden" | "Framework.NameTaken" | "
 /** The input of RegisterFramework. */
 export type RegisterFrameworkInput = RegisterFramework;
 
+/** The codes RegisterHost answers with, as the backend declares them (x-tarol-errors). */
+export type RegisterHostCode = "Auth.Forbidden" | "Framework.NotFound" | "Host.NameTaken" | "Host.OsVersionWithoutOs" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RegisterHost. */
+export type RegisterHostInput = RegisterHost;
+
 /** The codes RegisterVendor answers with, as the backend declares them (x-tarol-errors). */
 export type RegisterVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken";
 
@@ -1030,6 +1153,12 @@ export type RenameFrameworkCode = "Auth.Forbidden" | "Framework.NameTaken" | "Fr
 
 /** The input of RenameFramework. */
 export type RenameFrameworkInput = { readonly framework: FrameworkId } & RenameFramework;
+
+/** The codes RenameHost answers with, as the backend declares them (x-tarol-errors). */
+export type RenameHostCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameHost. */
+export type RenameHostInput = { readonly host: HostId } & RenameHost;
 
 /** The codes RenameSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RenameSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
@@ -1264,6 +1393,8 @@ export const shapes = {
     ComponentState: ["Active", "Decommissioned"],
     Credential: ["Password", "Secret", "Certificate", "Keytab", "ManagedIdentity"],
     FrameworkCategory: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
+    HostKind: ["Physical", "Virtual", "Cloud", "Appliance"],
+    HostState: ["Active", "Decommissioned"],
     InterfaceState: ["Active", "Removed"],
     LinkKind: ["Calls", "Reads", "Writes", "ReadsWrites", "Mounts", "Publishes", "Consumes"],
     LinkState: ["New", "Active", "Removed"],
@@ -1405,6 +1536,21 @@ export const shapes = {
         },
       },
     },
+    assignComponentHost: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+    },
     changeAccount: {
       kind: "change",
       params: {
@@ -1479,6 +1625,38 @@ export const shapes = {
         kind: {
           type: "enum",
           enum: "ComponentKind",
+        },
+      },
+    },
+    changeHost: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        operatingSystem: {
+          type: "id",
+          id: "Framework",
+          nullable: true,
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        osVersion: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
         },
       },
     },
@@ -1616,6 +1794,16 @@ export const shapes = {
         },
       },
     },
+    clearComponentHost: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {},
+    },
     createAccount: {
       kind: "creation",
       params: {},
@@ -1652,6 +1840,16 @@ export const shapes = {
         component: {
           type: "id",
           id: "Component",
+        },
+      },
+      fields: {},
+    },
+    decommissionHost: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
         },
       },
       fields: {},
@@ -1854,6 +2052,36 @@ export const shapes = {
         },
       },
     },
+    registerHost: {
+      kind: "creation",
+      params: {},
+      fields: {
+        operatingSystem: {
+          type: "id",
+          id: "Framework",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        osVersion: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     registerVendor: {
       kind: "creation",
       params: {},
@@ -1962,6 +2190,20 @@ export const shapes = {
         framework: {
           type: "id",
           id: "Framework",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameHost: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
         },
       },
       fields: {
@@ -2594,6 +2836,11 @@ export const shapes = {
           id: "Vendor",
           nullable: true,
         },
+        host: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ComponentState",
@@ -2618,6 +2865,10 @@ export const shapes = {
           enum: "ComponentKind",
         },
         vendor: {
+          type: "uuid",
+          nullable: true,
+        },
+        host: {
           type: "uuid",
           nullable: true,
         },
@@ -2666,10 +2917,16 @@ export const shapes = {
             type: "uuid",
           },
         },
+        hostsComponentsWhere: {
+          type: "boolean",
+        },
         systemsComponentsWhere: {
           type: "boolean",
         },
         vendorsMakesComponentsWhere: {
+          type: "boolean",
+        },
+        decommissionHostNoActiveComponentsWhere: {
           type: "boolean",
         },
         retireSystemComponentsDecommissionedWhere: {
@@ -2682,6 +2939,10 @@ export const shapes = {
         systemState: {
           type: "enum",
           enum: "SoftwareSystemState",
+          optional: true,
+        },
+        hostName: {
+          type: "text",
           optional: true,
         },
       },
@@ -2700,6 +2961,10 @@ export const shapes = {
           optional: true,
         },
         vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        host: {
           type: "uuid",
           optional: true,
         },
@@ -2794,6 +3059,105 @@ export const shapes = {
         category: {
           type: "enum",
           values: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    hostDetails: {
+      kind: "view",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        operatingSystem: {
+          type: "id",
+          id: "Framework",
+          nullable: true,
+        },
+        osVersion: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+      },
+    },
+    hosts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        operatingSystem: {
+          type: "uuid",
+          nullable: true,
+        },
+        osVersion: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+        operatingSystemName: {
+          type: "text",
+          optional: true,
+        },
+        components: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["Physical", "Virtual", "Cloud", "Appliance"],
+          optional: true,
+        },
+        operatingSystem: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Decommissioned"],
           optional: true,
         },
       },
@@ -3511,6 +3875,8 @@ export const requests = {
   addMajor: ({ framework, ...body }: AddMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/add-major`, body }),
   /** POST /api/components/{component}/assess-component */
   assessComponent: ({ component, ...body }: AssessComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assess-component`, body }),
+  /** POST /api/components/{component}/assign-component-host */
+  assignComponentHost: ({ component, ...body }: AssignComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assign-component-host`, body }),
   /** GET /api/certificates/{certificate} */
   certificateDetails: ({ certificate }: { readonly certificate: CertificateId }): ReadRequest => ({ path: `/api/certificates/${enc(certificate)}`, subject: certificate, stream: "Certificate" }),
   /** GET /api/certificates */
@@ -3521,6 +3887,8 @@ export const requests = {
   changeCertificate: ({ certificate, ...body }: ChangeCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/change-certificate`, body }),
   /** POST /api/components/{component}/change-component-kind */
   changeComponentKind: ({ component, ...body }: ChangeComponentKindInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/change-component-kind`, body }),
+  /** POST /api/hosts/{host}/change-host */
+  changeHost: ({ host, ...body }: ChangeHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/change-host`, body }),
   /** POST /api/interfaces/{interface}/change-interface */
   changeInterface: ({ interface: interface_, ...body }: ChangeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface`, body }),
   /** POST /api/links/change-link */
@@ -3531,6 +3899,8 @@ export const requests = {
   changeVendor: ({ vendor, ...body }: ChangeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor`, body }),
   /** POST /api/software-systems/{softwareSystem}/classify-system */
   classifySystem: ({ softwareSystem, ...body }: ClassifySystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/classify-system`, body }),
+  /** POST /api/components/{component}/clear-component-host */
+  clearComponentHost: ({ component, ...body }: ClearComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/clear-component-host`, body }),
   /** GET /api/components/{component} */
   componentDetails: ({ component }: { readonly component: ComponentId }): ReadRequest => ({ path: `/api/components/${enc(component)}`, subject: component, stream: "Component" }),
   /** GET /api/components */
@@ -3539,6 +3909,8 @@ export const requests = {
   createAccount: (body: CreateAccountInput): ChangeRequest<Created<AccountId>> => ({ method: 'POST', path: `/api/accounts`, body }),
   /** POST /api/components/{component}/decommission-component */
   decommissionComponent: ({ component, ...body }: DecommissionComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/decommission-component`, body }),
+  /** POST /api/hosts/{host}/decommission-host */
+  decommissionHost: ({ host, ...body }: DecommissionHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/decommission-host`, body }),
   /** POST /api/components/{component}/describe-component */
   describeComponent: ({ component, ...body }: DescribeComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/describe-component`, body }),
   /** POST /api/software-systems/{softwareSystem}/describe-system */
@@ -3555,6 +3927,10 @@ export const requests = {
   frameworkDetails: ({ framework }: { readonly framework: FrameworkId }): ReadRequest => ({ path: `/api/frameworks/${enc(framework)}`, subject: framework, stream: "Framework" }),
   /** GET /api/frameworks */
   frameworks: (query: FrameworksQuery = {}): ReadRequest => ({ path: `/api/frameworks`, query }),
+  /** GET /api/hosts/{host} */
+  hostDetails: ({ host }: { readonly host: HostId }): ReadRequest => ({ path: `/api/hosts/${enc(host)}`, subject: host, stream: "Host" }),
+  /** GET /api/hosts */
+  hosts: (query: HostsQuery = {}): ReadRequest => ({ path: `/api/hosts`, query }),
   /** GET /api/interfaces/{interface} */
   interfaceDetails: ({ interface: interface_ }: { readonly interface: InterfaceId }): ReadRequest => ({ path: `/api/interfaces/${enc(interface_)}`, subject: interface_, stream: "Interface" }),
   /** GET /api/interfaces */
@@ -3575,6 +3951,8 @@ export const requests = {
   registerCertificate: (body: RegisterCertificateInput): ChangeRequest<Created<CertificateId>> => ({ method: 'POST', path: `/api/certificates`, body }),
   /** POST /api/frameworks */
   registerFramework: (body: RegisterFrameworkInput): ChangeRequest<Created<FrameworkId>> => ({ method: 'POST', path: `/api/frameworks`, body }),
+  /** POST /api/hosts */
+  registerHost: (body: RegisterHostInput): ChangeRequest<Created<HostId>> => ({ method: 'POST', path: `/api/hosts`, body }),
   /** POST /api/vendors */
   registerVendor: (body: RegisterVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
   /** POST /api/interfaces/{interface}/remove-interface */
@@ -3589,6 +3967,8 @@ export const requests = {
   renameComponent: ({ component, ...body }: RenameComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/rename-component`, body }),
   /** POST /api/frameworks/{framework}/rename-framework */
   renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
+  /** POST /api/hosts/{host}/rename-host */
+  renameHost: ({ host, ...body }: RenameHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/rename-host`, body }),
   /** POST /api/software-systems/{softwareSystem}/rename-system */
   renameSystem: ({ softwareSystem, ...body }: RenameSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/rename-system`, body }),
   /** POST /api/vendors/{vendor}/rename-vendor */
@@ -3668,6 +4048,9 @@ export const rules = {
   assessComponent: {
     "reason": [{"rule":"Length","code":"Length","min":1,"max":500}],
   },
+  assignComponentHost: {
+    "host": [{"rule":"Required","code":"Required"}],
+  },
   changeAccount: {
     "kind": [{"rule":"Required","code":"Required"}],
     "directory": [{"rule":"Length","code":"Length","min":1,"max":100}],
@@ -3683,6 +4066,12 @@ export const rules = {
   },
   changeComponentKind: {
     "kind": [{"rule":"Required","code":"Required"}],
+  },
+  changeHost: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "osVersion": [{"rule":"Length","code":"Length","min":1,"max":20}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeInterface: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
@@ -3757,6 +4146,13 @@ export const rules = {
     "category": [{"rule":"Required","code":"Required"}],
     "website": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
+  registerHost: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "osVersion": [{"rule":"Length","code":"Length","min":1,"max":20}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   registerVendor: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "roles": [{"rule":"Required","code":"Required"}],
@@ -3781,6 +4177,9 @@ export const rules = {
   },
   renameFramework: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":60}],
+  },
+  renameHost: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
   },
   renameSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -3842,20 +4241,24 @@ export const errors = {
   addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.NotFound", "Link.InterfaceNotActive", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.HostDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],
   certificates: ["Auth.Forbidden", "Projection.Building"],
   changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   changeCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
   createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   decommissionComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  decommissionHost: ["Auth.Forbidden", "Host.ComponentsOnHost", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   disableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -3864,6 +4267,8 @@ export const errors = {
   endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
   frameworks: ["Auth.Forbidden", "Projection.Building"],
+  hostDetails: ["Auth.Forbidden", "Host.NotFound"],
+  hosts: ["Auth.Forbidden", "Projection.Building"],
   interfaceDetails: ["Auth.Forbidden", "Interface.NotFound"],
   interfaces: ["Auth.Forbidden", "Projection.Building"],
   linkDetails: ["Auth.Forbidden", "Link.NotFound"],
@@ -3874,6 +4279,7 @@ export const errors = {
   putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerFramework: ["Auth.Forbidden", "Framework.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  registerHost: ["Auth.Forbidden", "Framework.NotFound", "Host.NameTaken", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken"],
   removeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
@@ -3881,6 +4287,7 @@ export const errors = {
   renameAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameHost: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -3927,6 +4334,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/assess-component */
       assessComponent: (input: AssessComponentInput, options?: ChangeOptions): Promise<Result<undefined, AssessComponentCode>> =>
         client.change(requests.assessComponent(input), options) as Promise<Result<undefined, AssessComponentCode>>,
+      /** POST /api/components/{component}/assign-component-host */
+      assignComponentHost: (input: AssignComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, AssignComponentHostCode>> =>
+        client.change(requests.assignComponentHost(input), options) as Promise<Result<undefined, AssignComponentHostCode>>,
       /** POST /api/accounts/{account}/change-account */
       changeAccount: (input: ChangeAccountInput, options?: ChangeOptions): Promise<Result<undefined, ChangeAccountCode>> =>
         client.change(requests.changeAccount(input), options) as Promise<Result<undefined, ChangeAccountCode>>,
@@ -3936,6 +4346,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/change-component-kind */
       changeComponentKind: (input: ChangeComponentKindInput, options?: ChangeOptions): Promise<Result<undefined, ChangeComponentKindCode>> =>
         client.change(requests.changeComponentKind(input), options) as Promise<Result<undefined, ChangeComponentKindCode>>,
+      /** POST /api/hosts/{host}/change-host */
+      changeHost: (input: ChangeHostInput, options?: ChangeOptions): Promise<Result<undefined, ChangeHostCode>> =>
+        client.change(requests.changeHost(input), options) as Promise<Result<undefined, ChangeHostCode>>,
       /** POST /api/interfaces/{interface}/change-interface */
       changeInterface: (input: ChangeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterfaceCode>> =>
         client.change(requests.changeInterface(input), options) as Promise<Result<undefined, ChangeInterfaceCode>>,
@@ -3951,12 +4364,18 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/classify-system */
       classifySystem: (input: ClassifySystemInput, options?: ChangeOptions): Promise<Result<undefined, ClassifySystemCode>> =>
         client.change(requests.classifySystem(input), options) as Promise<Result<undefined, ClassifySystemCode>>,
+      /** POST /api/components/{component}/clear-component-host */
+      clearComponentHost: (input: ClearComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, ClearComponentHostCode>> =>
+        client.change(requests.clearComponentHost(input), options) as Promise<Result<undefined, ClearComponentHostCode>>,
       /** POST /api/accounts */
       createAccount: (input: CreateAccountInput, options?: ChangeOptions): Promise<Result<Created<AccountId>, CreateAccountCode>> =>
         client.change<Created<AccountId>>(requests.createAccount(input), options) as Promise<Result<Created<AccountId>, CreateAccountCode>>,
       /** POST /api/components/{component}/decommission-component */
       decommissionComponent: (input: DecommissionComponentInput, options?: ChangeOptions): Promise<Result<undefined, DecommissionComponentCode>> =>
         client.change(requests.decommissionComponent(input), options) as Promise<Result<undefined, DecommissionComponentCode>>,
+      /** POST /api/hosts/{host}/decommission-host */
+      decommissionHost: (input: DecommissionHostInput, options?: ChangeOptions): Promise<Result<undefined, DecommissionHostCode>> =>
+        client.change(requests.decommissionHost(input), options) as Promise<Result<undefined, DecommissionHostCode>>,
       /** POST /api/components/{component}/describe-component */
       describeComponent: (input: DescribeComponentInput, options?: ChangeOptions): Promise<Result<undefined, DescribeComponentCode>> =>
         client.change(requests.describeComponent(input), options) as Promise<Result<undefined, DescribeComponentCode>>,
@@ -3993,6 +4412,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/frameworks */
       registerFramework: (input: RegisterFrameworkInput, options?: ChangeOptions): Promise<Result<Created<FrameworkId>, RegisterFrameworkCode>> =>
         client.change<Created<FrameworkId>>(requests.registerFramework(input), options) as Promise<Result<Created<FrameworkId>, RegisterFrameworkCode>>,
+      /** POST /api/hosts */
+      registerHost: (input: RegisterHostInput, options?: ChangeOptions): Promise<Result<Created<HostId>, RegisterHostCode>> =>
+        client.change<Created<HostId>>(requests.registerHost(input), options) as Promise<Result<Created<HostId>, RegisterHostCode>>,
       /** POST /api/vendors */
       registerVendor: (input: RegisterVendorInput, options?: ChangeOptions): Promise<Result<Created<VendorId>, RegisterVendorCode>> =>
         client.change<Created<VendorId>>(requests.registerVendor(input), options) as Promise<Result<Created<VendorId>, RegisterVendorCode>>,
@@ -4014,6 +4436,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/frameworks/{framework}/rename-framework */
       renameFramework: (input: RenameFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, RenameFrameworkCode>> =>
         client.change(requests.renameFramework(input), options) as Promise<Result<undefined, RenameFrameworkCode>>,
+      /** POST /api/hosts/{host}/rename-host */
+      renameHost: (input: RenameHostInput, options?: ChangeOptions): Promise<Result<undefined, RenameHostCode>> =>
+        client.change(requests.renameHost(input), options) as Promise<Result<undefined, RenameHostCode>>,
       /** POST /api/software-systems/{softwareSystem}/rename-system */
       renameSystem: (input: RenameSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameSystemCode>> =>
         client.change(requests.renameSystem(input), options) as Promise<Result<undefined, RenameSystemCode>>,
@@ -4109,6 +4534,16 @@ export function tarol(client: TarolClient) {
       frameworks: (query?: FrameworksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<FrameworksRow>, FrameworksCode>> => {
         const r = requests.frameworks(query);
         return client.read<Page<FrameworksRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<FrameworksRow>, FrameworksCode>>;
+      },
+      /** GET /api/hosts/{host} */
+      hostDetails: (p: { readonly host: HostId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<HostDetails, HostDetailsCode>> => {
+        const r = requests.hostDetails(p);
+        return client.read<HostDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<HostDetails, HostDetailsCode>>;
+      },
+      /** GET /api/hosts */
+      hosts: (query?: HostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostsRow>, HostsCode>> => {
+        const r = requests.hosts(query);
+        return client.read<Page<HostsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostsRow>, HostsCode>>;
       },
       /** GET /api/interfaces/{interface} */
       interfaceDetails: (p: { readonly interface: InterfaceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<InterfaceDetails, InterfaceDetailsCode>> => {

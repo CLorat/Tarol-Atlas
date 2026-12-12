@@ -261,3 +261,20 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     completing filter keys and values from the filters' choices, and replacing the list's separate search box.
     **Done in 0.1.0-preview.25** (step 24): `ListQuery` in ListScreen's `query` snippet, bound to the same `chosen` and
     `search` as the chips; it completes names and values and names what it can't read. The catalogue's lists use it (M3).
+
+## Tarol-Language
+
+1. **A guard can't read an optional reference's state.** `reads Host at input.host` with `host: Host?` checks that the id
+   exists but leaves `Host.state` unreadable, so "set or clear the host, never a decommissioned one" can't be one command like
+   `SetComponentVendor`. The catalogue has two (`AssignComponentHost` with a required host and the guard,
+   `ClearComponentHost`; D-23), and a host's operating system is not checked to be a framework of the category
+   OperatingSystem. Suggestion: allow `X.field` and `X.state` in a guard when the condition first asks
+   `input.x == null or …`, generated as a match on the read `Option`.
+2. **A read aggregate's state value needs its name, and the message doesn't say so.** In a command on Component, `Host.state
+   == Active` is "compares HostState with ComponentState": `Active` resolves to the command's own aggregate. `Host.Active`
+   works (the reference says so). Suggestion: the diagnostic proposes `Host.Active` when the read aggregate has that state.
+3. **An aggregate named like the app's host project.** The aggregate `Host` in context `Landscape` generates the type
+   `Landscape.Host`, which clashes with the hand-written project's namespace `Landscape.Host` (CS0435, an error with warnings as
+   errors). Tarol-Language 05 refuses names that hide a .NET namespace, but can't know the app's projects. The catalogue moved
+   its host project's namespace to `Landscape.Hosting`. Suggestion: name the clash in the skill's mistakes, or let `tarol check`
+   take the solution's root namespaces into account.

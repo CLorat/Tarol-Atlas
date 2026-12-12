@@ -4,6 +4,6 @@ namespace Landscape;
 /// <summary>The searchable aggregates of Landscape: <c>AddSearch(s => s.AddLandscape())</c> and an index, served by <c>MapTarolSearch()</c>.</summary>
 public static class LandscapeSearch
 {
-    /// <summary>Adds Account, Certificate, Component, Framework, Interface, SoftwareSystem, Vendor to global search. Raise <c>Version</c> when a searchable member changes.</summary>
-    public static SearchRegistry AddLandscape(this SearchRegistry search) => search.Add<Account>().Add<Certificate>().Add<Component>().Add<Framework>().Add<Interface>().Add<SoftwareSystem>().Add<Vendor>();
+    /// <summary>Adds Account, Certificate, Component, Framework, Host, Interface, SoftwareSystem, Vendor to global search. Raise <c>Version</c> when a searchable member changes.</summary>
+    public static SearchRegistry AddLandscape(this SearchRegistry search) => search.Add<Account>().Add<Certificate>().Add<Component>().Add<Framework>().Add<Host>().Add<Interface>().Add<SoftwareSystem>().Add<Vendor>();
 }

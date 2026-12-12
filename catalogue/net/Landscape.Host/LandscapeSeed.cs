@@ -7,11 +7,11 @@ using Tarol.Queries;
 using Tarol.Results;
 using Tarol.StronglyTypedId;
 
-namespace Landscape.Host;
+namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, systems with their vendors, components with their interfaces and frameworks, certificates and where they
+/// contracts, frameworks and their majors, hosts with their operating systems, systems with their vendors, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -70,6 +70,28 @@ public static class LandscapeSeed
             }
         }
 
+        // "Ubuntu 24.04": the framework's name, a space, the major
+        (Id<Framework> Framework, MajorVersion Major) FrameworkMajor(string text, string where)
+        {
+            var cut = text.LastIndexOf(' ');
+            return frameworks.TryGetValue(text[..cut], out var framework)
+                ? (framework, V(MajorVersion.Create(text[(cut + 1)..])))
+                : throw new InvalidOperationException($"{where}: unknown framework {text[..cut]}");
+        }
+
+        var hosts = new Dictionary<string, Id<Host>>(StringComparer.Ordinal);
+        var decommissionedHosts = new List<(Id<Host> Host, string Name)>();
+        foreach (var h in root.GetProperty("hosts").EnumerateArray())
+        {
+            var name = h.GetProperty("name").GetString()!;
+            var os = Text(h, "os", x => FrameworkMajor(x, name));
+            var id = (Id<Host>)await Create(new RegisterHost(OperatingSystem: os.Map(o => o.Framework), Name: V(HostName.Create(name)),
+                Kind: Enum.Parse<HostKind>(h.GetProperty("kind").GetString()!), OsVersion: os.Map(o => o.Major),
+                Owner: Text(h, "owner", x => V(Owner.Create(x))), Description: Text(h, "description", x => V(Description.Create(x)))), name);
+            hosts[name] = id;
+            if (h.TryGetProperty("state", out var state) && state.GetString() == "Decommissioned") decommissionedHosts.Add((id, name));
+        }
+
         var components = new Dictionary<string, Id<Component>>(StringComparer.Ordinal);
         // "System/component:interface"
         var interfaces = new Dictionary<string, Id<Interface>>(StringComparer.Ordinal);
@@ -110,18 +132,19 @@ public static class LandscapeSeed
                             Enumerated<Transport>(i, "transport"), Text(i, "description", v => V(Description.Create(v)))), $"{where}:{iname}");
                     }
                 }
+                if (c.TryGetProperty("host", out var on))
+                {
+                    if (!hosts.TryGetValue(on.GetString()!, out var host)) throw new InvalidOperationException($"{where}: unknown host {on.GetString()}");
+                    await Change(new AssignComponentHost(component, host), where);
+                }
                 if (c.TryGetProperty("vendor", out var maker))
                     await Change(new SetComponentVendor(Component: component, Vendor: VendorOf(maker.GetString()!, where)), where);
                 if (c.TryGetProperty("frameworks", out var uses))
                 {
                     foreach (var u in uses.EnumerateArray())
                     {
-                        // "Spring Boot 3": the name, a space, the major
-                        var text = u.GetString()!;
-                        var cut = text.LastIndexOf(' ');
-                        if (!frameworks.TryGetValue(text[..cut], out var framework))
-                            throw new InvalidOperationException($"{where}: unknown framework {text[..cut]}");
-                        await Change(new UseFramework(component, framework, V(MajorVersion.Create(text[(cut + 1)..]))), where);
+                        var (framework, major) = FrameworkMajor(u.GetString()!, where);
+                        await Change(new UseFramework(component, framework, major), where);
                     }
                 }
                 if (c.TryGetProperty("cia", out var assessment))
@@ -189,14 +212,23 @@ public static class LandscapeSeed
                 // a system is retired once none of its components is active (D-21)
                 foreach (var (where, component) in components)
                     if (where.StartsWith(name + "/", StringComparison.Ordinal)) await Change(new DecommissionComponent(component), where);
-                // RetireSystem counts the active components in the Components list; the seed runs before the hosted projections
-                // start, so it brings them up to date itself (a list that has never run answers Projection.Building)
-                // (a list that copies another's columns is current only once that one is, so it takes more than one pass)
-                var hosts = services.GetRequiredService<ProjectionHosts>();
-                for (var pass = 0; hosts.Building.Count > 0 && pass < hosts.All.Count; pass++)
-                    foreach (var host in hosts.All) await host.CatchUp(cancellationToken);
+                await CatchUpLists();
                 await Change(new RetireSystem(system), name);
             }
+        }
+
+        // a host is decommissioned once no active component runs on it (D-23): after its components' systems are retired
+        if (decommissionedHosts.Count > 0) await CatchUpLists();
+        foreach (var (host, name) in decommissionedHosts) await Change(new DecommissionHost(host), name);
+
+        // RetireSystem and DecommissionHost count the active components in the Components list; the seed runs before the hosted
+        // projections start, so it brings them up to date itself (a list that has never run answers Projection.Building)
+        // (a list that copies another's columns is current only once that one is, so it takes more than one pass)
+        async Task CatchUpLists()
+        {
+            var projections = services.GetRequiredService<ProjectionHosts>();
+            for (var pass = 0; pass < projections.All.Count; pass++)
+                foreach (var projection in projections.All) await projection.CatchUp(cancellationToken);
         }
 
         foreach (var (source, n, where) in needs)

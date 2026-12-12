@@ -21,6 +21,8 @@ aggregate Component {
   assessmentReason: AssessmentReason?
   /// Who makes or provides it: the provider of an external service, the maker of a product (D-17).
   vendor: Vendor?
+  /// The machine or VM it runs on (D-23): at most one; none for an external service, or where it isn't known.
+  host: Host?
   /// The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.
   derived usesFrameworks: List<Framework> = map(frameworks, u => u.framework)
 
@@ -57,6 +59,7 @@ aggregate Component {
   }
   event Decommissioned { -> Decommissioned }
   event VendorSet { vendor: Vendor? }
+  event HostAssigned { host: Host? }
   event Assessed {
     confidentiality: ProtectionNeed?
     integrity: ProtectionNeed?
@@ -68,6 +71,7 @@ aggregate Component {
   error AssessmentReasonMissing invalid en "Say why the component's own assessment differs from what it inherits." de "Begründen Sie, warum die eigene Einschätzung vom geerbten Schutzbedarf abweicht."
   error SystemRetired conflict en "The system is retired; it gets no new components." de "Das System ist abgelöst und bekommt keine neuen Komponenten."
   error NameTakenInSystem conflict en "The system has a component of this name." de "Das System hat schon eine Komponente dieses Namens."
+  error HostDecommissioned conflict en "The host is decommissioned; nothing new runs on it." de "Der Host ist stillgelegt; darauf läuft nichts Neues mehr."
   error ComponentDecommissioned conflict en "The component is decommissioned; it can't be changed." de "Die Komponente ist stillgelegt und kann nicht mehr geändert werden."
 }
 
@@ -136,6 +140,20 @@ command SetComponentVendor on Component {
   emits VendorSet from input
 }
 
+/// The host it runs on from now on, not a decommissioned one (D-23); the same host again is recorded again.
+command AssignComponentHost on Component {
+  host: Host
+  reads Host at input.host
+  guard hostActive: Host.state == Host.Active raises HostDecommissioned
+  emits HostAssigned from input
+}
+
+/// It runs on no known host from now on.
+command ClearComponentHost on Component {
+  skip when host == null
+  emits HostAssigned { host <- null }
+}
+
 /// A component with its frameworks, its interfaces, what it needs, what needs it and the certificates installed on it.
 view ComponentDetails of Component {
   shows all
@@ -152,10 +170,11 @@ view ComponentDetails of Component {
 /// computes the inherited needs from these rows. What it needs and what needs it are no rollups of the Links list: a link
 /// counts while both its components are active, and a rollup's condition can't read a copy (`target.state`, D-50).
 /// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
-list Components of Component version 7 {
-  columns name sort default, system, system.name, system.state, kind, vendor, frameworks, usesFrameworks, confidentiality,
-    integrity, availability, assessmentReason, state
-  filter system, systemName, kind, vendor, usesFrameworks, state
+/// Version 8: the host and its name (D-23); DecommissionHost counts a host's active components here.
+list Components of Component version 8 {
+  columns name sort default, system, system.name, system.state, kind, vendor, host, host.name, frameworks, usesFrameworks,
+    confidentiality, integrity, availability, assessmentReason, state
+  filter system, systemName, kind, vendor, host, usesFrameworks, state
 }
 
 /// The component's own protection needs. A need left empty is inherited; all empty removes the assessment.

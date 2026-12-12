@@ -1,6 +1,6 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.23 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.23 with warnings as errors, its 43 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.25 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.25 with warnings as errors, its 50 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
@@ -15,9 +15,10 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Account** (D-15) | name (unique), kind (service, API), system?, directory?, owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
 | **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
 | **Vendor** (D-17) | name (unique), roles, owner?, contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
+| **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description? | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost |
 
 A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
-vendor (`SetComponentVendor`), a link its account.
+vendor (`SetComponentVendor`) and its host (`AssignComponentHost`, `ClearComponentHost`), a link its account.
 
 Roles: **Viewer** reads everything, **Editor** runs every command. Every command is an event with actor and time; the
 history of an item is its stream, shown through Tarol.Audit: the host audits the seven aggregates (`AddAudit`,
@@ -213,6 +214,37 @@ The finding codes, which are the prototype's, are listed in `docs/port-notes.md`
 its checks; whether the one app has any is ADR-005's question. The upstream requests about findings (Language 06, 08, the
 findings half of 10) are kept as history. Tests: the map and the detail end-to-end tests assert that no finding is shown
 (each fails once with a finding put back) **[verified]**.
+
+**D-23 A host is its own item; decommissioning one with active components on it is refused** (owner, 2026-12-12: "hosts, and a
+component can be assigned to a host"). A host is the machine or VM components run on: a name (unique, case ignored, given
+up when decommissioned so a rebuilt machine can take it, as a component's, D-13), its kind (physical server, virtual machine,
+cloud instance, appliance), its operating system, an owner and a description. The operating system is a framework of the
+category OperatingSystem and one of its majors (D-4 said so for milestone 2), so the Frameworks list's end of support covers
+operating systems too and a framework's page lists the hosts that run it; that the framework is an operating system and has
+the major is not checked (an optional `reads` has no fields to read). The field is `operatingSystem`, not `os`: the generated page labels a reference field by its name (Tarol-Language 07). A version without an operating system is refused
+(`Host.OsVersionWithoutOs`). The model has no environment or location yet (the prototype's zones are network, not catalogue),
+so a host has neither; they come with the network.
+* **A component runs on at most one host**, or none (an external service, or not known). `AssignComponentHost` sets or
+  changes it and refuses a decommissioned host (`Component.HostDecommissioned`, a guard on the read host as D-12's);
+  `ClearComponentHost` removes it. Two commands, not one `SetComponentHost` with an optional host like `SetComponentVendor`:
+  a guard can't read an optional reference's state ([upstream suggestion Tarol-Language 1](../../docs/upstream-suggestions.md)),
+  and a decommissioned host must not get new components.
+* **Decommissioning a host is refused while an active component runs on it** (`Host.ComponentsOnHost`: "Active components
+  still run on the host; move them to another host or clear their host first."). Not a finding: the catalogue has none (D-22),
+  and the model already refuses the same case for a system (D-21, `RetireSystem` asks the Components list). Vendors and
+  certificates are not refused (a former vendor, a withdrawn certificate keep their references), but there the reference is
+  history; a component running on a switched-off machine is a contradiction. The guard asks the Components list, so like
+  D-21 a component assigned a moment ago may be missed; a decommissioned component may keep naming the host.
+* The Components list (version 8) carries the host and its name; the Hosts list counts the active components on each host
+  (a rollup) and copies the operating system's name. A host's page lists its components (a related list).
+* The aggregate is `Host`; the hand-written host project's C# namespace moved from `Landscape.Host` to `Landscape.Hosting`
+  (its project and assembly keep their names), because the type `Landscape.Host` and the namespace clash (CS0435), as D-7
+  avoided for `System`.
+Tests: `HostNameIsUniqueUntilDecommissioned`, `HostOsVersionNeedsOs`, `HostRunsAnOperatingSystem`, `ComponentRunsOnAHost`,
+`NoComponentOnADecommissionedHost`, `ActiveComponentKeepsHostRunning`, `HostDecommissionedOnceItsComponentsAreGone`; each guard
+and the name's release failed them once when reversed or removed **[verified]**. The seed has 11 hosts (one decommissioned),
+three operating systems (Ubuntu, Red Hat Enterprise Linux, Windows Server) and 28 of its 29 components on a host; the
+external `payflow` runs on none.
 
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,

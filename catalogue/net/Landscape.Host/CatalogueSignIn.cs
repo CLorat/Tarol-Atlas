@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace Landscape.Host;
+namespace Landscape.Hosting;
 
 /// <summary>
 /// How the host signs people in, by environment. There is no identity provider yet:

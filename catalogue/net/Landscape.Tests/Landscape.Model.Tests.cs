@@ -836,4 +836,159 @@ public sealed class LandscapeModelTests
         Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error InterfaceNotActive");
         Assert.Equal(LinkErrors.InterfaceNotActive, Assert.IsType<Error>(violation7).Code);
     }
+
+    /// <summary>A host's name is unique, case ignored; a decommissioned host gives it up for the one that replaces it (D-23).</summary>
+    [Fact]
+    public async Task HostNameIsUniqueUntilDecommissioned()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterHost: {outcome1.Result}");
+        var old = (Id<Host>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterHost(Option.None, new HostName("APP-FRA1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(HostErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+        await asked.CatchUp();
+        var outcome3 = await test.When(new DecommissionHost(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DecommissionHost: {outcome3.Result}");
+        var outcome4 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"{outcome4.Result}");
+    }
+
+    /// <summary>An operating system's version needs the operating system it belongs to.</summary>
+    [Fact]
+    public async Task HostOsVersionNeedsOs()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterHost(Option.None, new HostName("db-fra1-01"), HostKind.Physical, new MajorVersion("2022"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.TryGetValue(out Violation? violation1), "expected the error OsVersionWithoutOs");
+        Assert.Contains(Assert.IsType<Invalid>(violation1).Errors, error => error.Code == HostErrors.OsVersionWithoutOs);
+    }
+
+    /// <summary>A host runs an operating system: a framework and one of its majors (D-4).</summary>
+    [Fact]
+    public async Task HostRunsAnOperatingSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterFramework(new FrameworkName("Ubuntu"), FrameworkCategory.OperatingSystem, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterFramework: {outcome1.Result}");
+        var ubuntu = (Id<Framework>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterHost(ubuntu, new HostName("app-fra1-01"), HostKind.Virtual, new MajorVersion("24.04"), Option.None, Option.None), Actor.User("erik"));
+        var host = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var registered2 = Assert.Single(outcome2.Events.OfType<Host.Registered>());
+        Assert.Equal("24.04", registered2.OsVersion.GetValueOrThrow().Value);
+    }
+
+    /// <summary>A component runs on a host; it can be moved to another one and its host cleared.</summary>
+    [Fact]
+    public async Task ComponentRunsOnAHost()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var first = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-02"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterHost: {outcome4.Result}");
+        var second = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AssignComponentHost(api, first), Actor.User("erik"));
+        var hostAssigned5 = Assert.Single(outcome5.Events.OfType<Component.HostAssigned>());
+        var outcome6 = await test.When(new AssignComponentHost(api, second), Actor.User("erik"));
+        var hostAssigned6 = Assert.Single(outcome6.Events.OfType<Component.HostAssigned>());
+        var outcome7 = await test.When(new ClearComponentHost(api), Actor.User("erik"));
+        var hostAssigned7 = Assert.Single(outcome7.Events.OfType<Component.HostAssigned>());
+        var outcome8 = await test.When(new ClearComponentHost(api), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"{outcome8.Result}");
+        Assert.Empty(outcome8.Events);
+    }
+
+    /// <summary>Nothing new runs on a decommissioned host (D-23).</summary>
+    [Fact]
+    public async Task NoComponentOnADecommissionedHost()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var old = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome4 = await test.When(new DecommissionHost(old), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DecommissionHost: {outcome4.Result}");
+        var outcome5 = await test.When(new AssignComponentHost(api, old), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error HostDecommissioned");
+        Assert.Equal(ComponentErrors.HostDecommissioned, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A host is not decommissioned while an active component runs on it: it is refused, not reported (D-23, D-22).</summary>
+    [Fact]
+    public async Task ActiveComponentKeepsHostRunning()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignComponentHost(api, vm), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AssignComponentHost: {outcome4.Result}");
+        await asked.CatchUp();
+        var outcome5 = await test.When(new DecommissionHost(vm), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ComponentsOnHost");
+        Assert.Equal(HostErrors.ComponentsOnHost, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>Once its components run elsewhere or are decommissioned, the host is decommissioned, and then frozen.</summary>
+    [Fact]
+    public async Task HostDecommissionedOnceItsComponentsAreGone()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterHost: {outcome4.Result}");
+        var vm = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AssignComponentHost(api, vm), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AssignComponentHost: {outcome5.Result}");
+        var outcome6 = await test.When(new AssignComponentHost(db, vm), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AssignComponentHost: {outcome6.Result}");
+        var outcome7 = await test.When(new ClearComponentHost(api), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given ClearComponentHost: {outcome7.Result}");
+        var outcome8 = await test.When(new DecommissionComponent(db), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"given DecommissionComponent: {outcome8.Result}");
+        await asked.CatchUp();
+        var outcome9 = await test.When(new DecommissionHost(vm), Actor.User("erik"));
+        Assert.Equal(HostState.Decommissioned, test.Load(vm).State);
+        var outcome10 = await test.When(new RenameHost(vm, new HostName("app-fra1-99")), Actor.User("erik"));
+        Assert.True(outcome10.Result.TryGetValue(out Violation? violation10), "expected the error HostDecommissioned");
+        Assert.Equal(HostErrors.HostDecommissioned, Assert.IsType<Error>(violation10).Code);
+    }
 }

@@ -113,6 +113,7 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Databases and shares',
     ]);
     await expect(page.getByRole('list', { name: 'Operations' }).getByRole('link')).toHaveText([
+        'Hosts',
         'Accounts',
         'Certificates',
     ]);
