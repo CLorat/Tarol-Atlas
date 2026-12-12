@@ -60,6 +60,16 @@
     { "name": "HAM Warehouse LAN", "trust": "Internal", "vlan": 20, "cidrs": ["10.20.20.0/24"], "site": "Hamburg warehouse", "owner": "Logistics IT" },
     { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "owner": "Workplace IT" }
   ],
+  "client-networks": [
+    { "name": "Admins", "trust": "Internal", "pool": ["10.40.0.0/24"], "site": "Frankfurt DC", "segment": "FRA Management", "mfa": true,
+      "reaches-segments": ["FRA Management", "FRA Application", "FRA Database"], "clients": 14, "owner": "IT Operations",
+      "description": "Operations and database administrators working from home or on call; certificate and second factor." },
+    { "name": "Field staff", "trust": "Internal", "pool": ["10.41.0.0/22"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": true,
+      "reaches-systems": ["CRM", "Warehouse"], "clients": 180, "owner": "Sales IT", "description": "Sales and logistics on the road." },
+    { "name": "Partner Nordwerk", "trust": "Untrusted", "pool": ["10.50.0.0/27"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": false,
+      "reaches-systems": ["ERP"], "provider": "Nordwerk Software", "clients": 4, "owner": "Finance IT",
+      "description": "The ERP maker's support staff; user name and password only." }
+  ],
   "site-connections": [
     { "name": "VPN Hamburg – Frankfurt", "kind": "SiteToSiteVpn", "site": "Hamburg warehouse", "peer": "Frankfurt DC", "provider": "Telekabel", "bandwidth": 200, "redundant": false,
       "description": "IPsec over the warehouse's internet line; the scanner gateway reaches the WMS through it." },

@@ -212,6 +212,155 @@
       "version": 1,
       "fields": []
     },
+    "Landscape/client_network.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ClientNetworkName",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "pool",
+          "type": "List<Cidr>",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "segment",
+          "type": "Segment",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reachesSegments",
+          "type": "List<Segment>",
+          "pii": false
+        },
+        {
+          "name": "reachesSystems",
+          "type": "List<SoftwareSystem>",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "clients",
+          "type": "ClientCount?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/client_network.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "pool",
+          "type": "List<Cidr>",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "clients",
+          "type": "ClientCount?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/client_network.gateway_moved": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "segment",
+          "type": "Segment",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/client_network.reach_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reachesSegments",
+          "type": "List<Segment>",
+          "pii": false
+        },
+        {
+          "name": "reachesSystems",
+          "type": "List<SoftwareSystem>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/client_network.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ClientNetworkName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/client_network.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/component.added": {
       "version": 1,
       "fields": [
@@ -1323,6 +1472,92 @@
           "type": "List<AccountName>",
           "pii": false,
           "rollup": "collect Accounts.name by certificate where state == Active"
+        }
+      ]
+    },
+    "Landscape/ClientNetworks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ClientNetworkName",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "pool",
+          "type": "List<Cidr>",
+          "pii": false,
+          "column": "text[]"
+        },
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "segment",
+          "type": "Segment",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reachesSegments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "reachesSystems",
+          "type": "List<SoftwareSystem>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "clients",
+          "type": "ClientCount?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ClientNetworkState",
+          "pii": false
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
+          "name": "segmentName",
+          "type": "SegmentName",
+          "pii": false,
+          "copied": "segment.name from Segments"
+        },
+        {
+          "name": "providerName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "provider.name from Vendors"
         }
       ]
     },

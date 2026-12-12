@@ -30,6 +30,7 @@ const base: Snapshot = {
     vendors: [vendor('payco', ['SaasProvider'], { dpa: true })],
     sites: [],
     siteConnections: [],
+    clientNetworks: [],
     segments: [],
     hosts: [],
 };

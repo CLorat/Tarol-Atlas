@@ -15,6 +15,8 @@ export interface ReadRequest {
 export type AccountId = Id<'Account'>;
 /** The id of a Certificate (a UUID string). */
 export type CertificateId = Id<'Certificate'>;
+/** The id of a ClientNetwork (a UUID string). */
+export type ClientNetworkId = Id<'ClientNetwork'>;
 /** The id of a Component (a UUID string). */
 export type ComponentId = Id<'Component'>;
 /** The id of a Framework (a UUID string). */
@@ -73,6 +75,21 @@ export interface AccountsRow {
   state: AccountState;
   certificatesAccountsWhere: boolean;
   systemName?: string;
+}
+
+export interface AddClientNetwork {
+  site: IdOfSite;
+  segment: IdOfSegment;
+  provider: IdOfVendor | null;
+  name: ClientNetworkName;
+  trust: TrustLevel;
+  pool: Cidr[];
+  mfa: boolean;
+  reachesSegments: IdOfSegment[];
+  reachesSystems: IdOfSoftwareSystem[];
+  clients: ClientCount | null;
+  owner: Owner | null;
+  description: Description | null;
 }
 
 export interface AddComponent {
@@ -229,6 +246,16 @@ export interface ChangeCertificate {
   owner: Owner | null;
 }
 
+export interface ChangeClientNetwork {
+  provider: IdOfVendor | null;
+  trust: TrustLevel;
+  pool: Cidr[];
+  mfa: boolean;
+  clients: ClientCount | null;
+  owner: Owner | null;
+  description: Description | null;
+}
+
 export interface ChangeComponentKind {
   kind: ComponentKind;
 }
@@ -310,6 +337,48 @@ export type ClearComponentHost = object;
 export type ClearHostSegment = object;
 
 export type ClearHostSite = object;
+
+export type ClientCount = number;
+
+export interface ClientNetworkDetails {
+  id: string;
+  name: ClientNetworkName;
+  trust: TrustLevel;
+  pool: Cidr[];
+  site: IdOfSite;
+  segment: IdOfSegment;
+  mfa: boolean;
+  reachesSegments: IdOfSegment[];
+  reachesSystems: IdOfSoftwareSystem[];
+  provider: IdOfVendor | null;
+  clients: ClientCount | null;
+  owner: Owner | null;
+  description: Description | null;
+  state: ClientNetworkState;
+}
+
+export type ClientNetworkName = string;
+
+export type ClientNetworkState = "Active" | "Retired";
+
+export interface ClientNetworksRow {
+  id: string;
+  name: string;
+  trust: TrustLevel;
+  pool: string[];
+  site: string;
+  segment: string;
+  mfa: boolean;
+  reachesSegments: string[];
+  reachesSystems: string[];
+  provider: string | null;
+  clients: number | null;
+  owner: string | null;
+  state: ClientNetworkState;
+  siteName?: string;
+  segmentName?: string;
+  providerName?: string;
+}
 
 export type CloseSite = object;
 
@@ -572,6 +641,11 @@ export interface Major {
 
 export type MajorVersion = string;
 
+export interface MoveClientNetworkGateway {
+  site: IdOfSite;
+  segment: IdOfSegment;
+}
+
 export interface MoveComponent {
   newSystem: IdOfSoftwareSystem;
 }
@@ -658,6 +732,10 @@ export interface RenameAccount {
   name: AccountName;
 }
 
+export interface RenameClientNetwork {
+  name: ClientNetworkName;
+}
+
 export interface RenameComponent {
   name: ComponentName;
 }
@@ -698,6 +776,8 @@ export interface RenewCertificate {
 export type Renewal = "Manual" | "Automatic";
 
 export type ResumeVendor = object;
+
+export type RetireClientNetwork = object;
 
 export type RetireSegment = object;
 
@@ -750,6 +830,11 @@ export interface SetAccountCredential {
 
 export interface SetCertificateInstallations {
   installedOn: IdOfComponent[];
+}
+
+export interface SetClientNetworkReach {
+  reachesSegments: IdOfSegment[];
+  reachesSystems: IdOfSoftwareSystem[];
 }
 
 export interface SetComponentVendor {
@@ -973,6 +1058,12 @@ export type AccountsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes AddClientNetwork answers with, as the backend declares them (x-tarol-errors). */
+export type AddClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.NameTaken" | "ClientNetwork.SegmentRetired" | "ClientNetwork.SiteClosed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Site.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound";
+
+/** The input of AddClientNetwork. */
+export type AddClientNetworkInput = AddClientNetwork;
+
 /** The codes AddComponent answers with, as the backend declares them (x-tarol-errors). */
 export type AddComponentCode = "Auth.Forbidden" | "Component.NameTakenInSystem" | "Component.SystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
 
@@ -1071,6 +1162,12 @@ export type ChangeCertificateCode = "Auth.Forbidden" | "Certificate.CertificateW
 /** The input of ChangeCertificate. */
 export type ChangeCertificateInput = { readonly certificate: CertificateId } & ChangeCertificate;
 
+/** The codes ChangeClientNetwork answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound";
+
+/** The input of ChangeClientNetwork. */
+export type ChangeClientNetworkInput = { readonly clientNetwork: ClientNetworkId } & ChangeClientNetwork;
+
 /** The codes ChangeComponentKind answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeComponentKindCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1148,6 +1245,38 @@ export type ClearHostSiteCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "
 
 /** The input of ClearHostSite. */
 export type ClearHostSiteInput = { readonly host: HostId } & ClearHostSite;
+
+/** The codes ClientNetworkDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ClientNetworkDetailsCode = "Auth.Forbidden" | "ClientNetwork.NotFound";
+
+/** The codes ClientNetworks answers with, as the backend declares them (x-tarol-errors). */
+export type ClientNetworksCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of ClientNetworks. */
+export type ClientNetworksQuery = {
+  /** Equal to the row's trust; absent: any */
+  readonly trust?: "Untrusted" | "Dmz" | "Internal" | "Restricted" | undefined;
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's segment; absent: any */
+  readonly segment?: string | undefined;
+  /** Equal to the row's mfa; absent: any */
+  readonly mfa?: boolean | undefined;
+  /** A value (repeat the key for more) in the row's reaches_segments; absent: any */
+  readonly reachesSegments?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's reaches_systems; absent: any */
+  readonly reachesSystems?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes CloseSite answers with, as the backend declares them (x-tarol-errors). */
 export type CloseSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Site.HostsAtSite" | "Site.NameTaken" | "Site.NotFound" | "Site.SiteClosed" | "SiteState.NotAllowed" | "Stream.VersionConflict";
@@ -1361,6 +1490,12 @@ export type LinksQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes MoveClientNetworkGateway answers with, as the backend declares them (x-tarol-errors). */
+export type MoveClientNetworkGatewayCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "ClientNetwork.SegmentRetired" | "ClientNetwork.SiteClosed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Site.NotFound" | "Stream.VersionConflict";
+
+/** The input of MoveClientNetworkGateway. */
+export type MoveClientNetworkGatewayInput = { readonly clientNetwork: ClientNetworkId } & MoveClientNetworkGateway;
+
 /** The codes MoveComponent answers with, as the backend declares them (x-tarol-errors). */
 export type MoveComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Component.SystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
 
@@ -1433,6 +1568,12 @@ export type RenameAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth
 /** The input of RenameAccount. */
 export type RenameAccountInput = { readonly account: AccountId } & RenameAccount;
 
+/** The codes RenameClientNetwork answers with, as the backend declares them (x-tarol-errors). */
+export type RenameClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameClientNetwork. */
+export type RenameClientNetworkInput = { readonly clientNetwork: ClientNetworkId } & RenameClientNetwork;
+
 /** The codes RenameComponent answers with, as the backend declares them (x-tarol-errors). */
 export type RenameComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1493,6 +1634,12 @@ export type ResumeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 /** The input of ResumeVendor. */
 export type ResumeVendorInput = { readonly vendor: VendorId } & ResumeVendor;
 
+/** The codes RetireClientNetwork answers with, as the backend declares them (x-tarol-errors). */
+export type RetireClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "ClientNetworkState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireClientNetwork. */
+export type RetireClientNetworkInput = { readonly clientNetwork: ClientNetworkId } & RetireClientNetwork;
+
 /** The codes RetireSegment answers with, as the backend declares them (x-tarol-errors). */
 export type RetireSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Segment.HostsInSegment" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "SegmentState.NotAllowed" | "Stream.VersionConflict";
 
@@ -1546,6 +1693,12 @@ export type SetCertificateInstallationsCode = "Auth.Forbidden" | "Certificate.Ce
 
 /** The input of SetCertificateInstallations. */
 export type SetCertificateInstallationsInput = { readonly certificate: CertificateId } & SetCertificateInstallations;
+
+/** The codes SetClientNetworkReach answers with, as the backend declares them (x-tarol-errors). */
+export type SetClientNetworkReachCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetClientNetworkReach. */
+export type SetClientNetworkReachInput = { readonly clientNetwork: ClientNetworkId } & SetClientNetworkReach;
 
 /** The codes SetComponentVendor answers with, as the backend declares them (x-tarol-errors). */
 export type SetComponentVendorCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound";
@@ -1780,6 +1933,7 @@ export const shapes = {
     Authentication: ["ApiAccount", "ServiceAccount", "UserDelegation", "Anonymous"],
     CertificateKind: ["Server", "Client", "Signing", "Authority"],
     CertificateState: ["Active", "Withdrawn"],
+    ClientNetworkState: ["Active", "Retired"],
     ComponentKind: ["Webapp", "Service", "Database", "Share", "Queue", "External"],
     ComponentState: ["Active", "Decommissioned"],
     Credential: ["Password", "Secret", "Certificate", "Keytab", "ManagedIdentity"],
@@ -1803,6 +1957,67 @@ export const shapes = {
     VendorState: ["Active", "Former"],
   },
   changes: {
+    addClientNetwork: {
+      kind: "creation",
+      params: {},
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        pool: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+        mfa: {
+          type: "boolean",
+        },
+        reachesSegments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        reachesSystems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SoftwareSystem",
+          },
+        },
+        clients: {
+          type: "integer",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     addComponent: {
       kind: "creation",
       params: {},
@@ -2116,6 +2331,47 @@ export const shapes = {
           enum: "Renewal",
         },
         owner: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeClientNetwork: {
+      kind: "change",
+      params: {
+        clientNetwork: {
+          type: "id",
+          id: "ClientNetwork",
+        },
+      },
+      fields: {
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        pool: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+        mfa: {
+          type: "boolean",
+        },
+        clients: {
+          type: "integer",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
           type: "text",
           nullable: true,
         },
@@ -2606,6 +2862,25 @@ export const shapes = {
         },
       },
     },
+    moveClientNetworkGateway: {
+      kind: "change",
+      params: {
+        clientNetwork: {
+          type: "id",
+          id: "ClientNetwork",
+        },
+      },
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+    },
     moveComponent: {
       kind: "change",
       params: {
@@ -2857,6 +3132,20 @@ export const shapes = {
         },
       },
     },
+    renameClientNetwork: {
+      kind: "change",
+      params: {
+        clientNetwork: {
+          type: "id",
+          id: "ClientNetwork",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameComponent: {
       kind: "change",
       params: {
@@ -2997,6 +3286,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireClientNetwork: {
+      kind: "change",
+      params: {
+        clientNetwork: {
+          type: "id",
+          id: "ClientNetwork",
+        },
+      },
+      fields: {},
+    },
     retireSegment: {
       kind: "change",
       params: {
@@ -3069,6 +3368,31 @@ export const shapes = {
           of: {
             type: "id",
             id: "Component",
+          },
+        },
+      },
+    },
+    setClientNetworkReach: {
+      kind: "change",
+      params: {
+        clientNetwork: {
+          type: "id",
+          id: "ClientNetwork",
+        },
+      },
+      fields: {
+        reachesSegments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        reachesSystems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SoftwareSystem",
           },
         },
       },
@@ -3507,6 +3831,189 @@ export const shapes = {
         },
       },
       sort: ["Subject", "Expires"],
+    },
+    clientNetworkDetails: {
+      kind: "view",
+      params: {
+        clientNetwork: {
+          type: "id",
+          id: "ClientNetwork",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        pool: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+        site: {
+          type: "id",
+          id: "Site",
+        },
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+        mfa: {
+          type: "boolean",
+        },
+        reachesSegments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        reachesSystems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SoftwareSystem",
+          },
+        },
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        clients: {
+          type: "integer",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ClientNetworkState",
+        },
+      },
+    },
+    clientNetworks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        pool: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+        site: {
+          type: "uuid",
+        },
+        segment: {
+          type: "uuid",
+        },
+        mfa: {
+          type: "boolean",
+        },
+        reachesSegments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        reachesSystems: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        provider: {
+          type: "uuid",
+          nullable: true,
+        },
+        clients: {
+          type: "integer",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ClientNetworkState",
+        },
+        siteName: {
+          type: "text",
+          optional: true,
+        },
+        segmentName: {
+          type: "text",
+          optional: true,
+        },
+        providerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        trust: {
+          type: "enum",
+          values: ["Untrusted", "Dmz", "Internal", "Restricted"],
+          optional: true,
+        },
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        segment: {
+          type: "uuid",
+          optional: true,
+        },
+        mfa: {
+          type: "boolean",
+          optional: true,
+        },
+        reachesSegments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        reachesSystems: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
     },
     componentDetails: {
       kind: "view",
@@ -4999,6 +5506,8 @@ export const requests = {
   accountDetails: ({ account }: { readonly account: AccountId }): ReadRequest => ({ path: `/api/accounts/${enc(account)}`, subject: account, stream: "Account" }),
   /** GET /api/accounts */
   accounts: (query: AccountsQuery = {}): ReadRequest => ({ path: `/api/accounts`, query }),
+  /** POST /api/client-networks */
+  addClientNetwork: (body: AddClientNetworkInput): ChangeRequest<Created<ClientNetworkId>> => ({ method: 'POST', path: `/api/client-networks`, body }),
   /** POST /api/components */
   addComponent: (body: AddComponentInput): ChangeRequest<Created<ComponentId>> => ({ method: 'POST', path: `/api/components`, body }),
   /** POST /api/interfaces */
@@ -5027,6 +5536,8 @@ export const requests = {
   changeAccount: ({ account, ...body }: ChangeAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/change-account`, body }),
   /** POST /api/certificates/{certificate}/change-certificate */
   changeCertificate: ({ certificate, ...body }: ChangeCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/change-certificate`, body }),
+  /** POST /api/client-networks/{clientNetwork}/change-client-network */
+  changeClientNetwork: ({ clientNetwork, ...body }: ChangeClientNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/change-client-network`, body }),
   /** POST /api/components/{component}/change-component-kind */
   changeComponentKind: ({ component, ...body }: ChangeComponentKindInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/change-component-kind`, body }),
   /** POST /api/hosts/{host}/change-host */
@@ -5053,6 +5564,10 @@ export const requests = {
   clearHostSegment: ({ host, ...body }: ClearHostSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/clear-host-segment`, body }),
   /** POST /api/hosts/{host}/clear-host-site */
   clearHostSite: ({ host, ...body }: ClearHostSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/clear-host-site`, body }),
+  /** GET /api/client-networks/{clientNetwork} */
+  clientNetworkDetails: ({ clientNetwork }: { readonly clientNetwork: ClientNetworkId }): ReadRequest => ({ path: `/api/client-networks/${enc(clientNetwork)}`, subject: clientNetwork, stream: "ClientNetwork" }),
+  /** GET /api/client-networks */
+  clientNetworks: (query: ClientNetworksQuery = {}): ReadRequest => ({ path: `/api/client-networks`, query }),
   /** POST /api/sites/{site}/close-site */
   closeSite: ({ site, ...body }: CloseSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/close-site`, body }),
   /** GET /api/components/{component} */
@@ -5097,6 +5612,8 @@ export const requests = {
   linkSystemDocumentation: ({ softwareSystem, ...body }: LinkSystemDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/link-system-documentation`, body }),
   /** GET /api/links */
   links: (query: LinksQuery = {}): ReadRequest => ({ path: `/api/links`, query }),
+  /** POST /api/client-networks/{clientNetwork}/move-client-network-gateway */
+  moveClientNetworkGateway: ({ clientNetwork, ...body }: MoveClientNetworkGatewayInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/move-client-network-gateway`, body }),
   /** POST /api/components/{component}/move-component */
   moveComponent: ({ component, ...body }: MoveComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/move-component`, body }),
   /** POST /api/sites */
@@ -5121,6 +5638,8 @@ export const requests = {
   removeMajor: ({ framework, ...body }: RemoveMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/remove-major`, body }),
   /** POST /api/accounts/{account}/rename-account */
   renameAccount: ({ account, ...body }: RenameAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/rename-account`, body }),
+  /** POST /api/client-networks/{clientNetwork}/rename-client-network */
+  renameClientNetwork: ({ clientNetwork, ...body }: RenameClientNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/rename-client-network`, body }),
   /** POST /api/components/{component}/rename-component */
   renameComponent: ({ component, ...body }: RenameComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/rename-component`, body }),
   /** POST /api/frameworks/{framework}/rename-framework */
@@ -5141,6 +5660,8 @@ export const requests = {
   renewCertificate: ({ certificate, ...body }: RenewCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/renew-certificate`, body }),
   /** POST /api/vendors/{vendor}/resume-vendor */
   resumeVendor: ({ vendor, ...body }: ResumeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/resume-vendor`, body }),
+  /** POST /api/client-networks/{clientNetwork}/retire-client-network */
+  retireClientNetwork: ({ clientNetwork, ...body }: RetireClientNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/retire-client-network`, body }),
   /** POST /api/segments/{segment}/retire-segment */
   retireSegment: ({ segment, ...body }: RetireSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/retire-segment`, body }),
   /** POST /api/software-systems/{softwareSystem}/retire-system */
@@ -5155,6 +5676,8 @@ export const requests = {
   setAccountCredential: ({ account, ...body }: SetAccountCredentialInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/set-account-credential`, body }),
   /** POST /api/certificates/{certificate}/set-certificate-installations */
   setCertificateInstallations: ({ certificate, ...body }: SetCertificateInstallationsInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/set-certificate-installations`, body }),
+  /** POST /api/client-networks/{clientNetwork}/set-client-network-reach */
+  setClientNetworkReach: ({ clientNetwork, ...body }: SetClientNetworkReachInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/set-client-network-reach`, body }),
   /** POST /api/components/{component}/set-component-vendor */
   setComponentVendor: ({ component, ...body }: SetComponentVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/set-component-vendor`, body }),
   /** POST /api/vendors/{vendor}/set-data-processing-agreement */
@@ -5201,6 +5724,19 @@ export const requests = {
 
 /** Validation rules per change and field path (`lines[].quantity`), with the backend's codes: `changeForm(…, { rules })`. */
 export const rules = {
+  addClientNetwork: {
+    "site": [{"rule":"Required","code":"Required"}],
+    "segment": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "trust": [{"rule":"Required","code":"Required"}],
+    "pool": [{"rule":"Required","code":"Required"}],
+    "mfa": [{"rule":"Required","code":"Required"}],
+    "reachesSegments": [{"rule":"Required","code":"Required"}],
+    "reachesSystems": [{"rule":"Required","code":"Required"}],
+    "clients": [{"rule":"Range","code":"Range","min":1,"max":1000000}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addComponent: {
     "system": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -5265,6 +5801,14 @@ export const rules = {
     "issuer": [{"rule":"Length","code":"Length","min":1,"max":200}],
     "renewal": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  changeClientNetwork: {
+    "trust": [{"rule":"Required","code":"Required"}],
+    "pool": [{"rule":"Required","code":"Required"}],
+    "mfa": [{"rule":"Required","code":"Required"}],
+    "clients": [{"rule":"Range","code":"Range","min":1,"max":1000000}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeComponentKind: {
     "kind": [{"rule":"Required","code":"Required"}],
@@ -5343,6 +5887,10 @@ export const rules = {
     "title": [{"rule":"Required","code":"Required"}],
     "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
+  moveClientNetworkGateway: {
+    "site": [{"rule":"Required","code":"Required"}],
+    "segment": [{"rule":"Required","code":"Required"}],
+  },
   moveComponent: {
     "newSystem": [{"rule":"Required","code":"Required"}],
   },
@@ -5401,6 +5949,9 @@ export const rules = {
   renameAccount: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
   },
+  renameClientNetwork: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameComponent: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -5439,6 +5990,10 @@ export const rules = {
   setCertificateInstallations: {
     "installedOn": [{"rule":"Required","code":"Required"}],
   },
+  setClientNetworkReach: {
+    "reachesSegments": [{"rule":"Required","code":"Required"}],
+    "reachesSystems": [{"rule":"Required","code":"Required"}],
+  },
   setDataProcessingAgreement: {
     "dpa": [{"rule":"Required","code":"Required"}],
   },
@@ -5474,6 +6029,7 @@ export const limits = {
 export const errors = {
   accountDetails: ["Account.NotFound", "Auth.Forbidden"],
   accounts: ["Auth.Forbidden", "Projection.Building"],
+  addClientNetwork: ["Auth.Forbidden", "ClientNetwork.NameTaken", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   addComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addInterface: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOfDecommissioned", "Stream.VersionConflict"],
   addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.NotFound", "Link.InterfaceNotActive", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
@@ -5488,6 +6044,7 @@ export const errors = {
   certificates: ["Auth.Forbidden", "Projection.Building"],
   changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   changeCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
@@ -5501,6 +6058,8 @@ export const errors = {
   clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostSegment: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  clientNetworkDetails: ["Auth.Forbidden", "ClientNetwork.NotFound"],
+  clientNetworks: ["Auth.Forbidden", "Projection.Building"],
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Site.HostsAtSite", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "SiteState.NotAllowed", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
@@ -5523,6 +6082,7 @@ export const errors = {
   linkDetails: ["Auth.Forbidden", "Link.NotFound"],
   linkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DocumentationLinkExists", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   links: ["Auth.Forbidden", "Projection.Building"],
+  moveClientNetworkGateway: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict"],
   moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Stream.VersionConflict", "Vendor.NotFound"],
   planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict"],
@@ -5535,6 +6095,7 @@ export const errors = {
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
   removeMajor: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHost: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -5545,6 +6106,7 @@ export const errors = {
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
+  retireClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Segment.HostsInSegment", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "SegmentState.NotAllowed", "Stream.VersionConflict"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "SoftwareSystem.ComponentsActive", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -5552,6 +6114,7 @@ export const errors = {
   segments: ["Auth.Forbidden", "Projection.Building"],
   setAccountCredential: ["Account.CertificateMissing", "Account.CertificateNotUsed", "Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setCertificateInstallations: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setClientNetworkReach: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setComponentVendor: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   setDataProcessingAgreement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setEndOfSupport: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Framework.UnknownMajor", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -5579,6 +6142,9 @@ export const errors = {
 export function tarol(client: TarolClient) {
   return {
     changes: {
+      /** POST /api/client-networks */
+      addClientNetwork: (input: AddClientNetworkInput, options?: ChangeOptions): Promise<Result<Created<ClientNetworkId>, AddClientNetworkCode>> =>
+        client.change<Created<ClientNetworkId>>(requests.addClientNetwork(input), options) as Promise<Result<Created<ClientNetworkId>, AddClientNetworkCode>>,
       /** POST /api/components */
       addComponent: (input: AddComponentInput, options?: ChangeOptions): Promise<Result<Created<ComponentId>, AddComponentCode>> =>
         client.change<Created<ComponentId>>(requests.addComponent(input), options) as Promise<Result<Created<ComponentId>, AddComponentCode>>,
@@ -5615,6 +6181,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/certificates/{certificate}/change-certificate */
       changeCertificate: (input: ChangeCertificateInput, options?: ChangeOptions): Promise<Result<undefined, ChangeCertificateCode>> =>
         client.change(requests.changeCertificate(input), options) as Promise<Result<undefined, ChangeCertificateCode>>,
+      /** POST /api/client-networks/{clientNetwork}/change-client-network */
+      changeClientNetwork: (input: ChangeClientNetworkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeClientNetworkCode>> =>
+        client.change(requests.changeClientNetwork(input), options) as Promise<Result<undefined, ChangeClientNetworkCode>>,
       /** POST /api/components/{component}/change-component-kind */
       changeComponentKind: (input: ChangeComponentKindInput, options?: ChangeOptions): Promise<Result<undefined, ChangeComponentKindCode>> =>
         client.change(requests.changeComponentKind(input), options) as Promise<Result<undefined, ChangeComponentKindCode>>,
@@ -5690,6 +6259,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/link-system-documentation */
       linkSystemDocumentation: (input: LinkSystemDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, LinkSystemDocumentationCode>> =>
         client.change(requests.linkSystemDocumentation(input), options) as Promise<Result<undefined, LinkSystemDocumentationCode>>,
+      /** POST /api/client-networks/{clientNetwork}/move-client-network-gateway */
+      moveClientNetworkGateway: (input: MoveClientNetworkGatewayInput, options?: ChangeOptions): Promise<Result<undefined, MoveClientNetworkGatewayCode>> =>
+        client.change(requests.moveClientNetworkGateway(input), options) as Promise<Result<undefined, MoveClientNetworkGatewayCode>>,
       /** POST /api/components/{component}/move-component */
       moveComponent: (input: MoveComponentInput, options?: ChangeOptions): Promise<Result<undefined, MoveComponentCode>> =>
         client.change(requests.moveComponent(input), options) as Promise<Result<undefined, MoveComponentCode>>,
@@ -5726,6 +6298,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/accounts/{account}/rename-account */
       renameAccount: (input: RenameAccountInput, options?: ChangeOptions): Promise<Result<undefined, RenameAccountCode>> =>
         client.change(requests.renameAccount(input), options) as Promise<Result<undefined, RenameAccountCode>>,
+      /** POST /api/client-networks/{clientNetwork}/rename-client-network */
+      renameClientNetwork: (input: RenameClientNetworkInput, options?: ChangeOptions): Promise<Result<undefined, RenameClientNetworkCode>> =>
+        client.change(requests.renameClientNetwork(input), options) as Promise<Result<undefined, RenameClientNetworkCode>>,
       /** POST /api/components/{component}/rename-component */
       renameComponent: (input: RenameComponentInput, options?: ChangeOptions): Promise<Result<undefined, RenameComponentCode>> =>
         client.change(requests.renameComponent(input), options) as Promise<Result<undefined, RenameComponentCode>>,
@@ -5756,6 +6331,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/resume-vendor */
       resumeVendor: (input: ResumeVendorInput, options?: ChangeOptions): Promise<Result<undefined, ResumeVendorCode>> =>
         client.change(requests.resumeVendor(input), options) as Promise<Result<undefined, ResumeVendorCode>>,
+      /** POST /api/client-networks/{clientNetwork}/retire-client-network */
+      retireClientNetwork: (input: RetireClientNetworkInput, options?: ChangeOptions): Promise<Result<undefined, RetireClientNetworkCode>> =>
+        client.change(requests.retireClientNetwork(input), options) as Promise<Result<undefined, RetireClientNetworkCode>>,
       /** POST /api/segments/{segment}/retire-segment */
       retireSegment: (input: RetireSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RetireSegmentCode>> =>
         client.change(requests.retireSegment(input), options) as Promise<Result<undefined, RetireSegmentCode>>,
@@ -5771,6 +6349,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/certificates/{certificate}/set-certificate-installations */
       setCertificateInstallations: (input: SetCertificateInstallationsInput, options?: ChangeOptions): Promise<Result<undefined, SetCertificateInstallationsCode>> =>
         client.change(requests.setCertificateInstallations(input), options) as Promise<Result<undefined, SetCertificateInstallationsCode>>,
+      /** POST /api/client-networks/{clientNetwork}/set-client-network-reach */
+      setClientNetworkReach: (input: SetClientNetworkReachInput, options?: ChangeOptions): Promise<Result<undefined, SetClientNetworkReachCode>> =>
+        client.change(requests.setClientNetworkReach(input), options) as Promise<Result<undefined, SetClientNetworkReachCode>>,
       /** POST /api/components/{component}/set-component-vendor */
       setComponentVendor: (input: SetComponentVendorInput, options?: ChangeOptions): Promise<Result<undefined, SetComponentVendorCode>> =>
         client.change(requests.setComponentVendor(input), options) as Promise<Result<undefined, SetComponentVendorCode>>,
@@ -5822,6 +6403,16 @@ export function tarol(client: TarolClient) {
       certificates: (query?: CertificatesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<CertificatesRow>, CertificatesCode>> => {
         const r = requests.certificates(query);
         return client.read<Page<CertificatesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<CertificatesRow>, CertificatesCode>>;
+      },
+      /** GET /api/client-networks/{clientNetwork} */
+      clientNetworkDetails: (p: { readonly clientNetwork: ClientNetworkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ClientNetworkDetails, ClientNetworkDetailsCode>> => {
+        const r = requests.clientNetworkDetails(p);
+        return client.read<ClientNetworkDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ClientNetworkDetails, ClientNetworkDetailsCode>>;
+      },
+      /** GET /api/client-networks */
+      clientNetworks: (query?: ClientNetworksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ClientNetworksRow>, ClientNetworksCode>> => {
+        const r = requests.clientNetworks(query);
+        return client.read<Page<ClientNetworksRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ClientNetworksRow>, ClientNetworksCode>>;
       },
       /** GET /api/components/{component} */
       componentDetails: (p: { readonly component: ComponentId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ComponentDetails, ComponentDetailsCode>> => {

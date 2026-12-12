@@ -843,6 +843,89 @@
       }
     },
     {
+      "name": "ClientNetworksScreen",
+      "context": "Landscape",
+      "route": "/client-networks",
+      "title": "screen.ClientNetworksScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "ClientNetworks",
+          "request": "clientNetworks",
+          "aggregate": "ClientNetwork",
+          "route": "/client-networks",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.ClientNetworksScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "ClientNetworkDetails",
+          "request": "clientNetworkDetails",
+          "aggregate": "ClientNetwork",
+          "route": "/client-networks/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "AddClientNetwork",
+          "request": "addClientNetwork",
+          "label": "command.AddClientNetwork",
+          "aggregate": "ClientNetwork",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameClientNetwork",
+          "request": "renameClientNetwork",
+          "label": "command.RenameClientNetwork",
+          "aggregate": "ClientNetwork",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeClientNetwork",
+          "request": "changeClientNetwork",
+          "label": "command.ChangeClientNetwork",
+          "aggregate": "ClientNetwork",
+          "kind": "change"
+        },
+        {
+          "operation": "MoveClientNetworkGateway",
+          "request": "moveClientNetworkGateway",
+          "label": "command.MoveClientNetworkGateway",
+          "aggregate": "ClientNetwork",
+          "kind": "change"
+        },
+        {
+          "operation": "SetClientNetworkReach",
+          "request": "setClientNetworkReach",
+          "label": "command.SetClientNetworkReach",
+          "aggregate": "ClientNetwork",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireClientNetwork",
+          "request": "retireClientNetwork",
+          "label": "command.RetireClientNetwork",
+          "aggregate": "ClientNetwork",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Network"
+      }
+    },
+    {
       "name": "VendorsScreen",
       "context": "Landscape",
       "route": "/vendors",
@@ -1003,6 +1086,51 @@
       ],
       "references": {
         "installedOn": "Component"
+      }
+    },
+    "clientNetworkDetails": {
+      "kind": "view",
+      "aggregate": "ClientNetwork",
+      "title": "name",
+      "references": {
+        "provider": "Vendor",
+        "reachesSegments": "Segment",
+        "reachesSystems": "SoftwareSystem",
+        "segment": "Segment",
+        "site": "Site"
+      }
+    },
+    "clientNetworks": {
+      "kind": "list",
+      "aggregate": "ClientNetwork",
+      "columns": [
+        "name",
+        "trust",
+        "pool",
+        "site",
+        "siteName",
+        "segment",
+        "segmentName",
+        "mfa",
+        "reachesSegments",
+        "reachesSystems",
+        "provider",
+        "providerName",
+        "clients",
+        "owner",
+        "state"
+      ],
+      "references": {
+        "provider": "Vendor",
+        "reachesSegments": "Segment",
+        "reachesSystems": "SoftwareSystem",
+        "segment": "Segment",
+        "site": "Site"
+      },
+      "copies": {
+        "providerName": "provider",
+        "segmentName": "segment",
+        "siteName": "site"
       }
     },
     "componentDetails": {
@@ -1264,6 +1392,16 @@
           "request": "hosts",
           "column": "segment",
           "label": "related.SegmentDetails.Hosts"
+        },
+        {
+          "request": "clientNetworks",
+          "column": "reachesSegments",
+          "label": "related.SegmentDetails.ClientNetworks.reachesSegments"
+        },
+        {
+          "request": "clientNetworks",
+          "column": "segment",
+          "label": "related.SegmentDetails.ClientNetworks.segment"
         }
       ]
     },
@@ -1471,6 +1609,10 @@
       "list": "certificates",
       "label": "subject"
     },
+    "ClientNetwork": {
+      "list": "clientNetworks",
+      "label": "name"
+    },
     "Component": {
       "list": "components",
       "label": "name"
@@ -1513,6 +1655,9 @@
     }
   },
   "hints": {
+    "addClientNetwork": {
+      "description": "multiline"
+    },
     "addComponent": {
       "description": "multiline"
     },
@@ -1526,6 +1671,9 @@
       "description": "multiline"
     },
     "changeAccount": {
+      "description": "multiline"
+    },
+    "changeClientNetwork": {
       "description": "multiline"
     },
     "changeHost": {
@@ -1563,6 +1711,9 @@
     }
   },
   "errorFields": {
+    "addClientNetwork": {
+      "ClientNetwork.NameTaken": "name"
+    },
     "addSegment": {
       "Segment.NameTaken": "name"
     },
@@ -1589,6 +1740,9 @@
     },
     "renameAccount": {
       "Account.NameTaken": "name"
+    },
+    "renameClientNetwork": {
+      "ClientNetwork.NameTaken": "name"
     },
     "renameFramework": {
       "Framework.NameTaken": "name"
@@ -1619,6 +1773,9 @@
     },
     "accounts": {
       "viewer": "always",
+      "editor": "always"
+    },
+    "addClientNetwork": {
       "editor": "always"
     },
     "addComponent": {
@@ -1665,6 +1822,9 @@
     "changeCertificate": {
       "editor": "always"
     },
+    "changeClientNetwork": {
+      "editor": "always"
+    },
     "changeComponentKind": {
       "editor": "always"
     },
@@ -1702,6 +1862,14 @@
       "editor": "always"
     },
     "clearHostSite": {
+      "editor": "always"
+    },
+    "clientNetworkDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "clientNetworks": {
+      "viewer": "always",
       "editor": "always"
     },
     "closeSite": {
@@ -1780,6 +1948,9 @@
     "linkSystemDocumentation": {
       "editor": "always"
     },
+    "moveClientNetworkGateway": {
+      "editor": "always"
+    },
     "moveComponent": {
       "editor": "always"
     },
@@ -1816,6 +1987,9 @@
     "renameAccount": {
       "editor": "always"
     },
+    "renameClientNetwork": {
+      "editor": "always"
+    },
     "renameComponent": {
       "editor": "always"
     },
@@ -1846,6 +2020,9 @@
     "resumeVendor": {
       "editor": "always"
     },
+    "retireClientNetwork": {
+      "editor": "always"
+    },
     "retireSegment": {
       "editor": "always"
     },
@@ -1867,6 +2044,9 @@
       "editor": "always"
     },
     "setCertificateInstallations": {
+      "editor": "always"
+    },
+    "setClientNetworkReach": {
       "editor": "always"
     },
     "setComponentVendor": {
@@ -1935,6 +2115,7 @@
   "search": {
     "account": "Account",
     "certificate": "Certificate",
+    "client_network": "ClientNetwork",
     "component": "Component",
     "framework": "Framework",
     "host": "Host",

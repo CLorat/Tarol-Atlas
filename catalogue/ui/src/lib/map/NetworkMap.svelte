@@ -39,9 +39,10 @@
         new Map(graph.systems.flatMap((x) => [[x.id, x] as const, ...x.components.map((h) => [h.id, x] as const)])),
     );
     const hosts = $derived(new Map(graph.systems.flatMap((x) => x.components.map((h) => [h.id, h] as const))));
+    const boxName = (id: string): string => hosts.get(id)?.name ?? segmentOf.get(id)?.name ?? id;
     const segmentName = (id: string): string => {
         const x = segmentOf.get(id);
-        return !x ? '' : x.id === NO_SEGMENT ? t('network.noSegment') : x.name;
+        return !x ? '' : x.id === NO_SEGMENT ? t('network.noSegment') : x.remote ? t('network.remote') : x.name;
     };
     const needle = $derived((search ?? '').trim().toLocaleLowerCase());
     const found = (id: string): boolean => {
@@ -86,8 +87,9 @@
             {t('map.laying')}
         {:else}
             {t('network.counts', {
-                segments: graph.systems.length,
-                hosts: hosts.size,
+                segments: graph.systems.filter((x) => !x.remote && x.id !== NO_SEGMENT).length,
+                hosts: [...hosts.values()].filter((h) => h.kind !== null).length,
+                remote: graph.systems.filter((x) => x.remote).length,
                 arrows: graph.arrows.length,
                 up: ups,
             })}
@@ -98,7 +100,9 @@
         <div class="selection" role="group" aria-label={t('map.selection')}>
             <strong>{chosen.name}</strong>
             <span>{chosen.components.join(', ')}</span>
-            <a href="#/hosts/{chosen.id}">{t('map.open')}</a>
+            <a href={chosen.kind === null ? `#/client-networks/${chosen.id}` : `#/hosts/${chosen.id}`}>
+                {t('map.open')}
+            </a>
         </div>
     {/if}
 
@@ -140,11 +144,13 @@
         <ul class="arrows">
             {#each graph.arrows as a (a.id)}
                 <li data-crossing={a.crossing}>
-                    {hosts.get(a.source)?.name} ({segmentName(a.source)}) → {hosts.get(a.target)?.name} ({segmentName(
-                        a.target,
-                    )}){#if a.crossing === 'up'}<strong class="up"> · {t('crossing.upNote')}</strong>{/if}: {a.links
-                        .map((l) => `${l.source} → ${l.target}`)
-                        .join(', ')}
+                    {`${boxName(a.source)} (${segmentName(a.source)}) → ${boxName(a.target)}${hosts.has(a.target) ? ` (${segmentName(a.target)})` : ''}`}{#if a.crossing === 'up'}<strong
+                            class="up"
+                        >
+                            · {t('crossing.upNote')}
+                        </strong>{/if}: {a.links.length === 0
+                        ? t('network.mayReachShort')
+                        : a.links.map((l) => `${l.source} → ${l.target}`).join(', ')}
                 </li>
             {/each}
         </ul>

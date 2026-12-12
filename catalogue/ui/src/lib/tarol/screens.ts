@@ -845,6 +845,89 @@ export const screens = [
     }
   },
   {
+    name: "ClientNetworksScreen",
+    context: "Landscape",
+    route: "/client-networks",
+    title: "screen.ClientNetworksScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "ClientNetworks",
+        request: "clientNetworks",
+        aggregate: "ClientNetwork",
+        route: "/client-networks",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.ClientNetworksScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ClientNetworkDetails",
+        request: "clientNetworkDetails",
+        aggregate: "ClientNetwork",
+        route: "/client-networks/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddClientNetwork",
+        request: "addClientNetwork",
+        label: "command.AddClientNetwork",
+        aggregate: "ClientNetwork",
+        kind: "create"
+      },
+      {
+        operation: "RenameClientNetwork",
+        request: "renameClientNetwork",
+        label: "command.RenameClientNetwork",
+        aggregate: "ClientNetwork",
+        kind: "change"
+      },
+      {
+        operation: "ChangeClientNetwork",
+        request: "changeClientNetwork",
+        label: "command.ChangeClientNetwork",
+        aggregate: "ClientNetwork",
+        kind: "change"
+      },
+      {
+        operation: "MoveClientNetworkGateway",
+        request: "moveClientNetworkGateway",
+        label: "command.MoveClientNetworkGateway",
+        aggregate: "ClientNetwork",
+        kind: "change"
+      },
+      {
+        operation: "SetClientNetworkReach",
+        request: "setClientNetworkReach",
+        label: "command.SetClientNetworkReach",
+        aggregate: "ClientNetwork",
+        kind: "change"
+      },
+      {
+        operation: "RetireClientNetwork",
+        request: "retireClientNetwork",
+        label: "command.RetireClientNetwork",
+        aggregate: "ClientNetwork",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    }
+  },
+  {
     name: "VendorsScreen",
     context: "Landscape",
     route: "/vendors",
@@ -1024,6 +1107,51 @@ export const reads = {
     ],
     references: {
       installedOn: "Component"
+    }
+  },
+  clientNetworkDetails: {
+    kind: "view",
+    aggregate: "ClientNetwork",
+    title: "name",
+    references: {
+      provider: "Vendor",
+      reachesSegments: "Segment",
+      reachesSystems: "SoftwareSystem",
+      segment: "Segment",
+      site: "Site"
+    }
+  },
+  clientNetworks: {
+    kind: "list",
+    aggregate: "ClientNetwork",
+    columns: [
+      "name",
+      "trust",
+      "pool",
+      "site",
+      "siteName",
+      "segment",
+      "segmentName",
+      "mfa",
+      "reachesSegments",
+      "reachesSystems",
+      "provider",
+      "providerName",
+      "clients",
+      "owner",
+      "state"
+    ],
+    references: {
+      provider: "Vendor",
+      reachesSegments: "Segment",
+      reachesSystems: "SoftwareSystem",
+      segment: "Segment",
+      site: "Site"
+    },
+    copies: {
+      providerName: "provider",
+      segmentName: "segment",
+      siteName: "site"
     }
   },
   componentDetails: {
@@ -1285,6 +1413,16 @@ export const reads = {
         request: "hosts",
         column: "segment",
         label: "related.SegmentDetails.Hosts"
+      },
+      {
+        request: "clientNetworks",
+        column: "reachesSegments",
+        label: "related.SegmentDetails.ClientNetworks.reachesSegments"
+      },
+      {
+        request: "clientNetworks",
+        column: "segment",
+        label: "related.SegmentDetails.ClientNetworks.segment"
       }
     ]
   },
@@ -1494,6 +1632,10 @@ export const pickers = {
     list: "certificates",
     label: "subject"
   },
+  ClientNetwork: {
+    list: "clientNetworks",
+    label: "name"
+  },
   Component: {
     list: "components",
     label: "name"
@@ -1538,6 +1680,9 @@ export const pickers = {
 
 /** Widget hints per command input that the OpenAPI document can't say (`multiline`: a long text). */
 export const hints = {
+  addClientNetwork: {
+    description: "multiline"
+  },
   addComponent: {
     description: "multiline"
   },
@@ -1551,6 +1696,9 @@ export const hints = {
     description: "multiline"
   },
   changeAccount: {
+    description: "multiline"
+  },
+  changeClientNetwork: {
     description: "multiline"
   },
   changeHost: {
@@ -1590,6 +1738,9 @@ export const hints = {
 
 /** The input a coded refusal belongs to (a 409 of a `unique` field the command sets): a form shows the code at that input. */
 export const errorFields = {
+  addClientNetwork: {
+    "ClientNetwork.NameTaken": "name"
+  },
   addSegment: {
     "Segment.NameTaken": "name"
   },
@@ -1616,6 +1767,9 @@ export const errorFields = {
   },
   renameAccount: {
     "Account.NameTaken": "name"
+  },
+  renameClientNetwork: {
+    "ClientNetwork.NameTaken": "name"
   },
   renameFramework: {
     "Framework.NameTaken": "name"
@@ -1647,6 +1801,7 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 export const search: Readonly<Record<string, string>> = {
   account: "Account",
   certificate: "Certificate",
+  client_network: "ClientNetwork",
   component: "Component",
   framework: "Framework",
   host: "Host",

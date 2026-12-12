@@ -617,3 +617,50 @@ test ActiveHostKeepsSegment {
   when ChangeSegment { trust <- Internal cidrs <- [] } on dmz by erik
   then error Segment.SegmentRetired
 }
+
+/// A client network arrives at a gateway (a site and a segment), with its pool, MFA, trust and reach (D-26).
+test ClientNetworkArrivesAtAGateway {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given AddSegment { name <- "FRA Management" trust <- Restricted cidrs <- [] site <- fra } by erik -> mgmt
+  given AddSegment { name <- "FRA Database" trust <- Restricted cidrs <- [] site <- fra } by erik -> db
+  when AddClientNetwork { name <- "Admins" trust <- Internal pool <- ["10.40.0.0/24"] site <- fra segment <- mgmt mfa <- true reachesSegments <- [mgmt, db] reachesSystems <- [] clients <- 12 } by erik
+  then emits ClientNetwork.Added { clients <- 12 }
+}
+
+/// A client network's name is unique until it is retired; a retired one is frozen (D-26, D-13).
+test ClientNetworkNameIsUniqueUntilRetired {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given AddSegment { name <- "FRA DMZ" trust <- Dmz cidrs <- [] } by erik -> dmz
+  given AddClientNetwork { name <- "Partner" trust <- Untrusted pool <- [] site <- fra segment <- dmz mfa <- false reachesSegments <- [] reachesSystems <- [] } by erik -> old
+  when AddClientNetwork { name <- "PARTNER" trust <- Untrusted pool <- [] site <- fra segment <- dmz mfa <- false reachesSegments <- [] reachesSystems <- [] } by erik
+  then error ClientNetwork.NameTaken
+  given RetireClientNetwork on old by erik
+  when SetClientNetworkReach { reachesSegments <- [dmz] reachesSystems <- [] } on old by erik
+  then error ClientNetworkRetired
+  when AddClientNetwork { name <- "Partner" trust <- Untrusted pool <- [] site <- fra segment <- dmz mfa <- false reachesSegments <- [] reachesSystems <- [] } by erik
+  then ok
+}
+
+/// A client network arrives at an open site (D-26).
+test NoClientNetworkAtAClosedSite {
+  given OpenSite { name <- "Munich office" kind <- Office } by erik -> muc
+  given CloseSite on muc by erik
+  given AddSegment { name <- "MUC LAN" trust <- Internal cidrs <- [] } by erik -> lan
+  when AddClientNetwork { name <- "Sales" trust <- Internal pool <- [] site <- muc segment <- lan mfa <- true reachesSegments <- [] reachesSystems <- [] } by erik
+  then error ClientNetwork.SiteClosed
+}
+
+/// A client network arrives in an active segment, also when its gateway moves (D-26).
+test NoClientNetworkInARetiredSegment {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given AddSegment { name <- "FRA DMZ" trust <- Dmz cidrs <- [] } by erik -> dmz
+  given AddSegment { name <- "Old DMZ" trust <- Dmz cidrs <- [] } by erik -> old
+  given RetireSegment on old by erik
+  when AddClientNetwork { name <- "Field staff" trust <- Internal pool <- [] site <- fra segment <- old mfa <- true reachesSegments <- [] reachesSystems <- [] } by erik
+  then error ClientNetwork.SegmentRetired
+  given AddClientNetwork { name <- "Field staff" trust <- Internal pool <- [] site <- fra segment <- dmz mfa <- true reachesSegments <- [] reachesSystems <- [] } by erik -> field
+  when MoveClientNetworkGateway { site <- fra segment <- old } on field by erik
+  then error ClientNetwork.SegmentRetired
+  when MoveClientNetworkGateway { site <- fra segment <- dmz } on field by erik
+  then emits GatewayMoved
+}

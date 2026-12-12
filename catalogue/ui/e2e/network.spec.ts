@@ -153,7 +153,7 @@ test('the network view: segments as areas, hosts in them, arrows into higher tru
             hasText: 'web-fra1-01 (FRA DMZ) → app-fra1-01 (FRA Application)',
         }),
     ).toHaveCount(1);
-    await expect(page.locator('p.status')).toContainText('6 segments, 11 hosts');
+    await expect(page.locator('p.status')).toContainText('6 segments, 11 hosts, 3 client networks');
 
     // a reload keeps the view; Systems goes back to the landscape map
     await page.reload();
@@ -186,4 +186,41 @@ test("a host's segment is chosen among the active segments (D-25)", async ({ pag
         .selectOption({ label: 'FRA Database · Restricted · VLAN 130' });
     await form.getByRole('button', { name: 'Assign host segment' }).click();
     await expect(form).toBeHidden();
+});
+
+test('remote access: who reaches what from outside, with or without MFA, and the highest need reached (D-26)', async ({
+    page,
+}) => {
+    await page.goto('/#/client-networks');
+    await expect(rows(page)).toHaveCount(3);
+    const admins = row(page, 'Admins');
+    await expect(admins).toContainText('Frankfurt DC · FRA Management');
+    await expect(admins).toContainText('10.40.0.0/24');
+    await expect(admins).toContainText('Very high');
+    // the partner reaches the ERP without a second factor
+    await choose(page, 'MFA', 'No');
+    expect(await column(page, 1)).toEqual(['Partner Nordwerk']);
+    await expect(row(page, 'Partner Nordwerk')).toContainText('ERP');
+    await expect(row(page, 'Partner Nordwerk')).toContainText('Untrusted');
+});
+
+test('databases and shares: the client networks that may reach each ("the very-high database from home")', async ({
+    page,
+}) => {
+    await page.goto('/#/stores');
+    const erp = rows(page).filter({ hasText: 'erp-db' });
+    await expect(erp).toContainText('Admins, Partner Nordwerk');
+    // the partner, without MFA, reaches the ERP's database only
+    await choose(page, 'Remote access', 'Partner Nordwerk');
+    expect(await column(page, 2)).toEqual(['erp-db']);
+});
+
+test('the network view draws the client networks and what they may reach', async ({ page }) => {
+    await page.goto('/?view=network#/map');
+    const partner = page.locator('g.system', { hasText: 'Partner Nordwerk' });
+    await expect(partner).toContainText('Point-to-site VPN · Untrusted');
+    await expect(page.locator('g.component', { hasText: 'Clients, no MFA' })).toHaveCount(1);
+    await expect(
+        page.locator('.arrows li[data-crossing=up]', { hasText: 'Admins (Point-to-site VPN) → FRA Database' }),
+    ).toHaveCount(1);
 });

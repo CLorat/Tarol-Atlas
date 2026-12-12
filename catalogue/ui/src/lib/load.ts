@@ -1,4 +1,4 @@
-// Reads the whole landscape for the lists (see landscape.ts for why): every page of the twelve lists. A
+// Reads the whole landscape for the lists (see landscape.ts for why): every page of the thirteen lists. A
 // component's own protection needs and a framework's majors are columns of their rows. Reads go through the client's ETag
 // cache, so a reload after a change costs mostly 304s.
 import type { Result, TarolClient } from '@clorat/tarol-client';
@@ -52,6 +52,7 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         sites,
         siteConnections,
         segments,
+        clientNetworks,
     ] = await Promise.all([
         all((after) => q.systems({ limit, after })),
         all((after) => q.components({ limit, after })),
@@ -65,6 +66,7 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         all((after) => q.sites({ limit, after })),
         all((after) => q.siteConnections({ limit, after })),
         all((after) => q.segments({ limit, after })),
+        all((after) => q.clientNetworks({ limit, after })),
     ]);
     return {
         systems,
@@ -79,5 +81,6 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         sites,
         siteConnections,
         segments,
+        clientNetworks,
     };
 }

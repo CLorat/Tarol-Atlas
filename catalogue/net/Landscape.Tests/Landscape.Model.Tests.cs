@@ -1286,4 +1286,103 @@ public sealed class LandscapeModelTests
         Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error SegmentRetired");
         Assert.Equal(SegmentErrors.SegmentRetired, Assert.IsType<Error>(violation8).Code);
     }
+
+    /// <summary>A client network arrives at a gateway (a site and a segment), with its pool, MFA, trust and reach (D-26).</summary>
+    [Fact]
+    public async Task ClientNetworkArrivesAtAGateway()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSegment(fra, new SegmentName("FRA Management"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
+        var mgmt = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSegment(fra, new SegmentName("FRA Database"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
+        var db = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddClientNetwork(fra, mgmt, Option.None, new ClientNetworkName("Admins"), TrustLevel.Internal, new Cidr[] { new Cidr("10.40.0.0/24") }, true, new Id<Segment>[] { mgmt, db }, new Id<SoftwareSystem>[] { }, new ClientCount(12), Option.None, Option.None), Actor.User("erik"));
+        var clientNetwork = (Id<ClientNetwork>)outcome4.Result.GetValueOrThrow().StreamId;
+        var added4 = Assert.Single(outcome4.Events.OfType<ClientNetwork.Added>());
+        Assert.Equal(12, added4.Clients.GetValueOrThrow().Value);
+    }
+
+    /// <summary>A client network's name is unique until it is retired; a retired one is frozen (D-26, D-13).</summary>
+    [Fact]
+    public async Task ClientNetworkNameIsUniqueUntilRetired()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("FRA DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
+        var dmz = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddClientNetwork(fra, dmz, Option.None, new ClientNetworkName("Partner"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddClientNetwork: {outcome3.Result}");
+        var old = (Id<ClientNetwork>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddClientNetwork(fra, dmz, Option.None, new ClientNetworkName("PARTNER"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error NameTaken");
+        Assert.Equal(ClientNetworkErrors.NameTaken, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new RetireClientNetwork(old), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireClientNetwork: {outcome5.Result}");
+        var outcome6 = await test.When(new SetClientNetworkReach(old, new Id<Segment>[] { dmz }, new Id<SoftwareSystem>[] { }), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error ClientNetworkRetired");
+        Assert.Equal(ClientNetworkErrors.ClientNetworkRetired, Assert.IsType<Error>(violation6).Code);
+        var outcome7 = await test.When(new AddClientNetwork(fra, dmz, Option.None, new ClientNetworkName("Partner"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"{outcome7.Result}");
+    }
+
+    /// <summary>A client network arrives at an open site (D-26).</summary>
+    [Fact]
+    public async Task NoClientNetworkAtAClosedSite()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var muc = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new CloseSite(muc), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given CloseSite: {outcome2.Result}");
+        var outcome3 = await test.When(new AddSegment(Option.None, new SegmentName("MUC LAN"), TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
+        var lan = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddClientNetwork(muc, lan, Option.None, new ClientNetworkName("Sales"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SiteClosed");
+        Assert.Equal(ClientNetworkErrors.SiteClosed, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>A client network arrives in an active segment, also when its gateway moves (D-26).</summary>
+    [Fact]
+    public async Task NoClientNetworkInARetiredSegment()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("FRA DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
+        var dmz = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSegment(Option.None, new SegmentName("Old DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
+        var old = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome4 = await test.When(new RetireSegment(old), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RetireSegment: {outcome4.Result}");
+        var outcome5 = await test.When(new AddClientNetwork(fra, old, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SegmentRetired");
+        Assert.Equal(ClientNetworkErrors.SegmentRetired, Assert.IsType<Error>(violation5).Code);
+        var outcome6 = await test.When(new AddClientNetwork(fra, dmz, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddClientNetwork: {outcome6.Result}");
+        var field = (Id<ClientNetwork>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new MoveClientNetworkGateway(field, fra, old), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error SegmentRetired");
+        Assert.Equal(ClientNetworkErrors.SegmentRetired, Assert.IsType<Error>(violation7).Code);
+        var outcome8 = await test.When(new MoveClientNetworkGateway(field, fra, dmz), Actor.User("erik"));
+        var gatewayMoved8 = Assert.Single(outcome8.Events.OfType<ClientNetwork.GatewayMoved>());
+    }
 }

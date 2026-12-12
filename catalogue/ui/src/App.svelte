@@ -146,6 +146,11 @@
         file="site-connections"
     />{/snippet}
 {#snippet segmentList(s: Snapshot)}<LandscapeList definition={lists.segments} snapshot={s} file="segments" />{/snippet}
+{#snippet clientNetworkList(s: Snapshot)}<LandscapeList
+        definition={lists.clientNetworks}
+        snapshot={s}
+        file="remote-access"
+    />{/snippet}
 {#snippet vendorList(s: Snapshot)}<LandscapeList definition={lists.vendors} snapshot={s} file="vendors" />{/snippet}
 {#snippet storeList(s: Snapshot)}<LandscapeList
         definition={lists.stores}
@@ -163,6 +168,7 @@
 {#snippet sites()}{@render list(siteList, 'sites')}{/snippet}
 {#snippet siteConnections()}{@render list(siteConnectionList, 'siteConnections')}{/snippet}
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
+{#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
 {#snippet mapPage(s: Snapshot)}<MapPage snapshot={s} {t} {lists} />{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
@@ -237,6 +243,7 @@
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
+{#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -262,6 +269,7 @@
         sites,
         siteConnections,
         segments,
+        clientNetworks,
     }}
     inputs={{
         interface: interfacePicker,
@@ -282,6 +290,7 @@
         SitesScreen: sitesIcon,
         SiteConnectionsScreen: siteConnectionsIcon,
         SegmentsScreen: segmentsIcon,
+        ClientNetworksScreen: clientNetworksIcon,
     }}
 >
     {#snippet nav()}

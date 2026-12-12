@@ -121,6 +121,7 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Sites',
         'Site connections',
         'Segments',
+        'Remote access',
     ]);
     await expect(page.getByRole('list', { name: 'Parties' }).getByRole('link')).toHaveText(['Vendors']);
 });

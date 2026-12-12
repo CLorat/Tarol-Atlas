@@ -38,6 +38,7 @@ const snapshot: Snapshot = {
     vendors: [],
     sites: [],
     siteConnections: [],
+    clientNetworks: [],
     segments: [],
     hosts: [],
 };
