@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Landscape.Host;
+using Landscape.Hosting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;

@@ -306,6 +306,16 @@
         }
       ]
     },
+    "Landscape/component.host_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "host",
+          "type": "Host?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/component.kind_changed": {
       "version": 1,
       "fields": [
@@ -412,6 +422,85 @@
         {
           "name": "endOfSupport",
           "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/host.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "os",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "osVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/host.decommissioned": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/host.registered": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "os",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "osVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/host.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "HostName",
           "pii": false
         }
       ]
@@ -941,7 +1030,7 @@
       ]
     },
     "Landscape/Components": {
-      "version": 7,
+      "version": 8,
       "columns": [
         {
           "name": "name",
@@ -961,6 +1050,11 @@
         {
           "name": "vendor",
           "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "host",
+          "type": "Host?",
           "pii": false
         },
         {
@@ -1014,6 +1108,18 @@
           "copied": "system.state from Systems"
         },
         {
+          "name": "hostName",
+          "type": "HostName",
+          "pii": false,
+          "copied": "host.name from Hosts"
+        },
+        {
+          "name": "hostsComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
           "name": "systemsComponentsWhere",
           "type": "Bool",
           "pii": false,
@@ -1021,6 +1127,12 @@
         },
         {
           "name": "vendorsMakesComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "decommissionHostNoActiveComponentsWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -1051,6 +1163,53 @@
           "type": "List<Major>",
           "pii": false,
           "column": "json"
+        }
+      ]
+    },
+    "Landscape/Hosts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "os",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "osVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "osName",
+          "type": "FrameworkName",
+          "pii": false,
+          "copied": "os.name from Frameworks"
+        },
+        {
+          "name": "components",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Components by host where state == Active"
         }
       ]
     },

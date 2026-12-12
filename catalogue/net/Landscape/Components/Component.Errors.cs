@@ -13,6 +13,9 @@ public static class ComponentErrors
     /// <summary>The system has a component of this name.</summary>
     public const string NameTakenInSystem = "Component.NameTakenInSystem";
 
+    /// <summary>The host is decommissioned; nothing new runs on it.</summary>
+    public const string HostDecommissioned = "Component.HostDecommissioned";
+
     /// <summary>The component is decommissioned; it can't be changed.</summary>
     public const string ComponentDecommissioned = "Component.ComponentDecommissioned";
 }

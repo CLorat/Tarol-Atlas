@@ -24,6 +24,9 @@ export const access = {
   assessComponent: {
     editor: "always"
   },
+  assignComponentHost: {
+    editor: "always"
+  },
   certificateDetails: {
     viewer: "always",
     editor: "always"
@@ -41,6 +44,9 @@ export const access = {
   changeComponentKind: {
     editor: "always"
   },
+  changeHost: {
+    editor: "always"
+  },
   changeInterface: {
     editor: "always"
   },
@@ -56,6 +62,9 @@ export const access = {
   classifySystem: {
     editor: "always"
   },
+  clearComponentHost: {
+    editor: "always"
+  },
   componentDetails: {
     viewer: "always",
     editor: "always"
@@ -68,6 +77,9 @@ export const access = {
     editor: "always"
   },
   decommissionComponent: {
+    editor: "always"
+  },
+  decommissionHost: {
     editor: "always"
   },
   describeComponent: {
@@ -93,6 +105,14 @@ export const access = {
     editor: "always"
   },
   frameworks: {
+    viewer: "always",
+    editor: "always"
+  },
+  hostDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  hosts: {
     viewer: "always",
     editor: "always"
   },
@@ -130,6 +150,9 @@ export const access = {
   registerFramework: {
     editor: "always"
   },
+  registerHost: {
+    editor: "always"
+  },
   registerVendor: {
     editor: "always"
   },
@@ -149,6 +172,9 @@ export const access = {
     editor: "always"
   },
   renameFramework: {
+    editor: "always"
+  },
+  renameHost: {
     editor: "always"
   },
   renameSystem: {

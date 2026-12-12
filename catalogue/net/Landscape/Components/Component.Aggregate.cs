@@ -21,6 +21,8 @@ public partial class Component : AggregateRoot<Component>
     public Option<AssessmentReason> AssessmentReason { get; private set; }
     /// <summary>Who makes or provides it: the provider of an external service, the maker of a product (D-17).</summary>
     public Option<Id<Vendor>> Vendor { get; private set; }
+    /// <summary>The machine or VM it runs on (D-23): at most one; none for an external service, or where it isn't known.</summary>
+    public Option<Id<Host>> Host { get; private set; }
     public ComponentState State { get; private set; }
 
     /// <summary>A new component of a system. The system must exist ([Read]) and not be retired (D-12).</summary>
@@ -88,6 +90,22 @@ public partial class Component : AggregateRoot<Component>
     {
         if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         return Raise(new VendorSet(vendor));
+    }
+
+    /// <summary>The host it runs on from now on, not a decommissioned one (D-23); the same host again is recorded again.</summary>
+    public Result AssignComponentHost(Id<Host> host, Host hostAggregate)
+    {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (hostAggregate.State != HostState.Active) return Error.Conflict(ComponentErrors.HostDecommissioned);
+        return Raise(new HostAssigned(host));
+    }
+
+    /// <summary>It runs on no known host from now on.</summary>
+    public Result ClearComponentHost()
+    {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (Host.IsNone) return Result.Success();
+        return Raise(new HostAssigned(default));
     }
 
     /// <summary>The component's own protection needs. A need left empty is inherited; all empty removes the assessment.</summary>

@@ -9,6 +9,7 @@ context Landscape {
   term Interface "Where a component can be reached: a protocol, a port and a transport (`api`: HTTPS 443/TCP)"
   term Account "A technical identity a component authenticates with: a service account in a directory, an API account at a provider"
   term Certificate "An X.509 certificate a component presents or an account authenticates with; it expires and is renewed"
+  term Host "The machine or VM a component runs on: a physical server, a virtual machine, a cloud instance or an appliance"
   term Vendor "Everyone outside the organisation the landscape depends on: who makes, provides, hosts, supports or delivers"
 }
 

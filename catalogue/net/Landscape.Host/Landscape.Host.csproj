@@ -3,6 +3,8 @@
        from. `dotnet run` with the arguments "openapi" and a file writes the document and exits. -->
   <PropertyGroup>
     <IsAotCompatible>false</IsAotCompatible>
+    <!-- Not Landscape.Host: the aggregate Landscape.Host (D-23) would clash with the namespace (CS0435). -->
+    <RootNamespace>Landscape.Hosting</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Tarol" />

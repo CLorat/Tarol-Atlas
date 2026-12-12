@@ -40,6 +40,10 @@ public enum VendorRole { Maker, SaasProvider, Hosting, Support, Supplier, Contra
 [JsonConverter(typeof(JsonStringEnumConverter<LinkKind>))]
 public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Consumes }
 
+/// <summary>What a host is: the machine itself or a virtual one (D-23).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
+public enum HostKind { Physical, Virtual, Cloud, Appliance }
+
 /// <summary>A component relies on one major of a framework.</summary>
 public sealed partial record FrameworkUse(Id<Framework> Framework, MajorVersion Major) : IValidatable;
 

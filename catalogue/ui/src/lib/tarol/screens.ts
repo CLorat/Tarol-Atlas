@@ -244,6 +244,20 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "AssignComponentHost",
+        request: "assignComponentHost",
+        label: "command.AssignComponentHost",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
+        operation: "ClearComponentHost",
+        request: "clearComponentHost",
+        label: "command.ClearComponentHost",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
         operation: "AddInterface",
         request: "addInterface",
         label: "command.AddInterface",
@@ -367,6 +381,75 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Landscape"
+    }
+  },
+  {
+    name: "HostsScreen",
+    context: "Landscape",
+    route: "/hosts",
+    title: "screen.HostsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Hosts",
+        request: "hosts",
+        aggregate: "Host",
+        route: "/hosts",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.HostsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "HostDetails",
+        request: "hostDetails",
+        aggregate: "Host",
+        route: "/hosts/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RegisterHost",
+        request: "registerHost",
+        label: "command.RegisterHost",
+        aggregate: "Host",
+        kind: "create"
+      },
+      {
+        operation: "RenameHost",
+        request: "renameHost",
+        label: "command.RenameHost",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "ChangeHost",
+        request: "changeHost",
+        label: "command.ChangeHost",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "DecommissionHost",
+        request: "decommissionHost",
+        label: "command.DecommissionHost",
+        aggregate: "Host",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Operations"
     }
   },
   {
@@ -713,6 +796,7 @@ export const reads = {
     aggregate: "Component",
     title: "name",
     references: {
+      host: "Host",
       system: "SoftwareSystem",
       vendor: "Vendor"
     },
@@ -759,6 +843,8 @@ export const reads = {
       "systemState",
       "kind",
       "vendor",
+      "host",
+      "hostName",
       "frameworks",
       "usesFrameworks",
       "confidentiality",
@@ -768,11 +854,13 @@ export const reads = {
       "state"
     ],
     references: {
+      host: "Host",
       system: "SoftwareSystem",
       usesFrameworks: "Framework",
       vendor: "Vendor"
     },
     copies: {
+      hostName: "host",
       systemName: "system",
       systemState: "system"
     }
@@ -802,6 +890,11 @@ export const reads = {
         request: "components",
         column: "usesFrameworks",
         label: "related.FrameworkDetails.Components"
+      },
+      {
+        request: "hosts",
+        column: "os",
+        label: "related.FrameworkDetails.Hosts"
       }
     ]
   },
@@ -813,6 +906,41 @@ export const reads = {
       "category",
       "majors"
     ]
+  },
+  hostDetails: {
+    kind: "view",
+    aggregate: "Host",
+    title: "name",
+    references: {
+      os: "Framework"
+    },
+    related: [
+      {
+        request: "components",
+        column: "host",
+        label: "related.HostDetails.Components"
+      }
+    ]
+  },
+  hosts: {
+    kind: "list",
+    aggregate: "Host",
+    columns: [
+      "name",
+      "kind",
+      "os",
+      "osName",
+      "osVersion",
+      "owner",
+      "state",
+      "components"
+    ],
+    references: {
+      os: "Framework"
+    },
+    copies: {
+      osName: "os"
+    }
   },
   interfaceDetails: {
     kind: "view",
@@ -994,6 +1122,10 @@ export const pickers = {
     list: "frameworks",
     label: "name"
   },
+  Host: {
+    list: "hosts",
+    label: "name"
+  },
   Interface: {
     list: "interfaces",
     label: "name"
@@ -1023,6 +1155,9 @@ export const hints = {
   changeAccount: {
     description: "multiline"
   },
+  changeHost: {
+    description: "multiline"
+  },
   changeInterface: {
     description: "multiline"
   },
@@ -1036,6 +1171,9 @@ export const hints = {
     description: "multiline"
   },
   planSystem: {
+    description: "multiline"
+  },
+  registerHost: {
     description: "multiline"
   }
 } as const;
@@ -1051,6 +1189,9 @@ export const errorFields = {
   registerFramework: {
     "Framework.NameTaken": "name"
   },
+  registerHost: {
+    "Host.NameTaken": "name"
+  },
   registerVendor: {
     "Vendor.NameTaken": "name"
   },
@@ -1059,6 +1200,9 @@ export const errorFields = {
   },
   renameFramework: {
     "Framework.NameTaken": "name"
+  },
+  renameHost: {
+    "Host.NameTaken": "name"
   },
   renameSystem: {
     "SoftwareSystem.NameTaken": "name"
@@ -1077,6 +1221,7 @@ export const search: Readonly<Record<string, string>> = {
   certificate: "Certificate",
   component: "Component",
   framework: "Framework",
+  host: "Host",
   interface: "Interface",
   software_system: "SoftwareSystem",
   vendor: "Vendor"

@@ -3,7 +3,7 @@ using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 
-namespace Landscape.Host;
+namespace Landscape.Hosting;
 
 /// <summary>Who a development request is (Catalogue:Dev): a subject, roles and the tenant, as an identity provider would say.</summary>
 public sealed class DevelopmentSignInOptions : AuthenticationSchemeOptions

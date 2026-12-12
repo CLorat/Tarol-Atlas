@@ -1,0 +1,113 @@
+context Landscape
+
+/// A host name as the organisation's DNS or inventory knows it: `app-fra1-01`, `esx-02.corp.example`.
+value HostName: String (length 1..253, pattern "^[A-Za-z0-9][A-Za-z0-9_.-]*$") en "Host name" de "Hostname"
+
+/// What a host is: the machine itself or a virtual one (D-23).
+enum HostKind:
+  Physical en "Physical server" de "Physischer Server",
+  Virtual en "Virtual machine" de "Virtuelle Maschine",
+  Cloud en "Cloud instance" de "Cloud-Instanz",
+  Appliance en "Appliance" de "Appliance"
+
+/// The machine or VM components run on (D-23). Its operating system is a framework of the category OperatingSystem and one
+/// of its majors (D-4), so "who still runs Windows Server 2016?" and the end of support work as for every framework. A
+/// component names its host (`AssignComponentHost`); a host is decommissioned once no active component runs on it.
+aggregate Host {
+  name: HostName
+  kind: HostKind
+  /// The operating system: a framework (D-4), with the major it runs.
+  os: Framework?
+  osVersion: MajorVersion?
+  owner: Owner?
+  description: Description?
+
+  /// Global search (D-54): its name finds it, from one search box over the landscape.
+  searchable title name, kind weight D
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Decommissioned en "Decommissioned" de "Stillgelegt"
+
+  /// A name names one host, whatever its case; a decommissioned host gives its name up, so a rebuilt one can take it (D-13).
+  unique name ignoring case raises NameTaken released in Decommissioned
+
+  event Registered {
+    name: HostName
+    kind: HostKind
+    os: Framework?
+    osVersion: MajorVersion?
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed { name: HostName }
+  event Changed {
+    kind: HostKind
+    os: Framework?
+    osVersion: MajorVersion?
+    owner: Owner?
+    description: Description?
+  }
+  event Decommissioned { -> Decommissioned }
+
+  frozen in Decommissioned raises HostDecommissioned
+  error NameTaken conflict en "Another host has this name." de "Ein anderer Host hat diesen Namen."
+  error HostDecommissioned conflict en "The host is decommissioned; it can't be changed." de "Der Host ist stillgelegt und kann nicht mehr geändert werden."
+  error ComponentsOnHost conflict en "Active components still run on the host; move them to another host or clear their host first." de "Auf dem Host laufen noch aktive Komponenten; ordnen Sie sie zuerst einem anderen Host zu oder entfernen Sie die Zuordnung."
+  error OsVersionWithoutOs invalid en "Name the operating system the version belongs to." de "Nennen Sie das Betriebssystem, zu dem die Version gehört."
+}
+
+/// A new host. Its operating system must exist ([Read]); that the framework is an operating system and has this major is not
+/// checked (a read optional reference has no fields to read).
+command RegisterHost creates Host {
+  name: HostName
+  kind: HostKind
+  os: Framework?
+  osVersion: MajorVersion?
+  owner: Owner?
+  description: Description?
+  reads Framework at input.os
+  guard osNamed: input.osVersion == null or input.os != null raises OsVersionWithoutOs at osVersion
+  emits Registered from input
+}
+
+command RenameHost on Host {
+  name: HostName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its kind, operating system, owner and description; a reinstall with another operating system is a change, not a new host.
+command ChangeHost on Host {
+  kind: HostKind
+  os: Framework?
+  osVersion: MajorVersion?
+  owner: Owner?
+  description: Description?
+  reads Framework at input.os
+  guard osNamed: input.osVersion == null or input.os != null raises OsVersionWithoutOs at osVersion
+  emits Changed from input
+}
+
+/// The host is switched off, once no active component runs on it (D-23; the count is read from the Components list, like
+/// RetireSystem's, so a component assigned a moment ago may be missed). Decommissioned components may still name it.
+command DecommissionHost on Host {
+  transitions Active -> Decommissioned
+  guard noActiveComponents: not any(Components where host == this and state == Active) raises ComponentsOnHost
+  emits Decommissioned { }
+}
+
+/// A host with the components that run on it.
+view HostDetails of Host {
+  shows all
+  title name
+  related Components by host en "Components" de "Komponenten"
+}
+
+/// Every host, with its operating system and the number of active components on it (a rollup of the Components list).
+list Hosts of Host version 1 {
+  columns name sort default, kind, os, os.name, osVersion, owner, state,
+    count Components by host where state == Active as components en "Components" de "Komponenten"
+  filter kind, os, state
+}
