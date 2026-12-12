@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data. An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -79,6 +79,7 @@
   "systems": [
     {
       "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
+      "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders stop; an hour down costs a day's margin of the online shop." },
       "description": "The online shop: catalogue, basket, checkout.",
       "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
       "components": [
@@ -101,6 +102,7 @@
     },
     {
       "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live",
+      "recovery": { "rto": "4h", "rpo": "15min", "reason": "Invoices and postings can wait a morning; booked data must not be lost." },
       "vendor": "Nordwerk Software", "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "erp-core", "kind": "Service", "host": "erp-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Partners" }], "frameworks": ["Java 17", "Spring Boot 3"],
@@ -116,6 +118,7 @@
     },
     {
       "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live",
+      "recovery": { "rto": "1h", "rpo": "1h", "reason": "The call centre answers customers from it." },
       "vendor": "Kundenwerk", "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "crm-web", "kind": "Webapp", "host": "win-fra1-01", "frameworks": [".NET 6"],
@@ -128,6 +131,7 @@
     },
     {
       "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live",
+      "recovery": { "rto": "4h", "rpo": "1h", "reason": "The scanners buffer a shift; picking stops after that." },
       "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "wms-web", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
@@ -144,6 +148,7 @@
     },
     {
       "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
+      "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders flow from the shop to the ERP and the warehouse through it." },
       "components": [
         { "name": "broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP" }], "frameworks": ["RabbitMQ 3"] },
         { "name": "order-events", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP", "port": 5672, "transport": "tcp" }], "description": "Exchange order.events on the broker.",
@@ -154,6 +159,7 @@
     },
     {
       "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live",
+      "recovery": { "rto": "1w", "rpo": "1d", "reason": "Rebuilt from the sources overnight; nobody decides on today's numbers." },
       "support-by": ["Klartext Consulting"],
       "components": [
         { "name": "reporting-etl", "kind": "Service", "host": "int-fra1-01", "description": "Nightly batch.", "frameworks": ["Python 3.12"],
@@ -167,6 +173,7 @@
     },
     {
       "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring",
+      "recovery": { "rto": "3d", "rpo": "1d" },
       "vendor": "Archivium", "support-by": ["Archivium"],
       "description": "Replaced by the ERP's own archive in 2027.",
       "components": [
