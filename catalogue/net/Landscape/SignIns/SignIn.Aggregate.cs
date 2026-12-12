@@ -2,7 +2,7 @@
 namespace Landscape;
 
 /// <summary>
-/// One way in to a system (D-30): who (staff, customers or partners) signs in through which identity provider, with which
+/// One way in to a system (D-31): who (staff, customers or partners) signs in through which identity provider, with which
 /// protocol, with single sign-on and MFA or not, and how they get their access. A system has as many as it has ways in: staff
 /// through Entra ID and customers through a store of their own are two. Like a link (D-1) it stands alone: no rule holds for
 /// a system and its sign-ins in one transaction, and a list of them answers "which systems use AD corp?" and "which still

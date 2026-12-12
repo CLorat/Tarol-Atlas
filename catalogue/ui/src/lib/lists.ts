@@ -117,7 +117,7 @@ export interface Lists {
     readonly openings: ListDefinition<OpeningRow>;
 }
 
-/** A system with its ways in (D-30). */
+/** A system with its ways in (D-31). */
 export interface SignedSystemRow extends SystemRow {
     readonly signIn: SystemSignIn;
 }
@@ -240,7 +240,7 @@ export function definitions(t: Translate, today: string): Lists {
                 align: 'end',
             },
             { key: 'frameworks', header: t('col.frameworks'), text: (r) => list(r.frameworks), wrap: true },
-            // how its users sign in (D-30): the providers, own passwords, staff without a second factor
+            // how its users sign in (D-31): the providers, own passwords, staff without a second factor
             { key: 'signIn', header: t('col.signIn'), text: (r) => list(r.signIn.providers), wrap: true },
             {
                 key: 'ownPasswords',
@@ -1395,7 +1395,7 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
-    // sign-ins (D-30): every way in to a system, through which provider, for whom, how, with SSO and MFA or not
+    // sign-ins (D-31): every way in to a system, through which provider, for whom, how, with SSO and MFA or not
     const mfaText = (v: string): string => t(`signInMfa.${v}`);
     const signIns: ListDefinition<SignInRow> = {
         key: 'signIns',

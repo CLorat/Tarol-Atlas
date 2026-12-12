@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { also, choose, queryBar } from './filters';
 
-// Identity (D-29, D-30) on the seeded example landscape: AD corp in Frankfurt, Entra ID in the cloud (users synchronised
+// Identity (D-29, D-31) on the seeded example landscape: AD corp in Frankfurt, Entra ID in the cloud (users synchronised
 // from AD corp, sign-in federated to it, MFA for everyone), a Keycloak for the webshop's customers, and the own user stores
 // of the document archive and the ERP. Every system has a way in: staff through Entra ID or AD corp, the ERP's partners and
 // the archive's staff with their own passwords. The tests run in order on one server; what one changes it changes back.
@@ -47,7 +47,7 @@ test("a provider's page: its site, and the providers that take users from it or 
     }
 });
 
-test('sign-ins: every way in, through which provider, for whom, with SSO and MFA (D-30)', async ({ page }) => {
+test('sign-ins: every way in, through which provider, for whom, with SSO and MFA (D-31)', async ({ page }) => {
     await page.goto('/#/sign-ins');
     await expect(rows(page)).toHaveCount(10);
     // the ERP: staff through Entra ID (which asks for MFA), Nordwerk's support with the ERP's own passwords
@@ -65,7 +65,7 @@ test('sign-ins: every way in, through which provider, for whom, with SSO and MFA
     expect(await column(page, 1)).toEqual(['Document Archive', 'ERP']);
 });
 
-test('systems: their sign-in, own passwords and staff without MFA, as columns and filters (D-30, D-22)', async ({
+test('systems: their sign-in, own passwords and staff without MFA, as columns and filters (D-31, D-22)', async ({
     page,
 }) => {
     await page.goto('/#/systems');
@@ -88,7 +88,7 @@ test("a system's page names its ways in", async ({ page }) => {
     await expect(section).toContainText('Staff Entra ID · SAML');
 });
 
-test("a provider isn't retired while systems sign in through it (D-30)", async ({ page }) => {
+test("a provider isn't retired while systems sign in through it (D-31)", async ({ page }) => {
     await page.goto('/#/identity-providers');
     await expect(row(page, 'AD corp')).toContainText('Integration Platform, Legacy Intranet, Warehouse');
     await row(page, 'AD corp').getByRole('link', { name: 'AD corp', exact: true }).click();

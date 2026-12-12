@@ -1,4 +1,4 @@
-// Identity (D-29, D-30): the providers people and accounts sign in with and how users sign in to each system, computed
+// Identity (D-29, D-31): the providers people and accounts sign in with and how users sign in to each system, computed
 // over the snapshot like the other lists (landscape.ts says why): where each provider runs, whom it takes its users from and
 // trusts, who takes users from it or trusts it, which systems sign in through it; per system its ways in, whether people
 // still have a password of that application alone, and whether staff get in without a second factor. Shown as columns and
@@ -35,7 +35,7 @@ export interface IdentityProviderRow {
     /** The other way round: the providers that take their users from it, and those that trust it. */
     readonly syncedTo: readonly string[];
     readonly trustedBy: readonly string[];
-    /** The systems with an active way in through it (D-30), by name. */
+    /** The systems with an active way in through it (D-31), by name. */
     readonly systems: readonly string[];
     readonly systemIds: readonly string[];
     readonly owner: string;
@@ -95,7 +95,7 @@ export interface SignInRow {
     readonly state: SignInState;
 }
 
-/** Every sign-in, with its system's and provider's names and whether it asks for a second factor (D-30). */
+/** Every sign-in, with its system's and provider's names and whether it asks for a second factor (D-31). */
 export function signInRows(s: Snapshot): SignInRow[] {
     const systems = new Map(s.systems.map((x) => [x.id, x]));
     const providers = new Map(s.identityProviders.map((p) => [p.id, p]));
@@ -121,7 +121,7 @@ export function signInRows(s: Snapshot): SignInRow[] {
     });
 }
 
-/** A system's ways in, as the Systems list and its page show them (D-30). */
+/** A system's ways in, as the Systems list and its page show them (D-31). */
 export interface SystemSignIn {
     /** The providers of its active sign-ins, by name. */
     readonly providers: readonly string[];

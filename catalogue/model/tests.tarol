@@ -728,7 +728,7 @@ test IdentityProviderFederation {
   then emits FederationSet
 }
 
-/// A system has as many ways in as it has: staff through Entra ID, customers through a store of its own (D-30).
+/// A system has as many ways in as it has: staff through Entra ID, customers through a store of its own (D-31).
 test SystemHasTwoWaysIn {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik -> shop
   given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
@@ -738,7 +738,7 @@ test SystemHasTwoWaysIn {
   then emits SignIn.Added { users <- Customers  protocol <- LocalPassword }
 }
 
-/// One way in per system, provider and users until it is removed; a removed one is frozen (D-30, D-13).
+/// One way in per system, provider and users until it is removed; a removed one is frozen (D-31, D-13).
 test SignInIsUniqueUntilRemoved {
   given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- High } by erik -> crm
   given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
@@ -754,7 +754,7 @@ test SignInIsUniqueUntilRemoved {
   then ok
 }
 
-/// A local password is checked by an application's own user store, when the sign-in is added and when it is changed (D-30).
+/// A local password is checked by an application's own user store, when the sign-in is added and when it is changed (D-31).
 test LocalPasswordOnlyWithOwnStore {
   given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik -> erp
   given RegisterIdentityProvider { name <- "AD corp" kind <- ActiveDirectory cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> ad
@@ -768,7 +768,7 @@ test LocalPasswordOnlyWithOwnStore {
   then ok
 }
 
-/// No new way in to a retired system (D-30). (RetireSystem asks the Components list, RetireIdentityProvider
+/// No new way in to a retired system (D-31). (RetireSystem asks the Components list, RetireIdentityProvider
 /// the SignIns list, and a test projects one, so the retired provider has a test of its own.)
 test NoSignInToRetiredSystem {
   given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> old
@@ -778,7 +778,7 @@ test NoSignInToRetiredSystem {
   then error SignIn.SystemRetired
 }
 
-/// No new way in through a retired provider (D-30).
+/// No new way in through a retired provider (D-31).
 test NoSignInThroughRetiredProvider {
   given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> portal
   given RegisterIdentityProvider { name <- "Old ADFS" kind <- OtherIdp cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> adfs
@@ -787,7 +787,7 @@ test NoSignInThroughRetiredProvider {
   then error ProviderRetired
 }
 
-/// A provider is not retired while an active sign-in goes through it: refused, not reported (D-30, D-22).
+/// A provider is not retired while an active sign-in goes through it: refused, not reported (D-31, D-22).
 test ProviderKeptWhileSystemsSignInThroughIt {
   given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> portal
   given RegisterIdentityProvider { name <- "Old ADFS" kind <- OtherIdp cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> adfs

@@ -21,7 +21,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
 | **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen), once no active sign-in goes through it | Register, Rename, Change, SetFederation, Retire |
-| **SignIn** (D-30) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
+| **SignIn** (D-31) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
 
 A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
 vendor (`SetComponentVendor`) and its host (`AssignComponentHost`, `ClearComponentHost`), a host its site (`AssignHostSite`,
@@ -446,7 +446,7 @@ reversed or removed **[verified]**. The seed has five: AD corp (Frankfurt DC), E
 federated to AD corp), Customer login (Keycloak 24 in Frankfurt, for the webshop's customers), and the own user stores of the
 document archive and the ERP.
 
-**D-30 A system's ways in are sign-ins of their own** (owner, 2026-12-12, ADR-006 E-24, P-10, step 2: "how users sign in to
+**D-31 A system's ways in are sign-ins of their own** (owner, 2026-12-12, ADR-006 E-24, P-10, step 2: "how users sign in to
 each system"). A system may have more than one way in: staff through Entra ID, customers through a store of their own.
 * **A sign-in** is one way in: a system, an identity provider, who signs in (staff, customers or partners), the protocol
   (OpenID Connect, SAML, Kerberos/Windows integrated, LDAP bind, local password), single sign-on yes/no, MFA yes/no and how

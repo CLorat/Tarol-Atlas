@@ -68,7 +68,7 @@ public partial class IdentityProvider : AggregateRoot<IdentityProvider>
     }
 
     /// <summary>
-    /// The provider is switched off; it is history. Refused while an active sign-in goes through it (D-30; counted in the
+    /// The provider is switched off; it is history. Refused while an active sign-in goes through it (D-31; counted in the
     /// SignIns list, like CloseSite's count, so one added a moment ago may be missed): remove or move those first.
     /// </summary>
     public Result RetireIdentityProvider(long signInsCount)

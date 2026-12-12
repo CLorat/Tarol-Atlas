@@ -1509,7 +1509,7 @@ public sealed class LandscapeModelTests
         var federationSet5 = Assert.Single(outcome5.Events.OfType<IdentityProvider.FederationSet>());
     }
 
-    /// <summary>A system has as many ways in as it has: staff through Entra ID, customers through a store of its own (D-30).</summary>
+    /// <summary>A system has as many ways in as it has: staff through Entra ID, customers through a store of its own (D-31).</summary>
     [Fact]
     public async Task SystemHasTwoWaysIn()
     {
@@ -1533,7 +1533,7 @@ public sealed class LandscapeModelTests
         Assert.Equal(SignInProtocol.LocalPassword, added5.Protocol);
     }
 
-    /// <summary>One way in per system, provider and users until it is removed; a removed one is frozen (D-30, D-13).</summary>
+    /// <summary>One way in per system, provider and users until it is removed; a removed one is frozen (D-31, D-13).</summary>
     [Fact]
     public async Task SignInIsUniqueUntilRemoved()
     {
@@ -1561,7 +1561,7 @@ public sealed class LandscapeModelTests
         Assert.True(outcome8.Result.IsSuccess, $"{outcome8.Result}");
     }
 
-    /// <summary>A local password is checked by an application's own user store, when the sign-in is added and when it is changed (D-30).</summary>
+    /// <summary>A local password is checked by an application's own user store, when the sign-in is added and when it is changed (D-31).</summary>
     [Fact]
     public async Task LocalPasswordOnlyWithOwnStore()
     {
@@ -1588,7 +1588,7 @@ public sealed class LandscapeModelTests
         Assert.True(outcome7.Result.IsSuccess, $"{outcome7.Result}");
     }
 
-    /// <summary>No new way in to a retired system (D-30). (RetireSystem asks the Components list, RetireIdentityProvider the SignIns list, and a test projects one, so the retired provider has a test of its own.)</summary>
+    /// <summary>No new way in to a retired system (D-31). (RetireSystem asks the Components list, RetireIdentityProvider the SignIns list, and a test projects one, so the retired provider has a test of its own.)</summary>
     [Fact]
     public async Task NoSignInToRetiredSystem()
     {
@@ -1609,7 +1609,7 @@ public sealed class LandscapeModelTests
         Assert.Equal(SignInErrors.SystemRetired, Assert.IsType<Error>(violation4).Code);
     }
 
-    /// <summary>No new way in through a retired provider (D-30).</summary>
+    /// <summary>No new way in through a retired provider (D-31).</summary>
     [Fact]
     public async Task NoSignInThroughRetiredProvider()
     {
@@ -1630,7 +1630,7 @@ public sealed class LandscapeModelTests
         Assert.Equal(SignInErrors.ProviderRetired, Assert.IsType<Error>(violation4).Code);
     }
 
-    /// <summary>A provider is not retired while an active sign-in goes through it: refused, not reported (D-30, D-22).</summary>
+    /// <summary>A provider is not retired while an active sign-in goes through it: refused, not reported (D-31, D-22).</summary>
     [Fact]
     public async Task ProviderKeptWhileSystemsSignInThroughIt()
     {

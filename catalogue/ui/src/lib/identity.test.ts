@@ -81,7 +81,7 @@ describe('identity providers', () => {
     });
 });
 
-describe('sign-ins (D-30)', () => {
+describe('sign-ins (D-31)', () => {
     it("names a provider's systems: those with an active way in through it", () => {
         const rows = new Map(identityProviderRows(snapshot).map((r) => [r.id, r]));
         expect(rows.get('customers')?.systems).toEqual(['ERP', 'Webshop']);
