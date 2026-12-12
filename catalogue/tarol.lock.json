@@ -1174,6 +1174,90 @@
       "version": 1,
       "fields": []
     },
+    "Landscape/sign_in.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider",
+          "pii": false
+        },
+        {
+          "name": "users",
+          "type": "UserGroup",
+          "pii": false
+        },
+        {
+          "name": "protocol",
+          "type": "SignInProtocol",
+          "pii": false
+        },
+        {
+          "name": "sso",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "provisioning",
+          "type": "Provisioning?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "local",
+          "type": "Bool",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/sign_in.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "protocol",
+          "type": "SignInProtocol",
+          "pii": false
+        },
+        {
+          "name": "sso",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "provisioning",
+          "type": "Provisioning?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/sign_in.removed": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/site_connection.added": {
       "version": 1,
       "fields": [
@@ -2452,6 +2536,74 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Hosts by segment where state == Active"
+        }
+      ]
+    },
+    "Landscape/SignIns": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider",
+          "pii": false
+        },
+        {
+          "name": "users",
+          "type": "UserGroup",
+          "pii": false
+        },
+        {
+          "name": "protocol",
+          "type": "SignInProtocol",
+          "pii": false
+        },
+        {
+          "name": "sso",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "provisioning",
+          "type": "Provisioning?",
+          "pii": false
+        },
+        {
+          "name": "local",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SignInState",
+          "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from Systems"
+        },
+        {
+          "name": "identityProviderName",
+          "type": "IdentityProviderName",
+          "pii": false,
+          "copied": "identityProvider.name from IdentityProviders"
+        },
+        {
+          "name": "retireIdentityProviderNoActiveSignInsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         }
       ]
     },

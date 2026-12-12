@@ -85,6 +85,16 @@ screen IdentityProvidersScreen {
     RetireIdentityProvider
 }
 
+screen SignInsScreen {
+  route "/sign-ins"
+  title en "Sign-ins" de "Anmeldungen"
+  navigation group "Identity"
+  shows SignIns, SignInDetails
+  // Which applications still have their own passwords (D-31): the ways in through an application's own user store.
+  tab "local" SignIns where local = true and state = Active en "Own passwords" de "Eigene Passwörter"
+  actions AddSignIn, ChangeSignIn, RemoveSignIn
+}
+
 screen SitesScreen {
   route "/sites"
   title en "Sites" de "Standorte"

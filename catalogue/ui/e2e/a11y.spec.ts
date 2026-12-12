@@ -118,3 +118,9 @@ test("the identity providers list and a provider's page", async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'AD corp', level: 1 })).toBeVisible();
     await audit(page, 'identity provider');
 });
+
+test('the sign-ins list', async ({ page }) => {
+    await page.goto('/#/sign-ins');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'sign-ins');
+});

@@ -33,6 +33,8 @@ export type LinkId = Id<'Link'>;
 export type MaintenanceWindowId = Id<'MaintenanceWindow'>;
 /** The id of a Segment (a UUID string). */
 export type SegmentId = Id<'Segment'>;
+/** The id of a SignIn (a UUID string). */
+export type SignInId = Id<'SignIn'>;
 /** The id of a Site (a UUID string). */
 export type SiteId = Id<'Site'>;
 /** The id of a SiteConnection (a UUID string). */
@@ -147,6 +149,17 @@ export interface AddSegment {
   vlan: VlanId | null;
   cidrs: Cidr[];
   owner: Owner | null;
+  description: Description | null;
+}
+
+export interface AddSignIn {
+  system: IdOfSoftwareSystem;
+  identityProvider: IdOfIdentityProvider;
+  users: UserGroup;
+  protocol: SignInProtocol;
+  sso: boolean;
+  mfa: boolean;
+  provisioning: Provisioning | null;
   description: Description | null;
 }
 
@@ -335,6 +348,14 @@ export interface ChangeSegment {
   vlan: VlanId | null;
   cidrs: Cidr[];
   owner: Owner | null;
+  description: Description | null;
+}
+
+export interface ChangeSignIn {
+  protocol: SignInProtocol;
+  sso: boolean;
+  mfa: boolean;
+  provisioning: Provisioning | null;
   description: Description | null;
 }
 
@@ -824,6 +845,8 @@ export type ProtectionNeed = "Normal" | "High" | "VeryHigh";
 
 export type Protocol = string;
 
+export type Provisioning = "Scim" | "DirectoryGroups" | "SelfService" | "Manual";
+
 export type Purpose = string;
 
 export type PutSystemLive = object;
@@ -891,6 +914,8 @@ export interface RemoveLink {
 export interface RemoveMajor {
   version: MajorVersion;
 }
+
+export type RemoveSignIn = object;
 
 export interface RenameAccount {
   name: AccountName;
@@ -1057,6 +1082,40 @@ export interface SetVendorContract {
   sla: ServiceLevel | null;
 }
 
+export interface SignInDetails {
+  id: string;
+  system: IdOfSoftwareSystem;
+  identityProvider: IdOfIdentityProvider;
+  users: UserGroup;
+  protocol: SignInProtocol;
+  sso: boolean;
+  mfa: boolean;
+  provisioning: Provisioning | null;
+  description: Description | null;
+  local: boolean;
+  state: SignInState;
+}
+
+export type SignInProtocol = "Oidc" | "Saml" | "Kerberos" | "LdapBind" | "LocalPassword";
+
+export type SignInState = "Active" | "Removed";
+
+export interface SignInsRow {
+  id: string;
+  system: string;
+  identityProvider: string;
+  users: UserGroup;
+  protocol: SignInProtocol;
+  sso: boolean;
+  mfa: boolean;
+  provisioning: Provisioning | null;
+  local: boolean;
+  state: SignInState;
+  retireIdentityProviderNoActiveSignInsWhere: boolean;
+  systemName?: string;
+  identityProviderName?: string;
+}
+
 export interface SiteConnectionDetails {
   id: string;
   name: SiteConnectionName;
@@ -1188,6 +1247,8 @@ export interface UseFramework {
   major: MajorVersion;
 }
 
+export type UserGroup = "Staff" | "Customers" | "Partners";
+
 export interface VendorDetails {
   id: string;
   name: VendorName;
@@ -1307,6 +1368,12 @@ export type AddSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 
 /** The input of AddSegment. */
 export type AddSegmentInput = AddSegment;
+
+/** The codes AddSignIn answers with, as the backend declares them (x-tarol-errors). */
+export type AddSignInCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "SignIn.PasswordNotLocal" | "SignIn.ProviderRetired" | "SignIn.SignInExists" | "SignIn.SystemRetired" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+
+/** The input of AddSignIn. */
+export type AddSignInInput = AddSignIn;
 
 /** The codes AddSiteConnection answers with, as the backend declares them (x-tarol-errors). */
 export type AddSiteConnectionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "SiteConnection.NameTaken" | "SiteConnection.SameSite" | "SiteConnection.SiteClosed" | "Stream.VersionConflict" | "Vendor.NotFound";
@@ -1429,6 +1496,12 @@ export type ChangeSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 
 /** The input of ChangeSegment. */
 export type ChangeSegmentInput = { readonly segment: SegmentId } & ChangeSegment;
+
+/** The codes ChangeSignIn answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSignInCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SignIn.NotFound" | "SignIn.PasswordNotLocal" | "SignIn.SignInExists" | "SignIn.SignInRemoved" | "Stream.VersionConflict";
+
+/** The input of ChangeSignIn. */
+export type ChangeSignInInput = { readonly signIn: SignInId } & ChangeSignIn;
 
 /** The codes ChangeSite answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Site.NotFound" | "Site.SiteClosed" | "Stream.VersionConflict" | "Vendor.NotFound";
@@ -1872,6 +1945,12 @@ export type RemoveMajorCode = "Auth.Forbidden" | "Framework.NameTaken" | "Framew
 /** The input of RemoveMajor. */
 export type RemoveMajorInput = { readonly framework: FrameworkId } & RemoveMajor;
 
+/** The codes RemoveSignIn answers with, as the backend declares them (x-tarol-errors). */
+export type RemoveSignInCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SignIn.NotFound" | "SignIn.SignInExists" | "SignIn.SignInRemoved" | "SignInState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RemoveSignIn. */
+export type RemoveSignInInput = { readonly signIn: SignInId } & RemoveSignIn;
+
 /** The codes RenameAccount answers with, as the backend declares them (x-tarol-errors). */
 export type RenameAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1963,7 +2042,7 @@ export type RetireClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNe
 export type RetireClientNetworkInput = { readonly clientNetwork: ClientNetworkId } & RetireClientNetwork;
 
 /** The codes RetireIdentityProvider answers with, as the backend declares them (x-tarol-errors). */
-export type RetireIdentityProviderCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.IdentityProviderRetired" | "IdentityProvider.NameTaken" | "IdentityProvider.NotFound" | "IdentityProviderState.NotAllowed" | "Stream.VersionConflict";
+export type RetireIdentityProviderCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.IdentityProviderRetired" | "IdentityProvider.NameTaken" | "IdentityProvider.NotFound" | "IdentityProvider.SignInsThrough" | "IdentityProviderState.NotAllowed" | "Projection.Building" | "Stream.VersionConflict";
 
 /** The input of RetireIdentityProvider. */
 export type RetireIdentityProviderInput = { readonly identityProvider: IdentityProviderId } & RetireIdentityProvider;
@@ -2087,6 +2166,42 @@ export type SetVendorContractCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of SetVendorContract. */
 export type SetVendorContractInput = { readonly vendor: VendorId } & SetVendorContract;
+
+/** The codes SignInDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SignInDetailsCode = "Auth.Forbidden" | "SignIn.NotFound";
+
+/** The codes SignIns answers with, as the backend declares them (x-tarol-errors). */
+export type SignInsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SignIns. */
+export type SignInsQuery = {
+  /** Equal to the row's system; absent: any */
+  readonly system?: string | undefined;
+  /** Equal to the row's identity_provider; absent: any */
+  readonly identityProvider?: string | undefined;
+  /** Equal to the row's users; absent: any */
+  readonly users?: "Staff" | "Customers" | "Partners" | undefined;
+  /** Equal to the row's protocol; absent: any */
+  readonly protocol?: "Oidc" | "Saml" | "Kerberos" | "LdapBind" | "LocalPassword" | undefined;
+  /** Equal to the row's sso; absent: any */
+  readonly sso?: boolean | undefined;
+  /** Equal to the row's mfa; absent: any */
+  readonly mfa?: boolean | undefined;
+  /** Equal to the row's provisioning; absent: any */
+  readonly provisioning?: "Scim" | "DirectoryGroups" | "SelfService" | "Manual" | undefined;
+  /** Equal to the row's local; absent: any */
+  readonly local?: boolean | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Removed" | undefined;
+  /** The order (default SystemName); the id breaks ties */
+  readonly sort?: "SystemName" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes SiteConnectionDetails answers with, as the backend declares them (x-tarol-errors). */
 export type SiteConnectionDetailsCode = "Auth.Forbidden" | "SiteConnection.NotFound";
@@ -2308,9 +2423,12 @@ export const shapes = {
     MaintenanceWindowState: ["Active", "Retired"],
     MonthWeek: ["First", "Second", "Third", "Fourth", "Last"],
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
+    Provisioning: ["Scim", "DirectoryGroups", "SelfService", "Manual"],
     RecoveryObjective: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
     Renewal: ["Manual", "Automatic"],
     SegmentState: ["Active", "Retired"],
+    SignInProtocol: ["Oidc", "Saml", "Kerberos", "LdapBind", "LocalPassword"],
+    SignInState: ["Active", "Removed"],
     SiteConnectionKind: ["SiteToSiteVpn", "Mpls", "LeasedLine", "CloudInterconnect"],
     SiteConnectionState: ["Active", "Ended"],
     SiteKind: ["DataCentre", "Office", "CloudRegion"],
@@ -2318,6 +2436,7 @@ export const shapes = {
     SoftwareSystemState: ["Planned", "Live", "Retiring", "Retired"],
     Transport: ["Tcp", "Udp"],
     TrustLevel: ["Untrusted", "Dmz", "Internal", "Restricted"],
+    UserGroup: ["Staff", "Customers", "Partners"],
     VendorRole: ["Maker", "SaasProvider", "Hosting", "Support", "Supplier", "Contractor", "Carrier"],
     VendorState: ["Active", "Former"],
     Weekday: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -2561,6 +2680,43 @@ export const shapes = {
         },
         owner: {
           type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addSignIn: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+        },
+        users: {
+          type: "enum",
+          enum: "UserGroup",
+        },
+        protocol: {
+          type: "enum",
+          enum: "SignInProtocol",
+        },
+        sso: {
+          type: "boolean",
+        },
+        mfa: {
+          type: "boolean",
+        },
+        provisioning: {
+          type: "enum",
+          enum: "Provisioning",
           nullable: true,
         },
         description: {
@@ -3029,6 +3185,36 @@ export const shapes = {
         },
         owner: {
           type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeSignIn: {
+      kind: "change",
+      params: {
+        signIn: {
+          type: "id",
+          id: "SignIn",
+        },
+      },
+      fields: {
+        protocol: {
+          type: "enum",
+          enum: "SignInProtocol",
+        },
+        sso: {
+          type: "boolean",
+        },
+        mfa: {
+          type: "boolean",
+        },
+        provisioning: {
+          type: "enum",
+          enum: "Provisioning",
           nullable: true,
         },
         description: {
@@ -3713,6 +3899,16 @@ export const shapes = {
           type: "text",
         },
       },
+    },
+    removeSignIn: {
+      kind: "change",
+      params: {
+        signIn: {
+          type: "id",
+          id: "SignIn",
+        },
+      },
+      fields: {},
     },
     renameAccount: {
       kind: "change",
@@ -5866,6 +6062,153 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    signInDetails: {
+      kind: "view",
+      params: {
+        signIn: {
+          type: "id",
+          id: "SignIn",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+        },
+        users: {
+          type: "enum",
+          enum: "UserGroup",
+        },
+        protocol: {
+          type: "enum",
+          enum: "SignInProtocol",
+        },
+        sso: {
+          type: "boolean",
+        },
+        mfa: {
+          type: "boolean",
+        },
+        provisioning: {
+          type: "enum",
+          enum: "Provisioning",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        local: {
+          type: "boolean",
+        },
+        state: {
+          type: "enum",
+          enum: "SignInState",
+        },
+      },
+    },
+    signIns: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "uuid",
+        },
+        identityProvider: {
+          type: "uuid",
+        },
+        users: {
+          type: "enum",
+          enum: "UserGroup",
+        },
+        protocol: {
+          type: "enum",
+          enum: "SignInProtocol",
+        },
+        sso: {
+          type: "boolean",
+        },
+        mfa: {
+          type: "boolean",
+        },
+        provisioning: {
+          type: "enum",
+          enum: "Provisioning",
+          nullable: true,
+        },
+        local: {
+          type: "boolean",
+        },
+        state: {
+          type: "enum",
+          enum: "SignInState",
+        },
+        retireIdentityProviderNoActiveSignInsWhere: {
+          type: "boolean",
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+        identityProviderName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        system: {
+          type: "uuid",
+          optional: true,
+        },
+        identityProvider: {
+          type: "uuid",
+          optional: true,
+        },
+        users: {
+          type: "enum",
+          values: ["Staff", "Customers", "Partners"],
+          optional: true,
+        },
+        protocol: {
+          type: "enum",
+          values: ["Oidc", "Saml", "Kerberos", "LdapBind", "LocalPassword"],
+          optional: true,
+        },
+        sso: {
+          type: "boolean",
+          optional: true,
+        },
+        mfa: {
+          type: "boolean",
+          optional: true,
+        },
+        provisioning: {
+          type: "enum",
+          values: ["Scim", "DirectoryGroups", "SelfService", "Manual"],
+          optional: true,
+        },
+        local: {
+          type: "boolean",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Removed"],
+          optional: true,
+        },
+      },
+      sort: ["SystemName"],
+    },
     siteConnectionDetails: {
       kind: "view",
       params: {
@@ -6601,6 +6944,8 @@ export const requests = {
   addMajor: ({ framework, ...body }: AddMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/add-major`, body }),
   /** POST /api/segments */
   addSegment: (body: AddSegmentInput): ChangeRequest<Created<SegmentId>> => ({ method: 'POST', path: `/api/segments`, body }),
+  /** POST /api/sign-ins */
+  addSignIn: (body: AddSignInInput): ChangeRequest<Created<SignInId>> => ({ method: 'POST', path: `/api/sign-ins`, body }),
   /** POST /api/site-connections */
   addSiteConnection: (body: AddSiteConnectionInput): ChangeRequest<Created<SiteConnectionId>> => ({ method: 'POST', path: `/api/site-connections`, body }),
   /** POST /api/components/{component}/assess-component */
@@ -6637,6 +6982,8 @@ export const requests = {
   changeMaintenanceWindow: ({ maintenanceWindow, ...body }: ChangeMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/change-maintenance-window`, body }),
   /** POST /api/segments/{segment}/change-segment */
   changeSegment: ({ segment, ...body }: ChangeSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/change-segment`, body }),
+  /** POST /api/sign-ins/{signIn}/change-sign-in */
+  changeSignIn: ({ signIn, ...body }: ChangeSignInInput): ChangeRequest => ({ method: 'POST', path: `/api/sign-ins/${enc(signIn)}/change-sign-in`, body }),
   /** POST /api/sites/{site}/change-site */
   changeSite: ({ site, ...body }: ChangeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site`, body }),
   /** POST /api/site-connections/{siteConnection}/change-site-connection */
@@ -6739,6 +7086,8 @@ export const requests = {
   removeLink: (body: RemoveLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/remove-link`, body }),
   /** POST /api/frameworks/{framework}/remove-major */
   removeMajor: ({ framework, ...body }: RemoveMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/remove-major`, body }),
+  /** POST /api/sign-ins/{signIn}/remove-sign-in */
+  removeSignIn: ({ signIn, ...body }: RemoveSignInInput): ChangeRequest => ({ method: 'POST', path: `/api/sign-ins/${enc(signIn)}/remove-sign-in`, body }),
   /** POST /api/accounts/{account}/rename-account */
   renameAccount: ({ account, ...body }: RenameAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/rename-account`, body }),
   /** POST /api/client-networks/{clientNetwork}/rename-client-network */
@@ -6807,6 +7156,10 @@ export const requests = {
   setVendorCertifications: ({ vendor, ...body }: SetVendorCertificationsInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-vendor-certifications`, body }),
   /** POST /api/vendors/{vendor}/set-vendor-contract */
   setVendorContract: ({ vendor, ...body }: SetVendorContractInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-vendor-contract`, body }),
+  /** GET /api/sign-ins/{signIn} */
+  signInDetails: ({ signIn }: { readonly signIn: SignInId }): ReadRequest => ({ path: `/api/sign-ins/${enc(signIn)}`, subject: signIn, stream: "SignIn" }),
+  /** GET /api/sign-ins */
+  signIns: (query: SignInsQuery = {}): ReadRequest => ({ path: `/api/sign-ins`, query }),
   /** GET /api/site-connections/{siteConnection} */
   siteConnectionDetails: ({ siteConnection }: { readonly siteConnection: SiteConnectionId }): ReadRequest => ({ path: `/api/site-connections/${enc(siteConnection)}`, subject: siteConnection, stream: "SiteConnection" }),
   /** GET /api/site-connections */
@@ -6893,6 +7246,15 @@ export const rules = {
     "vlan": [{"rule":"Range","code":"Range","min":1,"max":4094}],
     "cidrs": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addSignIn: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "identityProvider": [{"rule":"Required","code":"Required"}],
+    "users": [{"rule":"Required","code":"Required"}],
+    "protocol": [{"rule":"Required","code":"Required"}],
+    "sso": [{"rule":"Required","code":"Required"}],
+    "mfa": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   addSiteConnection: {
@@ -6985,6 +7347,12 @@ export const rules = {
     "vlan": [{"rule":"Range","code":"Range","min":1,"max":4094}],
     "cidrs": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeSignIn: {
+    "protocol": [{"rule":"Required","code":"Required"}],
+    "sso": [{"rule":"Required","code":"Required"}],
+    "mfa": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeSite: {
@@ -7214,6 +7582,7 @@ export const errors = {
   addMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "Stream.VersionConflict"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   addSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Site.NotFound", "Stream.VersionConflict"],
+  addSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SignIn.PasswordNotLocal", "SignIn.ProviderRetired", "SignIn.SignInExists", "SignIn.SystemRetired", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "SiteConnection.NameTaken", "SiteConnection.SameSite", "SiteConnection.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.HostDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -7232,6 +7601,7 @@ export const errors = {
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
   changeMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict"],
   changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict"],
+  changeSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SignIn.NotFound", "SignIn.PasswordNotLocal", "SignIn.SignInExists", "SignIn.SignInRemoved", "Stream.VersionConflict"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
   changeSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   changeSystemEnvironment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
@@ -7283,6 +7653,7 @@ export const errors = {
   removeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
   removeMajor: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  removeSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SignIn.NotFound", "SignIn.SignInExists", "SignIn.SignInRemoved", "SignInState.NotAllowed", "Stream.VersionConflict"],
   renameAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -7298,7 +7669,7 @@ export const errors = {
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   retireClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  retireIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "IdentityProviderState.NotAllowed", "Stream.VersionConflict"],
+  retireIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "IdentityProvider.SignInsThrough", "IdentityProviderState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.HostsInWindow", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "MaintenanceWindowState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Segment.HostsInSegment", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "SegmentState.NotAllowed", "Stream.VersionConflict"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "SoftwareSystem.ComponentsActive", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
@@ -7317,6 +7688,8 @@ export const errors = {
   setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
   setVendorCertifications: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setVendorContract: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
+  signInDetails: ["Auth.Forbidden", "SignIn.NotFound"],
+  signIns: ["Auth.Forbidden", "Projection.Building"],
   siteConnectionDetails: ["Auth.Forbidden", "SiteConnection.NotFound"],
   siteConnections: ["Auth.Forbidden", "Projection.Building"],
   siteDetails: ["Auth.Forbidden", "Site.NotFound"],
@@ -7359,6 +7732,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/segments */
       addSegment: (input: AddSegmentInput, options?: ChangeOptions): Promise<Result<Created<SegmentId>, AddSegmentCode>> =>
         client.change<Created<SegmentId>>(requests.addSegment(input), options) as Promise<Result<Created<SegmentId>, AddSegmentCode>>,
+      /** POST /api/sign-ins */
+      addSignIn: (input: AddSignInInput, options?: ChangeOptions): Promise<Result<Created<SignInId>, AddSignInCode>> =>
+        client.change<Created<SignInId>>(requests.addSignIn(input), options) as Promise<Result<Created<SignInId>, AddSignInCode>>,
       /** POST /api/site-connections */
       addSiteConnection: (input: AddSiteConnectionInput, options?: ChangeOptions): Promise<Result<Created<SiteConnectionId>, AddSiteConnectionCode>> =>
         client.change<Created<SiteConnectionId>>(requests.addSiteConnection(input), options) as Promise<Result<Created<SiteConnectionId>, AddSiteConnectionCode>>,
@@ -7407,6 +7783,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/segments/{segment}/change-segment */
       changeSegment: (input: ChangeSegmentInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSegmentCode>> =>
         client.change(requests.changeSegment(input), options) as Promise<Result<undefined, ChangeSegmentCode>>,
+      /** POST /api/sign-ins/{signIn}/change-sign-in */
+      changeSignIn: (input: ChangeSignInInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSignInCode>> =>
+        client.change(requests.changeSignIn(input), options) as Promise<Result<undefined, ChangeSignInCode>>,
       /** POST /api/sites/{site}/change-site */
       changeSite: (input: ChangeSiteInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteCode>> =>
         client.change(requests.changeSite(input), options) as Promise<Result<undefined, ChangeSiteCode>>,
@@ -7512,6 +7891,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/frameworks/{framework}/remove-major */
       removeMajor: (input: RemoveMajorInput, options?: ChangeOptions): Promise<Result<undefined, RemoveMajorCode>> =>
         client.change(requests.removeMajor(input), options) as Promise<Result<undefined, RemoveMajorCode>>,
+      /** POST /api/sign-ins/{signIn}/remove-sign-in */
+      removeSignIn: (input: RemoveSignInInput, options?: ChangeOptions): Promise<Result<undefined, RemoveSignInCode>> =>
+        client.change(requests.removeSignIn(input), options) as Promise<Result<undefined, RemoveSignInCode>>,
       /** POST /api/accounts/{account}/rename-account */
       renameAccount: (input: RenameAccountInput, options?: ChangeOptions): Promise<Result<undefined, RenameAccountCode>> =>
         client.change(requests.renameAccount(input), options) as Promise<Result<undefined, RenameAccountCode>>,
@@ -7731,6 +8113,16 @@ export function tarol(client: TarolClient) {
       segments: (query?: SegmentsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SegmentsRow>, SegmentsCode>> => {
         const r = requests.segments(query);
         return client.read<Page<SegmentsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SegmentsRow>, SegmentsCode>>;
+      },
+      /** GET /api/sign-ins/{signIn} */
+      signInDetails: (p: { readonly signIn: SignInId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SignInDetails, SignInDetailsCode>> => {
+        const r = requests.signInDetails(p);
+        return client.read<SignInDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SignInDetails, SignInDetailsCode>>;
+      },
+      /** GET /api/sign-ins */
+      signIns: (query?: SignInsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SignInsRow>, SignInsCode>> => {
+        const r = requests.signIns(query);
+        return client.read<Page<SignInsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SignInsRow>, SignInsCode>>;
       },
       /** GET /api/site-connections/{siteConnection} */
       siteConnectionDetails: (p: { readonly siteConnection: SiteConnectionId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SiteConnectionDetails, SiteConnectionDetailsCode>> => {

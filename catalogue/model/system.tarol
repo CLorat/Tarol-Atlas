@@ -187,6 +187,7 @@ command ChangeSystemEnvironment on SoftwareSystem {
 view SystemDetails of SoftwareSystem {
   shows all
   title name
+  related SignIns by system en "Sign-in" de "Anmeldung"
 }
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).

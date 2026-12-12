@@ -30,7 +30,15 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
-import { identityProviderRows, type IdentityProviderRow } from './identity';
+import {
+    identityProviderRows,
+    noSignIn,
+    signInRows,
+    systemSignIns,
+    type IdentityProviderRow,
+    type SignInRow,
+    type SystemSignIn,
+} from './identity';
 import { openingRows, type OpeningRow } from './openings';
 import {
     clientNetworkRows,
@@ -95,6 +103,9 @@ const noRemote = '-';
 // the runs-at filter's values for a cloud service and a provider at no recorded site (D-29)
 const inCloud = '+cloud';
 const nowhere = '-';
+// the sign-in filter's value for a system without a recorded way in, and the staff-MFA filter's for one no staff sign in to
+const noSignInValue = '-';
+const noStaff = '-';
 // the recovery filters' value for a row without an objective (D-30)
 const noObjective = '-';
 
@@ -108,8 +119,8 @@ export interface LinkRow extends LinksRow {
     readonly targetEnvironment: EnvironmentKind;
 }
 
-/** A system with the patch windows of its hosts (D-32). */
-export type SystemListRow = SystemRow & { readonly windows: SystemWindows };
+/** A system with its patch windows (D-32) and its ways in (D-31). */
+export type SystemListRow = SystemRow & { readonly windows: SystemWindows; readonly signIn: SystemSignIn };
 
 /** The lists. */
 export interface Lists {
@@ -127,6 +138,7 @@ export interface Lists {
     readonly segments: ListDefinition<SegmentRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
     readonly identityProviders: ListDefinition<IdentityProviderRow>;
+    readonly signIns: ListDefinition<SignInRow>;
     readonly exposed: ListDefinition<ExposedRow>;
     readonly openings: ListDefinition<OpeningRow>;
     readonly patchWindows: ListDefinition<WindowRow>;
@@ -298,15 +310,22 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         { key: 'served', label: t('col.servedSystems'), values: (r) => r.protection.servedSystems },
     ];
 
+    const yesNo = (v: boolean): string => t(v ? 'value.yes' : 'value.no');
+    const staffMfaText = (v: string): string => (v === noStaff ? t('staffMfa.none') : t(`value.${v}`));
     const systems: ListDefinition<SystemListRow> = {
         key: 'systems',
         title: t('list.systems'),
         read: 'systems',
         systemsOf: (r) => [r.id],
         rows: (s) => {
+            const ways = systemSignIns(s);
             const windows = systemWindows(s);
             const none: SystemWindows = { hosts: 0, windows: [], single: null, unassigned: 0 };
-            return systemRows(s).map((r) => ({ ...r, windows: windows.get(r.id) ?? none }));
+            return systemRows(s).map((r) => ({
+                ...r,
+                windows: windows.get(r.id) ?? none,
+                signIn: ways.get(r.id) ?? noSignIn,
+            }));
         },
         sort: 'name',
         rowKey: (r) => r.id,
@@ -362,6 +381,23 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 align: 'end',
             },
             { key: 'frameworks', header: t('col.frameworks'), text: (r) => list(r.frameworks), wrap: true },
+            // how its users sign in (D-31): the providers, own passwords, staff without a second factor
+            { key: 'signIn', header: t('col.signIn'), text: (r) => list(r.signIn.providers), wrap: true },
+            {
+                key: 'ownPasswords',
+                header: t('col.ownPasswords'),
+                text: (r) => (r.signIn.ownPasswords ? t('value.yes') : ''),
+                sortBy: (r) => (r.signIn.ownPasswords ? 1 : 0),
+                sortFirst: 'descending',
+                tone: (r) => (r.signIn.ownPasswords ? 'warn' : undefined),
+            },
+            {
+                key: 'staffMfa',
+                header: t('col.staffMfa'),
+                text: (r) => (r.signIn.staffMfa ? t(`value.${r.signIn.staffMfa}`) : ''),
+                sortBy: (r) => (r.signIn.staffMfa === 'no' ? 0 : r.signIn.staffMfa === 'yes' ? 2 : 1),
+                tone: (r) => (r.signIn.staffMfa === 'no' ? 'warn' : undefined),
+            },
         ],
         filters: [
             environmentFilter<SystemListRow>((r) => [r.environment]),
@@ -385,6 +421,24 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
             { key: 'owner', label: t('col.owner'), values: (r) => (r.owner ? [r.owner] : []) },
             { key: 'framework', label: t('col.frameworks'), values: (r) => r.frameworks },
+            {
+                key: 'signIn',
+                label: t('col.signIn'),
+                values: (r) => (r.signIn.providers.length ? r.signIn.providers : [noSignInValue]),
+                textOf: (v) => (v === noSignInValue ? t('signIn.none') : v),
+            },
+            {
+                key: 'ownPasswords',
+                label: t('col.ownPasswords'),
+                values: (r) => [r.signIn.ownPasswords ? 'yes' : 'no'],
+                textOf: (v) => t(`value.${v}`),
+            },
+            {
+                key: 'staffMfa',
+                label: t('col.staffMfa'),
+                values: (r) => [r.signIn.staffMfa ?? noStaff],
+                textOf: staffMfaText,
+            },
         ],
     };
 
@@ -1637,6 +1691,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         key: 'identityProviders',
         title: t('list.identityProviders'),
         read: 'identityProviders',
+        systemsOf: (r) => r.systemIds,
         rows: identityProviderRows,
         sort: 'name',
         rowKey: (r) => r.id,
@@ -1673,6 +1728,14 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             { key: 'trusts', header: t('col.trusts'), text: (r) => list(r.trusts), wrap: true },
             { key: 'syncedTo', header: t('col.syncedTo'), text: (r) => list(r.syncedTo), wrap: true },
             { key: 'trustedBy', header: t('col.trustedBy'), text: (r) => list(r.trustedBy), wrap: true },
+            {
+                key: 'systems',
+                header: t('col.signInSystems'),
+                text: (r) => list(r.systems),
+                wrap: true,
+                sortBy: (r) => r.systems.length,
+                sortFirst: 'descending',
+            },
             { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
             {
                 key: 'state',
@@ -1690,6 +1753,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 textOf: (v) => t(`enum.IdentityProviderKind.${v}`),
             },
             { key: 'runsAt', label: t('col.runsAt'), values: (r) => [runsAt(r)], textOf: runsAtText },
+            { key: 'systems', label: t('col.signInSystems'), values: (r) => r.systems },
             {
                 key: 'mfa',
                 label: t('col.mfa'),
@@ -1701,6 +1765,113 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 label: t('field.IdentityProvider.state'),
                 values: (r) => [r.state],
                 textOf: (v) => t(`state.IdentityProvider.${v}`),
+            },
+        ],
+    };
+
+    // sign-ins (D-31): every way in to a system, through which provider, for whom, how, with SSO and MFA or not
+    const mfaText = (v: string): string => t(`signInMfa.${v}`);
+    const signIns: ListDefinition<SignInRow> = {
+        key: 'signIns',
+        title: t('list.signIns'),
+        read: 'signIns',
+        systemsOf: (r) => [r.systemId],
+        rows: signInRows,
+        sort: 'system',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'system',
+                header: t('col.system'),
+                text: (r) => r.system,
+                sortBy: (r) => `${r.system}/${r.users}`,
+                href: (r) => `#/systems/${r.systemId}`,
+                tone: (r) => (r.systemState === 'Retired' ? 'muted' : undefined),
+            },
+            {
+                key: 'users',
+                header: t('col.signInUsers'),
+                text: (r) => t(`enum.UserGroup.${r.users}`),
+                sortBy: (r) => r.users,
+                href: (r) => `#/sign-ins/${r.id}`,
+            },
+            {
+                key: 'provider',
+                header: t('col.identityProvider'),
+                text: (r) => r.provider,
+                sortBy: (r) => r.provider,
+                href: (r) => `#/identity-providers/${r.providerId}`,
+            },
+            {
+                key: 'providerKind',
+                header: t('col.kind'),
+                text: (r) => (r.providerKind ? t(`enum.IdentityProviderKind.${r.providerKind}`) : ''),
+                sortBy: (r) => r.providerKind ?? '',
+            },
+            {
+                key: 'protocol',
+                header: t('col.protocol'),
+                text: (r) => t(`enum.SignInProtocol.${r.protocol}`),
+                sortBy: (r) => r.protocol,
+                tone: (r) => (r.local ? 'warn' : undefined),
+            },
+            { key: 'sso', header: t('col.sso'), text: (r) => yesNo(r.sso), sortBy: (r) => (r.sso ? 1 : 0) },
+            {
+                key: 'mfa',
+                header: t('col.mfa'),
+                text: (r) => mfaText(r.mfa),
+                sortBy: (r) => (r.mfa === 'none' ? 0 : 1),
+                tone: (r) => (r.mfa === 'none' ? 'warn' : undefined),
+            },
+            {
+                key: 'provisioning',
+                header: t('col.provisioning'),
+                text: (r) => (r.provisioning ? t(`enum.Provisioning.${r.provisioning}`) : ''),
+                sortBy: (r) => r.provisioning ?? '',
+            },
+            {
+                key: 'state',
+                header: t('field.SignIn.state'),
+                text: (r) => t(`state.SignIn.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Removed' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'system', label: t('col.system'), values: (r) => [r.system] },
+            {
+                key: 'users',
+                label: t('col.signInUsers'),
+                values: (r) => [r.users],
+                textOf: (v) => t(`enum.UserGroup.${v}`),
+            },
+            { key: 'provider', label: t('col.identityProvider'), values: (r) => [r.provider] },
+            {
+                key: 'kind',
+                label: t('col.kind'),
+                values: (r) => (r.providerKind ? [r.providerKind] : []),
+                textOf: (v) => t(`enum.IdentityProviderKind.${v}`),
+            },
+            {
+                key: 'protocol',
+                label: t('col.protocol'),
+                values: (r) => [r.protocol],
+                textOf: (v) => t(`enum.SignInProtocol.${v}`),
+            },
+            { key: 'sso', label: t('col.sso'), values: (r) => [r.sso ? 'yes' : 'no'], textOf: (v) => t(`value.${v}`) },
+            { key: 'mfa', label: t('col.mfa'), values: (r) => [r.mfa], textOf: mfaText },
+            // the model's tab "Own passwords" (local = true): through an application's own user store
+            {
+                key: 'local',
+                label: t('col.ownPassword'),
+                values: (r) => [String(r.local)],
+                textOf: (v) => t(v === 'true' ? 'value.yes' : 'value.no'),
+            },
+            {
+                key: 'state',
+                label: t('field.SignIn.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.SignIn.${v}`),
             },
         ],
     };
@@ -1720,6 +1891,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         segments,
         clientNetworks,
         identityProviders,
+        signIns,
         exposed,
         openings,
         patchWindows,

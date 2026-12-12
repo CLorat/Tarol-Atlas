@@ -1603,12 +1603,15 @@ public sealed class LandscapeModelTests
     public async Task IdentityProviderNameIsUniqueUntilRetired()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SignInsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
         var outcome1 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Archive users"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome1.Result}");
         var old = (Id<IdentityProvider>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("ARCHIVE USERS"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(IdentityProviderErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+        await asked.CatchUp();
         var outcome3 = await test.When(new RetireIdentityProvider(old), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RetireIdentityProvider: {outcome3.Result}");
         var outcome4 = await test.When(new SetIdentityProviderFederation(old, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }), Actor.User("erik"));
@@ -1636,6 +1639,154 @@ public sealed class LandscapeModelTests
         var federationSet4 = Assert.Single(outcome4.Events.OfType<IdentityProvider.FederationSet>());
         var outcome5 = await test.When(new SetIdentityProviderFederation(customers, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { entra }), Actor.User("erik"));
         var federationSet5 = Assert.Single(outcome5.Events.OfType<IdentityProvider.FederationSet>());
+    }
+
+    /// <summary>A system has as many ways in as it has: staff through Entra ID, customers through a store of its own (D-31).</summary>
+    [Fact]
+    public async Task SystemHasTwoWaysIn()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
+        var entra = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Shop customers"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
+        var own = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSignIn(shop, entra, UserGroup.Staff, SignInProtocol.Oidc, true, false, Provisioning.DirectoryGroups, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSignIn: {outcome4.Result}");
+        var signIn = (Id<SignIn>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSignIn(shop, own, UserGroup.Customers, SignInProtocol.LocalPassword, false, false, Provisioning.SelfService, Option.None), Actor.User("erik"));
+        var signIn2 = (Id<SignIn>)outcome5.Result.GetValueOrThrow().StreamId;
+        var added5 = Assert.Single(outcome5.Events.OfType<SignIn.Added>());
+        Assert.Equal(UserGroup.Customers, added5.Users);
+        Assert.Equal(SignInProtocol.LocalPassword, added5.Protocol);
+    }
+
+    /// <summary>One way in per system, provider and users until it is removed; a removed one is frozen (D-31, D-13).</summary>
+    [Fact]
+    public async Task SignInIsUniqueUntilRemoved()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var crm = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
+        var entra = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSignIn(crm, entra, UserGroup.Staff, SignInProtocol.Saml, true, false, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSignIn: {outcome3.Result}");
+        var old = (Id<SignIn>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSignIn(crm, entra, UserGroup.Staff, SignInProtocol.Oidc, true, true, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SignInExists");
+        Assert.Equal(SignInErrors.SignInExists, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new AddSignIn(crm, entra, UserGroup.Partners, SignInProtocol.Saml, false, true, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"{outcome5.Result}");
+        var outcome6 = await test.When(new RemoveSignIn(old), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RemoveSignIn: {outcome6.Result}");
+        var outcome7 = await test.When(new ChangeSignIn(old, SignInProtocol.Oidc, true, true, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error SignInRemoved");
+        Assert.Equal(SignInErrors.SignInRemoved, Assert.IsType<Error>(violation7).Code);
+        var outcome8 = await test.When(new AddSignIn(crm, entra, UserGroup.Staff, SignInProtocol.Oidc, true, true, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"{outcome8.Result}");
+    }
+
+    /// <summary>A local password is checked by an application's own user store, when the sign-in is added and when it is changed (D-31).</summary>
+    [Fact]
+    public async Task LocalPasswordOnlyWithOwnStore()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
+        var ad = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("ERP users"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
+        var own = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSignIn(erp, ad, UserGroup.Staff, SignInProtocol.LocalPassword, false, false, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error PasswordNotLocal");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == SignInErrors.PasswordNotLocal);
+        var outcome5 = await test.When(new AddSignIn(erp, ad, UserGroup.Staff, SignInProtocol.Kerberos, true, false, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSignIn: {outcome5.Result}");
+        var staff = (Id<SignIn>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new ChangeSignIn(staff, SignInProtocol.LocalPassword, false, false, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error PasswordNotLocal");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == SignInErrors.PasswordNotLocal);
+        var outcome7 = await test.When(new AddSignIn(erp, own, UserGroup.Partners, SignInProtocol.LocalPassword, false, false, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"{outcome7.Result}");
+    }
+
+    /// <summary>No new way in to a retired system (D-31). (RetireSystem asks the Components list, RetireIdentityProvider the SignIns list, and a test projects one, so the retired provider has a test of its own.)</summary>
+    [Fact]
+    public async Task NoSignInToRetiredSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var old = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new RetireSystem(old), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
+        var ad = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSignIn(old, ad, UserGroup.Staff, SignInProtocol.Kerberos, true, false, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SystemRetired");
+        Assert.Equal(SignInErrors.SystemRetired, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>No new way in through a retired provider (D-31).</summary>
+    [Fact]
+    public async Task NoSignInThroughRetiredProvider()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SignInsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Portal"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var portal = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Old ADFS"), IdentityProviderKind.OtherIdp, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
+        var adfs = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireIdentityProvider(adfs), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireIdentityProvider: {outcome3.Result}");
+        var outcome4 = await test.When(new AddSignIn(portal, adfs, UserGroup.Staff, SignInProtocol.Saml, true, false, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ProviderRetired");
+        Assert.Equal(SignInErrors.ProviderRetired, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>A provider is not retired while an active sign-in goes through it: refused, not reported (D-31, D-22).</summary>
+    [Fact]
+    public async Task ProviderKeptWhileSystemsSignInThroughIt()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SignInsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Portal"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var portal = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Old ADFS"), IdentityProviderKind.OtherIdp, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
+        var adfs = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSignIn(portal, adfs, UserGroup.Staff, SignInProtocol.Saml, true, false, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSignIn: {outcome3.Result}");
+        var way = (Id<SignIn>)outcome3.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome4 = await test.When(new RetireIdentityProvider(adfs), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SignInsThrough");
+        Assert.Equal(IdentityProviderErrors.SignInsThrough, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new RemoveSignIn(way), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RemoveSignIn: {outcome5.Result}");
+        await asked.CatchUp();
+        var outcome6 = await test.When(new RetireIdentityProvider(adfs), Actor.User("erik"));
+        Assert.Equal(IdentityProviderState.Retired, test.Load(adfs).State);
     }
 
     /// <summary>A system is planned in an environment, and moved to another; the same environment again changes nothing (D-34).</summary>

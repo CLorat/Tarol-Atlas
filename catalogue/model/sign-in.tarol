@@ -1,0 +1,124 @@
+context Landscape
+
+/// Who signs in to a system one way (D-31).
+enum UserGroup:
+  Staff en "Staff" de "Mitarbeitende",
+  Customers en "Customers" de "Kunden",
+  Partners en "Partners" de "Partner"
+
+/// How a system checks who signs in (D-31).
+enum SignInProtocol:
+  Oidc en "OpenID Connect" de "OpenID Connect",
+  Saml en "SAML" de "SAML",
+  Kerberos en "Kerberos / Windows integrated" de "Kerberos / Windows-integriert",
+  LdapBind en "LDAP bind" de "LDAP-Bind",
+  LocalPassword en "Local password" de "Lokales Passwort"
+
+/// How users come to a system (D-31).
+enum Provisioning:
+  Scim en "SCIM" de "SCIM",
+  DirectoryGroups en "AD or Entra groups" de "AD- oder Entra-Gruppen",
+  SelfService en "Self-registration" de "Selbstregistrierung",
+  Manual en "By hand" de "Von Hand"
+
+/// One way in to a system (D-31): who (staff, customers or partners) signs in through which identity provider, with which
+/// protocol, with single sign-on and MFA or not, and how they get their access. A system has as many as it has ways in: staff
+/// through Entra ID and customers through a store of their own are two. Like a link (D-1) it stands alone: no rule holds for
+/// a system and its sign-ins in one transaction, and a list of them answers "which systems use AD corp?" and "which still
+/// have their own passwords?" with today's language.
+aggregate SignIn {
+  system: SoftwareSystem
+  identityProvider: IdentityProvider
+  users: UserGroup
+  protocol: SignInProtocol
+  /// The users' session at the provider signs them in without asking again.
+  sso: Bool
+  /// The system asks for a second factor here (its provider may ask anyway: IdentityProvider.mfa).
+  mfa: Bool
+  provisioning: Provisioning?
+  description: Description?
+  /// The provider is an application's own user store; copied when it is added (a provider's kind doesn't change, D-29).
+  local: Bool
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Removed en "Removed" de "Entfernt"
+
+  /// One way in per system, provider and group of users; a removed one may be added again (D-13).
+  unique (system, identityProvider, users) raises SignInExists released in Removed
+
+  event Added {
+    system: SoftwareSystem
+    identityProvider: IdentityProvider
+    users: UserGroup
+    protocol: SignInProtocol
+    sso: Bool
+    mfa: Bool
+    provisioning: Provisioning?
+    description: Description?
+    local: Bool
+    -> Active
+  }
+  event Changed {
+    protocol: SignInProtocol
+    sso: Bool
+    mfa: Bool
+    provisioning: Provisioning?
+    description: Description?
+  }
+  event Removed { -> Removed }
+
+  frozen in Removed raises SignInRemoved
+  error SignInExists conflict en "The system already has this way in for these users through this provider." de "Das System hat diesen Zugang für diese Benutzer über diesen Anbieter schon."
+  error SignInRemoved conflict en "The sign-in is removed; add it again instead." de "Die Anmeldung ist entfernt; bitte neu anlegen."
+  error SystemRetired conflict en "The system is retired; it gets no new sign-ins." de "Das System ist abgelöst und bekommt keine neuen Anmeldungen."
+  error ProviderRetired conflict en "The identity provider is retired; it signs no one in to a new system." de "Der Identitätsanbieter ist abgelöst und meldet niemanden an einem neuen System an."
+  error PasswordNotLocal invalid en "A local password is checked by the application's own user store: choose that store as the provider, or another protocol." de "Ein lokales Passwort prüft die eigene Benutzerverwaltung der Anwendung: bitte diese als Anbieter wählen oder ein anderes Protokoll."
+}
+
+/// A new way in to a system that isn't retired, through an active provider. A local password goes with an application's own
+/// user store only.
+command AddSignIn creates SignIn {
+  system: SoftwareSystem
+  identityProvider: IdentityProvider
+  users: UserGroup
+  protocol: SignInProtocol
+  sso: Bool
+  mfa: Bool
+  provisioning: Provisioning?
+  description: Description?
+  reads SoftwareSystem at input.system
+  reads IdentityProvider at input.identityProvider
+  guard systemNotRetired: SoftwareSystem.state != SoftwareSystem.Retired raises SystemRetired
+  guard providerActive: IdentityProvider.state == IdentityProvider.Active raises ProviderRetired
+  guard passwordLocal: input.protocol != SignInProtocol.LocalPassword or IdentityProvider.kind == IdentityProviderKind.Local raises PasswordNotLocal at protocol
+  emits Added from input { local <- IdentityProvider.kind == IdentityProviderKind.Local }
+}
+
+/// Its protocol, single sign-on, MFA, provisioning and description; its system, provider and users stay.
+command ChangeSignIn on SignIn {
+  protocol: SignInProtocol
+  sso: Bool
+  mfa: Bool
+  provisioning: Provisioning?
+  description: Description?
+  guard passwordLocal: input.protocol != SignInProtocol.LocalPassword or local raises PasswordNotLocal at protocol
+  emits Changed from input
+}
+
+/// The way in is closed. It keeps its system and provider as history.
+command RemoveSignIn on SignIn {
+  transitions Active -> Removed
+  emits Removed { }
+}
+
+view SignInDetails of SignIn {
+  shows all
+}
+
+/// Every sign-in, with the names of its system and provider and the provider's kind.
+list SignIns of SignIn version 1 {
+  columns system, system.name sort default, identityProvider, identityProvider.name, users, protocol, sso, mfa, provisioning,
+    local, state
+  filter system, identityProvider, users, protocol, sso, mfa, provisioning, local, state
+}

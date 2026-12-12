@@ -10,6 +10,9 @@ public static class IdentityProviderErrors
     /// <summary>The identity provider is retired; it can't be changed.</summary>
     public const string IdentityProviderRetired = "IdentityProvider.IdentityProviderRetired";
 
+    /// <summary>Systems still sign their users in through this provider; remove those sign-ins first.</summary>
+    public const string SignInsThrough = "IdentityProvider.SignInsThrough";
+
     /// <summary>A cloud service runs at no site of the landscape; clear the site or the cloud mark.</summary>
     public const string CloudAtSite = "IdentityProvider.CloudAtSite";
 }
