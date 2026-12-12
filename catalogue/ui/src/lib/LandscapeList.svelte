@@ -3,7 +3,8 @@
   A list of the landscape: tarol-components' ListScreen over rows in memory (a chip per filter, each taking several values,
   the query bar in place of the search, sortable headers, "n of m", CSV of the rows shown, the model's tabs of the list it
   stands for), with the catalogue's cells: a link to the detail page and a status mark. What a person chooses is in the
-  URL (url-state.ts), and a list of systems or components offers "Show on map".
+  URL (url-state.ts) and can be saved as a named view in this browser (SavedViews), and a list of systems or components
+  offers "Show on map".
 -->
 <script lang="ts" generics="T">
     import {
@@ -20,6 +21,7 @@
     import { untrack } from 'svelte';
     import type { Snapshot } from './landscape';
     import type { ListDefinition } from './lists';
+    import SavedViews from './SavedViews.svelte';
     import { readState, writeState, type ListState } from './url-state';
 
     interface Props {
@@ -68,6 +70,16 @@
             history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`);
     });
 
+    // a saved view (M6): its state replaces the list's, the URL follows
+    function apply(query: string): void {
+        const s = readState(query, definition);
+        chosen = s.chosen;
+        search = s.search;
+        tab = s.tab;
+        sort = s.sort;
+        direction = s.direction;
+    }
+
     // the map highlights the systems of the rows shown (LandscapeMap reads `show=map`)
     function showOnMap(e: MouseEvent): void {
         e.preventDefault();
@@ -77,13 +89,14 @@
     }
 </script>
 
-{#if definition.systemsOf}
-    <p class="to-map">
-        <a href="{writeState(definition, current, true)}#/map" onclick={showOnMap}>
+<div class="list-tools">
+    <SavedViews list={definition.key} query={writeState(definition, current)} onapply={apply} />
+    {#if definition.systemsOf}
+        <a class="to-map" href="{writeState(definition, current, true)}#/map" onclick={showOnMap}>
             {t('list.showOnMap')}
         </a>
-    </p>
-{/if}
+    {/if}
+</div>
 <ListScreen
     {title}
     {rows}
@@ -119,9 +132,15 @@
 {/snippet}
 
 <style>
+    .list-tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: var(--t-space-3);
+    }
     .to-map {
-        margin: 0;
-        text-align: end;
+        margin-inline-start: auto;
     }
     .wrap {
         white-space: normal;
