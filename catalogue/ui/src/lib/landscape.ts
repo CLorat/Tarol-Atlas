@@ -15,6 +15,7 @@ import type {
     InterfacesRow,
     LinkKind,
     LinksRow,
+    MaintenanceWindowsRow,
     ProtectionNeed,
     RecoveryObjective,
     SegmentsRow,
@@ -45,6 +46,8 @@ export interface Snapshot {
     readonly segments: readonly SegmentsRow[];
     /** Groups of clients that arrive over a point-to-site VPN (D-26). */
     readonly clientNetworks: readonly ClientNetworksRow[];
+    /** The patch windows hosts are patched in (D-31). */
+    readonly maintenanceWindows: readonly MaintenanceWindowsRow[];
 }
 
 /** One end of a link, as a list shows it. */
