@@ -1300,6 +1300,20 @@
           "request": "regimeDetails",
           "aggregate": "ComplianceRegime",
           "route": "/regimes/:id"
+        },
+        {
+          "kind": "list",
+          "operation": "Retentions",
+          "request": "retentions",
+          "aggregate": "DataRetention",
+          "route": "/regimes/retentions"
+        },
+        {
+          "kind": "view",
+          "operation": "DataRetentionDetails",
+          "request": "dataRetentionDetails",
+          "aggregate": "DataRetention",
+          "route": "/regimes/data-retention-details/:id"
         }
       ],
       "actions": [
@@ -1330,6 +1344,27 @@
           "label": "command.RetireRegime",
           "aggregate": "ComplianceRegime",
           "kind": "change"
+        },
+        {
+          "operation": "SetDataRetention",
+          "request": "setDataRetention",
+          "label": "command.SetDataRetention",
+          "aggregate": "DataRetention",
+          "kind": "create"
+        },
+        {
+          "operation": "ChangeDataRetention",
+          "request": "changeDataRetention",
+          "label": "command.ChangeDataRetention",
+          "aggregate": "DataRetention",
+          "kind": "create"
+        },
+        {
+          "operation": "ClearDataRetention",
+          "request": "clearDataRetention",
+          "label": "command.ClearDataRetention",
+          "aggregate": "DataRetention",
+          "kind": "create"
         }
       ],
       "roles": [
@@ -1542,6 +1577,13 @@
         "hostName": "host",
         "systemName": "system",
         "systemState": "system"
+      }
+    },
+    "dataRetentionDetails": {
+      "kind": "view",
+      "aggregate": "DataRetention",
+      "references": {
+        "system": "SoftwareSystem"
       }
     },
     "frameworkDetails": {
@@ -1838,6 +1880,27 @@
         "systems"
       ]
     },
+    "retentions": {
+      "kind": "list",
+      "aggregate": "DataRetention",
+      "columns": [
+        "system",
+        "systemName",
+        "category",
+        "kind",
+        "months",
+        "basis",
+        "note",
+        "deletion",
+        "state"
+      ],
+      "references": {
+        "system": "SoftwareSystem"
+      },
+      "copies": {
+        "systemName": "system"
+      }
+    },
     "segmentDetails": {
       "kind": "view",
       "aggregate": "Segment",
@@ -2127,6 +2190,10 @@
       "list": "components",
       "label": "name"
     },
+    "DataRetention": {
+      "list": "retentions",
+      "label": "systemName"
+    },
     "Framework": {
       "list": "frameworks",
       "label": "name"
@@ -2401,6 +2468,9 @@
     "changeComponentKind": {
       "editor": "always"
     },
+    "changeDataRetention": {
+      "editor": "always"
+    },
     "changeHost": {
       "editor": "always"
     },
@@ -2446,6 +2516,9 @@
     "clearComponentHost": {
       "editor": "always"
     },
+    "clearDataRetention": {
+      "editor": "always"
+    },
     "clearHostPatchWindow": {
       "editor": "always"
     },
@@ -2475,6 +2548,10 @@
       "editor": "always"
     },
     "createAccount": {
+      "editor": "always"
+    },
+    "dataRetentionDetails": {
+      "viewer": "always",
       "editor": "always"
     },
     "decommissionComponent": {
@@ -2656,6 +2733,10 @@
     "resumeVendor": {
       "editor": "always"
     },
+    "retentions": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "retireClientNetwork": {
       "editor": "always"
     },
@@ -2698,6 +2779,9 @@
       "editor": "always"
     },
     "setDataProcessingAgreement": {
+      "editor": "always"
+    },
+    "setDataRetention": {
       "editor": "always"
     },
     "setEndOfSupport": {

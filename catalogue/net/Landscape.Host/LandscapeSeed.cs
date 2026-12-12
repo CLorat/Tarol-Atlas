@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data, vendors, recovery objectives and sign-ins, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives and sign-ins, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -203,6 +203,18 @@ public static class LandscapeSeed
                 await Change(new DescribeSystemData(system, Enumerated<DataClassification>(data, "classification"),
                     Strings(data, "categories", v => Enum.Parse<DataCategory>(v, ignoreCase: true)),
                     Strings(data, "regimes", v => regimes.TryGetValue(v, out var regime) ? regime : throw new InvalidOperationException($"{name}: unknown regime {v}"))), name);
+                // how long each category is kept (D-37): months, or until the purpose ends with a note
+                if (data.TryGetProperty("retention", out var kept))
+                {
+                    foreach (var r in kept.EnumerateArray())
+                    {
+                        Option<RetentionMonths> months = r.TryGetProperty("months", out var m) ? V(RetentionMonths.Create(m.GetInt32())) : Option.None;
+                        await Change(new SetDataRetention(system, Enum.Parse<DataCategory>(r.GetProperty("category").GetString()!, ignoreCase: true),
+                            months.IsSome ? RetentionKind.Fixed : RetentionKind.UntilPurposeEnds, months,
+                            Text(r, "basis", v => V(RetentionBasis.Create(v))), Text(r, "note", v => V(RetentionNote.Create(v))),
+                            Enum.Parse<Deletion>(r.GetProperty("deletion").GetString()!, ignoreCase: true)), $"{name}: retention");
+                    }
+                }
             }
             if (s.TryGetProperty("recovery", out var recovery))
             {

@@ -24,6 +24,8 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **SignIn** (D-31) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen) | Register, Rename, Change, SetFederation, Retire |
 | **MaintenanceWindow** (D-32, shown as "Patch window") | name (unique, released when retired), frequency (weekly, monthly, quarterly), weekday, week of the month?, days after?, start, hours, time zone, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostPatchWindow, ClearHostPatchWindow |
+| **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner? | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
+| **DataRetention** (D-37) | system, data category (its key), kind (fixed months or until the purpose ends), months?, basis?, note?, deletion (automatic, manual, not deleted) | New → Recorded ⇄ Cleared | SetDataRetention, ChangeDataRetention, ClearDataRetention |
 
 A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
 vendor (`SetComponentVendor`) and its host (`AssignComponentHost`, `ClearComponentHost`), a host its site (`AssignHostSite`,
@@ -497,6 +499,32 @@ data in test; the flow's direction and the environment check each failed it once
 "Data held" failed it once when it kept only own data) and an axe check of the regimes and a system's data **[verified]**.
 The seed: GDPR, PCI DSS, NIS2 and ISO 27001 scope; every system's data, a new HR system with special categories, the
 Webshop with payment card data under PCI DSS, CRM Test with a copy of the CRM's personal data.
+
+**D-37 Retention is its own item per system and data category** (owner, 2026-12-12: "special compliance data with data
+retention"; ADR-006 §2.6 E-25). The questions: "which systems hold personal data without a retention period?", "retention by
+regime", and the record of processing activities.
+* **`DataRetention`**, keyed by system and category like a link (D-1): how long the system keeps that category, as a number of
+  months (`Fixed`, 1 … 1200) or **until the purpose ends** with a note that says when that is; the legal basis or reason; how
+  it is deleted (automatic, manual, not deleted). `SetDataRetention` records it (New or Cleared → Recorded),
+  `ChangeDataRetention` changes a recorded one, `ClearDataRetention` clears it; a cleared one comes back as itself with its
+  history. A fixed period without months (`MonthsNeeded`) or "until the purpose ends" without a note (`PurposeNoteNeeded`)
+  is refused at the field; a retired system's retention is refused (`DataRetention.SystemRetired`, its state read with
+  `reads SoftwareSystem`). Its own aggregate rather than a list on the system: the language takes one statement per list
+  per event, so "replace this category's entry" can't be one event (upstream Tarol-Language 13), and the keyed item gives the
+  server's Retentions list, one row per recorded retention, for free.
+* **The Retention page** (Compliance group): one row per category each system not retired holds, with its period, basis and
+  deletion, or "Not recorded" (marked for personal data); a recorded retention of a category the system no longer holds stays,
+  marked "no longer held". Filters: data category, personal data, "Retention recorded", regime, environment, deletion.
+  Personal data and "Retention recorded: No" answer the first question; the regime filter the second; its CSV (System,
+  Environment, Classification, Data category, Regimes, Kept, Legal basis or reason, Deletion) is the retention column of the
+  record of processing activities. A system's page lists its retention per category.
+* Shown, never reported (D-22).
+Tests: `SystemKeepsDataForAPeriod`, `RetentionNeedsItsPeriod`, `RetiredSystemKeepsRetention` (each guard failed them once
+when removed); `retention.test.ts` (cleared retentions and retired systems each failed it once); `e2e/retention.spec.ts`
+(the "Retention recorded" filter failed it once) and an axe check of both pages **[verified]**. The seed records 12
+retentions (ten years of books in the ERP and the archive, sick notes for a year in HR, card tokens for a month in the
+Webshop, the Webshop's customer accounts until they are closed); the Warehouse, the Integration Platform and CRM Test hold
+personal data without one.
 
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,

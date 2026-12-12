@@ -57,6 +57,7 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         signIns,
         maintenanceWindows,
         regimes,
+        retentions,
     ] = await Promise.all([
         all((after) => q.systems({ limit, after })),
         all((after) => q.components({ limit, after })),
@@ -75,6 +76,7 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         all((after) => q.signIns({ limit, after })),
         all((after) => q.maintenanceWindows({ limit, after })),
         all((after) => q.regimes({ limit, after })),
+        all((after) => q.retentions({ limit, after })),
     ]);
     return {
         systems,
@@ -94,5 +96,6 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         signIns,
         maintenanceWindows,
         regimes,
+        retentions,
     };
 }

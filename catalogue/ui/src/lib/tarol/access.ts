@@ -71,6 +71,9 @@ export const access = {
   changeComponentKind: {
     editor: "always"
   },
+  changeDataRetention: {
+    editor: "always"
+  },
   changeHost: {
     editor: "always"
   },
@@ -116,6 +119,9 @@ export const access = {
   clearComponentHost: {
     editor: "always"
   },
+  clearDataRetention: {
+    editor: "always"
+  },
   clearHostPatchWindow: {
     editor: "always"
   },
@@ -145,6 +151,10 @@ export const access = {
     editor: "always"
   },
   createAccount: {
+    editor: "always"
+  },
+  dataRetentionDetails: {
+    viewer: "always",
     editor: "always"
   },
   decommissionComponent: {
@@ -326,6 +336,10 @@ export const access = {
   resumeVendor: {
     editor: "always"
   },
+  retentions: {
+    viewer: "always",
+    editor: "always"
+  },
   retireClientNetwork: {
     editor: "always"
   },
@@ -368,6 +382,9 @@ export const access = {
     editor: "always"
   },
   setDataProcessingAgreement: {
+    editor: "always"
+  },
+  setDataRetention: {
     editor: "always"
   },
   setEndOfSupport: {

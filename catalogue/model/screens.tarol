@@ -145,7 +145,7 @@ screen RegimesScreen {
   route "/regimes"
   title en "Compliance regimes" de "Regelwerke"
   navigation group "Compliance" en "Compliance" de "Compliance"
-  shows Regimes, RegimeDetails
+  shows Regimes, RegimeDetails, Retentions, DataRetentionDetails
   tab "active" Regimes where state = Active en "In force" de "In Kraft"
-  actions RegisterRegime, RenameRegime, ChangeRegime, RetireRegime
+  actions RegisterRegime, RenameRegime, ChangeRegime, RetireRegime, SetDataRetention, ChangeDataRetention, ClearDataRetention
 }

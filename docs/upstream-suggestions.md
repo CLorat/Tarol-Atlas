@@ -330,4 +330,13 @@ small and documented until they are released; 26–29 wait for a release (M3) an
 12. **A test without a required input passes `tarol check` and crashes `tarol generate`.** After `environment: EnvironmentKind`
     was added to PlanSystem, every `given PlanSystem { … }` without it was clean in `tarol check`; `tarol generate` stopped
     with a stack trace, `Error: SystemLifecycle: PlanSystem needs environment` [verified, 0.1.0-preview.25]. Suggestion: a
-    diagnostic in `tarol check` at the test line, naming the missing input.
+    diagnostic in `tarol check` at the test line, naming the missing input. The same for `then state S` without `of <binding>` after a
+    `when` on a keyed command (`then state needs an aggregate`), and for a lifecycle the C# build refuses: a `transitions`
+    to the state it starts from (TPRM018, self-loop) or a state no transition reaches (TPRM017) pass `tarol check` and fail
+    only in `dotnet build` (catalogue D-37) [verified].
+13. **An event can't replace one entry of a record list.** `remove retention where r => r.category == event.category`
+    followed by `add retention { … }` in one event is refused for a list column ("changes dataRetention 2 times: the row
+    takes one statement per event") [verified]. Replacing the entry for a key is common (one retention per category); the
+    catalogue made it its own aggregate keyed by system and category (D-37). Suggestion: `upsert retention where r =>
+    r.category == event.category { … }` as one statement, for the aggregate and the row. Also, `retention` is a keyword
+    (`retention 3650 d`), so a field can't be called that; the parse error doesn't say so.

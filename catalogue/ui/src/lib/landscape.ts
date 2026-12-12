@@ -21,6 +21,7 @@ import type {
     ProtectionNeed,
     RecoveryObjective,
     RegimesRow,
+    RetentionsRow,
     DataCategory,
     DataClassification,
     SegmentsRow,
@@ -60,6 +61,8 @@ export interface Snapshot {
     readonly maintenanceWindows: readonly MaintenanceWindowsRow[];
     /** The compliance regimes systems fall under (D-36). */
     readonly regimes: readonly RegimesRow[];
+    /** How long each system keeps each category of its data (D-37); cleared ones too, by their state. */
+    readonly retentions: readonly RetentionsRow[];
 }
 
 /** One end of a link, as a list shows it. */

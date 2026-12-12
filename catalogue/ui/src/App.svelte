@@ -17,7 +17,6 @@
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
-    import MapPage from './lib/map/MapPage.svelte';
     import NavIcon from './lib/NavIcon.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
@@ -178,6 +177,12 @@
 {#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
 {#snippet signIns()}{@render list(signInList, 'signIns')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
+{#snippet retentionList(s: Snapshot)}<LandscapeList
+        definition={lists.retention}
+        snapshot={s}
+        file="retention"
+    />{/snippet}
+{#snippet retention()}{@render list(retentionList)}{/snippet}
 {#snippet exposedList(s: Snapshot)}<LandscapeList definition={lists.exposed} snapshot={s} file="exposed" />{/snippet}
 {#snippet exposed()}{@render list(exposedList)}{/snippet}
 {#snippet openingList(s: Snapshot)}<LandscapeList
@@ -204,7 +209,10 @@
         file="upcoming-windows"
     />{/snippet}
 {#snippet patchCalendar()}{@render list(patchCalendarList)}{/snippet}
-{#snippet mapPage(s: Snapshot)}<MapPage snapshot={s} {t} {lists} />{/snippet}
+<!-- the map and the network view in a chunk of their own, loaded when the map opens (the main chunk stays under 500 kB) -->
+{#snippet mapPage(s: Snapshot)}
+    {#await import('./lib/map/MapPage.svelte') then { default: MapPage }}<MapPage snapshot={s} {t} {lists} />{/await}
+{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
     {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
@@ -270,7 +278,11 @@
 {/snippet}
 <!-- an entry of the app's own in the navigation: the map above the model's groups, the databases and
      shares in the Landscape group (navGroups) -->
-{#snippet entry(to: string, icon: 'map' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar', label: string)}
+{#snippet entry(
+    to: string,
+    icon: 'map' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention',
+    label: string,
+)}
     <li>
         <!-- as ScreenApp marks its entries: closed, the menu keeps the icon and hides the label -->
         <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}>
@@ -293,6 +305,8 @@
         'calendar',
         lists.patchCalendar.title,
     )}{/snippet}
+<!-- retention per system and category (D-37) joins the Compliance group after the model's regimes -->
+{#snippet complianceNav()}{@render entry('/retention', 'retention', lists.retention.title)}{/snippet}
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
 {#snippet frameworksIcon()}<NavIcon name="FrameworksScreen" />{/snippet}
@@ -324,6 +338,7 @@
         '/map': map,
         '/stores': stores,
         '/exposed': exposed,
+        '/retention': retention,
         '/openings': openings,
         '/patch-impact': patchImpact,
         '/patch-calendar': patchCalendar,
@@ -354,7 +369,12 @@
         segment: segmentPicker,
         patchWindow: patchWindowPicker,
     }}
-    navGroups={{ Landscape: landscapeNav, Operations: operationsNav, Network: networkNav }}
+    navGroups={{
+        Landscape: landscapeNav,
+        Operations: operationsNav,
+        Network: networkNav,
+        Compliance: complianceNav,
+    }}
     icons={{
         SystemsScreen: systemsIcon,
         ComponentsScreen: componentsIcon,

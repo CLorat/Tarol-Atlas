@@ -50,6 +50,7 @@ const snapshot: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    retentions: [],
     segments: [
         segment('data', 'Restricted', { vlan: 130 }),
         segment('app', 'Internal'),

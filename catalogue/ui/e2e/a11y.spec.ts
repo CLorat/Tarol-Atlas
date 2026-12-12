@@ -137,3 +137,12 @@ test("the regimes list, a regime's page and a system's data (D-35, D-36)", async
     await expect(page.getByRole('heading', { name: 'HR', level: 1 })).toBeVisible();
     await audit(page, 'system with its data');
 });
+
+test('the retention page and the retentions list (D-37)', async ({ page }) => {
+    await page.goto('/#/retention');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'retention');
+    await page.goto('/#/regimes/retentions');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'retentions');
+});

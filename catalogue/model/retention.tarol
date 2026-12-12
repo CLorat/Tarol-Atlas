@@ -1,0 +1,118 @@
+context Landscape
+
+/// How long a system keeps one category of its data (D-37): a number of months, or until the purpose ends.
+enum RetentionKind:
+  Fixed en "Fixed period" de "Feste Frist",
+  UntilPurposeEnds en "Until the purpose ends" de "Bis zum Zweckwegfall"
+
+/// How data is deleted when its retention ends (D-37).
+enum Deletion:
+  Automatic en "Automatic" de "Automatisch",
+  Manual en "Manual" de "Manuell",
+  NotDeleted en "Not deleted" de "Nicht gelöscht"
+
+/// A retention period in months: 6, 24, 120 (ten years, as German commercial and tax law ask for books).
+value RetentionMonths: Int (range 1..1200) en "Months" de "Monate"
+/// The legal basis or reason for the period: "HGB §257, AO §147", "contract plus 3 years limitation".
+value RetentionBasis: String (length 1..300) en "Legal basis or reason" de "Rechtsgrundlage oder Begründung"
+/// When "until the purpose ends" is reached, read after it: "the customer account is closed".
+value RetentionNote: String (length 1..500) en "Note" de "Hinweis"
+
+/// How long a system keeps one category of its data, why, and how it is deleted (D-37). Its id is derived from the system
+/// and the category, so a category has one retention per system, and a cleared one comes back as itself with its history.
+aggregate DataRetention {
+  key system, category
+  system: SoftwareSystem
+  category: DataCategory
+  kind: RetentionKind
+  months: RetentionMonths?
+  basis: RetentionBasis?
+  note: RetentionNote?
+  deletion: Deletion
+
+  states en "State" de "Status"
+    New initial en "New" de "Neu",
+    Recorded en "Recorded" de "Erfasst",
+    Cleared en "Cleared" de "Entfernt"
+
+  /// Written by Begin when SetDataRetention finds no stream for the key.
+  event Started { system: SoftwareSystem  category: DataCategory }
+  event Set en "Retention set" de "Aufbewahrung festgelegt" {
+    kind: RetentionKind
+    months: RetentionMonths?
+    basis: RetentionBasis?
+    note: RetentionNote?
+    deletion: Deletion
+    -> Recorded
+  }
+  event Changed en "Retention changed" de "Aufbewahrung geändert" {
+    kind: RetentionKind
+    months: RetentionMonths?
+    basis: RetentionBasis?
+    note: RetentionNote?
+    deletion: Deletion
+  }
+  event Cleared en "Retention cleared" de "Aufbewahrung entfernt" { -> Cleared }
+
+  error MonthsNeeded invalid en "A fixed period needs its months." de "Eine feste Frist braucht ihre Monate."
+  error PurposeNoteNeeded invalid en "Say when the purpose ends." de "Bitte angeben, wann der Zweck wegfällt."
+  error NotRecorded conflict en "No retention is recorded for this category; set it first." de "Für diese Kategorie ist keine Aufbewahrung erfasst; bitte zuerst festlegen."
+  error SystemRetired conflict en "The system is retired; its retention can't be changed." de "Das System ist abgelöst; seine Aufbewahrung kann nicht mehr geändert werden."
+}
+
+/// How long the system keeps one category of its data, why, and how it is deleted (D-37); a recorded one is changed with
+/// ChangeDataRetention. A fixed period needs its months, "until the purpose ends" a note that says when that is. The system
+/// must exist and not be retired.
+command SetDataRetention on DataRetention key (input.system, input.category) orStart {
+  label en "Set retention" de "Aufbewahrung festlegen"
+  system: SoftwareSystem
+  category: DataCategory
+  kind: RetentionKind
+  months: RetentionMonths?
+  basis: RetentionBasis?
+  note: RetentionNote?
+  deletion: Deletion
+  reads SoftwareSystem at input.system
+  transitions New, Cleared -> Recorded
+  guard systemNotRetired: SoftwareSystem.state != SoftwareSystem.Retired raises SystemRetired
+  guard monthsGiven: input.kind != Fixed or input.months != null raises MonthsNeeded at months
+  guard purposeExplained: input.kind != UntilPurposeEnds or input.note != null raises PurposeNoteNeeded at note
+  emits Set from input
+}
+
+/// A recorded retention changed (D-37), with the same checks as SetDataRetention.
+command ChangeDataRetention on DataRetention key (input.system, input.category) {
+  label en "Change retention" de "Aufbewahrung ändern"
+  system: SoftwareSystem
+  category: DataCategory
+  kind: RetentionKind
+  months: RetentionMonths?
+  basis: RetentionBasis?
+  note: RetentionNote?
+  deletion: Deletion
+  reads SoftwareSystem at input.system
+  guard systemNotRetired: SoftwareSystem.state != SoftwareSystem.Retired raises SystemRetired
+  guard recorded: state == Recorded raises NotRecorded
+  guard monthsGiven: input.kind != Fixed or input.months != null raises MonthsNeeded at months
+  guard purposeExplained: input.kind != UntilPurposeEnds or input.note != null raises PurposeNoteNeeded at note
+  emits Changed from input
+}
+
+/// The category's retention is no longer recorded (D-37).
+command ClearDataRetention on DataRetention key (input.system, input.category) {
+  label en "Clear retention" de "Aufbewahrung entfernen"
+  system: SoftwareSystem
+  category: DataCategory
+  transitions Recorded -> Cleared
+  emits Cleared { }
+}
+
+view DataRetentionDetails of DataRetention {
+  shows all
+}
+
+/// Every recorded retention, by system and category (D-37): the record of processing activities' retention column.
+list Retentions of DataRetention {
+  columns system, system.name as systemName sort default, category, kind, months, basis, note, deletion, state
+  filter system, category, kind, deletion, state
+}

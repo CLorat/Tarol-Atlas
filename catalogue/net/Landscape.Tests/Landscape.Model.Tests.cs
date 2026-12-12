@@ -1929,4 +1929,67 @@ public sealed class LandscapeModelTests
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error RegimeRetired");
         Assert.Equal(ComplianceRegimeErrors.RegimeRetired, Assert.IsType<Error>(violation4).Code);
     }
+
+    /// <summary>A category's retention is set once, changed, cleared, and set again; a recorded one is changed, not set (D-37).</summary>
+    [Fact]
+    public async Task SystemKeepsDataForAPeriod()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var crm = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new SetDataRetention(crm, DataCategory.PersonalData, RetentionKind.Fixed, new RetentionMonths(36), new RetentionBasis("Contract plus limitation"), Option.None, Deletion.Automatic), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given SetDataRetention: {outcome2.Result}");
+        var kept = (Id<DataRetention>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetDataRetention(crm, DataCategory.PersonalData, RetentionKind.Fixed, new RetentionMonths(12), Option.None, Option.None, Deletion.Automatic), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error DataRetentionState.NotAllowed");
+        Assert.Equal("DataRetentionState.NotAllowed", Assert.IsType<Error>(violation3).Code);
+        var outcome4 = await test.When(new ChangeDataRetention(crm, DataCategory.PersonalData, RetentionKind.UntilPurposeEnds, Option.None, Option.None, new RetentionNote("Until the customer account is closed"), Deletion.Manual), Actor.User("erik"));
+        var changed4 = Assert.Single(outcome4.Events.OfType<DataRetention.Changed>());
+        Assert.Equal(RetentionKind.UntilPurposeEnds, changed4.Kind);
+        var outcome5 = await test.When(new ClearDataRetention(crm, DataCategory.PersonalData), Actor.User("erik"));
+        Assert.Equal(DataRetentionState.Cleared, test.Load(kept).State);
+        var outcome6 = await test.When(new ChangeDataRetention(crm, DataCategory.PersonalData, RetentionKind.Fixed, new RetentionMonths(6), Option.None, Option.None, Deletion.Manual), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error NotRecorded");
+        Assert.Equal(DataRetentionErrors.NotRecorded, Assert.IsType<Error>(violation6).Code);
+        var outcome7 = await test.When(new ClearDataRetention(crm, DataCategory.PersonalData), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error DataRetentionState.NotAllowed");
+        Assert.Equal("DataRetentionState.NotAllowed", Assert.IsType<Error>(violation7).Code);
+        var outcome8 = await test.When(new SetDataRetention(crm, DataCategory.PersonalData, RetentionKind.Fixed, new RetentionMonths(24), Option.None, Option.None, Deletion.Automatic), Actor.User("erik"));
+        Assert.Equal(DataRetentionState.Recorded, test.Load(kept).State);
+    }
+
+    /// <summary>A fixed period needs its months, "until the purpose ends" a note (D-37).</summary>
+    [Fact]
+    public async Task RetentionNeedsItsPeriod()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("HR"), Option.None, Option.None, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var hr = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new SetDataRetention(hr, DataCategory.SpecialPersonalData, RetentionKind.Fixed, Option.None, Option.None, Option.None, Deletion.Manual), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error MonthsNeeded");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == DataRetentionErrors.MonthsNeeded);
+        var outcome3 = await test.When(new SetDataRetention(hr, DataCategory.SpecialPersonalData, RetentionKind.UntilPurposeEnds, Option.None, Option.None, Option.None, Deletion.Manual), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error PurposeNoteNeeded");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == DataRetentionErrors.PurposeNoteNeeded);
+    }
+
+    /// <summary>A retired system's retention doesn't change (D-37).</summary>
+    [Fact]
+    public async Task RetiredSystemKeepsRetention()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new RetireSystem(intranet), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
+        var outcome3 = await test.When(new SetDataRetention(intranet, DataCategory.Credentials, RetentionKind.Fixed, new RetentionMonths(1), Option.None, Option.None, Deletion.Automatic), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
+        Assert.Equal(DataRetentionErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
+    }
 }

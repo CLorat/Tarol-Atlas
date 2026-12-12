@@ -25,6 +25,7 @@ const s: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    retentions: [],
     segments: [],
     hosts: [],
     systems: [system('shop', 'Webshop'), system('wh', 'Warehouse'), system('pays', 'Payments')],

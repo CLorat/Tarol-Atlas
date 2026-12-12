@@ -11,6 +11,7 @@
             'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9',
         openings: 'M4 4h16v16H4ZM4 10h16M4 16h16M10 4v6M14 10v6M10 16v4M14 13h6',
         impact: 'M12 3 2 20h20ZM12 9v5M12 17h.01',
+        retention: 'M5 4h14v4H5ZM6 8v12h12V8M10 12h4',
         calendar: 'M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2',
         SystemsScreen: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.01M7 17h.01',
         ComponentsScreen: 'M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9',

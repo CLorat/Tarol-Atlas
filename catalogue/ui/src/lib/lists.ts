@@ -38,6 +38,7 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
+import { periodText, retentionRows, type RetentionRow } from './retention';
 import {
     identityProviderRows,
     noSignIn,
@@ -151,6 +152,7 @@ export interface Lists {
     readonly openings: ListDefinition<OpeningRow>;
     readonly patchWindows: ListDefinition<WindowRow>;
     readonly patchImpact: ListDefinition<ImpactRow>;
+    readonly retention: ListDefinition<RetentionRow>;
     readonly patchCalendar: ListDefinition<UpcomingRow>;
 }
 
@@ -2043,6 +2045,88 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // retention (D-37): every category a system holds with how long it is kept, or none recorded; the CSV is the record of
+    // processing activities' retention column
+    const period = (r: RetentionRow): string => periodText(t, r.retention);
+    const retention: ListDefinition<RetentionRow> = {
+        key: 'retention',
+        title: t('list.retention'),
+        systemsOf: (r) => [r.systemId],
+        rows: retentionRows,
+        sort: 'system',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'system',
+                header: t('col.system'),
+                text: (r) => r.system,
+                sortBy: (r) => `${r.system} ${String(dataOrder.indexOf(r.category))}`,
+                href: (r) => `#/systems/${r.systemId}`,
+            },
+            environmentColumn<RetentionRow>((r) => r.environment),
+            classificationColumn<RetentionRow>((r) => r.classification),
+            {
+                key: 'category',
+                header: t('col.dataCategory'),
+                text: (r) =>
+                    r.held ? category(r.category) : t('retention.noLongerHeld', { category: category(r.category) }),
+                sortBy: (r) => dataOrder.indexOf(r.category),
+                tone: (r) => (r.held ? undefined : 'muted'),
+            },
+            { key: 'regimes', header: t('col.regimes'), text: (r) => list(r.regimes), wrap: true },
+            {
+                key: 'period',
+                header: t('col.retention'),
+                text: period,
+                // none first: what is missing, then the shortest
+                sortBy: (r) => (!r.retention ? -1 : (r.retention.months ?? 100000)),
+                tone: (r) => (!r.retention && r.personal ? 'warn' : undefined),
+                wrap: true,
+            },
+            { key: 'basis', header: t('col.retentionBasis'), text: (r) => r.retention?.basis ?? '', wrap: true },
+            {
+                key: 'deletion',
+                header: t('col.deletion'),
+                text: (r) => (r.retention ? t(`enum.Deletion.${r.retention.deletion}`) : ''),
+                sortBy: (r) => r.retention?.deletion ?? '',
+            },
+        ],
+        filters: [
+            { key: 'category', label: t('col.dataCategory'), values: (r) => [r.category], textOf: category },
+            {
+                key: 'personal',
+                label: t('col.personal'),
+                values: (r) => [r.personal ? 'yes' : 'no'],
+                options: [
+                    { value: 'yes', label: t('data.lower.yes') },
+                    { value: 'no', label: t('data.lower.no') },
+                ],
+            },
+            {
+                key: 'recorded',
+                label: t('col.retentionRecorded'),
+                values: (r) => [r.retention ? 'yes' : 'no'],
+                options: [
+                    { value: 'yes', label: t('data.lower.yes') },
+                    { value: 'no', label: t('data.lower.no') },
+                ],
+            },
+            {
+                key: 'regime',
+                label: t('col.regimes'),
+                values: (r) => (r.regimes.length > 0 ? [...r.regimes] : [noData]),
+                textOf: (v) => (v === noData ? t('data.none') : v),
+            },
+            environmentFilter<RetentionRow>((r) => [r.environment]),
+            {
+                key: 'deletion',
+                label: t('col.deletion'),
+                values: (r) => (r.retention ? [r.retention.deletion] : []),
+                textOf: (v) => t(`enum.Deletion.${v}`),
+            },
+        ],
+    };
+
     return {
         systems,
         components,
@@ -2064,5 +2148,6 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         patchWindows,
         patchImpact,
         patchCalendar,
+        retention,
     };
 }
