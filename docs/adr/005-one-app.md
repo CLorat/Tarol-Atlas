@@ -196,7 +196,7 @@ Each step is one PR. CI and the test site deploy after every merge, and every st
 | M3 | Facet chips with counts, the query bar, multi-value filters (**done**, on tarol-svelte 0.1.0-preview.25) | Tarol-Svelte release with §4's items | – |
 | M4 | V1 landscape map on ELK in a worker (systems as containers), isolate, show only, colour by: the app's own diagram component (O-7 b) | – | `#/map` changes; the worker chunk is added; the Chromium layout time is measured on the seed and on 300 components |
 | M5 | V2 system context and V3 dependencies on the same engine; `connections.ts` deleted | M4 | – |
-| M6 | Saved views per browser; shared views as a model aggregate if O-8 says so | M3 | – |
+| M6 | Saved views per browser; shared views as a model aggregate if O-8 says so (**done**: per browser, in localStorage) | M3 | – |
 | M7 | One site: `atlas.lorat.eu` serves the catalogue image; `catalogue.atlas.lorat.eu` redirects there (Caddy `redir`, permanent); the Atlas server moves to `legacy.atlas.lorat.eu` or is stopped (O-1) | M1–M5; a DNS record for `legacy.atlas.lorat.eu` (owner) | `deploy/staging/compose.yml` and `Caddyfile` change, the deploy health check follows the new names; the image is renamed (`ghcr.io/clorat/tarol-atlas` for the catalogue, the old one as `tarol-atlas-legacy`) or kept (O-10) |
 | M8 | **Dropped** (O-2). Was: optional, if O-2 says so: import `.atlas` (a folder or git) into the catalogue as commands: `atlas export` → the seed's JSON format → `LandscapeSeed`'s commands, one way | O-2 | – |
 | M9 | **Not planned** (O-1: legacy kept). Was: optional, if O-1 says so: delete `src/`, `ui/`, `editors/`, the root `Dockerfile` and their CI jobs | M7, M8 | the `container` and `e2e` jobs go; `publish` pushes one image |
