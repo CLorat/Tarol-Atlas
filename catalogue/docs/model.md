@@ -1,13 +1,13 @@
 # The domain model (milestone 1: apps)
 
-Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.25 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.25 with warnings as errors, its 50 model tests pass through the change pipeline,
+Context `Landscape`, Tarol language v2. Generated with `@clorat/tarol` 0.1.0-preview.25 (`catalogue/package.json`, in lockstep with Tarol-Net), built against Tarol-Net 0.1.0-preview.25 with warnings as errors, its 71 model tests pass through the change pipeline,
 and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 ## Aggregates
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
@@ -366,6 +366,36 @@ openings the landscape needs, as the prototype's `RequiredFlows` does (`src/Taro
 Not ported: the prototype's status against the rule base (allowed, missing, denied): there is no rule base (ADR-006). The
 model has nothing new: the page reads the lists the snapshot already has. Unit tests in `openings.test.ts`; each rule failed
 them once when broken **[verified]**.
+
+**D-30 A system has recovery objectives; its components inherit the strictest along the links** (owner, 2026-12-12, ADR-006
+§2.6 E-26, P-11: "Also a session for surviving a failure, but start with RTO/RPO. Patch windows, I guess."). The question:
+"how long may it be down, how much data may it lose, and what does that ask of what it runs on?".
+* **A system's RTO and RPO** (`recoveryTime`, `recoveryPoint`): how long it may be down, how much data (as time before the
+  failure) it may lose. Each is optional (none: not agreed) and one of seven steps, strictest first: 15 min, 1 h, 4 h, 8 h,
+  1 day, 3 days, 1 week (`RecoveryObjective`). Steps, not a free duration: an organisation agrees on a few tiers, and the
+  lists sort, filter and compare them without parsing. A reason may go with them (`recoveryReason`). `SetSystemRecoveryObjectives`
+  sets all three together, like ClassifySystem the needs (they are agreed together); the same values again are recorded
+  again, because a skip can't compare two optionals (upstream Tarol-Language 9). A retired system is frozen (its error). The
+  fields are named in words, not `rto`: a form labels an enum field by its name (upstream Tarol-Language 07); the lists head
+  them RTO and RPO.
+* **A component inherits the strictest RTO and RPO of every system that uses it**, along every chain of active links, as
+  protection needs do (D-11): its own system's, and the effective objectives of the active components that use it. A shared
+  database used by a 1-hour system must be back in an hour, whatever its own system says. On a tie its own system's stays.
+  Unlike a protection need there is no own assessment of a component: an objective is what the business needs from the
+  system, and a component can't need less than what uses it. Computed where it is shown (`recoveries` in
+  `ui/src/lib/landscape.ts`), not stored, like D-11 and for the same reason; cycles end because an objective only becomes
+  stricter. On the seed `crm-db` and `crm-api` need the Webshop's RPO of 15 min ("15 min (from Webshop)"), and `archive-share`
+  the ERP's 4 h and 15 min **[verified]**.
+* **Lists.** Systems (list version 4): RTO and RPO as columns and filters, strictest first, "(none)" for a system without.
+  Components: the effective RTO and RPO, marked "(from <system>)" when another system sets them, and the filter "Objectives
+  from". Hosts: the strictest RTO of the active components on the host (when the host is down, everything on it is), with
+  the component that needs it. A system's page shows its objectives and reason and each component's effective ones.
+* Shown, never reported (D-22): a component with a stricter objective than its host's other components, or a system without
+  objectives, is a column value, not a finding.
+Tests: `SystemHasRecoveryObjectives`, `RetiredSystemKeepsRecoveryObjectives`; the inheritance and the host's strictest RTO in
+`landscape.test.ts` and `hosts.test.ts`, the lists and the form in `e2e/continuity.spec.ts`; each failed once when its rule
+was reversed **[verified]**. The seed gives every live system objectives, from 1 h (Webshop, CRM, Integration Platform) to
+1 week (Reporting); the retired intranet has none. Backups, a DR site and redundancy are the next steps of E-26.
 
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
