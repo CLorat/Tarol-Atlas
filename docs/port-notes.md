@@ -144,7 +144,6 @@ them. The catalogue has no business processes yet (E-30), so:
 | no finding | none, columns only | catalogue D-22 |
 | no maintenance or patch window | a patch window (frequency, weekday, week of the month, days after, start, hours, time zone) and a host's window; what goes down in it, the next coming, one window for all of a system's hosts (catalogue D-32) | the owner's second continuity step; the prototype has no operations data (E-27) |
 
-
 ## The catalogue's identity (ADR-006 §2.6, 2026-12-12)
 
 | Prototype | Catalogue | Why |
@@ -152,3 +151,13 @@ them. The catalogue has no business processes yet (E-30), so:
 | an identity provider is an element of kind `directory`, and signing in a flow of kind `auth` ("identity provider, LDAP, OIDC") | an identity provider is its own item: kind (Active Directory, Entra ID, other IdP, an application's own user store), product, domain, site or cloud, MFA, the providers it takes users from and trusts (catalogue D-29) | the owner's P-10: how people sign in to an application, and what fails with a provider, are questions of their own; a component of kind `directory` would have no MFA, federation or kind of store |
 | an `auth` flow from an element to its identity provider; no users | a system's sign-ins: provider, users (staff, customers, partners), protocol, SSO, MFA, provisioning (catalogue D-31) | the prototype's flows are machine to machine; who signs in, and whether with a second factor, is the owner's question |
 | no accounts; a point-to-site VPN's `auth` lists its methods (MFA among them) and names no identity provider | an account names its identity provider (it was a directory's name as text, D-15), a client network the provider its clients sign in with (catalogue D-33) | "all service accounts in AD corp" and "what breaks if Entra is down" need a reference, not a text |
+
+## The catalogue's environments (ADR-006 §2.6 E-28, 2026-12-12)
+
+The prototype has no environment: a landscape file describes one landscape, and a test landscape would be another folder.
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| none; another landscape per environment | a required label per system: production, QA/test, development (catalogue D-34); a test copy is a system of its own | the owner's "a label if the system is prod, qa/test, dev": one catalogue answers "only production" and shows a test system reaching into production |
+| — | the environment as a column and filter on Systems, Components, Hosts and Links, and a choice on the map and the network view | "show me only production" everywhere |
+| — | a link between environments is marked on Links, not reported | catalogue D-22 |

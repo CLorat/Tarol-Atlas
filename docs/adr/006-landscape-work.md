@@ -1,7 +1,8 @@
 # ADR-006: What Atlas should do for the people who run, plan and review a landscape
 
 * Status: **proposed** (2026-12-12); P-9 decided by the owner the same day: the network is built (§2.5), remote access
-  as point-to-site VPN with grouped client networks; P-10 decided the same day: identity (E-24, §2.6), all three parts.
+  as point-to-site VPN with grouped client networks; P-10 decided the same day: identity (E-24, §2.6), all three parts;
+  P-11 decided further the same day: data (E-25) after continuity, environments (E-28) as a label per system only.
   This is a thinking phase about the product: what a person should be able to do, see and feel. Technical
   prerequisites (persistence, sign-in, framework work) are left out on purpose; they follow from the features the owner
   picks.
@@ -162,7 +163,7 @@ the model **[verified by reading `catalogue/model/*.tarol`]**:
 | its data protected | C/I/A per system and component | **E-25 data**: what data it holds (personal data, special categories), where it is stored, retention |
 | to survive a failure | availability need only | **E-26 continuity**: RTO and RPO, backup (what, where, how often, last restore test), the DR site (a site from §2.5), redundancy |
 | to be watched | documentation links on systems | **E-27 operations**: monitoring, logging/SIEM, alerting, on-call, support hours, who patches what |
-| more than one copy | nothing: the landscape is production only | **E-28 environments**: production, staging, test, development per system, with their own components, hosts and links |
+| more than one copy | nothing: the landscape is production only | **E-28 environments**: production, staging, test, development per system, with their own components, hosts and links. **Reduced by the owner (2026-12-12) to a label per system** (production, QA/test, development; catalogue D-34); copies with their own components and hosts are not built |
 | to be paid for and allowed | vendor contracts | **E-29 licences and cost**: licences (kind, count, renewal), running cost per system |
 | to serve the business | the system's owner and description | **E-30 business capabilities and processes**: what the business does with it, how many users, who they are (staff, customers, partners) |
 
@@ -234,7 +235,7 @@ Not every feature is equal. Value for each kind of user, against the effort felt
 | E-25 data held | | ●● | ● | ●●● | ● | M |
 | E-26 continuity (RTO/RPO, backup, DR) | ●●● | ●● | ● | ●●● | ●● | M |
 | E-27 operations (monitoring, patching, support) | ●●● | ●● | | ● | | S–M |
-| E-28 environments | ●● | ● | ●●● | ● | | L |
+| E-28 environments (built as a label, D-34) | ●● | ● | ●●● | ● | | S |
 | E-29 licences and cost | | ● | ● | | ●●● | M |
 | E-30 capabilities, processes, users | | ● | ●● | ●● | ●●● | M |
 
@@ -270,5 +271,5 @@ Each feature is built like the hosts feature: one or two PRs, merged when green,
 | P-7 | Spreadsheet import (E-17) | yes, early / later / no | early, if a real landscape is to be loaded soon |
 | P-9 | How much network | **decided (owner, 2026-12-12): build it**: sites and site connections (E-20), segments and the network view (E-21), point-to-site VPN with client networks (E-21a), exposure (E-23), required openings (E-22); no firewall rule base, routing or IPAM | |
 | P-10 | Identity (E-24) | **decided (owner, 2026-12-12): all three**: identity providers, how users sign in to each system, accounts and client networks tied to their provider | |
-| P-11 | Which other application needs first (E-25 … E-30) | **partly decided (owner, 2026-12-12): continuity first** ("Also a session for surviving a failure, but start with RTO/RPO. Patch windows, I guess."): RTO/RPO (catalogue D-30), then patch windows; backups, the DR site and redundancy later. The order of the rest is open | continuity and operations first (they serve the operator), then data; environments last (largest, it multiplies the model) |
+| P-11 | Which other application needs first (E-25 … E-30) | **partly decided (owner, 2026-12-12): continuity first** ("Also a session for surviving a failure, but start with RTO/RPO. Patch windows, I guess."): RTO/RPO (catalogue D-30), then patch windows; backups, the DR site and redundancy later. **Decided further the same day: data next, after continuity** ("Next would be data sensitivity, special compliance data with data retention, and a label if the system is prod, qa/test, dev."): E-25 data (classification, special categories, compliance regimes, retention) and E-28 reduced to a label per system (catalogue D-34). The order of the rest (E-27, E-29, E-30) is open | continuity and operations first (they serve the operator), then data; environments last (largest, it multiplies the model) |
 | P-8 | Anything missing from this list that the tool must do? | | |

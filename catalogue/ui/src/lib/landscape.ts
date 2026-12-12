@@ -9,6 +9,7 @@ import type {
     ComponentsRow,
     ComponentKind,
     ComponentState,
+    EnvironmentKind,
     FrameworkCategory,
     FrameworksRow,
     HostsRow,
@@ -71,6 +72,8 @@ export interface SystemRow {
     readonly confidentiality: ProtectionNeed;
     readonly integrity: ProtectionNeed;
     readonly availability: ProtectionNeed;
+    /** Which copy it is (D-34): production, QA/test or development. */
+    readonly environment: EnvironmentKind;
     /** Its recovery objectives (D-30): how long it may be down, how much data it may lose; null where none is agreed. */
     readonly rto: RecoveryObjective | null;
     readonly rpo: RecoveryObjective | null;
@@ -86,6 +89,8 @@ export interface ComponentRow {
     readonly name: string;
     readonly system: string;
     readonly systemId: string;
+    /** Its system's environment (D-34). */
+    readonly environment: EnvironmentKind;
     readonly kind: ComponentKind;
     readonly state: ComponentState;
     readonly frameworks: readonly string[];
@@ -183,6 +188,9 @@ export const recoveryOrder: readonly RecoveryObjective[] = [
 export const recoveryRank = (o: RecoveryObjective | null | undefined): number =>
     o ? recoveryOrder.indexOf(o) : recoveryOrder.length;
 
+/** The environments (D-34), production first (the model's enum order). */
+export const environmentOrder: readonly EnvironmentKind[] = ['Production', 'QaTest', 'Development'];
+
 /** Normal < High < VeryHigh. */
 export const needRank: Record<ProtectionNeed, number> = { Normal: 1, High: 2, VeryHigh: 3 };
 const highest = (needs: readonly ProtectionNeed[]): ProtectionNeed =>
@@ -232,6 +240,7 @@ export function systemRows(s: Snapshot): SystemRow[] {
             confidentiality: x.confidentiality,
             integrity: x.integrity,
             availability: x.availability,
+            environment: x.environment,
             rto: x.recoveryTime,
             rpo: x.recoveryPoint,
             state: x.state,
@@ -259,6 +268,7 @@ export function componentRows(s: Snapshot): ComponentRow[] {
             name: c.name,
             system: systems.get(c.system)?.name ?? c.system,
             systemId: c.system,
+            environment: systems.get(c.system)?.environment ?? 'Production',
             kind: c.kind,
             state: c.state,
             frameworks: uses(c),

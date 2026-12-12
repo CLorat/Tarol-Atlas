@@ -81,4 +81,19 @@ public sealed class EventJsonTests
         Assert.True(changed.Mfa);
         Assert.True(changed.IdentityProvider.IsNone);
     }
+
+    [Fact]
+    public void A_system_planned_before_its_environment_reads_back_as_production()
+    {
+        // stored before D-34 as version 1 of Planned: no environment; the upcast makes it production
+        var stored = System.Text.Json.Nodes.JsonNode.Parse("""{"name":"CRM","owner":null,"description":null,"confidentiality":"High","integrity":"High","availability":"Normal"}""")!.AsObject();
+        var upcaster = new SoftwareSystemPlannedV1ToV2();
+
+        upcaster.Upcast(stored);
+        var planned = stored.Deserialize<SoftwareSystem.Planned>(Options);
+
+        Assert.Equal(1, upcaster.From.Version);
+        Assert.NotNull(planned);
+        Assert.Equal(EnvironmentKind.Production, planned.Environment);
+    }
 }

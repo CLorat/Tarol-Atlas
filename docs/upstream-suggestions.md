@@ -311,7 +311,9 @@ small and documented until they are released; 26–29 wait for a release (M3) an
    the projection's `When` for the creating event sets the column to the field's starting value.
 8. **An upcast takes no enum member.** `upcast from 1 { exposure <- Internal }` is a parse error (it takes numbers, texts,
    durations, dates, `null`) [verified]. The catalogue made the field optional instead. Suggestion: enum members (and lists)
-   in an upcast.
+   in an upcast. The member's name as a text works (`upcast from 1 { environment <- "Production" }`, catalogue
+   D-34: the generated upcaster writes `"Production"` and a stored version 1 reads back as Production [verified]), but it is
+   not checked: a misspelt name passes `tarol check` and fails only when an old event is read.
 9. **Two optionals can't be compared.** `skip when exposure == input.exposure` with both `Exposure?` is "compare an optional
    value with null" [verified]. Suggestion: allow `==` between two optionals of one type (equal when both are none).
 10. **A guard can't name its own aggregate's id.** SetIdentityProviderFederation should refuse a provider that takes users
@@ -325,3 +327,7 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     filter by it on the server, and a time zone isn't checked to exist. `cannot-say.md` lists per-tenant time zones only.
     Suggestion: a `Recurrence` type (or a rule with its examples) whose next occurrence after `now` a list may derive
     (`derived next: DateTime = next(schedule, now)`), and a `TimeZone` value checked against the IANA database.
+12. **A test without a required input passes `tarol check` and crashes `tarol generate`.** After `environment: EnvironmentKind`
+    was added to PlanSystem, every `given PlanSystem { … }` without it was clean in `tarol check`; `tarol generate` stopped
+    with a stack trace, `Error: SystemLifecycle: PlanSystem needs environment` [verified, 0.1.0-preview.25]. Suggestion: a
+    diagnostic in `tarol check` at the test line, naming the missing input.

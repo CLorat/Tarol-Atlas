@@ -26,13 +26,18 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     /// <summary>Its recovery point objective, RPO (D-30): how much data, as time before the failure, it may lose.</summary>
     public Option<RecoveryObjective> RecoveryPoint { get; private set; }
     public Option<RecoveryReason> RecoveryReason { get; private set; }
+    /// <summary>
+    /// Which copy it is (D-34): production, QA/test or development. Required; a system stored before it was recorded is
+    /// production (the upcast of Planned).
+    /// </summary>
+    public EnvironmentKind Environment { get; private set; }
     public SoftwareSystemState State { get; private set; }
 
     /// <summary>A new system starts as planned; an existing one is put live right after.</summary>
-    public static Result<SoftwareSystem> PlanSystem(SystemName name, Option<Owner> owner, Option<Description> description, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, DateTimeOffset now)
+    public static Result<SoftwareSystem> PlanSystem(SystemName name, Option<Owner> owner, Option<Description> description, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, EnvironmentKind environment, DateTimeOffset now)
     {
         var softwareSystem = new SoftwareSystem(Id<SoftwareSystem>.New(now));
-        softwareSystem.Raise(new Planned(name, owner, description, confidentiality, integrity, availability));
+        softwareSystem.Raise(new Planned(name, owner, description, confidentiality, integrity, availability, environment));
         return softwareSystem;
     }
 
@@ -124,5 +129,13 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new RecoveryObjectivesSet(recoveryTime.ToOption(), recoveryPoint.ToOption(), recoveryReason));
+    }
+
+    /// <summary>Which copy the system is (D-34). A retired system keeps its environment (frozen).</summary>
+    public Result ChangeSystemEnvironment(EnvironmentKind environment)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (Environment == environment) return Result.Success();
+        return Raise(new EnvironmentChanged(environment));
     }
 }

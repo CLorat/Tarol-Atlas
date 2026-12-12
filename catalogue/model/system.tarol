@@ -26,6 +26,9 @@ aggregate SoftwareSystem {
   /// Its recovery point objective, RPO (D-30): how much data, as time before the failure, it may lose.
   recoveryPoint: RecoveryObjective?
   recoveryReason: RecoveryReason?
+  /// Which copy it is (D-34): production, QA/test or development. Required; a system stored before it was recorded is
+  /// production (the upcast of Planned).
+  environment: EnvironmentKind
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name
@@ -39,13 +42,15 @@ aggregate SoftwareSystem {
   /// A name names one system, whatever its case, and stays taken when the system is retired: its history still uses it (D-13).
   unique name ignoring case raises NameTaken
 
-  event Planned {
+  event Planned version 2 {
     name: SystemName
     owner: Owner?
     description: Description?
     confidentiality: ProtectionNeed
     integrity: ProtectionNeed
     availability: ProtectionNeed
+    environment: EnvironmentKind
+    upcast from 1 { environment <- "Production" }
     -> Planned
   }
   event Renamed { name: SystemName }
@@ -60,6 +65,7 @@ aggregate SoftwareSystem {
     url: Url
     add documentation { title <- event.title  url <- event.url }
   }
+  event EnvironmentChanged en "Environment changed" de "Umgebung geändert" { environment: EnvironmentKind }
   event VendorsSet { vendor: Vendor?  supportBy: List<Vendor> }
   event RecoveryObjectivesSet en "Recovery objectives set" de "Wiederanlaufziele gesetzt" {
     recoveryTime: RecoveryObjective?
@@ -86,6 +92,7 @@ command PlanSystem creates SoftwareSystem {
   confidentiality: ProtectionNeed
   integrity: ProtectionNeed
   availability: ProtectionNeed
+  environment: EnvironmentKind
   emits Planned from input
 }
 
@@ -168,6 +175,14 @@ command SetSystemRecoveryObjectives on SoftwareSystem {
   emits RecoveryObjectivesSet from input
 }
 
+/// Which copy the system is (D-34). A retired system keeps its environment (frozen).
+command ChangeSystemEnvironment on SoftwareSystem {
+  label en "Change environment" de "Umgebung ändern"
+  environment: EnvironmentKind
+  skip when environment == input.environment
+  emits EnvironmentChanged from input
+}
+
 /// A system with its documentation links.
 view SystemDetails of SoftwareSystem {
   shows all
@@ -176,9 +191,9 @@ view SystemDetails of SoftwareSystem {
 }
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
-/// Version 4: its recovery objectives (D-30).
-list Systems of SoftwareSystem version 4 {
-  columns name sort default, owner, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
+/// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34).
+list Systems of SoftwareSystem version 5 {
+  columns name sort default, owner, environment, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten"
-  filter confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
+  filter environment, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
 }

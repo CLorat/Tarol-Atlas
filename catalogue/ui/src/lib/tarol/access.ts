@@ -98,6 +98,9 @@ export const access = {
   changeSiteConnection: {
     editor: "always"
   },
+  changeSystemEnvironment: {
+    editor: "always"
+  },
   changeSystemOwner: {
     editor: "always"
   },

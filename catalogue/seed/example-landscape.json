@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -32,6 +32,8 @@
     { "name": "nas-fra1-01", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
     { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
     { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night" },
+    { "name": "test-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Test systems, refreshed from production copies.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "dev-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Development sandboxes.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
     { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned", "patch-window": "Quarterly Saturday" }
   ],
   "vendors": [
@@ -97,7 +99,7 @@
   ],
   "systems": [
     {
-      "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
+      "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
       "sign-ins": [
         {"provider": "Customer login", "users": "Customers", "protocol": "Oidc", "sso": false, "mfa": false, "provisioning": "SelfService", "description": "Customers register themselves; a second factor if they turn it on."},
         {"provider": "Entra ID", "users": "Staff", "protocol": "Oidc", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The shop's back office for the e-commerce team."}
@@ -124,7 +126,7 @@
       ]
     },
     {
-      "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live",
+      "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "environment": "production",
       "sign-ins": [
         {"provider": "Entra ID", "users": "Staff", "protocol": "Saml", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"},
         {"provider": "ERP users", "users": "Partners", "protocol": "LocalPassword", "sso": false, "mfa": false, "provisioning": "Manual", "description": "Nordwerk's support staff, over the partner VPN."}
@@ -144,7 +146,7 @@
       ]
     },
     {
-      "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live",
+      "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
       "sign-ins": [
         {"provider": "Entra ID", "users": "Staff", "protocol": "Saml", "sso": true, "mfa": false, "provisioning": "Scim"}
       ],
@@ -160,7 +162,7 @@
       ]
     },
     {
-      "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live",
+      "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "environment": "production",
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The warehouse PCs and scanners, signed in to the domain."}
       ],
@@ -180,7 +182,7 @@
       ]
     },
     {
-      "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
+      "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "LdapBind", "sso": false, "mfa": false, "provisioning": "DirectoryGroups", "description": "The broker's admin console, for the platform team."}
       ],
@@ -194,7 +196,7 @@
       ]
     },
     {
-      "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live",
+      "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "production",
       "sign-ins": [
         {"provider": "Entra ID", "users": "Staff", "protocol": "Oidc", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"}
       ],
@@ -211,7 +213,36 @@
       ]
     },
     {
-      "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring",
+      "name": "CRM Test", "owner": "Sales IT", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "description": "Acceptance tests of CRM releases, loaded each quarter from a copy of the production database.",
+      "components": [
+        { "name": "crm-test-web", "kind": "Webapp", "host": "test-fra1-01", "frameworks": [".NET 6"],
+          "needs": [{ "target": "CRM Test/crm-test-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount" }] },
+        { "name": "crm-test-db", "kind": "Database", "host": "sql-fra1-01", "interfaces": [{ "name": "sql", "protocol": "TDS", "port": 1433, "transport": "tcp" }], "frameworks": ["SQL Server 2019"] }
+      ]
+    },
+    {
+      "name": "Webshop Test", "owner": "E-Commerce", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "description": "Release tests of the shop with generated orders.",
+      "components": [
+        { "name": "shop-test-web", "kind": "Webapp", "host": "test-fra1-01", "frameworks": ["Angular 20"],
+          "needs": [{ "target": "Webshop Test/shop-test-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
+        { "name": "shop-test-api", "kind": "Service", "host": "test-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 10"],
+          "needs": [{ "target": "Webshop Test/shop-test-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount" },
+                    { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Publishes", "purpose": "test orders, by mistake to production", "authentication": "ServiceAccount" }] },
+        { "name": "shop-test-db", "kind": "Database", "host": "test-fra1-01", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 16"] }
+      ]
+    },
+    {
+      "name": "Reporting Dev", "owner": "BI Team", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "development",
+      "description": "Where new reports are built.",
+      "components": [
+        { "name": "reporting-dev-etl", "kind": "Service", "host": "dev-fra1-01", "frameworks": ["Python 3.12"],
+          "needs": [{ "target": "Reporting/dwh", "interface": "sql", "kind": "Reads", "purpose": "real numbers for new reports", "authentication": "ServiceAccount" }] }
+      ]
+    },
+    {
+      "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring", "environment": "production",
       "sign-ins": [
         {"provider": "Archive users", "users": "Staff", "protocol": "LocalPassword", "sso": false, "mfa": false, "provisioning": "Manual", "description": "Accounts kept by Finance IT; the archive predates the domain login."}
       ],
@@ -227,7 +258,7 @@
       ]
     },
     {
-      "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired",
+      "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired", "environment": "production",
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"}
       ],

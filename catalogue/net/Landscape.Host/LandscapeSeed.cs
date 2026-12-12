@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, systems with their vendors, recovery objectives and sign-ins, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, systems with their environment, vendors, recovery objectives and sign-ins, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -182,7 +182,7 @@ public static class LandscapeSeed
         {
             var name = s.GetProperty("name").GetString()!;
             var system = (Id<SoftwareSystem>)await Create(new PlanSystem(V(SystemName.Create(name)), Text(s, "owner", v => V(Owner.Create(v))),
-                Text(s, "description", v => V(Description.Create(v))), Need(s, "c"), Need(s, "i"), Need(s, "a")), name);
+                Text(s, "description", v => V(Description.Create(v))), Need(s, "c"), Need(s, "i"), Need(s, "a"), EnvironmentOf(s, name)), name);
             lifecycles.Add((system, s.GetProperty("state").GetString(), name));
             systems[name] = system;
             if (s.TryGetProperty("vendor", out _) || s.TryGetProperty("support-by", out _))
@@ -354,6 +354,16 @@ public static class LandscapeSeed
                 $"{where} -> {at}");
         }
     }
+
+    // the environment as the file writes it (D-34): production, qa-test, development; required
+    private static EnvironmentKind EnvironmentOf(JsonElement system, string name)
+        => (system.TryGetProperty("environment", out var v) ? v.GetString() : null) switch
+        {
+            "production" => EnvironmentKind.Production,
+            "qa-test" => EnvironmentKind.QaTest,
+            "development" => EnvironmentKind.Development,
+            var other => throw new InvalidOperationException($"{name}: environment '{other}' is not production, qa-test or development"),
+        };
 
     // protection needs as the Atlas language writes them: normal, high, very-high
     private static ProtectionNeed Need(JsonElement system, string dimension)

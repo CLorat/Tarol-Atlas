@@ -51,6 +51,13 @@ public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Con
 [JsonConverter(typeof(JsonStringEnumConverter<RecoveryObjective>))]
 public enum RecoveryObjective { Minutes15, Hour1, Hours4, Hours8, Day1, Days3, Week1 }
 
+/// <summary>
+/// Which copy of the landscape a system is (D-34): the one the business runs on, one to test changes in, or one to build them
+/// in. A label per system, not a copy of its components and hosts (ADR-006 E-28, reduced by the owner 2026-12-12).
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<EnvironmentKind>))]
+public enum EnvironmentKind { Production, QaTest, Development }
+
 /// <summary>What a host is: the machine itself or a virtual one (D-23).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
 public enum HostKind { Physical, Virtual, Cloud, Appliance }

@@ -9,19 +9,19 @@ const column = async (page: Page, index: number): Promise<string[]> =>
 
 test('systems: filter by a protection need, sort by components', async ({ page }) => {
     await page.goto('/#/systems');
-    await expect(rows(page)).toHaveCount(8);
+    await expect(rows(page)).toHaveCount(11);
     await choose(page, 'Availability', 'Very high');
-    await expect(page.getByText('2 of 8')).toBeVisible();
+    await expect(page.getByText('2 of 11')).toBeVisible();
     expect(await column(page, 1)).toEqual(['Integration Platform', 'Webshop']);
 
     await page.getByRole('button', { name: 'Components' }).click();
     expect(await column(page, 1)).toEqual(['Webshop', 'Integration Platform']);
 
     await choose(page, 'Availability', 'All');
-    await expect(rows(page)).toHaveCount(8);
+    await expect(rows(page)).toHaveCount(11);
     await page.getByRole('grid').getByRole('button', { name: 'Integrity' }).click(); // the header, not the Integrity chip
     expect((await column(page, 1)).slice(0, 2)).toEqual(['Document Archive', 'ERP']);
-    await expect(rows(page)).toHaveCount(8);
+    await expect(rows(page)).toHaveCount(11);
 });
 
 test("the model's tabs: a list with fixed filter values", async ({ page }) => {
@@ -31,19 +31,19 @@ test("the model's tabs: a list with fixed filter values", async ({ page }) => {
     expect(await column(page, 1)).toEqual(['Document Archive']);
     await expect(chip(page, 'Lifecycle')).toHaveCount(0);
     await page.getByRole('tab', { name: 'All' }).click();
-    await expect(rows(page)).toHaveCount(8);
+    await expect(rows(page)).toHaveCount(11);
     await expect(chip(page, 'Lifecycle')).toBeVisible();
 
     // the active links are the firewall rules (D-18): every link of the seed is active
     await page.goto('/#/components/links');
     await page.getByRole('tab', { name: 'Firewall rules' }).click();
-    await expect(rows(page)).toHaveCount(28);
+    await expect(rows(page)).toHaveCount(33);
     await expect(chip(page, 'State')).toHaveCount(0);
 });
 
 test('components: what a component needs and what needs it', async ({ page }) => {
     await page.goto('/#/components');
-    await expect(rows(page)).toHaveCount(29);
+    await expect(rows(page)).toHaveCount(35);
     await queryBar(page).fill('shop-db');
     // shop-api needs shop-db, so the search finds both rows
     await expect(rows(page)).toHaveCount(2);
@@ -92,7 +92,7 @@ test('CSV holds exactly the rows shown', async ({ page }) => {
 
 test('links: the interface a link reaches its target at, and how it authenticates', async ({ page }) => {
     await page.goto('/#/components/links');
-    await expect(rows(page)).toHaveCount(28);
+    await expect(rows(page)).toHaveCount(33);
     await choose(page, 'Authentication', 'None (anonymous)');
     await expect(rows(page)).toHaveCount(1);
     // the names of both ends are the server list's copied columns
@@ -160,7 +160,7 @@ test('a list is a link: its filters, search, sort and tab are in the URL (ADR-00
 
     // another list starts from its defaults; back returns to the filtered one
     await page.getByRole('navigation').getByRole('link', { name: 'Systems' }).click();
-    await expect(rows(page)).toHaveCount(8);
+    await expect(rows(page)).toHaveCount(11);
     await page.goBack();
     await expect(chip(page, 'Kind')).toHaveAccessibleName('Kind: Database');
     expect(await column(page, 2)).toEqual(kept);
@@ -211,5 +211,5 @@ test('several values per filter, and the query bar in step with the chips (ADR-0
     await expect(chip(page, 'Kind')).toHaveAccessibleName('Kind: Database +1');
     expect(await rows(page).count()).toBe(both);
     await page.getByRole('link', { name: 'Show on map' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Highlighted' })).toContainText(`(${systems.size} of 8)`);
+    await expect(page.getByRole('status').filter({ hasText: 'Highlighted' })).toContainText(`(${systems.size} of 11)`);
 });

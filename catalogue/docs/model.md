@@ -7,7 +7,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, environment (production, QA/test, development; D-34), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
@@ -434,6 +434,31 @@ one window for all hosts; the offset, the link direction and the one-window rule
 **[verified]**. The seed has three windows: Tuesday night (weekly; web, app, integration and the Hamburg gateway), After Patch
 Tuesday (databases, Windows, Oracle and the file shares) and Quarterly Saturday (ERP and archive); every host has one. The CRM
 (RTO 1 h) runs on two hosts, both after Patch Tuesday, so "One window for all hosts" shows it.
+
+**D-34 A system is labelled with its environment: production, QA/test or development** (owner, 2026-12-12: "a label if
+the system is prod, qa/test, dev"; ADR-006 §2.6 E-28, reduced by the owner to a label). The question: "show me only
+production", and "where does a test system reach into production?".
+* **A label, not copies.** `environment` (`EnvironmentKind`: Production, QA/Test, Development) is a required field of the
+  system. A test copy of the CRM is a system of its own ("CRM Test") with its own components, hosts and links; nothing ties
+  it to the production CRM. ADR-006 E-28 proposed environments as copies of each system with their own components and hosts;
+  the owner chose the label for now, so the model is not multiplied.
+* **Required, from the plan on.** PlanSystem asks for it, and the event `Planned` carries it (version 2). A system stored
+  before D-34 is production: `upcast from 1 { environment <- "Production" }` (an enum member can't be written in an upcast,
+  upstream Tarol-Language 8; the member's name as a text works, unchecked). `ChangeSystemEnvironment` moves a system to
+  another environment; the same one again records nothing (a skip); a retired system is frozen (its error).
+* **Everywhere a facet.** Systems (list version 5): a column and filter. Components: their system's environment, as a column
+  and filter. Hosts: the environments of the active components on the host, production first; a host shared by production
+  and test shows both, marked. Links: the environments of both ends, "QA/Test → Production" marked where they differ, with
+  the filters "Environment" (either end) and "Across environments". The map and the network view take an environment: only
+  that environment's systems, or the hosts that run one of its active components, are drawn, with the links between them.
+  The system's page names its environment.
+* Shown, never reported (D-22): a test system calling a production database, or a host shared across environments, is a
+  column value, not a finding.
+Tests: `SystemHasEnvironment`, `RetiredSystemKeepsEnvironment`, the upcast in `EventJsonTests`; the rows and the map's and
+network view's filters in `environments.test.ts`; the lists and the form in `e2e/environments.spec.ts`; each failed once when
+its rule was reversed or removed **[verified]**. The seed: every existing system production; CRM Test and Webshop Test
+(QA/Test) and Reporting Dev (Development) on two new hosts, Webshop Test publishing to production's `order-events` and
+Reporting Dev reading production's `dwh`.
 
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,

@@ -153,7 +153,7 @@ test('the network view: segments as areas, hosts in them, arrows into higher tru
             hasText: 'web-fra1-01 (FRA DMZ) → app-fra1-01 (FRA Application)',
         }),
     ).toHaveCount(1);
-    await expect(page.locator('p.status')).toContainText('6 segments, 11 hosts, 3 client networks');
+    await expect(page.locator('p.status')).toContainText('6 segments, 13 hosts, 3 client networks');
 
     // a reload keeps the view; Systems goes back to the landscape map
     await page.reload();

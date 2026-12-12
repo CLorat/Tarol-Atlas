@@ -2,7 +2,7 @@
 // pair of drawn boxes for the active links between active components. What is drawn follows the view: systems shown only,
 // hidden or collapsed (a collapsed system is one box with its count, its arrows merged), and an isolated box with the
 // boxes within n links of it. Pure and deterministic: systems and components by name, arrows by their ends' names.
-import type { ComponentKind, LinkKind, ProtectionNeed, SoftwareSystemState } from '../api';
+import type { ComponentKind, EnvironmentKind, LinkKind, ProtectionNeed, SoftwareSystemState } from '../api';
 import { componentRows, type Snapshot } from '../landscape';
 
 /** What a person chose to see. Isolate wins over only, only over hidden. */
@@ -18,6 +18,8 @@ export interface MapView {
      * either way, only to what it needs, or only to what needs it (V3, "what breaks if it is down").
      */
     readonly isolate?: { readonly id: string; readonly hops: number; readonly direction?: Direction } | undefined;
+    /** When set: only the systems of this environment (D-34), before everything else. */
+    readonly environment?: EnvironmentKind | undefined;
 }
 
 /** Which links isolation follows from a box: both ways, to what it needs, to what needs it. */
@@ -138,7 +140,9 @@ export function landscapeGraph(s: Snapshot, view: MapView = emptyView): Landscap
               view.isolate.direction,
           )
         : undefined;
+    const environmentOf = new Map(s.systems.map((x) => [x.id, x.environment]));
     const systemShown = (id: string): boolean => {
+        if (view.environment && environmentOf.get(id) !== view.environment) return false;
         if (isolated) return id === view.isolate?.id || rows.some((c) => c.systemId === id && isolated.has(c.id));
         return view.only.size > 0 ? view.only.has(id) : !view.hidden.has(id);
     };

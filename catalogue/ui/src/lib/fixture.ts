@@ -101,6 +101,7 @@ export const system = (
     id,
     name,
     owner: null,
+    environment: 'Production',
     confidentiality: 'Normal',
     integrity: 'Normal',
     availability: 'Normal',

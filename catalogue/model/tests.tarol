@@ -2,7 +2,7 @@ context Landscape
 
 /// A system goes through its lifecycle in order.
 test SystemLifecycle {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik at 2026-12-01T09:00 -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik at 2026-12-01T09:00 -> shop
   given PutSystemLive on shop by erik
   given StartRetiringSystem on shop by erik
   when RetireSystem on shop by erik
@@ -11,14 +11,14 @@ test SystemLifecycle {
 
 /// A planned system can't start retiring: it never went live.
 test NoRetiringBeforeLive {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik
   when StartRetiringSystem by erik
   then error "SoftwareSystemState.NotAllowed"
 }
 
 /// A live system is retired through sunset, not directly (D-20).
 test LiveSystemRetiresThroughSunset {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik
   given PutSystemLive by erik
   when RetireSystem by erik
   then error "SoftwareSystemState.NotAllowed"
@@ -26,7 +26,7 @@ test LiveSystemRetiresThroughSunset {
 
 /// A system in sunset is not retired while one of its components is active (D-21).
 test ActiveComponentKeepsSystemInSunset {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given PutSystemLive on shop by erik
   given StartRetiringSystem on shop by erik
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
@@ -36,7 +36,7 @@ test ActiveComponentKeepsSystemInSunset {
 
 /// Once its components are decommissioned, the system is retired (D-21).
 test SystemRetiresOnceComponentsDecommissioned {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given PutSystemLive on shop by erik
   given StartRetiringSystem on shop by erik
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
@@ -47,7 +47,7 @@ test SystemRetiresOnceComponentsDecommissioned {
 
 /// A retired system is history: it is not renamed.
 test RetiredSystemIsNotChanged {
-  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik
   given RetireSystem by erik
   when RenameSystem { name <- "Intranet 2" } by erik
   then error SoftwareSystem.SystemRetired
@@ -55,7 +55,7 @@ test RetiredSystemIsNotChanged {
 
 /// A retired system is frozen: even a change that would skip is refused, before anything else runs.
 test RetiredSystemIsFrozen {
-  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik
   given RetireSystem by erik
   when UnlinkSystemDocumentation { url <- "https://wiki.example.org/intranet" } by erik
   then error SoftwareSystem.SystemRetired
@@ -63,7 +63,7 @@ test RetiredSystemIsFrozen {
 
 /// The same name again changes nothing.
 test SameNameAgainIsNoChange {
-  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik
   when RenameSystem { name <- "ERP" } by erik
   then ok
   then emits nothing
@@ -71,7 +71,7 @@ test SameNameAgainIsNoChange {
 
 /// A documentation address is linked once.
 test DocumentationLinkedOnce {
-  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik
   given LinkSystemDocumentation { title <- "Wiki" url <- "https://wiki.example.org/erp" } by erik
   when LinkSystemDocumentation { title <- "Runbook" url <- "https://wiki.example.org/erp" } by erik
   then error DocumentationLinkExists
@@ -97,7 +97,7 @@ test EndOfSupportOfAKnownMajor {
 
 /// A link exists once per source, interface and kind: its key is its id.
 test LinkOncePerSourceInterfaceAndKind {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
@@ -108,7 +108,7 @@ test LinkOncePerSourceInterfaceAndKind {
 
 /// A removed link comes back as itself.
 test RemovedLinkIsAddedAgain {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
@@ -120,7 +120,7 @@ test RemovedLinkIsAddedAgain {
 
 /// A removed link isn't changed.
 test RemovedLinkIsNotChanged {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
@@ -132,7 +132,7 @@ test RemovedLinkIsNotChanged {
 
 /// A component doesn't need itself.
 test NoSelfLink {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddInterface { component <- api name <- "api" protocol <- "HTTPS" port <- 443 transport <- Tcp } by erik -> apiAt
   when AddLink { source <- api interface <- apiAt kind <- Calls } by erik
@@ -141,7 +141,7 @@ test NoSelfLink {
 
 /// A decommissioned component can't be renamed.
 test DecommissionedComponentIsNotChanged {
-  given PlanSystem { name <- "Archive" confidentiality <- Normal integrity <- High availability <- Normal } by erik -> archive
+  given PlanSystem { name <- "Archive" confidentiality <- Normal integrity <- High availability <- Normal environment <- Production } by erik -> archive
   given AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
   given DecommissionComponent by erik
   when RenameComponent { name <- "archive-ui" } by erik
@@ -151,7 +151,7 @@ test DecommissionedComponentIsNotChanged {
 /// Using the same framework major twice is one use.
 test FrameworkUsedOnce {
   given RegisterFramework { name <- ".NET" category <- Runtime } by erik -> dotnet
-  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- High } by erik -> crm
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> crm
   given AddComponent { system <- crm name <- "crm-api" kind <- Service } by erik -> api
   given UseFramework { framework <- dotnet major <- "6" } on api by erik
   when UseFramework { framework <- dotnet major <- "6" } on api by erik
@@ -161,14 +161,14 @@ test FrameworkUsedOnce {
 
 /// A classification sets all three protection needs.
 test SystemClassified {
-  given PlanSystem { name <- "CRM" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  given PlanSystem { name <- "CRM" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik
   when ClassifySystem { confidentiality <- VeryHigh integrity <- High availability <- Normal } by erik
   then emits Classified { confidentiality <- VeryHigh integrity <- High availability <- Normal }
 }
 
 /// The same classification again changes nothing; one dimension changed is a change.
 test SameClassificationIsNoChange {
-  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal } by erik
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik
   when ClassifySystem { confidentiality <- High integrity <- High availability <- Normal } by erik
   then ok
   then emits nothing
@@ -176,7 +176,7 @@ test SameClassificationIsNoChange {
 
 /// A retired system keeps the classification it had.
 test RetiredSystemIsNotClassified {
-  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik
   given RetireSystem by erik
   when ClassifySystem { confidentiality <- High integrity <- Normal availability <- Normal } by erik
   then error SoftwareSystem.SystemRetired
@@ -184,7 +184,7 @@ test RetiredSystemIsNotClassified {
 
 /// A local assessment sets the needs it names and keeps its reason.
 test ComponentAssessed {
-  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal } by erik -> archive
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal environment <- Production } by erik -> archive
   given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik
   when AssessComponent { availability <- Normal reason <- "Nightly imports only" } by erik
   then emits Assessed { availability <- Normal assessmentReason <- "Nightly imports only" }
@@ -192,7 +192,7 @@ test ComponentAssessed {
 
 /// An assessment that differs says why.
 test AssessmentNeedsAReason {
-  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal } by erik -> archive
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal environment <- Production } by erik -> archive
   given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik
   when AssessComponent { confidentiality <- Normal } by erik
   then error AssessmentReasonMissing
@@ -200,7 +200,7 @@ test AssessmentNeedsAReason {
 
 /// Removing the assessment (every need inherited again) needs no reason.
 test AssessmentRemovedWithoutReason {
-  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal } by erik -> archive
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- VeryHigh availability <- Normal environment <- Production } by erik -> archive
   given AddComponent { system <- archive name <- "archive-share" kind <- Share } by erik
   given AssessComponent { availability <- Normal reason <- "Nightly imports only" } by erik
   when AssessComponent { } by erik
@@ -209,7 +209,7 @@ test AssessmentRemovedWithoutReason {
 
 /// A retired system gets no new components (D-12).
 test NoComponentInRetiredSystem {
-  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> intranet
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> intranet
   given RetireSystem on intranet by erik
   when AddComponent { system <- intranet name <- "intranet-web" kind <- Webapp } by erik
   then error Component.SystemRetired
@@ -217,9 +217,9 @@ test NoComponentInRetiredSystem {
 
 /// A component isn't moved into a retired system (D-12).
 test NoMoveIntoRetiredSystem {
-  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> intranet
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> intranet
   given RetireSystem on intranet by erik
-  given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> portal
+  given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> portal
   given AddComponent { system <- portal name <- "portal-web" kind <- Webapp } by erik -> web
   when MoveComponent { newSystem <- intranet } on web by erik
   then error Component.SystemRetired
@@ -227,7 +227,7 @@ test NoMoveIntoRetiredSystem {
 
 /// A retiring system still gets components: only retired is closed.
 test ComponentInRetiringSystem {
-  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- High availability <- Normal } by erik -> archive
+  given PlanSystem { name <- "Archive" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> archive
   given PutSystemLive on archive by erik
   given StartRetiringSystem on archive by erik
   when AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
@@ -236,23 +236,23 @@ test ComponentInRetiringSystem {
 
 /// A system's name is taken whatever its case (D-13).
 test SystemNameIsUnique {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik
-  when PlanSystem { name <- "webshop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik
+  when PlanSystem { name <- "webshop" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik
   then error SoftwareSystem.NameTaken
 }
 
 /// A retired system keeps its name: its history uses it.
 test RetiredSystemKeepsItsName {
-  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> old
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> old
   given RetireSystem on old by erik
-  when PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  when PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik
   then error SoftwareSystem.NameTaken
 }
 
 /// A component's name is taken in its system, not in another one.
 test ComponentNameIsUniqueInItsSystem {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik -> shop
-  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik -> erp
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> shop
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> erp
   given AddComponent { system <- shop name <- "api" kind <- Service } by erik
   given AddComponent { system <- erp name <- "api" kind <- Service } by erik
   when AddComponent { system <- shop name <- "API" kind <- Webapp } by erik
@@ -261,7 +261,7 @@ test ComponentNameIsUniqueInItsSystem {
 
 /// A decommissioned component gives its name up.
 test DecommissionedComponentFreesItsName {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "api" kind <- Service } by erik -> old
   given DecommissionComponent on old by erik
   when AddComponent { system <- shop name <- "api" kind <- Service } by erik
@@ -277,7 +277,7 @@ test FrameworkNameIsUnique {
 
 /// A link records the interface it reaches the target at and how it authenticates, with which account (D-14, D-15, D-18).
 test LinkRecordsInterfaceAndAuthentication {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given CreateAccount { name <- "svc-shop-api" kind <- Service system <- shop } by erik -> account
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
@@ -328,7 +328,7 @@ test RenewalExpiresLater {
 
 /// A withdrawn certificate is not installed anywhere new.
 test WithdrawnCertificateIsNotInstalled {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-web" kind <- Webapp } by erik -> web
   given RegisterCertificate { subject <- "shop.example.com" kind <- Server expires <- 2027-03-01 renewal <- Automatic } by erik -> cert
   given WithdrawCertificate on cert by erik
@@ -350,13 +350,13 @@ test VendorNameIsUniqueAndAFormerVendorIsHistory {
 test SystemNamesItsVendors {
   given RegisterVendor { name <- "Oracle" roles <- [Maker] } by erik -> oracle
   given RegisterVendor { name <- "Rhein IT" roles <- [Support, Hosting] } by erik -> rhein
-  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High } by erik -> erp
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
   when SetSystemVendors { vendor <- oracle supportBy <- [rhein] } on erp by erik
   then emits VendorsSet { vendor <- oracle }
 }
 /// An interface's name names one interface of its component, case ignored; another component may use it (D-18).
 test InterfaceNameIsUniquePerComponent {
-  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
+  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddComponent { system <- shop name <- "shop-web" kind <- Webapp } by erik -> web
   given AddInterface { component <- api name <- "api" protocol <- "HTTPS" port <- 443 transport <- Tcp } by erik
@@ -367,7 +367,7 @@ test InterfaceNameIsUniquePerComponent {
 
 /// A decommissioned component offers no new interface.
 test NoInterfaceOnADecommissionedComponent {
-  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
+  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given DecommissionComponent on api by erik
   when AddInterface { component <- api name <- "api" protocol <- "HTTPS" port <- 443 transport <- Tcp } by erik
@@ -376,7 +376,7 @@ test NoInterfaceOnADecommissionedComponent {
 
 /// A link's target is the component of the interface it attaches to: the two can't disagree.
 test LinkTargetIsTheInterfacesComponent {
-  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
+  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-web" kind <- Webapp } by erik -> web
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> sql
@@ -386,7 +386,7 @@ test LinkTargetIsTheInterfacesComponent {
 
 /// A removed interface takes no new link (D-18).
 test RemovedInterface {
-  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> shop
+  given PlanSystem { name <- "Shop" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> sql
@@ -421,7 +421,7 @@ test HostRunsAnOperatingSystem {
 
 /// A component runs on a host; it can be moved to another one and its host cleared.
 test ComponentRunsOnAHost {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> first
   given RegisterHost { name <- "app-fra1-02" kind <- Virtual } by erik -> second
@@ -438,7 +438,7 @@ test ComponentRunsOnAHost {
 
 /// Nothing new runs on a decommissioned host (D-23).
 test NoComponentOnADecommissionedHost {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> old
   given DecommissionHost on old by erik
@@ -448,7 +448,7 @@ test NoComponentOnADecommissionedHost {
 
 /// A host is not decommissioned while an active component runs on it: it is refused, not reported (D-23, D-22).
 test ActiveComponentKeepsHostRunning {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> vm
   given AssignComponentHost { host <- vm } on api by erik
@@ -458,7 +458,7 @@ test ActiveComponentKeepsHostRunning {
 
 /// Once its components run elsewhere or are decommissioned, the host is decommissioned, and then frozen.
 test HostDecommissionedOnceItsComponentsAreGone {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> vm
@@ -667,7 +667,7 @@ test NoClientNetworkInARetiredSegment {
 
 /// An interface's exposure is recorded when added, or set later, and cleared (D-27).
 test InterfaceExposure {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   when AddInterface { component <- api name <- "https" protocol <- "HTTPS" port <- 443 exposure <- Partners } by erik
   then emits InterfaceAdded { exposure <- Partners }
@@ -677,7 +677,7 @@ test InterfaceExposure {
 
 /// A removed interface's exposure is not changed: it is history (D-27).
 test RemovedInterfaceKeepsItsExposure {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddInterface { component <- api name <- "https" protocol <- "HTTPS" port <- 443 } by erik -> https
   given RemoveInterface on https by erik
@@ -687,7 +687,7 @@ test RemovedInterfaceKeepsItsExposure {
 
 /// A system's recovery objectives are set with their reason, and cleared again (D-30).
 test SystemHasRecoveryObjectives {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   when SetSystemRecoveryObjectives { recoveryTime <- Hour1 recoveryPoint <- Minutes15 recoveryReason <- "Orders stop" } on shop by erik
   then emits RecoveryObjectivesSet { recoveryTime <- Hour1  recoveryPoint <- Minutes15 }
   when SetSystemRecoveryObjectives { } on shop by erik
@@ -696,7 +696,7 @@ test SystemHasRecoveryObjectives {
 
 /// A retired system's recovery objectives don't change (D-30, frozen like the rest of it).
 test RetiredSystemKeepsRecoveryObjectives {
-  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> intranet
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> intranet
   given RetireSystem on intranet by erik
   when SetSystemRecoveryObjectives { recoveryTime <- Week1 } on intranet by erik
   then error SoftwareSystem.SystemRetired
@@ -799,7 +799,7 @@ test IdentityProviderFederation {
 
 /// A system has as many ways in as it has: staff through Entra ID, customers through a store of its own (D-31).
 test SystemHasTwoWaysIn {
-  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik -> shop
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> shop
   given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
   given RegisterIdentityProvider { name <- "Shop customers" kind <- Local cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> own
   given AddSignIn { system <- shop identityProvider <- entra users <- Staff protocol <- Oidc sso <- true mfa <- false provisioning <- DirectoryGroups } by erik
@@ -809,7 +809,7 @@ test SystemHasTwoWaysIn {
 
 /// One way in per system, provider and users until it is removed; a removed one is frozen (D-31, D-13).
 test SignInIsUniqueUntilRemoved {
-  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- High } by erik -> crm
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> crm
   given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
   given AddSignIn { system <- crm identityProvider <- entra users <- Staff protocol <- Saml sso <- true mfa <- false } by erik -> old
   when AddSignIn { system <- crm identityProvider <- entra users <- Staff protocol <- Oidc sso <- true mfa <- true } by erik
@@ -825,7 +825,7 @@ test SignInIsUniqueUntilRemoved {
 
 /// A local password is checked by an application's own user store, when the sign-in is added and when it is changed (D-31).
 test LocalPasswordOnlyWithOwnStore {
-  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik -> erp
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> erp
   given RegisterIdentityProvider { name <- "AD corp" kind <- ActiveDirectory cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> ad
   given RegisterIdentityProvider { name <- "ERP users" kind <- Local cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> own
   when AddSignIn { system <- erp identityProvider <- ad users <- Staff protocol <- LocalPassword sso <- false mfa <- false } by erik
@@ -840,7 +840,7 @@ test LocalPasswordOnlyWithOwnStore {
 /// No new way in to a retired system (D-31). (RetireSystem asks the Components list, RetireIdentityProvider
 /// the SignIns list, and a test projects one, so the retired provider has a test of its own.)
 test NoSignInToRetiredSystem {
-  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> old
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> old
   given RetireSystem on old by erik
   given RegisterIdentityProvider { name <- "AD corp" kind <- ActiveDirectory cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> ad
   when AddSignIn { system <- old identityProvider <- ad users <- Staff protocol <- Kerberos sso <- true mfa <- false } by erik
@@ -849,7 +849,7 @@ test NoSignInToRetiredSystem {
 
 /// No new way in through a retired provider (D-31).
 test NoSignInThroughRetiredProvider {
-  given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> portal
+  given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> portal
   given RegisterIdentityProvider { name <- "Old ADFS" kind <- OtherIdp cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> adfs
   given RetireIdentityProvider on adfs by erik
   when AddSignIn { system <- portal identityProvider <- adfs users <- Staff protocol <- Saml sso <- true mfa <- false } by erik
@@ -858,7 +858,7 @@ test NoSignInThroughRetiredProvider {
 
 /// A provider is not retired while an active sign-in goes through it: refused, not reported (D-31, D-22).
 test ProviderKeptWhileSystemsSignInThroughIt {
-  given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> portal
+  given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> portal
   given RegisterIdentityProvider { name <- "Old ADFS" kind <- OtherIdp cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> adfs
   given AddSignIn { system <- portal identityProvider <- adfs users <- Staff protocol <- Saml sso <- true mfa <- false } by erik -> way
   when RetireIdentityProvider on adfs by erik
@@ -884,4 +884,21 @@ test ClientNetworkSignsInThroughAProvider {
   given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
   when AddClientNetwork { name <- "Field staff" trust <- Internal pool <- [] site <- fra segment <- dmz mfa <- true identityProvider <- entra reachesSegments <- [] reachesSystems <- [] } by erik
   then emits ClientNetwork.Added { identityProvider <- entra }
+}
+
+/// A system is planned in an environment, and moved to another; the same environment again changes nothing (D-34).
+test SystemHasEnvironment {
+  given PlanSystem { name <- "CRM Test" confidentiality <- High integrity <- High availability <- Normal environment <- QaTest } by erik -> crm
+  when ChangeSystemEnvironment { environment <- Development } on crm by erik
+  then emits EnvironmentChanged { environment <- Development }
+  when ChangeSystemEnvironment { environment <- Development } on crm by erik
+  then emits nothing
+}
+
+/// A retired system's environment doesn't change (D-34, frozen like the rest of it).
+test RetiredSystemKeepsEnvironment {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> intranet
+  given RetireSystem on intranet by erik
+  when ChangeSystemEnvironment { environment <- QaTest } on intranet by erik
+  then error SoftwareSystem.SystemRetired
 }

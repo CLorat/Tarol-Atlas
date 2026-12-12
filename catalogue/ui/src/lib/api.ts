@@ -380,6 +380,10 @@ export interface ChangeSiteConnection {
   description: Description | null;
 }
 
+export interface ChangeSystemEnvironment {
+  environment: EnvironmentKind;
+}
+
 export interface ChangeSystemOwner {
   owner: Owner | null;
 }
@@ -551,6 +555,8 @@ export type EnableAccount = object;
 export type EndSiteConnection = object;
 
 export type EndVendor = object;
+
+export type EnvironmentKind = "Production" | "QaTest" | "Development";
 
 export type Exposure = "Internet" | "Partners" | "Internal";
 
@@ -834,6 +840,7 @@ export interface PlanSystem {
   confidentiality: ProtectionNeed;
   integrity: ProtectionNeed;
   availability: ProtectionNeed;
+  environment: EnvironmentKind;
 }
 
 export type Port = number;
@@ -1202,6 +1209,7 @@ export interface SystemDetails {
   recoveryTime: RecoveryObjective | null;
   recoveryPoint: RecoveryObjective | null;
   recoveryReason: RecoveryReason | null;
+  environment: EnvironmentKind;
   state: SoftwareSystemState;
 }
 
@@ -1211,6 +1219,7 @@ export interface SystemsRow {
   id: string;
   name: string;
   owner: string | null;
+  environment: EnvironmentKind;
   confidentiality: ProtectionNeed;
   integrity: ProtectionNeed;
   availability: ProtectionNeed;
@@ -1511,6 +1520,12 @@ export type ChangeSiteConnectionCode = "Auth.Forbidden" | "Idempotency.Duplicate
 
 /** The input of ChangeSiteConnection. */
 export type ChangeSiteConnectionInput = { readonly siteConnection: SiteConnectionId } & ChangeSiteConnection;
+
+/** The codes ChangeSystemEnvironment answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSystemEnvironmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of ChangeSystemEnvironment. */
+export type ChangeSystemEnvironmentInput = { readonly softwareSystem: SoftwareSystemId } & ChangeSystemEnvironment;
 
 /** The codes ChangeSystemOwner answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSystemOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
@@ -2262,6 +2277,8 @@ export type SystemsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Systems. */
 export type SystemsQuery = {
+  /** Equal to the row's environment; absent: any */
+  readonly environment?: "Production" | "QaTest" | "Development" | undefined;
   /** Equal to the row's confidentiality; absent: any */
   readonly confidentiality?: "Normal" | "High" | "VeryHigh" | undefined;
   /** Equal to the row's integrity; absent: any */
@@ -2401,6 +2418,7 @@ export const shapes = {
     ComponentKind: ["Webapp", "Service", "Database", "Share", "Queue", "External"],
     ComponentState: ["Active", "Decommissioned"],
     Credential: ["Password", "Secret", "Certificate", "Keytab", "ManagedIdentity"],
+    EnvironmentKind: ["Production", "QaTest", "Development"],
     Exposure: ["Internet", "Partners", "Internal"],
     FrameworkCategory: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
     HostKind: ["Physical", "Virtual", "Cloud", "Appliance"],
@@ -3295,6 +3313,21 @@ export const shapes = {
         },
       },
     },
+    changeSystemEnvironment: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        environment: {
+          type: "enum",
+          enum: "EnvironmentKind",
+        },
+      },
+    },
     changeSystemOwner: {
       kind: "change",
       params: {
@@ -3663,6 +3696,10 @@ export const shapes = {
         availability: {
           type: "enum",
           enum: "ProtectionNeed",
+        },
+        environment: {
+          type: "enum",
+          enum: "EnvironmentKind",
         },
       },
     },
@@ -6532,6 +6569,10 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        environment: {
+          type: "enum",
+          enum: "EnvironmentKind",
+        },
         state: {
           type: "enum",
           enum: "SoftwareSystemState",
@@ -6551,6 +6592,10 @@ export const shapes = {
         owner: {
           type: "text",
           nullable: true,
+        },
+        environment: {
+          type: "enum",
+          enum: "EnvironmentKind",
         },
         confidentiality: {
           type: "enum",
@@ -6604,6 +6649,11 @@ export const shapes = {
         },
       },
       filters: {
+        environment: {
+          type: "enum",
+          values: ["Production", "QaTest", "Development"],
+          optional: true,
+        },
         confidentiality: {
           type: "enum",
           values: ["Normal", "High", "VeryHigh"],
@@ -6984,6 +7034,8 @@ export const requests = {
   changeSite: ({ site, ...body }: ChangeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site`, body }),
   /** POST /api/site-connections/{siteConnection}/change-site-connection */
   changeSiteConnection: ({ siteConnection, ...body }: ChangeSiteConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/change-site-connection`, body }),
+  /** POST /api/software-systems/{softwareSystem}/change-system-environment */
+  changeSystemEnvironment: ({ softwareSystem, ...body }: ChangeSystemEnvironmentInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/change-system-environment`, body }),
   /** POST /api/software-systems/{softwareSystem}/change-system-owner */
   changeSystemOwner: ({ softwareSystem, ...body }: ChangeSystemOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/change-system-owner`, body }),
   /** POST /api/vendors/{vendor}/change-vendor */
@@ -7361,6 +7413,9 @@ export const rules = {
     "contractId": [{"rule":"Length","code":"Length","min":1,"max":60}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  changeSystemEnvironment: {
+    "environment": [{"rule":"Required","code":"Required"}],
+  },
   changeSystemOwner: {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -7417,6 +7472,7 @@ export const rules = {
     "confidentiality": [{"rule":"Required","code":"Required"}],
     "integrity": [{"rule":"Required","code":"Required"}],
     "availability": [{"rule":"Required","code":"Required"}],
+    "environment": [{"rule":"Required","code":"Required"}],
   },
   registerCertificate: {
     "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":300}],
@@ -7592,6 +7648,7 @@ export const errors = {
   changeSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SignIn.NotFound", "SignIn.PasswordNotLocal", "SignIn.SignInExists", "SignIn.SignInRemoved", "Stream.VersionConflict"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
   changeSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
+  changeSystemEnvironment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
@@ -7779,6 +7836,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/site-connections/{siteConnection}/change-site-connection */
       changeSiteConnection: (input: ChangeSiteConnectionInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteConnectionCode>> =>
         client.change(requests.changeSiteConnection(input), options) as Promise<Result<undefined, ChangeSiteConnectionCode>>,
+      /** POST /api/software-systems/{softwareSystem}/change-system-environment */
+      changeSystemEnvironment: (input: ChangeSystemEnvironmentInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSystemEnvironmentCode>> =>
+        client.change(requests.changeSystemEnvironment(input), options) as Promise<Result<undefined, ChangeSystemEnvironmentCode>>,
       /** POST /api/software-systems/{softwareSystem}/change-system-owner */
       changeSystemOwner: (input: ChangeSystemOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSystemOwnerCode>> =>
         client.change(requests.changeSystemOwner(input), options) as Promise<Result<undefined, ChangeSystemOwnerCode>>,

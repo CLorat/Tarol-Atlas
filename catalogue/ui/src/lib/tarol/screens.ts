@@ -117,6 +117,13 @@ export const screens = [
         label: "command.SetSystemRecoveryObjectives",
         aggregate: "SoftwareSystem",
         kind: "change"
+      },
+      {
+        operation: "ChangeSystemEnvironment",
+        request: "changeSystemEnvironment",
+        label: "command.ChangeSystemEnvironment",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       }
     ],
     roles: [
@@ -1943,6 +1950,7 @@ export const reads = {
     columns: [
       "name",
       "owner",
+      "environment",
       "confidentiality",
       "integrity",
       "availability",
