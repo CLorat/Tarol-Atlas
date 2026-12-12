@@ -129,3 +129,9 @@ sites. The catalogue builds it step by step from the questions people ask (P-9),
 | `vpn-no-mfa`, `vpn-pool-overlap`: findings | the Remote access list's MFA column and the highest need reached; pools are not compared | D-22: shown, not reported; overlap checks are IPAM, which ADR-006 leaves out |
 | an interface's `exposure` (zones it may be reached from); `over-exposed`, `exposure-violation`, `public-not-reachable`, `public-in-trusted-zone` | an interface is reachable from the internet, partners or only inside (catalogue D-27); the Exposed page lists the first two with where they sit | the owner's three levels; no rule base to check them against, and D-22 |
 | `Views.RequiredFlows`: flows between endpoints (an element up its `runs-on` chain), zones, addresses (IPs or zone CIDRs), status allowed / missing / denied / unfiltered against the rule base, CSV | the Required openings page: openings between hosts (a component on no host is its own endpoint), segments, the segments' ranges, "through a firewall" yes / no / not known, the trust crossing, the links or the client network as the reason, CSV (catalogue D-28) | no rule base and no IP addresses (ADR-006); the client networks' openings are new (E-21a) |
+
+## The catalogue's identity (ADR-006 §2.6, 2026-12-12)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| an identity provider is an element of kind `directory`, and signing in a flow of kind `auth` ("identity provider, LDAP, OIDC") | an identity provider is its own item: kind (Active Directory, Entra ID, other IdP, an application's own user store), product, domain, site or cloud, MFA, the providers it takes users from and trusts (catalogue D-29) | the owner's P-10: how people sign in to an application, and what fails with a provider, are questions of their own; a component of kind `directory` would have no MFA, federation or kind of store |
