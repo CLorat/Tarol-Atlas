@@ -46,3 +46,15 @@ test('a generated detail and a command form', async ({ page }) => {
     await expect(page.getByRole('dialog', { name: 'Assess component' })).toBeVisible();
     await audit(page, 'form');
 });
+
+test('the hosts list and the choice of a host', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'hosts');
+    await page.goto('/#/components');
+    await page.getByRole('link', { name: 'payflow', exact: true }).click();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Assign component host' }).click();
+    await expect(page.getByRole('dialog', { name: 'Assign component host' })).toBeVisible();
+    await audit(page, 'assign host');
+});

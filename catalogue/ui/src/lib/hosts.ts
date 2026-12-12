@@ -1,0 +1,54 @@
+// Hosts (D-23): the rows of the Hosts list, computed over the snapshot like the other lists (landscape.ts says why): the
+// operating system with its major's end of support, and the active components on a host with their systems. Pure
+// functions, unit-tested in hosts.test.ts.
+import type { HostKind, HostState } from './api';
+import { support, type Snapshot, type Support } from './landscape';
+
+const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
+const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort(byText);
+
+export interface HostRow {
+    readonly id: string;
+    readonly name: string;
+    readonly kind: HostKind;
+    /** The operating system's name (a framework, D-4); empty when none is recorded. */
+    readonly os: string;
+    /** Its major: `24.04`, `2019`; empty when none is recorded. */
+    readonly osVersion: string;
+    readonly endOfSupport: string | null;
+    /** The support of the operating system's major on `today`; `null` without an operating system. */
+    readonly support: Support | null;
+    readonly owner: string;
+    readonly state: HostState;
+    /** Active components on it, as `System/component`, sorted. */
+    readonly components: readonly string[];
+    /** Their systems, sorted, and their ids (for "Show on map"). */
+    readonly systems: readonly string[];
+    readonly systemIds: readonly string[];
+}
+
+/** Every host, with its operating system's support on `today` and the active components that run on it. */
+export function hostRows(s: Snapshot, today: string): HostRow[] {
+    const systems = new Map(s.systems.map((x) => [x.id, x.name]));
+    const frameworks = new Map(s.frameworks.map((f) => [f.id, f]));
+    return s.hosts.map((h) => {
+        const on = s.components.filter((c) => c.host === h.id && c.state === 'Active');
+        const os = h.operatingSystem ? frameworks.get(h.operatingSystem) : undefined;
+        const major = os?.majors.find((m) => m.version === h.osVersion);
+        const endOfSupport = major?.endOfSupport ?? null;
+        return {
+            id: h.id,
+            name: h.name,
+            kind: h.kind,
+            os: os?.name ?? h.operatingSystemName ?? '',
+            osVersion: h.osVersion ?? '',
+            endOfSupport,
+            support: h.operatingSystem ? support(endOfSupport, today) : null,
+            owner: h.owner ?? '',
+            state: h.state,
+            components: sorted(on.map((c) => `${systems.get(c.system) ?? c.system}/${c.name}`)),
+            systems: sorted(on.map((c) => systems.get(c.system) ?? c.system)),
+            systemIds: sorted(on.map((c) => c.system)),
+        };
+    });
+}

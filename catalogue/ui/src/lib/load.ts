@@ -1,4 +1,4 @@
-// Reads the whole landscape for the lists (see landscape.ts for why): every page of the eight lists. A
+// Reads the whole landscape for the lists (see landscape.ts for why): every page of the nine lists. A
 // component's own protection needs and a framework's majors are columns of their rows. Reads go through the client's ETag
 // cache, so a reload after a change costs mostly 304s.
 import type { Result, TarolClient } from '@clorat/tarol-client';
@@ -39,15 +39,17 @@ export async function all<T>(read: (after: string | undefined) => Promise<Result
 export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
     const q = tarol(client).queries;
     const limit = 200;
-    const [systems, components, frameworks, interfaces, links, accounts, certificates, vendors] = await Promise.all([
-        all((after) => q.systems({ limit, after })),
-        all((after) => q.components({ limit, after })),
-        all((after) => q.frameworks({ limit, after })),
-        all((after) => q.interfaces({ limit, after })),
-        all((after) => q.links({ limit, after })),
-        all((after) => q.accounts({ limit, after })),
-        all((after) => q.certificates({ limit, after })),
-        all((after) => q.vendors({ limit, after })),
-    ]);
-    return { systems, components, frameworks, interfaces, links, accounts, certificates, vendors };
+    const [systems, components, frameworks, interfaces, links, accounts, certificates, vendors, hosts] =
+        await Promise.all([
+            all((after) => q.systems({ limit, after })),
+            all((after) => q.components({ limit, after })),
+            all((after) => q.frameworks({ limit, after })),
+            all((after) => q.interfaces({ limit, after })),
+            all((after) => q.links({ limit, after })),
+            all((after) => q.accounts({ limit, after })),
+            all((after) => q.certificates({ limit, after })),
+            all((after) => q.vendors({ limit, after })),
+            all((after) => q.hosts({ limit, after })),
+        ]);
+    return { systems, components, frameworks, interfaces, links, accounts, certificates, vendors, hosts };
 }

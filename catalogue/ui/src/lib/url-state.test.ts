@@ -34,6 +34,7 @@ const snapshot: Snapshot = {
     accounts: [],
     certificates: [],
     vendors: [],
+    hosts: [],
 };
 
 describe('a list in the URL', () => {
