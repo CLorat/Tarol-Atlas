@@ -1,9 +1,10 @@
 # ADR-006: What Atlas should do for the people who run, plan and review a landscape
 
 * Status: **proposed** (2026-12-12); P-9 decided by the owner the same day: the network is built (§2.5), remote access
-  as point-to-site VPN with grouped client networks. This is a thinking phase about the product: what a person should be able to do, see
-  and feel. Technical prerequisites (persistence, sign-in, framework work) are left out on purpose; they follow from the
-  features the owner picks.
+  as point-to-site VPN with grouped client networks; P-10 decided the same day: identity (E-24, §2.6), all three parts.
+  This is a thinking phase about the product: what a person should be able to do, see and feel. Technical
+  prerequisites (persistence, sign-in, framework work) are left out on purpose; they follow from the features the owner
+  picks.
 * Asked by the owner (2026-12-12): "what we need to easily manage a landscape, so that the tool is helpful for operations,
   planning and reviewing", meaning "from the final user experience, what the tool should do feature-wise".
 
@@ -145,6 +146,41 @@ expose?" becomes one list, and the impact page shows when an affected path start
 * modelling the real firewall rule base, routing or IP address management (IPAM): tools like NetBox or the firewall's
   own manager do that better. Atlas links to them (E-3) and may import from them (E-17).
 
+### 2.6 The application at the centre
+
+The owner (2026-12-12): "at the end of the day we run applications, so everything we do should support those". Every
+part of the model (hosts, network, accounts, certificates, vendors) exists because an application needs it. So the
+question for each gap is: what does someone need to know to **run, change or answer for an application**? Read against
+the model **[verified by reading `catalogue/model/*.tarol`]**:
+
+| An application needs… | The model today | Gap |
+|---|---|---|
+| people to sign in to it | nothing: `Link.authentication` covers machine-to-machine calls, `Account.directory` is a free-text name | **E-24 identity** |
+| to run somewhere | components on hosts, hosts in segments at sites | — (built) |
+| to talk to others | links, interfaces, exposure, required openings | — (built) |
+| technical identities and secrets | accounts, certificates | the directory is text, not an identity provider (E-24) |
+| its data protected | C/I/A per system and component | **E-25 data**: what data it holds (personal data, special categories), where it is stored, retention |
+| to survive a failure | availability need only | **E-26 continuity**: RTO and RPO, backup (what, where, how often, last restore test), the DR site (a site from §2.5), redundancy |
+| to be watched | documentation links on systems | **E-27 operations**: monitoring, logging/SIEM, alerting, on-call, support hours, who patches what |
+| more than one copy | nothing: the landscape is production only | **E-28 environments**: production, staging, test, development per system, with their own components, hosts and links |
+| to be paid for and allowed | vendor contracts | **E-29 licences and cost**: licences (kind, count, renewal), running cost per system |
+| to serve the business | the system's owner and description | **E-30 business capabilities and processes**: what the business does with it, how many users, who they are (staff, customers, partners) |
+
+**E-24 Identity providers and how people sign in** (asked by the owner).
+* An **identity provider** is its own item: Active Directory (forest or domain), Entra ID (tenant), another IdP
+  (Keycloak, Okta, Zitadel, ADFS), or the application's own user store. Each has its kind, owner, the site or cloud it
+  runs in, whether it enforces MFA, and how it is federated with others (Entra connected to AD, an IdP trusting Entra).
+* A system says **how its users sign in**: which identity provider, the protocol (OIDC, SAML, Kerberos/Windows
+  integrated, LDAP bind, a local password), whether there is single sign-on and MFA, how users get there
+  (provisioning: SCIM, AD groups, by hand), and who its users are (staff, customers, partners). The application's own
+  user store is an identity provider of kind "local", so "which applications still have their own passwords?" is one
+  list.
+* Accounts (D-15) name their identity provider instead of a text directory, so "all service accounts in AD forest
+  corp" and "everything that breaks if Entra is down" are answers, not searches.
+* The impact page (E-1) works for an identity provider: "AD corp down: 14 systems can't sign users in, 22 service
+  accounts fail".
+* A client network's MFA (E-21a) names the identity provider that enforces it.
+
 ### 2.4 Everyday ease
 
 **E-15 Edit where you look.** Change a field right in a list row or on the detail page, without a separate form. Bulk
@@ -194,6 +230,13 @@ Not every feature is equal. Value for each kind of user, against the effort felt
 | E-22 required openings | ● | | ●●● | ●●● | | M |
 | E-23 exposure | ● | | ● | ●●● | ● | S |
 | E-21a point-to-site VPN, client networks | ● | | ● | ●●● | | M |
+| E-24 identity providers, sign-in | ●●● | ●● | ●● | ●●● | ● | M |
+| E-25 data held | | ●● | ● | ●●● | ● | M |
+| E-26 continuity (RTO/RPO, backup, DR) | ●●● | ●● | ● | ●●● | ●● | M |
+| E-27 operations (monitoring, patching, support) | ●●● | ●● | | ● | | S–M |
+| E-28 environments | ●● | ● | ●●● | ● | | L |
+| E-29 licences and cost | | ● | ● | | ●●● | M |
+| E-30 capabilities, processes, users | | ● | ●● | ●● | ●●● | M |
 
 ## 4. Proposed order
 
@@ -226,4 +269,6 @@ Each feature is built like the hosts feature: one or two PRs, merged when green,
 | P-6 | Review campaigns (E-11) | per system / also hosts, accounts, vendors, certificates | per system first |
 | P-7 | Spreadsheet import (E-17) | yes, early / later / no | early, if a real landscape is to be loaded soon |
 | P-9 | How much network | **decided (owner, 2026-12-12): build it**: sites and site connections (E-20), segments and the network view (E-21), point-to-site VPN with client networks (E-21a), exposure (E-23), required openings (E-22); no firewall rule base, routing or IPAM | |
+| P-10 | Identity (E-24) | **decided (owner, 2026-12-12): all three**: identity providers, how users sign in to each system, accounts and client networks tied to their provider | |
+| P-11 | Which other application needs first (E-25 … E-30) | data / continuity / operations / environments / licences and cost / capabilities and processes | continuity and operations first (they serve the operator), then data; environments last (largest, it multiplies the model) |
 | P-8 | Anything missing from this list that the tool must do? | | |
