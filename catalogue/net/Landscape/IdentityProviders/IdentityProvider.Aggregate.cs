@@ -67,11 +67,15 @@ public partial class IdentityProvider : AggregateRoot<IdentityProvider>
         return Raise(new FederationSet(syncedFrom, trusts));
     }
 
-    /// <summary>The provider is switched off; it is history.</summary>
-    public Result RetireIdentityProvider()
+    /// <summary>
+    /// The provider is switched off; it is history. Refused while an active sign-in goes through it (D-30; counted in the
+    /// SignIns list, like CloseSite's count, so one added a moment ago may be missed): remove or move those first.
+    /// </summary>
+    public Result RetireIdentityProvider(long signInsCount)
     {
         if (State is IdentityProviderState.Retired) return Error.Conflict(IdentityProviderErrors.IdentityProviderRetired);
         if (State.RequireTransitionTo(IdentityProviderState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (signInsCount > 0) return Error.Conflict(IdentityProviderErrors.SignInsThrough);
         return Raise(new Retired());
     }
 }

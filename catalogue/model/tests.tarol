@@ -727,3 +727,74 @@ test IdentityProviderFederation {
   when SetIdentityProviderFederation { syncedFrom <- [] trusts <- [entra] } on customers by erik
   then emits FederationSet
 }
+
+/// A system has as many ways in as it has: staff through Entra ID, customers through a store of its own (D-30).
+test SystemHasTwoWaysIn {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- High } by erik -> shop
+  given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
+  given RegisterIdentityProvider { name <- "Shop customers" kind <- Local cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> own
+  given AddSignIn { system <- shop identityProvider <- entra users <- Staff protocol <- Oidc sso <- true mfa <- false provisioning <- DirectoryGroups } by erik
+  when AddSignIn { system <- shop identityProvider <- own users <- Customers protocol <- LocalPassword sso <- false mfa <- false provisioning <- SelfService } by erik
+  then emits SignIn.Added { users <- Customers  protocol <- LocalPassword }
+}
+
+/// One way in per system, provider and users until it is removed; a removed one is frozen (D-30, D-13).
+test SignInIsUniqueUntilRemoved {
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- High } by erik -> crm
+  given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
+  given AddSignIn { system <- crm identityProvider <- entra users <- Staff protocol <- Saml sso <- true mfa <- false } by erik -> old
+  when AddSignIn { system <- crm identityProvider <- entra users <- Staff protocol <- Oidc sso <- true mfa <- true } by erik
+  then error SignInExists
+  when AddSignIn { system <- crm identityProvider <- entra users <- Partners protocol <- Saml sso <- false mfa <- true } by erik
+  then ok
+  given RemoveSignIn on old by erik
+  when ChangeSignIn { protocol <- Oidc sso <- true mfa <- true } on old by erik
+  then error SignInRemoved
+  when AddSignIn { system <- crm identityProvider <- entra users <- Staff protocol <- Oidc sso <- true mfa <- true } by erik
+  then ok
+}
+
+/// A local password is checked by an application's own user store, when the sign-in is added and when it is changed (D-30).
+test LocalPasswordOnlyWithOwnStore {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High } by erik -> erp
+  given RegisterIdentityProvider { name <- "AD corp" kind <- ActiveDirectory cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> ad
+  given RegisterIdentityProvider { name <- "ERP users" kind <- Local cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> own
+  when AddSignIn { system <- erp identityProvider <- ad users <- Staff protocol <- LocalPassword sso <- false mfa <- false } by erik
+  then error PasswordNotLocal
+  given AddSignIn { system <- erp identityProvider <- ad users <- Staff protocol <- Kerberos sso <- true mfa <- false } by erik -> staff
+  when ChangeSignIn { protocol <- LocalPassword sso <- false mfa <- false } on staff by erik
+  then error PasswordNotLocal
+  when AddSignIn { system <- erp identityProvider <- own users <- Partners protocol <- LocalPassword sso <- false mfa <- false } by erik
+  then ok
+}
+
+/// No new way in to a retired system (D-30). (RetireSystem asks the Components list, RetireIdentityProvider
+/// the SignIns list, and a test projects one, so the retired provider has a test of its own.)
+test NoSignInToRetiredSystem {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> old
+  given RetireSystem on old by erik
+  given RegisterIdentityProvider { name <- "AD corp" kind <- ActiveDirectory cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> ad
+  when AddSignIn { system <- old identityProvider <- ad users <- Staff protocol <- Kerberos sso <- true mfa <- false } by erik
+  then error SignIn.SystemRetired
+}
+
+/// No new way in through a retired provider (D-30).
+test NoSignInThroughRetiredProvider {
+  given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> portal
+  given RegisterIdentityProvider { name <- "Old ADFS" kind <- OtherIdp cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> adfs
+  given RetireIdentityProvider on adfs by erik
+  when AddSignIn { system <- portal identityProvider <- adfs users <- Staff protocol <- Saml sso <- true mfa <- false } by erik
+  then error ProviderRetired
+}
+
+/// A provider is not retired while an active sign-in goes through it: refused, not reported (D-30, D-22).
+test ProviderKeptWhileSystemsSignInThroughIt {
+  given PlanSystem { name <- "Portal" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik -> portal
+  given RegisterIdentityProvider { name <- "Old ADFS" kind <- OtherIdp cloud <- false mfa <- false syncedFrom <- [] trusts <- [] } by erik -> adfs
+  given AddSignIn { system <- portal identityProvider <- adfs users <- Staff protocol <- Saml sso <- true mfa <- false } by erik -> way
+  when RetireIdentityProvider on adfs by erik
+  then error SignInsThrough
+  given RemoveSignIn on way by erik
+  when RetireIdentityProvider on adfs by erik
+  then state Retired of adfs
+}

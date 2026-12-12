@@ -730,6 +730,69 @@ export const screens = [
     }
   },
   {
+    name: "SignInsScreen",
+    context: "Landscape",
+    route: "/sign-ins",
+    title: "screen.SignInsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "SignIns",
+        request: "signIns",
+        aggregate: "SignIn",
+        route: "/sign-ins",
+        tabs: [
+          {
+            key: "local",
+            label: "tab.SignInsScreen.local",
+            query: {
+              local: true,
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SignInDetails",
+        request: "signInDetails",
+        aggregate: "SignIn",
+        route: "/sign-ins/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddSignIn",
+        request: "addSignIn",
+        label: "command.AddSignIn",
+        aggregate: "SignIn",
+        kind: "create"
+      },
+      {
+        operation: "ChangeSignIn",
+        request: "changeSignIn",
+        label: "command.ChangeSignIn",
+        aggregate: "SignIn",
+        kind: "change"
+      },
+      {
+        operation: "RemoveSignIn",
+        request: "removeSignIn",
+        label: "command.RemoveSignIn",
+        aggregate: "SignIn",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Identity"
+    }
+  },
+  {
     name: "SitesScreen",
     context: "Landscape",
     route: "/sites",
@@ -1418,6 +1481,11 @@ export const reads = {
     },
     related: [
       {
+        request: "signIns",
+        column: "identityProvider",
+        label: "related.IdentityProviderDetails.SignIns"
+      },
+      {
         request: "identityProviders",
         column: "syncedFrom",
         label: "related.IdentityProviderDetails.IdentityProviders.syncedFrom"
@@ -1588,6 +1656,39 @@ export const reads = {
       siteName: "site"
     }
   },
+  signInDetails: {
+    kind: "view",
+    aggregate: "SignIn",
+    references: {
+      identityProvider: "IdentityProvider",
+      system: "SoftwareSystem"
+    }
+  },
+  signIns: {
+    kind: "list",
+    aggregate: "SignIn",
+    columns: [
+      "system",
+      "systemName",
+      "identityProvider",
+      "identityProviderName",
+      "users",
+      "protocol",
+      "sso",
+      "mfa",
+      "provisioning",
+      "local",
+      "state"
+    ],
+    references: {
+      identityProvider: "IdentityProvider",
+      system: "SoftwareSystem"
+    },
+    copies: {
+      identityProviderName: "identityProvider",
+      systemName: "system"
+    }
+  },
   siteConnectionDetails: {
     kind: "view",
     aggregate: "SiteConnection",
@@ -1684,7 +1785,14 @@ export const reads = {
     references: {
       supportBy: "Vendor",
       vendor: "Vendor"
-    }
+    },
+    related: [
+      {
+        request: "signIns",
+        column: "system",
+        label: "related.SystemDetails.SignIns"
+      }
+    ]
   },
   systems: {
     kind: "list",
@@ -1805,6 +1913,10 @@ export const pickers = {
     list: "segments",
     label: "name"
   },
+  SignIn: {
+    list: "signIns",
+    label: "systemName"
+  },
   Site: {
     list: "sites",
     label: "name"
@@ -1837,6 +1949,9 @@ export const hints = {
   addSegment: {
     description: "multiline"
   },
+  addSignIn: {
+    description: "multiline"
+  },
   addSiteConnection: {
     description: "multiline"
   },
@@ -1856,6 +1971,9 @@ export const hints = {
     description: "multiline"
   },
   changeSegment: {
+    description: "multiline"
+  },
+  changeSignIn: {
     description: "multiline"
   },
   changeSite: {

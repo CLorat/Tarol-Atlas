@@ -77,6 +77,7 @@ aggregate IdentityProvider {
   frozen in Retired raises IdentityProviderRetired
   error NameTaken conflict en "Another identity provider has this name." de "Ein anderer Identitätsanbieter hat diesen Namen."
   error IdentityProviderRetired conflict en "The identity provider is retired; it can't be changed." de "Der Identitätsanbieter ist abgelöst und kann nicht mehr geändert werden."
+  error SignInsThrough conflict en "Systems still sign their users in through this provider; remove those sign-ins first." de "Systeme melden ihre Benutzer noch über diesen Anbieter an; bitte diese Anmeldungen zuerst entfernen."
   error CloudAtSite invalid en "A cloud service runs at no site of the landscape; clear the site or the cloud mark." de "Ein Cloud-Dienst läuft an keinem Standort der Landschaft; bitte den Standort oder die Cloud-Markierung entfernen."
 }
 
@@ -128,15 +129,18 @@ command SetIdentityProviderFederation on IdentityProvider {
   emits FederationSet from input
 }
 
-/// The provider is switched off; it is history.
+/// The provider is switched off; it is history. Refused while an active sign-in goes through it (D-30; counted in the
+/// SignIns list, like CloseSite's count, so one added a moment ago may be missed): remove or move those first.
 command RetireIdentityProvider on IdentityProvider {
   transitions Active -> Retired
+  guard noActiveSignIns: not any(SignIns where identityProvider == this and state == Active) raises SignInsThrough
   emits Retired { }
 }
 
 view IdentityProviderDetails of IdentityProvider {
   shows all
   title name
+  related SignIns by identityProvider en "Systems signing in through it" de "Systeme, die darüber anmelden"
   related IdentityProviders by syncedFrom en "Take their users from it" de "Übernehmen ihre Benutzer von ihm"
   related IdentityProviders by trusts en "Trust it" de "Vertrauen ihm"
 }

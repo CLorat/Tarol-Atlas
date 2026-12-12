@@ -27,6 +27,9 @@ export const access = {
   addSegment: {
     editor: "always"
   },
+  addSignIn: {
+    editor: "always"
+  },
   addSiteConnection: {
     editor: "always"
   },
@@ -75,6 +78,9 @@ export const access = {
     editor: "always"
   },
   changeSegment: {
+    editor: "always"
+  },
+  changeSignIn: {
     editor: "always"
   },
   changeSite: {
@@ -232,6 +238,9 @@ export const access = {
   removeMajor: {
     editor: "always"
   },
+  removeSignIn: {
+    editor: "always"
+  },
   renameAccount: {
     editor: "always"
   },
@@ -325,6 +334,14 @@ export const access = {
     editor: "always"
   },
   setVendorContract: {
+    editor: "always"
+  },
+  signInDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  signIns: {
+    viewer: "always",
     editor: "always"
   },
   siteConnectionDetails: {
