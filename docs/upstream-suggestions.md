@@ -262,6 +262,13 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     **Done in 0.1.0-preview.25** (step 24): `ListQuery` in ListScreen's `query` snippet, bound to the same `chosen` and
     `search` as the chips; it completes names and values and names what it can't read. The catalogue's lists use it (M3).
 
+30. **The default reference picker offers rows the command refuses, named by one column.** AssignComponentHost's `host`
+    lists every host by name, the decommissioned `intranet-01` too, which the model then refuses
+    (`Component.HostDecommissioned`) [verified] (0.1.0-preview.25, the running catalogue). The catalogue writes its own
+    picker (`HostPicker.svelte`: active hosts only, named with kind and operating system), as it did for interfaces
+    (`InterfacePicker.svelte`). Suggestion: a reference input's picker takes a row filter (from the model: the guard's
+    `Host.state == Host.Active`, or `pick … where state = Active`) and a label of several columns.
+
 ## Tarol-Language
 
 1. **A guard can't read an optional reference's state.** `reads Host at input.host` with `host: Host?` checks that the id
