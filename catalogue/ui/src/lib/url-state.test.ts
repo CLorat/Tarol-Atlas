@@ -43,6 +43,7 @@ const snapshot: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    retentions: [],
     segments: [],
     hosts: [],
 };

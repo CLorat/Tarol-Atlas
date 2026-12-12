@@ -14,6 +14,7 @@
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
     import { systemContext, type Connection } from './map/context';
     import SystemContext from './map/SystemContext.svelte';
+    import { periodText, retentionRows } from './retention';
     import { componentRows, needRank, type HeldData, type Need, type Objective, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
     import { noSignIn, systemSignIns } from './identity';
@@ -92,6 +93,8 @@
               ? objective(o.objective)
               : t('recovery.from', { objective: objective(o.objective), system: o.system });
     // the data a component holds (D-35), with the systems it comes from when they are not only its own
+    // how long it keeps each category it holds (D-37), or none recorded
+    const kept = $derived(retentionRows(snapshot).filter((r) => r.systemId === id));
     const regimeNames = $derived(new Map(snapshot.regimes.map((r) => [r.id, r.name])));
     const dataText = (held: readonly HeldData[]): string =>
         held
@@ -176,6 +179,30 @@
                     {d.regimes.map((r) => regimeNames.get(r) ?? r).join(', ') || t('data.none')}
                 </dd>
             </dl>
+
+            {#if kept.length > 0}
+                <h3>{t('detail.retention')}</h3>
+                <table class="retention">
+                    <thead>
+                        <tr>
+                            <th scope="col">{t('col.dataCategory')}</th>
+                            <th scope="col">{t('col.retention')}</th>
+                            <th scope="col">{t('col.retentionBasis')}</th>
+                            <th scope="col">{t('col.deletion')}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {#each kept as r (r.id)}
+                            <tr>
+                                <th scope="row">{t(`enum.DataCategory.${r.category}`)}</th>
+                                <td class:missing={!r.retention && r.personal}>{periodText(t, r.retention)}</td>
+                                <td>{r.retention?.basis ?? ''}</td>
+                                <td>{r.retention ? t(`enum.Deletion.${r.retention.deletion}`) : ''}</td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            {/if}
 
             <h2>{t('detail.components')}</h2>
             <table class="components">
@@ -427,6 +454,14 @@
     }
     .lowered {
         text-decoration: underline dotted;
+    }
+    /* personal data without a recorded retention (D-37): shown, not reported */
+    .missing {
+        color: var(--t-color-warning);
+    }
+    h3 {
+        font-size: var(--t-text-md);
+        margin-block: var(--t-space-3) var(--t-space-2);
     }
     .state-Retired {
         color: var(--t-color-fg-muted);

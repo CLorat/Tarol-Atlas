@@ -35,6 +35,7 @@ const snapshot: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    retentions: [],
     segments: [],
     hosts: [
         host('app-01', ['ubuntu', '24.04']),
