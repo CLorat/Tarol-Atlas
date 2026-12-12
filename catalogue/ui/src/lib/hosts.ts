@@ -1,8 +1,16 @@
 // Hosts (D-23): the rows of the Hosts list, computed over the snapshot like the other lists (landscape.ts says why): the
 // operating system with its major's end of support, and the active components on a host with their systems. Pure
 // functions, unit-tested in hosts.test.ts.
-import type { HostKind, HostState } from './api';
-import { componentRows, recoveryRank, support, type Objective, type Snapshot, type Support } from './landscape';
+import type { EnvironmentKind, HostKind, HostState } from './api';
+import {
+    componentRows,
+    environmentOrder,
+    recoveryRank,
+    support,
+    type Objective,
+    type Snapshot,
+    type Support,
+} from './landscape';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort(byText);
@@ -31,6 +39,8 @@ export interface HostRow {
     /** Their systems, sorted, and their ids (for "Show on map"). */
     readonly systems: readonly string[];
     readonly systemIds: readonly string[];
+    /** The environments of those systems (D-34), production first; more than one: a host shared across environments. */
+    readonly environments: readonly EnvironmentKind[];
     /** The strictest RTO of its active components (D-30): when the host is down, everything on it is; null without one. */
     readonly rto: HostObjective | null;
 }
@@ -47,8 +57,10 @@ export function hostRows(s: Snapshot, today: string): HostRow[] {
     const sites = new Map(s.sites.map((x) => [x.id, x.name]));
     const segments = new Map(s.segments.map((x) => [x.id, x.name]));
     const rows = componentRows(s);
+    const environmentOf = new Map(s.systems.map((x) => [x.id, x.environment]));
     return s.hosts.map((h) => {
         const on = s.components.filter((c) => c.host === h.id && c.state === 'Active');
+        const environments = new Set(on.map((c) => environmentOf.get(c.system) ?? 'Production'));
         // the strictest first; on a tie the component first by its label, so the row is the same on every load
         const strictest = rows
             .filter((r) => r.hostId === h.id && r.state === 'Active' && r.recovery.rto !== null)
@@ -77,6 +89,7 @@ export function hostRows(s: Snapshot, today: string): HostRow[] {
             components: sorted(on.map((c) => `${systems.get(c.system) ?? c.system}/${c.name}`)),
             systems: sorted(on.map((c) => systems.get(c.system) ?? c.system)),
             systemIds: sorted(on.map((c) => c.system)),
+            environments: environmentOrder.filter((e) => environments.has(e)),
             rto:
                 strictest?.recovery.rto != null
                     ? { ...strictest.recovery.rto, component: `${strictest.system}/${strictest.name}` }

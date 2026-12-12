@@ -116,6 +116,7 @@
     <DetailLayout query={details} title={(d: SystemDetails) => d.name}>
         {#snippet meta(d: SystemDetails)}
             <span class="state state-{d.state}">{t(`state.SoftwareSystem.${d.state}`)}</span>
+            <span class="sep environment">{t('col.environment')}: {t(`enum.EnvironmentKind.${d.environment}`)}</span>
             {#if d.owner}<span class="sep">{t('detail.owner')}: {d.owner}</span>{/if}
         {/snippet}
         {#snippet actions()}

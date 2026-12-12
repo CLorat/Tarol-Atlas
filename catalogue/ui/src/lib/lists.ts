@@ -2,6 +2,7 @@
 import type { Translate } from '@clorat/tarol-design';
 import {
     componentRows,
+    environmentOrder,
     majorRows,
     recoveryOrder,
     recoveryRank,
@@ -18,7 +19,7 @@ import {
     type Support,
     type SystemRow,
 } from './landscape';
-import type { LinksRow, ProtectionNeed, RecoveryObjective } from './api';
+import type { EnvironmentKind, LinksRow, ProtectionNeed, RecoveryObjective } from './api';
 import {
     accountRows,
     certificateRows,
@@ -87,6 +88,9 @@ export interface LinkRow extends LinksRow {
     readonly sourceSystemId: string;
     /** The segments it crosses (D-25); absent when an end sits in no known segment. */
     readonly crossing: LinkCrossing | undefined;
+    /** The environments of its ends' systems (D-34); they differ where a link crosses environments. */
+    readonly sourceEnvironment: EnvironmentKind;
+    readonly targetEnvironment: EnvironmentKind;
 }
 
 /** The lists. */
@@ -116,8 +120,17 @@ export interface RemoteStoreRow extends StoreRow {
 /** The links: the names of both ends are the list's copied columns (sourceSystem, sourceName, …: Tarol-Language D-34). */
 export function linkRows(s: Snapshot): LinkRow[] {
     const systemOf = new Map(s.components.map((c) => [c.id, c.system]));
+    const environmentOf = new Map(s.systems.map((x) => [x.id, x.environment]));
+    const environment = (component: string): EnvironmentKind =>
+        environmentOf.get(systemOf.get(component) ?? '') ?? 'Production';
     const crossings = linkCrossings(s);
-    return s.links.map((l) => ({ ...l, sourceSystemId: systemOf.get(l.source) ?? '', crossing: crossings.get(l.id) }));
+    return s.links.map((l) => ({
+        ...l,
+        sourceSystemId: systemOf.get(l.source) ?? '',
+        crossing: crossings.get(l.id),
+        sourceEnvironment: environment(l.source),
+        targetEnvironment: environment(l.target),
+    }));
 }
 
 /** The lists with the app's texts; `today` (ISO date) decides a major's support. */
@@ -189,6 +202,21 @@ export function definitions(t: Translate, today: string): Lists {
             values: (r) => sortedUnique([r.recovery.rto, r.recovery.rpo].flatMap((o) => (o ? [o.system] : []))),
         },
     ];
+    // the environment (D-34): production first, as a column and as a filter whose choices keep that order
+    const environmentText = (e: string): string => t(`enum.EnvironmentKind.${e}`);
+    const environmentOptions = environmentOrder.map((value) => ({ value, label: environmentText(value) }));
+    const environmentColumn = <R>(get: (r: R) => EnvironmentKind): TableColumn<R> => ({
+        key: 'environment',
+        header: t('col.environment'),
+        text: (r) => environmentText(get(r)),
+        sortBy: (r) => environmentOrder.indexOf(get(r)),
+    });
+    const environmentFilter = <R>(get: (r: R) => readonly EnvironmentKind[]): TableFilter<R> => ({
+        key: 'environment',
+        label: t('col.environment'),
+        values: (r) => [...get(r)],
+        options: environmentOptions,
+    });
     const kind = (k: string): string => t(`enum.ComponentKind.${k}`);
     // a component's need: the effective value, marked when its own assessment set it (D-9, D-10)
     interface Protected {
@@ -251,6 +279,7 @@ export function definitions(t: Translate, today: string): Lists {
                 href: (r) => `#/systems/${r.id}`,
             },
             { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            environmentColumn<SystemRow>((r) => r.environment),
             needColumn<SystemRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
             needColumn<SystemRow>('integrity', t('col.integrity'), (r) => r.integrity),
             needColumn<SystemRow>('availability', t('col.availability'), (r) => r.availability),
@@ -274,6 +303,7 @@ export function definitions(t: Translate, today: string): Lists {
             { key: 'frameworks', header: t('col.frameworks'), text: (r) => list(r.frameworks), wrap: true },
         ],
         filters: [
+            environmentFilter<SystemRow>((r) => [r.environment]),
             needFilter<SystemRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
             needFilter<SystemRow>('integrity', t('col.integrity'), (r) => r.integrity),
             needFilter<SystemRow>('availability', t('col.availability'), (r) => r.availability),
@@ -313,6 +343,7 @@ export function definitions(t: Translate, today: string): Lists {
                 href: (r) => `#/components/${r.id}`,
             },
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
+            environmentColumn<ComponentRow>((r) => r.environment),
             {
                 key: 'host',
                 header: t('col.host'),
@@ -350,6 +381,7 @@ export function definitions(t: Translate, today: string): Lists {
         ],
         filters: [
             { key: 'system', label: t('col.system'), values: (r) => [r.system] },
+            environmentFilter<ComponentRow>((r) => [r.environment]),
             { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: kind },
             // a component without a host is found too: "(none)"
             {
@@ -543,6 +575,18 @@ export function definitions(t: Translate, today: string): Lists {
                         : '99',
                 wrap: true,
             },
+            // a link between environments (a test system calling production): shown, never reported (D-22, D-34)
+            {
+                key: 'environments',
+                header: t('col.environments'),
+                text: (r) =>
+                    r.sourceEnvironment === r.targetEnvironment
+                        ? environmentText(r.sourceEnvironment)
+                        : `${environmentText(r.sourceEnvironment)} → ${environmentText(r.targetEnvironment)}`,
+                sortBy: (r) =>
+                    `${r.sourceEnvironment === r.targetEnvironment ? 1 : 0} ${String(environmentOrder.indexOf(r.sourceEnvironment))}${String(environmentOrder.indexOf(r.targetEnvironment))}`,
+                tone: (r) => (r.sourceEnvironment !== r.targetEnvironment ? 'warn' : undefined),
+            },
             { key: 'purpose', header: t('col.purpose'), text: (r) => r.purpose ?? '', wrap: true },
             {
                 key: 'state',
@@ -561,6 +605,16 @@ export function definitions(t: Translate, today: string): Lists {
                 textOf: (v) => t(`crossing.${v}`),
             },
             { key: 'targetSystem', label: t('col.targetSystem'), values: (r) => [r.targetSystem ?? ''] },
+            environmentFilter<LinkRow>((r) => [r.sourceEnvironment, r.targetEnvironment]),
+            {
+                key: 'acrossEnvironments',
+                label: t('col.acrossEnvironments'),
+                values: (r) => [r.sourceEnvironment === r.targetEnvironment ? 'no' : 'yes'],
+                options: [
+                    { value: 'yes', label: t('environment.across') },
+                    { value: 'no', label: t('environment.within') },
+                ],
+            },
             {
                 key: 'transport',
                 label: t('col.transport'),
@@ -811,6 +865,14 @@ export function definitions(t: Translate, today: string): Lists {
             },
             { key: 'components', header: t('col.runs'), text: (r) => list(r.components), wrap: true },
             { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            // the environments of what runs on it (D-34); a host shared by production and test shows both
+            {
+                key: 'environment',
+                header: t('col.environment'),
+                text: (r) => list(r.environments.map(environmentText)),
+                sortBy: (r) => r.environments.map((e) => environmentOrder.indexOf(e)).join(''),
+                tone: (r) => (r.environments.length > 1 ? 'warn' : undefined),
+            },
             // when the host is down, everything on it is: the strictest RTO of what runs on it, and what needs it (D-30)
             {
                 ...objectiveColumn<HostRow>('rto', t('col.strictestRto'), (r) => r.rto?.objective ?? null),
@@ -853,6 +915,7 @@ export function definitions(t: Translate, today: string): Lists {
                 textOf: (v) => t(`support.${v}`),
             },
             { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            environmentFilter<HostRow>((r) => r.environments),
             objectiveFilter<HostRow>('rto', t('col.strictestRto'), (r) => r.rto?.objective ?? null),
             {
                 key: 'site',

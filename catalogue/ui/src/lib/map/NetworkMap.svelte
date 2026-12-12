@@ -7,8 +7,8 @@
   its segment's or its components' names); a selected host opens its page.
 -->
 <script lang="ts">
-    import { Button, TextField, type Translate } from '@clorat/tarol-design';
-    import type { Snapshot } from '../landscape';
+    import { Button, Select, TextField, type Translate } from '@clorat/tarol-design';
+    import { environmentOrder, type Snapshot } from '../landscape';
     import { trustLevels } from '../network';
     import type { CanvasApi } from './elk-layout';
     import { LayoutRunner } from './layout-runner.svelte';
@@ -22,7 +22,14 @@
     }
     const { snapshot, t }: Props = $props();
 
-    const graph = $derived(networkGraph(snapshot));
+    // only one environment's hosts (D-34): "show me only production"
+    let environment = $state<string>('all');
+    const graph = $derived(
+        networkGraph(
+            snapshot,
+            environmentOrder.find((e) => e === environment),
+        ),
+    );
     const look = $derived(networkLook(graph, t));
     let search = $state<string | null>('');
     let selected = $state<string | undefined>(undefined);
@@ -62,6 +69,14 @@
     <p class="hint">{t('network.hint')}</p>
 
     <div class="toolbar">
+        <Select
+            label={t('col.environment')}
+            options={[
+                { value: 'all', label: t('environment.all') },
+                ...environmentOrder.map((e) => ({ value: e, label: t(`enum.EnvironmentKind.${e}`) })),
+            ]}
+            bind:value={environment}
+        />
         <TextField label={t('map.search')} type="search" bind:value={search} />
         <div class="buttons">
             <Button variant="secondary" onclick={() => canvas?.zoom(0.8)}>{t('map.zoomOut')}</Button>

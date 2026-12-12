@@ -5,7 +5,7 @@
 // are not drawn. A client network (D-26) is an area of its own, first, with one box for its clients and an arrow to each
 // segment it may reach and to the hosts of each system it may reach. Pure and deterministic.
 import type { Translate } from '@clorat/tarol-design';
-import type { Exposure, HostKind, LinkKind, TrustLevel } from '../api';
+import type { EnvironmentKind, Exposure, HostKind, LinkKind, TrustLevel } from '../api';
 import type { Snapshot } from '../landscape';
 import { trustRank, type Crossing } from '../network';
 import type { CanvasGraph, Look } from './canvas';
@@ -64,19 +64,29 @@ export interface NetworkGraph extends CanvasGraph {
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 
-/** The network view of the landscape. */
-export function networkGraph(s: Snapshot): NetworkGraph {
+/**
+ * The network view of the landscape; with an environment (D-34), only the hosts that run an active component of a system
+ * of it, those components and the links between them.
+ */
+export function networkGraph(s: Snapshot, environment?: EnvironmentKind): NetworkGraph {
     const systems = new Map(s.systems.map((x) => [x.id, x.name]));
+    const environmentOf = new Map(s.systems.map((x) => [x.id, x.environment]));
+    const inEnvironment = (system: string): boolean => !environment || environmentOf.get(system) === environment;
     const segments = s.segments.filter((x) => x.state === 'Active');
     const segmentIds = new Set(segments.map((x) => x.id));
-    const hosts = s.hosts.filter((h) => h.state === 'Active');
+    const hosts = s.hosts.filter(
+        (h) =>
+            h.state === 'Active' &&
+            (!environment ||
+                s.components.some((c) => c.state === 'Active' && c.host === h.id && inEnvironment(c.system))),
+    );
     const hostOf = new Map(hosts.map((h) => [h.id, h]));
     const segmentOfHost = (h: { readonly segment: string | null }): string =>
         h.segment && segmentIds.has(h.segment) ? h.segment : NO_SEGMENT;
     // each active component on an active host: its label and its host
     const placed = new Map(
         s.components
-            .filter((c) => c.state === 'Active' && c.host && hostOf.has(c.host))
+            .filter((c) => c.state === 'Active' && c.host && hostOf.has(c.host) && inEnvironment(c.system))
             .map((c) => [c.id, { host: c.host ?? '', label: `${systems.get(c.system) ?? c.system}/${c.name}` }]),
     );
     // the widest exposure on each host: an active interface of an active component on it

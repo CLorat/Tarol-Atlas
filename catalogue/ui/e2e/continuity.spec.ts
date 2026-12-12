@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { choose, queryBar } from './filters';
 
 // Continuity (D-30) on the seeded example landscape: every live system has an RTO and an RPO, from 1 h (Webshop, CRM,
-// Integration Platform) to 1 week (Reporting); the retired intranet has none. The tests run in order on one server; what
+// Integration Platform) to 1 week (Reporting); the retired intranet and the test and development systems have none. The tests run in order on one server; what
 // one changes it changes back.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const column = async (page: Page, index: number): Promise<string[]> =>
@@ -14,8 +14,9 @@ test('systems: RTO and RPO as columns and filters, strictest first', async ({ pa
     await choose(page, 'RTO', '1 h');
     expect(await column(page, 1)).toEqual(['CRM', 'Integration Platform', 'Webshop']);
     await expect(queryBar(page)).toHaveValue('rto:1-h');
+    // the retired intranet, and the test and development systems (D-34), have none
     await choose(page, 'RTO', '(none)');
-    expect(await column(page, 1)).toEqual(['Legacy Intranet']);
+    expect(await column(page, 1)).toEqual(['CRM Test', 'Legacy Intranet', 'Reporting Dev', 'Webshop Test']);
     await choose(page, 'RTO', 'All');
     await choose(page, 'RPO', '1 day');
     expect(await column(page, 1)).toEqual(['Document Archive', 'Reporting']);
@@ -24,8 +25,8 @@ test('systems: RTO and RPO as columns and filters, strictest first', async ({ pa
     await page.getByRole('columnheader', { name: /^RTO/ }).getByRole('button').click();
     const sorted = await column(page, 1);
     expect(sorted.slice(0, 3).sort()).toEqual(['CRM', 'Integration Platform', 'Webshop']);
-    expect(sorted.at(-2)).toBe('Reporting');
-    expect(sorted.at(-1)).toBe('Legacy Intranet');
+    expect(sorted.at(-5)).toBe('Reporting');
+    expect(sorted.slice(-4).sort()).toEqual(['CRM Test', 'Legacy Intranet', 'Reporting Dev', 'Webshop Test']);
 });
 
 test('components: the strictest objective of every system that uses it, and the system it comes from', async ({
@@ -47,14 +48,14 @@ test("hosts: a host's strictest RTO, and the component that needs it", async ({ 
     await expect(row(page, 'arch-fra1-01')).toContainText('3 days (Document Archive/archive-db)');
     await choose(page, 'Strictest RTO', '4 h');
     expect(await column(page, 1)).toEqual(['erp-fra1-01', 'ora-fra1-01', 'wms-ham-01']);
-    // a decommissioned host runs nothing
+    // a decommissioned host runs nothing; the test and development hosts run systems without objectives (D-34)
     await choose(page, 'Strictest RTO', '(none)');
-    expect(await column(page, 1)).toEqual(['intranet-01']);
+    expect(await column(page, 1)).toEqual(['dev-fra1-01', 'intranet-01', 'test-fra1-01']);
 });
 
 test("a system's objectives are set on its page and its components follow", async ({ page }) => {
     await page.goto('/#/systems');
-    await page.getByRole('link', { name: 'Reporting' }).click();
+    await page.getByRole('link', { name: 'Reporting', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Reporting', level: 1 })).toBeVisible();
     const objectives = page.locator('dl').filter({ hasText: 'Recovery time (RTO)' });
     await expect(objectives).toContainText('1 week');

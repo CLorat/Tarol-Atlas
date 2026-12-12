@@ -11,7 +11,7 @@
     import { getScreenContext, listRows } from '@clorat/tarol-components';
     import { Button, Checkbox, Select, TextField, type Translate } from '@clorat/tarol-design';
     import { untrack } from 'svelte';
-    import type { Snapshot } from '../landscape';
+    import { environmentOrder, type Snapshot } from '../landscape';
     import type { ListDefinition, Lists } from '../lists';
     import { isolationOf, readState, shownList, withoutIsolation, withoutShow } from '../url-state';
     import { colourings, legend, type ColourBy } from './colour';
@@ -192,6 +192,20 @@
     {/if}
 
     <div class="toolbar">
+        <!-- only one environment's systems (D-34): "show me only production" -->
+        <Select
+            label={t('col.environment')}
+            options={[
+                { value: 'all', label: t('environment.all') },
+                ...environmentOrder.map((e) => ({ value: e, label: t(`enum.EnvironmentKind.${e}`) })),
+            ]}
+            bind:value={
+                () => view.environment ?? 'all',
+                (v) => {
+                    view = { ...view, environment: environmentOrder.find((e) => e === v) };
+                }
+            }
+        />
         <Select
             label={t('map.colourBy')}
             options={colourings.map((c) => ({ value: c, label: t(`map.colour.${c}`) }))}
