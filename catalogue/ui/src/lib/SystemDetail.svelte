@@ -3,7 +3,8 @@
   One system: its facts and protection needs (from the generated SystemDetails read) with the model's changes of it, its
   components with the needs they inherit, their connections (the system context on the map's engine, V2: the interfaces
   each offers as ports and the links that attach to them, and the same as a list per component with links to the map's
-  "what needs it" and "what it needs", V3, D-18), its vendors, accounts and certificates, and its history (the
+  "what needs it" and "what it needs", V3, D-18), how its users sign in (D-30), its vendors, accounts and certificates,
+  and its history (the
   system's, its components' and their links'). Everything but the facts comes from the snapshot the lists use.
 -->
 <script lang="ts">
@@ -15,6 +16,7 @@
     import SystemContext from './map/SystemContext.svelte';
     import { componentRows, needRank, type Need, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
+    import { noSignIn, systemSignIns } from './identity';
     import { fieldEnums } from './tarol/messages';
     import { isolationQuery } from './url-state';
     import type { Direction } from './map/landscape-graph';
@@ -36,6 +38,7 @@
     const certificates = $derived(
         certificateRows(snapshot, today).filter((c) => row !== undefined && c.systems.includes(row.name)),
     );
+    const signIn = $derived(systemSignIns(snapshot).get(id) ?? noSignIn);
     const names = $derived(new Map(snapshot.systems.map((x) => [x.id, x.name])));
     const connections = $derived(systemContext(snapshot, id));
 
@@ -213,6 +216,23 @@
                     </section>
                 {/each}
             </div>
+
+            <section aria-labelledby="sign-in">
+                <h2 id="sign-in">{t('detail.signIns')}</h2>
+                {#each signIn.signIns as w (w.id)}
+                    <p>
+                        <strong>{t(`enum.UserGroup.${w.users}`)}</strong>
+                        <a href="#/identity-providers/{w.providerId}">{w.provider}</a>
+                        · {t(`enum.SignInProtocol.${w.protocol}`)} · {t('col.sso')}
+                        {t(w.sso ? 'value.yes' : 'value.no')} · {t('col.mfa')}
+                        {t(`signInMfa.${w.mfa}`)}{w.provisioning
+                            ? ` · ${t(`enum.Provisioning.${w.provisioning}`)}`
+                            : ''}
+                    </p>
+                {:else}
+                    <p class="muted">{t('detail.none')}</p>
+                {/each}
+            </section>
 
             <h2>{t('detail.vendors')}</h2>
             <dl class="cia">

@@ -24,6 +24,7 @@
         ClientNetworksScreen: 'M4 5h16v10H4ZM9 19h6M12 15v4M9.5 10a2.5 2.5 0 1 1 5 0v0M8.5 10h7',
         IdentityProvidersScreen:
             'M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6ZM10 11a2 2 0 1 0 4 0 2 2 0 1 0-4 0M9 16c.5-1.5 1.6-2.3 3-2.3s2.5.8 3 2.3',
+        SignInsScreen: 'M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4',
         VendorsScreen: 'M4 21V5l8-2v18M12 9h8v12M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1',
     } as const;
 

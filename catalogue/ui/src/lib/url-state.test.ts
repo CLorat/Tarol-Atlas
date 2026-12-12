@@ -40,6 +40,7 @@ const snapshot: Snapshot = {
     siteConnections: [],
     clientNetworks: [],
     identityProviders: [],
+    signIns: [],
     segments: [],
     hosts: [],
 };

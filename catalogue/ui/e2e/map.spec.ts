@@ -123,7 +123,10 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Accounts',
         'Certificates',
     ]);
-    await expect(page.getByRole('list', { name: 'Identity' }).getByRole('link')).toHaveText(['Identity providers']);
+    await expect(page.getByRole('list', { name: 'Identity' }).getByRole('link')).toHaveText([
+        'Identity providers',
+        'Sign-ins',
+    ]);
     await expect(page.getByRole('list', { name: 'Network' }).getByRole('link')).toHaveText([
         'Sites',
         'Site connections',

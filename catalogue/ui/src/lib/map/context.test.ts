@@ -22,6 +22,7 @@ const s: Snapshot = {
     siteConnections: [],
     clientNetworks: [],
     identityProviders: [],
+    signIns: [],
     segments: [],
     hosts: [],
     systems: [system('shop', 'Webshop'), system('wh', 'Warehouse'), system('pays', 'Payments')],

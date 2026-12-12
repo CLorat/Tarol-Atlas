@@ -60,6 +60,7 @@ const snapshot: Snapshot = {
         clientNetwork('gone', 'Untrusted', false, { segments: ['data'] }, { state: 'Retired' }),
     ],
     identityProviders: [],
+    signIns: [],
 };
 
 describe('required openings', () => {

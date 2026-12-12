@@ -12,6 +12,7 @@ import type {
     InterfacesRow,
     LinksRow,
     SegmentsRow,
+    SignInsRow,
     SiteConnectionsRow,
     SitesRow,
     SoftwareSystemId,
@@ -262,5 +263,20 @@ export const identityProvider = (
     trusts: [],
     owner: null,
     state: 'Active',
+    ...more,
+});
+/** A way in to `system` through `provider` (D-30). */
+export const signIn = (id: string, system: string, provider: string, more: Partial<SignInsRow> = {}): SignInsRow => ({
+    id,
+    system,
+    identityProvider: provider,
+    users: 'Staff',
+    protocol: 'Oidc',
+    sso: true,
+    mfa: false,
+    provisioning: null,
+    local: false,
+    state: 'Active',
+    retireIdentityProviderNoActiveSignInsWhere: true,
     ...more,
 });

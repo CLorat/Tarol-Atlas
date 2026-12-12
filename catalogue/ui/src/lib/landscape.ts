@@ -18,6 +18,7 @@ import type {
     LinksRow,
     ProtectionNeed,
     SegmentsRow,
+    SignInsRow,
     SiteConnectionsRow,
     SitesRow,
     SoftwareSystemState,
@@ -47,6 +48,8 @@ export interface Snapshot {
     readonly clientNetworks: readonly ClientNetworksRow[];
     /** Where people and accounts sign in (D-29). */
     readonly identityProviders: readonly IdentityProvidersRow[];
+    /** How users sign in to each system (D-30). */
+    readonly signIns: readonly SignInsRow[];
 }
 
 /** One end of a link, as a list shows it. */

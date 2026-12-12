@@ -156,6 +156,7 @@
         snapshot={s}
         file="identity-providers"
     />{/snippet}
+{#snippet signInList(s: Snapshot)}<LandscapeList definition={lists.signIns} snapshot={s} file="sign-ins" />{/snippet}
 {#snippet vendorList(s: Snapshot)}<LandscapeList definition={lists.vendors} snapshot={s} file="vendors" />{/snippet}
 {#snippet storeList(s: Snapshot)}<LandscapeList
         definition={lists.stores}
@@ -175,6 +176,7 @@
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
 {#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
+{#snippet signIns()}{@render list(signInList, 'signIns')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
 {#snippet exposedList(s: Snapshot)}<LandscapeList definition={lists.exposed} snapshot={s} file="exposed" />{/snippet}
 {#snippet exposed()}{@render list(exposedList)}{/snippet}
@@ -265,6 +267,7 @@
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
 {#snippet identityProvidersIcon()}<NavIcon name="IdentityProvidersScreen" />{/snippet}
+{#snippet signInsIcon()}<NavIcon name="SignInsScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -292,6 +295,7 @@
         segments,
         clientNetworks,
         identityProviders,
+        signIns,
     }}
     inputs={{
         interface: interfacePicker,
@@ -314,6 +318,7 @@
         SegmentsScreen: segmentsIcon,
         ClientNetworksScreen: clientNetworksIcon,
         IdentityProvidersScreen: identityProvidersIcon,
+        SignInsScreen: signInsIcon,
     }}
 >
     {#snippet nav()}
