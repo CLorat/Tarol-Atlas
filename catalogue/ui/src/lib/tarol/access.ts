@@ -65,6 +65,9 @@ export const access = {
   changeHost: {
     editor: "always"
   },
+  changeIdentityProvider: {
+    editor: "always"
+  },
   changeInterface: {
     editor: "always"
   },
@@ -163,6 +166,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  identityProviderDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  identityProviders: {
+    viewer: "always",
+    editor: "always"
+  },
   interfaceDetails: {
     viewer: "always",
     editor: "always"
@@ -206,6 +217,9 @@ export const access = {
   registerHost: {
     editor: "always"
   },
+  registerIdentityProvider: {
+    editor: "always"
+  },
   registerVendor: {
     editor: "always"
   },
@@ -233,6 +247,9 @@ export const access = {
   renameHost: {
     editor: "always"
   },
+  renameIdentityProvider: {
+    editor: "always"
+  },
   renameSegment: {
     editor: "always"
   },
@@ -255,6 +272,9 @@ export const access = {
     editor: "always"
   },
   retireClientNetwork: {
+    editor: "always"
+  },
+  retireIdentityProvider: {
     editor: "always"
   },
   retireSegment: {
@@ -290,6 +310,9 @@ export const access = {
     editor: "always"
   },
   setEndOfSupport: {
+    editor: "always"
+  },
+  setIdentityProviderFederation: {
     editor: "always"
   },
   setInterfaceExposure: {

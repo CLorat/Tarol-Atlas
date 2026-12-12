@@ -654,6 +654,82 @@ export const screens = [
     }
   },
   {
+    name: "IdentityProvidersScreen",
+    context: "Landscape",
+    route: "/identity-providers",
+    title: "screen.IdentityProvidersScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "IdentityProviders",
+        request: "identityProviders",
+        aggregate: "IdentityProvider",
+        route: "/identity-providers",
+        tabs: [
+          {
+            key: "local",
+            label: "tab.IdentityProvidersScreen.local",
+            query: {
+              kind: "Local"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "IdentityProviderDetails",
+        request: "identityProviderDetails",
+        aggregate: "IdentityProvider",
+        route: "/identity-providers/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RegisterIdentityProvider",
+        request: "registerIdentityProvider",
+        label: "command.RegisterIdentityProvider",
+        aggregate: "IdentityProvider",
+        kind: "create"
+      },
+      {
+        operation: "RenameIdentityProvider",
+        request: "renameIdentityProvider",
+        label: "command.RenameIdentityProvider",
+        aggregate: "IdentityProvider",
+        kind: "change"
+      },
+      {
+        operation: "ChangeIdentityProvider",
+        request: "changeIdentityProvider",
+        label: "command.ChangeIdentityProvider",
+        aggregate: "IdentityProvider",
+        kind: "change"
+      },
+      {
+        operation: "SetIdentityProviderFederation",
+        request: "setIdentityProviderFederation",
+        label: "command.SetIdentityProviderFederation",
+        aggregate: "IdentityProvider",
+        kind: "change"
+      },
+      {
+        operation: "RetireIdentityProvider",
+        request: "retireIdentityProvider",
+        label: "command.RetireIdentityProvider",
+        aggregate: "IdentityProvider",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Identity"
+    }
+  },
+  {
     name: "SitesScreen",
     context: "Landscape",
     route: "/sites",
@@ -1331,6 +1407,54 @@ export const reads = {
       siteName: "site"
     }
   },
+  identityProviderDetails: {
+    kind: "view",
+    aggregate: "IdentityProvider",
+    title: "name",
+    references: {
+      site: "Site",
+      syncedFrom: "IdentityProvider",
+      trusts: "IdentityProvider"
+    },
+    related: [
+      {
+        request: "identityProviders",
+        column: "syncedFrom",
+        label: "related.IdentityProviderDetails.IdentityProviders.syncedFrom"
+      },
+      {
+        request: "identityProviders",
+        column: "trusts",
+        label: "related.IdentityProviderDetails.IdentityProviders.trusts"
+      }
+    ]
+  },
+  identityProviders: {
+    kind: "list",
+    aggregate: "IdentityProvider",
+    columns: [
+      "name",
+      "kind",
+      "product",
+      "domain",
+      "site",
+      "siteName",
+      "cloud",
+      "mfa",
+      "syncedFrom",
+      "trusts",
+      "owner",
+      "state"
+    ],
+    references: {
+      site: "Site",
+      syncedFrom: "IdentityProvider",
+      trusts: "IdentityProvider"
+    },
+    copies: {
+      siteName: "site"
+    }
+  },
   interfaceDetails: {
     kind: "view",
     aggregate: "Interface",
@@ -1665,6 +1789,10 @@ export const pickers = {
     list: "hosts",
     label: "name"
   },
+  IdentityProvider: {
+    list: "identityProviders",
+    label: "name"
+  },
   Interface: {
     list: "interfaces",
     label: "name"
@@ -1721,6 +1849,9 @@ export const hints = {
   changeHost: {
     description: "multiline"
   },
+  changeIdentityProvider: {
+    description: "multiline"
+  },
   changeInterface: {
     description: "multiline"
   },
@@ -1749,6 +1880,9 @@ export const hints = {
     description: "multiline"
   },
   registerHost: {
+    description: "multiline"
+  },
+  registerIdentityProvider: {
     description: "multiline"
   }
 } as const;
@@ -1779,6 +1913,9 @@ export const errorFields = {
   registerHost: {
     "Host.NameTaken": "name"
   },
+  registerIdentityProvider: {
+    "IdentityProvider.NameTaken": "name"
+  },
   registerVendor: {
     "Vendor.NameTaken": "name"
   },
@@ -1793,6 +1930,9 @@ export const errorFields = {
   },
   renameHost: {
     "Host.NameTaken": "name"
+  },
+  renameIdentityProvider: {
+    "IdentityProvider.NameTaken": "name"
   },
   renameSegment: {
     "Segment.NameTaken": "name"
@@ -1822,6 +1962,7 @@ export const search: Readonly<Record<string, string>> = {
   component: "Component",
   framework: "Framework",
   host: "Host",
+  identity_provider: "IdentityProvider",
   interface: "Interface",
   segment: "Segment",
   site: "Site",

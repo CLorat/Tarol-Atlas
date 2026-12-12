@@ -1,0 +1,148 @@
+context Landscape
+
+/// An identity provider's name: `AD corp`, `Entra ID example`, `Customer login`, `Archive user store`.
+value IdentityProviderName: String (length 1..100) en "Name" de "Name"
+/// The product when the kind doesn't say it: `Keycloak 24`, `Okta`, `Zitadel`, `ADFS 2019`.
+value IdentityProduct: String (length 1..100) en "Product" de "Produkt"
+/// What users and clients know it by: an AD forest or domain (`corp.example.com`), an Entra tenant
+/// (`example.onmicrosoft.com`), an issuer (`https://login.example.com/realms/customers`).
+value IdentityDomain: String (length 1..300) en "Domain, tenant or issuer" de "Domäne, Mandant oder Aussteller"
+
+/// What an identity provider is (D-29).
+enum IdentityProviderKind:
+  ActiveDirectory en "Active Directory" de "Active Directory",
+  EntraId en "Entra ID" de "Entra ID",
+  OtherIdp en "Other identity provider" de "Anderer Identitätsanbieter",
+  Local en "Application's own user store" de "Eigene Benutzerverwaltung der Anwendung"
+
+/// Where people and accounts sign in (D-29; the owner: "at the end of the day we run applications"): an Active Directory
+/// forest or domain, an Entra ID tenant, another identity provider (Keycloak, Okta, Zitadel, ADFS) or an application's own
+/// user store. It runs at a site or in the cloud, may enforce a second factor for everyone, and takes its users from other
+/// providers (synchronised: Entra Connect from AD) or accepts their sign-ins (federation: an IdP trusting Entra).
+aggregate IdentityProvider {
+  name: IdentityProviderName
+  kind: IdentityProviderKind
+  product: IdentityProduct?
+  domain: IdentityDomain?
+  /// Where it runs: a site (D-24), or none for a cloud service or an application's own store.
+  site: Site?
+  /// A cloud service run by its vendor (Entra ID, Okta): it is at no site of the landscape.
+  cloud: Bool
+  /// Every sign-in through it asks for a second factor.
+  mfa: Bool
+  /// The providers it takes its users and groups from (Entra Connect from AD, a sync job).
+  syncedFrom: List<IdentityProvider>
+  /// The providers whose sign-ins it accepts (federation: Entra federated to ADFS, an IdP trusting Entra).
+  trusts: List<IdentityProvider>
+  owner: Owner?
+  description: Description?
+
+  /// Global search (D-54): its name finds it.
+  searchable title name, kind weight D
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Abgelöst"
+
+  /// A name names one identity provider, whatever its case; a retired one gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Retired
+
+  event Registered {
+    name: IdentityProviderName
+    kind: IdentityProviderKind
+    product: IdentityProduct?
+    domain: IdentityDomain?
+    site: Site?
+    cloud: Bool
+    mfa: Bool
+    syncedFrom: List<IdentityProvider>
+    trusts: List<IdentityProvider>
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed { name: IdentityProviderName }
+  event Changed {
+    product: IdentityProduct?
+    domain: IdentityDomain?
+    site: Site?
+    cloud: Bool
+    mfa: Bool
+    owner: Owner?
+    description: Description?
+  }
+  event FederationSet { syncedFrom: List<IdentityProvider>  trusts: List<IdentityProvider> }
+  event Retired { -> Retired }
+
+  frozen in Retired raises IdentityProviderRetired
+  error NameTaken conflict en "Another identity provider has this name." de "Ein anderer Identitätsanbieter hat diesen Namen."
+  error IdentityProviderRetired conflict en "The identity provider is retired; it can't be changed." de "Der Identitätsanbieter ist abgelöst und kann nicht mehr geändert werden."
+  error CloudAtSite invalid en "A cloud service runs at no site of the landscape; clear the site or the cloud mark." de "Ein Cloud-Dienst läuft an keinem Standort der Landschaft; bitte den Standort oder die Cloud-Markierung entfernen."
+}
+
+/// A new identity provider, with the providers it takes users from and trusts (not checked, see
+/// SetIdentityProviderFederation). Its kind stays: an Active Directory doesn't become a user store. Its site must exist ([Read]);
+/// that it is open is not checked (an optional reference's fields can't be read).
+command RegisterIdentityProvider creates IdentityProvider {
+  name: IdentityProviderName
+  kind: IdentityProviderKind
+  product: IdentityProduct?
+  domain: IdentityDomain?
+  site: Site?
+  cloud: Bool
+  mfa: Bool
+  syncedFrom: List<IdentityProvider>
+  trusts: List<IdentityProvider>
+  owner: Owner?
+  description: Description?
+  reads Site at input.site
+  guard cloudAtNoSite: not input.cloud or input.site == null raises CloudAtSite at site
+  emits Registered from input
+}
+
+command RenameIdentityProvider on IdentityProvider {
+  name: IdentityProviderName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its product, domain, where it runs, MFA, owner and description.
+command ChangeIdentityProvider on IdentityProvider {
+  product: IdentityProduct?
+  domain: IdentityDomain?
+  site: Site?
+  cloud: Bool
+  mfa: Bool
+  owner: Owner?
+  description: Description?
+  reads Site at input.site
+  guard cloudAtNoSite: not input.cloud or input.site == null raises CloudAtSite at site
+  emits Changed from input
+}
+
+/// The providers it takes users from and the providers it trusts. The ids are not checked (a list of references can't be
+/// read), nor that it names itself (a guard can't name its own aggregate's id: upstream suggestion Tarol-Language 10).
+command SetIdentityProviderFederation on IdentityProvider {
+  syncedFrom: List<IdentityProvider>
+  trusts: List<IdentityProvider>
+  emits FederationSet from input
+}
+
+/// The provider is switched off; it is history.
+command RetireIdentityProvider on IdentityProvider {
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view IdentityProviderDetails of IdentityProvider {
+  shows all
+  title name
+  related IdentityProviders by syncedFrom en "Take their users from it" de "Übernehmen ihre Benutzer von ihm"
+  related IdentityProviders by trusts en "Trust it" de "Vertrauen ihm"
+}
+
+/// Every identity provider, with the name of its site.
+list IdentityProviders of IdentityProvider version 1 {
+  columns name sort default, kind, product, domain, site, site.name, cloud, mfa, syncedFrom, trusts, owner, state
+  filter kind, site, cloud, mfa, syncedFrom, trusts, state
+}

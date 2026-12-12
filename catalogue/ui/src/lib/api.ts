@@ -23,6 +23,8 @@ export type ComponentId = Id<'Component'>;
 export type FrameworkId = Id<'Framework'>;
 /** The id of a Host (a UUID string). */
 export type HostId = Id<'Host'>;
+/** The id of a IdentityProvider (a UUID string). */
+export type IdentityProviderId = Id<'IdentityProvider'>;
 /** The id of a Interface (a UUID string). */
 export type InterfaceId = Id<'Interface'>;
 /** The id of a Link (a UUID string). */
@@ -265,6 +267,16 @@ export interface ChangeHost {
   operatingSystem: IdOfFramework | null;
   kind: HostKind;
   osVersion: MajorVersion | null;
+  owner: Owner | null;
+  description: Description | null;
+}
+
+export interface ChangeIdentityProvider {
+  site: IdOfSite | null;
+  product: IdentityProduct | null;
+  domain: IdentityDomain | null;
+  cloud: boolean;
+  mfa: boolean;
   owner: Owner | null;
   description: Description | null;
 }
@@ -553,6 +565,8 @@ export type IdOfFramework = FrameworkId;
 
 export type IdOfHost = HostId;
 
+export type IdOfIdentityProvider = IdentityProviderId;
+
 export type IdOfInterface = InterfaceId;
 
 export type IdOfSegment = SegmentId;
@@ -562,6 +576,48 @@ export type IdOfSite = SiteId;
 export type IdOfSoftwareSystem = SoftwareSystemId;
 
 export type IdOfVendor = VendorId;
+
+export type IdentityDomain = string;
+
+export type IdentityProduct = string;
+
+export interface IdentityProviderDetails {
+  id: string;
+  name: IdentityProviderName;
+  kind: IdentityProviderKind;
+  product: IdentityProduct | null;
+  domain: IdentityDomain | null;
+  site: IdOfSite | null;
+  cloud: boolean;
+  mfa: boolean;
+  syncedFrom: IdOfIdentityProvider[];
+  trusts: IdOfIdentityProvider[];
+  owner: Owner | null;
+  description: Description | null;
+  state: IdentityProviderState;
+}
+
+export type IdentityProviderKind = "ActiveDirectory" | "EntraId" | "OtherIdp" | "Local";
+
+export type IdentityProviderName = string;
+
+export type IdentityProviderState = "Active" | "Retired";
+
+export interface IdentityProvidersRow {
+  id: string;
+  name: string;
+  kind: IdentityProviderKind;
+  product: string | null;
+  domain: string | null;
+  site: string | null;
+  cloud: boolean;
+  mfa: boolean;
+  syncedFrom: string[];
+  trusts: string[];
+  owner: string | null;
+  state: IdentityProviderState;
+  siteName?: string;
+}
 
 export interface InterfaceDetails {
   id: string;
@@ -712,6 +768,20 @@ export interface RegisterHost {
   description: Description | null;
 }
 
+export interface RegisterIdentityProvider {
+  site: IdOfSite | null;
+  name: IdentityProviderName;
+  kind: IdentityProviderKind;
+  product: IdentityProduct | null;
+  domain: IdentityDomain | null;
+  cloud: boolean;
+  mfa: boolean;
+  syncedFrom: IdOfIdentityProvider[];
+  trusts: IdOfIdentityProvider[];
+  owner: Owner | null;
+  description: Description | null;
+}
+
 export interface RegisterVendor {
   name: VendorName;
   roles: VendorRole[];
@@ -753,6 +823,10 @@ export interface RenameHost {
   name: HostName;
 }
 
+export interface RenameIdentityProvider {
+  name: IdentityProviderName;
+}
+
 export interface RenameSegment {
   name: SegmentName;
 }
@@ -783,6 +857,8 @@ export type Renewal = "Manual" | "Automatic";
 export type ResumeVendor = object;
 
 export type RetireClientNetwork = object;
+
+export type RetireIdentityProvider = object;
 
 export type RetireSegment = object;
 
@@ -853,6 +929,11 @@ export interface SetDataProcessingAgreement {
 export interface SetEndOfSupport {
   version: MajorVersion;
   endOfSupport: string | null;
+}
+
+export interface SetIdentityProviderFederation {
+  syncedFrom: IdOfIdentityProvider[];
+  trusts: IdOfIdentityProvider[];
 }
 
 export interface SetInterfaceExposure {
@@ -1189,6 +1270,12 @@ export type ChangeHostCode = "Auth.Forbidden" | "Framework.NotFound" | "Host.Hos
 /** The input of ChangeHost. */
 export type ChangeHostInput = { readonly host: HostId } & ChangeHost;
 
+/** The codes ChangeIdentityProvider answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeIdentityProviderCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.CloudAtSite" | "IdentityProvider.IdentityProviderRetired" | "IdentityProvider.NameTaken" | "IdentityProvider.NotFound" | "Site.NotFound" | "Stream.VersionConflict";
+
+/** The input of ChangeIdentityProvider. */
+export type ChangeIdentityProviderInput = { readonly identityProvider: IdentityProviderId } & ChangeIdentityProvider;
+
 /** The codes ChangeInterface answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRemoved" | "Interface.NotFound" | "Stream.VersionConflict";
 
@@ -1433,6 +1520,38 @@ export type HostsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes IdentityProviderDetails answers with, as the backend declares them (x-tarol-errors). */
+export type IdentityProviderDetailsCode = "Auth.Forbidden" | "IdentityProvider.NotFound";
+
+/** The codes IdentityProviders answers with, as the backend declares them (x-tarol-errors). */
+export type IdentityProvidersCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of IdentityProviders. */
+export type IdentityProvidersQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "ActiveDirectory" | "EntraId" | "OtherIdp" | "Local" | undefined;
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's cloud; absent: any */
+  readonly cloud?: boolean | undefined;
+  /** Equal to the row's mfa; absent: any */
+  readonly mfa?: boolean | undefined;
+  /** A value (repeat the key for more) in the row's synced_from; absent: any */
+  readonly syncedFrom?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's trusts; absent: any */
+  readonly trusts?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes InterfaceDetails answers with, as the backend declares them (x-tarol-errors). */
 export type InterfaceDetailsCode = "Auth.Forbidden" | "Interface.NotFound";
 
@@ -1549,6 +1668,12 @@ export type RegisterHostCode = "Auth.Forbidden" | "Framework.NotFound" | "Host.N
 /** The input of RegisterHost. */
 export type RegisterHostInput = RegisterHost;
 
+/** The codes RegisterIdentityProvider answers with, as the backend declares them (x-tarol-errors). */
+export type RegisterIdentityProviderCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.CloudAtSite" | "IdentityProvider.NameTaken" | "Site.NotFound" | "Stream.VersionConflict";
+
+/** The input of RegisterIdentityProvider. */
+export type RegisterIdentityProviderInput = RegisterIdentityProvider;
+
 /** The codes RegisterVendor answers with, as the backend declares them (x-tarol-errors). */
 export type RegisterVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken";
 
@@ -1603,6 +1728,12 @@ export type RenameHostCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Hos
 /** The input of RenameHost. */
 export type RenameHostInput = { readonly host: HostId } & RenameHost;
 
+/** The codes RenameIdentityProvider answers with, as the backend declares them (x-tarol-errors). */
+export type RenameIdentityProviderCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.IdentityProviderRetired" | "IdentityProvider.NameTaken" | "IdentityProvider.NotFound" | "Stream.VersionConflict";
+
+/** The input of RenameIdentityProvider. */
+export type RenameIdentityProviderInput = { readonly identityProvider: IdentityProviderId } & RenameIdentityProvider;
+
 /** The codes RenameSegment answers with, as the backend declares them (x-tarol-errors). */
 export type RenameSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "Stream.VersionConflict";
 
@@ -1650,6 +1781,12 @@ export type RetireClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNe
 
 /** The input of RetireClientNetwork. */
 export type RetireClientNetworkInput = { readonly clientNetwork: ClientNetworkId } & RetireClientNetwork;
+
+/** The codes RetireIdentityProvider answers with, as the backend declares them (x-tarol-errors). */
+export type RetireIdentityProviderCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.IdentityProviderRetired" | "IdentityProvider.NameTaken" | "IdentityProvider.NotFound" | "IdentityProviderState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireIdentityProvider. */
+export type RetireIdentityProviderInput = { readonly identityProvider: IdentityProviderId } & RetireIdentityProvider;
 
 /** The codes RetireSegment answers with, as the backend declares them (x-tarol-errors). */
 export type RetireSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Segment.HostsInSegment" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "SegmentState.NotAllowed" | "Stream.VersionConflict";
@@ -1728,6 +1865,12 @@ export type SetEndOfSupportCode = "Auth.Forbidden" | "Framework.NameTaken" | "Fr
 
 /** The input of SetEndOfSupport. */
 export type SetEndOfSupportInput = { readonly framework: FrameworkId } & SetEndOfSupport;
+
+/** The codes SetIdentityProviderFederation answers with, as the backend declares them (x-tarol-errors). */
+export type SetIdentityProviderFederationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.IdentityProviderRetired" | "IdentityProvider.NameTaken" | "IdentityProvider.NotFound" | "Stream.VersionConflict";
+
+/** The input of SetIdentityProviderFederation. */
+export type SetIdentityProviderFederationInput = { readonly identityProvider: IdentityProviderId } & SetIdentityProviderFederation;
 
 /** The codes SetInterfaceExposure answers with, as the backend declares them (x-tarol-errors). */
 export type SetInterfaceExposureCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRemoved" | "Interface.NotFound" | "Stream.VersionConflict";
@@ -1958,6 +2101,8 @@ export const shapes = {
     FrameworkCategory: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
     HostKind: ["Physical", "Virtual", "Cloud", "Appliance"],
     HostState: ["Active", "Decommissioned"],
+    IdentityProviderKind: ["ActiveDirectory", "EntraId", "OtherIdp", "Local"],
+    IdentityProviderState: ["Active", "Retired"],
     InterfaceState: ["Active", "Removed"],
     LinkKind: ["Calls", "Reads", "Writes", "ReadsWrites", "Mounts", "Publishes", "Consumes"],
     LinkState: ["New", "Active", "Removed"],
@@ -2436,6 +2581,44 @@ export const shapes = {
         osVersion: {
           type: "text",
           nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeIdentityProvider: {
+      kind: "change",
+      params: {
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+        },
+      },
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        product: {
+          type: "text",
+          nullable: true,
+        },
+        domain: {
+          type: "text",
+          nullable: true,
+        },
+        cloud: {
+          type: "boolean",
+        },
+        mfa: {
+          type: "boolean",
         },
         owner: {
           type: "text",
@@ -3067,6 +3250,60 @@ export const shapes = {
         },
       },
     },
+    registerIdentityProvider: {
+      kind: "creation",
+      params: {},
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "IdentityProviderKind",
+        },
+        product: {
+          type: "text",
+          nullable: true,
+        },
+        domain: {
+          type: "text",
+          nullable: true,
+        },
+        cloud: {
+          type: "boolean",
+        },
+        mfa: {
+          type: "boolean",
+        },
+        syncedFrom: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "IdentityProvider",
+          },
+        },
+        trusts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "IdentityProvider",
+          },
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     registerVendor: {
       kind: "creation",
       params: {},
@@ -3211,6 +3448,20 @@ export const shapes = {
         },
       },
     },
+    renameIdentityProvider: {
+      kind: "change",
+      params: {
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameSegment: {
       kind: "change",
       params: {
@@ -3315,6 +3566,16 @@ export const shapes = {
         clientNetwork: {
           type: "id",
           id: "ClientNetwork",
+        },
+      },
+      fields: {},
+    },
+    retireIdentityProvider: {
+      kind: "change",
+      params: {
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
         },
       },
       fields: {},
@@ -3465,6 +3726,31 @@ export const shapes = {
         endOfSupport: {
           type: "date",
           nullable: true,
+        },
+      },
+    },
+    setIdentityProviderFederation: {
+      kind: "change",
+      params: {
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+        },
+      },
+      fields: {
+        syncedFrom: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "IdentityProvider",
+          },
+        },
+        trusts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "IdentityProvider",
+          },
         },
       },
     },
@@ -4489,6 +4775,169 @@ export const shapes = {
         state: {
           type: "enum",
           values: ["Active", "Decommissioned"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    identityProviderDetails: {
+      kind: "view",
+      params: {
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "IdentityProviderKind",
+        },
+        product: {
+          type: "text",
+          nullable: true,
+        },
+        domain: {
+          type: "text",
+          nullable: true,
+        },
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        cloud: {
+          type: "boolean",
+        },
+        mfa: {
+          type: "boolean",
+        },
+        syncedFrom: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "IdentityProvider",
+          },
+        },
+        trusts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "IdentityProvider",
+          },
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "IdentityProviderState",
+        },
+      },
+    },
+    identityProviders: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "IdentityProviderKind",
+        },
+        product: {
+          type: "text",
+          nullable: true,
+        },
+        domain: {
+          type: "text",
+          nullable: true,
+        },
+        site: {
+          type: "uuid",
+          nullable: true,
+        },
+        cloud: {
+          type: "boolean",
+        },
+        mfa: {
+          type: "boolean",
+        },
+        syncedFrom: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        trusts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "IdentityProviderState",
+        },
+        siteName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["ActiveDirectory", "EntraId", "OtherIdp", "Local"],
+          optional: true,
+        },
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        cloud: {
+          type: "boolean",
+          optional: true,
+        },
+        mfa: {
+          type: "boolean",
+          optional: true,
+        },
+        syncedFrom: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        trusts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
           optional: true,
         },
       },
@@ -5596,6 +6045,8 @@ export const requests = {
   changeComponentKind: ({ component, ...body }: ChangeComponentKindInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/change-component-kind`, body }),
   /** POST /api/hosts/{host}/change-host */
   changeHost: ({ host, ...body }: ChangeHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/change-host`, body }),
+  /** POST /api/identity-providers/{identityProvider}/change-identity-provider */
+  changeIdentityProvider: ({ identityProvider, ...body }: ChangeIdentityProviderInput): ChangeRequest => ({ method: 'POST', path: `/api/identity-providers/${enc(identityProvider)}/change-identity-provider`, body }),
   /** POST /api/interfaces/{interface}/change-interface */
   changeInterface: ({ interface: interface_, ...body }: ChangeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface`, body }),
   /** POST /api/links/change-link */
@@ -5656,6 +6107,10 @@ export const requests = {
   hostDetails: ({ host }: { readonly host: HostId }): ReadRequest => ({ path: `/api/hosts/${enc(host)}`, subject: host, stream: "Host" }),
   /** GET /api/hosts */
   hosts: (query: HostsQuery = {}): ReadRequest => ({ path: `/api/hosts`, query }),
+  /** GET /api/identity-providers/{identityProvider} */
+  identityProviderDetails: ({ identityProvider }: { readonly identityProvider: IdentityProviderId }): ReadRequest => ({ path: `/api/identity-providers/${enc(identityProvider)}`, subject: identityProvider, stream: "IdentityProvider" }),
+  /** GET /api/identity-providers */
+  identityProviders: (query: IdentityProvidersQuery = {}): ReadRequest => ({ path: `/api/identity-providers`, query }),
   /** GET /api/interfaces/{interface} */
   interfaceDetails: ({ interface: interface_ }: { readonly interface: InterfaceId }): ReadRequest => ({ path: `/api/interfaces/${enc(interface_)}`, subject: interface_, stream: "Interface" }),
   /** GET /api/interfaces */
@@ -5682,6 +6137,8 @@ export const requests = {
   registerFramework: (body: RegisterFrameworkInput): ChangeRequest<Created<FrameworkId>> => ({ method: 'POST', path: `/api/frameworks`, body }),
   /** POST /api/hosts */
   registerHost: (body: RegisterHostInput): ChangeRequest<Created<HostId>> => ({ method: 'POST', path: `/api/hosts`, body }),
+  /** POST /api/identity-providers */
+  registerIdentityProvider: (body: RegisterIdentityProviderInput): ChangeRequest<Created<IdentityProviderId>> => ({ method: 'POST', path: `/api/identity-providers`, body }),
   /** POST /api/vendors */
   registerVendor: (body: RegisterVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
   /** POST /api/interfaces/{interface}/remove-interface */
@@ -5700,6 +6157,8 @@ export const requests = {
   renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
   /** POST /api/hosts/{host}/rename-host */
   renameHost: ({ host, ...body }: RenameHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/rename-host`, body }),
+  /** POST /api/identity-providers/{identityProvider}/rename-identity-provider */
+  renameIdentityProvider: ({ identityProvider, ...body }: RenameIdentityProviderInput): ChangeRequest => ({ method: 'POST', path: `/api/identity-providers/${enc(identityProvider)}/rename-identity-provider`, body }),
   /** POST /api/segments/{segment}/rename-segment */
   renameSegment: ({ segment, ...body }: RenameSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/rename-segment`, body }),
   /** POST /api/sites/{site}/rename-site */
@@ -5716,6 +6175,8 @@ export const requests = {
   resumeVendor: ({ vendor, ...body }: ResumeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/resume-vendor`, body }),
   /** POST /api/client-networks/{clientNetwork}/retire-client-network */
   retireClientNetwork: ({ clientNetwork, ...body }: RetireClientNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/retire-client-network`, body }),
+  /** POST /api/identity-providers/{identityProvider}/retire-identity-provider */
+  retireIdentityProvider: ({ identityProvider, ...body }: RetireIdentityProviderInput): ChangeRequest => ({ method: 'POST', path: `/api/identity-providers/${enc(identityProvider)}/retire-identity-provider`, body }),
   /** POST /api/segments/{segment}/retire-segment */
   retireSegment: ({ segment, ...body }: RetireSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/retire-segment`, body }),
   /** POST /api/software-systems/{softwareSystem}/retire-system */
@@ -5738,6 +6199,8 @@ export const requests = {
   setDataProcessingAgreement: ({ vendor, ...body }: SetDataProcessingAgreementInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-data-processing-agreement`, body }),
   /** POST /api/frameworks/{framework}/set-end-of-support */
   setEndOfSupport: ({ framework, ...body }: SetEndOfSupportInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/set-end-of-support`, body }),
+  /** POST /api/identity-providers/{identityProvider}/set-identity-provider-federation */
+  setIdentityProviderFederation: ({ identityProvider, ...body }: SetIdentityProviderFederationInput): ChangeRequest => ({ method: 'POST', path: `/api/identity-providers/${enc(identityProvider)}/set-identity-provider-federation`, body }),
   /** POST /api/interfaces/{interface}/set-interface-exposure */
   setInterfaceExposure: ({ interface: interface_, ...body }: SetInterfaceExposureInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/set-interface-exposure`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
@@ -5875,6 +6338,14 @@ export const rules = {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  changeIdentityProvider: {
+    "product": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "domain": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "cloud": [{"rule":"Required","code":"Required"}],
+    "mfa": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   changeInterface: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
     "protocol": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":30}],
@@ -5986,6 +6457,18 @@ export const rules = {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  registerIdentityProvider: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "product": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "domain": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "cloud": [{"rule":"Required","code":"Required"}],
+    "mfa": [{"rule":"Required","code":"Required"}],
+    "syncedFrom": [{"rule":"Required","code":"Required"}],
+    "trusts": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   registerVendor: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "roles": [{"rule":"Required","code":"Required"}],
@@ -6016,6 +6499,9 @@ export const rules = {
   },
   renameHost: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+  },
+  renameIdentityProvider: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameSegment: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -6055,6 +6541,10 @@ export const rules = {
   },
   setEndOfSupport: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
+  },
+  setIdentityProviderFederation: {
+    "syncedFrom": [{"rule":"Required","code":"Required"}],
+    "trusts": [{"rule":"Required","code":"Required"}],
   },
   setSystemVendors: {
     "supportBy": [{"rule":"Required","code":"Required"}],
@@ -6103,6 +6593,7 @@ export const errors = {
   changeClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Site.NotFound", "Stream.VersionConflict"],
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
   changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict"],
@@ -6133,6 +6624,8 @@ export const errors = {
   frameworks: ["Auth.Forbidden", "Projection.Building"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
   hosts: ["Auth.Forbidden", "Projection.Building"],
+  identityProviderDetails: ["Auth.Forbidden", "IdentityProvider.NotFound"],
+  identityProviders: ["Auth.Forbidden", "Projection.Building"],
   interfaceDetails: ["Auth.Forbidden", "Interface.NotFound"],
   interfaces: ["Auth.Forbidden", "Projection.Building"],
   linkDetails: ["Auth.Forbidden", "Link.NotFound"],
@@ -6146,6 +6639,7 @@ export const errors = {
   registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerFramework: ["Auth.Forbidden", "Framework.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   registerHost: ["Auth.Forbidden", "Framework.NotFound", "Host.NameTaken", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  registerIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.NameTaken", "Site.NotFound", "Stream.VersionConflict"],
   registerVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken"],
   removeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
@@ -6155,6 +6649,7 @@ export const errors = {
   renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHost: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Stream.VersionConflict"],
   renameSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict"],
   renameSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
@@ -6163,6 +6658,7 @@ export const errors = {
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   retireClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "IdentityProviderState.NotAllowed", "Stream.VersionConflict"],
   retireSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Segment.HostsInSegment", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "SegmentState.NotAllowed", "Stream.VersionConflict"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "SoftwareSystem.ComponentsActive", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -6174,6 +6670,7 @@ export const errors = {
   setComponentVendor: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   setDataProcessingAgreement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setEndOfSupport: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Framework.UnknownMajor", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setIdentityProviderFederation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Stream.VersionConflict"],
   setInterfaceExposure: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
   setVendorCertifications: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
@@ -6247,6 +6744,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/hosts/{host}/change-host */
       changeHost: (input: ChangeHostInput, options?: ChangeOptions): Promise<Result<undefined, ChangeHostCode>> =>
         client.change(requests.changeHost(input), options) as Promise<Result<undefined, ChangeHostCode>>,
+      /** POST /api/identity-providers/{identityProvider}/change-identity-provider */
+      changeIdentityProvider: (input: ChangeIdentityProviderInput, options?: ChangeOptions): Promise<Result<undefined, ChangeIdentityProviderCode>> =>
+        client.change(requests.changeIdentityProvider(input), options) as Promise<Result<undefined, ChangeIdentityProviderCode>>,
       /** POST /api/interfaces/{interface}/change-interface */
       changeInterface: (input: ChangeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterfaceCode>> =>
         client.change(requests.changeInterface(input), options) as Promise<Result<undefined, ChangeInterfaceCode>>,
@@ -6340,6 +6840,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/hosts */
       registerHost: (input: RegisterHostInput, options?: ChangeOptions): Promise<Result<Created<HostId>, RegisterHostCode>> =>
         client.change<Created<HostId>>(requests.registerHost(input), options) as Promise<Result<Created<HostId>, RegisterHostCode>>,
+      /** POST /api/identity-providers */
+      registerIdentityProvider: (input: RegisterIdentityProviderInput, options?: ChangeOptions): Promise<Result<Created<IdentityProviderId>, RegisterIdentityProviderCode>> =>
+        client.change<Created<IdentityProviderId>>(requests.registerIdentityProvider(input), options) as Promise<Result<Created<IdentityProviderId>, RegisterIdentityProviderCode>>,
       /** POST /api/vendors */
       registerVendor: (input: RegisterVendorInput, options?: ChangeOptions): Promise<Result<Created<VendorId>, RegisterVendorCode>> =>
         client.change<Created<VendorId>>(requests.registerVendor(input), options) as Promise<Result<Created<VendorId>, RegisterVendorCode>>,
@@ -6367,6 +6870,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/hosts/{host}/rename-host */
       renameHost: (input: RenameHostInput, options?: ChangeOptions): Promise<Result<undefined, RenameHostCode>> =>
         client.change(requests.renameHost(input), options) as Promise<Result<undefined, RenameHostCode>>,
+      /** POST /api/identity-providers/{identityProvider}/rename-identity-provider */
+      renameIdentityProvider: (input: RenameIdentityProviderInput, options?: ChangeOptions): Promise<Result<undefined, RenameIdentityProviderCode>> =>
+        client.change(requests.renameIdentityProvider(input), options) as Promise<Result<undefined, RenameIdentityProviderCode>>,
       /** POST /api/segments/{segment}/rename-segment */
       renameSegment: (input: RenameSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RenameSegmentCode>> =>
         client.change(requests.renameSegment(input), options) as Promise<Result<undefined, RenameSegmentCode>>,
@@ -6391,6 +6897,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/client-networks/{clientNetwork}/retire-client-network */
       retireClientNetwork: (input: RetireClientNetworkInput, options?: ChangeOptions): Promise<Result<undefined, RetireClientNetworkCode>> =>
         client.change(requests.retireClientNetwork(input), options) as Promise<Result<undefined, RetireClientNetworkCode>>,
+      /** POST /api/identity-providers/{identityProvider}/retire-identity-provider */
+      retireIdentityProvider: (input: RetireIdentityProviderInput, options?: ChangeOptions): Promise<Result<undefined, RetireIdentityProviderCode>> =>
+        client.change(requests.retireIdentityProvider(input), options) as Promise<Result<undefined, RetireIdentityProviderCode>>,
       /** POST /api/segments/{segment}/retire-segment */
       retireSegment: (input: RetireSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RetireSegmentCode>> =>
         client.change(requests.retireSegment(input), options) as Promise<Result<undefined, RetireSegmentCode>>,
@@ -6418,6 +6927,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/frameworks/{framework}/set-end-of-support */
       setEndOfSupport: (input: SetEndOfSupportInput, options?: ChangeOptions): Promise<Result<undefined, SetEndOfSupportCode>> =>
         client.change(requests.setEndOfSupport(input), options) as Promise<Result<undefined, SetEndOfSupportCode>>,
+      /** POST /api/identity-providers/{identityProvider}/set-identity-provider-federation */
+      setIdentityProviderFederation: (input: SetIdentityProviderFederationInput, options?: ChangeOptions): Promise<Result<undefined, SetIdentityProviderFederationCode>> =>
+        client.change(requests.setIdentityProviderFederation(input), options) as Promise<Result<undefined, SetIdentityProviderFederationCode>>,
       /** POST /api/interfaces/{interface}/set-interface-exposure */
       setInterfaceExposure: (input: SetInterfaceExposureInput, options?: ChangeOptions): Promise<Result<undefined, SetInterfaceExposureCode>> =>
         client.change(requests.setInterfaceExposure(input), options) as Promise<Result<undefined, SetInterfaceExposureCode>>,
@@ -6503,6 +7015,16 @@ export function tarol(client: TarolClient) {
       hosts: (query?: HostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostsRow>, HostsCode>> => {
         const r = requests.hosts(query);
         return client.read<Page<HostsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostsRow>, HostsCode>>;
+      },
+      /** GET /api/identity-providers/{identityProvider} */
+      identityProviderDetails: (p: { readonly identityProvider: IdentityProviderId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<IdentityProviderDetails, IdentityProviderDetailsCode>> => {
+        const r = requests.identityProviderDetails(p);
+        return client.read<IdentityProviderDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<IdentityProviderDetails, IdentityProviderDetailsCode>>;
+      },
+      /** GET /api/identity-providers */
+      identityProviders: (query?: IdentityProvidersQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<IdentityProvidersRow>, IdentityProvidersCode>> => {
+        const r = requests.identityProviders(query);
+        return client.read<Page<IdentityProvidersRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<IdentityProvidersRow>, IdentityProvidersCode>>;
       },
       /** GET /api/interfaces/{interface} */
       interfaceDetails: (p: { readonly interface: InterfaceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<InterfaceDetails, InterfaceDetailsCode>> => {

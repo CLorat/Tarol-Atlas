@@ -14,6 +14,7 @@ context Landscape {
   term SiteConnection "A line or VPN between two sites: site-to-site VPN, MPLS, leased line or cloud interconnect"
   term Segment "A zone or VLAN hosts sit in, with its trust level, VLAN id and address ranges"
   term ClientNetwork "A group of clients reaching the landscape over a point-to-site VPN: its pool, gateway, MFA, trust and reach"
+  term IdentityProvider "Where people and accounts sign in: an Active Directory, an Entra ID tenant, another IdP or an application's own user store"
   term Vendor "Everyone outside the organisation the landscape depends on: who makes, provides, hosts, supports or delivers"
 }
 

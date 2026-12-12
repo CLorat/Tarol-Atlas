@@ -2,7 +2,8 @@ context Landscape
 
 /// Reads the whole landscape and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork,
+    IdentityProvider
 }
 
 /// Changes the landscape. Every change is an event with its actor and time.
@@ -23,5 +24,8 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute AddSegment, RenameSegment, ChangeSegment, RetireSegment, AssignHostSegment, ClearHostSegment
   can execute AddClientNetwork, RenameClientNetwork, ChangeClientNetwork, MoveClientNetworkGateway, SetClientNetworkReach
   can execute RetireClientNetwork, SetInterfaceExposure
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork
+  can execute RegisterIdentityProvider, RenameIdentityProvider, ChangeIdentityProvider, SetIdentityProviderFederation
+  can execute RetireIdentityProvider
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork,
+    IdentityProvider
 }

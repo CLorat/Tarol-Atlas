@@ -48,6 +48,10 @@ public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Con
 [JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
 public enum HostKind { Physical, Virtual, Cloud, Appliance }
 
+/// <summary>What an identity provider is (D-29).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<IdentityProviderKind>))]
+public enum IdentityProviderKind { ActiveDirectory, EntraId, OtherIdp, Local }
+
 /// <summary>How far a segment is trusted, lowest first (D-25): a link from a lower to a higher level crosses into higher trust.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<TrustLevel>))]
 public enum TrustLevel { Untrusted, Dmz, Internal, Restricted }

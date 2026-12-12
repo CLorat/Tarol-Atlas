@@ -1,7 +1,7 @@
 context Landscape
 
 // The menu: the landscape first, then what runs it, then who supplies it.
-navigation order "Landscape", "Operations", "Network", "Parties"
+navigation order "Landscape", "Operations", "Identity", "Network", "Parties"
 
 screen SystemsScreen {
   route "/systems"
@@ -62,6 +62,17 @@ screen CertificatesScreen {
   shows Certificates, CertificateDetails
   tab "active" Certificates where state = Active en "In use" de "In Verwendung"
   actions RegisterCertificate, ChangeCertificate, RenewCertificate, SetCertificateInstallations, WithdrawCertificate
+}
+
+screen IdentityProvidersScreen {
+  route "/identity-providers"
+  title en "Identity providers" de "Identitätsanbieter"
+  navigation group "Identity" en "Identity" de "Identität"
+  shows IdentityProviders, IdentityProviderDetails
+  // An application's own user store: where people still have a password of that application alone (D-29).
+  tab "local" IdentityProviders where kind = Local en "Own user stores" de "Eigene Benutzerverwaltungen"
+  actions RegisterIdentityProvider, RenameIdentityProvider, ChangeIdentityProvider, SetIdentityProviderFederation,
+    RetireIdentityProvider
 }
 
 screen SitesScreen {
