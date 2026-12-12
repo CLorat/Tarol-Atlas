@@ -56,7 +56,9 @@ export interface AccountRow {
     readonly kind: AccountKind;
     readonly system: string;
     readonly systemId: string | null;
-    readonly directory: string;
+    /** The identity provider it is in (D-32): its name, empty when none is recorded, and its id. */
+    readonly identityProvider: string;
+    readonly identityProviderId: string | null;
     readonly credential: Credential | null;
     /** The client certificate's subject. */
     readonly certificate: string;
@@ -121,13 +123,15 @@ function names(s: Snapshot) {
 export function accountRows(s: Snapshot): AccountRow[] {
     const { systems, label, links } = names(s);
     const certificates = new Map(s.certificates.map((c) => [c.id, c.subject]));
+    const providers = new Map(s.identityProviders.map((p) => [p.id, p.name]));
     return s.accounts.map((a) => ({
         id: a.id,
         name: a.name,
         kind: a.kind,
         system: a.system ? (systems.get(a.system) ?? a.system) : '',
         systemId: a.system,
-        directory: a.directory ?? '',
+        identityProvider: a.identityProvider ? (providers.get(a.identityProvider) ?? a.identityProviderName ?? '') : '',
+        identityProviderId: a.identityProvider,
         credential: a.credential,
         certificate: a.certificate ? (certificates.get(a.certificate) ?? a.certificate) : '',
         rotationDays: a.rotationDays,

@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { also, choose, queryBar } from './filters';
 
-// Identity (D-29, D-31) on the seeded example landscape: AD corp in Frankfurt, Entra ID in the cloud (users synchronised
-// from AD corp, sign-in federated to it, MFA for everyone), a Keycloak for the webshop's customers, and the own user stores
-// of the document archive and the ERP. Every system has a way in: staff through Entra ID or AD corp, the ERP's partners and
-// the archive's staff with their own passwords. The tests run in order on one server; what one changes it changes back.
+// Identity (D-29, D-31, D-32) on the seeded example landscape: AD corp in Frankfurt, Entra ID in the cloud (users
+// synchronised from AD corp, sign-in federated to it, MFA for everyone), a Keycloak for the webshop's customers, Payflow's
+// merchant portal, and the own stores of the document archive, the ERP, the shop search and the warehouse API. Every system
+// has a way in: staff through Entra ID or AD corp, the ERP's partners and the archive's staff with their own passwords. The
+// accounts and client networks name their provider. The tests run in order on one server; what one changes it changes back.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const column = async (page: Page, index: number): Promise<string[]> =>
     (await rows(page).locator(`td:nth-child(${index})`).allTextContents()).map((s) => s.trim());
@@ -12,8 +13,17 @@ const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRol
 
 test('identity providers: where each runs, MFA, and whom it takes users from and trusts', async ({ page }) => {
     await page.goto('/#/identity-providers');
-    await expect(rows(page)).toHaveCount(5);
-    expect(await column(page, 1)).toEqual(['AD corp', 'Archive users', 'Customer login', 'Entra ID', 'ERP users']);
+    await expect(rows(page)).toHaveCount(8);
+    expect(await column(page, 1)).toEqual([
+        'AD corp',
+        'Archive users',
+        'Customer login',
+        'Entra ID',
+        'ERP users',
+        'Payflow merchant portal',
+        'Shop search keys',
+        'WMS API keys',
+    ]);
     const entra = row(page, 'Entra ID');
     await expect(entra).toContainText('Cloud');
     await expect(entra).toContainText('example.onmicrosoft.com');
@@ -24,7 +34,7 @@ test('identity providers: where each runs, MFA, and whom it takes users from and
     await expect(ad.locator('td').nth(9)).toHaveText('Entra ID');
 
     await choose(page, 'Runs at', 'Cloud');
-    expect(await column(page, 1)).toEqual(['Entra ID']);
+    expect(await column(page, 1)).toEqual(['Entra ID', 'Payflow merchant portal']);
     await choose(page, 'Runs at', 'All');
     await queryBar(page).fill('mfa:no kind:other-identity-provider');
     expect(await column(page, 1)).toEqual(['Customer login']);
@@ -33,7 +43,7 @@ test('identity providers: where each runs, MFA, and whom it takes users from and
 test("the model's tab: the applications' own user stores (D-29)", async ({ page }) => {
     await page.goto('/#/identity-providers');
     await page.getByRole('tab', { name: 'Own user stores' }).click();
-    expect(await column(page, 1)).toEqual(['Archive users', 'ERP users']);
+    expect(await column(page, 1)).toEqual(['Archive users', 'ERP users', 'Shop search keys', 'WMS API keys']);
 });
 
 test("a provider's page: its site, and the providers that take users from it or trust it", async ({ page }) => {
@@ -100,4 +110,30 @@ test("a provider isn't retired while systems sign in through it (D-31)", async (
     await expect(form).toContainText(
         'Systems still sign their users in through this provider; remove those sign-ins first.',
     );
+});
+
+test('everything that breaks if Entra ID is down is one page (D-32)', async ({ page }) => {
+    await page.goto('/#/identity-providers');
+    await row(page, 'Entra ID').getByRole('link', { name: 'Entra ID', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Entra ID', level: 1 })).toBeVisible();
+    const systems = page.getByRole('region', { name: 'Systems signing in through it' });
+    for (const s of ['CRM', 'ERP', 'Reporting', 'Webshop']) await expect(systems).toContainText(s);
+    const accounts = page.getByRole('region', { name: 'Accounts in it' });
+    for (const a of ['svc-integration-hub', 'svc-webshop', 'svc-wms']) await expect(accounts).toContainText(a);
+    const remote = page.getByRole('region', { name: 'Remote access signing in through it' });
+    for (const n of ['Admins', 'Field staff']) await expect(remote).toContainText(n);
+});
+
+test('accounts and remote access name their identity provider (D-32)', async ({ page }) => {
+    await page.goto('/#/accounts');
+    await choose(page, 'Identity provider', 'AD corp');
+    await expect(rows(page)).toHaveCount(9);
+    await expect(rows(page).first()).toContainText('AD corp');
+    await page.goto('/#/client-networks');
+    await expect(row(page, 'Partner Nordwerk')).toContainText('AD corp');
+    await choose(page, 'Signs in with', 'Entra ID');
+    expect(await column(page, 1)).toEqual(['Admins', 'Field staff']);
+    // the provider list counts them too
+    await page.goto('/#/identity-providers');
+    await expect(row(page, 'AD corp')).toContainText('Partner Nordwerk');
 });

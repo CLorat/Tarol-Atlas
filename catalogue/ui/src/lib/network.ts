@@ -299,6 +299,9 @@ export interface ClientNetworkRow {
     readonly site: string;
     readonly segment: string;
     readonly mfa: boolean;
+    /** The identity provider its clients sign in with (D-32): its name, empty when none is recorded, and its id. */
+    readonly identityProvider: string;
+    readonly identityProviderId: string | null;
     readonly clients: number | null;
     readonly provider: string;
     readonly owner: string;
@@ -320,6 +323,7 @@ export function clientNetworkRows(s: Snapshot): ClientNetworkRow[] {
     const systemNames = new Map(s.systems.map((x) => [x.id, x.name]));
     const segmentNames = new Map(s.segments.map((x) => [x.id, x.name]));
     const siteNames = new Map(s.sites.map((x) => [x.id, x.name]));
+    const providerNames = new Map(s.identityProviders.map((x) => [x.id, x.name]));
     const rows = new Map(componentRows(s).map((c) => [c.id, c]));
     const reach = clientReach(s);
     const needOf = (id: string): ProtectionNeed => {
@@ -342,6 +346,10 @@ export function clientNetworkRows(s: Snapshot): ClientNetworkRow[] {
             site: n.siteName ?? siteNames.get(n.site) ?? '',
             segment: n.segmentName ?? segmentNames.get(n.segment) ?? '',
             mfa: n.mfa,
+            identityProvider: n.identityProvider
+                ? (providerNames.get(n.identityProvider) ?? n.identityProviderName ?? '')
+                : '',
+            identityProviderId: n.identityProvider,
             clients: n.clients,
             provider: n.providerName ?? '',
             owner: n.owner ?? '',
