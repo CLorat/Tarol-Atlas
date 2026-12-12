@@ -20,7 +20,8 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **SiteConnection** (D-24) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
 | **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
-| **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen) | Register, Rename, Change, SetFederation, Retire |
+| **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen), once no active sign-in goes through it | Register, Rename, Change, SetFederation, Retire |
+| **SignIn** (D-30) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
 
 A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
 vendor (`SetComponentVendor`) and its host (`AssignComponentHost`, `ClearComponentHost`), a host its site (`AssignHostSite`,
@@ -444,6 +445,34 @@ Tests: `IdentityProviderRunsAtASiteOrInTheCloud`, `NoCloudIdentityProviderAtASit
 reversed or removed **[verified]**. The seed has five: AD corp (Frankfurt DC), Entra ID (cloud, MFA, synchronised from and
 federated to AD corp), Customer login (Keycloak 24 in Frankfurt, for the webshop's customers), and the own user stores of the
 document archive and the ERP.
+
+**D-30 A system's ways in are sign-ins of their own** (owner, 2026-12-12, ADR-006 E-24, P-10, step 2: "how users sign in to
+each system"). A system may have more than one way in: staff through Entra ID, customers through a store of their own.
+* **A sign-in** is one way in: a system, an identity provider, who signs in (staff, customers or partners), the protocol
+  (OpenID Connect, SAML, Kerberos/Windows integrated, LDAP bind, local password), single sign-on yes/no, MFA yes/no and how
+  users get access (SCIM, AD or Entra groups, self-registration, by hand). Staff and partners through one provider are two
+  sign-ins.
+* **Its own aggregate, not a list on the system**, for the reasons of D-1: no rule holds for a system and its sign-ins in one
+  transaction; a list of sign-ins has columns, filters, a tab and a provider's related list with today's language, where
+  a list of records on the system would be its row's JSON only (no filter, no `related`); and removing one is a change of its
+  own with its history. One way in per system, provider and users (`unique (system, identityProvider, users)`, released when
+  removed: `SignIn.SignInExists`); system, provider and users don't change (another is another way in).
+* **Checks:** a retired system gets no new sign-in (`SignIn.SystemRetired`), nor does a retired provider give one
+  (`SignIn.ProviderRetired`); a local password goes with an application's own user store only (`SignIn.PasswordNotLocal`,
+  when added and changed: the sign-in keeps `local`, copied from the provider's kind, which doesn't change, D-29). A provider
+  is retired once no active sign-in goes through it (`IdentityProvider.SignInsThrough`, asking the SignIns list, D-58).
+* **MFA at a way in** is the sign-in's own or its provider's for every sign-in (Entra's conditional access): the lists show
+  "Yes", "Yes (provider)" or "No". A system's **staff MFA** is "No" when one active staff sign-in has neither.
+* **The questions as columns, tabs and filters, never findings (D-22):** "which applications still have their own
+  passwords?" is the Sign-ins tab "Own passwords" and the Systems filter "Own passwords"; "which systems use AD corp?" the
+  Sign-ins and Systems filters by provider and the provider's page ("Systems signing in through it"), the Identity providers
+  list's "Systems signing in"; "which systems have no MFA for staff?" the Systems filter "Staff MFA". A system's page lists
+  its ways in.
+Tests: `SystemHasTwoWaysIn`, `SignInIsUniqueUntilRemoved`, `LocalPasswordOnlyWithOwnStore`, `NoSignInToRetiredSystem`,
+`NoSignInThroughRetiredProvider`, `ProviderKeptWhileSystemsSignInThroughIt`; each guard, the frozen state and the key's
+release failed them once when reversed or removed **[verified]**. The seed gives every system a way in (ten): staff through
+Entra ID (Webshop's back office, ERP, CRM, Reporting) or AD corp (Warehouse, Integration Platform, Legacy Intranet), the
+webshop's customers through Customer login, the ERP's partners and the archive's staff with their own passwords.
 
 ## Upstream requests (`upstream/`)
 
