@@ -29,7 +29,7 @@ public sealed class DraftException(int status, string code, string message, obje
 /// draft are serialised, so several editors never overwrite each other's files. The list of drafts is kept in
 /// <c>drafts.json</c> in the data directory; the branches are the truth.
 /// </summary>
-public sealed partial class DraftStore : IDisposable
+public sealed partial class DraftStore : IDisposable, IAsyncDisposable
 {
     private readonly LandscapeStore _main;
     private readonly IDraftNotifier _notifier;
@@ -41,6 +41,7 @@ public sealed partial class DraftStore : IDisposable
     private readonly Dictionary<string, Draft> _drafts = new(StringComparer.Ordinal);
     private readonly IDisposable _mainSubscription;
     private readonly CancellationTokenSource _stopping = new();
+    private readonly HashSet<Task> _background = [];
     private Workspace? _workspace;
     private bool _loaded;
 
@@ -60,7 +61,28 @@ public sealed partial class DraftStore : IDisposable
         _mainSubscription = main.Subscribe(OnMainChanged);
     }
 
-    private void OnMainChanged(Snapshot snapshot) => _ = Task.Run(() => FollowMainAsync(_stopping.Token));
+    private void OnMainChanged(Snapshot snapshot) => RunInBackground(() => FollowMainAsync(_stopping.Token));
+
+    /// <summary>
+    /// Starts work that outlives the request (following main, a batched push) and keeps it, so disposing waits for it: a git
+    /// process still writing into the data directory after the store is gone races whoever deletes or reuses that directory.
+    /// </summary>
+    private void RunInBackground(Func<Task> work)
+    {
+        var task = Task.Run(work);
+        lock (_background)
+        {
+            _background.Add(task);
+        }
+
+        _ = task.ContinueWith(t =>
+        {
+            lock (_background)
+            {
+                _background.Remove(t);
+            }
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+    }
 
     /// <summary>Editing needs a git repository as the source; a folder has no branch to commit to.</summary>
     public bool Available => _main.Source is GitSource;
@@ -87,10 +109,38 @@ public sealed partial class DraftStore : IDisposable
     /// <summary>The clone that holds the drafts' worktrees.</summary>
     private sealed record Workspace(GitRunner Git, string Repo, string BaseBranch, string? SubPath);
 
-    public void Dispose()
+    /// <summary>How long disposing waits for background work to stop after it was cancelled.</summary>
+    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(30);
+
+    public void Dispose() => DisposeAsync().AsTask().GetAwaiter().GetResult();
+
+    /// <summary>Cancels the background work and waits for it to end before the store's resources go.</summary>
+    public async ValueTask DisposeAsync()
     {
-        _stopping.Cancel();
+        if (_stopping.IsCancellationRequested)
+        {
+            return;
+        }
+
         _mainSubscription.Dispose();
+        await _stopping.CancelAsync().ConfigureAwait(false);
+        Task[] running;
+        lock (_background)
+        {
+            running = [.. _background];
+        }
+
+        // wait for the work to end, however it ends: it logs its own failures, and cancelled work is the expected way to stop
+        var ended = running.Select(t => t.ContinueWith(static _ => { }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default));
+        try
+        {
+            await Task.WhenAll(ended).WaitAsync(StopTimeout).ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            LogStopTimedOut(running.Length);
+        }
+
         _gate.Dispose();
         _stopping.Dispose();
     }
@@ -497,7 +547,7 @@ public sealed partial class DraftStore : IDisposable
         d.PendingPush?.Cancel();
         var cts = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token);
         d.PendingPush = cts;
-        _ = Task.Run(async () =>
+        RunInBackground(async () =>
         {
             try
             {
@@ -561,7 +611,8 @@ public sealed partial class DraftStore : IDisposable
     {
         try
         {
-            if (!Available)
+            // nothing to rebase before the first draft: no workspace yet and no drafts of an earlier run (it is cloned on demand)
+            if (!Available || (_workspace is null && !File.Exists(StateFile)))
             {
                 return;
             }
@@ -784,6 +835,9 @@ public sealed partial class DraftStore : IDisposable
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Draft {Id} {Status} by {User}")]
     private partial void LogClosed(string id, string status, string user);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Count} background tasks of the drafts did not stop in time")]
+    private partial void LogStopTimedOut(int count);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Draft {Id}: push failed: {Error}")]
     private partial void LogPushFailed(string id, string error);

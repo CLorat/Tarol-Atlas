@@ -131,6 +131,21 @@ public sealed class DraftTests : IAsyncDisposable
     private string RemoteFile(string branch, string path) => Git.Run(_repo.Path, "show", $"{branch}:{path}");
 
     [Fact]
+    public async Task Main_Moving_Before_The_First_Draft_Clones_Nothing()
+    {
+        var host = await StartAsync();
+        _repo.Write("zones.atlas", Zones + "zone extra { trust low; cidrs 10.0.3.0/24 }\n");
+        Git.Commit(_repo.Path, "main moves");
+        var head = Git.Run(_repo.Path, "rev-parse", "HEAD");
+        host.Service<SourceMonitor>().Request("test");
+        await host.WaitAsync(i => i["revision"]?.GetValue<string>() is { } r && head.StartsWith(r, StringComparison.Ordinal), "main moved");
+        await Task.Delay(TimeSpan.FromSeconds(1), Token);
+
+        // a clone the store started on its own would still be writing when the server stops (the race this guards against)
+        Directory.EnumerateDirectories(_data.Path, "edit-*").ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Opening_A_Session_Needs_The_Editor_Role()
     {
         var host = await StartAsync();
