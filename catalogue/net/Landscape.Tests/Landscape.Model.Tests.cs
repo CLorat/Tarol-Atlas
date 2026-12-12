@@ -1460,4 +1460,102 @@ public sealed class LandscapeModelTests
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
         Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
     }
+
+    /// <summary>A weekly window comes every week; a monthly or quarterly one counts from a weekday of the month (D-32).</summary>
+    [Fact]
+    public async Task PatchWindowScheduleIsReadable()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new AddMaintenanceWindow(new WindowName("Tuesday night"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        var added1 = Assert.Single(outcome1.Events.OfType<MaintenanceWindow.Added>());
+        Assert.Equal(4, added1.Hours.Value);
+        var outcome2 = await test.When(new AddMaintenanceWindow(new WindowName("Weekly, second week"), WindowFrequency.Weekly, Weekday.Tuesday, MonthWeek.Second, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error WeeklyHasNoWeek");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == MaintenanceWindowErrors.WeeklyHasNoWeek);
+        var outcome3 = await test.When(new AddMaintenanceWindow(new WindowName("Monthly, no week"), WindowFrequency.Monthly, Weekday.Tuesday, null, Option.None, new ClockTime("06:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error WeekNeeded");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == MaintenanceWindowErrors.WeekNeeded);
+        var outcome4 = await test.When(new AddMaintenanceWindow(new WindowName("After Patch Tuesday"), WindowFrequency.Monthly, Weekday.Tuesday, MonthWeek.Second, new DayOffset(4), new ClockTime("06:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        var added4 = Assert.Single(outcome4.Events.OfType<MaintenanceWindow.Added>());
+        Assert.Equal(4, added4.OffsetDays.GetValueOrThrow().Value);
+    }
+
+    /// <summary>A host is patched in one window; it moves, and it can have none (D-32).</summary>
+    [Fact]
+    public async Task HostIsPatchedInAWindow()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new AddMaintenanceWindow(new WindowName("Tuesday night"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome1.Result}");
+        var tue = (Id<MaintenanceWindow>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddMaintenanceWindow(new WindowName("Quarterly"), WindowFrequency.Quarterly, Weekday.Saturday, MonthWeek.First, Option.None, new ClockTime("06:00"), new WindowHours(8), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome2.Result}");
+        var q = (Id<MaintenanceWindow>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignHostPatchWindow(vm, tue), Actor.User("erik"));
+        var patchWindowAssigned4 = Assert.Single(outcome4.Events.OfType<Host.PatchWindowAssigned>());
+        var outcome5 = await test.When(new AssignHostPatchWindow(vm, q), Actor.User("erik"));
+        var patchWindowAssigned5 = Assert.Single(outcome5.Events.OfType<Host.PatchWindowAssigned>());
+        var outcome6 = await test.When(new ClearHostPatchWindow(vm), Actor.User("erik"));
+        var patchWindowAssigned6 = Assert.Single(outcome6.Events.OfType<Host.PatchWindowAssigned>());
+        var outcome7 = await test.When(new ClearHostPatchWindow(vm), Actor.User("erik"));
+        Assert.Empty(outcome7.Events);
+    }
+
+    /// <summary>A retired window gets no host (D-32).</summary>
+    [Fact]
+    public async Task NoHostInARetiredWindow()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new AddMaintenanceWindow(new WindowName("Old window"), WindowFrequency.Weekly, Weekday.Sunday, null, Option.None, new ClockTime("02:00"), new WindowHours(2), new TimeZoneName("UTC"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome1.Result}");
+        var old = (Id<MaintenanceWindow>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new RetireMaintenanceWindow(old), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireMaintenanceWindow: {outcome2.Result}");
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignHostPatchWindow(vm, old), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error WindowRetired");
+        Assert.Equal(HostErrors.WindowRetired, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>A window is not retired while an active host is in it; then it is frozen and its name is free again (D-32, D-13).</summary>
+    [Fact]
+    public async Task ActiveHostKeepsPatchWindow()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new AddMaintenanceWindow(new WindowName("Tuesday night"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome1.Result}");
+        var tue = (Id<MaintenanceWindow>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddMaintenanceWindow(new WindowName("Wednesday night"), WindowFrequency.Weekly, Weekday.Wednesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome2.Result}");
+        var wed = (Id<MaintenanceWindow>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignHostPatchWindow(vm, tue), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AssignHostPatchWindow: {outcome4.Result}");
+        await asked.CatchUp();
+        var outcome5 = await test.When(new RetireMaintenanceWindow(tue), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error HostsInWindow");
+        Assert.Equal(MaintenanceWindowErrors.HostsInWindow, Assert.IsType<Error>(violation5).Code);
+        var outcome6 = await test.When(new AssignHostPatchWindow(vm, wed), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AssignHostPatchWindow: {outcome6.Result}");
+        await asked.CatchUp();
+        var outcome7 = await test.When(new RetireMaintenanceWindow(tue), Actor.User("erik"));
+        Assert.Equal(MaintenanceWindowState.Retired, test.Load(tue).State);
+        var outcome8 = await test.When(new ChangeMaintenanceWindow(tue, WindowFrequency.Weekly, Weekday.Monday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("UTC"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error WindowRetired");
+        Assert.Equal(MaintenanceWindowErrors.WindowRetired, Assert.IsType<Error>(violation8).Code);
+        var outcome9 = await test.When(new AddMaintenanceWindow(new WindowName("tuesday NIGHT"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("23:00"), new WindowHours(2), new TimeZoneName("UTC"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome9.Result.IsSuccess, $"{outcome9.Result}");
+    }
 }

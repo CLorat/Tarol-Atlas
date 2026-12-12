@@ -8,6 +8,7 @@ import type {
     FrameworkId,
     HostId,
     HostsRow,
+    MaintenanceWindowsRow,
     InterfacesRow,
     LinksRow,
     SegmentsRow,
@@ -175,6 +176,7 @@ export const host = (
     owner: null,
     site: null,
     segment: null,
+    patchWindow: null,
     state,
     // the condition columns the Sites and Segments lists' rollups and CloseSite's and RetireSegment's guards count by
     // (generated, D-50, D-58)
@@ -182,6 +184,8 @@ export const host = (
     closeSiteNoActiveHostsWhere: state === 'Active',
     segmentsHostsWhere: state === 'Active',
     retireSegmentNoActiveHostsWhere: state === 'Active',
+    maintenanceWindowsHostsWhere: state === 'Active',
+    retireMaintenanceWindowNoActiveHostsWhere: state === 'Active',
     ...more,
 });
 export const hostId = (id: string): HostId => id as HostId;
@@ -247,6 +251,21 @@ export const clientNetwork = (
     reachesSystems: reaches.systems ?? [],
     provider: null,
     clients: null,
+    owner: null,
+    state: 'Active',
+    ...more,
+});
+/** A patch window (D-32): weekly by default. */
+export const maintenanceWindow = (id: string, more: Partial<MaintenanceWindowsRow> = {}): MaintenanceWindowsRow => ({
+    id,
+    name: id,
+    frequency: 'Weekly',
+    weekday: 'Tuesday',
+    week: null,
+    offsetDays: null,
+    start: '22:00',
+    hours: 4,
+    timeZone: 'Europe/Berlin',
     owner: null,
     state: 'Active',
     ...more,

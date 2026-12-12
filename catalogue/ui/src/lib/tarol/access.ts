@@ -21,6 +21,9 @@ export const access = {
   addLink: {
     editor: "always"
   },
+  addMaintenanceWindow: {
+    editor: "always"
+  },
   addMajor: {
     editor: "always"
   },
@@ -34,6 +37,9 @@ export const access = {
     editor: "always"
   },
   assignComponentHost: {
+    editor: "always"
+  },
+  assignHostPatchWindow: {
     editor: "always"
   },
   assignHostSegment: {
@@ -71,6 +77,9 @@ export const access = {
   changeLink: {
     editor: "always"
   },
+  changeMaintenanceWindow: {
+    editor: "always"
+  },
   changeSegment: {
     editor: "always"
   },
@@ -90,6 +99,9 @@ export const access = {
     editor: "always"
   },
   clearComponentHost: {
+    editor: "always"
+  },
+  clearHostPatchWindow: {
     editor: "always"
   },
   clearHostSegment: {
@@ -182,6 +194,14 @@ export const access = {
   linkSystemDocumentation: {
     editor: "always"
   },
+  maintenanceWindowDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  maintenanceWindows: {
+    viewer: "always",
+    editor: "always"
+  },
   moveClientNetworkGateway: {
     editor: "always"
   },
@@ -233,6 +253,9 @@ export const access = {
   renameHost: {
     editor: "always"
   },
+  renameMaintenanceWindow: {
+    editor: "always"
+  },
   renameSegment: {
     editor: "always"
   },
@@ -255,6 +278,9 @@ export const access = {
     editor: "always"
   },
   retireClientNetwork: {
+    editor: "always"
+  },
+  retireMaintenanceWindow: {
     editor: "always"
   },
   retireSegment: {

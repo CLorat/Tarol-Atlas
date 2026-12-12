@@ -97,3 +97,15 @@ test('the required openings', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'openings');
 });
+
+test('the patch windows, what goes down and the upcoming windows', async ({ page }) => {
+    for (const [path, name] of [
+        ['/#/patch-windows', 'patch windows'],
+        ['/#/patch-impact', 'what goes down'],
+        ['/#/patch-calendar', 'upcoming windows'],
+    ] as const) {
+        await page.goto(path);
+        await expect(page.locator('tbody tr').first()).toBeVisible();
+        await audit(page, name);
+    }
+});

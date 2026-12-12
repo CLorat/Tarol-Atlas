@@ -19,6 +19,9 @@ public static class HostErrors
     /// <summary>The segment is retired; no host is put in it.</summary>
     public const string SegmentRetired = "Host.SegmentRetired";
 
+    /// <summary>The patch window is retired; no host is patched in it.</summary>
+    public const string WindowRetired = "Host.WindowRetired";
+
     /// <summary>Name the operating system the version belongs to.</summary>
     public const string OsVersionWithoutOs = "Host.OsVersionWithoutOs";
 }

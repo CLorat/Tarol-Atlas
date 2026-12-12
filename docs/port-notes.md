@@ -142,3 +142,4 @@ them. The catalogue has no business processes yet (E-30), so:
 | a duration as text (`4h`, `90m`) | one of seven steps, 15 min … 1 week | the lists sort, filter and compare them without parsing; an organisation agrees on a few tiers |
 | not passed to elements | a component inherits the strictest RTO and RPO of every system that uses it along the links, and a host shows the strictest RTO on it | the owner's question: "a shared database used by a 1-hour system needs 1 hour" (as protection needs, D-11) |
 | no finding | none, columns only | catalogue D-22 |
+| no maintenance or patch window | a patch window (frequency, weekday, week of the month, days after, start, hours, time zone) and a host's window; what goes down in it, the next coming, one window for all of a system's hosts (catalogue D-32) | the owner's second continuity step; the prototype has no operations data (E-27) |

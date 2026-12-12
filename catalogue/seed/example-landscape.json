@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data. An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -15,19 +15,24 @@
     { "name": "Red Hat Enterprise Linux", "category": "OperatingSystem", "majors": { "8": "2029-05-31", "9": "2032-05-31" } },
     { "name": "Windows Server", "category": "OperatingSystem", "majors": { "2012": "2023-10-10", "2019": "2029-01-09", "2022": "2031-10-14" } }
   ],
+  "maintenance-windows": [
+    { "name": "Tuesday night", "frequency": "Weekly", "weekday": "Tuesday", "start": "22:00", "hours": 4, "time-zone": "Europe/Berlin", "owner": "Platform Team", "description": "Linux front ends and services: rolling restarts behind the load balancer." },
+    { "name": "After Patch Tuesday", "frequency": "Monthly", "weekday": "Tuesday", "week": "Second", "offset-days": 4, "start": "06:00", "hours": 4, "time-zone": "Europe/Berlin", "owner": "IT Operations", "description": "The Saturday after Microsoft's Patch Tuesday: databases, Windows servers and the file shares." },
+    { "name": "Quarterly Saturday", "frequency": "Quarterly", "weekday": "Saturday", "week": "First", "start": "06:00", "hours": 8, "time-zone": "Europe/Berlin", "owner": "Finance IT", "description": "Major updates of the ERP and the archive, agreed with Finance." }
+  ],
   "hosts": [
-    { "name": "web-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Web front ends, behind the load balancer.", "site": "Frankfurt DC", "segment": "FRA DMZ" },
-    { "name": "app-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application" },
-    { "name": "db-fra1-01", "kind": "Physical", "os": "Ubuntu 24.04", "owner": "Database Team", "description": "PostgreSQL and the search index's storage.", "site": "Frankfurt DC", "segment": "FRA Database" },
-    { "name": "erp-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application" },
-    { "name": "ora-fra1-01", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "owner": "Database Team", "description": "Oracle, licensed per core.", "site": "Frankfurt DC", "segment": "FRA Database" },
-    { "name": "win-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Sales IT", "site": "Frankfurt DC", "segment": "FRA Application" },
-    { "name": "sql-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Database Team", "site": "Frankfurt DC", "segment": "FRA Database" },
-    { "name": "int-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application" },
-    { "name": "nas-fra1-01", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database" },
-    { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application" },
-    { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN" },
-    { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned" }
+    { "name": "web-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Web front ends, behind the load balancer.", "site": "Frankfurt DC", "segment": "FRA DMZ", "patch-window": "Tuesday night" },
+    { "name": "app-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "db-fra1-01", "kind": "Physical", "os": "Ubuntu 24.04", "owner": "Database Team", "description": "PostgreSQL and the search index's storage.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "erp-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
+    { "name": "ora-fra1-01", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "owner": "Database Team", "description": "Oracle, licensed per core.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "win-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Sales IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "After Patch Tuesday" },
+    { "name": "sql-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Database Team", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "int-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "nas-fra1-01", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
+    { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night" },
+    { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned", "patch-window": "Quarterly Saturday" }
   ],
   "vendors": [
     { "name": "Payflow", "roles": ["SaasProvider"], "owner": "E-Commerce", "contact": "Merchant support, merchants@payflow.example",

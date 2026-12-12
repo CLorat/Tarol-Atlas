@@ -10,6 +10,7 @@ const snapshot: Snapshot = {
     sites: [],
     siteConnections: [],
     clientNetworks: [],
+    maintenanceWindows: [],
     segments: [],
     hosts: [],
     systems: [
@@ -198,6 +199,7 @@ describe('protection needs along chains of links (D-11)', () => {
         sites: [],
         siteConnections: [],
         clientNetworks: [],
+        maintenanceWindows: [],
         segments: [],
         hosts: [],
         systems: [
@@ -245,6 +247,7 @@ describe('recovery objectives along chains of links (D-30)', () => {
         sites: [],
         siteConnections: [],
         clientNetworks: [],
+        maintenanceWindows: [],
         segments: [],
         hosts: [],
         systems: [

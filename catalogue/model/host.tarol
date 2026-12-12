@@ -25,6 +25,8 @@ aggregate Host {
   site: Site?
   /// The segment it sits in (D-25): at most one; none where it isn't known.
   segment: Segment?
+  /// The patch window it is patched and restarted in (D-32): at most one; none where it isn't agreed.
+  patchWindow: MaintenanceWindow?
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name, kind weight D
@@ -56,6 +58,7 @@ aggregate Host {
   event Decommissioned { -> Decommissioned }
   event SiteAssigned { site: Site? }
   event SegmentAssigned { segment: Segment? }
+  event PatchWindowAssigned en "Patch window assigned" de "Patch-Fenster zugeordnet" { patchWindow: MaintenanceWindow? }
 
   frozen in Decommissioned raises HostDecommissioned
   error NameTaken conflict en "Another host has this name." de "Ein anderer Host hat diesen Namen."
@@ -63,6 +66,7 @@ aggregate Host {
   error ComponentsOnHost conflict en "Active components still run on the host; move them to another host or clear their host first." de "Auf dem Host laufen noch aktive Komponenten; ordnen Sie sie zuerst einem anderen Host zu oder entfernen Sie die Zuordnung."
   error SiteClosed conflict en "The site is closed; no host is placed there." de "Der Standort ist geschlossen; dort wird kein Host mehr aufgestellt."
   error SegmentRetired conflict en "The segment is retired; no host is put in it." de "Das Segment ist abgelöst; dort wird kein Host mehr eingeordnet."
+  error WindowRetired conflict en "The patch window is retired; no host is patched in it." de "Das Patch-Fenster ist abgelöst; darin wird kein Host mehr gepatcht."
   error OsVersionWithoutOs invalid en "Name the operating system the version belongs to." de "Nennen Sie das Betriebssystem, zu dem die Version gehört."
 }
 
@@ -134,6 +138,22 @@ command ClearHostSegment on Host {
   emits SegmentAssigned { segment <- null }
 }
 
+/// The patch window it is patched in from now on, not a retired one (D-32); the same window again is recorded again.
+command AssignHostPatchWindow on Host {
+  label en "Assign patch window" de "Patch-Fenster zuordnen"
+  patchWindow: MaintenanceWindow
+  reads MaintenanceWindow at input.patchWindow
+  guard windowActive: MaintenanceWindow.state == MaintenanceWindow.Active raises WindowRetired
+  emits PatchWindowAssigned from input
+}
+
+/// It has no agreed patch window from now on.
+command ClearHostPatchWindow on Host {
+  label en "Clear patch window" de "Patch-Fenster entfernen"
+  skip when patchWindow == null
+  emits PatchWindowAssigned { patchWindow <- null }
+}
+
 /// A host with the components that run on it.
 view HostDetails of Host {
   shows all
@@ -144,8 +164,10 @@ view HostDetails of Host {
 /// Every host, with its operating system and the number of active components on it (a rollup of the Components list).
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
 /// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
-list Hosts of Host version 3 {
+/// Version 4: its patch window and the window's name (D-32); RetireMaintenanceWindow counts a window's active hosts here.
+list Hosts of Host version 4 {
   columns name sort default, kind, operatingSystem, operatingSystem.name, osVersion, owner, site, site.name, segment,
-    segment.name, state, count Components by host where state == Active as components en "Components" de "Komponenten"
-  filter kind, operatingSystem, site, segment, state
+    segment.name, patchWindow, patchWindow.name, state,
+    count Components by host where state == Active as components en "Components" de "Komponenten"
+  filter kind, operatingSystem, site, segment, patchWindow, state
 }
