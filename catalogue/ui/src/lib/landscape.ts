@@ -17,6 +17,7 @@ import type {
     LinkKind,
     LinksRow,
     ProtectionNeed,
+    RecoveryObjective,
     SegmentsRow,
     SiteConnectionsRow,
     SitesRow,
@@ -64,6 +65,9 @@ export interface SystemRow {
     readonly confidentiality: ProtectionNeed;
     readonly integrity: ProtectionNeed;
     readonly availability: ProtectionNeed;
+    /** Its recovery objectives (D-30): how long it may be down, how much data it may lose; null where none is agreed. */
+    readonly rto: RecoveryObjective | null;
+    readonly rpo: RecoveryObjective | null;
     readonly state: SoftwareSystemState;
     /** Active components: the Systems list's rollup (`count Components by system where state == Active`). */
     readonly components: number;
@@ -84,6 +88,8 @@ export interface ComponentRow {
     readonly hostId: string | null;
     /** Its protection needs: inherited from the systems it serves, or its own assessment. */
     readonly protection: Protection;
+    /** Its recovery objectives: the strictest of the systems it serves (D-30). */
+    readonly recovery: Recovery;
     /** Active links from this component to active components. */
     readonly needs: readonly Neighbour[];
     /** Active links to this component from active components. */
@@ -142,6 +148,35 @@ export interface Protection {
     readonly reason: string | null;
 }
 
+/** One recovery objective of a component (D-30): the strictest of the systems it serves, and the system that sets it. */
+export interface Objective {
+    readonly objective: RecoveryObjective;
+    readonly systemId: string;
+    readonly system: string;
+    /** `true`: its own system sets it; else a system that uses it, directly or along a chain of links. */
+    readonly own: boolean;
+}
+
+/** The recovery objectives of a component; null where none of the systems it serves has one. */
+export interface Recovery {
+    readonly rto: Objective | null;
+    readonly rpo: Objective | null;
+}
+
+/** The recovery objectives, strictest first (the model's enum order). */
+export const recoveryOrder: readonly RecoveryObjective[] = [
+    'Minutes15',
+    'Hour1',
+    'Hours4',
+    'Hours8',
+    'Day1',
+    'Days3',
+    'Week1',
+];
+/** 0 is the strictest; none sorts after every objective. */
+export const recoveryRank = (o: RecoveryObjective | null | undefined): number =>
+    o ? recoveryOrder.indexOf(o) : recoveryOrder.length;
+
 /** Normal < High < VeryHigh. */
 export const needRank: Record<ProtectionNeed, number> = { Normal: 1, High: 2, VeryHigh: 3 };
 const highest = (needs: readonly ProtectionNeed[]): ProtectionNeed =>
@@ -191,6 +226,8 @@ export function systemRows(s: Snapshot): SystemRow[] {
             confidentiality: x.confidentiality,
             integrity: x.integrity,
             availability: x.availability,
+            rto: x.recoveryTime,
+            rpo: x.recoveryPoint,
             state: x.state,
             components: x.components ?? 0,
             frameworks: sorted(own.flatMap(uses)),
@@ -202,6 +239,7 @@ export function systemRows(s: Snapshot): SystemRow[] {
 export function componentRows(s: Snapshot): ComponentRow[] {
     const { systems, label, uses, active } = index(s);
     const protection = protections(s, systems, active);
+    const recovery = recoveries(s, systems, active);
     const hosts = new Map(s.hosts.map((h) => [h.id, h.name]));
     const neighbour = (component: string, kind: LinkKind): Neighbour => ({ component, label: label(component), kind });
     const byLabel = (a: Neighbour, b: Neighbour): number => byText(a.label, b.label);
@@ -221,6 +259,7 @@ export function componentRows(s: Snapshot): ComponentRow[] {
             host: c.host ? (hosts.get(c.host) ?? c.hostName ?? c.host) : '',
             hostId: c.host,
             protection: protection.get(c.id) ?? emptyProtection,
+            recovery: recovery.get(c.id) ?? noRecovery,
             needs: active
                 .filter((l) => l.source === c.id)
                 .map((l) => neighbour(l.target, l.kind))
@@ -303,6 +342,62 @@ function protections(
                     reason: c.assessmentReason,
                 },
             ];
+        }),
+    );
+}
+
+const noRecovery: Recovery = { rto: null, rpo: null };
+type Kind = 'rto' | 'rpo';
+const kinds: readonly Kind[] = ['rto', 'rpo'];
+
+// D-30: a component inherits, per objective, the strictest of its own system's and the effective objectives of the active
+// components that use it (active links), along every chain of links like the protection needs (D-11): a shared database
+// used by a 1-hour system must be back in an hour, whatever its own system says. Nothing overrides it: an objective is what
+// the business needs, not an assessment of the component. Cycles: an objective only becomes stricter and has seven steps,
+// and only a strictly stricter one replaces it, so repeating until nothing changes ends; on a tie the own system stays.
+function recoveries(
+    s: Snapshot,
+    systems: ReadonlyMap<string, SystemsRow>,
+    active: readonly LinksRow[],
+): Map<string, Recovery> {
+    const users = new Map<string, string[]>();
+    for (const l of active) users.set(l.target, [...(users.get(l.target) ?? []), l.source]);
+    type Found = { readonly objective: RecoveryObjective; readonly systemId: string } | null;
+    const field = { rto: 'recoveryTime', rpo: 'recoveryPoint' } as const;
+    const ownOf = (c: ComponentsRow, k: Kind): Found => {
+        const objective = systems.get(c.system)?.[field[k]];
+        return objective ? { objective, systemId: c.system } : null;
+    };
+    const effective = new Map(
+        s.components.map((c) => [c.id, Object.fromEntries(kinds.map((k) => [k, ownOf(c, k)])) as Record<Kind, Found>]),
+    );
+    for (let changed = true; changed;) {
+        changed = false;
+        for (const c of s.components) {
+            const e = effective.get(c.id);
+            if (!e) continue;
+            for (const k of kinds) {
+                for (const u of users.get(c.id) ?? []) {
+                    const theirs = effective.get(u)?.[k] ?? null;
+                    if (theirs && recoveryRank(theirs.objective) < recoveryRank(e[k]?.objective)) {
+                        e[k] = theirs;
+                        changed = true;
+                    }
+                }
+            }
+        }
+    }
+    const objective = (c: ComponentsRow, found: Found): Objective | null =>
+        found && {
+            objective: found.objective,
+            systemId: found.systemId,
+            system: systems.get(found.systemId)?.name ?? found.systemId,
+            own: found.systemId === c.system,
+        };
+    return new Map(
+        s.components.map((c): [string, Recovery] => {
+            const e = effective.get(c.id);
+            return [c.id, { rto: objective(c, e?.rto ?? null), rpo: objective(c, e?.rpo ?? null) }];
         }),
     );
 }

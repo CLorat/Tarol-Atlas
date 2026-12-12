@@ -77,4 +77,25 @@ describe('hosts', () => {
         expect(majors.get('24.04')?.usedBy).toEqual(['app-01']);
         expect(majors.get('24.04')?.systems).toEqual(['ERP', 'Webshop']);
     });
+
+    it('takes the strictest RTO of the active components on a host, with the component that needs it (D-30)', () => {
+        const objectives: Snapshot = {
+            ...snapshot,
+            systems: [
+                system('shop', 'Webshop', 'Live', { recoveryTime: 'Hours4' }),
+                system('erp', 'ERP', 'Live', { recoveryTime: 'Hour1' }),
+            ],
+        };
+        const by = new Map(hostRows(objectives, today).map((r) => [r.id, r]));
+        expect(by.get('app-01')?.rto).toMatchObject({ objective: 'Hour1', system: 'ERP', component: 'ERP/core' });
+        expect(by.get('db-01')?.rto).toMatchObject({ objective: 'Hours4', component: 'Webshop/db' });
+        expect(by.get('nas-01')?.rto).toBeNull();
+        // the decommissioned component doesn't count, even with a stricter system
+        const old: Snapshot = {
+            ...objectives,
+            systems: [...objectives.systems, system('legacy', 'Legacy', 'Live', { recoveryTime: 'Minutes15' })],
+            components: objectives.components.map((c) => (c.id === 'old' ? { ...c, system: 'legacy' } : c)),
+        };
+        expect(new Map(hostRows(old, today).map((r) => [r.id, r])).get('app-01')?.rto?.objective).toBe('Hour1');
+    });
 });

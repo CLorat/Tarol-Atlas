@@ -318,6 +318,9 @@ export const access = {
   setInterfaceExposure: {
     editor: "always"
   },
+  setSystemRecoveryObjectives: {
+    editor: "always"
+  },
   setSystemVendors: {
     editor: "always"
   },

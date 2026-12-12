@@ -25,3 +25,9 @@ Tarol Atlas's catalogue keeps 34 such texts in its own `ui/src/lib/messages.ts` 
 ## Then
 
 The catalogue moves its 34 texts into the model, with German, and deletes them from `messages.ts`.
+
+## Since (2026-12-12)
+
+The recovery objectives (catalogue D-30) are enum fields. A form labels them by their names, so the model names them
+`recoveryTime` and `recoveryPoint` ("Recovery time", "Recovery point") instead of the usual `rto` and `rpo` ("Rto"): the
+app's own texts reach the history and the lists, not ScreenApp's forms, which read the model's texts only.

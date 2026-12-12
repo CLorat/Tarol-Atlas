@@ -44,6 +44,13 @@ public enum Exposure { Internet, Partners, Internal }
 [JsonConverter(typeof(JsonStringEnumConverter<LinkKind>))]
 public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Consumes }
 
+/// <summary>
+/// A recovery objective (D-30): how long a system may be down (RTO) or how much data it may lose (RPO), strictest first. Fixed
+/// steps, not a free duration: the organisation agrees on a few tiers, and lists sort, filter and compare them.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RecoveryObjective>))]
+public enum RecoveryObjective { Minutes15, Hour1, Hours4, Hours8, Day1, Days3, Week1 }
+
 /// <summary>What a host is: the machine itself or a virtual one (D-23).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
 public enum HostKind { Physical, Virtual, Cloud, Appliance }
