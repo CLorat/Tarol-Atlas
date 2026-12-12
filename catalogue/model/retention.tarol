@@ -15,7 +15,7 @@ enum Deletion:
 value RetentionMonths: Int (range 1..1200) en "Months" de "Monate"
 /// The legal basis or reason for the period: "HGB §257, AO §147", "contract plus 3 years limitation".
 value RetentionBasis: String (length 1..300) en "Legal basis or reason" de "Rechtsgrundlage oder Begründung"
-/// What "until the purpose ends" means here, or anything else to know: "until the customer account is closed".
+/// When "until the purpose ends" is reached, read after it: "the customer account is closed".
 value RetentionNote: String (length 1..500) en "Note" de "Hinweis"
 
 /// How long a system keeps one category of its data, why, and how it is deleted (D-37). Its id is derived from the system

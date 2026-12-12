@@ -21,7 +21,7 @@ test('retention by regime: every category of the systems under PCI DSS', async (
     await page.goto('/#/retention');
     await choose(page, 'Regimes', 'PCI DSS');
     expect(await column(page, 1)).toEqual(['Webshop', 'Webshop']);
-    await expect(rows(page).nth(0)).toContainText('Until the purpose ends: Until the customer account is closed');
+    await expect(rows(page).nth(0)).toContainText('Until the purpose ends: the customer account is closed');
     await expect(rows(page).nth(1)).toContainText('1 month');
     await choose(page, 'Regimes', 'All');
     // ten years of books in the ERP
@@ -36,7 +36,10 @@ test('CSV for the record of processing activities holds the rows shown', async (
     await page.getByRole('button', { name: 'Download CSV' }).click();
     const file = await download;
     expect(file.suggestedFilename()).toBe('retention.csv');
-    const lines = (await readFile(await file.path(), 'utf8')).replace(/^﻿/, '').trimEnd().split('\r\n');
+    const lines = (await readFile(await file.path(), 'utf8'))
+        .replace(/^\uFEFF/, '')
+        .trimEnd()
+        .split('\r\n');
     expect(lines[0]).toBe(
         'System,Environment,Classification,Data category,Regimes,Kept,Legal basis or reason,Deletion',
     );

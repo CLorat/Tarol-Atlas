@@ -107,7 +107,7 @@
     {
       "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["PersonalData", "PaymentCardData"], "regimes": ["GDPR", "PCI DSS", "NIS2", "ISO 27001 scope"], "retention": [
-        { "category": "PersonalData", "note": "Until the customer account is closed, then 30 days for returns.", "basis": "GDPR Art. 6(1)(b), contract", "deletion": "Automatic" },
+        { "category": "PersonalData", "note": "the customer account is closed, then 30 days for returns", "basis": "GDPR Art. 6(1)(b), contract", "deletion": "Automatic" },
         { "category": "PaymentCardData", "months": 1, "basis": "PCI DSS 3.2: tokens only, the card number stays with Payflow", "deletion": "Automatic" }
       ] },
       "sign-ins": [
@@ -287,7 +287,7 @@
       "data": { "classification": "StrictlyConfidential", "categories": ["FinancialData", "PersonalData", "TradeSecrets"], "regimes": ["GDPR"], "retention": [
         { "category": "FinancialData", "months": 120, "basis": "HGB §257, AO §147", "deletion": "Manual" },
         { "category": "PersonalData", "months": 120, "basis": "HGB §257", "deletion": "Manual" },
-        { "category": "TradeSecrets", "note": "Until the contract it belongs to ends.", "deletion": "NotDeleted" }
+        { "category": "TradeSecrets", "note": "the contract it belongs to ends", "deletion": "NotDeleted" }
       ] },
       "sign-ins": [
         {"provider": "Archive users", "users": "Staff", "protocol": "LocalPassword", "sso": false, "mfa": false, "provisioning": "Manual", "description": "Accounts kept by Finance IT; the archive predates the domain login."}
