@@ -1,7 +1,8 @@
-// Identity (D-29, D-31): the providers people and accounts sign in with and how users sign in to each system, computed
-// over the snapshot like the other lists (landscape.ts says why): where each provider runs, whom it takes its users from and
-// trusts, who takes users from it or trusts it, which systems sign in through it; per system its ways in, whether people
-// still have a password of that application alone, and whether staff get in without a second factor. Shown as columns and
+// Identity (D-29, D-31, D-33): the providers people and accounts sign in with and how users sign in to each system,
+// computed over the snapshot like the other lists (landscape.ts says why): where each provider runs, whom it takes its
+// users from and trusts, who takes users from it or trusts it, and the systems, accounts and client networks that depend
+// on it; per system its ways in, whether people still have a password of that application alone, and whether staff get in
+// without a second factor. Shown as columns and
 // filters, never reported (D-22). Pure functions, unit-tested in identity.test.ts.
 import type {
     IdentityProviderKind,
@@ -38,6 +39,9 @@ export interface IdentityProviderRow {
     /** The systems with an active way in through it (D-31), by name. */
     readonly systems: readonly string[];
     readonly systemIds: readonly string[];
+    /** The active accounts in it and the active client networks signing in through it (D-33), by name. */
+    readonly accounts: readonly string[];
+    readonly clientNetworks: readonly string[];
     readonly owner: string;
     readonly state: IdentityProviderState;
 }
@@ -69,6 +73,12 @@ export function identityProviderRows(s: Snapshot): IdentityProviderRow[] {
         trustedBy: naming(p.id, (x) => x.trusts),
         systems: sorted(through(p.id).map((id) => systemNames.get(id) ?? id)),
         systemIds: through(p.id),
+        accounts: sorted(
+            s.accounts.filter((a) => a.identityProvider === p.id && a.state === 'Active').map((a) => a.name),
+        ),
+        clientNetworks: sorted(
+            s.clientNetworks.filter((n) => n.identityProvider === p.id && n.state === 'Active').map((n) => n.name),
+        ),
         owner: p.owner ?? '',
         state: p.state,
     }));

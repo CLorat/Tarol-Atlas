@@ -1,7 +1,7 @@
 {
   "events": {
     "Landscape/account.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "kind",
@@ -14,8 +14,8 @@
           "pii": false
         },
         {
-          "name": "directory",
-          "type": "DirectoryName?",
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
           "pii": false
         },
         {
@@ -31,7 +31,7 @@
       ]
     },
     "Landscape/account.created": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -49,8 +49,8 @@
           "pii": false
         },
         {
-          "name": "directory",
-          "type": "DirectoryName?",
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
           "pii": false
         },
         {
@@ -213,7 +213,7 @@
       "fields": []
     },
     "Landscape/client_network.added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -243,6 +243,11 @@
         {
           "name": "mfa",
           "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
           "pii": false
         },
         {
@@ -278,7 +283,7 @@
       ]
     },
     "Landscape/client_network.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "trust",
@@ -293,6 +298,11 @@
         {
           "name": "mfa",
           "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
           "pii": false
         },
         {
@@ -1749,7 +1759,7 @@
   },
   "lists": {
     "Landscape/Accounts": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -1767,8 +1777,8 @@
           "pii": false
         },
         {
-          "name": "directory",
-          "type": "DirectoryName?",
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
           "pii": false
         },
         {
@@ -1806,6 +1816,12 @@
           "type": "SystemName",
           "pii": false,
           "copied": "system.name from Systems"
+        },
+        {
+          "name": "identityProviderName",
+          "type": "IdentityProviderName",
+          "pii": false,
+          "copied": "identityProvider.name from IdentityProviders"
         },
         {
           "name": "certificatesAccountsWhere",
@@ -1868,7 +1884,7 @@
       ]
     },
     "Landscape/ClientNetworks": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -1899,6 +1915,11 @@
         {
           "name": "mfa",
           "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
           "pii": false
         },
         {
@@ -1944,6 +1965,12 @@
           "type": "SegmentName",
           "pii": false,
           "copied": "segment.name from Segments"
+        },
+        {
+          "name": "identityProviderName",
+          "type": "IdentityProviderName",
+          "pii": false,
+          "copied": "identityProvider.name from IdentityProviders"
         },
         {
           "name": "providerName",

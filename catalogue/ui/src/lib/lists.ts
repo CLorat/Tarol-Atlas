@@ -774,7 +774,13 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 text: (r) => r.system,
                 href: (r) => (r.systemId ? `#/systems/${r.systemId}` : undefined),
             },
-            { key: 'directory', header: t('col.directory'), text: (r) => r.directory },
+            {
+                key: 'identityProvider',
+                header: t('col.identityProvider'),
+                text: (r) => r.identityProvider,
+                sortBy: (r) => r.identityProvider,
+                href: (r) => (r.identityProviderId ? `#/identity-providers/${r.identityProviderId}` : undefined),
+            },
             {
                 key: 'credential',
                 header: t('col.credential'),
@@ -810,6 +816,11 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         filters: [
             { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: (v) => t(`enum.AccountKind.${v}`) },
             { key: 'system', label: t('col.system'), values: (r) => (r.system ? [r.system] : []) },
+            {
+                key: 'identityProvider',
+                label: t('col.identityProvider'),
+                values: (r) => (r.identityProvider ? [r.identityProvider] : []),
+            },
             {
                 key: 'credential',
                 label: t('col.credential'),
@@ -1329,6 +1340,14 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 text: (r) => t(r.mfa ? 'value.yes' : 'value.no'),
                 sortBy: (r) => (r.mfa ? 1 : 0),
             },
+            // where its clients sign in, and so who asks for the second factor (D-33)
+            {
+                key: 'identityProvider',
+                header: t('col.signsInWith'),
+                text: (r) => r.identityProvider,
+                sortBy: (r) => r.identityProvider,
+                href: (r) => (r.identityProviderId ? `#/identity-providers/${r.identityProviderId}` : undefined),
+            },
             {
                 key: 'clients',
                 header: t('col.clients'),
@@ -1376,6 +1395,11 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 label: t('col.mfa'),
                 values: (r) => [r.mfa ? 'yes' : 'no'],
                 textOf: (v) => t(`value.${v}`),
+            },
+            {
+                key: 'identityProvider',
+                label: t('col.signsInWith'),
+                values: (r) => (r.identityProvider ? [r.identityProvider] : []),
             },
             {
                 key: 'highest',
@@ -1728,6 +1752,8 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             { key: 'trusts', header: t('col.trusts'), text: (r) => list(r.trusts), wrap: true },
             { key: 'syncedTo', header: t('col.syncedTo'), text: (r) => list(r.syncedTo), wrap: true },
             { key: 'trustedBy', header: t('col.trustedBy'), text: (r) => list(r.trustedBy), wrap: true },
+            { key: 'accounts', header: t('col.accountsIn'), text: (r) => list(r.accounts), wrap: true },
+            { key: 'clientNetworks', header: t('col.remote'), text: (r) => list(r.clientNetworks), wrap: true },
             {
                 key: 'systems',
                 header: t('col.signInSystems'),
@@ -1754,6 +1780,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
             { key: 'runsAt', label: t('col.runsAt'), values: (r) => [runsAt(r)], textOf: runsAtText },
             { key: 'systems', label: t('col.signInSystems'), values: (r) => r.systems },
+            { key: 'accounts', label: t('col.accountsIn'), values: (r) => r.accounts },
             {
                 key: 'mfa',
                 label: t('col.mfa'),

@@ -34,6 +34,15 @@
             }
           },
           {
+            "name": "identityProvider",
+            "in": "query",
+            "description": "Equal to the row\u0027s identity_provider; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "credential",
             "in": "query",
             "description": "Equal to the row\u0027s credential; absent: any",
@@ -520,6 +529,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "IdentityProvider.NotFound",
           "SoftwareSystem.NotFound",
           "Stream.VersionConflict"
         ]
@@ -865,6 +875,7 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "IdentityProvider.NotFound",
           "SoftwareSystem.NotFound",
           "Stream.VersionConflict"
         ]
@@ -3468,6 +3479,15 @@
             }
           },
           {
+            "name": "identityProvider",
+            "in": "query",
+            "description": "Equal to the row\u0027s identity_provider; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "reachesSegments",
             "in": "query",
             "description": "A value (repeat the key for more) in the row\u0027s reaches_segments; absent: any",
@@ -3956,6 +3976,7 @@
           "ClientNetwork.SiteClosed",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "IdentityProvider.NotFound",
           "Segment.NotFound",
           "Site.NotFound",
           "Stream.VersionConflict",
@@ -4304,6 +4325,7 @@
           "ClientNetwork.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "IdentityProvider.NotFound",
           "Stream.VersionConflict",
           "Vendor.NotFound"
         ]
@@ -28448,7 +28470,7 @@
           "name",
           "kind",
           "system",
-          "directory",
+          "identityProvider",
           "owner",
           "description",
           "credential",
@@ -28479,13 +28501,13 @@
               }
             ]
           },
-          "directory": {
+          "identityProvider": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/DirectoryName"
+                "$ref": "#/components/schemas/IdOfIdentityProvider"
               }
             ]
           },
@@ -28584,7 +28606,7 @@
           "name",
           "kind",
           "system",
-          "directory",
+          "identityProvider",
           "owner",
           "credential",
           "certificate",
@@ -28612,11 +28634,12 @@
             ],
             "format": "uuid"
           },
-          "directory": {
+          "identityProvider": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "owner": {
             "type": [
@@ -28663,11 +28686,15 @@
           },
           "systemName": {
             "type": "string"
+          },
+          "identityProviderName": {
+            "type": "string"
           }
         }
       },
       "AddClientNetwork": {
         "required": [
+          "identityProvider",
           "site",
           "segment",
           "provider",
@@ -28683,6 +28710,16 @@
         ],
         "type": "object",
         "properties": {
+          "identityProvider": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfIdentityProvider"
+              }
+            ]
+          },
           "site": {
             "$ref": "#/components/schemas/IdOfSite"
           },
@@ -29634,8 +29671,8 @@
       "ChangeAccount": {
         "required": [
           "system",
+          "identityProvider",
           "kind",
-          "directory",
           "owner",
           "description"
         ],
@@ -29651,18 +29688,18 @@
               }
             ]
           },
-          "kind": {
-            "$ref": "#/components/schemas/AccountKind"
-          },
-          "directory": {
+          "identityProvider": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/DirectoryName"
+                "$ref": "#/components/schemas/IdOfIdentityProvider"
               }
             ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AccountKind"
           },
           "owner": {
             "oneOf": [
@@ -29729,6 +29766,7 @@
       },
       "ChangeClientNetwork": {
         "required": [
+          "identityProvider",
           "provider",
           "trust",
           "pool",
@@ -29739,6 +29777,16 @@
         ],
         "type": "object",
         "properties": {
+          "identityProvider": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfIdentityProvider"
+              }
+            ]
+          },
           "provider": {
             "oneOf": [
               {
@@ -30485,6 +30533,7 @@
           "site",
           "segment",
           "mfa",
+          "identityProvider",
           "reachesSegments",
           "reachesSystems",
           "provider",
@@ -30519,6 +30568,16 @@
           },
           "mfa": {
             "type": "boolean"
+          },
+          "identityProvider": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfIdentityProvider"
+              }
+            ]
           },
           "reachesSegments": {
             "type": "array",
@@ -30606,6 +30665,7 @@
           "site",
           "segment",
           "mfa",
+          "identityProvider",
           "reachesSegments",
           "reachesSystems",
           "provider",
@@ -30641,6 +30701,13 @@
           },
           "mfa": {
             "type": "boolean"
+          },
+          "identityProvider": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           },
           "reachesSegments": {
             "type": "array",
@@ -30683,6 +30750,9 @@
             "type": "string"
           },
           "segmentName": {
+            "type": "string"
+          },
+          "identityProviderName": {
             "type": "string"
           },
           "providerName": {
@@ -31013,9 +31083,9 @@
       "CreateAccount": {
         "required": [
           "system",
+          "identityProvider",
           "name",
           "kind",
-          "directory",
           "owner",
           "description"
         ],
@@ -31031,21 +31101,21 @@
               }
             ]
           },
-          "name": {
-            "$ref": "#/components/schemas/AccountName"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/AccountKind"
-          },
-          "directory": {
+          "identityProvider": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/DirectoryName"
+                "$ref": "#/components/schemas/IdOfIdentityProvider"
               }
             ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/AccountName"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AccountKind"
           },
           "owner": {
             "oneOf": [
@@ -31145,19 +31215,6 @@
             "code": "Length",
             "min": 1,
             "max": 4000
-          }
-        ]
-      },
-      "DirectoryName": {
-        "maxLength": 100,
-        "minLength": 1,
-        "type": "string",
-        "x-tarol-rules": [
-          {
-            "rule": "Length",
-            "code": "Length",
-            "min": 1,
-            "max": 100
           }
         ]
       },

@@ -12,14 +12,14 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
-| **Account** (D-15) | name (unique), kind (service, API), system?, directory?, owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
+| **Account** (D-15) | name (unique), kind (service, API), system?, identity provider? (D-33), owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
 | **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
 | **Vendor** (D-17) | name (unique), roles, owner?, contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
 | **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description?, site? (D-24), segment? (D-25), patch window? (D-32) | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost; AssignHostSite, ClearHostSite, AssignHostSegment, ClearHostSegment |
 | **Site** (D-24) | name (unique, released when closed), kind (data centre, office, cloud region), location?, provider? (a vendor), owner?, description? | Active → Closed (frozen), once no active host is at it | Open, Rename, Change, Close |
 | **SiteConnection** (D-24) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
-| **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
+| **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, identity provider? (D-33), reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen), once no active sign-in goes through it | Register, Rename, Change, SetFederation, Retire |
 | **SignIn** (D-31) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen) | Register, Rename, Change, SetFederation, Retire |
@@ -126,7 +126,7 @@ and refuse a retired one (`Component.SystemRetired`): a guard on a read aggregat
 retiring system still gets components. D-5 stands: retiring is not refused by what depends on it, so components that were
 there before stay, and `component-of-retired-system` reports them. The seeder adds a system's components before its
 lifecycle steps. Two aggregates now declare `SystemRetired`; Tarol-Language resolved a plain name to the first one, so the
-system's own guards raised the component's code. Fixed there (its D-32, CLorat/Tarol-Language#4); the model's tests name
+system's own guards raised the component's code. Fixed there (its D-33, CLorat/Tarol-Language#4); the model's tests name
 `SoftwareSystem.SystemRetired` and `Component.SystemRetired`.
 
 **D-13 Names are unique, case ignored** (owner, 2026-12-05: Tarol-Language request 03 and Tarol-Net request 01).
@@ -564,6 +564,26 @@ Tests: `SystemHasTwoWaysIn`, `SignInIsUniqueUntilRemoved`, `LocalPasswordOnlyWit
 release failed them once when reversed or removed **[verified]**. The seed gives every system a way in (ten): staff through
 Entra ID (Webshop's back office, ERP, CRM, Reporting) or AD corp (Warehouse, Integration Platform, Legacy Intranet), the
 webshop's customers through Customer login, the ERP's partners and the archive's staff with their own passwords.
+
+**D-33 Accounts and client networks name their identity provider** (owner, 2026-12-12, ADR-006 E-24, P-10, step 3: "all
+service accounts in AD forest corp" and "everything that breaks if Entra is down" are answers, not searches).
+* **An account is in an identity provider** (`identityProvider: IdentityProvider?`) in place of the directory's name as text
+  (`DirectoryName` is gone). `Account.Created` and `Account.Changed` are version 2; a stored version 1 reads with no provider
+  (`upcast from 1 { identityProvider <- null }`): a name can't become a reference. The catalogue's store is in memory and the
+  seed names the providers, so nothing is lost here; the seed's five directory names became providers (AD corp, Entra ID,
+  and three new ones: Payflow's merchant portal, other IdP in the cloud; the shop search's and the warehouse API's own keys,
+  local stores). The Accounts list (version 3) has the provider's name as a column and filter.
+* **A client network's clients sign in with an identity provider** (`identityProvider: IdentityProvider?`), the one that
+  asks for their second factor when `mfa` is set (D-26). `ClientNetwork.Added` and `Changed` are version 2 with the same
+  upcast; ClientNetworks list version 2. Seed: the admins and the field staff through Entra ID, the partner through AD corp.
+  That the provider enforces MFA itself is not required: a VPN may ask for the second factor through RADIUS.
+* **A provider's page is "what breaks if it is down"**: the systems signing in through it, the accounts in it, the
+  remote access signing in through it, and the providers that take their users from it or trust it (related lists). The
+  Identity providers list has the same as columns (systems, accounts, remote access), active ones only. Only the first step
+  down the chain: a provider that trusts one that trusts this one isn't followed (the impact page, E-1, is still open).
+Tests: `AccountInAnIdentityProvider`, `ClientNetworkSignsInThroughAProvider`, and `EventJsonTests` for the stored version 1
+of each; the model tests failed once when the commands dropped the provider **[verified]**. The upcast tests pass without
+the upcast too (a missing optional reads as none), so they guard the old payloads, not the upcaster.
 
 ## Upstream requests (`upstream/`)
 

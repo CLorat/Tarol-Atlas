@@ -56,6 +56,33 @@ public sealed class EventJsonTests
     }
 
     [Fact]
+    public void An_account_stored_with_a_directory_name_reads_back_with_no_identity_provider()
+    {
+        // stored before D-33: the directory was text; version 2 names an identity provider, which a text can't be
+        var payload = System.Text.Json.Nodes.JsonNode.Parse("""{"name":"svc-shop-api","kind":"Service","system":null,"directory":"Active Directory corp","owner":null,"description":null}""")!.AsObject();
+
+        new AccountCreatedV1ToV2().Upcast(payload);
+        var created = payload.Deserialize<Account.Created>(Options);
+
+        Assert.NotNull(created);
+        Assert.Equal("svc-shop-api", created.Name.Value);
+        Assert.True(created.IdentityProvider.IsNone);
+    }
+
+    [Fact]
+    public void A_client_network_stored_before_its_identity_provider_reads_back_with_none()
+    {
+        var payload = System.Text.Json.Nodes.JsonNode.Parse("""{"trust":"Internal","pool":[],"mfa":true,"provider":null,"clients":null,"owner":null,"description":null}""")!.AsObject();
+
+        new ClientNetworkChangedV1ToV2().Upcast(payload);
+        var changed = payload.Deserialize<ClientNetwork.Changed>(Options);
+
+        Assert.NotNull(changed);
+        Assert.True(changed.Mfa);
+        Assert.True(changed.IdentityProvider.IsNone);
+    }
+
+    [Fact]
     public void A_system_planned_before_its_environment_reads_back_as_production()
     {
         // stored before D-34 as version 1 of Planned: no environment; the upcast makes it production

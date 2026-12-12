@@ -3,13 +3,15 @@ namespace Landscape;
 
 public partial class Account
 {
-    public sealed record Created(AccountName Name, AccountKind Kind, Option<Id<SoftwareSystem>> System, Option<DirectoryName> Directory, Option<Owner> Owner, Option<Description> Description) : Event;
+    /// <summary>Version 2 (D-33): the identity provider in place of the directory's name; a stored directory name has no provider.</summary>
+    [EventType("account.created", 2)]
+    public sealed record Created(AccountName Name, AccountKind Kind, Option<Id<SoftwareSystem>> System, Option<Id<IdentityProvider>> IdentityProvider, Option<Owner> Owner, Option<Description> Description) : Event;
     private void On(Created e)
     {
         Name = e.Name;
         Kind = e.Kind;
         System = e.System;
-        Directory = e.Directory;
+        IdentityProvider = e.IdentityProvider;
         Owner = e.Owner;
         Description = e.Description;
         State = AccountState.Active;
@@ -18,12 +20,13 @@ public partial class Account
     public sealed record Renamed(AccountName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(AccountKind Kind, Option<Id<SoftwareSystem>> System, Option<DirectoryName> Directory, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("account.changed", 2)]
+    public sealed record Changed(AccountKind Kind, Option<Id<SoftwareSystem>> System, Option<Id<IdentityProvider>> IdentityProvider, Option<Owner> Owner, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Kind = e.Kind;
         System = e.System;
-        Directory = e.Directory;
+        IdentityProvider = e.IdentityProvider;
         Owner = e.Owner;
         Description = e.Description;
     }

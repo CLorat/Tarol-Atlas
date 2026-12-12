@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { identityProvider, signIn, site, system } from './fixture';
+import { account, clientNetwork, identityProvider, signIn, site, system } from './fixture';
 import { identityProviderRows, signInRows, systemSignIns } from './identity';
 import type { Snapshot } from './landscape';
 
@@ -17,14 +17,21 @@ const snapshot: Snapshot = {
     frameworks: [],
     interfaces: [],
     links: [],
-    accounts: [],
+    accounts: [
+        account('svc-wms', null, 'Service', { identityProvider: 'ad' }),
+        account('svc-old', null, 'Service', { identityProvider: 'ad', state: 'Disabled' }),
+        account('svc-shop', null, 'Service', { identityProvider: 'entra' }),
+    ],
     certificates: [],
     vendors: [],
     hosts: [],
     sites: [site('fra', 'DataCentre', { name: 'Frankfurt DC' })],
     siteConnections: [],
     segments: [],
-    clientNetworks: [],
+    clientNetworks: [
+        clientNetwork('Admins', 'Internal', true, {}, { identityProvider: 'entra' }),
+        clientNetwork('Gone', 'Internal', true, {}, { identityProvider: 'entra', state: 'Retired' }),
+    ],
     maintenanceWindows: [],
     identityProviders: [
         identityProvider('ad', 'ActiveDirectory', { name: 'AD corp', site: 'fra' }),
@@ -110,5 +117,13 @@ describe('sign-ins (D-31)', () => {
         // the removed way in through the customer IdP doesn't count
         expect(by.get('wms')).toMatchObject({ providers: ['AD corp'], staffMfa: 'no' });
         expect(by.get('erp')).toMatchObject({ staffMfa: null });
+    });
+});
+
+describe('what depends on a provider (D-33)', () => {
+    it('names its active accounts and the active client networks signing in through it', () => {
+        const rows = new Map(identityProviderRows(snapshot).map((r) => [r.id, r]));
+        expect(rows.get('ad')).toMatchObject({ accounts: ['svc-wms'], clientNetworks: [] });
+        expect(rows.get('entra')).toMatchObject({ accounts: ['svc-shop'], clientNetworks: ['Admins'] });
     });
 });
