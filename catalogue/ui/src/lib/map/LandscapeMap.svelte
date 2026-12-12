@@ -15,6 +15,7 @@
     import type { ListDefinition, Lists } from '../lists';
     import { isolationOf, readState, shownList, withoutIsolation, withoutShow } from '../url-state';
     import { colourings, legend, type ColourBy } from './colour';
+    import { systemLook } from './canvas';
     import type { CanvasApi } from './elk-layout';
     import { directions, emptyView, landscapeGraph, type Direction, type MapView } from './landscape-graph';
     import { LayoutRunner } from './layout-runner.svelte';
@@ -41,6 +42,7 @@
     );
     let follow = $state<Direction>(asked?.direction ?? 'both');
     const graph = $derived(landscapeGraph(snapshot, view));
+    const look = $derived(systemLook(graph, colourBy, t));
 
     // the layout, in a worker made on the first one; a newer layout replaces an older one
     const layout = new LayoutRunner();
@@ -322,10 +324,9 @@
                 bind:this={canvas}
                 {graph}
                 placed={layout.placed}
-                {colourBy}
+                {look}
                 {selected}
                 {dimmed}
-                {t}
                 caption={t('map.title')}
                 keys="map-keys"
                 onselect={(id: string | undefined) => {

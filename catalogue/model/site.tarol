@@ -111,6 +111,7 @@ view SiteDetails of Site {
   shows all
   title name
   related Hosts by site en "Hosts" de "Hosts"
+  related Segments by site en "Segments" de "Segmente"
   related SiteConnections by site en "Connections" de "Verbindungen"
   related SiteConnections by peer en "Connections from other sites" de "Verbindungen von anderen Standorten"
 }

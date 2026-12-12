@@ -1,9 +1,11 @@
 // The network (D-24 and on, ADR-006 §2.5): the rows of the Sites and Site connections lists, computed over the snapshot like
 // the other lists (landscape.ts says why). A site lists the active hosts at it and the systems running there; a site
 // connection lists the active links it carries (between components on hosts at its two sites) and the other active
-// connections between the same sites, so "the VPN to Hamburg is down: what is affected?" is one row. Pure functions,
-// unit-tested in network.test.ts.
-import type { SiteConnectionKind, SiteConnectionState, SiteKind, SiteState } from './api';
+// connections between the same sites, so "the VPN to Hamburg is down: what is affected?" is one row. A segment (D-25) lists
+// its hosts and the segments its links come from and go to; a link that crosses from a lower trust level into a higher
+// one is marked `up` (a column and the network view show it; never a finding, D-22). Pure functions, unit-tested in
+// network.test.ts.
+import type { SegmentState, SiteConnectionKind, SiteConnectionState, SiteKind, SiteState, TrustLevel } from './api';
 import type { Snapshot } from './landscape';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
@@ -131,6 +133,111 @@ export function siteConnectionRows(s: Snapshot): SiteConnectionRow[] {
             systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
             systemIds,
             otherPaths: sorted(active.filter((o) => o.id !== c.id && pair(o.site, o.peer) === own).map((o) => o.name)),
+        };
+    });
+}
+
+/** The trust levels, lowest first (the model's order, D-25). */
+export const trustLevels: readonly TrustLevel[] = ['Untrusted', 'Dmz', 'Internal', 'Restricted'];
+export const trustRank = (t: TrustLevel): number => trustLevels.indexOf(t);
+
+/** How a link crosses segments: into a higher trust level, a lower one, the same level, or inside one segment. */
+export type Crossing = 'up' | 'down' | 'level' | 'inside';
+
+export interface LinkCrossing {
+    /** The source's and the target's segment, by name, and their trust levels. */
+    readonly from: string;
+    readonly to: string;
+    readonly fromTrust: TrustLevel;
+    readonly toTrust: TrustLevel;
+    readonly crossing: Crossing;
+}
+
+/** The segment each active component sits in, through its active host (none when either is unknown or gone). */
+export function segmentOf(
+    s: Snapshot,
+): Map<string, { readonly id: string; readonly name: string; readonly trust: TrustLevel }> {
+    const segments = new Map(s.segments.filter((x) => x.state === 'Active').map((x) => [x.id, x]));
+    const hostSegment = new Map(
+        s.hosts.filter((h) => h.state === 'Active' && h.segment).map((h) => [h.id, segments.get(h.segment ?? '')]),
+    );
+    const out = new Map<string, { id: string; name: string; trust: TrustLevel }>();
+    for (const c of s.components) {
+        const x = c.state === 'Active' && c.host ? hostSegment.get(c.host) : undefined;
+        if (x) out.set(c.id, { id: x.id, name: x.name, trust: x.trust });
+    }
+    return out;
+}
+
+/** The segments a link crosses, by its id; absent when an end sits in no known segment. */
+export function linkCrossings(s: Snapshot): Map<string, LinkCrossing> {
+    const of = segmentOf(s);
+    const out = new Map<string, LinkCrossing>();
+    for (const l of s.links) {
+        const a = of.get(l.source);
+        const b = of.get(l.target);
+        if (!a || !b) continue;
+        const up = trustRank(b.trust) - trustRank(a.trust);
+        out.set(l.id, {
+            from: a.name,
+            to: b.name,
+            fromTrust: a.trust,
+            toTrust: b.trust,
+            crossing: a.id === b.id ? 'inside' : up > 0 ? 'up' : up < 0 ? 'down' : 'level',
+        });
+    }
+    return out;
+}
+
+export interface SegmentRow {
+    readonly id: string;
+    readonly name: string;
+    readonly trust: TrustLevel;
+    readonly vlan: number | null;
+    readonly cidrs: readonly string[];
+    readonly site: string;
+    readonly siteId: string | null;
+    readonly owner: string;
+    readonly state: SegmentState;
+    /** Active hosts in it, sorted. */
+    readonly hosts: readonly string[];
+    readonly systems: readonly string[];
+    readonly systemIds: readonly string[];
+    /** The segments active links come from into it, and how many of those come from a lower trust level. */
+    readonly reachedFrom: readonly string[];
+    readonly fromLowerTrust: number;
+    /** The segments its active links go to. */
+    readonly reaches: readonly string[];
+}
+
+/** Every segment, with its hosts, their systems and the segments its active links cross from and to. */
+export function segmentRows(s: Snapshot): SegmentRow[] {
+    const systemNames = new Map(s.systems.map((x) => [x.id, x.name]));
+    const siteNames = new Map(s.sites.map((x) => [x.id, x.name]));
+    const of = segmentOf(s);
+    const crossings = linkCrossings(s);
+    const active = new Set(s.components.filter((c) => c.state === 'Active').map((c) => c.id));
+    const crossingLinks = s.links.filter((l) => l.state === 'Active' && active.has(l.source) && active.has(l.target));
+    return s.segments.map((x) => {
+        const systemIds = sorted(s.components.filter((c) => of.get(c.id)?.id === x.id).map((c) => c.system));
+        const into = crossingLinks.filter((l) => of.get(l.target)?.id === x.id && of.get(l.source)?.id !== x.id);
+        const out = crossingLinks.filter((l) => of.get(l.source)?.id === x.id && of.get(l.target)?.id !== x.id);
+        return {
+            id: x.id,
+            name: x.name,
+            trust: x.trust,
+            vlan: x.vlan,
+            cidrs: x.cidrs,
+            site: x.site ? (x.siteName ?? siteNames.get(x.site) ?? '') : '',
+            siteId: x.site,
+            owner: x.owner ?? '',
+            state: x.state,
+            hosts: sorted(s.hosts.filter((h) => h.segment === x.id && h.state === 'Active').map((h) => h.name)),
+            systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
+            systemIds,
+            reachedFrom: sorted(into.flatMap((l) => of.get(l.source)?.name ?? [])),
+            fromLowerTrust: into.filter((l) => crossings.get(l.id)?.crossing === 'up').length,
+            reaches: sorted(out.flatMap((l) => of.get(l.target)?.name ?? [])),
         };
     });
 }

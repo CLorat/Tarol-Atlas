@@ -15,9 +15,10 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Account** (D-15) | name (unique), kind (service, API), system?, directory?, owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
 | **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
 | **Vendor** (D-17) | name (unique), roles, owner?, contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
-| **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description?, site? (D-24) | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost; AssignHostSite, ClearHostSite |
+| **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description?, site? (D-24), segment? (D-25) | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost; AssignHostSite, ClearHostSite, AssignHostSegment, ClearHostSegment |
 | **Site** (D-24) | name (unique, released when closed), kind (data centre, office, cloud region), location?, provider? (a vendor), owner?, description? | Active → Closed (frozen), once no active host is at it | Open, Rename, Change, Close |
 | **SiteConnection** (D-24) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
+| **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
 
 A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
 vendor (`SetComponentVendor`) and its host (`AssignComponentHost`, `ClearComponentHost`), a host its site (`AssignHostSite`,
@@ -279,6 +280,33 @@ Tests: `SiteNameIsUniqueUntilClosed`, `HostIsAtASite`, `NoHostAtAClosedSite`, `A
 every host at one (the scanner gateway moved to `wms-ham-01` in Hamburg), a site-to-site VPN Hamburg – Frankfurt and a
 redundant MPLS line Munich – Frankfurt, both from the carrier Telekabel.
 
+**D-25 Segments, a host's segment, and links across trust levels** (owner, 2026-12-12, ADR-006 §2.5 E-21). The security
+question: "which links cross from a low-trust zone into a high one?", and the network view of the map.
+* **A segment** is a zone or VLAN: a name (unique, case ignored, given up when retired), its trust level, its VLAN id
+  (1–4094), its address ranges (a list of IPv4 or IPv6 CIDRs, checked by a pattern: `CidrTests`), the site it is at (none when
+  it spans sites), an owner and a description. Retiring it is refused while an active host is in it (`Segment.HostsInSegment`,
+  asked in the Hosts list as D-24); a retired segment is frozen. A segment's site and its hosts' sites are not checked to agree.
+* **The trust levels are untrusted, DMZ, internal and restricted**, in this order (the owner's four; the prototype's six,
+  `untrusted, partner, low, medium, high, restricted`, are mapped in the port notes). A partner network comes as a client
+  network (E-21a).
+* **A host sits in one segment**, or none: `AssignHostSegment` refuses a retired one (`Host.SegmentRetired`),
+  `ClearHostSegment` removes it (two commands, D-23's reason). The Hosts list (version 3) carries the segment and its name.
+  A component's segment is its host's.
+* **A link crosses** from its source's segment to its target's (computed in the browser, `network.ts`): into higher trust,
+  lower trust, the same level, or inside one segment; unknown when an end sits in no known segment (no host, or a host in no
+  segment). The Links list has a column and filter "Crosses"; the Segments list counts the links into each segment from lower
+  trust. Shown, never reported (D-22): it is a column, a badge and a dashed arrow, not a finding.
+* **The network view** (the map's switch Systems / Network, `?view=network`): the active segments as areas, lowest trust
+  first, the active hosts in them, one arrow per pair of hosts for the active links between their components, an arrow into
+  higher trust dashed in amber with a ↑ badge; the arrows are listed below with the segments they join. Components on no host
+  (an external service) are not drawn; hosts in no segment are drawn in an area of their own. The canvas draws systems or
+  segments alike (`map/canvas.ts`: a `Look` gives each part's texts and colours).
+Tests: `SegmentNameIsUniqueUntilRetired`, `HostSitsInASegment`, `NoHostInARetiredSegment`, `ActiveHostKeepsSegment`, and
+`CidrTests` (10 cases: the model's tests can't name a validation failure, [Tarol-Language 6](../../docs/upstream-suggestions.md));
+each guard, the frozen state, the name's release and the CIDR pattern failed them once when changed **[verified]**. The seed
+has six segments: FRA DMZ (110), FRA Application (120, internal), FRA Database (130, restricted), FRA Management (199,
+restricted, empty), HAM Warehouse LAN (20) and MUC Office LAN (30, with an IPv6 range); every host is in one.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
@@ -288,7 +316,7 @@ component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks
 
 **Screens (steps 4j, 4k; Tarol-Language D-43 … D-45, D-49).** The screens are grouped in the navigation: Landscape (systems,
 components, frameworks, and the app's databases and shares through ScreenApp's `navGroups`), Operations (hosts, accounts,
-certificates), Network (sites, site connections; D-24), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
+certificates), Network (sites, site connections, segments; D-24, D-25), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
 rules (the active links) and the certificates in use; the three lists are computed pages, and ListScreen shows the model's
 tabs over their rows. Related lists on the generated details: a component's interfaces, what it needs, what needs it and
 its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a vendor makes or

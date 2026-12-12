@@ -1,0 +1,115 @@
+context Landscape
+
+/// A segment's name: `DMZ`, `Application`, `Warehouse LAN`.
+value SegmentName: String (length 1..100) en "Name" de "Name"
+/// A VLAN id.
+value VlanId: Int (range 1..4094) en "VLAN" de "VLAN"
+/// An address range: `10.10.110.0/24`, `2001:db8:10::/64`.
+value Cidr: String (length 3..50, pattern "^([0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}/([0-9]|[12][0-9]|3[0-2])|[0-9A-Fa-f:]*:[0-9A-Fa-f:]*/([0-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))$") en "Address range" de "Adressbereich"
+
+/// How far a segment is trusted, lowest first (D-25): a link from a lower to a higher level crosses into higher trust.
+enum TrustLevel:
+  Untrusted en "Untrusted" de "Nicht vertrauenswürdig",
+  Dmz en "DMZ" de "DMZ",
+  Internal en "Internal" de "Intern",
+  Restricted en "Restricted" de "Eingeschränkt"
+
+/// A zone or VLAN hosts sit in (D-25): its trust level, VLAN id and address ranges, and the site it is at (none when it spans
+/// sites). A host names its segment (`AssignHostSegment`); a segment is retired once no active host is in it.
+aggregate Segment {
+  name: SegmentName
+  trust: TrustLevel
+  vlan: VlanId?
+  cidrs: List<Cidr>
+  site: Site?
+  owner: Owner?
+  description: Description?
+
+  /// Global search (D-54): its name finds it.
+  searchable title name, trust weight D
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Abgelöst"
+
+  /// A name names one segment, whatever its case; a retired segment gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Retired
+
+  event Added {
+    name: SegmentName
+    trust: TrustLevel
+    vlan: VlanId?
+    cidrs: List<Cidr>
+    site: Site?
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed { name: SegmentName }
+  event Changed {
+    trust: TrustLevel
+    vlan: VlanId?
+    cidrs: List<Cidr>
+    site: Site?
+    owner: Owner?
+    description: Description?
+  }
+  event Retired { -> Retired }
+
+  frozen in Retired raises SegmentRetired
+  error NameTaken conflict en "Another segment has this name." de "Ein anderes Segment hat diesen Namen."
+  error SegmentRetired conflict en "The segment is retired; it can't be changed." de "Das Segment ist abgelöst und kann nicht mehr geändert werden."
+  error HostsInSegment conflict en "Active hosts are still in the segment; move them to another segment or decommission them first." de "Im Segment sind noch aktive Hosts; ordnen Sie sie zuerst einem anderen Segment zu oder legen Sie sie still."
+}
+
+/// A new segment. Its site must exist ([Read]).
+command AddSegment creates Segment {
+  name: SegmentName
+  trust: TrustLevel
+  vlan: VlanId?
+  cidrs: List<Cidr>
+  site: Site?
+  owner: Owner?
+  description: Description?
+  reads Site at input.site
+  emits Added from input
+}
+
+command RenameSegment on Segment {
+  name: SegmentName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its trust level, VLAN, address ranges, site, owner and description.
+command ChangeSegment on Segment {
+  trust: TrustLevel
+  vlan: VlanId?
+  cidrs: List<Cidr>
+  site: Site?
+  owner: Owner?
+  description: Description?
+  reads Site at input.site
+  emits Changed from input
+}
+
+/// The segment is given up, once no active host is in it (D-25; counted in the Hosts list, like CloseSite's count).
+command RetireSegment on Segment {
+  transitions Active -> Retired
+  guard noActiveHosts: not any(Hosts where segment == this and state == Active) raises HostsInSegment
+  emits Retired { }
+}
+
+/// A segment with its hosts.
+view SegmentDetails of Segment {
+  shows all
+  title name
+  related Hosts by segment en "Hosts" de "Hosts"
+}
+
+/// Every segment, with its site and the number of active hosts in it (a rollup of the Hosts list).
+list Segments of Segment version 1 {
+  columns name sort default, trust, vlan, cidrs, site, site.name, owner, state,
+    count Hosts by segment where state == Active as hosts en "Hosts" de "Hosts"
+  filter trust, site, state
+}

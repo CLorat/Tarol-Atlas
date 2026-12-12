@@ -10,6 +10,7 @@
     import type { LandscapeGraph } from './landscape-graph';
     import { LayoutRunner } from './layout-runner.svelte';
     import MapCanvas from './MapCanvas.svelte';
+    import { systemLook } from './canvas';
 
     interface Props {
         /** The system whose context it is. */
@@ -89,10 +90,9 @@
                 bind:this={canvas}
                 {graph}
                 placed={layout.placed}
-                colourBy="lifecycle"
+                look={systemLook(graph, 'lifecycle', t)}
                 {selected}
                 dimmed={() => false}
-                {t}
                 caption={label}
                 keys="{uid}-keys"
                 onselect={(id: string | undefined) => {

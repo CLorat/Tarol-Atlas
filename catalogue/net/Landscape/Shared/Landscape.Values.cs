@@ -44,6 +44,10 @@ public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Con
 [JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
 public enum HostKind { Physical, Virtual, Cloud, Appliance }
 
+/// <summary>How far a segment is trusted, lowest first (D-25): a link from a lower to a higher level crosses into higher trust.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<TrustLevel>))]
+public enum TrustLevel { Untrusted, Dmz, Internal, Restricted }
+
 /// <summary>What a site is (D-24).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<SiteKind>))]
 public enum SiteKind { DataCentre, Office, CloudRegion }

@@ -47,4 +47,12 @@
     --atlas-state-live: #15803d;
     --atlas-state-retiring: #b45309;
     --atlas-state-retired: #64748b;
+
+    /* the network view (D-25): a segment's trust level as its stripe, an arrow into higher trust (at least 3:1 on white) */
+    --atlas-trust-untrusted: #dc2626;
+    --atlas-trust-dmz: #b45309;
+    --atlas-trust-internal: #1d4ed8;
+    --atlas-trust-restricted: #7c3aed;
+    --atlas-trust-none: #64748b;
+    --atlas-crossing-up: #b45309;
 }

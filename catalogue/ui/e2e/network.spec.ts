@@ -111,3 +111,79 @@ test('a site connection joins two open sites; a site with active hosts is not cl
         'Active hosts are still at the site; move them to another site or decommission them first.',
     );
 });
+
+test('segments: trust, VLAN and ranges, the hosts in each, and the links from lower trust', async ({ page }) => {
+    await page.goto('/#/segments');
+    await expect(rows(page)).toHaveCount(6);
+    const db = row(page, 'FRA Database');
+    await expect(db).toContainText('Restricted');
+    await expect(db).toContainText('130');
+    await expect(db).toContainText('10.10.130.0/24');
+    await expect(db).toContainText('FRA Application');
+    // the application tier reaches the databases: links into higher trust, shown as a count, not a finding (D-22)
+    await expect(row(page, 'FRA Application')).toContainText('FRA DMZ');
+
+    await queryBar(page).fill('trust:restricted');
+    expect(await column(page, 1)).toEqual(['FRA Database', 'FRA Management']);
+});
+
+test('links: the segments each crosses, and those into higher trust', async ({ page }) => {
+    await page.goto('/#/components/links');
+    await choose(page, 'Crosses', 'Into higher trust');
+    const crosses = rows(page).filter({ hasText: 'shop-web' });
+    await expect(crosses.first()).toContainText('FRA DMZ → FRA Application (into higher trust)');
+    for (const text of await rows(page).allTextContents()) expect(text).toContain('(into higher trust)');
+});
+
+test('the network view: segments as areas, hosts in them, arrows into higher trust marked', async ({ page }) => {
+    await page.goto('/#/map');
+    await page.getByRole('button', { name: 'Network', exact: true }).click();
+    await expect(page).toHaveURL(/\?view=network#\/map$/);
+    await expect(page.getByRole('heading', { name: 'Network view', level: 1 })).toBeVisible();
+    // the segments as containers, a host a box inside its segment
+    const segment = page.locator('g.system', { hasText: 'FRA Database' });
+    await expect(segment).toContainText('Restricted · VLAN 130 · 10.10.130.0/24');
+    const outer = await segment.locator('rect.frame').boundingBox();
+    const inner = await page.locator('g.component', { hasText: 'db-fra1-01' }).locator('rect.box').boundingBox();
+    expect(outer && inner && inner.x > outer.x && inner.y > outer.y).toBe(true);
+    // the arrows into higher trust are marked, and the list names them
+    await expect(page.locator('path.arrow.up').first()).toBeVisible();
+    await expect(
+        page.locator('.arrows li[data-crossing=up]', {
+            hasText: 'web-fra1-01 (FRA DMZ) → app-fra1-01 (FRA Application)',
+        }),
+    ).toHaveCount(1);
+    await expect(page.locator('p.status')).toContainText('6 segments, 11 hosts');
+
+    // a reload keeps the view; Systems goes back to the landscape map
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Network view', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Systems', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Landscape map', level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(/\/#\/map$/);
+});
+
+test("a host's segment is chosen among the active segments (D-25)", async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'nas-fra1-01', exact: true }).click();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Assign host segment' }).click();
+    const form = page.getByRole('dialog', { name: 'Assign host segment' });
+    const segment = form.getByRole('combobox', { name: 'Segment (required)' });
+    await expect(segment.getByRole('option', { name: 'FRA Management · Restricted · VLAN 199' })).toHaveCount(1);
+    await segment.selectOption({ label: 'FRA Management · Restricted · VLAN 199' });
+    await form.getByRole('button', { name: 'Assign host segment' }).click();
+    await expect(form).toBeHidden();
+    await page.goto('/#/segments');
+    await expect(row(page, 'FRA Management').locator('td').nth(5)).toHaveText('1');
+    // back where it was
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'nas-fra1-01', exact: true }).click();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Assign host segment' }).click();
+    await form
+        .getByRole('combobox', { name: 'Segment (required)' })
+        .selectOption({ label: 'FRA Database · Restricted · VLAN 130' });
+    await form.getByRole('button', { name: 'Assign host segment' }).click();
+    await expect(form).toBeHidden();
+});

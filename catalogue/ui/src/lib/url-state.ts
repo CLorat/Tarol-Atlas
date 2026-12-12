@@ -23,7 +23,18 @@ export interface ListState {
 }
 
 /** The query's own names; a filter's key must be none of them (lists.test.ts). */
-export const reserved: readonly string[] = ['list', 'q', 'sort', 'dir', 'tab', 'show', 'isolate', 'follow', 'hops'];
+export const reserved: readonly string[] = [
+    'list',
+    'q',
+    'sort',
+    'dir',
+    'tab',
+    'show',
+    'isolate',
+    'follow',
+    'hops',
+    'view',
+];
 
 export const initialState: ListState = { chosen: {}, search: '', sort: undefined, direction: undefined, tab: '*' };
 
@@ -107,4 +118,18 @@ export function isolationQuery(id: string, direction: Direction, hops: number): 
         ['hops', hops === Infinity ? 'all' : String(hops)],
     ]);
     return `?${p.toString()}`;
+}
+
+/** The map's view in a query (`?view=network`, D-25): the systems when absent. */
+export function mapViewOf(search: string): 'systems' | 'network' {
+    return new URLSearchParams(search).get('view') === 'network' ? 'network' : 'systems';
+}
+
+/** The query with the map's view set; the systems view leaves it out. */
+export function withMapView(search: string, view: 'systems' | 'network'): string {
+    const q = new URLSearchParams(search);
+    if (view === 'network') q.set('view', 'network');
+    else q.delete('view');
+    const text = q.toString();
+    return text ? `?${text}` : '';
 }

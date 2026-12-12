@@ -17,12 +17,12 @@
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
-    import LandscapeMap from './lib/map/LandscapeMap.svelte';
+    import MapPage from './lib/map/MapPage.svelte';
     import NavIcon from './lib/NavIcon.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
-    import { siteRows } from './lib/network';
-    import SitePicker from './lib/SitePicker.svelte';
+    import { segmentRows, siteRows } from './lib/network';
+    import ChoicePicker from './lib/ChoicePicker.svelte';
     import SystemDetail from './lib/SystemDetail.svelte';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
@@ -145,6 +145,7 @@
         snapshot={s}
         file="site-connections"
     />{/snippet}
+{#snippet segmentList(s: Snapshot)}<LandscapeList definition={lists.segments} snapshot={s} file="segments" />{/snippet}
 {#snippet vendorList(s: Snapshot)}<LandscapeList definition={lists.vendors} snapshot={s} file="vendors" />{/snippet}
 {#snippet storeList(s: Snapshot)}<LandscapeList
         definition={lists.stores}
@@ -161,8 +162,9 @@
 {#snippet hosts()}{@render list(hostList, 'hosts')}{/snippet}
 {#snippet sites()}{@render list(siteList, 'sites')}{/snippet}
 {#snippet siteConnections()}{@render list(siteConnectionList, 'siteConnections')}{/snippet}
+{#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
-{#snippet mapPage(s: Snapshot)}<LandscapeMap snapshot={s} {t} {lists} />{/snippet}
+{#snippet mapPage(s: Snapshot)}<MapPage snapshot={s} {t} {lists} />{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
     {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
@@ -184,12 +186,32 @@
 {/snippet}
 <!-- a host's site and a connection's two sites, named with kind and location; only open sites (D-24) -->
 {#snippet sitePicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
-    <SitePicker
+    <ChoicePicker
         {form}
         {path}
         {label}
-        sites={snapshot ? siteRows(snapshot) : []}
-        kindText={(k) => t(`enum.SiteKind.${k}`)}
+        options={(snapshot ? siteRows(snapshot) : [])
+            .filter((x) => x.state === 'Active')
+            .map((x) => ({
+                value: x.id,
+                label: [x.name, t(`enum.SiteKind.${x.kind}`), x.location].filter((p) => p !== '').join(' · '),
+            }))}
+    />
+{/snippet}
+<!-- a host's segment, named with trust level and VLAN; only active segments (D-25) -->
+{#snippet segmentPicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <ChoicePicker
+        {form}
+        {path}
+        {label}
+        options={(snapshot ? segmentRows(snapshot) : [])
+            .filter((x) => x.state === 'Active')
+            .map((x) => ({
+                value: x.id,
+                label: [x.name, t(`enum.TrustLevel.${x.trust}`), x.vlan === null ? '' : `VLAN ${String(x.vlan)}`]
+                    .filter((p) => p !== '')
+                    .join(' · '),
+            }))}
     />
 {/snippet}
 <!-- an entry of the app's own in the navigation: the map above the model's groups, the databases and
@@ -214,6 +236,7 @@
 {#snippet hostsIcon()}<NavIcon name="HostsScreen" />{/snippet}
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
+{#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -238,8 +261,15 @@
         hosts,
         sites,
         siteConnections,
+        segments,
     }}
-    inputs={{ interface: interfacePicker, host: hostPicker, site: sitePicker, peer: sitePicker }}
+    inputs={{
+        interface: interfacePicker,
+        host: hostPicker,
+        site: sitePicker,
+        peer: sitePicker,
+        segment: segmentPicker,
+    }}
     navGroups={{ Landscape: landscapeNav }}
     icons={{
         SystemsScreen: systemsIcon,
@@ -251,6 +281,7 @@
         HostsScreen: hostsIcon,
         SitesScreen: sitesIcon,
         SiteConnectionsScreen: siteConnectionsIcon,
+        SegmentsScreen: segmentsIcon,
     }}
 >
     {#snippet nav()}

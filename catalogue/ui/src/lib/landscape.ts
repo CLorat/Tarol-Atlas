@@ -15,6 +15,7 @@ import type {
     LinkKind,
     LinksRow,
     ProtectionNeed,
+    SegmentsRow,
     SiteConnectionsRow,
     SitesRow,
     SoftwareSystemState,
@@ -38,6 +39,8 @@ export interface Snapshot {
     /** Where hosts are (D-24), and the lines and VPNs between them. */
     readonly sites: readonly SitesRow[];
     readonly siteConnections: readonly SiteConnectionsRow[];
+    /** The zones or VLANs hosts sit in, with their trust levels (D-25). */
+    readonly segments: readonly SegmentsRow[];
 }
 
 /** One end of a link, as a list shows it. */

@@ -33,4 +33,7 @@ public partial class Host
 
     public sealed record SiteAssigned(Option<Id<Site>> Site) : Event;
     private void On(SiteAssigned e) => Site = e.Site;
+
+    public sealed record SegmentAssigned(Option<Id<Segment>> Segment) : Event;
+    private void On(SegmentAssigned e) => Segment = e.Segment;
 }

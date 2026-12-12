@@ -26,11 +26,18 @@ for (const [path, name] of [
     ['#/hosts', 'hosts'],
     ['#/sites', 'sites'],
     ['#/site-connections', 'site-connections'],
+    ['#/segments', 'segments'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);
     });
 }
+
+test('network view', async ({ page }) => {
+    await page.goto('/?view=network#/map');
+    await expect(page.locator('g.component').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'network-view.png') });
+});
 
 test('map', async ({ page }) => {
     await page.goto('/');

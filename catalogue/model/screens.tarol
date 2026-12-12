@@ -40,7 +40,8 @@ screen HostsScreen {
   navigation group "Operations" en "Operations" de "Betrieb"
   shows Hosts, HostDetails
   tab "active" Hosts where state = Active en "In use" de "In Betrieb"
-  actions RegisterHost, RenameHost, ChangeHost, DecommissionHost, AssignHostSite, ClearHostSite
+  actions RegisterHost, RenameHost, ChangeHost, DecommissionHost, AssignHostSite, ClearHostSite,
+    AssignHostSegment, ClearHostSegment
 }
 
 screen AccountsScreen {
@@ -76,6 +77,15 @@ screen SiteConnectionsScreen {
   shows SiteConnections, SiteConnectionDetails
   tab "active" SiteConnections where state = Active en "Active" de "Aktiv"
   actions AddSiteConnection, RenameSiteConnection, ChangeSiteConnection, EndSiteConnection
+}
+
+screen SegmentsScreen {
+  route "/segments"
+  title en "Segments" de "Segmente"
+  navigation group "Network"
+  shows Segments, SegmentDetails
+  tab "active" Segments where state = Active en "In use" de "In Verwendung"
+  actions AddSegment, RenameSegment, ChangeSegment, RetireSegment
 }
 
 screen VendorsScreen {

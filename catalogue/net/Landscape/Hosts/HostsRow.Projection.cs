@@ -4,19 +4,27 @@ namespace Landscape;
 /// <summary>
 /// Every host, with its operating system and the number of active components on it (a rollup of the Components list).
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
+/// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
 /// </summary>
-[Projection("hosts", Version = 2)]
-public sealed partial record HostsRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? OperatingSystem, string? OsVersion, string? Owner, Guid? Site, HostState State)
+[Projection("hosts", Version = 3)]
+public sealed partial record HostsRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? OperatingSystem, string? OsVersion, string? Owner, Guid? Site, Guid? Segment, HostState State)
 {
-    public static HostsRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, null, null, null, HostState.Active);
+    public static HostsRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, null, null, null, null, HostState.Active);
     public HostsRow When(Host.Registered e) => this with { Name = e.Name.Value, Kind = e.Kind, OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), OsVersion = e.OsVersion.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = HostState.Active };
     public HostsRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public HostsRow When(Host.Changed e) => this with { Kind = e.Kind, OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), OsVersion = e.OsVersion.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable() };
     public HostsRow When(Host.Decommissioned e) => this with { State = HostState.Decommissioned };
     public HostsRow When(Host.SiteAssigned e) => this with { Site = e.Site.Map(static v => v.Value).ToNullable() };
+    public HostsRow When(Host.SegmentAssigned e) => this with { Segment = e.Segment.Map(static v => v.Value).ToNullable() };
+
+    /// <summary>Whether the row counts in Segments.hosts (a rollup over Hosts): state == Active.</summary>
+    public bool SegmentsHostsWhere => State == HostState.Active;
 
     /// <summary>Whether the row counts in Sites.hosts (a rollup over Hosts): state == Active.</summary>
     public bool SitesHostsWhere => State == HostState.Active;
+
+    /// <summary>Whether the row counts in the guard RetireSegment.noActiveHosts (a rollup over Hosts): state == Active.</summary>
+    public bool RetireSegmentNoActiveHostsWhere => State == HostState.Active;
 
     /// <summary>Whether the row counts in the guard CloseSite.noActiveHosts (a rollup over Hosts): state == Active.</summary>
     public bool CloseSiteNoActiveHostsWhere => State == HostState.Active;
@@ -25,6 +33,8 @@ public sealed partial record HostsRow(Guid Id, [Sort] string Name, HostKind Kind
     public string OperatingSystemName { get; init; } = "";
     [From<SitesRow>(nameof(Site), nameof(SitesRow.Name))]
     public string SiteName { get; init; } = "";
+    [From<SegmentsRow>(nameof(Segment), nameof(SegmentsRow.Name))]
+    public string SegmentName { get; init; } = "";
 
     [Count<ComponentsRow>(nameof(ComponentsRow.Host), Where = nameof(ComponentsRow.HostsComponentsWhere))]
     public int Components { get; init; }
@@ -35,6 +45,7 @@ public enum HostsSort { Name }
 /// <summary>
 /// Every host, with its operating system and the number of active components on it (a rollup of the Components list).
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
+/// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
 /// </summary>
 [Endpoint("GET /api/hosts")]
-public sealed record Hosts(HostKind? Kind, Guid? OperatingSystem, Guid? Site, HostState? State, HostsSort Sort = HostsSort.Name) : IQuery<HostsRow>;
+public sealed record Hosts(HostKind? Kind, Guid? OperatingSystem, Guid? Site, Guid? Segment, HostState? State, HostsSort Sort = HostsSort.Name) : IQuery<HostsRow>;

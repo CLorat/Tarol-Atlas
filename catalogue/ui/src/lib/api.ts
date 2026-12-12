@@ -25,6 +25,8 @@ export type HostId = Id<'Host'>;
 export type InterfaceId = Id<'Interface'>;
 /** The id of a Link (a UUID string). */
 export type LinkId = Id<'Link'>;
+/** The id of a Segment (a UUID string). */
+export type SegmentId = Id<'Segment'>;
 /** The id of a Site (a UUID string). */
 export type SiteId = Id<'Site'>;
 /** The id of a SiteConnection (a UUID string). */
@@ -103,6 +105,16 @@ export interface AddMajor {
   endOfSupport: string | null;
 }
 
+export interface AddSegment {
+  site: IdOfSite | null;
+  name: SegmentName;
+  trust: TrustLevel;
+  vlan: VlanId | null;
+  cidrs: Cidr[];
+  owner: Owner | null;
+  description: Description | null;
+}
+
 export interface AddSiteConnection {
   site: IdOfSite;
   provider: IdOfVendor | null;
@@ -127,6 +139,10 @@ export type AssessmentReason = string;
 
 export interface AssignComponentHost {
   host: IdOfHost;
+}
+
+export interface AssignHostSegment {
+  segment: IdOfSegment;
 }
 
 export interface AssignHostSite {
@@ -242,6 +258,15 @@ export interface ChangeLink {
   authentication: Authentication | null;
 }
 
+export interface ChangeSegment {
+  site: IdOfSite | null;
+  trust: TrustLevel;
+  vlan: VlanId | null;
+  cidrs: Cidr[];
+  owner: Owner | null;
+  description: Description | null;
+}
+
 export interface ChangeSite {
   provider: IdOfVendor | null;
   kind: SiteKind;
@@ -272,6 +297,8 @@ export interface ChangeVendor {
   website: Url | null;
 }
 
+export type Cidr = string;
+
 export interface ClassifySystem {
   confidentiality: ProtectionNeed;
   integrity: ProtectionNeed;
@@ -279,6 +306,8 @@ export interface ClassifySystem {
 }
 
 export type ClearComponentHost = object;
+
+export type ClearHostSegment = object;
 
 export type ClearHostSite = object;
 
@@ -412,6 +441,7 @@ export interface HostDetails {
   owner: Owner | null;
   description: Description | null;
   site: IdOfSite | null;
+  segment: IdOfSegment | null;
   state: HostState;
 }
 
@@ -429,11 +459,15 @@ export interface HostsRow {
   osVersion: string | null;
   owner: string | null;
   site: string | null;
+  segment: string | null;
   state: HostState;
+  segmentsHostsWhere: boolean;
   sitesHostsWhere: boolean;
+  retireSegmentNoActiveHostsWhere: boolean;
   closeSiteNoActiveHostsWhere: boolean;
   operatingSystemName?: string;
   siteName?: string;
+  segmentName?: string;
   components?: number;
 }
 
@@ -448,6 +482,8 @@ export type IdOfFramework = FrameworkId;
 export type IdOfHost = HostId;
 
 export type IdOfInterface = InterfaceId;
+
+export type IdOfSegment = SegmentId;
 
 export type IdOfSite = SiteId;
 
@@ -634,6 +670,10 @@ export interface RenameHost {
   name: HostName;
 }
 
+export interface RenameSegment {
+  name: SegmentName;
+}
+
 export interface RenameSite {
   name: SiteName;
 }
@@ -659,6 +699,8 @@ export type Renewal = "Manual" | "Automatic";
 
 export type ResumeVendor = object;
 
+export type RetireSegment = object;
+
 export type RetireSystem = object;
 
 export interface RotateAccountCredential {
@@ -666,6 +708,35 @@ export interface RotateAccountCredential {
 }
 
 export type RotationDays = number;
+
+export interface SegmentDetails {
+  id: string;
+  name: SegmentName;
+  trust: TrustLevel;
+  vlan: VlanId | null;
+  cidrs: Cidr[];
+  site: IdOfSite | null;
+  owner: Owner | null;
+  description: Description | null;
+  state: SegmentState;
+}
+
+export type SegmentName = string;
+
+export type SegmentState = "Active" | "Retired";
+
+export interface SegmentsRow {
+  id: string;
+  name: string;
+  trust: TrustLevel;
+  vlan: number | null;
+  cidrs: string[];
+  site: string | null;
+  owner: string | null;
+  state: SegmentState;
+  siteName?: string;
+  hosts?: number;
+}
 
 export type SerialNumber = string;
 
@@ -819,6 +890,8 @@ export interface SystemsRow {
 
 export type Transport = "Tcp" | "Udp";
 
+export type TrustLevel = "Untrusted" | "Dmz" | "Internal" | "Restricted";
+
 export interface UnlinkSystemDocumentation {
   url: Url;
 }
@@ -867,6 +940,8 @@ export interface VendorsRow {
   makesComponents?: string[];
   supports?: string[];
 }
+
+export type VlanId = number;
 
 export type WithdrawCertificate = object;
 
@@ -922,6 +997,12 @@ export type AddMajorCode = "Auth.Forbidden" | "Framework.MajorExists" | "Framewo
 /** The input of AddMajor. */
 export type AddMajorInput = { readonly framework: FrameworkId } & AddMajor;
 
+/** The codes AddSegment answers with, as the backend declares them (x-tarol-errors). */
+export type AddSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Site.NotFound" | "Stream.VersionConflict";
+
+/** The input of AddSegment. */
+export type AddSegmentInput = AddSegment;
+
 /** The codes AddSiteConnection answers with, as the backend declares them (x-tarol-errors). */
 export type AddSiteConnectionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "SiteConnection.NameTaken" | "SiteConnection.SameSite" | "SiteConnection.SiteClosed" | "Stream.VersionConflict" | "Vendor.NotFound";
 
@@ -939,6 +1020,12 @@ export type AssignComponentHostCode = "Auth.Forbidden" | "Component.ComponentDec
 
 /** The input of AssignComponentHost. */
 export type AssignComponentHostInput = { readonly component: ComponentId } & AssignComponentHost;
+
+/** The codes AssignHostSegment answers with, as the backend declares them (x-tarol-errors). */
+export type AssignHostSegmentCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Host.SegmentRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Stream.VersionConflict";
+
+/** The input of AssignHostSegment. */
+export type AssignHostSegmentInput = { readonly host: HostId } & AssignHostSegment;
 
 /** The codes AssignHostSite answers with, as the backend declares them (x-tarol-errors). */
 export type AssignHostSiteCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Host.SiteClosed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Stream.VersionConflict";
@@ -1008,6 +1095,12 @@ export type ChangeLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Idempotenc
 /** The input of ChangeLink. */
 export type ChangeLinkInput = ChangeLink;
 
+/** The codes ChangeSegment answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "Site.NotFound" | "Stream.VersionConflict";
+
+/** The input of ChangeSegment. */
+export type ChangeSegmentInput = { readonly segment: SegmentId } & ChangeSegment;
+
 /** The codes ChangeSite answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Site.NotFound" | "Site.SiteClosed" | "Stream.VersionConflict" | "Vendor.NotFound";
 
@@ -1043,6 +1136,12 @@ export type ClearComponentHostCode = "Auth.Forbidden" | "Component.ComponentDeco
 
 /** The input of ClearComponentHost. */
 export type ClearComponentHostInput = { readonly component: ComponentId } & ClearComponentHost;
+
+/** The codes ClearHostSegment answers with, as the backend declares them (x-tarol-errors). */
+export type ClearHostSegmentCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClearHostSegment. */
+export type ClearHostSegmentInput = { readonly host: HostId } & ClearHostSegment;
 
 /** The codes ClearHostSite answers with, as the backend declares them (x-tarol-errors). */
 export type ClearHostSiteCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -1182,6 +1281,8 @@ export type HostsQuery = {
   readonly operatingSystem?: string | undefined;
   /** Equal to the row's site; absent: any */
   readonly site?: string | undefined;
+  /** Equal to the row's segment; absent: any */
+  readonly segment?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Decommissioned" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1350,6 +1451,12 @@ export type RenameHostCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Hos
 /** The input of RenameHost. */
 export type RenameHostInput = { readonly host: HostId } & RenameHost;
 
+/** The codes RenameSegment answers with, as the backend declares them (x-tarol-errors). */
+export type RenameSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "Stream.VersionConflict";
+
+/** The input of RenameSegment. */
+export type RenameSegmentInput = { readonly segment: SegmentId } & RenameSegment;
+
 /** The codes RenameSite answers with, as the backend declares them (x-tarol-errors). */
 export type RenameSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Site.NotFound" | "Site.SiteClosed" | "Stream.VersionConflict";
 
@@ -1386,6 +1493,12 @@ export type ResumeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 /** The input of ResumeVendor. */
 export type ResumeVendorInput = { readonly vendor: VendorId } & ResumeVendor;
 
+/** The codes RetireSegment answers with, as the backend declares them (x-tarol-errors). */
+export type RetireSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Segment.HostsInSegment" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "SegmentState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireSegment. */
+export type RetireSegmentInput = { readonly segment: SegmentId } & RetireSegment;
+
 /** The codes RetireSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RetireSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "SoftwareSystem.ComponentsActive" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
@@ -1397,6 +1510,30 @@ export type RotateAccountCredentialCode = "Account.AccountDisabled" | "Account.N
 
 /** The input of RotateAccountCredential. */
 export type RotateAccountCredentialInput = { readonly account: AccountId } & RotateAccountCredential;
+
+/** The codes SegmentDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SegmentDetailsCode = "Auth.Forbidden" | "Segment.NotFound";
+
+/** The codes Segments answers with, as the backend declares them (x-tarol-errors). */
+export type SegmentsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Segments. */
+export type SegmentsQuery = {
+  /** Equal to the row's trust; absent: any */
+  readonly trust?: "Untrusted" | "Dmz" | "Internal" | "Restricted" | undefined;
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes SetAccountCredential answers with, as the backend declares them (x-tarol-errors). */
 export type SetAccountCredentialCode = "Account.CertificateMissing" | "Account.CertificateNotUsed" | "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Certificate.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -1654,12 +1791,14 @@ export const shapes = {
     LinkState: ["New", "Active", "Removed"],
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
     Renewal: ["Manual", "Automatic"],
+    SegmentState: ["Active", "Retired"],
     SiteConnectionKind: ["SiteToSiteVpn", "Mpls", "LeasedLine", "CloudInterconnect"],
     SiteConnectionState: ["Active", "Ended"],
     SiteKind: ["DataCentre", "Office", "CloudRegion"],
     SiteState: ["Active", "Closed"],
     SoftwareSystemState: ["Planned", "Live", "Retiring", "Retired"],
     Transport: ["Tcp", "Udp"],
+    TrustLevel: ["Untrusted", "Dmz", "Internal", "Restricted"],
     VendorRole: ["Maker", "SaasProvider", "Hosting", "Support", "Supplier", "Contractor", "Carrier"],
     VendorState: ["Active", "Former"],
   },
@@ -1764,6 +1903,42 @@ export const shapes = {
         },
       },
     },
+    addSegment: {
+      kind: "creation",
+      params: {},
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        vlan: {
+          type: "integer",
+          nullable: true,
+        },
+        cidrs: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     addSiteConnection: {
       kind: "creation",
       params: {},
@@ -1851,6 +2026,21 @@ export const shapes = {
         host: {
           type: "id",
           id: "Host",
+        },
+      },
+    },
+    assignHostSegment: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        segment: {
+          type: "id",
+          id: "Segment",
         },
       },
     },
@@ -2040,6 +2230,44 @@ export const shapes = {
         },
       },
     },
+    changeSegment: {
+      kind: "change",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        vlan: {
+          type: "integer",
+          nullable: true,
+        },
+        cidrs: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeSite: {
       kind: "change",
       params: {
@@ -2189,6 +2417,16 @@ export const shapes = {
         component: {
           type: "id",
           id: "Component",
+        },
+      },
+      fields: {},
+    },
+    clearHostSegment: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
         },
       },
       fields: {},
@@ -2661,6 +2899,20 @@ export const shapes = {
         },
       },
     },
+    renameSegment: {
+      kind: "change",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameSite: {
       kind: "change",
       params: {
@@ -2741,6 +2993,16 @@ export const shapes = {
         vendor: {
           type: "id",
           id: "Vendor",
+        },
+      },
+      fields: {},
+    },
+    retireSegment: {
+      kind: "change",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
         },
       },
       fields: {},
@@ -3582,6 +3844,11 @@ export const shapes = {
           id: "Site",
           nullable: true,
         },
+        segment: {
+          type: "id",
+          id: "Segment",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
@@ -3618,11 +3885,21 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
+        segment: {
+          type: "uuid",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
         },
+        segmentsHostsWhere: {
+          type: "boolean",
+        },
         sitesHostsWhere: {
+          type: "boolean",
+        },
+        retireSegmentNoActiveHostsWhere: {
           type: "boolean",
         },
         closeSiteNoActiveHostsWhere: {
@@ -3633,6 +3910,10 @@ export const shapes = {
           optional: true,
         },
         siteName: {
+          type: "text",
+          optional: true,
+        },
+        segmentName: {
           type: "text",
           optional: true,
         },
@@ -3652,6 +3933,10 @@ export const shapes = {
           optional: true,
         },
         site: {
+          type: "uuid",
+          optional: true,
+        },
+        segment: {
           type: "uuid",
           optional: true,
         },
@@ -3928,6 +4213,117 @@ export const shapes = {
         },
       },
       sort: ["Kind"],
+    },
+    segmentDetails: {
+      kind: "view",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        vlan: {
+          type: "integer",
+          nullable: true,
+        },
+        cidrs: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SegmentState",
+        },
+      },
+    },
+    segments: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        vlan: {
+          type: "integer",
+          nullable: true,
+        },
+        cidrs: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
+        site: {
+          type: "uuid",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SegmentState",
+        },
+        siteName: {
+          type: "text",
+          optional: true,
+        },
+        hosts: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        trust: {
+          type: "enum",
+          values: ["Untrusted", "Dmz", "Internal", "Restricted"],
+          optional: true,
+        },
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
     },
     siteConnectionDetails: {
       kind: "view",
@@ -4611,12 +5007,16 @@ export const requests = {
   addLink: (body: AddLinkInput): ChangeRequest<Created<LinkId> | undefined> => ({ method: 'POST', path: `/api/links/add-link`, body }),
   /** POST /api/frameworks/{framework}/add-major */
   addMajor: ({ framework, ...body }: AddMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/add-major`, body }),
+  /** POST /api/segments */
+  addSegment: (body: AddSegmentInput): ChangeRequest<Created<SegmentId>> => ({ method: 'POST', path: `/api/segments`, body }),
   /** POST /api/site-connections */
   addSiteConnection: (body: AddSiteConnectionInput): ChangeRequest<Created<SiteConnectionId>> => ({ method: 'POST', path: `/api/site-connections`, body }),
   /** POST /api/components/{component}/assess-component */
   assessComponent: ({ component, ...body }: AssessComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assess-component`, body }),
   /** POST /api/components/{component}/assign-component-host */
   assignComponentHost: ({ component, ...body }: AssignComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assign-component-host`, body }),
+  /** POST /api/hosts/{host}/assign-host-segment */
+  assignHostSegment: ({ host, ...body }: AssignHostSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-segment`, body }),
   /** POST /api/hosts/{host}/assign-host-site */
   assignHostSite: ({ host, ...body }: AssignHostSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-site`, body }),
   /** GET /api/certificates/{certificate} */
@@ -4635,6 +5035,8 @@ export const requests = {
   changeInterface: ({ interface: interface_, ...body }: ChangeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface`, body }),
   /** POST /api/links/change-link */
   changeLink: (body: ChangeLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/change-link`, body }),
+  /** POST /api/segments/{segment}/change-segment */
+  changeSegment: ({ segment, ...body }: ChangeSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/change-segment`, body }),
   /** POST /api/sites/{site}/change-site */
   changeSite: ({ site, ...body }: ChangeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site`, body }),
   /** POST /api/site-connections/{siteConnection}/change-site-connection */
@@ -4647,6 +5049,8 @@ export const requests = {
   classifySystem: ({ softwareSystem, ...body }: ClassifySystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/classify-system`, body }),
   /** POST /api/components/{component}/clear-component-host */
   clearComponentHost: ({ component, ...body }: ClearComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/clear-component-host`, body }),
+  /** POST /api/hosts/{host}/clear-host-segment */
+  clearHostSegment: ({ host, ...body }: ClearHostSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/clear-host-segment`, body }),
   /** POST /api/hosts/{host}/clear-host-site */
   clearHostSite: ({ host, ...body }: ClearHostSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/clear-host-site`, body }),
   /** POST /api/sites/{site}/close-site */
@@ -4723,6 +5127,8 @@ export const requests = {
   renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
   /** POST /api/hosts/{host}/rename-host */
   renameHost: ({ host, ...body }: RenameHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/rename-host`, body }),
+  /** POST /api/segments/{segment}/rename-segment */
+  renameSegment: ({ segment, ...body }: RenameSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/rename-segment`, body }),
   /** POST /api/sites/{site}/rename-site */
   renameSite: ({ site, ...body }: RenameSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/rename-site`, body }),
   /** POST /api/site-connections/{siteConnection}/rename-site-connection */
@@ -4735,10 +5141,16 @@ export const requests = {
   renewCertificate: ({ certificate, ...body }: RenewCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/renew-certificate`, body }),
   /** POST /api/vendors/{vendor}/resume-vendor */
   resumeVendor: ({ vendor, ...body }: ResumeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/resume-vendor`, body }),
+  /** POST /api/segments/{segment}/retire-segment */
+  retireSegment: ({ segment, ...body }: RetireSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/retire-segment`, body }),
   /** POST /api/software-systems/{softwareSystem}/retire-system */
   retireSystem: ({ softwareSystem, ...body }: RetireSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/retire-system`, body }),
   /** POST /api/accounts/{account}/rotate-account-credential */
   rotateAccountCredential: ({ account, ...body }: RotateAccountCredentialInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/rotate-account-credential`, body }),
+  /** GET /api/segments/{segment} */
+  segmentDetails: ({ segment }: { readonly segment: SegmentId }): ReadRequest => ({ path: `/api/segments/${enc(segment)}`, subject: segment, stream: "Segment" }),
+  /** GET /api/segments */
+  segments: (query: SegmentsQuery = {}): ReadRequest => ({ path: `/api/segments`, query }),
   /** POST /api/accounts/{account}/set-account-credential */
   setAccountCredential: ({ account, ...body }: SetAccountCredentialInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/set-account-credential`, body }),
   /** POST /api/certificates/{certificate}/set-certificate-installations */
@@ -4811,6 +5223,14 @@ export const rules = {
   addMajor: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
   },
+  addSegment: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "trust": [{"rule":"Required","code":"Required"}],
+    "vlan": [{"rule":"Range","code":"Range","min":1,"max":4094}],
+    "cidrs": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addSiteConnection: {
     "site": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -4826,6 +5246,9 @@ export const rules = {
   },
   assignComponentHost: {
     "host": [{"rule":"Required","code":"Required"}],
+  },
+  assignHostSegment: {
+    "segment": [{"rule":"Required","code":"Required"}],
   },
   assignHostSite: {
     "site": [{"rule":"Required","code":"Required"}],
@@ -4863,6 +5286,13 @@ export const rules = {
     "interface": [{"rule":"Required","code":"Required"}],
     "kind": [{"rule":"Required","code":"Required"}],
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
+  },
+  changeSegment: {
+    "trust": [{"rule":"Required","code":"Required"}],
+    "vlan": [{"rule":"Range","code":"Range","min":1,"max":4094}],
+    "cidrs": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeSite: {
     "kind": [{"rule":"Required","code":"Required"}],
@@ -4980,6 +5410,9 @@ export const rules = {
   renameHost: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
   },
+  renameSegment: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameSite: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -5045,9 +5478,11 @@ export const errors = {
   addInterface: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOfDecommissioned", "Stream.VersionConflict"],
   addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.NotFound", "Link.InterfaceNotActive", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  addSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Site.NotFound", "Stream.VersionConflict"],
   addSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "SiteConnection.NameTaken", "SiteConnection.SameSite", "SiteConnection.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.HostDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignHostSegment: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.SegmentRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Stream.VersionConflict"],
   assignHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Stream.VersionConflict"],
   certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],
   certificates: ["Auth.Forbidden", "Projection.Building"],
@@ -5057,12 +5492,14 @@ export const errors = {
   changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
+  changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
   changeSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  clearHostSegment: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Site.HostsAtSite", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "SiteState.NotAllowed", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
@@ -5101,14 +5538,18 @@ export const errors = {
   renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHost: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict"],
   renameSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
   renameSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
+  retireSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Segment.HostsInSegment", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "SegmentState.NotAllowed", "Stream.VersionConflict"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "SoftwareSystem.ComponentsActive", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  segmentDetails: ["Auth.Forbidden", "Segment.NotFound"],
+  segments: ["Auth.Forbidden", "Projection.Building"],
   setAccountCredential: ["Account.CertificateMissing", "Account.CertificateNotUsed", "Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setCertificateInstallations: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setComponentVendor: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
@@ -5150,6 +5591,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/frameworks/{framework}/add-major */
       addMajor: (input: AddMajorInput, options?: ChangeOptions): Promise<Result<undefined, AddMajorCode>> =>
         client.change(requests.addMajor(input), options) as Promise<Result<undefined, AddMajorCode>>,
+      /** POST /api/segments */
+      addSegment: (input: AddSegmentInput, options?: ChangeOptions): Promise<Result<Created<SegmentId>, AddSegmentCode>> =>
+        client.change<Created<SegmentId>>(requests.addSegment(input), options) as Promise<Result<Created<SegmentId>, AddSegmentCode>>,
       /** POST /api/site-connections */
       addSiteConnection: (input: AddSiteConnectionInput, options?: ChangeOptions): Promise<Result<Created<SiteConnectionId>, AddSiteConnectionCode>> =>
         client.change<Created<SiteConnectionId>>(requests.addSiteConnection(input), options) as Promise<Result<Created<SiteConnectionId>, AddSiteConnectionCode>>,
@@ -5159,6 +5603,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/assign-component-host */
       assignComponentHost: (input: AssignComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, AssignComponentHostCode>> =>
         client.change(requests.assignComponentHost(input), options) as Promise<Result<undefined, AssignComponentHostCode>>,
+      /** POST /api/hosts/{host}/assign-host-segment */
+      assignHostSegment: (input: AssignHostSegmentInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostSegmentCode>> =>
+        client.change(requests.assignHostSegment(input), options) as Promise<Result<undefined, AssignHostSegmentCode>>,
       /** POST /api/hosts/{host}/assign-host-site */
       assignHostSite: (input: AssignHostSiteInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostSiteCode>> =>
         client.change(requests.assignHostSite(input), options) as Promise<Result<undefined, AssignHostSiteCode>>,
@@ -5180,6 +5627,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/links/change-link */
       changeLink: (input: ChangeLinkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeLinkCode>> =>
         client.change(requests.changeLink(input), options) as Promise<Result<undefined, ChangeLinkCode>>,
+      /** POST /api/segments/{segment}/change-segment */
+      changeSegment: (input: ChangeSegmentInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSegmentCode>> =>
+        client.change(requests.changeSegment(input), options) as Promise<Result<undefined, ChangeSegmentCode>>,
       /** POST /api/sites/{site}/change-site */
       changeSite: (input: ChangeSiteInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteCode>> =>
         client.change(requests.changeSite(input), options) as Promise<Result<undefined, ChangeSiteCode>>,
@@ -5198,6 +5648,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/clear-component-host */
       clearComponentHost: (input: ClearComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, ClearComponentHostCode>> =>
         client.change(requests.clearComponentHost(input), options) as Promise<Result<undefined, ClearComponentHostCode>>,
+      /** POST /api/hosts/{host}/clear-host-segment */
+      clearHostSegment: (input: ClearHostSegmentInput, options?: ChangeOptions): Promise<Result<undefined, ClearHostSegmentCode>> =>
+        client.change(requests.clearHostSegment(input), options) as Promise<Result<undefined, ClearHostSegmentCode>>,
       /** POST /api/hosts/{host}/clear-host-site */
       clearHostSite: (input: ClearHostSiteInput, options?: ChangeOptions): Promise<Result<undefined, ClearHostSiteCode>> =>
         client.change(requests.clearHostSite(input), options) as Promise<Result<undefined, ClearHostSiteCode>>,
@@ -5282,6 +5735,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/hosts/{host}/rename-host */
       renameHost: (input: RenameHostInput, options?: ChangeOptions): Promise<Result<undefined, RenameHostCode>> =>
         client.change(requests.renameHost(input), options) as Promise<Result<undefined, RenameHostCode>>,
+      /** POST /api/segments/{segment}/rename-segment */
+      renameSegment: (input: RenameSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RenameSegmentCode>> =>
+        client.change(requests.renameSegment(input), options) as Promise<Result<undefined, RenameSegmentCode>>,
       /** POST /api/sites/{site}/rename-site */
       renameSite: (input: RenameSiteInput, options?: ChangeOptions): Promise<Result<undefined, RenameSiteCode>> =>
         client.change(requests.renameSite(input), options) as Promise<Result<undefined, RenameSiteCode>>,
@@ -5300,6 +5756,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/resume-vendor */
       resumeVendor: (input: ResumeVendorInput, options?: ChangeOptions): Promise<Result<undefined, ResumeVendorCode>> =>
         client.change(requests.resumeVendor(input), options) as Promise<Result<undefined, ResumeVendorCode>>,
+      /** POST /api/segments/{segment}/retire-segment */
+      retireSegment: (input: RetireSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RetireSegmentCode>> =>
+        client.change(requests.retireSegment(input), options) as Promise<Result<undefined, RetireSegmentCode>>,
       /** POST /api/software-systems/{softwareSystem}/retire-system */
       retireSystem: (input: RetireSystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireSystemCode>> =>
         client.change(requests.retireSystem(input), options) as Promise<Result<undefined, RetireSystemCode>>,
@@ -5413,6 +5872,16 @@ export function tarol(client: TarolClient) {
       links: (query?: LinksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<LinksRow>, LinksCode>> => {
         const r = requests.links(query);
         return client.read<Page<LinksRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<LinksRow>, LinksCode>>;
+      },
+      /** GET /api/segments/{segment} */
+      segmentDetails: (p: { readonly segment: SegmentId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SegmentDetails, SegmentDetailsCode>> => {
+        const r = requests.segmentDetails(p);
+        return client.read<SegmentDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SegmentDetails, SegmentDetailsCode>>;
+      },
+      /** GET /api/segments */
+      segments: (query?: SegmentsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SegmentsRow>, SegmentsCode>> => {
+        const r = requests.segments(query);
+        return client.read<Page<SegmentsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SegmentsRow>, SegmentsCode>>;
       },
       /** GET /api/site-connections/{siteConnection} */
       siteConnectionDetails: (p: { readonly siteConnection: SiteConnectionId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SiteConnectionDetails, SiteConnectionDetailsCode>> => {

@@ -505,6 +505,16 @@
         }
       ]
     },
+    "Landscape/host.segment_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "segment",
+          "type": "Segment?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/host.site_assigned": {
       "version": 1,
       "fields": [
@@ -652,6 +662,95 @@
           "pii": false
         }
       ]
+    },
+    "Landscape/segment.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SegmentName",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "vlan",
+          "type": "VlanId?",
+          "pii": false
+        },
+        {
+          "name": "cidrs",
+          "type": "List<Cidr>",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/segment.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "vlan",
+          "type": "VlanId?",
+          "pii": false
+        },
+        {
+          "name": "cidrs",
+          "type": "List<Cidr>",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/segment.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SegmentName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/segment.retired": {
+      "version": 1,
+      "fields": []
     },
     "Landscape/site_connection.added": {
       "version": 1,
@@ -1365,7 +1464,7 @@
       ]
     },
     "Landscape/Hosts": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -1398,6 +1497,11 @@
           "pii": false
         },
         {
+          "name": "segment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
           "name": "state",
           "type": "HostState",
           "pii": false
@@ -1415,13 +1519,31 @@
           "copied": "site.name from Sites"
         },
         {
+          "name": "segmentName",
+          "type": "SegmentName",
+          "pii": false,
+          "copied": "segment.name from Segments"
+        },
+        {
           "name": "components",
           "type": "Int",
           "pii": false,
           "rollup": "count Components by host where state == Active"
         },
         {
+          "name": "segmentsHostsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
           "name": "sitesHostsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "retireSegmentNoActiveHostsWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -1577,6 +1699,59 @@
           "type": "AccountName",
           "pii": false,
           "copied": "account.name from Accounts"
+        }
+      ]
+    },
+    "Landscape/Segments": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SegmentName",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "vlan",
+          "type": "VlanId?",
+          "pii": false
+        },
+        {
+          "name": "cidrs",
+          "type": "List<Cidr>",
+          "pii": false,
+          "column": "text[]"
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SegmentState",
+          "pii": false
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
+          "name": "hosts",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Hosts by segment where state == Active"
         }
       ]
     },

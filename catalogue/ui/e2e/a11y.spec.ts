@@ -70,3 +70,12 @@ test('the network lists and the choice of two sites', async ({ page }) => {
     await expect(page.getByRole('dialog', { name: 'Add site connection' })).toBeVisible();
     await audit(page, 'add site connection');
 });
+
+test('the segments list and the network view', async ({ page }) => {
+    await page.goto('/#/segments');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'segments');
+    await page.goto('/?view=network#/map');
+    await expect(page.locator('g.component').first()).toBeVisible();
+    await audit(page, 'network view');
+});

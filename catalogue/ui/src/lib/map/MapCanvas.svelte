@@ -4,29 +4,31 @@
   (drag, shift+wheel, arrow keys), zoom (wheel, + and -, the buttons) and fit (0). A box is a button that selects it;
   `dimmed` boxes are faded (search, a list's rows). A component's ports (the system context) are circles on its left edge
   with the interface's name, an arrow ending at the one it reaches. The interaction follows Atlas's Canvas.svelte (ui/src/lib/view).
+  It draws systems with components or segments with hosts (the network view, D-25) alike: their texts and colours come from
+  `look` (canvas.ts); an arrow into higher trust is marked and carries a badge at its end.
 -->
 <script lang="ts">
-    import type { Translate } from '@clorat/tarol-design';
-    import { componentColour, systemColour, type ColourBy } from './colour';
+    import { endOf, type CanvasGraph, type Look } from './canvas';
     import { COLLAPSED_H, portId, SYSTEM_HEADER, type Placed } from './elk-layout';
-    import type { LandscapeGraph } from './landscape-graph';
 
     interface Props {
-        graph: LandscapeGraph;
+        graph: CanvasGraph;
         placed: Placed;
-        colourBy: ColourBy;
+        /** The texts and colours of its parts. */
+        look: Look;
+        /** The badge's text on an arrow into higher trust. */
+        upLabel?: string;
         /** The selected box's id. */
         selected: string | undefined;
         /** Faded boxes (not matching the search, not a list's row). */
         dimmed: (id: string) => boolean;
         onselect: (id: string | undefined) => void;
-        t: Translate;
         /** The picture's name. */
         caption: string;
         /** The id of the text that names its keys. */
         keys: string;
     }
-    const { graph, placed, colourBy, selected, dimmed, onselect, t, caption, keys }: Props = $props();
+    const { graph, placed, look, upLabel = '', selected, dimmed, onselect, caption, keys }: Props = $props();
     const uid = $props.id();
 
     let wrap: HTMLDivElement | undefined = $state();
@@ -189,12 +191,23 @@
             >
                 <path d="M0,0 L10,5 L0,10 z" class="arrow-head" />
             </marker>
+            <marker
+                id="{uid}-up"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+            >
+                <path d="M0,0 L10,5 L0,10 z" class="arrow-head up" />
+            </marker>
         </defs>
         <g transform="translate({view.x},{view.y}) scale({view.k})">
             {#each graph.systems as x (x.id)}
                 {@const b = placed.boxes.get(x.id)}
                 {#if b}
-                    {@const colour = systemColour(colourBy, x)}
+                    {@const colour = look.containerColour(x.id)}
                     <g
                         class="system"
                         class:dim={dimmed(x.id)}
@@ -225,9 +238,9 @@
                             x={b.x + 14}
                             y={b.y + (x.collapsed || x.components.length === 0 ? 44 : SYSTEM_HEADER - 6)}
                         >
-                            {t(`state.SoftwareSystem.${x.state}`)}{x.collapsed || x.components.length === 0
-                                ? ` · ${t('map.components', { count: x.total })}`
-                                : ''}
+                            {fit1(look.containerSub(x.id), Math.floor((b.w - 20) / 6.8))}<title>
+                                {look.containerSub(x.id)}
+                            </title>
                         </text>
                         {#if x.collapsed}<text
                                 class="more"
@@ -243,20 +256,27 @@
             {#each graph.arrows as a (a.id)}
                 {@const d = placed.paths.get(a.id)}
                 {#if d}
+                    {@const up = look.arrowUp(a.id)}
                     <path
                         class="arrow"
+                        class:up
                         class:dim={dimmed(a.source) && dimmed(a.target)}
                         class:selected={selected === a.source || selected === a.target}
                         {d}
-                        style:stroke-width={Math.min(1.2 + a.links.length * 0.4, 3)}
-                        marker-end="url(#{uid}-arrow)"
+                        data-id={a.id}
+                        style:stroke-width={Math.min(1.2 + a.links.length * 0.4, 3) + (up ? 0.6 : 0)}
+                        marker-end="url(#{uid}-{up ? 'up' : 'arrow'})"
                     >
-                        <title>
-                            {a.links
-                                .map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`)
-                                .join(', ')}
-                        </title>
+                        <title>{look.arrowTitle(a.id)}</title>
                     </path>
+                    {@const end = up ? endOf(d) : undefined}
+                    {#if end}
+                        <g class="badge" class:dim={dimmed(a.source) && dimmed(a.target)} aria-hidden="true">
+                            <circle cx={end.x - 16} cy={end.y - 12} r="8" />
+                            <text x={end.x - 16} y={end.y - 8} text-anchor="middle">↑</text>
+                            <title>{upLabel}</title>
+                        </g>
+                    {/if}
                 {/if}
             {/each}
             {#each graph.systems as x (x.id)}
@@ -282,11 +302,11 @@
                                 width="6"
                                 height={b.h}
                                 rx="2"
-                                style:fill={componentColour(colourBy, c, x)}
+                                style:fill={look.boxColour(c.id)}
                             />
                             <text class="name" x={b.x + 16} y={b.y + 22}>{fit1(c.name, 20)}</text>
                             <text class="sub" x={b.x + 16} y={b.y + 40}>
-                                {t(`enum.ComponentKind.${c.kind}`)}
+                                {fit1(look.boxSub(c.id), 22)}
                             </text>
                             {#each c.ports ?? [] as p (p.id)}
                                 {@const q = placed.boxes.get(portId(p.id))}
@@ -386,6 +406,21 @@
     }
     .arrow-head {
         fill: var(--t-color-fg-muted);
+    }
+    .arrow.up {
+        stroke: var(--atlas-crossing-up);
+        stroke-dasharray: 6 3;
+    }
+    .arrow-head.up {
+        fill: var(--atlas-crossing-up);
+    }
+    .badge circle {
+        fill: var(--atlas-crossing-up);
+    }
+    .badge text {
+        font-size: 12px;
+        font-weight: 700;
+        fill: #ffffff;
     }
     .dim {
         opacity: 0.25;

@@ -3,7 +3,7 @@
 // in Chromium on nested systems (docs/adr/005-one-app.md §3, step M4). Pure: the engine is passed in (a worker in the app,
 // elk.bundled in the tests).
 import type { ElkEdgeSection, ElkExtendedEdge, ElkNode, ElkPoint } from 'elkjs/lib/elk-api';
-import type { LandscapeGraph } from './landscape-graph';
+import type { CanvasGraph } from './canvas';
 
 export const COMPONENT_W = 180;
 export const COMPONENT_H = 52;
@@ -49,7 +49,7 @@ export interface CanvasApi {
 }
 
 /** The graph ELK lays out. */
-export function toElk(graph: LandscapeGraph): ElkNode {
+export function toElk(graph: CanvasGraph): ElkNode {
     const large = graph.arrows.length > LARGE_ARROWS;
     return {
         id: ROOT,
@@ -156,6 +156,6 @@ export function placed(root: ElkNode): Placed {
 }
 
 /** Lays the graph out. */
-export async function layOut(graph: LandscapeGraph, engine: LayoutEngine): Promise<Placed> {
+export async function layOut(graph: CanvasGraph, engine: LayoutEngine): Promise<Placed> {
     return placed(await engine.layout(toElk(graph)));
 }

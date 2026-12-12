@@ -12,6 +12,7 @@ context Landscape {
   term Host "The machine or VM a component runs on: a physical server, a virtual machine, a cloud instance or an appliance"
   term Site "A place hosts are at: a data centre, an office or a cloud region"
   term SiteConnection "A line or VPN between two sites: site-to-site VPN, MPLS, leased line or cloud interconnect"
+  term Segment "A zone or VLAN hosts sit in, with its trust level, VLAN id and address ranges"
   term Vendor "Everyone outside the organisation the landscape depends on: who makes, provides, hosts, supports or delivers"
 }
 

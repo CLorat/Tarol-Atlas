@@ -1,0 +1,178 @@
+// The network view of the landscape map (D-25, ADR-006 E-21): every active segment a container with the active hosts in it
+// (lowest trust first, then by name), and one arrow per pair of hosts for the active links between the active components
+// on them. An arrow that goes from a segment of lower trust into one of higher trust is marked `up`; it is shown, never
+// reported (D-22). Hosts in no known segment sit in a container of their own. Components on no host (an external service)
+// are not drawn. Pure and deterministic.
+import type { Translate } from '@clorat/tarol-design';
+import type { HostKind, LinkKind, TrustLevel } from '../api';
+import type { Snapshot } from '../landscape';
+import { trustRank, type Crossing } from '../network';
+import type { CanvasGraph, Look } from './canvas';
+
+/** The container of the hosts in no known segment. */
+export const NO_SEGMENT = 'segment:none';
+
+export interface NetHost {
+    readonly id: string;
+    readonly name: string;
+    readonly kind: HostKind;
+    /** The active components on it, as `System/component`, sorted. */
+    readonly components: readonly string[];
+}
+
+export interface NetSegment {
+    readonly id: string;
+    readonly name: string;
+    /** `null` for the hosts in no known segment. */
+    readonly trust: TrustLevel | null;
+    readonly vlan: number | null;
+    readonly cidrs: readonly string[];
+    readonly collapsed: false;
+    readonly total: number;
+    readonly components: readonly NetHost[];
+}
+
+export interface NetLink {
+    readonly id: string;
+    /** `System/component`. */
+    readonly source: string;
+    readonly target: string;
+    readonly kind: LinkKind;
+}
+
+export interface NetArrow {
+    /** `<source host>><target host>`. */
+    readonly id: string;
+    readonly source: string;
+    readonly target: string;
+    readonly links: readonly NetLink[];
+    readonly crossing: Crossing;
+}
+
+export interface NetworkGraph extends CanvasGraph {
+    readonly systems: readonly NetSegment[];
+    readonly arrows: readonly NetArrow[];
+}
+
+const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
+
+/** The network view of the landscape. */
+export function networkGraph(s: Snapshot): NetworkGraph {
+    const systems = new Map(s.systems.map((x) => [x.id, x.name]));
+    const segments = s.segments.filter((x) => x.state === 'Active');
+    const segmentIds = new Set(segments.map((x) => x.id));
+    const hosts = s.hosts.filter((h) => h.state === 'Active');
+    const hostOf = new Map(hosts.map((h) => [h.id, h]));
+    const segmentOfHost = (h: { readonly segment: string | null }): string =>
+        h.segment && segmentIds.has(h.segment) ? h.segment : NO_SEGMENT;
+    // each active component on an active host: its label and its host
+    const placed = new Map(
+        s.components
+            .filter((c) => c.state === 'Active' && c.host && hostOf.has(c.host))
+            .map((c) => [c.id, { host: c.host ?? '', label: `${systems.get(c.system) ?? c.system}/${c.name}` }]),
+    );
+    const net = (id: string, list: typeof hosts): NetHost[] =>
+        list
+            .filter((h) => segmentOfHost(h) === id)
+            .map((h) => ({
+                id: h.id,
+                name: h.name,
+                kind: h.kind,
+                components: [...placed.values()]
+                    .filter((p) => p.host === h.id)
+                    .map((p) => p.label)
+                    .sort(byText),
+            }))
+            .sort((a, b) => byText(a.name, b.name));
+    const containers: NetSegment[] = [...segments]
+        .sort((a, b) => trustRank(a.trust) - trustRank(b.trust) || byText(a.name, b.name))
+        .map((x) => {
+            const inside = net(x.id, hosts);
+            return {
+                id: x.id,
+                name: x.name,
+                trust: x.trust,
+                vlan: x.vlan,
+                cidrs: x.cidrs,
+                collapsed: false,
+                total: inside.length,
+                components: inside,
+            };
+        });
+    const homeless = net(NO_SEGMENT, hosts);
+    if (homeless.length > 0)
+        containers.push({
+            id: NO_SEGMENT,
+            name: '',
+            trust: null,
+            vlan: null,
+            cidrs: [],
+            collapsed: false,
+            total: homeless.length,
+            components: homeless,
+        });
+
+    const trustOf = new Map(segments.map((x) => [x.id, x.trust]));
+    const arrows = new Map<
+        string,
+        { id: string; source: string; target: string; links: NetLink[]; crossing: Crossing }
+    >();
+    for (const l of s.links) {
+        const a = placed.get(l.source);
+        const b = placed.get(l.target);
+        if (l.state !== 'Active' || !a || !b || a.host === b.host) continue;
+        const id = `${a.host}>${b.host}`;
+        const from = segmentOfHost(hostOf.get(a.host) ?? { segment: null });
+        const to = segmentOfHost(hostOf.get(b.host) ?? { segment: null });
+        const ft = trustOf.get(from);
+        const tt = trustOf.get(to);
+        const step = ft && tt ? trustRank(tt) - trustRank(ft) : 0;
+        const crossing: Crossing =
+            from === to ? 'inside' : !ft || !tt ? 'level' : step > 0 ? 'up' : step < 0 ? 'down' : 'level';
+        const arrow = arrows.get(id) ?? { id, source: a.host, target: b.host, links: [], crossing };
+        arrow.links.push({ id: l.id, source: a.label, target: b.label, kind: l.kind });
+        arrows.set(id, arrow);
+    }
+    const name = (id: string): string => hostOf.get(id)?.name ?? id;
+    return {
+        systems: containers,
+        arrows: [...arrows.values()]
+            .map((a) => ({
+                ...a,
+                links: a.links.sort((x, y) => byText(`${x.source}>${x.target}`, `${y.source}>${y.target}`)),
+            }))
+            .sort((a, b) => byText(`${name(a.source)}>${name(a.target)}`, `${name(b.source)}>${name(b.target)}`)),
+    };
+}
+
+/** A trust level's colour (the segment's stripe, its hosts', the legend's). */
+export const trustColour = (trust: TrustLevel | null): string =>
+    `var(--atlas-trust-${trust === null ? 'none' : trust.toLowerCase()})`;
+
+/** The network view's look: a segment's trust level, VLAN and ranges; a host's kind and component count. */
+export function networkLook(graph: NetworkGraph, t: Translate): Look {
+    const segments = new Map(graph.systems.map((x) => [x.id, x]));
+    const hosts = new Map(graph.systems.flatMap((x) => x.components.map((h) => [h.id, { h, x }] as const)));
+    const arrows = new Map(graph.arrows.map((a) => [a.id, a]));
+    return {
+        containerSub: (id) => {
+            const x = segments.get(id);
+            if (!x) return '';
+            if (x.trust === null) return t('network.noSegment');
+            return [t(`enum.TrustLevel.${x.trust}`), x.vlan === null ? '' : `VLAN ${String(x.vlan)}`, ...x.cidrs]
+                .filter((p) => p !== '')
+                .join(' · ');
+        },
+        containerColour: (id) => trustColour(segments.get(id)?.trust ?? null),
+        boxSub: (id) => {
+            const m = hosts.get(id);
+            return m ? `${t(`enum.HostKind.${m.h.kind}`)} · ${String(m.h.components.length)}` : '';
+        },
+        boxColour: (id) => trustColour(hosts.get(id)?.x.trust ?? null),
+        arrowTitle: (id) =>
+            (arrows.get(id)?.links ?? [])
+                .map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`)
+                .join(', '),
+        arrowUp: (id) => arrows.get(id)?.crossing === 'up',
+    };
+}
