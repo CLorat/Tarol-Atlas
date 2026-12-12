@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>An interface with its component.</summary>
 [Endpoint("GET /api/interfaces/{interface}")]
-public sealed record InterfaceDetails(Guid Id, Id<Component> Component, InterfaceName Name, Protocol Protocol, Option<Port> Port, Option<Transport> Transport, Option<Description> Description, InterfaceState State) : IView<Interface, InterfaceDetails>
+public sealed record InterfaceDetails(Guid Id, Id<Component> Component, InterfaceName Name, Protocol Protocol, Option<Port> Port, Option<Transport> Transport, Option<Description> Description, Option<Exposure> Exposure, InterfaceState State) : IView<Interface, InterfaceDetails>
 {
-    public static InterfaceDetails From(Interface @interface) => new(@interface.Id.Value, @interface.Component, @interface.Name, @interface.Protocol, @interface.Port, @interface.Transport, @interface.Description, @interface.State);
+    public static InterfaceDetails From(Interface @interface) => new(@interface.Id.Value, @interface.Component, @interface.Name, @interface.Protocol, @interface.Port, @interface.Transport, @interface.Description, @interface.Exposure, @interface.State);
 }

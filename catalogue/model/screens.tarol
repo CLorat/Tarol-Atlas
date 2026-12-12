@@ -21,8 +21,11 @@ screen ComponentsScreen {
   shows Components, ComponentDetails, Interfaces, InterfaceDetails, Links, LinkDetails
   // The active links: with the interface's protocol, port and transport, the firewall rules the landscape needs (D-18).
   tab "firewall" Links where state = Active en "Firewall rules" de "Firewall-Regeln"
+  // Reachable from the internet (D-27); the app's Exposed page adds partners and what each exposed interface sits in.
+  tab "internet" Interfaces where exposure = Internet en "From the internet" de "Aus dem Internet"
   actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, AssessComponent, UseFramework, DropFramework,
-    SetComponentVendor, AssignComponentHost, ClearComponentHost, AddInterface, ChangeInterface, RemoveInterface,
+    SetComponentVendor, AssignComponentHost, ClearComponentHost, AddInterface, ChangeInterface, SetInterfaceExposure,
+    RemoveInterface,
     AddLink, ChangeLink, RemoveLink, DecommissionComponent
 }
 

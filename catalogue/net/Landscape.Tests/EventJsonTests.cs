@@ -31,15 +31,27 @@ public sealed class EventJsonTests
     {
         var component = (Id<Component>)Guid.Parse("0193c1a0-0000-7000-8000-000000000002");
         var offered = new Interface.InterfaceAdded(component, InterfaceName.Create("https").GetValueOrThrow(),
-            Protocol.Create("HTTPS").GetValueOrThrow(), Port.Create(443).GetValueOrThrow(), Transport.Tcp, Option.None);
+            Protocol.Create("HTTPS").GetValueOrThrow(), Port.Create(443).GetValueOrThrow(), Transport.Tcp, Option.None, Exposure.Internet);
         var added = new Link.LinkAdded(component, Option.None, Option.None, (Id<Account>)Guid.Parse("0193c1a0-0000-7000-8000-000000000001"));
 
         var offeredJson = JsonSerializer.Serialize(offered, Options);
         var addedJson = JsonSerializer.Serialize(added, Options);
 
-        Assert.Equal("""{"component":"0193c1a0-0000-7000-8000-000000000002","name":"https","protocol":"HTTPS","port":443,"transport":"Tcp","description":null}""", offeredJson);
+        Assert.Equal("""{"component":"0193c1a0-0000-7000-8000-000000000002","name":"https","protocol":"HTTPS","port":443,"transport":"Tcp","description":null,"exposure":"Internet"}""", offeredJson);
         Assert.Equal(offered, JsonSerializer.Deserialize<Interface.InterfaceAdded>(offeredJson, Options));
         Assert.Equal("""{"target":"0193c1a0-0000-7000-8000-000000000002","purpose":null,"authentication":null,"account":"0193c1a0-0000-7000-8000-000000000001"}""", addedJson);
         Assert.Equal(added, JsonSerializer.Deserialize<Link.LinkAdded>(addedJson, Options));
+    }
+
+    [Fact]
+    public void An_interface_stored_before_its_exposure_reads_back_with_none()
+    {
+        // stored before D-27: no exposure; an optional field added to a stored event needs no upcast (internal only)
+        const string stored = """{"component":"0193c1a0-0000-7000-8000-000000000002","name":"https","protocol":"HTTPS","port":443,"transport":"Tcp","description":null}""";
+
+        var offered = JsonSerializer.Deserialize<Interface.InterfaceAdded>(stored, Options);
+
+        Assert.NotNull(offered);
+        Assert.True(offered.Exposure.IsNone);
     }
 }

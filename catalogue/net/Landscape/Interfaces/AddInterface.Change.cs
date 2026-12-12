@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>The component must exist and be active.</summary>
 [Endpoint("POST /api/interfaces")]
-public sealed partial record AddInterface([Read] Id<Component> Component, InterfaceName Name, Protocol Protocol, Option<Port> Port, Transport? Transport, Option<Description> Description) : ICreation<Interface>, IValidatable
+public sealed partial record AddInterface([Read] Id<Component> Component, InterfaceName Name, Protocol Protocol, Option<Port> Port, Transport? Transport, Option<Description> Description, Exposure? Exposure) : ICreation<Interface>, IValidatable
 {
-    public Result<Interface> Execute(ChangeContext context) => Interface.AddInterface(Component, Name, Protocol, Port, Transport, Description, context.Read<Component>(), context.Now);
+    public Result<Interface> Execute(ChangeContext context) => Interface.AddInterface(Component, Name, Protocol, Port, Transport, Description, Exposure, context.Read<Component>(), context.Now);
 }

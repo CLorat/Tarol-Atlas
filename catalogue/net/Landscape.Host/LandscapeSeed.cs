@@ -170,7 +170,8 @@ public static class LandscapeSeed
                         interfaces[$"{where}:{iname}"] = (Id<Interface>)await Create(new AddInterface(component, V(InterfaceName.Create(iname)),
                             V(Protocol.Create(i.GetProperty("protocol").GetString()!)),
                             i.TryGetProperty("port", out var port) ? V(Port.Create(port.GetInt32())) : Option.None,
-                            Enumerated<Transport>(i, "transport"), Text(i, "description", v => V(Description.Create(v)))), $"{where}:{iname}");
+                            Enumerated<Transport>(i, "transport"), Text(i, "description", v => V(Description.Create(v))),
+                            Enumerated<Exposure>(i, "exposure")), $"{where}:{iname}");
                     }
                 }
                 if (c.TryGetProperty("host", out var on))

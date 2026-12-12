@@ -12,6 +12,8 @@ aggregate Interface {
   port: Port?
   transport: Transport?
   description: Description?
+  /// Who can reach it from where (D-27): the internet, partners, or only inside; none recorded is internal only.
+  exposure: Exposure?
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name, protocol weight C
@@ -31,6 +33,7 @@ aggregate Interface {
     port: Port?
     transport: Transport?
     description: Description?
+    exposure: Exposure?
     -> Active
   }
   event InterfaceChanged {
@@ -41,6 +44,7 @@ aggregate Interface {
     description: Description?
   }
   event InterfaceRemoved { -> Removed }
+  event ExposureSet { exposure: Exposure? }
 
   error InterfaceNameTaken conflict en "The component already has an interface of this name." de "Die Komponente hat schon eine Schnittstelle dieses Namens."
   error InterfaceRemoved conflict en "The interface is removed." de "Die Schnittstelle ist entfernt."
@@ -55,6 +59,7 @@ command AddInterface creates Interface {
   port: Port?
   transport: Transport?
   description: Description?
+  exposure: Exposure?
   reads Component at input.component
   guard componentActive: Component.state == Component.Active raises InterfaceOfDecommissioned
   emits InterfaceAdded from input
@@ -67,6 +72,13 @@ command ChangeInterface on Interface {
   transport: Transport?
   description: Description?
   emits InterfaceChanged from input
+}
+
+/// Who can reach it (D-27): the internet, partners or only inside; none: not recorded (internal only). Not checked against the
+/// segments: it says what is meant. The same exposure again is recorded again (two optionals can't be compared yet).
+command SetInterfaceExposure on Interface {
+  exposure: Exposure?
+  emits ExposureSet from input
 }
 
 /// Links that still attach to it are reported (`link-to-removed-interface`) until they are removed or moved.
@@ -83,8 +95,9 @@ view InterfaceDetails of Interface {
 }
 
 /// Every interface: what a component offers (filter component), the points the links and firewall rules attach to.
-list Interfaces of Interface version 1 {
+/// Version 2: who can reach it (D-27).
+list Interfaces of Interface version 2 {
   columns name sort default, component, component.name as componentName, component.systemName as systemName, protocol, port,
-    transport, state
-  filter component, protocol, transport, state
+    transport, exposure, state
+  filter component, protocol, transport, exposure, state
 }

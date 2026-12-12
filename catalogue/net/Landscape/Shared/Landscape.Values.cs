@@ -37,6 +37,10 @@ public enum Renewal { Manual, Automatic }
 [JsonConverter(typeof(JsonStringEnumConverter<VendorRole>))]
 public enum VendorRole { Maker, SaasProvider, Hosting, Support, Supplier, Contractor, Carrier }
 
+/// <summary>Who can reach an interface (D-27), widest first.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Exposure>))]
+public enum Exposure { Internet, Partners, Internal }
+
 [JsonConverter(typeof(JsonStringEnumConverter<LinkKind>))]
 public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Consumes }
 

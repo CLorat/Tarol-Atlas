@@ -664,3 +664,23 @@ test NoClientNetworkInARetiredSegment {
   when MoveClientNetworkGateway { site <- fra segment <- dmz } on field by erik
   then emits GatewayMoved
 }
+
+/// An interface's exposure is recorded when added, or set later, and cleared (D-27).
+test InterfaceExposure {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  when AddInterface { component <- api name <- "https" protocol <- "HTTPS" port <- 443 exposure <- Partners } by erik
+  then emits InterfaceAdded { exposure <- Partners }
+  when SetInterfaceExposure { exposure <- Internet } by erik
+  then emits ExposureSet { exposure <- Internet }
+}
+
+/// A removed interface's exposure is not changed: it is history (D-27).
+test RemovedInterfaceKeepsItsExposure {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  given AddInterface { component <- api name <- "https" protocol <- "HTTPS" port <- 443 } by erik -> https
+  given RemoveInterface on https by erik
+  when SetInterfaceExposure { exposure <- Internet } on https by erik
+  then error InterfaceRemoved
+}

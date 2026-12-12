@@ -223,7 +223,7 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
         var dbAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -247,7 +247,7 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
         var dbAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -273,7 +273,7 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
         var dbAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -299,7 +299,7 @@ public sealed class LandscapeModelTests
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
         var apiAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddLink(Option.None, api, apiAt, LinkKind.Calls, Option.None, null), Actor.User("erik"));
@@ -599,7 +599,7 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
         var dbAt = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -760,13 +760,13 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var web = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
         var @interface = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddInterface(web, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome5 = await test.When(new AddInterface(web, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddInterface: {outcome5.Result}");
         var interface2 = (Id<Interface>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddInterface(api, new InterfaceName("API"), new Protocol("HTTP"), new Port(8080), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome6 = await test.When(new AddInterface(api, new InterfaceName("API"), new Protocol("HTTP"), new Port(8080), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error InterfaceNameTaken");
         Assert.Equal(InterfaceErrors.InterfaceNameTaken, Assert.IsType<Error>(violation6).Code);
     }
@@ -784,7 +784,7 @@ public sealed class LandscapeModelTests
         var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new DecommissionComponent(api), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given DecommissionComponent: {outcome3.Result}");
-        var outcome4 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error InterfaceOfDecommissioned");
         Assert.Equal(InterfaceErrors.InterfaceOfDecommissioned, Assert.IsType<Error>(violation4).Code);
     }
@@ -803,7 +803,7 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
         var sql = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new AddLink(Option.None, web, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
@@ -825,7 +825,7 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
         var sql = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new AddLink(Option.None, api, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
@@ -1384,5 +1384,46 @@ public sealed class LandscapeModelTests
         Assert.Equal(ClientNetworkErrors.SegmentRetired, Assert.IsType<Error>(violation7).Code);
         var outcome8 = await test.When(new MoveClientNetworkGateway(field, fra, dmz), Actor.User("erik"));
         var gatewayMoved8 = Assert.Single(outcome8.Events.OfType<ClientNetwork.GatewayMoved>());
+    }
+
+    /// <summary>An interface's exposure is recorded when added, or set later, and cleared (D-27).</summary>
+    [Fact]
+    public async Task InterfaceExposure()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddInterface(api, new InterfaceName("https"), new Protocol("HTTPS"), new Port(443), null, Option.None, Exposure.Partners), Actor.User("erik"));
+        var @interface = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
+        var interfaceAdded3 = Assert.Single(outcome3.Events.OfType<Interface.InterfaceAdded>());
+        Assert.Equal(Exposure.Partners, interfaceAdded3.Exposure);
+        var outcome4 = await test.When(new SetInterfaceExposure(@interface, Exposure.Internet), Actor.User("erik"));
+        var exposureSet4 = Assert.Single(outcome4.Events.OfType<Interface.ExposureSet>());
+        Assert.Equal(Exposure.Internet, exposureSet4.Exposure);
+    }
+
+    /// <summary>A removed interface's exposure is not changed: it is history (D-27).</summary>
+    [Fact]
+    public async Task RemovedInterfaceKeepsItsExposure()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddInterface(api, new InterfaceName("https"), new Protocol("HTTPS"), new Port(443), null, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
+        var https = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RemoveInterface(https), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RemoveInterface: {outcome4.Result}");
+        var outcome5 = await test.When(new SetInterfaceExposure(https, Exposure.Internet), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error InterfaceRemoved");
+        Assert.Equal(InterfaceErrors.InterfaceRemoved, Assert.IsType<Error>(violation5).Code);
     }
 }

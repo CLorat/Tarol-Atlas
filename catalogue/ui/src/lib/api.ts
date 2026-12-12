@@ -106,6 +106,7 @@ export interface AddInterface {
   port: Port | null;
   transport: Transport | null;
   description: Description | null;
+  exposure: Exposure | null;
 }
 
 export interface AddLink {
@@ -477,6 +478,8 @@ export type EndSiteConnection = object;
 
 export type EndVendor = object;
 
+export type Exposure = "Internet" | "Partners" | "Internal";
+
 export type FrameworkCategory = "Runtime" | "Library" | "DatabaseEngine" | "Broker" | "Product" | "OperatingSystem";
 
 export interface FrameworkDetails {
@@ -568,6 +571,7 @@ export interface InterfaceDetails {
   port: Port | null;
   transport: Transport | null;
   description: Description | null;
+  exposure: Exposure | null;
   state: InterfaceState;
 }
 
@@ -582,6 +586,7 @@ export interface InterfacesRow {
   protocol: string;
   port: number | null;
   transport: Transport | null;
+  exposure: Exposure | null;
   state: InterfaceState;
   componentName?: string;
   systemName?: string;
@@ -848,6 +853,10 @@ export interface SetDataProcessingAgreement {
 export interface SetEndOfSupport {
   version: MajorVersion;
   endOfSupport: string | null;
+}
+
+export interface SetInterfaceExposure {
+  exposure: Exposure | null;
 }
 
 export interface SetSystemVendors {
@@ -1438,6 +1447,8 @@ export type InterfacesQuery = {
   readonly protocol?: string | undefined;
   /** Equal to the row's transport; absent: any */
   readonly transport?: "Tcp" | "Udp" | undefined;
+  /** Equal to the row's exposure; absent: any */
+  readonly exposure?: "Internet" | "Partners" | "Internal" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Removed" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1718,6 +1729,12 @@ export type SetEndOfSupportCode = "Auth.Forbidden" | "Framework.NameTaken" | "Fr
 /** The input of SetEndOfSupport. */
 export type SetEndOfSupportInput = { readonly framework: FrameworkId } & SetEndOfSupport;
 
+/** The codes SetInterfaceExposure answers with, as the backend declares them (x-tarol-errors). */
+export type SetInterfaceExposureCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRemoved" | "Interface.NotFound" | "Stream.VersionConflict";
+
+/** The input of SetInterfaceExposure. */
+export type SetInterfaceExposureInput = { readonly interface: InterfaceId } & SetInterfaceExposure;
+
 /** The codes SetSystemVendors answers with, as the backend declares them (x-tarol-errors). */
 export type SetSystemVendorsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict" | "Vendor.NotFound";
 
@@ -1937,6 +1954,7 @@ export const shapes = {
     ComponentKind: ["Webapp", "Service", "Database", "Share", "Queue", "External"],
     ComponentState: ["Active", "Decommissioned"],
     Credential: ["Password", "Secret", "Certificate", "Keytab", "ManagedIdentity"],
+    Exposure: ["Internet", "Partners", "Internal"],
     FrameworkCategory: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
     HostKind: ["Physical", "Virtual", "Cloud", "Appliance"],
     HostState: ["Active", "Decommissioned"],
@@ -2064,6 +2082,11 @@ export const shapes = {
         },
         description: {
           type: "text",
+          nullable: true,
+        },
+        exposure: {
+          type: "enum",
+          enum: "Exposure",
           nullable: true,
         },
       },
@@ -3445,6 +3468,22 @@ export const shapes = {
         },
       },
     },
+    setInterfaceExposure: {
+      kind: "change",
+      params: {
+        interface: {
+          type: "id",
+          id: "Interface",
+        },
+      },
+      fields: {
+        exposure: {
+          type: "enum",
+          enum: "Exposure",
+          nullable: true,
+        },
+      },
+    },
     setSystemVendors: {
       kind: "change",
       params: {
@@ -4490,6 +4529,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        exposure: {
+          type: "enum",
+          enum: "Exposure",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "InterfaceState",
@@ -4521,6 +4565,11 @@ export const shapes = {
           enum: "Transport",
           nullable: true,
         },
+        exposure: {
+          type: "enum",
+          enum: "Exposure",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "InterfaceState",
@@ -4546,6 +4595,11 @@ export const shapes = {
         transport: {
           type: "enum",
           values: ["Tcp", "Udp"],
+          optional: true,
+        },
+        exposure: {
+          type: "enum",
+          values: ["Internet", "Partners", "Internal"],
           optional: true,
         },
         state: {
@@ -5684,6 +5738,8 @@ export const requests = {
   setDataProcessingAgreement: ({ vendor, ...body }: SetDataProcessingAgreementInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-data-processing-agreement`, body }),
   /** POST /api/frameworks/{framework}/set-end-of-support */
   setEndOfSupport: ({ framework, ...body }: SetEndOfSupportInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/set-end-of-support`, body }),
+  /** POST /api/interfaces/{interface}/set-interface-exposure */
+  setInterfaceExposure: ({ interface: interface_, ...body }: SetInterfaceExposureInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/set-interface-exposure`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
   setSystemVendors: ({ softwareSystem, ...body }: SetSystemVendorsInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-vendors`, body }),
   /** POST /api/vendors/{vendor}/set-vendor-certifications */
@@ -6118,6 +6174,7 @@ export const errors = {
   setComponentVendor: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   setDataProcessingAgreement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setEndOfSupport: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Framework.UnknownMajor", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setInterfaceExposure: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
   setVendorCertifications: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setVendorContract: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
@@ -6361,6 +6418,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/frameworks/{framework}/set-end-of-support */
       setEndOfSupport: (input: SetEndOfSupportInput, options?: ChangeOptions): Promise<Result<undefined, SetEndOfSupportCode>> =>
         client.change(requests.setEndOfSupport(input), options) as Promise<Result<undefined, SetEndOfSupportCode>>,
+      /** POST /api/interfaces/{interface}/set-interface-exposure */
+      setInterfaceExposure: (input: SetInterfaceExposureInput, options?: ChangeOptions): Promise<Result<undefined, SetInterfaceExposureCode>> =>
+        client.change(requests.setInterfaceExposure(input), options) as Promise<Result<undefined, SetInterfaceExposureCode>>,
       /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
       setSystemVendors: (input: SetSystemVendorsInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemVendorsCode>> =>
         client.change(requests.setSystemVendors(input), options) as Promise<Result<undefined, SetSystemVendorsCode>>,
