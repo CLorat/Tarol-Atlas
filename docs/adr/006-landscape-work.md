@@ -97,6 +97,48 @@ the app's chrome.
 **E-14 Activity.** A landscape-wide feed: who changed what and when, filterable by person, team, system and period. Each
 entry links to the item and to the before/after.
 
+### 2.5 Network: as much as the questions need
+
+The catalogue knows what talks to what (links, interfaces) and where it runs (hosts). It doesn't know *where* a host sits
+in the network. The legacy app models zones with trust levels, VLANs, CIDRs, firewall rules, VPNs and remote access
+(`docs/language/`) **[verified by reading]**. The questions people bring that need the network:
+
+* **Operator:** "The VPN to the Munich site is down. What is affected?" "The firewall in the DMZ is patched. What loses
+  its path?"
+* **Security:** "What can reach the very-high database from outside, or from the guest network?" "Which links cross
+  from a low-trust zone into a high one, and are they encrypted?" "Which firewall openings does this system need?"
+* **Architect:** "We move this system to the new data centre. Which VLANs, which site links, which rules have to come
+  along?"
+* **Manager:** "Which sites depend on which line or VPN, and on which provider?"
+
+What these questions need, from the user's side:
+
+**E-20 Sites and site connections.** Sites (data centre, office, cloud region) with their address and provider. Between
+sites are connections: site-to-site VPN, MPLS, a leased line or cloud interconnect, each with its provider (a vendor),
+its bandwidth, whether it is redundant, and its contract. A host lives at a site. The impact page (E-1) works for a site
+and for a site connection: "VPN Munich ↔ Frankfurt down: 3 systems lose their path, 1 with very high availability".
+
+**E-21 Network segments.** Zones or VLANs with a trust level (untrusted, DMZ, internal, restricted), VLAN id and address
+ranges. A host sits in one or more segments. Then:
+* the landscape map gets a **network view**: segments as areas, hosts in them, and the links drawn across the
+  boundaries they cross;
+* a link that crosses from low to high trust, or into a restricted segment, is visible on the map and in the link list
+  (a column "crosses", not a finding, D-22).
+
+**E-22 Required openings, derived.** From links, interfaces and segments, the tool lists the firewall openings each link
+needs: from, to, port, protocol, and the reason (the link). This is the legacy app's derivation. It answers the
+architect's "which rules come along" and gives security something to compare with the real firewall, without the tool
+managing firewall configuration.
+
+**E-23 Exposure.** An interface is marked as reachable from the internet, partners or internal only. "What do we
+expose?" becomes one list, and the impact page shows when an affected path starts outside.
+
+**Not proposed:**
+* modelling the real firewall rule base, routing or IP address management (IPAM): tools like NetBox or the firewall's
+  own manager do that better. Atlas links to them (E-3) and may import from them (E-17).
+* remote-access VPN and device profiles (the legacy app's `roles` and `profiles`): only if security reviews ask for
+  "who can reach what from home" (P-9).
+
 ### 2.4 Everyday ease
 
 **E-15 Edit where you look.** Change a field right in a list row or on the detail page, without a separate form. Bulk
@@ -141,6 +183,10 @@ Not every feature is equal. Value for each kind of user, against the effort felt
 | E-17 spreadsheet import | | ●● | ●●● | ● | | M–L |
 | E-18 plain-words search | ●● | ● | ● | | ●● | M |
 | E-19 weekly digest | | ●● | | ● | ● | S–M |
+| E-20 sites, site connections | ●●● | | ●● | ● | ●● | M |
+| E-21 network segments, network view | ●● | | ●● | ●●● | | M–L |
+| E-22 required openings | ● | | ●●● | ●●● | | M |
+| E-23 exposure | ● | | ● | ●●● | ● | S |
 
 ## 4. Proposed order
 
@@ -152,6 +198,9 @@ Three themes, each a usable whole before the next starts:
    to-do. This turns owners from people who are asked into people who keep their part right.
 3. **"Plan and confirm" (architects and security):** E-7 roadmap with E-8, E-11 review campaigns, E-14 activity, E-13
    reports. Then E-6 plans and E-9 compare, the largest pieces.
+
+**Network (E-20 … E-23)** fits after theme 1: sites and site connections first (they make the impact page answer
+"the VPN is down"), then segments with the network view, exposure and required openings for security.
 
 E-16, E-17, E-18 and E-19 fit in between wherever a theme needs them: E-17 before a real landscape is loaded, E-19 with
 E-4.
@@ -169,4 +218,5 @@ Each feature is built like the hosts feature: one or two PRs, merged when green,
 | P-5 | Plans (what-if, E-6) | yes, as the planning centre / a roadmap with dates is enough | a roadmap first; plans when theme 3 is reached |
 | P-6 | Review campaigns (E-11) | per system / also hosts, accounts, vendors, certificates | per system first |
 | P-7 | Spreadsheet import (E-17) | yes, early / later / no | early, if a real landscape is to be loaded soon |
+| P-9 | How much network | none (the legacy app keeps it) / sites and site connections (E-20) / also segments, exposure and required openings (E-21 … E-23) / also remote access | sites and site connections first, then segments, exposure and required openings; no firewall rule base, routing or IPAM |
 | P-8 | Anything missing from this list that the tool must do? | | |
