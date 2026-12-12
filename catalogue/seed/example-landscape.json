@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data. An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data. An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -27,6 +27,8 @@
     { "name": "nas-fra1-01", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database" },
     { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application" },
     { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN" },
+    { "name": "test-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Test systems, refreshed from production copies.", "site": "Frankfurt DC", "segment": "FRA Application" },
+    { "name": "dev-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Development sandboxes.", "site": "Frankfurt DC", "segment": "FRA Application" },
     { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned" }
   ],
   "vendors": [
@@ -78,7 +80,7 @@
   ],
   "systems": [
     {
-      "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
+      "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
       "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders stop; an hour down costs a day's margin of the online shop." },
       "description": "The online shop: catalogue, basket, checkout.",
       "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
@@ -101,7 +103,7 @@
       ]
     },
     {
-      "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live",
+      "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "environment": "production",
       "recovery": { "rto": "4h", "rpo": "15min", "reason": "Invoices and postings can wait a morning; booked data must not be lost." },
       "vendor": "Nordwerk Software", "support-by": ["Rhein IT Services"],
       "components": [
@@ -117,7 +119,7 @@
       ]
     },
     {
-      "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live",
+      "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
       "recovery": { "rto": "1h", "rpo": "1h", "reason": "The call centre answers customers from it." },
       "vendor": "Kundenwerk", "support-by": ["Rhein IT Services"],
       "components": [
@@ -130,7 +132,7 @@
       ]
     },
     {
-      "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live",
+      "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "environment": "production",
       "recovery": { "rto": "4h", "rpo": "1h", "reason": "The scanners buffer a shift; picking stops after that." },
       "support-by": ["Rhein IT Services"],
       "components": [
@@ -147,7 +149,7 @@
       ]
     },
     {
-      "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
+      "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
       "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders flow from the shop to the ERP and the warehouse through it." },
       "components": [
         { "name": "broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP" }], "frameworks": ["RabbitMQ 3"] },
@@ -158,7 +160,7 @@
       ]
     },
     {
-      "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live",
+      "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "production",
       "recovery": { "rto": "1w", "rpo": "1d", "reason": "Rebuilt from the sources overnight; nobody decides on today's numbers." },
       "support-by": ["Klartext Consulting"],
       "components": [
@@ -172,7 +174,36 @@
       ]
     },
     {
-      "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring",
+      "name": "CRM Test", "owner": "Sales IT", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "description": "Acceptance tests of CRM releases, loaded each quarter from a copy of the production database.",
+      "components": [
+        { "name": "crm-test-web", "kind": "Webapp", "host": "test-fra1-01", "frameworks": [".NET 6"],
+          "needs": [{ "target": "CRM Test/crm-test-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount" }] },
+        { "name": "crm-test-db", "kind": "Database", "host": "sql-fra1-01", "interfaces": [{ "name": "sql", "protocol": "TDS", "port": 1433, "transport": "tcp" }], "frameworks": ["SQL Server 2019"] }
+      ]
+    },
+    {
+      "name": "Webshop Test", "owner": "E-Commerce", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "description": "Release tests of the shop with generated orders.",
+      "components": [
+        { "name": "shop-test-web", "kind": "Webapp", "host": "test-fra1-01", "frameworks": ["Angular 20"],
+          "needs": [{ "target": "Webshop Test/shop-test-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
+        { "name": "shop-test-api", "kind": "Service", "host": "test-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 10"],
+          "needs": [{ "target": "Webshop Test/shop-test-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount" },
+                    { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Publishes", "purpose": "test orders, by mistake to production", "authentication": "ServiceAccount" }] },
+        { "name": "shop-test-db", "kind": "Database", "host": "test-fra1-01", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 16"] }
+      ]
+    },
+    {
+      "name": "Reporting Dev", "owner": "BI Team", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "development",
+      "description": "Where new reports are built.",
+      "components": [
+        { "name": "reporting-dev-etl", "kind": "Service", "host": "dev-fra1-01", "frameworks": ["Python 3.12"],
+          "needs": [{ "target": "Reporting/dwh", "interface": "sql", "kind": "Reads", "purpose": "real numbers for new reports", "authentication": "ServiceAccount" }] }
+      ]
+    },
+    {
+      "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring", "environment": "production",
       "recovery": { "rto": "3d", "rpo": "1d" },
       "vendor": "Archivium", "support-by": ["Archivium"],
       "description": "Replaced by the ERP's own archive in 2027.",
@@ -185,7 +216,7 @@
       ]
     },
     {
-      "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired",
+      "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired", "environment": "production",
       "components": [
         { "name": "intranet-web", "kind": "Webapp", "host": "intranet-01", "frameworks": [".NET 6"] },
         { "name": "legacy-sso", "kind": "Service", "host": "intranet-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"] }
