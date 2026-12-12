@@ -119,6 +119,12 @@ enum VendorRole:
   Contractor en "Contractor" de "Dienstleister",
   Carrier en "Network carrier" de "Netzbetreiber"
 
+/// Who can reach an interface (D-27), widest first.
+enum Exposure:
+  Internet en "Internet" de "Internet",
+  Partners en "Partners" de "Partner",
+  Internal en "Internal only" de "Nur intern"
+
 enum LinkKind:
   Calls en "calls" de "ruft auf",
   Reads en "reads" de "liest",

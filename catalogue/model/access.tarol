@@ -22,6 +22,6 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute AddSiteConnection, RenameSiteConnection, ChangeSiteConnection, EndSiteConnection
   can execute AddSegment, RenameSegment, ChangeSegment, RetireSegment, AssignHostSegment, ClearHostSegment
   can execute AddClientNetwork, RenameClientNetwork, ChangeClientNetwork, MoveClientNetworkGateway, SetClientNetworkReach
-  can execute RetireClientNetwork
+  can execute RetireClientNetwork, SetInterfaceExposure
   can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork
 }

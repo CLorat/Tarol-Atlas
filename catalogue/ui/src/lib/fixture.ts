@@ -79,6 +79,7 @@ export const offered = (component: string, name = 'api', state: InterfacesRow['s
     protocol: 'HTTPS',
     port: 443,
     transport: 'Tcp',
+    exposure: null,
     state,
 });
 export const framework = (id: string, name: string, majors: [string, string | null][]): FrameworksRow => ({

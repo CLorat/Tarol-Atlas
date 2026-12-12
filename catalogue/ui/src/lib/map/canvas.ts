@@ -44,6 +44,8 @@ export interface Look {
     /** A box's line under its name, and its stripe's colour. */
     boxSub(id: string): string;
     boxColour(id: string): string;
+    /** A short tag at a box's top right (a host's exposure in the network view, D-27); none: no tag. */
+    readonly boxTag?: (id: string) => string | undefined;
     /** An arrow's tooltip: the links it stands for. */
     arrowTitle(id: string): string;
     /** Whether an arrow goes into higher trust (drawn marked, with a badge; D-25). */

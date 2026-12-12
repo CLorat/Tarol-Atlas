@@ -9,7 +9,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 |---|---|---|---|
 | **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, protection needs (confidentiality, integrity, availability), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
-| **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description? | Active → Removed | AddInterface, ChangeInterface, RemoveInterface |
+| **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
 | **Account** (D-15) | name (unique), kind (service, API), system?, directory?, owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
@@ -331,6 +331,27 @@ removed **[verified]**. The seed has three: Admins (MFA, internal, arriving in F
 application and database), Field staff (MFA, reaching CRM and Warehouse) and Partner Nordwerk (no MFA, untrusted, reaching the
 ERP).
 
+**D-27 An interface says who can reach it: the internet, partners or only inside** (owner, 2026-12-12, ADR-006 E-23: "What do
+we expose?" becomes one list).
+* `exposure: Exposure?` on the interface, given when it is added or set later (`SetInterfaceExposure`); none recorded is
+  internal only. It says what is meant; it is not checked against the segment the component's host sits in (no rule base,
+  ADR-006). Optional, not required with a starting value, for two reasons found while building it **[verified]**: a field's
+  starting value (`= Internal`) holds in the aggregate but not in the Interfaces list's row, which starts at the enum's first
+  member (Internet), and `InterfaceAdded` can't become version 2 with `upcast from 1 { exposure <- Internal }`: an upcast takes
+  no enum member ([Tarol-Language 7, 8](../../docs/upstream-suggestions.md)). An optional field added to a stored event reads
+  old payloads as none (`EventJsonTests`). The same exposure set again is recorded again: two optionals can't be compared in
+  `skip when` (Tarol-Language 9).
+* **Exposed** (the app's page in the Network group, `#/exposed`): every active interface of an active component reachable
+  from the internet or partners, widest first, with what it offers, its host, segment, trust level and site, its component's
+  protection needs and the links to it. The Components screen's Interfaces have the model's tab "From the internet". The
+  network view tags a host with the widest exposure of what runs on it (↗ Internet). Shown, never reported (D-22): the
+  prototype's `over-exposed`, `exposure-violation`, `public-in-trusted-zone` are not ported.
+* Not built: the impact page (E-1) doesn't exist yet, so "an affected path starts outside" has nowhere to show; the Exposed
+  page and the network view carry it until then.
+Tests: `InterfaceExposure`, `RemovedInterfaceKeepsItsExposure`, and `EventJsonTests` (an interface stored before reads with
+none); the exposure's emission failed them when broken **[verified]**. The seed exposes the webshop's API and the payment
+service to the internet and the ERP's API to partners.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
@@ -340,7 +361,7 @@ component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks
 
 **Screens (steps 4j, 4k; Tarol-Language D-43 … D-45, D-49).** The screens are grouped in the navigation: Landscape (systems,
 components, frameworks, and the app's databases and shares through ScreenApp's `navGroups`), Operations (hosts, accounts,
-certificates), Network (sites, site connections, segments, remote access; D-24 … D-26), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
+certificates), Network (sites, site connections, segments, remote access, and the app's Exposed page; D-24 … D-27), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
 rules (the active links) and the certificates in use; the three lists are computed pages, and ListScreen shows the model's
 tabs over their rows. Related lists on the generated details: a component's interfaces, what it needs, what needs it and
 its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a vendor makes or

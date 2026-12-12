@@ -146,7 +146,16 @@ export const screens = [
         operation: "Interfaces",
         request: "interfaces",
         aggregate: "Interface",
-        route: "/components/interfaces"
+        route: "/components/interfaces",
+        tabs: [
+          {
+            key: "internet",
+            label: "tab.ComponentsScreen.internet",
+            query: {
+              exposure: "Internet"
+            }
+          }
+        ]
       },
       {
         kind: "view",
@@ -268,6 +277,13 @@ export const screens = [
         operation: "ChangeInterface",
         request: "changeInterface",
         label: "command.ChangeInterface",
+        aggregate: "Interface",
+        kind: "change"
+      },
+      {
+        operation: "SetInterfaceExposure",
+        request: "setInterfaceExposure",
+        label: "command.SetInterfaceExposure",
         aggregate: "Interface",
         kind: "change"
       },
@@ -1341,6 +1357,7 @@ export const reads = {
       "protocol",
       "port",
       "transport",
+      "exposure",
       "state"
     ],
     references: {

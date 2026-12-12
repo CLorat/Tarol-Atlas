@@ -292,6 +292,9 @@ export const access = {
   setEndOfSupport: {
     editor: "always"
   },
+  setInterfaceExposure: {
+    editor: "always"
+  },
   setSystemVendors: {
     editor: "always"
   },

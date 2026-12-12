@@ -674,6 +674,16 @@
         }
       ]
     },
+    "Landscape/interface.exposure_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "exposure",
+          "type": "Exposure?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/interface.interface_added": {
       "version": 1,
       "fields": [
@@ -705,6 +715,11 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "exposure",
+          "type": "Exposure?",
           "pii": false
         }
       ]
@@ -1792,7 +1807,7 @@
       ]
     },
     "Landscape/Interfaces": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -1817,6 +1832,11 @@
         {
           "name": "transport",
           "type": "Transport?",
+          "pii": false
+        },
+        {
+          "name": "exposure",
+          "type": "Exposure?",
           "pii": false
         },
         {

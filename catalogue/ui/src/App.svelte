@@ -170,6 +170,8 @@
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
+{#snippet exposedList(s: Snapshot)}<LandscapeList definition={lists.exposed} snapshot={s} file="exposed" />{/snippet}
+{#snippet exposed()}{@render list(exposedList)}{/snippet}
 {#snippet mapPage(s: Snapshot)}<MapPage snapshot={s} {t} {lists} />{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
@@ -222,7 +224,7 @@
 {/snippet}
 <!-- an entry of the app's own in the navigation: the map above the model's groups, the databases and
      shares in the Landscape group (navGroups) -->
-{#snippet entry(to: string, icon: 'map' | 'stores', label: string)}
+{#snippet entry(to: string, icon: 'map' | 'stores' | 'exposed', label: string)}
     <li>
         <!-- as ScreenApp marks its entries: closed, the menu keeps the icon and hides the label -->
         <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}>
@@ -233,6 +235,8 @@
     </li>
 {/snippet}
 {#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{/snippet}
+<!-- the app's exposed interfaces (D-27) join the Network group after the model's screens -->
+{#snippet networkNav()}{@render entry('/exposed', 'exposed', lists.exposed.title)}{/snippet}
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
 {#snippet frameworksIcon()}<NavIcon name="FrameworksScreen" />{/snippet}
@@ -256,7 +260,7 @@
     title={t('app.title')}
     navLabel={t('app.nav')}
     home="/map"
-    routes={{ '/map': map, '/stores': stores, '/systems/:id': system }}
+    routes={{ '/map': map, '/stores': stores, '/exposed': exposed, '/systems/:id': system }}
     pages={{
         systems,
         components,
@@ -278,7 +282,7 @@
         peer: sitePicker,
         segment: segmentPicker,
     }}
-    navGroups={{ Landscape: landscapeNav }}
+    navGroups={{ Landscape: landscapeNav, Network: networkNav }}
     icons={{
         SystemsScreen: systemsIcon,
         ComponentsScreen: componentsIcon,

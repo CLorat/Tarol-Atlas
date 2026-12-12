@@ -5,7 +5,7 @@
 // are not drawn. A client network (D-26) is an area of its own, first, with one box for its clients and an arrow to each
 // segment it may reach and to the hosts of each system it may reach. Pure and deterministic.
 import type { Translate } from '@clorat/tarol-design';
-import type { HostKind, LinkKind, TrustLevel } from '../api';
+import type { Exposure, HostKind, LinkKind, TrustLevel } from '../api';
 import type { Snapshot } from '../landscape';
 import { trustRank, type Crossing } from '../network';
 import type { CanvasGraph, Look } from './canvas';
@@ -20,6 +20,8 @@ export interface NetHost {
     readonly kind: HostKind | null;
     /** A client network's: whether its clients authenticate with MFA. */
     readonly mfa?: boolean;
+    /** The widest exposure of an interface of an active component on it (D-27); none: internal only. */
+    readonly exposed?: Exposure | undefined;
     /** The active components on it, as `System/component`, sorted. */
     readonly components: readonly string[];
 }
@@ -77,6 +79,15 @@ export function networkGraph(s: Snapshot): NetworkGraph {
             .filter((c) => c.state === 'Active' && c.host && hostOf.has(c.host))
             .map((c) => [c.id, { host: c.host ?? '', label: `${systems.get(c.system) ?? c.system}/${c.name}` }]),
     );
+    // the widest exposure on each host: an active interface of an active component on it
+    const widest = new Map<string, Exposure>();
+    const order: readonly Exposure[] = ['Internet', 'Partners'];
+    for (const i of s.interfaces) {
+        const p = placed.get(i.component);
+        if (i.state !== 'Active' || !p || !i.exposure || i.exposure === 'Internal') continue;
+        const was = widest.get(p.host);
+        if (!was || order.indexOf(i.exposure) < order.indexOf(was)) widest.set(p.host, i.exposure);
+    }
     const net = (id: string, list: typeof hosts): NetHost[] =>
         list
             .filter((h) => segmentOfHost(h) === id)
@@ -84,6 +95,7 @@ export function networkGraph(s: Snapshot): NetworkGraph {
                 id: h.id,
                 name: h.name,
                 kind: h.kind,
+                exposed: widest.get(h.id),
                 components: [...placed.values()]
                     .filter((p) => p.host === h.id)
                     .map((p) => p.label)
@@ -222,9 +234,16 @@ export function networkLook(graph: NetworkGraph, t: Translate): Look {
             const m = hosts.get(id);
             if (!m) return '';
             if (m.h.kind === null) return m.h.mfa ? t('network.mfa') : t('network.noMfa');
-            return `${t(`enum.HostKind.${m.h.kind}`)} · ${String(m.h.components.length)}`;
+            const base = `${t(`enum.HostKind.${m.h.kind}`)} · ${String(m.h.components.length)}`;
+            return m.h.exposed
+                ? `${base} · ${t('network.exposed', { exposure: t(`enum.Exposure.${m.h.exposed}`) })}`
+                : base;
         },
         boxColour: (id) => trustColour(hosts.get(id)?.x.trust ?? null),
+        boxTag: (id) => {
+            const e = hosts.get(id)?.h.exposed;
+            return e ? t('network.exposed', { exposure: t(`enum.Exposure.${e}`) }) : undefined;
+        },
         arrowTitle: (id) => {
             const a = arrows.get(id);
             if (!a) return '';

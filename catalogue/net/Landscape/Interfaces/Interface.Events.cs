@@ -3,7 +3,7 @@ namespace Landscape;
 
 public partial class Interface
 {
-    public sealed record InterfaceAdded(Id<Component> Component, InterfaceName Name, Protocol Protocol, Option<Port> Port, Option<Transport> Transport, Option<Description> Description) : Event;
+    public sealed record InterfaceAdded(Id<Component> Component, InterfaceName Name, Protocol Protocol, Option<Port> Port, Option<Transport> Transport, Option<Description> Description, Option<Exposure> Exposure) : Event;
     private void On(InterfaceAdded e)
     {
         Component = e.Component;
@@ -12,6 +12,7 @@ public partial class Interface
         Port = e.Port;
         Transport = e.Transport;
         Description = e.Description;
+        Exposure = e.Exposure;
         State = InterfaceState.Active;
     }
 
@@ -27,4 +28,7 @@ public partial class Interface
 
     public sealed record InterfaceRemoved : Event;
     private void On(InterfaceRemoved e) => State = InterfaceState.Removed;
+
+    public sealed record ExposureSet(Option<Exposure> Exposure) : Event;
+    private void On(ExposureSet e) => Exposure = e.Exposure;
 }

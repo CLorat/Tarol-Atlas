@@ -18,14 +18,16 @@ public partial class Interface : AggregateRoot<Interface>
     public Option<Port> Port { get; private set; }
     public Option<Transport> Transport { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>Who can reach it from where (D-27): the internet, partners, or only inside; none recorded is internal only.</summary>
+    public Option<Exposure> Exposure { get; private set; }
     public InterfaceState State { get; private set; }
 
     /// <summary>The component must exist and be active.</summary>
-    public static Result<Interface> AddInterface(Id<Component> component, InterfaceName name, Protocol protocol, Option<Port> port, Transport? transport, Option<Description> description, Component componentAggregate, DateTimeOffset now)
+    public static Result<Interface> AddInterface(Id<Component> component, InterfaceName name, Protocol protocol, Option<Port> port, Transport? transport, Option<Description> description, Exposure? exposure, Component componentAggregate, DateTimeOffset now)
     {
         if (componentAggregate.State != ComponentState.Active) return Error.Conflict(InterfaceErrors.InterfaceOfDecommissioned);
         var @interface = new Interface(Id<Interface>.New(now));
-        @interface.Raise(new InterfaceAdded(component, name, protocol, port, transport.ToOption(), description));
+        @interface.Raise(new InterfaceAdded(component, name, protocol, port, transport.ToOption(), description, exposure.ToOption()));
         return @interface;
     }
 
@@ -33,6 +35,16 @@ public partial class Interface : AggregateRoot<Interface>
     {
         if (State is InterfaceState.Removed) return Error.Conflict(InterfaceErrors.InterfaceRemoved);
         return Raise(new InterfaceChanged(name, protocol, port, transport.ToOption(), description));
+    }
+
+    /// <summary>
+    /// Who can reach it (D-27): the internet, partners or only inside; none: not recorded (internal only). Not checked against the
+    /// segments: it says what is meant. The same exposure again is recorded again (two optionals can't be compared yet).
+    /// </summary>
+    public Result SetInterfaceExposure(Exposure? exposure)
+    {
+        if (State is InterfaceState.Removed) return Error.Conflict(InterfaceErrors.InterfaceRemoved);
+        return Raise(new ExposureSet(exposure.ToOption()));
     }
 
     /// <summary>Links that still attach to it are reported (`link-to-removed-interface`) until they are removed or moved.</summary>
