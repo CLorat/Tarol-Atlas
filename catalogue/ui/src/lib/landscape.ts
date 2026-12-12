@@ -20,6 +20,7 @@ import type {
     ProtectionNeed,
     RecoveryObjective,
     SegmentsRow,
+    SignInsRow,
     SiteConnectionsRow,
     SitesRow,
     SoftwareSystemState,
@@ -49,6 +50,8 @@ export interface Snapshot {
     readonly clientNetworks: readonly ClientNetworksRow[];
     /** Where people and accounts sign in (D-29). */
     readonly identityProviders: readonly IdentityProvidersRow[];
+    /** How users sign in to each system (D-31). */
+    readonly signIns: readonly SignInsRow[];
     /** The patch windows hosts are patched in (D-32). */
     readonly maintenanceWindows: readonly MaintenanceWindowsRow[];
 }

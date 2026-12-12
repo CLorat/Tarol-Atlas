@@ -74,6 +74,18 @@ public enum MonthWeek { First, Second, Third, Fourth, Last }
 [JsonConverter(typeof(JsonStringEnumConverter<TrustLevel>))]
 public enum TrustLevel { Untrusted, Dmz, Internal, Restricted }
 
+/// <summary>Who signs in to a system one way (D-31).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<UserGroup>))]
+public enum UserGroup { Staff, Customers, Partners }
+
+/// <summary>How a system checks who signs in (D-31).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<SignInProtocol>))]
+public enum SignInProtocol { Oidc, Saml, Kerberos, LdapBind, LocalPassword }
+
+/// <summary>How users come to a system (D-31).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Provisioning>))]
+public enum Provisioning { Scim, DirectoryGroups, SelfService, Manual }
+
 /// <summary>What a site is (D-24).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<SiteKind>))]
 public enum SiteKind { DataCentre, Office, CloudRegion }

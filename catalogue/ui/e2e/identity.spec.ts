@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { choose, queryBar } from './filters';
+import { also, choose, queryBar } from './filters';
 
-// Identity (D-29) on the seeded example landscape: AD corp in Frankfurt, Entra ID in the cloud (users synchronised from AD
-// corp, sign-in federated to it), a Keycloak for the webshop's customers, and the own user stores of the document archive
-// and the ERP. The tests run in order on one server; what one changes it changes back.
+// Identity (D-29, D-31) on the seeded example landscape: AD corp in Frankfurt, Entra ID in the cloud (users synchronised
+// from AD corp, sign-in federated to it, MFA for everyone), a Keycloak for the webshop's customers, and the own user stores
+// of the document archive and the ERP. Every system has a way in: staff through Entra ID or AD corp, the ERP's partners and
+// the archive's staff with their own passwords. The tests run in order on one server; what one changes it changes back.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const column = async (page: Page, index: number): Promise<string[]> =>
     (await rows(page).locator(`td:nth-child(${index})`).allTextContents()).map((s) => s.trim());
@@ -44,4 +45,59 @@ test("a provider's page: its site, and the providers that take users from it or 
         const section = page.getByRole('region', { name: heading });
         await expect(section).toContainText('Entra ID');
     }
+});
+
+test('sign-ins: every way in, through which provider, for whom, with SSO and MFA (D-31)', async ({ page }) => {
+    await page.goto('/#/sign-ins');
+    await expect(rows(page)).toHaveCount(10);
+    // the ERP: staff through Entra ID (which asks for MFA), Nordwerk's support with the ERP's own passwords
+    await choose(page, 'System', 'ERP');
+    await expect(rows(page)).toHaveCount(2);
+    await expect(rows(page).filter({ hasText: 'Partners' })).toContainText('Local password');
+    await expect(rows(page).filter({ hasText: 'Staff' })).toContainText('Yes (provider)');
+    await choose(page, 'System', 'All');
+    // which systems use AD corp?
+    await choose(page, 'Identity provider', 'AD corp');
+    expect(await column(page, 1)).toEqual(['Integration Platform', 'Legacy Intranet', 'Warehouse']);
+    // which applications still have their own passwords? (the model's tab)
+    await choose(page, 'Identity provider', 'All');
+    await page.getByRole('tab', { name: 'Own passwords' }).click();
+    expect(await column(page, 1)).toEqual(['Document Archive', 'ERP']);
+});
+
+test('systems: their sign-in, own passwords and staff without MFA, as columns and filters (D-31, D-22)', async ({
+    page,
+}) => {
+    await page.goto('/#/systems');
+    await choose(page, 'Own passwords', 'Yes');
+    expect(await column(page, 1)).toEqual(['Document Archive', 'ERP']);
+    await choose(page, 'Own passwords', 'All');
+    await choose(page, 'Staff MFA', 'No');
+    expect(await column(page, 1)).toEqual(['Document Archive', 'Integration Platform', 'Legacy Intranet', 'Warehouse']);
+    await choose(page, 'Staff MFA', 'All');
+    await choose(page, 'Sign-in', 'Customer login');
+    await also(page, 'Sign-in', 'ERP users');
+    expect(await column(page, 1)).toEqual(['ERP', 'Webshop']);
+});
+
+test("a system's page names its ways in", async ({ page }) => {
+    await page.goto('/#/systems');
+    await row(page, 'ERP').getByRole('link', { name: 'ERP', exact: true }).click();
+    const section = page.getByRole('region', { name: 'Sign-in' });
+    await expect(section).toContainText('Partners ERP users · Local password');
+    await expect(section).toContainText('Staff Entra ID · SAML');
+});
+
+test("a provider isn't retired while systems sign in through it (D-31)", async ({ page }) => {
+    await page.goto('/#/identity-providers');
+    await expect(row(page, 'AD corp')).toContainText('Integration Platform, Legacy Intranet, Warehouse');
+    await row(page, 'AD corp').getByRole('link', { name: 'AD corp', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Systems signing in through it' })).toContainText('Warehouse');
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Retire identity provider' }).click();
+    const form = page.getByRole('dialog', { name: 'Retire identity provider' });
+    await form.getByRole('button', { name: 'Retire identity provider' }).click();
+    await expect(form).toContainText(
+        'Systems still sign their users in through this provider; remove those sign-ins first.',
+    );
 });

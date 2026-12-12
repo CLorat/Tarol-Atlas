@@ -1,7 +1,17 @@
-// Identity (D-29): the providers people and accounts sign in with, computed over the snapshot like the other lists
-// (landscape.ts says why): where each runs, whom it takes its users from and trusts, and who takes users from it or trusts
-// it, which fails with it. Pure functions, unit-tested in identity.test.ts.
-import type { IdentityProviderKind, IdentityProviderState } from './api';
+// Identity (D-29, D-31): the providers people and accounts sign in with and how users sign in to each system, computed
+// over the snapshot like the other lists (landscape.ts says why): where each provider runs, whom it takes its users from and
+// trusts, who takes users from it or trusts it, which systems sign in through it; per system its ways in, whether people
+// still have a password of that application alone, and whether staff get in without a second factor. Shown as columns and
+// filters, never reported (D-22). Pure functions, unit-tested in identity.test.ts.
+import type {
+    IdentityProviderKind,
+    IdentityProviderState,
+    Provisioning,
+    SignInProtocol,
+    SignInState,
+    SoftwareSystemState,
+    UserGroup,
+} from './api';
 import type { Snapshot } from './landscape';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
@@ -25,6 +35,9 @@ export interface IdentityProviderRow {
     /** The other way round: the providers that take their users from it, and those that trust it. */
     readonly syncedTo: readonly string[];
     readonly trustedBy: readonly string[];
+    /** The systems with an active way in through it (D-31), by name. */
+    readonly systems: readonly string[];
+    readonly systemIds: readonly string[];
     readonly owner: string;
     readonly state: IdentityProviderState;
 }
@@ -37,6 +50,9 @@ export function identityProviderRows(s: Snapshot): IdentityProviderRow[] {
     // the providers that name `id` in a list of theirs
     const naming = (id: string, of: (p: Snapshot['identityProviders'][number]) => readonly string[]): string[] =>
         sorted(s.identityProviders.filter((p) => p.id !== id && of(p).includes(id)).map((p) => p.name));
+    const systemNames = new Map(s.systems.map((x) => [x.id, x.name]));
+    const through = (id: string): string[] =>
+        sorted(s.signIns.filter((x) => x.identityProvider === id && x.state === 'Active').map((x) => x.system));
     return s.identityProviders.map((p) => ({
         id: p.id,
         name: p.name,
@@ -51,7 +67,94 @@ export function identityProviderRows(s: Snapshot): IdentityProviderRow[] {
         trusts: sorted(p.trusts.map(nameOf)),
         syncedTo: naming(p.id, (x) => x.syncedFrom),
         trustedBy: naming(p.id, (x) => x.trusts),
+        systems: sorted(through(p.id).map((id) => systemNames.get(id) ?? id)),
+        systemIds: through(p.id),
         owner: p.owner ?? '',
         state: p.state,
     }));
 }
+
+/** Whether a way in asks for a second factor: the sign-in itself, its provider for every sign-in, or neither. */
+export type Mfa = 'own' | 'provider' | 'none';
+
+export interface SignInRow {
+    readonly id: string;
+    readonly system: string;
+    readonly systemId: string;
+    readonly systemState: SoftwareSystemState | null;
+    readonly provider: string;
+    readonly providerId: string;
+    readonly providerKind: IdentityProviderKind | null;
+    readonly users: UserGroup;
+    readonly protocol: SignInProtocol;
+    readonly sso: boolean;
+    readonly mfa: Mfa;
+    readonly provisioning: Provisioning | null;
+    /** Through an application's own user store: a password of that application alone. */
+    readonly local: boolean;
+    readonly state: SignInState;
+}
+
+/** Every sign-in, with its system's and provider's names and whether it asks for a second factor (D-31). */
+export function signInRows(s: Snapshot): SignInRow[] {
+    const systems = new Map(s.systems.map((x) => [x.id, x]));
+    const providers = new Map(s.identityProviders.map((p) => [p.id, p]));
+    return s.signIns.map((x) => {
+        const system = systems.get(x.system);
+        const provider = providers.get(x.identityProvider);
+        return {
+            id: x.id,
+            system: system?.name ?? x.systemName ?? x.system,
+            systemId: x.system,
+            systemState: system?.state ?? null,
+            provider: provider?.name ?? x.identityProviderName ?? x.identityProvider,
+            providerId: x.identityProvider,
+            providerKind: provider?.kind ?? null,
+            users: x.users,
+            protocol: x.protocol,
+            sso: x.sso,
+            mfa: x.mfa ? 'own' : provider?.mfa ? 'provider' : 'none',
+            provisioning: x.provisioning,
+            local: x.local,
+            state: x.state,
+        };
+    });
+}
+
+/** A system's ways in, as the Systems list and its page show them (D-31). */
+export interface SystemSignIn {
+    /** The providers of its active sign-ins, by name. */
+    readonly providers: readonly string[];
+    /** People sign in with a password of this application alone (an active sign-in through its own user store). */
+    readonly ownPasswords: boolean;
+    /** Staff sign in: with a second factor on every way in (`yes`), on some not (`no`); `null` when no staff sign in. */
+    readonly staffMfa: 'yes' | 'no' | null;
+    /** Its active sign-ins. */
+    readonly signIns: readonly SignInRow[];
+}
+
+/** Every system's ways in, by the system's id; a system without a sign-in has none recorded. */
+export function systemSignIns(s: Snapshot): Map<string, SystemSignIn> {
+    const by = new Map<string, SignInRow[]>();
+    for (const r of signInRows(s)) {
+        if (r.state !== 'Active') continue;
+        by.set(r.systemId, [...(by.get(r.systemId) ?? []), r]);
+    }
+    return new Map(
+        [...by].map(([id, rows]) => {
+            const staff = rows.filter((r) => r.users === 'Staff');
+            return [
+                id,
+                {
+                    providers: sorted(rows.map((r) => r.provider)),
+                    ownPasswords: rows.some((r) => r.local),
+                    staffMfa: staff.length === 0 ? null : staff.every((r) => r.mfa !== 'none') ? 'yes' : 'no',
+                    signIns: [...rows].sort((a, b) => byText(a.users, b.users) || byText(a.provider, b.provider)),
+                },
+            ];
+        }),
+    );
+}
+
+/** No way in recorded. */
+export const noSignIn: SystemSignIn = { providers: [], ownPasswords: false, staffMfa: null, signIns: [] };

@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, systems with their vendors and recovery objectives, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, systems with their vendors, recovery objectives and sign-ins, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -198,6 +198,17 @@ public static class LandscapeSeed
             {
                 foreach (var d in docs.EnumerateArray())
                     await Change(new LinkSystemDocumentation(system, d.GetProperty("title").GetString()!, V(Url.Create(d.GetProperty("url").GetString()!))), name);
+            }
+            // how its users sign in (D-31), while it is planned: a retired system gets no new sign-ins
+            if (s.TryGetProperty("sign-ins", out var signIns))
+            {
+                foreach (var x in signIns.EnumerateArray())
+                {
+                    await Create(new AddSignIn(system, IdentityProviderOf(x.GetProperty("provider").GetString()!, name),
+                        Enum.Parse<UserGroup>(x.GetProperty("users").GetString()!), Enum.Parse<SignInProtocol>(x.GetProperty("protocol").GetString()!),
+                        x.GetProperty("sso").GetBoolean(), x.GetProperty("mfa").GetBoolean(), Enumerated<Provisioning>(x, "provisioning"),
+                        Text(x, "description", v => V(Description.Create(v)))), $"{name}: sign-in");
+                }
             }
             foreach (var c in s.GetProperty("components").EnumerateArray())
             {

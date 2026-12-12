@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { identityProvider, site } from './fixture';
-import { identityProviderRows } from './identity';
+import { identityProvider, signIn, site, system } from './fixture';
+import { identityProviderRows, signInRows, systemSignIns } from './identity';
 import type { Snapshot } from './landscape';
 
-// AD corp in Frankfurt; Entra takes its users from AD and trusts it; the customer IdP trusts Entra.
+// AD corp in Frankfurt; Entra takes its users from AD and trusts it; the customer IdP trusts Entra. The shop's staff sign in
+// through Entra (which asks for MFA), its customers through the customer IdP; the archive's staff with its own passwords,
+// the warehouse's through AD (no MFA, and a removed way in that asked for it).
 const snapshot: Snapshot = {
-    systems: [],
+    systems: [
+        system('shop', 'Webshop'),
+        system('archive', 'Document Archive'),
+        system('wms', 'Warehouse'),
+        system('erp', 'ERP'),
+    ],
     components: [],
     frameworks: [],
     interfaces: [],
@@ -34,6 +41,15 @@ const snapshot: Snapshot = {
             product: 'Keycloak 24',
         }),
         identityProvider('archive', 'Local', { name: 'Archive users', state: 'Retired' }),
+        identityProvider('own', 'Local', { name: 'Archive passwords' }),
+    ],
+    signIns: [
+        signIn('s1', 'shop', 'entra'),
+        signIn('s2', 'shop', 'customers', { users: 'Customers' }),
+        signIn('s3', 'archive', 'own', { protocol: 'LocalPassword', local: true, sso: false }),
+        signIn('s4', 'wms', 'ad', { protocol: 'Kerberos' }),
+        signIn('s5', 'wms', 'customers', { mfa: true, state: 'Removed' }),
+        signIn('s6', 'erp', 'customers', { users: 'Partners', mfa: true }),
     ],
 };
 
@@ -46,6 +62,7 @@ describe('identity providers', () => {
             ['Entra ID', '', true],
             ['Customer login', '', false],
             ['Archive users', '', false],
+            ['Archive passwords', '', false],
         ]);
     });
 
@@ -62,5 +79,36 @@ describe('identity providers', () => {
             trustedBy: [],
             product: 'Keycloak 24',
         });
+    });
+});
+
+describe('sign-ins (D-31)', () => {
+    it("names a provider's systems: those with an active way in through it", () => {
+        const rows = new Map(identityProviderRows(snapshot).map((r) => [r.id, r]));
+        expect(rows.get('customers')?.systems).toEqual(['ERP', 'Webshop']);
+        expect(rows.get('ad')?.systems).toEqual(['Warehouse']);
+        expect(rows.get('archive')?.systems).toEqual([]);
+    });
+
+    it('asks for a second factor itself, through its provider, or not at all', () => {
+        const mfa = new Map(signInRows(snapshot).map((r) => [r.id, r.mfa]));
+        expect([mfa.get('s1'), mfa.get('s4'), mfa.get('s6')]).toEqual(['provider', 'none', 'own']);
+    });
+
+    it("sums a system's ways in: its providers, own passwords, and staff without MFA", () => {
+        const by = systemSignIns(snapshot);
+        expect(by.get('shop')).toMatchObject({
+            providers: ['Customer login', 'Entra ID'],
+            ownPasswords: false,
+            staffMfa: 'yes',
+        });
+        expect(by.get('archive')).toMatchObject({
+            providers: ['Archive passwords'],
+            ownPasswords: true,
+            staffMfa: 'no',
+        });
+        // the removed way in through the customer IdP doesn't count
+        expect(by.get('wms')).toMatchObject({ providers: ['AD corp'], staffMfa: 'no' });
+        expect(by.get('erp')).toMatchObject({ staffMfa: null });
     });
 });
