@@ -88,6 +88,16 @@ screen SegmentsScreen {
   actions AddSegment, RenameSegment, ChangeSegment, RetireSegment
 }
 
+screen ClientNetworksScreen {
+  route "/client-networks"
+  title en "Remote access" de "Fernzugriff"
+  navigation group "Network"
+  shows ClientNetworks, ClientNetworkDetails
+  tab "active" ClientNetworks where state = Active en "In use" de "In Verwendung"
+  actions AddClientNetwork, RenameClientNetwork, ChangeClientNetwork, MoveClientNetworkGateway, SetClientNetworkReach,
+    RetireClientNetwork
+}
+
 screen VendorsScreen {
   route "/vendors"
   title en "Vendors" de "Anbieter"

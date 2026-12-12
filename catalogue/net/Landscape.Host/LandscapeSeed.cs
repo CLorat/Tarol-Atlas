@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, segments, hosts with their operating systems, sites and segments, systems with their vendors, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, segments, client networks, hosts with their operating systems, sites and segments, systems with their vendors, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -256,6 +256,19 @@ public static class LandscapeSeed
                 await CatchUpLists();
                 await Change(new RetireSystem(system), name);
             }
+        }
+
+        // client networks (D-26) last: they name the segments and systems they reach
+        foreach (var x in root.GetProperty("client-networks").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            Id<Segment> SegmentOf(string n) => segments.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown segment {n}");
+            Id<SoftwareSystem> SystemOf(string n) => systems.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown system {n}");
+            await Create(new AddClientNetwork(SiteOf(x.GetProperty("site").GetString()!, name), SegmentOf(x.GetProperty("segment").GetString()!),
+                Text(x, "provider", v => VendorOf(v, name)), V(ClientNetworkName.Create(name)), Enum.Parse<TrustLevel>(x.GetProperty("trust").GetString()!),
+                Strings(x, "pool", v => V(Cidr.Create(v))), x.GetProperty("mfa").GetBoolean(), Strings(x, "reaches-segments", SegmentOf),
+                Strings(x, "reaches-systems", SystemOf), x.TryGetProperty("clients", out var count) ? V(ClientCount.Create(count.GetInt32())) : Option.None,
+                Text(x, "owner", v => V(Owner.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
         }
 
         // a host is decommissioned once no active component runs on it (D-23): after its components' systems are retired

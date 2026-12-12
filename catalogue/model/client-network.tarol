@@ -1,0 +1,153 @@
+context Landscape
+
+/// A client network's name: `Admins`, `Field staff`, `Partner Nordwerk`.
+value ClientNetworkName: String (length 1..100) en "Name" de "Name"
+/// About how many clients are in it.
+value ClientCount: Int (range 1..1000000) en "Clients" de "Clients"
+
+/// A group of clients that reach the landscape over a point-to-site (remote-access) VPN (D-26; the owner: "remote access is
+/// just instead of site to site: point to site, with grouped client networks"). It arrives at a gateway (a site and a
+/// segment), takes its addresses from a pool, authenticates with or without MFA, has a trust level like a segment, and may
+/// reach the segments and systems it names. It behaves like a segment: the lists and the network view show what it reaches.
+aggregate ClientNetwork {
+  name: ClientNetworkName
+  trust: TrustLevel
+  /// Its addresses: the VPN's address pool for these clients.
+  pool: List<Cidr>
+  /// The gateway the clients arrive at: a site and the segment there.
+  site: Site
+  segment: Segment
+  /// The clients authenticate with a second factor.
+  mfa: Bool
+  /// The segments and systems the clients may reach.
+  reachesSegments: List<Segment>
+  reachesSystems: List<SoftwareSystem>
+  /// Who runs the VPN: the firewall's or the cloud VPN's vendor.
+  provider: Vendor?
+  clients: ClientCount?
+  owner: Owner?
+  description: Description?
+
+  /// Global search (D-54): its name finds it.
+  searchable title name, trust weight D
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Abgelöst"
+
+  /// A name names one client network, whatever its case; a retired one gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Retired
+
+  event Added {
+    name: ClientNetworkName
+    trust: TrustLevel
+    pool: List<Cidr>
+    site: Site
+    segment: Segment
+    mfa: Bool
+    reachesSegments: List<Segment>
+    reachesSystems: List<SoftwareSystem>
+    provider: Vendor?
+    clients: ClientCount?
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed { name: ClientNetworkName }
+  event Changed {
+    trust: TrustLevel
+    pool: List<Cidr>
+    mfa: Bool
+    provider: Vendor?
+    clients: ClientCount?
+    owner: Owner?
+    description: Description?
+  }
+  event GatewayMoved { site: Site  segment: Segment }
+  event ReachSet { reachesSegments: List<Segment>  reachesSystems: List<SoftwareSystem> }
+  event Retired { -> Retired }
+
+  frozen in Retired raises ClientNetworkRetired
+  error NameTaken conflict en "Another client network has this name." de "Ein anderes Client-Netz hat diesen Namen."
+  error ClientNetworkRetired conflict en "The client network is retired; it can't be changed." de "Das Client-Netz ist abgelöst und kann nicht mehr geändert werden."
+  error SiteClosed conflict en "The gateway's site is closed." de "Der Standort des Gateways ist geschlossen."
+  error SegmentRetired conflict en "The gateway's segment is retired." de "Das Segment des Gateways ist abgelöst."
+}
+
+/// A new client network at its gateway, an open site and an active segment there (that the segment is at the site is not
+/// checked), with what it may reach.
+command AddClientNetwork creates ClientNetwork {
+  name: ClientNetworkName
+  trust: TrustLevel
+  pool: List<Cidr>
+  site: Site
+  segment: Segment
+  mfa: Bool
+  reachesSegments: List<Segment>
+  reachesSystems: List<SoftwareSystem>
+  provider: Vendor?
+  clients: ClientCount?
+  owner: Owner?
+  description: Description?
+  reads Site at input.site
+  reads Segment at input.segment
+  reads Vendor at input.provider
+  guard siteOpen: Site.state == Site.Active raises SiteClosed
+  guard segmentActive: Segment.state == Segment.Active raises SegmentRetired
+  emits Added from input
+}
+
+command RenameClientNetwork on ClientNetwork {
+  name: ClientNetworkName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its trust level, pool, authentication, provider, size, owner and description.
+command ChangeClientNetwork on ClientNetwork {
+  trust: TrustLevel
+  pool: List<Cidr>
+  mfa: Bool
+  provider: Vendor?
+  clients: ClientCount?
+  owner: Owner?
+  description: Description?
+  reads Vendor at input.provider
+  emits Changed from input
+}
+
+/// The gateway it arrives at from now on: an open site and an active segment.
+command MoveClientNetworkGateway on ClientNetwork {
+  site: Site
+  segment: Segment
+  reads Site at input.site
+  reads Segment at input.segment
+  guard siteOpen: Site.state == Site.Active raises SiteClosed
+  guard segmentActive: Segment.state == Segment.Active raises SegmentRetired
+  emits GatewayMoved from input
+}
+
+/// What its clients may reach: segments and systems (the ids are not checked, a list of references can't be read).
+command SetClientNetworkReach on ClientNetwork {
+  reachesSegments: List<Segment>
+  reachesSystems: List<SoftwareSystem>
+  emits ReachSet from input
+}
+
+/// The VPN profile is gone; the client network is history.
+command RetireClientNetwork on ClientNetwork {
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view ClientNetworkDetails of ClientNetwork {
+  shows all
+  title name
+}
+
+/// Every client network, with its gateway's names and what it may reach.
+list ClientNetworks of ClientNetwork version 1 {
+  columns name sort default, trust, pool, site, site.name, segment, segment.name, mfa, reachesSegments, reachesSystems,
+    provider, provider.name, clients, owner, state
+  filter trust, site, segment, mfa, reachesSegments, reachesSystems, state
+}

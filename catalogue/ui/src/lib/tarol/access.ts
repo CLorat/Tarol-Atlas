@@ -9,6 +9,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  addClientNetwork: {
+    editor: "always"
+  },
   addComponent: {
     editor: "always"
   },
@@ -53,6 +56,9 @@ export const access = {
   changeCertificate: {
     editor: "always"
   },
+  changeClientNetwork: {
+    editor: "always"
+  },
   changeComponentKind: {
     editor: "always"
   },
@@ -90,6 +96,14 @@ export const access = {
     editor: "always"
   },
   clearHostSite: {
+    editor: "always"
+  },
+  clientNetworkDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  clientNetworks: {
+    viewer: "always",
     editor: "always"
   },
   closeSite: {
@@ -168,6 +182,9 @@ export const access = {
   linkSystemDocumentation: {
     editor: "always"
   },
+  moveClientNetworkGateway: {
+    editor: "always"
+  },
   moveComponent: {
     editor: "always"
   },
@@ -204,6 +221,9 @@ export const access = {
   renameAccount: {
     editor: "always"
   },
+  renameClientNetwork: {
+    editor: "always"
+  },
   renameComponent: {
     editor: "always"
   },
@@ -234,6 +254,9 @@ export const access = {
   resumeVendor: {
     editor: "always"
   },
+  retireClientNetwork: {
+    editor: "always"
+  },
   retireSegment: {
     editor: "always"
   },
@@ -255,6 +278,9 @@ export const access = {
     editor: "always"
   },
   setCertificateInstallations: {
+    editor: "always"
+  },
+  setClientNetworkReach: {
     editor: "always"
   },
   setComponentVendor: {
