@@ -16,6 +16,7 @@ import type {
     InterfacesRow,
     LinkKind,
     LinksRow,
+    MaintenanceWindowsRow,
     ProtectionNeed,
     RecoveryObjective,
     SegmentsRow,
@@ -51,6 +52,8 @@ export interface Snapshot {
     readonly identityProviders: readonly IdentityProvidersRow[];
     /** How users sign in to each system (D-31). */
     readonly signIns: readonly SignInsRow[];
+    /** The patch windows hosts are patched in (D-32). */
+    readonly maintenanceWindows: readonly MaintenanceWindowsRow[];
 }
 
 /** One end of a link, as a list shows it. */

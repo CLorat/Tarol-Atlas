@@ -25,6 +25,7 @@ const snapshot: Snapshot = {
     siteConnections: [],
     segments: [],
     clientNetworks: [],
+    maintenanceWindows: [],
     identityProviders: [
         identityProvider('ad', 'ActiveDirectory', { name: 'AD corp', site: 'fra' }),
         identityProvider('entra', 'EntraId', {
