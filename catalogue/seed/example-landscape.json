@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -84,7 +84,7 @@
       "components": [
         { "name": "shop-web", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
           "needs": [{ "target": "Webshop/shop-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
-        { "name": "shop-api", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 10"],
+        { "name": "shop-api", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "frameworks": [".NET 10"],
           "needs": [
             { "target": "Webshop/shop-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-shop-api" },
             { "target": "Webshop/shop-search", "interface": "https", "kind": "Calls", "authentication": "ApiAccount", "account": "shop-api" },
@@ -96,14 +96,14 @@
         { "name": "shop-search", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": ["Elasticsearch 8"] },
         { "name": "shop-db", "kind": "Database", "host": "db-fra1-01", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 16"] },
         { "name": "shop-images", "kind": "Share", "host": "nas-fra1-01", "interfaces": [{ "name": "nfs", "protocol": "NFS", "port": 2049, "transport": "tcp" }], "description": "Product images, NFS." },
-        { "name": "payflow", "kind": "External", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "description": "PayFlow payment API (SaaS).", "vendor": "Payflow" }
+        { "name": "payflow", "kind": "External", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "description": "PayFlow payment API (SaaS).", "vendor": "Payflow" }
       ]
     },
     {
       "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live",
       "vendor": "Nordwerk Software", "support-by": ["Rhein IT Services"],
       "components": [
-        { "name": "erp-core", "kind": "Service", "host": "erp-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": ["Java 17", "Spring Boot 3"],
+        { "name": "erp-core", "kind": "Service", "host": "erp-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Partners" }], "frameworks": ["Java 17", "Spring Boot 3"],
           "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-core" },
                     { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Consumes", "purpose": "orders to invoice", "authentication": "ServiceAccount", "account": "svc-erp-core" }] },
         { "name": "erp-batch", "kind": "Service", "host": "erp-fra1-01", "description": "Nightly invoicing and the invoice export.", "frameworks": ["Java 17"],
