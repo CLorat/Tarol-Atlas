@@ -35,7 +35,7 @@ public enum Renewal { Manual, Automatic }
 
 /// <summary>What a vendor is to the landscape (the prototype's roles; `Maker` is its `vendor`). Without a role it is all of them.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<VendorRole>))]
-public enum VendorRole { Maker, SaasProvider, Hosting, Support, Supplier, Contractor }
+public enum VendorRole { Maker, SaasProvider, Hosting, Support, Supplier, Contractor, Carrier }
 
 [JsonConverter(typeof(JsonStringEnumConverter<LinkKind>))]
 public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Consumes }
@@ -43,6 +43,17 @@ public enum LinkKind { Calls, Reads, Writes, ReadsWrites, Mounts, Publishes, Con
 /// <summary>What a host is: the machine itself or a virtual one (D-23).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
 public enum HostKind { Physical, Virtual, Cloud, Appliance }
+
+/// <summary>What a site is (D-24).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<SiteKind>))]
+public enum SiteKind { DataCentre, Office, CloudRegion }
+
+/// <summary>
+/// How two sites are joined (D-24). A remote-access (point-to-site) VPN is no site connection: its far end is a client
+/// network, not a site.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<SiteConnectionKind>))]
+public enum SiteConnectionKind { SiteToSiteVpn, Mpls, LeasedLine, CloudInterconnect }
 
 /// <summary>A component relies on one major of a framework.</summary>
 public sealed partial record FrameworkUse(Id<Framework> Framework, MajorVersion Major) : IValidatable;

@@ -126,6 +126,8 @@ view VendorDetails of Vendor {
   related Systems by vendor en "Makes or provides" de "Stellt her oder bereit"
   related Systems by supportBy en "Supports" de "Unterstützt"
   related Components by vendor en "Components" de "Komponenten"
+  related Sites by provider en "Sites" de "Standorte"
+  related SiteConnections by provider en "Site connections" de "Standortverbindungen"
 }
 
 /// Every vendor, with what it makes or provides (systems not retired, active components) and the systems it supports.

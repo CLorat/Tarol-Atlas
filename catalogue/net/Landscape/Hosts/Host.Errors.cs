@@ -13,6 +13,9 @@ public static class HostErrors
     /// <summary>Active components still run on the host; move them to another host or clear their host first.</summary>
     public const string ComponentsOnHost = "Host.ComponentsOnHost";
 
+    /// <summary>The site is closed; no host is placed there.</summary>
+    public const string SiteClosed = "Host.SiteClosed";
+
     /// <summary>Name the operating system the version belongs to.</summary>
     public const string OsVersionWithoutOs = "Host.OsVersionWithoutOs";
 }

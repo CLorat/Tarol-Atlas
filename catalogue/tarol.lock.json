@@ -505,6 +505,16 @@
         }
       ]
     },
+    "Landscape/host.site_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/interface.interface_added": {
       "version": 1,
       "fields": [
@@ -639,6 +649,194 @@
         {
           "name": "kind",
           "type": "LinkKind",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/site_connection.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SiteConnectionName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "SiteConnectionKind",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "peer",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "bandwidth",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "redundant",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "contractId",
+          "type": "ContractId?",
+          "pii": false
+        },
+        {
+          "name": "contractEnds",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/site_connection.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "SiteConnectionKind",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "bandwidth",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "redundant",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "contractId",
+          "type": "ContractId?",
+          "pii": false
+        },
+        {
+          "name": "contractEnds",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/site_connection.ended": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/site_connection.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SiteConnectionName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/site.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "SiteKind",
+          "pii": false
+        },
+        {
+          "name": "location",
+          "type": "SiteLocation?",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/site.closed": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/site.opened": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SiteName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "SiteKind",
+          "pii": false
+        },
+        {
+          "name": "location",
+          "type": "SiteLocation?",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/site.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SiteName",
           "pii": false
         }
       ]
@@ -1167,7 +1365,7 @@
       ]
     },
     "Landscape/Hosts": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -1195,6 +1393,11 @@
           "pii": false
         },
         {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
           "name": "state",
           "type": "HostState",
           "pii": false
@@ -1206,10 +1409,28 @@
           "copied": "operatingSystem.name from Frameworks"
         },
         {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
           "name": "components",
           "type": "Int",
           "pii": false,
           "rollup": "count Components by host where state == Active"
+        },
+        {
+          "name": "sitesHostsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "closeSiteNoActiveHostsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         }
       ]
     },
@@ -1356,6 +1577,126 @@
           "type": "AccountName",
           "pii": false,
           "copied": "account.name from Accounts"
+        }
+      ]
+    },
+    "Landscape/SiteConnections": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SiteConnectionName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "SiteConnectionKind",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "peer",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "bandwidth",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "redundant",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "contractId",
+          "type": "ContractId?",
+          "pii": false
+        },
+        {
+          "name": "contractEnds",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SiteConnectionState",
+          "pii": false
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
+          "name": "peerName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "peer.name from Sites"
+        },
+        {
+          "name": "providerName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "provider.name from Vendors"
+        }
+      ]
+    },
+    "Landscape/Sites": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SiteName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "SiteKind",
+          "pii": false
+        },
+        {
+          "name": "location",
+          "type": "SiteLocation?",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Owner?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SiteState",
+          "pii": false
+        },
+        {
+          "name": "providerName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "provider.name from Vendors"
+        },
+        {
+          "name": "hosts",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Hosts by site where state == Active"
         }
       ]
     },

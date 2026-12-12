@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, hosts with their operating systems, systems with their vendors, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, hosts with their operating systems and sites, systems with their vendors, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -79,6 +79,30 @@ public static class LandscapeSeed
                 : throw new InvalidOperationException($"{where}: unknown framework {text[..cut]}");
         }
 
+        var sites = new Dictionary<string, Id<Site>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("sites").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            sites[name] = (Id<Site>)await Create(new OpenSite(Text(x, "provider", v => VendorOf(v, name)), V(SiteName.Create(name)),
+                Enum.Parse<SiteKind>(x.GetProperty("kind").GetString()!), Text(x, "location", v => V(SiteLocation.Create(v))),
+                Text(x, "owner", v => V(Owner.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        Id<Site> SiteOf(string name, string where)
+            => sites.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown site {name}");
+        foreach (var x in root.GetProperty("site-connections").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var contract = x.TryGetProperty("contract", out var c) ? c : default;
+            await Create(new AddSiteConnection(SiteOf(x.GetProperty("site").GetString()!, name), Text(x, "provider", v => VendorOf(v, name)),
+                V(SiteConnectionName.Create(name)), Enum.Parse<SiteConnectionKind>(x.GetProperty("kind").GetString()!),
+                SiteOf(x.GetProperty("peer").GetString()!, name),
+                x.TryGetProperty("bandwidth", out var bandwidth) ? V(Bandwidth.Create(bandwidth.GetInt32())) : Option.None,
+                x.GetProperty("redundant").GetBoolean(),
+                contract.ValueKind == JsonValueKind.Object ? Text(contract, "id", v => V(ContractId.Create(v))) : Option.None,
+                contract.ValueKind == JsonValueKind.Object ? Day(contract, "ends") : null,
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+
         var hosts = new Dictionary<string, Id<Host>>(StringComparer.Ordinal);
         var decommissionedHosts = new List<(Id<Host> Host, string Name)>();
         foreach (var h in root.GetProperty("hosts").EnumerateArray())
@@ -89,6 +113,7 @@ public static class LandscapeSeed
                 Kind: Enum.Parse<HostKind>(h.GetProperty("kind").GetString()!), OsVersion: os.Map(o => o.Major),
                 Owner: Text(h, "owner", x => V(Owner.Create(x))), Description: Text(h, "description", x => V(Description.Create(x)))), name);
             hosts[name] = id;
+            if (h.TryGetProperty("site", out var site)) await Change(new AssignHostSite(id, SiteOf(site.GetString()!, name)), name);
             if (h.TryGetProperty("state", out var state) && state.GetString() == "Decommissioned") decommissionedHosts.Add((id, name));
         }
 

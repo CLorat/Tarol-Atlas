@@ -21,10 +21,16 @@ export const access = {
   addMajor: {
     editor: "always"
   },
+  addSiteConnection: {
+    editor: "always"
+  },
   assessComponent: {
     editor: "always"
   },
   assignComponentHost: {
+    editor: "always"
+  },
+  assignHostSite: {
     editor: "always"
   },
   certificateDetails: {
@@ -53,6 +59,12 @@ export const access = {
   changeLink: {
     editor: "always"
   },
+  changeSite: {
+    editor: "always"
+  },
+  changeSiteConnection: {
+    editor: "always"
+  },
   changeSystemOwner: {
     editor: "always"
   },
@@ -63,6 +75,12 @@ export const access = {
     editor: "always"
   },
   clearComponentHost: {
+    editor: "always"
+  },
+  clearHostSite: {
+    editor: "always"
+  },
+  closeSite: {
     editor: "always"
   },
   componentDetails: {
@@ -95,6 +113,9 @@ export const access = {
     editor: "always"
   },
   enableAccount: {
+    editor: "always"
+  },
+  endSiteConnection: {
     editor: "always"
   },
   endVendor: {
@@ -138,6 +159,9 @@ export const access = {
   moveComponent: {
     editor: "always"
   },
+  openSite: {
+    editor: "always"
+  },
   planSystem: {
     editor: "always"
   },
@@ -175,6 +199,12 @@ export const access = {
     editor: "always"
   },
   renameHost: {
+    editor: "always"
+  },
+  renameSite: {
+    editor: "always"
+  },
+  renameSiteConnection: {
     editor: "always"
   },
   renameSystem: {
@@ -217,6 +247,22 @@ export const access = {
     editor: "always"
   },
   setVendorContract: {
+    editor: "always"
+  },
+  siteConnectionDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  siteConnections: {
+    viewer: "always",
+    editor: "always"
+  },
+  siteDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  sites: {
+    viewer: "always",
     editor: "always"
   },
   startRetiringSystem: {

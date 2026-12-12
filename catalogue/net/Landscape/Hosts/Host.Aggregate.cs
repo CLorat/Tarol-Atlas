@@ -17,6 +17,8 @@ public partial class Host : AggregateRoot<Host>
     public Option<MajorVersion> OsVersion { get; private set; }
     public Option<Owner> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>The site it is at (D-24): at most one; none where it isn't known.</summary>
+    public Option<Id<Site>> Site { get; private set; }
     public HostState State { get; private set; }
 
     /// <summary>
@@ -56,5 +58,21 @@ public partial class Host : AggregateRoot<Host>
         if (State.RequireTransitionTo(HostState.Decommissioned).TryGetValue(out Violation? notAllowed)) return notAllowed;
         if (componentsCount > 0) return Error.Conflict(HostErrors.ComponentsOnHost);
         return Raise(new Decommissioned());
+    }
+
+    /// <summary>The site it is at from now on, not a closed one (D-24); the same site again is recorded again.</summary>
+    public Result AssignHostSite(Id<Site> site, Site siteAggregate)
+    {
+        if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
+        if (siteAggregate.State != SiteState.Active) return Error.Conflict(HostErrors.SiteClosed);
+        return Raise(new SiteAssigned(site));
+    }
+
+    /// <summary>It is at no known site from now on.</summary>
+    public Result ClearHostSite()
+    {
+        if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
+        if (Site.IsNone) return Result.Success();
+        return Raise(new SiteAssigned(default));
     }
 }

@@ -471,3 +471,100 @@ test HostDecommissionedOnceItsComponentsAreGone {
   when RenameHost { name <- "app-fra1-99" } on vm by erik
   then error Host.HostDecommissioned
 }
+
+/// A site's name names one site, whatever its case, until the site is closed (D-24, D-13).
+test SiteNameIsUniqueUntilClosed {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> old
+  when OpenSite { name <- "FRANKFURT DC" kind <- DataCentre } by erik
+  then error Site.NameTaken
+  given CloseSite on old by erik
+  when OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik
+  then ok
+}
+
+/// A host is at one site; it moves, and it can be at none (D-24).
+test HostIsAtASite {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given OpenSite { name <- "Munich office" kind <- Office } by erik -> muc
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> vm
+  when AssignHostSite { site <- fra } on vm by erik
+  then emits SiteAssigned
+  when AssignHostSite { site <- muc } on vm by erik
+  then emits SiteAssigned
+  when ClearHostSite on vm by erik
+  then emits SiteAssigned
+  when ClearHostSite on vm by erik
+  then emits nothing
+}
+
+/// A closed site gets no host (D-24).
+test NoHostAtAClosedSite {
+  given OpenSite { name <- "Munich office" kind <- Office } by erik -> muc
+  given CloseSite on muc by erik
+  given RegisterHost { name <- "app-muc-01" kind <- Virtual } by erik -> vm
+  when AssignHostSite { site <- muc } on vm by erik
+  then error Host.SiteClosed
+}
+
+/// A site is not closed while an active host is there: refused, not reported (D-24, D-22).
+test ActiveHostKeepsSiteOpen {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> vm
+  given AssignHostSite { site <- fra } on vm by erik
+  when CloseSite on fra by erik
+  then error HostsAtSite
+}
+
+/// Once its hosts are elsewhere, the site is closed, and then frozen. (A decommissioned host counts as gone too; a test
+/// can't show it here: DecommissionHost asks another list, and a test projects one.)
+test SiteClosedOnceItsHostsAreGone {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given OpenSite { name <- "Munich office" kind <- Office } by erik -> muc
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> app
+  given RegisterHost { name <- "db-fra1-01" kind <- Physical } by erik -> db
+  given AssignHostSite { site <- fra } on app by erik
+  given AssignHostSite { site <- fra } on db by erik
+  given ClearHostSite on app by erik
+  given AssignHostSite { site <- muc } on db by erik
+  when CloseSite on fra by erik
+  then state Closed of fra
+  when RenameSite { name <- "Frankfurt DC old" } on fra by erik
+  then error Site.SiteClosed
+}
+
+/// A site connection joins two sites with its provider, bandwidth and redundancy (D-24).
+test SiteConnectionJoinsTwoSites {
+  given RegisterVendor { name <- "Telekabel" roles <- [Carrier] } by erik -> carrier
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given OpenSite { name <- "Munich office" kind <- Office } by erik -> muc
+  when AddSiteConnection { name <- "MPLS Munich" kind <- Mpls site <- muc peer <- fra provider <- carrier bandwidth <- 500 redundant <- true } by erik
+  then emits SiteConnection.Added { bandwidth <- 500 }
+}
+
+/// A connection joins two different sites (D-24).
+test SiteConnectionNeedsTwoSites {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  when AddSiteConnection { name <- "Loop" kind <- LeasedLine site <- fra peer <- fra redundant <- false } by erik
+  then error SameSite
+}
+
+/// A closed site gets no new connection (D-24).
+test NoConnectionFromAClosedSite {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given OpenSite { name <- "Munich office" kind <- Office } by erik -> muc
+  given CloseSite on muc by erik
+  when AddSiteConnection { name <- "VPN Munich" kind <- SiteToSiteVpn site <- muc peer <- fra redundant <- false } by erik
+  then error SiteConnection.SiteClosed
+}
+
+/// An ended connection is history: its name is free again, and it is frozen.
+test EndedSiteConnectionIsFrozen {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given OpenSite { name <- "Munich office" kind <- Office } by erik -> muc
+  given AddSiteConnection { name <- "VPN Munich" kind <- SiteToSiteVpn site <- muc peer <- fra redundant <- false } by erik -> vpn
+  given EndSiteConnection on vpn by erik
+  when ChangeSiteConnection { kind <- Mpls redundant <- true } on vpn by erik
+  then error ConnectionEnded
+  when AddSiteConnection { name <- "VPN Munich" kind <- SiteToSiteVpn site <- muc peer <- fra redundant <- false } by erik
+  then ok
+}

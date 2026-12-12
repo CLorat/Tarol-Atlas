@@ -25,6 +25,10 @@ export type HostId = Id<'Host'>;
 export type InterfaceId = Id<'Interface'>;
 /** The id of a Link (a UUID string). */
 export type LinkId = Id<'Link'>;
+/** The id of a Site (a UUID string). */
+export type SiteId = Id<'Site'>;
+/** The id of a SiteConnection (a UUID string). */
+export type SiteConnectionId = Id<'SiteConnection'>;
 /** The id of a SoftwareSystem (a UUID string). */
 export type SoftwareSystemId = Id<'SoftwareSystem'>;
 /** The id of a Vendor (a UUID string). */
@@ -99,6 +103,19 @@ export interface AddMajor {
   endOfSupport: string | null;
 }
 
+export interface AddSiteConnection {
+  site: IdOfSite;
+  provider: IdOfVendor | null;
+  name: SiteConnectionName;
+  kind: SiteConnectionKind;
+  peer: IdOfSite;
+  bandwidth: Bandwidth | null;
+  redundant: boolean;
+  contractId: ContractId | null;
+  contractEnds: string | null;
+  description: Description | null;
+}
+
 export interface AssessComponent {
   confidentiality: ProtectionNeed | null;
   integrity: ProtectionNeed | null;
@@ -110,6 +127,10 @@ export type AssessmentReason = string;
 
 export interface AssignComponentHost {
   host: IdOfHost;
+}
+
+export interface AssignHostSite {
+  site: IdOfSite;
 }
 
 export interface AuditActorView {
@@ -139,6 +160,8 @@ export interface AuditRow {
 }
 
 export type Authentication = "ApiAccount" | "ServiceAccount" | "UserDelegation" | "Anonymous";
+
+export type Bandwidth = number;
 
 export interface CertificateDetails {
   id: string;
@@ -219,6 +242,24 @@ export interface ChangeLink {
   authentication: Authentication | null;
 }
 
+export interface ChangeSite {
+  provider: IdOfVendor | null;
+  kind: SiteKind;
+  location: SiteLocation | null;
+  owner: Owner | null;
+  description: Description | null;
+}
+
+export interface ChangeSiteConnection {
+  provider: IdOfVendor | null;
+  kind: SiteConnectionKind;
+  bandwidth: Bandwidth | null;
+  redundant: boolean;
+  contractId: ContractId | null;
+  contractEnds: string | null;
+  description: Description | null;
+}
+
 export interface ChangeSystemOwner {
   owner: Owner | null;
 }
@@ -238,6 +279,10 @@ export interface ClassifySystem {
 }
 
 export type ClearComponentHost = object;
+
+export type ClearHostSite = object;
+
+export type CloseSite = object;
 
 export interface ComponentDetails {
   id: string;
@@ -330,6 +375,8 @@ export interface DropFramework {
 
 export type EnableAccount = object;
 
+export type EndSiteConnection = object;
+
 export type EndVendor = object;
 
 export type FrameworkCategory = "Runtime" | "Library" | "DatabaseEngine" | "Broker" | "Product" | "OperatingSystem";
@@ -364,6 +411,7 @@ export interface HostDetails {
   osVersion: MajorVersion | null;
   owner: Owner | null;
   description: Description | null;
+  site: IdOfSite | null;
   state: HostState;
 }
 
@@ -380,8 +428,12 @@ export interface HostsRow {
   operatingSystem: string | null;
   osVersion: string | null;
   owner: string | null;
+  site: string | null;
   state: HostState;
+  sitesHostsWhere: boolean;
+  closeSiteNoActiveHostsWhere: boolean;
   operatingSystemName?: string;
+  siteName?: string;
   components?: number;
 }
 
@@ -396,6 +448,8 @@ export type IdOfFramework = FrameworkId;
 export type IdOfHost = HostId;
 
 export type IdOfInterface = InterfaceId;
+
+export type IdOfSite = SiteId;
 
 export type IdOfSoftwareSystem = SoftwareSystemId;
 
@@ -488,6 +542,15 @@ export interface MoveComponent {
 
 export type NoticePeriod = string;
 
+export interface OpenSite {
+  provider: IdOfVendor | null;
+  name: SiteName;
+  kind: SiteKind;
+  location: SiteLocation | null;
+  owner: Owner | null;
+  description: Description | null;
+}
+
 export type Owner = string;
 
 export interface PlanSystem {
@@ -571,6 +634,14 @@ export interface RenameHost {
   name: HostName;
 }
 
+export interface RenameSite {
+  name: SiteName;
+}
+
+export interface RenameSiteConnection {
+  name: SiteConnectionName;
+}
+
 export interface RenameSystem {
   name: SystemName;
 }
@@ -637,6 +708,75 @@ export interface SetVendorContract {
   contractEnds: string | null;
   notice: NoticePeriod | null;
   sla: ServiceLevel | null;
+}
+
+export interface SiteConnectionDetails {
+  id: string;
+  name: SiteConnectionName;
+  kind: SiteConnectionKind;
+  site: IdOfSite;
+  peer: IdOfSite;
+  provider: IdOfVendor | null;
+  bandwidth: Bandwidth | null;
+  redundant: boolean;
+  contractId: ContractId | null;
+  contractEnds: string | null;
+  description: Description | null;
+  state: SiteConnectionState;
+}
+
+export type SiteConnectionKind = "SiteToSiteVpn" | "Mpls" | "LeasedLine" | "CloudInterconnect";
+
+export type SiteConnectionName = string;
+
+export type SiteConnectionState = "Active" | "Ended";
+
+export interface SiteConnectionsRow {
+  id: string;
+  name: string;
+  kind: SiteConnectionKind;
+  site: string;
+  peer: string;
+  provider: string | null;
+  bandwidth: number | null;
+  redundant: boolean;
+  contractId: string | null;
+  contractEnds: string | null;
+  state: SiteConnectionState;
+  siteName?: string;
+  peerName?: string;
+  providerName?: string;
+}
+
+export interface SiteDetails {
+  id: string;
+  name: SiteName;
+  kind: SiteKind;
+  location: SiteLocation | null;
+  provider: IdOfVendor | null;
+  owner: Owner | null;
+  description: Description | null;
+  state: SiteState;
+}
+
+export type SiteKind = "DataCentre" | "Office" | "CloudRegion";
+
+export type SiteLocation = string;
+
+export type SiteName = string;
+
+export type SiteState = "Active" | "Closed";
+
+export interface SitesRow {
+  id: string;
+  name: string;
+  kind: SiteKind;
+  location: string | null;
+  provider: string | null;
+  owner: string | null;
+  state: SiteState;
+  providerName?: string;
+  hosts?: number;
 }
 
 export type SoftwareSystemState = "Planned" | "Live" | "Retiring" | "Retired";
@@ -709,7 +849,7 @@ export interface VendorDetails {
 
 export type VendorName = string;
 
-export type VendorRole = "Maker" | "SaasProvider" | "Hosting" | "Support" | "Supplier" | "Contractor";
+export type VendorRole = "Maker" | "SaasProvider" | "Hosting" | "Support" | "Supplier" | "Contractor" | "Carrier";
 
 export type VendorState = "Active" | "Former";
 
@@ -782,6 +922,12 @@ export type AddMajorCode = "Auth.Forbidden" | "Framework.MajorExists" | "Framewo
 /** The input of AddMajor. */
 export type AddMajorInput = { readonly framework: FrameworkId } & AddMajor;
 
+/** The codes AddSiteConnection answers with, as the backend declares them (x-tarol-errors). */
+export type AddSiteConnectionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "SiteConnection.NameTaken" | "SiteConnection.SameSite" | "SiteConnection.SiteClosed" | "Stream.VersionConflict" | "Vendor.NotFound";
+
+/** The input of AddSiteConnection. */
+export type AddSiteConnectionInput = AddSiteConnection;
+
 /** The codes AssessComponent answers with, as the backend declares them (x-tarol-errors). */
 export type AssessComponentCode = "Auth.Forbidden" | "Component.AssessmentReasonMissing" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -793,6 +939,12 @@ export type AssignComponentHostCode = "Auth.Forbidden" | "Component.ComponentDec
 
 /** The input of AssignComponentHost. */
 export type AssignComponentHostInput = { readonly component: ComponentId } & AssignComponentHost;
+
+/** The codes AssignHostSite answers with, as the backend declares them (x-tarol-errors). */
+export type AssignHostSiteCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Host.SiteClosed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Stream.VersionConflict";
+
+/** The input of AssignHostSite. */
+export type AssignHostSiteInput = { readonly host: HostId } & AssignHostSite;
 
 /** The codes CertificateDetails answers with, as the backend declares them (x-tarol-errors). */
 export type CertificateDetailsCode = "Auth.Forbidden" | "Certificate.NotFound";
@@ -856,6 +1008,18 @@ export type ChangeLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Idempotenc
 /** The input of ChangeLink. */
 export type ChangeLinkInput = ChangeLink;
 
+/** The codes ChangeSite answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Site.NotFound" | "Site.SiteClosed" | "Stream.VersionConflict" | "Vendor.NotFound";
+
+/** The input of ChangeSite. */
+export type ChangeSiteInput = { readonly site: SiteId } & ChangeSite;
+
+/** The codes ChangeSiteConnection answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSiteConnectionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteConnection.ConnectionEnded" | "SiteConnection.NameTaken" | "SiteConnection.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound";
+
+/** The input of ChangeSiteConnection. */
+export type ChangeSiteConnectionInput = { readonly siteConnection: SiteConnectionId } & ChangeSiteConnection;
+
 /** The codes ChangeSystemOwner answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSystemOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
@@ -879,6 +1043,18 @@ export type ClearComponentHostCode = "Auth.Forbidden" | "Component.ComponentDeco
 
 /** The input of ClearComponentHost. */
 export type ClearComponentHostInput = { readonly component: ComponentId } & ClearComponentHost;
+
+/** The codes ClearHostSite answers with, as the backend declares them (x-tarol-errors). */
+export type ClearHostSiteCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClearHostSite. */
+export type ClearHostSiteInput = { readonly host: HostId } & ClearHostSite;
+
+/** The codes CloseSite answers with, as the backend declares them (x-tarol-errors). */
+export type CloseSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Site.HostsAtSite" | "Site.NameTaken" | "Site.NotFound" | "Site.SiteClosed" | "SiteState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of CloseSite. */
+export type CloseSiteInput = { readonly site: SiteId } & CloseSite;
 
 /** The codes ComponentDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ComponentDetailsCode = "Auth.Forbidden" | "Component.NotFound";
@@ -960,6 +1136,12 @@ export type EnableAccountCode = "Account.NameTaken" | "Account.NotFound" | "Acco
 /** The input of EnableAccount. */
 export type EnableAccountInput = { readonly account: AccountId } & EnableAccount;
 
+/** The codes EndSiteConnection answers with, as the backend declares them (x-tarol-errors). */
+export type EndSiteConnectionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteConnection.ConnectionEnded" | "SiteConnection.NameTaken" | "SiteConnection.NotFound" | "SiteConnectionState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of EndSiteConnection. */
+export type EndSiteConnectionInput = { readonly siteConnection: SiteConnectionId } & EndSiteConnection;
+
 /** The codes EndVendor answers with, as the backend declares them (x-tarol-errors). */
 export type EndVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound" | "VendorState.NotAllowed";
 
@@ -998,6 +1180,8 @@ export type HostsQuery = {
   readonly kind?: "Physical" | "Virtual" | "Cloud" | "Appliance" | undefined;
   /** Equal to the row's operating_system; absent: any */
   readonly operatingSystem?: string | undefined;
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Decommissioned" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1082,6 +1266,12 @@ export type MoveComponentCode = "Auth.Forbidden" | "Component.ComponentDecommiss
 /** The input of MoveComponent. */
 export type MoveComponentInput = { readonly component: ComponentId } & MoveComponent;
 
+/** The codes OpenSite answers with, as the backend declares them (x-tarol-errors). */
+export type OpenSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Stream.VersionConflict" | "Vendor.NotFound";
+
+/** The input of OpenSite. */
+export type OpenSiteInput = OpenSite;
+
 /** The codes PlanSystem answers with, as the backend declares them (x-tarol-errors). */
 export type PlanSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "Stream.VersionConflict";
 
@@ -1159,6 +1349,18 @@ export type RenameHostCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Hos
 
 /** The input of RenameHost. */
 export type RenameHostInput = { readonly host: HostId } & RenameHost;
+
+/** The codes RenameSite answers with, as the backend declares them (x-tarol-errors). */
+export type RenameSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Site.NotFound" | "Site.SiteClosed" | "Stream.VersionConflict";
+
+/** The input of RenameSite. */
+export type RenameSiteInput = { readonly site: SiteId } & RenameSite;
+
+/** The codes RenameSiteConnection answers with, as the backend declares them (x-tarol-errors). */
+export type RenameSiteConnectionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteConnection.ConnectionEnded" | "SiteConnection.NameTaken" | "SiteConnection.NotFound" | "Stream.VersionConflict";
+
+/** The input of RenameSiteConnection. */
+export type RenameSiteConnectionInput = { readonly siteConnection: SiteConnectionId } & RenameSiteConnection;
 
 /** The codes RenameSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RenameSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
@@ -1243,6 +1445,58 @@ export type SetVendorContractCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of SetVendorContract. */
 export type SetVendorContractInput = { readonly vendor: VendorId } & SetVendorContract;
+
+/** The codes SiteConnectionDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SiteConnectionDetailsCode = "Auth.Forbidden" | "SiteConnection.NotFound";
+
+/** The codes SiteConnections answers with, as the backend declares them (x-tarol-errors). */
+export type SiteConnectionsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SiteConnections. */
+export type SiteConnectionsQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "SiteToSiteVpn" | "Mpls" | "LeasedLine" | "CloudInterconnect" | undefined;
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's peer; absent: any */
+  readonly peer?: string | undefined;
+  /** Equal to the row's provider; absent: any */
+  readonly provider?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes SiteDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SiteDetailsCode = "Auth.Forbidden" | "Site.NotFound";
+
+/** The codes Sites answers with, as the backend declares them (x-tarol-errors). */
+export type SitesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Sites. */
+export type SitesQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "DataCentre" | "Office" | "CloudRegion" | undefined;
+  /** Equal to the row's provider; absent: any */
+  readonly provider?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Closed" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes StartRetiringSystem answers with, as the backend declares them (x-tarol-errors). */
 export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
@@ -1355,7 +1609,7 @@ export type VendorsCode = "Auth.Forbidden" | "Projection.Building";
 /** The query-string parameters of Vendors. */
 export type VendorsQuery = {
   /** A value (repeat the key for more) in the row's roles; absent: any */
-  readonly roles?: readonly ("Maker" | "SaasProvider" | "Hosting" | "Support" | "Supplier" | "Contractor")[] | undefined;
+  readonly roles?: readonly ("Maker" | "SaasProvider" | "Hosting" | "Support" | "Supplier" | "Contractor" | "Carrier")[] | undefined;
   /** Equal to the row's dpa; absent: any */
   readonly dpa?: boolean | undefined;
   /** Equal to the row's state; absent: any */
@@ -1400,9 +1654,13 @@ export const shapes = {
     LinkState: ["New", "Active", "Removed"],
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
     Renewal: ["Manual", "Automatic"],
+    SiteConnectionKind: ["SiteToSiteVpn", "Mpls", "LeasedLine", "CloudInterconnect"],
+    SiteConnectionState: ["Active", "Ended"],
+    SiteKind: ["DataCentre", "Office", "CloudRegion"],
+    SiteState: ["Active", "Closed"],
     SoftwareSystemState: ["Planned", "Live", "Retiring", "Retired"],
     Transport: ["Tcp", "Udp"],
-    VendorRole: ["Maker", "SaasProvider", "Hosting", "Support", "Supplier", "Contractor"],
+    VendorRole: ["Maker", "SaasProvider", "Hosting", "Support", "Supplier", "Contractor", "Carrier"],
     VendorState: ["Active", "Former"],
   },
   changes: {
@@ -1506,6 +1764,51 @@ export const shapes = {
         },
       },
     },
+    addSiteConnection: {
+      kind: "creation",
+      params: {},
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "SiteConnectionKind",
+        },
+        peer: {
+          type: "id",
+          id: "Site",
+        },
+        bandwidth: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        contractId: {
+          type: "text",
+          nullable: true,
+        },
+        contractEnds: {
+          type: "date",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     assessComponent: {
       kind: "change",
       params: {
@@ -1548,6 +1851,21 @@ export const shapes = {
         host: {
           type: "id",
           id: "Host",
+        },
+      },
+    },
+    assignHostSite: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
         },
       },
     },
@@ -1722,6 +2040,77 @@ export const shapes = {
         },
       },
     },
+    changeSite: {
+      kind: "change",
+      params: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+      },
+      fields: {
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        kind: {
+          type: "enum",
+          enum: "SiteKind",
+        },
+        location: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeSiteConnection: {
+      kind: "change",
+      params: {
+        siteConnection: {
+          type: "id",
+          id: "SiteConnection",
+        },
+      },
+      fields: {
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        kind: {
+          type: "enum",
+          enum: "SiteConnectionKind",
+        },
+        bandwidth: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        contractId: {
+          type: "text",
+          nullable: true,
+        },
+        contractEnds: {
+          type: "date",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeSystemOwner: {
       kind: "change",
       params: {
@@ -1800,6 +2189,26 @@ export const shapes = {
         component: {
           type: "id",
           id: "Component",
+        },
+      },
+      fields: {},
+    },
+    clearHostSite: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {},
+    },
+    closeSite: {
+      kind: "change",
+      params: {
+        site: {
+          type: "id",
+          id: "Site",
         },
       },
       fields: {},
@@ -1922,6 +2331,16 @@ export const shapes = {
       },
       fields: {},
     },
+    endSiteConnection: {
+      kind: "change",
+      params: {
+        siteConnection: {
+          type: "id",
+          id: "SiteConnection",
+        },
+      },
+      fields: {},
+    },
     endVendor: {
       kind: "change",
       params: {
@@ -1961,6 +2380,36 @@ export const shapes = {
         newSystem: {
           type: "id",
           id: "SoftwareSystem",
+        },
+      },
+    },
+    openSite: {
+      kind: "creation",
+      params: {},
+      fields: {
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "SiteKind",
+        },
+        location: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
         },
       },
     },
@@ -2204,6 +2653,34 @@ export const shapes = {
         host: {
           type: "id",
           id: "Host",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameSite: {
+      kind: "change",
+      params: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameSiteConnection: {
+      kind: "change",
+      params: {
+        siteConnection: {
+          type: "id",
+          id: "SiteConnection",
         },
       },
       fields: {
@@ -3100,6 +3577,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
@@ -3132,11 +3614,25 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        site: {
+          type: "uuid",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
         },
+        sitesHostsWhere: {
+          type: "boolean",
+        },
+        closeSiteNoActiveHostsWhere: {
+          type: "boolean",
+        },
         operatingSystemName: {
+          type: "text",
+          optional: true,
+        },
+        siteName: {
           type: "text",
           optional: true,
         },
@@ -3152,6 +3648,10 @@ export const shapes = {
           optional: true,
         },
         operatingSystem: {
+          type: "uuid",
+          optional: true,
+        },
+        site: {
           type: "uuid",
           optional: true,
         },
@@ -3428,6 +3928,244 @@ export const shapes = {
         },
       },
       sort: ["Kind"],
+    },
+    siteConnectionDetails: {
+      kind: "view",
+      params: {
+        siteConnection: {
+          type: "id",
+          id: "SiteConnection",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "SiteConnectionKind",
+        },
+        site: {
+          type: "id",
+          id: "Site",
+        },
+        peer: {
+          type: "id",
+          id: "Site",
+        },
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        bandwidth: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        contractId: {
+          type: "text",
+          nullable: true,
+        },
+        contractEnds: {
+          type: "date",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SiteConnectionState",
+        },
+      },
+    },
+    siteConnections: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "SiteConnectionKind",
+        },
+        site: {
+          type: "uuid",
+        },
+        peer: {
+          type: "uuid",
+        },
+        provider: {
+          type: "uuid",
+          nullable: true,
+        },
+        bandwidth: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        contractId: {
+          type: "text",
+          nullable: true,
+        },
+        contractEnds: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SiteConnectionState",
+        },
+        siteName: {
+          type: "text",
+          optional: true,
+        },
+        peerName: {
+          type: "text",
+          optional: true,
+        },
+        providerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["SiteToSiteVpn", "Mpls", "LeasedLine", "CloudInterconnect"],
+          optional: true,
+        },
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        peer: {
+          type: "uuid",
+          optional: true,
+        },
+        provider: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    siteDetails: {
+      kind: "view",
+      params: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "SiteKind",
+        },
+        location: {
+          type: "text",
+          nullable: true,
+        },
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SiteState",
+        },
+      },
+    },
+    sites: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "SiteKind",
+        },
+        location: {
+          type: "text",
+          nullable: true,
+        },
+        provider: {
+          type: "uuid",
+          nullable: true,
+        },
+        owner: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SiteState",
+        },
+        providerName: {
+          type: "text",
+          optional: true,
+        },
+        hosts: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["DataCentre", "Office", "CloudRegion"],
+          optional: true,
+        },
+        provider: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Closed"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
     },
     systemDetails: {
       kind: "view",
@@ -3840,7 +4578,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Maker", "SaasProvider", "Hosting", "Support", "Supplier", "Contractor"],
+            values: ["Maker", "SaasProvider", "Hosting", "Support", "Supplier", "Contractor", "Carrier"],
           },
           optional: true,
         },
@@ -3873,10 +4611,14 @@ export const requests = {
   addLink: (body: AddLinkInput): ChangeRequest<Created<LinkId> | undefined> => ({ method: 'POST', path: `/api/links/add-link`, body }),
   /** POST /api/frameworks/{framework}/add-major */
   addMajor: ({ framework, ...body }: AddMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/add-major`, body }),
+  /** POST /api/site-connections */
+  addSiteConnection: (body: AddSiteConnectionInput): ChangeRequest<Created<SiteConnectionId>> => ({ method: 'POST', path: `/api/site-connections`, body }),
   /** POST /api/components/{component}/assess-component */
   assessComponent: ({ component, ...body }: AssessComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assess-component`, body }),
   /** POST /api/components/{component}/assign-component-host */
   assignComponentHost: ({ component, ...body }: AssignComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assign-component-host`, body }),
+  /** POST /api/hosts/{host}/assign-host-site */
+  assignHostSite: ({ host, ...body }: AssignHostSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-site`, body }),
   /** GET /api/certificates/{certificate} */
   certificateDetails: ({ certificate }: { readonly certificate: CertificateId }): ReadRequest => ({ path: `/api/certificates/${enc(certificate)}`, subject: certificate, stream: "Certificate" }),
   /** GET /api/certificates */
@@ -3893,6 +4635,10 @@ export const requests = {
   changeInterface: ({ interface: interface_, ...body }: ChangeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface`, body }),
   /** POST /api/links/change-link */
   changeLink: (body: ChangeLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/change-link`, body }),
+  /** POST /api/sites/{site}/change-site */
+  changeSite: ({ site, ...body }: ChangeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site`, body }),
+  /** POST /api/site-connections/{siteConnection}/change-site-connection */
+  changeSiteConnection: ({ siteConnection, ...body }: ChangeSiteConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/change-site-connection`, body }),
   /** POST /api/software-systems/{softwareSystem}/change-system-owner */
   changeSystemOwner: ({ softwareSystem, ...body }: ChangeSystemOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/change-system-owner`, body }),
   /** POST /api/vendors/{vendor}/change-vendor */
@@ -3901,6 +4647,10 @@ export const requests = {
   classifySystem: ({ softwareSystem, ...body }: ClassifySystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/classify-system`, body }),
   /** POST /api/components/{component}/clear-component-host */
   clearComponentHost: ({ component, ...body }: ClearComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/clear-component-host`, body }),
+  /** POST /api/hosts/{host}/clear-host-site */
+  clearHostSite: ({ host, ...body }: ClearHostSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/clear-host-site`, body }),
+  /** POST /api/sites/{site}/close-site */
+  closeSite: ({ site, ...body }: CloseSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/close-site`, body }),
   /** GET /api/components/{component} */
   componentDetails: ({ component }: { readonly component: ComponentId }): ReadRequest => ({ path: `/api/components/${enc(component)}`, subject: component, stream: "Component" }),
   /** GET /api/components */
@@ -3921,6 +4671,8 @@ export const requests = {
   dropFramework: ({ component, ...body }: DropFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/drop-framework`, body }),
   /** POST /api/accounts/{account}/enable-account */
   enableAccount: ({ account, ...body }: EnableAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/enable-account`, body }),
+  /** POST /api/site-connections/{siteConnection}/end-site-connection */
+  endSiteConnection: ({ siteConnection, ...body }: EndSiteConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/end-site-connection`, body }),
   /** POST /api/vendors/{vendor}/end-vendor */
   endVendor: ({ vendor, ...body }: EndVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/end-vendor`, body }),
   /** GET /api/frameworks/{framework} */
@@ -3943,6 +4695,8 @@ export const requests = {
   links: (query: LinksQuery = {}): ReadRequest => ({ path: `/api/links`, query }),
   /** POST /api/components/{component}/move-component */
   moveComponent: ({ component, ...body }: MoveComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/move-component`, body }),
+  /** POST /api/sites */
+  openSite: (body: OpenSiteInput): ChangeRequest<Created<SiteId>> => ({ method: 'POST', path: `/api/sites`, body }),
   /** POST /api/software-systems */
   planSystem: (body: PlanSystemInput): ChangeRequest<Created<SoftwareSystemId>> => ({ method: 'POST', path: `/api/software-systems`, body }),
   /** POST /api/software-systems/{softwareSystem}/put-system-live */
@@ -3969,6 +4723,10 @@ export const requests = {
   renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
   /** POST /api/hosts/{host}/rename-host */
   renameHost: ({ host, ...body }: RenameHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/rename-host`, body }),
+  /** POST /api/sites/{site}/rename-site */
+  renameSite: ({ site, ...body }: RenameSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/rename-site`, body }),
+  /** POST /api/site-connections/{siteConnection}/rename-site-connection */
+  renameSiteConnection: ({ siteConnection, ...body }: RenameSiteConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/rename-site-connection`, body }),
   /** POST /api/software-systems/{softwareSystem}/rename-system */
   renameSystem: ({ softwareSystem, ...body }: RenameSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/rename-system`, body }),
   /** POST /api/vendors/{vendor}/rename-vendor */
@@ -3997,6 +4755,14 @@ export const requests = {
   setVendorCertifications: ({ vendor, ...body }: SetVendorCertificationsInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-vendor-certifications`, body }),
   /** POST /api/vendors/{vendor}/set-vendor-contract */
   setVendorContract: ({ vendor, ...body }: SetVendorContractInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-vendor-contract`, body }),
+  /** GET /api/site-connections/{siteConnection} */
+  siteConnectionDetails: ({ siteConnection }: { readonly siteConnection: SiteConnectionId }): ReadRequest => ({ path: `/api/site-connections/${enc(siteConnection)}`, subject: siteConnection, stream: "SiteConnection" }),
+  /** GET /api/site-connections */
+  siteConnections: (query: SiteConnectionsQuery = {}): ReadRequest => ({ path: `/api/site-connections`, query }),
+  /** GET /api/sites/{site} */
+  siteDetails: ({ site }: { readonly site: SiteId }): ReadRequest => ({ path: `/api/sites/${enc(site)}`, subject: site, stream: "Site" }),
+  /** GET /api/sites */
+  sites: (query: SitesQuery = {}): ReadRequest => ({ path: `/api/sites`, query }),
   /** POST /api/software-systems/{softwareSystem}/start-retiring-system */
   startRetiringSystem: ({ softwareSystem, ...body }: StartRetiringSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/start-retiring-system`, body }),
   /** GET /api/software-systems/{softwareSystem} */
@@ -4045,11 +4811,24 @@ export const rules = {
   addMajor: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
   },
+  addSiteConnection: {
+    "site": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "peer": [{"rule":"Required","code":"Required"}],
+    "bandwidth": [{"rule":"Range","code":"Range","min":1,"max":10000000}],
+    "redundant": [{"rule":"Required","code":"Required"}],
+    "contractId": [{"rule":"Length","code":"Length","min":1,"max":60}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   assessComponent: {
     "reason": [{"rule":"Length","code":"Length","min":1,"max":500}],
   },
   assignComponentHost: {
     "host": [{"rule":"Required","code":"Required"}],
+  },
+  assignHostSite: {
+    "site": [{"rule":"Required","code":"Required"}],
   },
   changeAccount: {
     "kind": [{"rule":"Required","code":"Required"}],
@@ -4084,6 +4863,19 @@ export const rules = {
     "interface": [{"rule":"Required","code":"Required"}],
     "kind": [{"rule":"Required","code":"Required"}],
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":300}],
+  },
+  changeSite: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "location": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeSiteConnection: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "bandwidth": [{"rule":"Range","code":"Range","min":1,"max":10000000}],
+    "redundant": [{"rule":"Required","code":"Required"}],
+    "contractId": [{"rule":"Length","code":"Length","min":1,"max":60}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeSystemOwner: {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
@@ -4123,6 +4915,13 @@ export const rules = {
   },
   moveComponent: {
     "newSystem": [{"rule":"Required","code":"Required"}],
+  },
+  openSite: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "location": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   planSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -4180,6 +4979,12 @@ export const rules = {
   },
   renameHost: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+  },
+  renameSite: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  renameSiteConnection: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -4240,8 +5045,10 @@ export const errors = {
   addInterface: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOfDecommissioned", "Stream.VersionConflict"],
   addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.NotFound", "Link.InterfaceNotActive", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  addSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "SiteConnection.NameTaken", "SiteConnection.SameSite", "SiteConnection.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.HostDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Stream.VersionConflict"],
   certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],
   certificates: ["Auth.Forbidden", "Projection.Building"],
   changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
@@ -4250,10 +5057,14 @@ export const errors = {
   changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
+  changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
+  changeSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  clearHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Site.HostsAtSite", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "SiteState.NotAllowed", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
   createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
@@ -4264,6 +5075,7 @@ export const errors = {
   disableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   dropFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   enableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  endSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "SiteConnectionState.NotAllowed", "Stream.VersionConflict"],
   endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
   frameworks: ["Auth.Forbidden", "Projection.Building"],
@@ -4275,6 +5087,7 @@ export const errors = {
   linkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DocumentationLinkExists", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   links: ["Auth.Forbidden", "Projection.Building"],
   moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Stream.VersionConflict", "Vendor.NotFound"],
   planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict"],
   putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -4288,6 +5101,8 @@ export const errors = {
   renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHost: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict"],
+  renameSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
   renameSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -4302,6 +5117,10 @@ export const errors = {
   setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
   setVendorCertifications: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setVendorContract: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
+  siteConnectionDetails: ["Auth.Forbidden", "SiteConnection.NotFound"],
+  siteConnections: ["Auth.Forbidden", "Projection.Building"],
+  siteDetails: ["Auth.Forbidden", "Site.NotFound"],
+  sites: ["Auth.Forbidden", "Projection.Building"],
   startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   systemDetails: ["Auth.Forbidden", "SoftwareSystem.NotFound"],
   systems: ["Auth.Forbidden", "Projection.Building"],
@@ -4331,12 +5150,18 @@ export function tarol(client: TarolClient) {
       /** POST /api/frameworks/{framework}/add-major */
       addMajor: (input: AddMajorInput, options?: ChangeOptions): Promise<Result<undefined, AddMajorCode>> =>
         client.change(requests.addMajor(input), options) as Promise<Result<undefined, AddMajorCode>>,
+      /** POST /api/site-connections */
+      addSiteConnection: (input: AddSiteConnectionInput, options?: ChangeOptions): Promise<Result<Created<SiteConnectionId>, AddSiteConnectionCode>> =>
+        client.change<Created<SiteConnectionId>>(requests.addSiteConnection(input), options) as Promise<Result<Created<SiteConnectionId>, AddSiteConnectionCode>>,
       /** POST /api/components/{component}/assess-component */
       assessComponent: (input: AssessComponentInput, options?: ChangeOptions): Promise<Result<undefined, AssessComponentCode>> =>
         client.change(requests.assessComponent(input), options) as Promise<Result<undefined, AssessComponentCode>>,
       /** POST /api/components/{component}/assign-component-host */
       assignComponentHost: (input: AssignComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, AssignComponentHostCode>> =>
         client.change(requests.assignComponentHost(input), options) as Promise<Result<undefined, AssignComponentHostCode>>,
+      /** POST /api/hosts/{host}/assign-host-site */
+      assignHostSite: (input: AssignHostSiteInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostSiteCode>> =>
+        client.change(requests.assignHostSite(input), options) as Promise<Result<undefined, AssignHostSiteCode>>,
       /** POST /api/accounts/{account}/change-account */
       changeAccount: (input: ChangeAccountInput, options?: ChangeOptions): Promise<Result<undefined, ChangeAccountCode>> =>
         client.change(requests.changeAccount(input), options) as Promise<Result<undefined, ChangeAccountCode>>,
@@ -4355,6 +5180,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/links/change-link */
       changeLink: (input: ChangeLinkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeLinkCode>> =>
         client.change(requests.changeLink(input), options) as Promise<Result<undefined, ChangeLinkCode>>,
+      /** POST /api/sites/{site}/change-site */
+      changeSite: (input: ChangeSiteInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteCode>> =>
+        client.change(requests.changeSite(input), options) as Promise<Result<undefined, ChangeSiteCode>>,
+      /** POST /api/site-connections/{siteConnection}/change-site-connection */
+      changeSiteConnection: (input: ChangeSiteConnectionInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteConnectionCode>> =>
+        client.change(requests.changeSiteConnection(input), options) as Promise<Result<undefined, ChangeSiteConnectionCode>>,
       /** POST /api/software-systems/{softwareSystem}/change-system-owner */
       changeSystemOwner: (input: ChangeSystemOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSystemOwnerCode>> =>
         client.change(requests.changeSystemOwner(input), options) as Promise<Result<undefined, ChangeSystemOwnerCode>>,
@@ -4367,6 +5198,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/clear-component-host */
       clearComponentHost: (input: ClearComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, ClearComponentHostCode>> =>
         client.change(requests.clearComponentHost(input), options) as Promise<Result<undefined, ClearComponentHostCode>>,
+      /** POST /api/hosts/{host}/clear-host-site */
+      clearHostSite: (input: ClearHostSiteInput, options?: ChangeOptions): Promise<Result<undefined, ClearHostSiteCode>> =>
+        client.change(requests.clearHostSite(input), options) as Promise<Result<undefined, ClearHostSiteCode>>,
+      /** POST /api/sites/{site}/close-site */
+      closeSite: (input: CloseSiteInput, options?: ChangeOptions): Promise<Result<undefined, CloseSiteCode>> =>
+        client.change(requests.closeSite(input), options) as Promise<Result<undefined, CloseSiteCode>>,
       /** POST /api/accounts */
       createAccount: (input: CreateAccountInput, options?: ChangeOptions): Promise<Result<Created<AccountId>, CreateAccountCode>> =>
         client.change<Created<AccountId>>(requests.createAccount(input), options) as Promise<Result<Created<AccountId>, CreateAccountCode>>,
@@ -4391,6 +5228,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/accounts/{account}/enable-account */
       enableAccount: (input: EnableAccountInput, options?: ChangeOptions): Promise<Result<undefined, EnableAccountCode>> =>
         client.change(requests.enableAccount(input), options) as Promise<Result<undefined, EnableAccountCode>>,
+      /** POST /api/site-connections/{siteConnection}/end-site-connection */
+      endSiteConnection: (input: EndSiteConnectionInput, options?: ChangeOptions): Promise<Result<undefined, EndSiteConnectionCode>> =>
+        client.change(requests.endSiteConnection(input), options) as Promise<Result<undefined, EndSiteConnectionCode>>,
       /** POST /api/vendors/{vendor}/end-vendor */
       endVendor: (input: EndVendorInput, options?: ChangeOptions): Promise<Result<undefined, EndVendorCode>> =>
         client.change(requests.endVendor(input), options) as Promise<Result<undefined, EndVendorCode>>,
@@ -4400,6 +5240,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/move-component */
       moveComponent: (input: MoveComponentInput, options?: ChangeOptions): Promise<Result<undefined, MoveComponentCode>> =>
         client.change(requests.moveComponent(input), options) as Promise<Result<undefined, MoveComponentCode>>,
+      /** POST /api/sites */
+      openSite: (input: OpenSiteInput, options?: ChangeOptions): Promise<Result<Created<SiteId>, OpenSiteCode>> =>
+        client.change<Created<SiteId>>(requests.openSite(input), options) as Promise<Result<Created<SiteId>, OpenSiteCode>>,
       /** POST /api/software-systems */
       planSystem: (input: PlanSystemInput, options?: ChangeOptions): Promise<Result<Created<SoftwareSystemId>, PlanSystemCode>> =>
         client.change<Created<SoftwareSystemId>>(requests.planSystem(input), options) as Promise<Result<Created<SoftwareSystemId>, PlanSystemCode>>,
@@ -4439,6 +5282,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/hosts/{host}/rename-host */
       renameHost: (input: RenameHostInput, options?: ChangeOptions): Promise<Result<undefined, RenameHostCode>> =>
         client.change(requests.renameHost(input), options) as Promise<Result<undefined, RenameHostCode>>,
+      /** POST /api/sites/{site}/rename-site */
+      renameSite: (input: RenameSiteInput, options?: ChangeOptions): Promise<Result<undefined, RenameSiteCode>> =>
+        client.change(requests.renameSite(input), options) as Promise<Result<undefined, RenameSiteCode>>,
+      /** POST /api/site-connections/{siteConnection}/rename-site-connection */
+      renameSiteConnection: (input: RenameSiteConnectionInput, options?: ChangeOptions): Promise<Result<undefined, RenameSiteConnectionCode>> =>
+        client.change(requests.renameSiteConnection(input), options) as Promise<Result<undefined, RenameSiteConnectionCode>>,
       /** POST /api/software-systems/{softwareSystem}/rename-system */
       renameSystem: (input: RenameSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameSystemCode>> =>
         client.change(requests.renameSystem(input), options) as Promise<Result<undefined, RenameSystemCode>>,
@@ -4564,6 +5413,26 @@ export function tarol(client: TarolClient) {
       links: (query?: LinksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<LinksRow>, LinksCode>> => {
         const r = requests.links(query);
         return client.read<Page<LinksRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<LinksRow>, LinksCode>>;
+      },
+      /** GET /api/site-connections/{siteConnection} */
+      siteConnectionDetails: (p: { readonly siteConnection: SiteConnectionId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SiteConnectionDetails, SiteConnectionDetailsCode>> => {
+        const r = requests.siteConnectionDetails(p);
+        return client.read<SiteConnectionDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SiteConnectionDetails, SiteConnectionDetailsCode>>;
+      },
+      /** GET /api/site-connections */
+      siteConnections: (query?: SiteConnectionsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SiteConnectionsRow>, SiteConnectionsCode>> => {
+        const r = requests.siteConnections(query);
+        return client.read<Page<SiteConnectionsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SiteConnectionsRow>, SiteConnectionsCode>>;
+      },
+      /** GET /api/sites/{site} */
+      siteDetails: (p: { readonly site: SiteId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SiteDetails, SiteDetailsCode>> => {
+        const r = requests.siteDetails(p);
+        return client.read<SiteDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SiteDetails, SiteDetailsCode>>;
+      },
+      /** GET /api/sites */
+      sites: (query?: SitesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SitesRow>, SitesCode>> => {
+        const r = requests.sites(query);
+        return client.read<Page<SitesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SitesRow>, SitesCode>>;
       },
       /** GET /api/software-systems/{softwareSystem} */
       systemDetails: (p: { readonly softwareSystem: SoftwareSystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SystemDetails, SystemDetailsCode>> => {

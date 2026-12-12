@@ -1,0 +1,240 @@
+context Landscape
+
+/// A site's name: `Frankfurt DC`, `Munich office`, `Azure West Europe`.
+value SiteName: String (length 1..100) en "Name" de "Name"
+/// Where a site is: an address, a city, a cloud region's name.
+value SiteLocation: String (length 1..300) en "Location" de "Standort"
+/// A site connection's name: `VPN Munich – Frankfurt`.
+value SiteConnectionName: String (length 1..100) en "Name" de "Name"
+/// The bandwidth a line or VPN is contracted for, in Mbit/s.
+value Bandwidth: Int (range 1..10000000) en "Bandwidth (Mbit/s)" de "Bandbreite (Mbit/s)"
+
+/// What a site is (D-24).
+enum SiteKind:
+  DataCentre en "Data centre" de "Rechenzentrum",
+  Office en "Office" de "Büro",
+  CloudRegion en "Cloud region" de "Cloud-Region"
+
+/// How two sites are joined (D-24). A remote-access (point-to-site) VPN is no site connection: its far end is a client
+/// network, not a site.
+enum SiteConnectionKind:
+  SiteToSiteVpn en "Site-to-site VPN" de "Site-to-Site-VPN",
+  Mpls en "MPLS" de "MPLS",
+  LeasedLine en "Leased line" de "Standleitung",
+  CloudInterconnect en "Cloud interconnect" de "Cloud-Interconnect"
+
+/// A place hosts are at (D-24): a data centre, an office or a cloud region, with its location and the vendor that provides
+/// it (the colocation, the cloud). A host names its site (`AssignHostSite`); a site is closed once no active host is there.
+aggregate Site {
+  name: SiteName
+  kind: SiteKind
+  location: SiteLocation?
+  /// Who provides it: the colocation, the cloud, the landlord's IT; none for the organisation's own.
+  provider: Vendor?
+  owner: Owner?
+  description: Description?
+
+  /// Global search (D-54): its name finds it.
+  searchable title name, kind weight D
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Closed en "Closed" de "Geschlossen"
+
+  /// A name names one site, whatever its case; a closed site gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Closed
+
+  event Opened {
+    name: SiteName
+    kind: SiteKind
+    location: SiteLocation?
+    provider: Vendor?
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed { name: SiteName }
+  event Changed {
+    kind: SiteKind
+    location: SiteLocation?
+    provider: Vendor?
+    owner: Owner?
+    description: Description?
+  }
+  event Closed { -> Closed }
+
+  frozen in Closed raises SiteClosed
+  error NameTaken conflict en "Another site has this name." de "Ein anderer Standort hat diesen Namen."
+  error SiteClosed conflict en "The site is closed; it can't be changed." de "Der Standort ist geschlossen und kann nicht mehr geändert werden."
+  error HostsAtSite conflict en "Active hosts are still at the site; move them to another site or decommission them first." de "Am Standort sind noch aktive Hosts; ordnen Sie sie zuerst einem anderen Standort zu oder legen Sie sie still."
+}
+
+/// A new site. Its provider must exist ([Read]).
+command OpenSite creates Site {
+  name: SiteName
+  kind: SiteKind
+  location: SiteLocation?
+  provider: Vendor?
+  owner: Owner?
+  description: Description?
+  reads Vendor at input.provider
+  emits Opened from input
+}
+
+command RenameSite on Site {
+  name: SiteName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its kind, location, provider, owner and description.
+command ChangeSite on Site {
+  kind: SiteKind
+  location: SiteLocation?
+  provider: Vendor?
+  owner: Owner?
+  description: Description?
+  reads Vendor at input.provider
+  emits Changed from input
+}
+
+/// The site is given up, once no active host is there (D-24; counted in the Hosts list, like DecommissionHost's count, so a
+/// host placed a moment ago may be missed). Its connections are not checked: one question per command (D-58); end them.
+command CloseSite on Site {
+  transitions Active -> Closed
+  guard noActiveHosts: not any(Hosts where site == this and state == Active) raises HostsAtSite
+  emits Closed { }
+}
+
+/// A site with its hosts and its connections to other sites.
+view SiteDetails of Site {
+  shows all
+  title name
+  related Hosts by site en "Hosts" de "Hosts"
+  related SiteConnections by site en "Connections" de "Verbindungen"
+  related SiteConnections by peer en "Connections from other sites" de "Verbindungen von anderen Standorten"
+}
+
+/// Every site, with its provider and the number of active hosts at it (a rollup of the Hosts list).
+list Sites of Site version 1 {
+  columns name sort default, kind, location, provider, provider.name, owner, state,
+    count Hosts by site where state == Active as hosts en "Hosts" de "Hosts"
+  filter kind, provider, state
+}
+
+/// A line or VPN between two sites (D-24): site-to-site VPN, MPLS, leased line or cloud interconnect, with its provider (a
+/// vendor), its bandwidth, whether it is redundant and its contract. It joins `site` and `peer`; which is which says
+/// nothing. Its ends don't change: another pair of sites is another connection.
+aggregate SiteConnection {
+  name: SiteConnectionName
+  kind: SiteConnectionKind
+  site: Site
+  /// The other site.
+  peer: Site
+  /// The carrier, the cloud or whoever runs it.
+  provider: Vendor?
+  bandwidth: Bandwidth?
+  /// It has a second path of its own (two lines, two tunnels): one failure doesn't cut it.
+  redundant: Bool
+  contractId: ContractId?
+  contractEnds: Date?
+  description: Description?
+
+  /// Global search (D-54): its name finds it.
+  searchable title name, kind weight D
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Ended en "Ended" de "Beendet"
+
+  /// A name names one connection, whatever its case; an ended one gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Ended
+
+  event Added {
+    name: SiteConnectionName
+    kind: SiteConnectionKind
+    site: Site
+    peer: Site
+    provider: Vendor?
+    bandwidth: Bandwidth?
+    redundant: Bool
+    contractId: ContractId?
+    contractEnds: Date?
+    description: Description?
+    -> Active
+  }
+  event Renamed { name: SiteConnectionName }
+  event Changed {
+    kind: SiteConnectionKind
+    provider: Vendor?
+    bandwidth: Bandwidth?
+    redundant: Bool
+    contractId: ContractId?
+    contractEnds: Date?
+    description: Description?
+  }
+  event Ended { -> Ended }
+
+  frozen in Ended raises ConnectionEnded
+  error NameTaken conflict en "Another site connection has this name." de "Eine andere Standortverbindung hat diesen Namen."
+  error ConnectionEnded conflict en "The connection has ended; it can't be changed." de "Die Verbindung ist beendet und kann nicht mehr geändert werden."
+  error SameSite invalid en "A connection joins two different sites." de "Eine Verbindung verbindet zwei verschiedene Standorte."
+  error SiteClosed conflict en "The site is closed; it gets no new connections." de "Der Standort ist geschlossen und bekommt keine neuen Verbindungen."
+}
+
+/// A new connection between two sites. Both must exist, and the first must be open; that the other is open too is not checked
+/// (a command reads one site's fields, D-24).
+command AddSiteConnection creates SiteConnection {
+  name: SiteConnectionName
+  kind: SiteConnectionKind
+  site: Site
+  peer: Site
+  provider: Vendor?
+  bandwidth: Bandwidth?
+  redundant: Bool
+  contractId: ContractId?
+  contractEnds: Date?
+  description: Description?
+  reads Site at input.site
+  reads Vendor at input.provider
+  guard twoSites: input.site != input.peer raises SameSite at peer
+  guard siteOpen: Site.state == Site.Active raises SiteClosed
+  emits Added from input
+}
+
+command RenameSiteConnection on SiteConnection {
+  name: SiteConnectionName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its kind, provider, bandwidth, redundancy, contract and description; its sites stay.
+command ChangeSiteConnection on SiteConnection {
+  kind: SiteConnectionKind
+  provider: Vendor?
+  bandwidth: Bandwidth?
+  redundant: Bool
+  contractId: ContractId?
+  contractEnds: Date?
+  description: Description?
+  reads Vendor at input.provider
+  emits Changed from input
+}
+
+/// The line or VPN is gone (cancelled, replaced). It keeps its sites and provider as history.
+command EndSiteConnection on SiteConnection {
+  transitions Active -> Ended
+  emits Ended { }
+}
+
+view SiteConnectionDetails of SiteConnection {
+  shows all
+  title name
+}
+
+/// Every site connection, with the names of its sites and its provider.
+list SiteConnections of SiteConnection version 1 {
+  columns name sort default, kind, site, site.name, peer, peer.name, provider, provider.name, bandwidth,
+    redundant, contractId, contractEnds, state
+  filter kind, site, peer, provider, state
+}

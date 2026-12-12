@@ -10,6 +10,8 @@ context Landscape {
   term Account "A technical identity a component authenticates with: a service account in a directory, an API account at a provider"
   term Certificate "An X.509 certificate a component presents or an account authenticates with; it expires and is renewed"
   term Host "The machine or VM a component runs on: a physical server, a virtual machine, a cloud instance or an appliance"
+  term Site "A place hosts are at: a data centre, an office or a cloud region"
+  term SiteConnection "A line or VPN between two sites: site-to-site VPN, MPLS, leased line or cloud interconnect"
   term Vendor "Everyone outside the organisation the landscape depends on: who makes, provides, hosts, supports or delivers"
 }
 
@@ -112,7 +114,8 @@ enum VendorRole:
   Hosting en "Hosting" de "Hosting",
   Support en "Support" de "Support",
   Supplier en "Supplier" de "Lieferant",
-  Contractor en "Contractor" de "Dienstleister"
+  Contractor en "Contractor" de "Dienstleister",
+  Carrier en "Network carrier" de "Netzbetreiber"
 
 enum LinkKind:
   Calls en "calls" de "ruft auf",
