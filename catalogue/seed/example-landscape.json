@@ -89,6 +89,10 @@
   "systems": [
     {
       "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
+      "sign-ins": [
+        {"provider": "Customer login", "users": "Customers", "protocol": "Oidc", "sso": false, "mfa": false, "provisioning": "SelfService", "description": "Customers register themselves; a second factor if they turn it on."},
+        {"provider": "Entra ID", "users": "Staff", "protocol": "Oidc", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The shop's back office for the e-commerce team."}
+      ],
       "description": "The online shop: catalogue, basket, checkout.",
       "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
       "components": [
@@ -111,6 +115,10 @@
     },
     {
       "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live",
+      "sign-ins": [
+        {"provider": "Entra ID", "users": "Staff", "protocol": "Saml", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"},
+        {"provider": "ERP users", "users": "Partners", "protocol": "LocalPassword", "sso": false, "mfa": false, "provisioning": "Manual", "description": "Nordwerk's support staff, over the partner VPN."}
+      ],
       "vendor": "Nordwerk Software", "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "erp-core", "kind": "Service", "host": "erp-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Partners" }], "frameworks": ["Java 17", "Spring Boot 3"],
@@ -126,6 +134,9 @@
     },
     {
       "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live",
+      "sign-ins": [
+        {"provider": "Entra ID", "users": "Staff", "protocol": "Saml", "sso": true, "mfa": false, "provisioning": "Scim"}
+      ],
       "vendor": "Kundenwerk", "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "crm-web", "kind": "Webapp", "host": "win-fra1-01", "frameworks": [".NET 6"],
@@ -138,6 +149,9 @@
     },
     {
       "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live",
+      "sign-ins": [
+        {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The warehouse PCs and scanners, signed in to the domain."}
+      ],
       "support-by": ["Rhein IT Services"],
       "components": [
         { "name": "wms-web", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
@@ -154,6 +168,9 @@
     },
     {
       "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
+      "sign-ins": [
+        {"provider": "AD corp", "users": "Staff", "protocol": "LdapBind", "sso": false, "mfa": false, "provisioning": "DirectoryGroups", "description": "The broker's admin console, for the platform team."}
+      ],
       "components": [
         { "name": "broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP" }], "frameworks": ["RabbitMQ 3"] },
         { "name": "order-events", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP", "port": 5672, "transport": "tcp" }], "description": "Exchange order.events on the broker.",
@@ -164,6 +181,9 @@
     },
     {
       "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live",
+      "sign-ins": [
+        {"provider": "Entra ID", "users": "Staff", "protocol": "Oidc", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"}
+      ],
       "support-by": ["Klartext Consulting"],
       "components": [
         { "name": "reporting-etl", "kind": "Service", "host": "int-fra1-01", "description": "Nightly batch.", "frameworks": ["Python 3.12"],
@@ -177,6 +197,9 @@
     },
     {
       "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring",
+      "sign-ins": [
+        {"provider": "Archive users", "users": "Staff", "protocol": "LocalPassword", "sso": false, "mfa": false, "provisioning": "Manual", "description": "Accounts kept by Finance IT; the archive predates the domain login."}
+      ],
       "vendor": "Archivium", "support-by": ["Archivium"],
       "description": "Replaced by the ERP's own archive in 2027.",
       "components": [
@@ -189,6 +212,9 @@
     },
     {
       "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired",
+      "sign-ins": [
+        {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"}
+      ],
       "components": [
         { "name": "intranet-web", "kind": "Webapp", "host": "intranet-01", "frameworks": [".NET 6"] },
         { "name": "legacy-sso", "kind": "Service", "host": "intranet-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"] }
