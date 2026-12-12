@@ -352,6 +352,21 @@ Tests: `InterfaceExposure`, `RemovedInterfaceKeepsItsExposure`, and `EventJsonTe
 none); the exposure's emission failed them when broken **[verified]**. The seed exposes the webshop's API and the payment
 service to the internet and the ERP's API to partners.
 
+**D-28 Required openings are derived, not recorded** (owner, 2026-12-12, ADR-006 E-22; no firewall rule base, routing or
+IPAM). The app's page "Required openings" (Network group, `#/openings`, `ui/src/lib/openings.ts`) derives the firewall
+openings the landscape needs, as the prototype's `RequiredFlows` does (`src/Tarol.Atlas.Analysis/Views.cs`):
+* every active link between active components maps to its ends' endpoints: the active host a component runs on, or the
+  component itself when it runs on none (an external service); one opening per source endpoint, target endpoint, protocol,
+  port and transport (the target interface's), the links as its reason ("Needed by"); none on one endpoint;
+* it goes **through a firewall** when its ends sit in different segments (the prototype's "filtered"); inside one segment it
+  doesn't; with an end in no known segment it is not known. The trust crossing is shown as on Links (D-25);
+* a client network (D-26) needs an opening from its pool to every active interface of what it may reach, its reason
+  "remote access: <name>";
+* the addresses are the segments' ranges and the client networks' pools: the catalogue has no IP addresses (no IPAM).
+Not ported: the prototype's status against the rule base (allowed, missing, denied): there is no rule base (ADR-006). The
+model has nothing new: the page reads the lists the snapshot already has. Unit tests in `openings.test.ts`; each rule failed
+them once when broken **[verified]**.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
@@ -361,7 +376,7 @@ component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks
 
 **Screens (steps 4j, 4k; Tarol-Language D-43 … D-45, D-49).** The screens are grouped in the navigation: Landscape (systems,
 components, frameworks, and the app's databases and shares through ScreenApp's `navGroups`), Operations (hosts, accounts,
-certificates), Network (sites, site connections, segments, remote access, and the app's Exposed page; D-24 … D-27), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
+certificates), Network (sites, site connections, segments, remote access, and the app's Exposed and Required openings pages; D-24 … D-28), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
 rules (the active links) and the certificates in use; the three lists are computed pages, and ListScreen shows the model's
 tabs over their rows. Related lists on the generated details: a component's interfaces, what it needs, what needs it and
 its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a vendor makes or
