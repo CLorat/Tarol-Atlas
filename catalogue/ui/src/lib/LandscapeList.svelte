@@ -1,12 +1,21 @@
 <!--
   @component
-  A list of the landscape: tarol-components' ListScreen over rows in memory (filters with "All", search, sortable headers,
-  "n of m", CSV of the rows shown, the model's tabs of the list it stands for), with the catalogue's cells: a link to the
-  detail page and a status mark. What a person chooses is in the URL (url-state.ts), and a list of systems or components
-  offers "Show on map".
+  A list of the landscape: tarol-components' ListScreen over rows in memory (a chip per filter, each taking several values,
+  the query bar in place of the search, sortable headers, "n of m", CSV of the rows shown, the model's tabs of the list it
+  stands for), with the catalogue's cells: a link to the detail page and a status mark. What a person chooses is in the
+  URL (url-state.ts), and a list of systems or components offers "Show on map".
 -->
 <script lang="ts" generics="T">
-    import { getScreenContext, ListScreen, type Column, type SortDirection } from '@clorat/tarol-components';
+    import {
+        filterChoices,
+        formatQuery,
+        getScreenContext,
+        ListQuery,
+        ListScreen,
+        type ChosenValue,
+        type Column,
+        type SortDirection,
+    } from '@clorat/tarol-components';
     import { getMessages } from '@clorat/tarol-design';
     import { untrack } from 'svelte';
     import type { Snapshot } from './landscape';
@@ -24,15 +33,24 @@
     const { definition, snapshot, file }: Props = $props();
     const ctx = getScreenContext();
     const t = getMessages();
-    const { title, columns, filters, sort: initialSort, rowKey } = $derived(definition);
+    const { title, columns, sort: initialSort, rowKey } = $derived(definition);
+    // every filter takes several values (ADR-005 §4 item 1): OR within a filter, AND across
+    const filters = $derived(definition.filters.map((f) => ({ ...f, multiple: true })));
     const tabs = $derived(
         ctx.app.screens.flatMap((s) => s.reads).find((r) => r.request === definition.read)?.tabs ?? [],
     );
     const rows = $derived(definition.rows(snapshot));
+    // the query bar's filters: their values are the rows' (by their text), as the chips offer them
+    const queryFilters = $derived(filters.map((f) => ({ ...f, choices: filterChoices(rows, f) })));
+    // an example of a filter term in the placeholder: the first filter with its first value (`system:erp`)
+    const example = $derived.by(() => {
+        const f = queryFilters.find((x) => x.choices.length > 0);
+        return f ? formatQuery([f], { [f.key]: [f.choices[0]?.value ?? ''] }, '') : 'name:value';
+    });
 
     // the state the URL holds for this list (the defaults for another list's or none); a page is made per list
     const start = untrack(() => readState(location.search, definition));
-    let chosen = $state<Readonly<Record<string, string | null>>>(start.chosen);
+    let chosen = $state<Readonly<Record<string, ChosenValue>>>(start.chosen);
     let search = $state<string | null>(start.search);
     let tab = $state(start.tab);
     // undefined until a header is clicked: the list starts at its default sort
@@ -79,6 +97,7 @@
     bind:tab
     bind:sort={() => sortKey, (v) => (sort = v)}
     bind:sortDirection={() => sortDirection, (v) => (direction = v)}
+    {query}
 >
     {#snippet cell(row: T, column: Column)}
         {@const c = byKey.get(column.key)}
@@ -94,6 +113,10 @@
         {/if}
     {/snippet}
 </ListScreen>
+
+{#snippet query()}
+    <ListQuery filters={queryFilters} bind:chosen bind:search placeholder={t('list.queryPlaceholder', { example })} />
+{/snippet}
 
 <style>
     .to-map {

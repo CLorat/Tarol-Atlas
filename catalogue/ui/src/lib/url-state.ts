@@ -1,16 +1,19 @@
 // A list's state in the URL (ADR-005 §4 item 3), so a filtered list is a link and survives a reload.
 //
-// The state is in the page's query string, before the hash: `?list=components&kind=Database&q=nightly#/components`.
+// The state is in the page's query string, before the hash:
+// `?list=components&kind=Database&kind=FileShare&q=nightly#/components`. A filter's several values are repeated keys, not
+// a comma list: an owner's or a system's name may hold a comma (port-notes).
 // ScreenApp's router takes the whole hash as the route's path (`hashPath`), so `#/components?kind=…` matches no route;
 // a URL-state helper for ScreenApp routes is an upstream suggestion (docs/upstream-suggestions.md, Tarol-Svelte 24).
 // `list` names the list the state belongs to: another list's page starts from its defaults.
-import type { ListTabModel, SortDirection } from '@clorat/tarol-components';
+import type { ChosenValue, SortDirection } from '@clorat/tarol-components';
 import type { ListDefinition } from './lists';
 import { directions, type Direction } from './map/landscape-graph';
 
 /** What a person chose on a list: ListScreen's bindable `chosen`, `search`, `sort`, `sortDirection` and `tab`. */
 export interface ListState {
-    readonly chosen: Readonly<Record<string, string | null>>;
+    /** The chosen values per filter key: an array (every filter takes several, LandscapeList), `null` for "All". */
+    readonly chosen: Readonly<Record<string, ChosenValue>>;
     readonly search: string;
     /** undefined: the list's default sort. */
     readonly sort: string | undefined;
@@ -28,10 +31,10 @@ export const initialState: ListState = { chosen: {}, search: '', sort: undefined
 export function readState<T>(query: string, list: ListDefinition<T>): ListState {
     const p = new URLSearchParams(query);
     if (p.get('list') !== list.key) return initialState;
-    const chosen: Record<string, string | null> = {};
+    const chosen: Record<string, ChosenValue> = {};
     for (const f of list.filters) {
-        const v = p.get(f.key);
-        if (v !== null) chosen[f.key] = v;
+        const v = [...new Set(p.getAll(f.key))];
+        if (v.length > 0) chosen[f.key] = v;
     }
     const dir = p.get('dir');
     return {
@@ -48,7 +51,7 @@ export function writeState<T>(list: ListDefinition<T>, state: ListState, show = 
     const p = new URLSearchParams();
     for (const f of list.filters) {
         const v = state.chosen[f.key];
-        if (v != null) p.set(f.key, v);
+        for (const x of v == null ? [] : typeof v === 'string' ? [v] : v) p.append(f.key, x);
     }
     if (state.search.trim() !== '') p.set('q', state.search);
     if (state.sort !== undefined) p.set('sort', state.sort);
@@ -104,36 +107,4 @@ export function isolationQuery(id: string, direction: Direction, hops: number): 
         ['hops', hops === Infinity ? 'all' : String(hops)],
     ]);
     return `?${p.toString()}`;
-}
-
-/**
- * The rows a ListScreen over `rows` keeps for a state: the selected tab's fixed values, the chosen values and the search
- * in a column's text. This is ListScreen's own rule (tarol-components 0.1.0-preview.24, ListScreen.svelte `all` and
- * `kept`), repeated because ListScreen doesn't give its rows out; map.spec.ts checks that the map highlights as many
- * systems as the list shows. Upstream suggestion Tarol-Svelte 25 removes this copy.
- */
-export function keptRows<T>(
-    list: ListDefinition<T>,
-    rows: readonly T[],
-    state: ListState,
-    tabs: readonly ListTabModel[],
-): T[] {
-    const fixed = Object.entries(tabs.find((x) => x.key === state.tab)?.query ?? {}).map(([key, v]) => ({
-        key,
-        values: (Array.isArray(v) ? (v as unknown[]) : [v]).map(String),
-    }));
-    const needle = state.search.trim().toLocaleLowerCase();
-    return rows.filter(
-        (r) =>
-            fixed.every(({ key, values }) => {
-                const f = list.filters.find((x) => x.key === key);
-                return !f || f.values(r).some((v) => values.includes(v));
-            }) &&
-            list.filters.every((f) => {
-                if (fixed.some((x) => x.key === f.key)) return true;
-                const want = state.chosen[f.key];
-                return want == null || f.values(r).includes(want);
-            }) &&
-            (needle === '' || list.columns.some((c) => c.text(r).toLocaleLowerCase().includes(needle))),
-    );
 }

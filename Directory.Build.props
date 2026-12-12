@@ -28,7 +28,7 @@
     <NuGetAuditMode>all</NuGetAuditMode>
 
     <!-- The Tarol-Net release Atlas builds on (eng/tarol-feed.sh packs it from this tag). -->
-    <TarolVersion>0.1.0-preview.24</TarolVersion>
+    <TarolVersion>0.1.0-preview.25</TarolVersion>
     <Product>Tarol Atlas</Product>
   </PropertyGroup>
 

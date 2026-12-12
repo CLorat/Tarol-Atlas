@@ -1,3 +1,4 @@
+import { listRows } from '@clorat/tarol-components';
 import type { Translate } from '@clorat/tarol-design';
 import { describe, expect, it } from 'vitest';
 import { component, system } from './fixture';
@@ -7,7 +8,6 @@ import {
     initialState,
     isolationOf,
     isolationQuery,
-    keptRows,
     readState,
     reserved,
     shownList,
@@ -49,7 +49,18 @@ describe('a list in the URL', () => {
         expect(query).toBe(
             '?list=components&system=Webshop&kind=Database&q=night+ly&sort=name&dir=descending&tab=live',
         );
-        expect(readState(query, components)).toEqual(state);
+        expect(readState(query, components)).toEqual({
+            ...state,
+            chosen: { kind: ['Database'], system: ['Webshop'] },
+        });
+    });
+
+    it("writes a filter's several values as repeated keys, so a value may hold a comma", () => {
+        const state: ListState = { ...initialState, chosen: { kind: ['Database', 'Share'], system: ['Shop, B2B'] } };
+        const query = writeState(components, state);
+        expect(query).toBe('?list=components&system=Shop%2C+B2B&kind=Database&kind=Share');
+        expect(readState(query, components).chosen).toEqual(state.chosen);
+        expect(readState('?list=components&kind=Share&kind=Share', components).chosen).toEqual({ kind: ['Share'] });
     });
 
     it('writes nothing for the initial state, and "show" names the list even then', () => {
@@ -74,13 +85,21 @@ describe('a list in the URL', () => {
     });
 });
 
+// tarol-components' rule (listRows) over the catalogue's lists, as the list and the map use it
 describe('the rows a list keeps', () => {
     const rows = components.rows(snapshot);
     const kept = (state: Partial<ListState>, tabs = []): string[] =>
-        keptRows(components, rows, { ...initialState, ...state }, tabs).map((r) => components.rowKey(r));
+        listRows(rows, components.columns, components.filters, { ...initialState, ...state }, tabs).map((r) =>
+            components.rowKey(r),
+        );
 
     it('keeps every row without a choice', () => {
         expect(kept({})).toHaveLength(4);
+    });
+    it('keeps a row with any chosen value of a filter, and with one of every filter`s', () => {
+        expect(kept({ chosen: { kind: ['Database', 'Share'] } })).toEqual(['db', 'files']);
+        expect(kept({ chosen: { kind: ['Database', 'Share'], system: ['ERP'] } })).toEqual(['files']);
+        expect(kept({ chosen: { kind: [] } })).toHaveLength(4);
     });
     it('keeps the rows with every chosen value and the search text in a column', () => {
         expect(kept({ chosen: { system: 'ERP' } })).toEqual(['core', 'files']);

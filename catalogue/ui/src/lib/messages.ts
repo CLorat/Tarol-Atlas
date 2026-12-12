@@ -19,6 +19,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'list.count': '{shown} of {total}',
     'list.empty': 'No rows match.',
     'list.showOnMap': 'Show on map',
+    'list.queryPlaceholder': 'Search, or filter like {example}',
     'list.systems': 'Systems',
     'list.components': 'Components',
     'list.majors': 'Frameworks by major',
