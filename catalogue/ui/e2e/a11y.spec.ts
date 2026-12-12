@@ -79,3 +79,9 @@ test('the segments list and the network view', async ({ page }) => {
     await expect(page.locator('g.component').first()).toBeVisible();
     await audit(page, 'network view');
 });
+
+test('the remote access list', async ({ page }) => {
+    await page.goto('/#/client-networks');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'remote access');
+});

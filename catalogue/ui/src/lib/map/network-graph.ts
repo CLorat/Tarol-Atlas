@@ -2,7 +2,8 @@
 // (lowest trust first, then by name), and one arrow per pair of hosts for the active links between the active components
 // on them. An arrow that goes from a segment of lower trust into one of higher trust is marked `up`; it is shown, never
 // reported (D-22). Hosts in no known segment sit in a container of their own. Components on no host (an external service)
-// are not drawn. Pure and deterministic.
+// are not drawn. A client network (D-26) is an area of its own, first, with one box for its clients and an arrow to each
+// segment it may reach and to the hosts of each system it may reach. Pure and deterministic.
 import type { Translate } from '@clorat/tarol-design';
 import type { HostKind, LinkKind, TrustLevel } from '../api';
 import type { Snapshot } from '../landscape';
@@ -15,7 +16,10 @@ export const NO_SEGMENT = 'segment:none';
 export interface NetHost {
     readonly id: string;
     readonly name: string;
-    readonly kind: HostKind;
+    /** `null` for a client network's clients. */
+    readonly kind: HostKind | null;
+    /** A client network's: whether its clients authenticate with MFA. */
+    readonly mfa?: boolean;
     /** The active components on it, as `System/component`, sorted. */
     readonly components: readonly string[];
 }
@@ -27,6 +31,8 @@ export interface NetSegment {
     readonly trust: TrustLevel | null;
     readonly vlan: number | null;
     readonly cidrs: readonly string[];
+    /** A client network's area (point-to-site VPN), not a segment. */
+    readonly remote: boolean;
     readonly collapsed: false;
     readonly total: number;
     readonly components: readonly NetHost[];
@@ -94,6 +100,7 @@ export function networkGraph(s: Snapshot): NetworkGraph {
                 trust: x.trust,
                 vlan: x.vlan,
                 cidrs: x.cidrs,
+                remote: false,
                 collapsed: false,
                 total: inside.length,
                 components: inside,
@@ -107,6 +114,7 @@ export function networkGraph(s: Snapshot): NetworkGraph {
             trust: null,
             vlan: null,
             cidrs: [],
+            remote: false,
             collapsed: false,
             total: homeless.length,
             components: homeless,
@@ -133,9 +141,50 @@ export function networkGraph(s: Snapshot): NetworkGraph {
         arrow.links.push({ id: l.id, source: a.label, target: b.label, kind: l.kind });
         arrows.set(id, arrow);
     }
-    const name = (id: string): string => hostOf.get(id)?.name ?? id;
+
+    // the client networks: an area each, first; an arrow to each segment drawn and to the hosts of each system it may reach
+    const remote = s.clientNetworks
+        .filter((n) => n.state === 'Active')
+        .sort((a, b) => trustRank(a.trust) - trustRank(b.trust) || byText(a.name, b.name));
+    const drawn = new Set(containers.map((x) => x.id));
+    const remoteAreas: NetSegment[] = remote.map((n) => ({
+        id: `clients:${n.id}`,
+        name: n.name,
+        trust: n.trust,
+        vlan: null,
+        cidrs: n.pool,
+        remote: true,
+        collapsed: false,
+        total: 1,
+        components: [{ id: n.id, name: n.name, kind: null, mfa: n.mfa, components: [] }],
+    }));
+    const names = new Map([...hostOf.values()].map((h) => [h.id, h.name]));
+    for (const n of remote) {
+        const ends = new Set(n.reachesSegments.filter((x) => drawn.has(x)));
+        const systemsReached = new Set(n.reachesSystems);
+        for (const p of s.components)
+            if (p.state === 'Active' && systemsReached.has(p.system) && p.host && hostOf.has(p.host)) {
+                const segment = segmentOfHost(hostOf.get(p.host) ?? { segment: null });
+                if (!ends.has(segment)) ends.add(p.host);
+            }
+        for (const end of ends) {
+            const tt = trustOf.get(end) ?? trustOf.get(segmentOfHost(hostOf.get(end) ?? { segment: null }));
+            const step = tt ? trustRank(tt) - trustRank(n.trust) : 0;
+            const id = `${n.id}>${end}`;
+            arrows.set(id, {
+                id,
+                source: n.id,
+                target: end,
+                links: [],
+                crossing: step > 0 ? 'up' : step < 0 ? 'down' : 'level',
+            });
+            names.set(n.id, n.name);
+        }
+    }
+    const segmentNames = new Map(segments.map((x) => [x.id, x.name]));
+    const name = (id: string): string => names.get(id) ?? segmentNames.get(id) ?? id;
     return {
-        systems: containers,
+        systems: [...remoteAreas, ...containers],
         arrows: [...arrows.values()]
             .map((a) => ({
                 ...a,
@@ -159,20 +208,33 @@ export function networkLook(graph: NetworkGraph, t: Translate): Look {
             const x = segments.get(id);
             if (!x) return '';
             if (x.trust === null) return t('network.noSegment');
-            return [t(`enum.TrustLevel.${x.trust}`), x.vlan === null ? '' : `VLAN ${String(x.vlan)}`, ...x.cidrs]
+            return [
+                x.remote ? t('network.remote') : '',
+                t(`enum.TrustLevel.${x.trust}`),
+                x.vlan === null ? '' : `VLAN ${String(x.vlan)}`,
+                ...x.cidrs,
+            ]
                 .filter((p) => p !== '')
                 .join(' · ');
         },
         containerColour: (id) => trustColour(segments.get(id)?.trust ?? null),
         boxSub: (id) => {
             const m = hosts.get(id);
-            return m ? `${t(`enum.HostKind.${m.h.kind}`)} · ${String(m.h.components.length)}` : '';
+            if (!m) return '';
+            if (m.h.kind === null) return m.h.mfa ? t('network.mfa') : t('network.noMfa');
+            return `${t(`enum.HostKind.${m.h.kind}`)} · ${String(m.h.components.length)}`;
         },
         boxColour: (id) => trustColour(hosts.get(id)?.x.trust ?? null),
-        arrowTitle: (id) =>
-            (arrows.get(id)?.links ?? [])
-                .map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`)
-                .join(', '),
+        arrowTitle: (id) => {
+            const a = arrows.get(id);
+            if (!a) return '';
+            if (a.links.length === 0)
+                return t('network.mayReach', {
+                    clients: hosts.get(a.source)?.h.name ?? a.source,
+                    target: hosts.get(a.target)?.h.name ?? segments.get(a.target)?.name ?? a.target,
+                });
+            return a.links.map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`).join(', ');
+        },
         arrowUp: (id) => arrows.get(id)?.crossing === 'up',
     };
 }

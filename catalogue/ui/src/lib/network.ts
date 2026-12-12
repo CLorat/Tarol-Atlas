@@ -3,10 +3,20 @@
 // connection lists the active links it carries (between components on hosts at its two sites) and the other active
 // connections between the same sites, so "the VPN to Hamburg is down: what is affected?" is one row. A segment (D-25) lists
 // its hosts and the segments its links come from and go to; a link that crosses from a lower trust level into a higher
-// one is marked `up` (a column and the network view show it; never a finding, D-22). Pure functions, unit-tested in
-// network.test.ts.
-import type { SegmentState, SiteConnectionKind, SiteConnectionState, SiteKind, SiteState, TrustLevel } from './api';
-import type { Snapshot } from './landscape';
+// one is marked `up` (a column and the network view show it; never a finding, D-22). A client network (D-26) lists what its
+// clients may reach and the highest protection need among it ("who can reach the very-high database from home?"). Pure
+// functions, unit-tested in network.test.ts.
+import type {
+    ClientNetworkState,
+    ProtectionNeed,
+    SegmentState,
+    SiteConnectionKind,
+    SiteConnectionState,
+    SiteKind,
+    SiteState,
+    TrustLevel,
+} from './api';
+import { componentRows, type Snapshot } from './landscape';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort(byText);
@@ -238,6 +248,112 @@ export function segmentRows(s: Snapshot): SegmentRow[] {
             reachedFrom: sorted(into.flatMap((l) => of.get(l.source)?.name ?? [])),
             fromLowerTrust: into.filter((l) => crossings.get(l.id)?.crossing === 'up').length,
             reaches: sorted(out.flatMap((l) => of.get(l.target)?.name ?? [])),
+        };
+    });
+}
+
+/**
+ * What each active client network may reach (D-26): the active components on active hosts in the segments it names, and the
+ * active components of the systems it names. By the client network's id, the components' ids.
+ */
+export function clientReach(s: Snapshot): Map<string, Set<string>> {
+    const hostSegment = new Map(s.hosts.filter((h) => h.state === 'Active').map((h) => [h.id, h.segment]));
+    const active = s.components.filter((c) => c.state === 'Active');
+    return new Map(
+        s.clientNetworks
+            .filter((n) => n.state === 'Active')
+            .map((n) => {
+                const segments = new Set(n.reachesSegments);
+                const systems = new Set(n.reachesSystems);
+                const reached = active.filter((c) => {
+                    const segment = c.host ? hostSegment.get(c.host) : undefined;
+                    return (
+                        systems.has(c.system) || (segment !== undefined && segment !== null && segments.has(segment))
+                    );
+                });
+                return [n.id, new Set(reached.map((c) => c.id))];
+            }),
+    );
+}
+
+/** The active client networks that may reach each component, by the component's id, their names sorted. */
+export function remoteAccess(s: Snapshot): Map<string, string[]> {
+    const names = new Map(s.clientNetworks.map((n) => [n.id, n.name]));
+    const out = new Map<string, string[]>();
+    for (const [n, components] of clientReach(s))
+        for (const c of components) out.set(c, [...(out.get(c) ?? []), names.get(n) ?? n]);
+    for (const [c, ns] of out) out.set(c, sorted(ns));
+    return out;
+}
+
+const needRank: Record<ProtectionNeed, number> = { Normal: 1, High: 2, VeryHigh: 3 };
+
+export interface ClientNetworkRow {
+    readonly id: string;
+    readonly name: string;
+    readonly trust: TrustLevel;
+    readonly pool: readonly string[];
+    /** Where its clients arrive: the site and the segment, by name. */
+    readonly site: string;
+    readonly segment: string;
+    readonly mfa: boolean;
+    readonly clients: number | null;
+    readonly provider: string;
+    readonly owner: string;
+    readonly state: ClientNetworkState;
+    /** What it names: segments and systems, by name. */
+    readonly reachesSegments: readonly string[];
+    readonly reachesSystems: readonly string[];
+    /** The systems of every component it may reach, and their ids. */
+    readonly systems: readonly string[];
+    readonly systemIds: readonly string[];
+    /** The highest protection need among what it may reach (any of C, I, A); `null` when it reaches nothing. */
+    readonly highest: ProtectionNeed | null;
+    /** The components of very high need it may reach (C, I or A), as `System/component`, sorted. */
+    readonly veryHigh: readonly string[];
+}
+
+/** Every client network, with what its clients may reach and the highest need among it (D-26). */
+export function clientNetworkRows(s: Snapshot): ClientNetworkRow[] {
+    const systemNames = new Map(s.systems.map((x) => [x.id, x.name]));
+    const segmentNames = new Map(s.segments.map((x) => [x.id, x.name]));
+    const siteNames = new Map(s.sites.map((x) => [x.id, x.name]));
+    const rows = new Map(componentRows(s).map((c) => [c.id, c]));
+    const reach = clientReach(s);
+    const needOf = (id: string): ProtectionNeed => {
+        const p = rows.get(id)?.protection;
+        if (!p) return 'Normal';
+        const ranked = [p.confidentiality.need, p.integrity.need, p.availability.need].sort(
+            (a, b) => needRank[b] - needRank[a],
+        );
+        return ranked[0] ?? 'Normal';
+    };
+    return s.clientNetworks.map((n) => {
+        const reached = [...(reach.get(n.id) ?? [])];
+        const systemIds = sorted(reached.map((c) => rows.get(c)?.systemId ?? ''));
+        const highest = reached.map(needOf).sort((a, b) => needRank[b] - needRank[a])[0] ?? null;
+        return {
+            id: n.id,
+            name: n.name,
+            trust: n.trust,
+            pool: n.pool,
+            site: n.siteName ?? siteNames.get(n.site) ?? '',
+            segment: n.segmentName ?? segmentNames.get(n.segment) ?? '',
+            mfa: n.mfa,
+            clients: n.clients,
+            provider: n.providerName ?? '',
+            owner: n.owner ?? '',
+            state: n.state,
+            reachesSegments: sorted(n.reachesSegments.map((x) => segmentNames.get(x) ?? x)),
+            reachesSystems: sorted(n.reachesSystems.map((x) => systemNames.get(x) ?? x)),
+            systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
+            systemIds,
+            highest,
+            veryHigh: sorted(
+                reached
+                    .filter((c) => needOf(c) === 'VeryHigh')
+                    .map((c) => `${rows.get(c)?.system ?? ''}/${rows.get(c)?.name ?? c}`),
+            ),
         };
     });
 }

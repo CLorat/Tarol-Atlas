@@ -5,6 +5,7 @@
 import type {
     AccountsRow,
     CertificatesRow,
+    ClientNetworksRow,
     ComponentsRow,
     ComponentKind,
     ComponentState,
@@ -41,6 +42,8 @@ export interface Snapshot {
     readonly siteConnections: readonly SiteConnectionsRow[];
     /** The zones or VLANs hosts sit in, with their trust levels (D-25). */
     readonly segments: readonly SegmentsRow[];
+    /** Groups of clients that arrive over a point-to-site VPN (D-26). */
+    readonly clientNetworks: readonly ClientNetworksRow[];
 }
 
 /** One end of a link, as a list shows it. */

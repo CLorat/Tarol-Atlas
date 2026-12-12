@@ -2,6 +2,7 @@
 import type {
     AccountsRow,
     CertificatesRow,
+    ClientNetworksRow,
     ComponentsRow,
     FrameworksRow,
     FrameworkId,
@@ -214,6 +215,29 @@ export const segment = (id: string, trust: SegmentsRow['trust'], more: Partial<S
     vlan: null,
     cidrs: [],
     site: null,
+    owner: null,
+    state: 'Active',
+    ...more,
+});
+/** A client network (D-26) arriving at `segment`, reaching the segments and systems named. */
+export const clientNetwork = (
+    id: string,
+    trust: ClientNetworksRow['trust'],
+    mfa: boolean,
+    reaches: { segments?: string[]; systems?: string[] },
+    more: Partial<ClientNetworksRow> = {},
+): ClientNetworksRow => ({
+    id,
+    name: id,
+    trust,
+    pool: [],
+    site: 'site',
+    segment: 'gateway',
+    mfa,
+    reachesSegments: reaches.segments ?? [],
+    reachesSystems: reaches.systems ?? [],
+    provider: null,
+    clients: null,
     owner: null,
     state: 'Active',
     ...more,

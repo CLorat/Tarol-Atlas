@@ -26,6 +26,9 @@ import {
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
 import {
+    clientNetworkRows,
+    remoteAccess,
+    type ClientNetworkRow,
     linkCrossings,
     segmentRows,
     siteConnectionRows,
@@ -64,6 +67,8 @@ const list = (values: readonly string[]): string => values.join(', ');
 const noHost = '-';
 // the site filter's value for a host at no recorded site
 const noSite = '-';
+// the remote-access filter's value for a store no client network reaches
+const noRemote = '-';
 
 /** A link with the system of its source, for the link to the system's page. */
 export interface LinkRow extends LinksRow {
@@ -77,7 +82,7 @@ export interface Lists {
     readonly systems: ListDefinition<SystemRow>;
     readonly components: ListDefinition<ComponentRow>;
     readonly majors: ListDefinition<MajorRow>;
-    readonly stores: ListDefinition<StoreRow>;
+    readonly stores: ListDefinition<RemoteStoreRow>;
     readonly links: ListDefinition<LinkRow>;
     readonly accounts: ListDefinition<AccountRow>;
     readonly certificates: ListDefinition<CertificateRow>;
@@ -86,6 +91,12 @@ export interface Lists {
     readonly sites: ListDefinition<SiteRow>;
     readonly siteConnections: ListDefinition<SiteConnectionRow>;
     readonly segments: ListDefinition<SegmentRow>;
+    readonly clientNetworks: ListDefinition<ClientNetworkRow>;
+}
+
+/** A database or share with the client networks that may reach it (D-26). */
+export interface RemoteStoreRow extends StoreRow {
+    readonly remote: readonly string[];
 }
 
 /** The links: the names of both ends are the list's copied columns (sourceSystem, sourceName, …: Tarol-Language D-34). */
@@ -343,11 +354,14 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
-    const stores: ListDefinition<StoreRow> = {
+    const stores: ListDefinition<RemoteStoreRow> = {
         key: 'stores',
         title: t('list.stores'),
         systemsOf: (r) => [r.systemId],
-        rows: storeRows,
+        rows: (s) => {
+            const remote = remoteAccess(s);
+            return storeRows(s).map((r) => ({ ...r, remote: remote.get(r.id) ?? [] }));
+        },
         sort: 'confidentiality',
         rowKey: (r) => r.id,
         columns: [
@@ -360,8 +374,9 @@ export function definitions(t: Translate, today: string): Lists {
                 href: (r) => `#/components/${r.id}`,
             },
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
-            ...protectionColumns<StoreRow>(),
+            ...protectionColumns<RemoteStoreRow>(),
             { key: 'engine', header: t('col.engine'), text: (r) => list(r.engine), wrap: true },
+            { key: 'remote', header: t('col.remote'), text: (r) => list(r.remote), wrap: true },
             {
                 key: 'users',
                 header: t('col.users'),
@@ -373,8 +388,14 @@ export function definitions(t: Translate, today: string): Lists {
         ],
         filters: [
             { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: kind },
-            ...protectionFilters<StoreRow>(),
+            ...protectionFilters<RemoteStoreRow>(),
             { key: 'engine', label: t('col.engine'), values: (r) => r.engine },
+            {
+                key: 'remote',
+                label: t('col.remote'),
+                values: (r) => (r.remote.length > 0 ? r.remote : [noRemote]),
+                textOf: (v) => (v === noRemote ? t('remote.none') : v),
+            },
         ],
     };
 
@@ -1001,6 +1022,94 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
+    // client networks (D-26): remote access, its gateway, MFA, and what its clients may reach with the highest need there
+    const clientNetworks: ListDefinition<ClientNetworkRow> = {
+        key: 'clientNetworks',
+        title: t('list.clientNetworks'),
+        read: 'clientNetworks',
+        systemsOf: (r) => r.systemIds,
+        rows: clientNetworkRows,
+        sort: 'name',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/client-networks/${r.id}`,
+            },
+            { key: 'trust', header: t('col.trust'), text: (r) => trust(r.trust), sortBy: (r) => trustRank(r.trust) },
+            {
+                key: 'mfa',
+                header: t('col.mfa'),
+                text: (r) => t(r.mfa ? 'value.yes' : 'value.no'),
+                sortBy: (r) => (r.mfa ? 1 : 0),
+            },
+            {
+                key: 'clients',
+                header: t('col.clients'),
+                text: (r) => (r.clients === null ? '' : String(r.clients)),
+                sortBy: (r) => r.clients ?? 0,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            { key: 'pool', header: t('col.pool'), text: (r) => list(r.pool), wrap: true },
+            {
+                key: 'gateway',
+                header: t('col.gateway'),
+                text: (r) => `${r.site} · ${r.segment}`,
+                sortBy: (r) => r.site,
+            },
+            {
+                key: 'reaches',
+                header: t('col.mayReach'),
+                text: (r) => list([...r.reachesSegments, ...r.reachesSystems]),
+                wrap: true,
+            },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            {
+                key: 'highest',
+                header: t('col.highestNeed'),
+                text: (r) => (r.highest ? need(r.highest) : ''),
+                sortBy: (r) => (r.highest ? needRank[r.highest] : 0),
+                sortFirst: 'descending',
+            },
+            { key: 'veryHigh', header: t('col.veryHigh'), text: (r) => list(r.veryHigh), wrap: true },
+            { key: 'provider', header: t('col.provider'), text: (r) => r.provider, sortBy: (r) => r.provider },
+            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            {
+                key: 'state',
+                header: t('field.ClientNetwork.state'),
+                text: (r) => t(`state.ClientNetwork.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'trust', label: t('col.trust'), values: (r) => [r.trust], textOf: trust },
+            {
+                key: 'mfa',
+                label: t('col.mfa'),
+                values: (r) => [r.mfa ? 'yes' : 'no'],
+                textOf: (v) => t(`value.${v}`),
+            },
+            {
+                key: 'highest',
+                label: t('col.highestNeed'),
+                values: (r) => (r.highest ? [r.highest] : []),
+                textOf: need,
+            },
+            { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            {
+                key: 'state',
+                label: t('field.ClientNetwork.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.ClientNetwork.${v}`),
+            },
+        ],
+    };
+
     return {
         systems,
         components,
@@ -1014,5 +1123,6 @@ export function definitions(t: Translate, today: string): Lists {
         sites,
         siteConnections,
         segments,
+        clientNetworks,
     };
 }

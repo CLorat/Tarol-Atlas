@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { component, host, hostId, link, offered, segment, site, siteConnection, system } from './fixture';
+import {
+    clientNetwork,
+    component,
+    host,
+    hostId,
+    link,
+    offered,
+    segment,
+    site,
+    siteConnection,
+    system,
+} from './fixture';
 import { hostRows } from './hosts';
 import type { Snapshot } from './landscape';
-import { linkCrossings, segmentRows, siteConnectionRows, siteRows } from './network';
+import { clientNetworkRows, linkCrossings, remoteAccess, segmentRows, siteConnectionRows, siteRows } from './network';
 
 const on = (c: ReturnType<typeof component>, h: string): ReturnType<typeof component> => ({ ...c, host: hostId(h) });
 const at = (h: ReturnType<typeof host>, s: string): ReturnType<typeof host> => ({ ...h, site: s });
@@ -40,6 +51,7 @@ const snapshot: Snapshot = {
         site('muc', 'Office', { name: 'Munich office' }),
         site('ber', 'Office', { name: 'Berlin office', state: 'Closed' }),
     ],
+    clientNetworks: [],
     segments: [],
     siteConnections: [
         siteConnection('vpn-ham', 'ham', 'fra', { siteName: 'Hamburg warehouse', peerName: 'Frankfurt DC' }),
@@ -137,5 +149,40 @@ describe('segments', () => {
         // from higher trust: reached, but not counted as from lower trust
         expect(rows.get('app')).toMatchObject({ reachedFrom: ['data'], fromLowerTrust: 0, reaches: ['data'] });
         expect(rows.get('dmz')?.hosts).toEqual([]);
+    });
+});
+
+describe('client networks', () => {
+    const inside = (h: ReturnType<typeof host>, x: string): ReturnType<typeof host> => ({ ...h, segment: x });
+    // the WMS's database needs very high confidentiality; admins reach the data segment, the partner the ERP system
+    const s: Snapshot = {
+        ...snapshot,
+        systems: [{ ...system('wms', 'Warehouse'), confidentiality: 'VeryHigh' }, system('erp', 'ERP')],
+        hosts: [inside(host('app-fra'), 'app'), inside(host('db-fra'), 'data'), inside(host('old-muc'), 'app')],
+        segments: [segment('app', 'Internal'), segment('data', 'Restricted')],
+        clientNetworks: [
+            clientNetwork('admins', 'Internal', true, { segments: ['data'] }),
+            clientNetwork('partner', 'Untrusted', false, { systems: ['erp'] }),
+            clientNetwork('gone', 'Untrusted', false, { segments: ['data'] }, { state: 'Retired' }),
+        ],
+    };
+
+    it('may reach the active components in its segments and of its systems, with the highest need there', () => {
+        const rows = new Map(clientNetworkRows(s).map((r) => [r.id, r]));
+        expect(rows.get('admins')).toMatchObject({
+            systems: ['Warehouse'],
+            highest: 'VeryHigh',
+            veryHigh: ['Warehouse/db'],
+        });
+        // the decommissioned component of the ERP is not reached
+        expect(rows.get('partner')).toMatchObject({ systems: ['ERP'], highest: 'Normal', veryHigh: [] });
+        expect(rows.get('gone')).toMatchObject({ systems: [], highest: null });
+    });
+
+    it('names the client networks that may reach a component: who reaches the very-high database from home', () => {
+        const remote = remoteAccess(s);
+        expect(remote.get('db')).toEqual(['admins']);
+        expect(remote.get('erp')).toEqual(['partner']);
+        expect(remote.get('api')).toBeUndefined();
     });
 });

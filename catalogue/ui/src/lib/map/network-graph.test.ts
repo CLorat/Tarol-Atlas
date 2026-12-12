@@ -1,6 +1,6 @@
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { describe, expect, it } from 'vitest';
-import { component, host, hostId, link, offered, segment, system } from '../fixture';
+import { clientNetwork, component, host, hostId, link, offered, segment, system } from '../fixture';
 import type { Snapshot } from '../landscape';
 import { layOut } from './elk-layout';
 import { networkGraph, NO_SEGMENT } from './network-graph';
@@ -45,6 +45,7 @@ const snapshot: Snapshot = {
     ],
     sites: [],
     siteConnections: [],
+    clientNetworks: [],
     segments: [
         segment('data', 'Restricted', { vlan: 130 }),
         segment('app', 'Internal'),
@@ -88,5 +89,42 @@ describe('the network view', () => {
         expect(p.boxes.get('dmz')).toBeDefined();
         expect(p.boxes.get('db-01')).toBeDefined();
         expect(p.paths.get('web-01>app-01')).toMatch(/^M/);
+    });
+});
+
+describe('client networks in the network view', () => {
+    const g = networkGraph({
+        ...snapshot,
+        clientNetworks: [
+            clientNetwork('admins', 'Internal', true, { segments: ['data', 'app'] }),
+            clientNetwork('partner', 'Untrusted', false, { systems: ['shop'] }),
+            clientNetwork('gone', 'Untrusted', false, { segments: ['data'] }, { state: 'Retired' }),
+        ],
+    });
+
+    it('draws each active client network first, an area with one box for its clients', () => {
+        expect(
+            g.systems.slice(0, 2).map((x) => [x.id, x.remote, x.components.map((c) => [c.id, c.kind, c.mfa])]),
+        ).toEqual([
+            ['clients:partner', true, [['partner', null, false]]],
+            ['clients:admins', true, [['admins', null, true]]],
+        ]);
+    });
+
+    it('draws an arrow to each segment it may reach, and to the hosts of each system, marked into higher trust', () => {
+        const from = (n: string) => g.arrows.filter((a) => a.source === n).map((a) => [a.target, a.crossing]);
+        expect(from('admins')).toEqual([
+            ['app', 'level'],
+            ['data', 'up'],
+        ]);
+        // the webshop runs on every host but the cache's
+        expect(from('partner').map(([h]) => h)).toEqual(['app-01', 'app-02', 'db-01', 'scan-01', 'web-01']);
+        expect(from('partner').every(([, c]) => c === 'up' || c === 'level')).toBe(true);
+    });
+
+    it('lays out with ELK, the arrows to a segment ending at its area', async () => {
+        const p = await layOut(g, new ELK());
+        expect(p.boxes.get('clients:admins')).toBeDefined();
+        expect(p.paths.get('admins>data')).toMatch(/^M/);
     });
 });
