@@ -89,18 +89,26 @@ export const framework = (id: string, name: string, majors: [string, string | nu
     majors: majors.map(([version, endOfSupport]) => ({ version, endOfSupport })),
 });
 
-export const system = (id: string, name: string, state: SystemsRow['state'] = 'Live'): SystemsRow => ({
+export const system = (
+    id: string,
+    name: string,
+    state: SystemsRow['state'] = 'Live',
+    more: Partial<SystemsRow> = {},
+): SystemsRow => ({
     id,
     name,
     owner: null,
     confidentiality: 'Normal',
     integrity: 'Normal',
     availability: 'Normal',
+    recoveryTime: null,
+    recoveryPoint: null,
     vendor: null,
     supportBy: [],
     state,
     vendorsMakesSystemsWhere: state !== 'Retired',
     vendorsSupportsWhere: state !== 'Retired',
+    ...more,
 });
 export const account = (
     id: string,

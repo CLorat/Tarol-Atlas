@@ -2,7 +2,7 @@
 // operating system with its major's end of support, and the active components on a host with their systems. Pure
 // functions, unit-tested in hosts.test.ts.
 import type { HostKind, HostState } from './api';
-import { support, type Snapshot, type Support } from './landscape';
+import { componentRows, recoveryRank, support, type Objective, type Snapshot, type Support } from './landscape';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort(byText);
@@ -31,6 +31,13 @@ export interface HostRow {
     /** Their systems, sorted, and their ids (for "Show on map"). */
     readonly systems: readonly string[];
     readonly systemIds: readonly string[];
+    /** The strictest RTO of its active components (D-30): when the host is down, everything on it is; null without one. */
+    readonly rto: HostObjective | null;
+}
+
+/** A host's strictest objective, with the component that needs it (`System/component`). */
+export interface HostObjective extends Objective {
+    readonly component: string;
 }
 
 /** Every host, with its operating system's support on `today` and the active components that run on it. */
@@ -39,8 +46,17 @@ export function hostRows(s: Snapshot, today: string): HostRow[] {
     const frameworks = new Map(s.frameworks.map((f) => [f.id, f]));
     const sites = new Map(s.sites.map((x) => [x.id, x.name]));
     const segments = new Map(s.segments.map((x) => [x.id, x.name]));
+    const rows = componentRows(s);
     return s.hosts.map((h) => {
         const on = s.components.filter((c) => c.host === h.id && c.state === 'Active');
+        // the strictest first; on a tie the component first by its label, so the row is the same on every load
+        const strictest = rows
+            .filter((r) => r.hostId === h.id && r.state === 'Active' && r.recovery.rto !== null)
+            .sort(
+                (a, b) =>
+                    recoveryRank(a.recovery.rto?.objective) - recoveryRank(b.recovery.rto?.objective) ||
+                    byText(`${a.system}/${a.name}`, `${b.system}/${b.name}`),
+            )[0];
         const os = h.operatingSystem ? frameworks.get(h.operatingSystem) : undefined;
         const major = os?.majors.find((m) => m.version === h.osVersion);
         const endOfSupport = major?.endOfSupport ?? null;
@@ -61,6 +77,10 @@ export function hostRows(s: Snapshot, today: string): HostRow[] {
             components: sorted(on.map((c) => `${systems.get(c.system) ?? c.system}/${c.name}`)),
             systems: sorted(on.map((c) => systems.get(c.system) ?? c.system)),
             systemIds: sorted(on.map((c) => c.system)),
+            rto:
+                strictest?.recovery.rto != null
+                    ? { ...strictest.recovery.rto, component: `${strictest.system}/${strictest.name}` }
+                    : null,
         };
     });
 }

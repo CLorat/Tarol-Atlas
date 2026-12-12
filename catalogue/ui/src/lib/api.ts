@@ -687,6 +687,10 @@ export type Purpose = string;
 
 export type PutSystemLive = object;
 
+export type RecoveryObjective = "Minutes15" | "Hour1" | "Hours4" | "Hours8" | "Day1" | "Days3" | "Week1";
+
+export type RecoveryReason = string;
+
 export interface RegisterCertificate {
   subject: CertificateSubject;
   kind: CertificateKind;
@@ -859,6 +863,12 @@ export interface SetInterfaceExposure {
   exposure: Exposure | null;
 }
 
+export interface SetSystemRecoveryObjectives {
+  recoveryTime: RecoveryObjective | null;
+  recoveryPoint: RecoveryObjective | null;
+  recoveryReason: RecoveryReason | null;
+}
+
 export interface SetSystemVendors {
   vendor: IdOfVendor | null;
   supportBy: IdOfVendor[];
@@ -961,6 +971,9 @@ export interface SystemDetails {
   documentation: DocLink[];
   vendor: IdOfVendor | null;
   supportBy: IdOfVendor[];
+  recoveryTime: RecoveryObjective | null;
+  recoveryPoint: RecoveryObjective | null;
+  recoveryReason: RecoveryReason | null;
   state: SoftwareSystemState;
 }
 
@@ -973,6 +986,8 @@ export interface SystemsRow {
   confidentiality: ProtectionNeed;
   integrity: ProtectionNeed;
   availability: ProtectionNeed;
+  recoveryTime: RecoveryObjective | null;
+  recoveryPoint: RecoveryObjective | null;
   vendor: string | null;
   supportBy: string[];
   state: SoftwareSystemState;
@@ -1735,6 +1750,12 @@ export type SetInterfaceExposureCode = "Auth.Forbidden" | "Idempotency.Duplicate
 /** The input of SetInterfaceExposure. */
 export type SetInterfaceExposureInput = { readonly interface: InterfaceId } & SetInterfaceExposure;
 
+/** The codes SetSystemRecoveryObjectives answers with, as the backend declares them (x-tarol-errors). */
+export type SetSystemRecoveryObjectivesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of SetSystemRecoveryObjectives. */
+export type SetSystemRecoveryObjectivesInput = { readonly softwareSystem: SoftwareSystemId } & SetSystemRecoveryObjectives;
+
 /** The codes SetSystemVendors answers with, as the backend declares them (x-tarol-errors). */
 export type SetSystemVendorsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict" | "Vendor.NotFound";
 
@@ -1825,6 +1846,10 @@ export type SystemsQuery = {
   readonly integrity?: "Normal" | "High" | "VeryHigh" | undefined;
   /** Equal to the row's availability; absent: any */
   readonly availability?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's recovery_time; absent: any */
+  readonly recoveryTime?: "Minutes15" | "Hour1" | "Hours4" | "Hours8" | "Day1" | "Days3" | "Week1" | undefined;
+  /** Equal to the row's recovery_point; absent: any */
+  readonly recoveryPoint?: "Minutes15" | "Hour1" | "Hours4" | "Hours8" | "Day1" | "Days3" | "Week1" | undefined;
   /** Equal to the row's vendor; absent: any */
   readonly vendor?: string | undefined;
   /** A value (repeat the key for more) in the row's support_by; absent: any */
@@ -1962,6 +1987,7 @@ export const shapes = {
     LinkKind: ["Calls", "Reads", "Writes", "ReadsWrites", "Mounts", "Publishes", "Consumes"],
     LinkState: ["New", "Active", "Removed"],
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
+    RecoveryObjective: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
     Renewal: ["Manual", "Automatic"],
     SegmentState: ["Active", "Retired"],
     SiteConnectionKind: ["SiteToSiteVpn", "Mpls", "LeasedLine", "CloudInterconnect"],
@@ -3480,6 +3506,31 @@ export const shapes = {
         exposure: {
           type: "enum",
           enum: "Exposure",
+          nullable: true,
+        },
+      },
+    },
+    setSystemRecoveryObjectives: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        recoveryTime: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+        recoveryPoint: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+        recoveryReason: {
+          type: "text",
           nullable: true,
         },
       },
@@ -5186,6 +5237,20 @@ export const shapes = {
             id: "Vendor",
           },
         },
+        recoveryTime: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+        recoveryPoint: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+        recoveryReason: {
+          type: "text",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "SoftwareSystemState",
@@ -5217,6 +5282,16 @@ export const shapes = {
         availability: {
           type: "enum",
           enum: "ProtectionNeed",
+        },
+        recoveryTime: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+        recoveryPoint: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
         },
         vendor: {
           type: "uuid",
@@ -5261,6 +5336,16 @@ export const shapes = {
         availability: {
           type: "enum",
           values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        recoveryTime: {
+          type: "enum",
+          values: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
+          optional: true,
+        },
+        recoveryPoint: {
+          type: "enum",
+          values: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
           optional: true,
         },
         vendor: {
@@ -5740,6 +5825,8 @@ export const requests = {
   setEndOfSupport: ({ framework, ...body }: SetEndOfSupportInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/set-end-of-support`, body }),
   /** POST /api/interfaces/{interface}/set-interface-exposure */
   setInterfaceExposure: ({ interface: interface_, ...body }: SetInterfaceExposureInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/set-interface-exposure`, body }),
+  /** POST /api/software-systems/{softwareSystem}/set-system-recovery-objectives */
+  setSystemRecoveryObjectives: ({ softwareSystem, ...body }: SetSystemRecoveryObjectivesInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-recovery-objectives`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
   setSystemVendors: ({ softwareSystem, ...body }: SetSystemVendorsInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-vendors`, body }),
   /** POST /api/vendors/{vendor}/set-vendor-certifications */
@@ -6056,6 +6143,9 @@ export const rules = {
   setEndOfSupport: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
   },
+  setSystemRecoveryObjectives: {
+    "recoveryReason": [{"rule":"Length","code":"Length","min":1,"max":500}],
+  },
   setSystemVendors: {
     "supportBy": [{"rule":"Required","code":"Required"}],
   },
@@ -6175,6 +6265,7 @@ export const errors = {
   setDataProcessingAgreement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setEndOfSupport: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Framework.UnknownMajor", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setInterfaceExposure: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
+  setSystemRecoveryObjectives: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
   setVendorCertifications: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setVendorContract: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
@@ -6421,6 +6512,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/interfaces/{interface}/set-interface-exposure */
       setInterfaceExposure: (input: SetInterfaceExposureInput, options?: ChangeOptions): Promise<Result<undefined, SetInterfaceExposureCode>> =>
         client.change(requests.setInterfaceExposure(input), options) as Promise<Result<undefined, SetInterfaceExposureCode>>,
+      /** POST /api/software-systems/{softwareSystem}/set-system-recovery-objectives */
+      setSystemRecoveryObjectives: (input: SetSystemRecoveryObjectivesInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemRecoveryObjectivesCode>> =>
+        client.change(requests.setSystemRecoveryObjectives(input), options) as Promise<Result<undefined, SetSystemRecoveryObjectivesCode>>,
       /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
       setSystemVendors: (input: SetSystemVendorsInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemVendorsCode>> =>
         client.change(requests.setSystemVendors(input), options) as Promise<Result<undefined, SetSystemVendorsCode>>,

@@ -110,6 +110,13 @@ export const screens = [
         label: "command.SetSystemVendors",
         aggregate: "SoftwareSystem",
         kind: "change"
+      },
+      {
+        operation: "SetSystemRecoveryObjectives",
+        request: "setSystemRecoveryObjectives",
+        label: "command.SetSystemRecoveryObjectives",
+        aggregate: "SoftwareSystem",
+        kind: "change"
       }
     ],
     roles: [
@@ -1571,6 +1578,8 @@ export const reads = {
       "confidentiality",
       "integrity",
       "availability",
+      "recoveryTime",
+      "recoveryPoint",
       "vendor",
       "vendorName",
       "supportBy",

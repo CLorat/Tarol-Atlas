@@ -51,6 +51,14 @@ public partial class SoftwareSystem
         SupportBy = e.SupportBy;
     }
 
+    public sealed record RecoveryObjectivesSet(Option<RecoveryObjective> RecoveryTime, Option<RecoveryObjective> RecoveryPoint, Option<RecoveryReason> RecoveryReason) : Event;
+    private void On(RecoveryObjectivesSet e)
+    {
+        RecoveryTime = e.RecoveryTime;
+        RecoveryPoint = e.RecoveryPoint;
+        RecoveryReason = e.RecoveryReason;
+    }
+
     public sealed record DocumentationUnlinked(Url Url) : Event;
     private void On(DocumentationUnlinked e) => Documentation = [.. Documentation.Where(d => !(d.Url == e.Url))];
 }

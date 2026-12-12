@@ -61,6 +61,8 @@ describe('systems', () => {
                 confidentiality: 'High',
                 integrity: 'High',
                 availability: 'VeryHigh',
+                rto: null,
+                rpo: null,
                 state: 'Live',
                 components: 2,
                 frameworks: ['.NET 8', 'PostgreSQL 16'],
@@ -72,6 +74,8 @@ describe('systems', () => {
                 confidentiality: 'Normal',
                 integrity: 'VeryHigh',
                 availability: 'High',
+                rto: null,
+                rpo: null,
                 state: 'Live',
                 components: 2,
                 frameworks: ['.NET 6'],
@@ -228,5 +232,74 @@ describe('protection needs along chains of links (D-11)', () => {
         const cyclic = { ...chain, links: [...chain.links, link('b2', 'a1', 'Calls')] };
         expect(of(cyclic, 'a1').availability.need).toBe('VeryHigh');
         expect(of(cyclic, 'b2').servedSystems).toEqual(['Backend', 'Shop']);
+    });
+});
+
+describe('recovery objectives along chains of links (D-30)', () => {
+    // Shop (RTO 1 h, RPO 4 h) -> Backend's service -> Backend's database; Backend itself: RTO 1 day, RPO 15 min
+    const chain: Snapshot = {
+        interfaces: [],
+        accounts: [],
+        certificates: [],
+        vendors: [],
+        sites: [],
+        siteConnections: [],
+        clientNetworks: [],
+        segments: [],
+        hosts: [],
+        systems: [
+            system('a', 'Shop', 'Live', { recoveryTime: 'Hour1', recoveryPoint: 'Hours4' }),
+            system('b', 'Backend', 'Live', { recoveryTime: 'Day1', recoveryPoint: 'Minutes15' }),
+            system('c', 'Reporting'),
+        ],
+        components: [
+            component('a1', 'a', 'Webapp'),
+            component('b1', 'b', 'Service'),
+            component('b2', 'b', 'Database'),
+            component('c1', 'c', 'Service'),
+        ],
+        frameworks: [],
+        links: [link('a1', 'b1', 'Calls'), link('b1', 'b2', 'ReadsWrites')],
+    };
+    const of = (s: Snapshot, id: string) => componentRows(s).find((r) => r.id === id)!.recovery;
+
+    it('gives a shared database the strictest objective of every system that uses it, and names that system', () => {
+        expect(of(chain, 'b2')).toEqual({
+            rto: { objective: 'Hour1', systemId: 'a', system: 'Shop', own: false },
+            rpo: { objective: 'Minutes15', systemId: 'b', system: 'Backend', own: true },
+        });
+    });
+
+    it('keeps its own system on a tie, and has none where no system agreed one', () => {
+        const tied: Snapshot = {
+            ...chain,
+            systems: chain.systems.map((x) => (x.id === 'b' ? { ...x, recoveryTime: 'Hour1' as const } : x)),
+        };
+        expect(of(tied, 'b2').rto).toEqual({ objective: 'Hour1', systemId: 'b', system: 'Backend', own: true });
+        expect(of(chain, 'c1')).toEqual({ rto: null, rpo: null });
+    });
+
+    it('passes nothing over a removed link or from a decommissioned user', () => {
+        const removed = { ...chain, links: [link('a1', 'b1', 'Calls', 'Removed'), link('b1', 'b2', 'ReadsWrites')] };
+        expect(of(removed, 'b2').rto?.objective).toBe('Day1');
+        const gone: Snapshot = {
+            ...chain,
+            components: chain.components.map((c) => (c.id === 'a1' ? { ...c, state: 'Decommissioned' as const } : c)),
+        };
+        expect(of(gone, 'b2').rto?.objective).toBe('Day1');
+    });
+
+    it('ends on a cycle', () => {
+        const cyclic = { ...chain, links: [...chain.links, link('b2', 'a1', 'Calls')] };
+        expect(of(cyclic, 'a1').rpo).toEqual({ objective: 'Minutes15', systemId: 'b', system: 'Backend', own: false });
+        expect(of(cyclic, 'b2').rto?.objective).toBe('Hour1');
+    });
+
+    it('lists the objectives on the systems', () => {
+        expect(systemRows(chain).map((r) => [r.name, r.rto, r.rpo])).toEqual([
+            ['Shop', 'Hour1', 'Hours4'],
+            ['Backend', 'Day1', 'Minutes15'],
+            ['Reporting', null, null],
+        ]);
     });
 });
