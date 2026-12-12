@@ -32,7 +32,7 @@ export interface HostRow {
     /** Their systems, sorted, and their ids (for "Show on map"). */
     readonly systems: readonly string[];
     readonly systemIds: readonly string[];
-    /** Its patch window (D-31): its name, empty when none is agreed, its id, and the window's next coming at `now`. */
+    /** Its patch window (D-32): its name, empty when none is agreed, its id, and the window's next coming at `now`. */
     readonly patchWindow: string;
     readonly patchWindowId: string | null;
     readonly nextPatch: Occurrence | null;

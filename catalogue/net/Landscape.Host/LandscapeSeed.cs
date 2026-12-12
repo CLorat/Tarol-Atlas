@@ -114,7 +114,7 @@ public static class LandscapeSeed
                 Text(x, "description", v => V(Description.Create(v)))), name);
         }
 
-        // patch windows (D-31) before the hosts patched in them
+        // patch windows (D-32) before the hosts patched in them
         var windows = new Dictionary<string, Id<MaintenanceWindow>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("maintenance-windows").EnumerateArray())
         {

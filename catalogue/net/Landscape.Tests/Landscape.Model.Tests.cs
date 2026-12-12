@@ -1461,7 +1461,7 @@ public sealed class LandscapeModelTests
         Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
     }
 
-    /// <summary>A weekly window comes every week; a monthly or quarterly one counts from a weekday of the month (D-31).</summary>
+    /// <summary>A weekly window comes every week; a monthly or quarterly one counts from a weekday of the month (D-32).</summary>
     [Fact]
     public async Task PatchWindowScheduleIsReadable()
     {
@@ -1480,7 +1480,7 @@ public sealed class LandscapeModelTests
         Assert.Equal(4, added4.OffsetDays.GetValueOrThrow().Value);
     }
 
-    /// <summary>A host is patched in one window; it moves, and it can have none (D-31).</summary>
+    /// <summary>A host is patched in one window; it moves, and it can have none (D-32).</summary>
     [Fact]
     public async Task HostIsPatchedInAWindow()
     {
@@ -1504,7 +1504,7 @@ public sealed class LandscapeModelTests
         Assert.Empty(outcome7.Events);
     }
 
-    /// <summary>A retired window gets no host (D-31).</summary>
+    /// <summary>A retired window gets no host (D-32).</summary>
     [Fact]
     public async Task NoHostInARetiredWindow()
     {
@@ -1525,7 +1525,7 @@ public sealed class LandscapeModelTests
         Assert.Equal(HostErrors.WindowRetired, Assert.IsType<Error>(violation4).Code);
     }
 
-    /// <summary>A window is not retired while an active host is in it; then it is frozen and its name is free again (D-31, D-13).</summary>
+    /// <summary>A window is not retired while an active host is in it; then it is frozen and its name is free again (D-32, D-13).</summary>
     [Fact]
     public async Task ActiveHostKeepsPatchWindow()
     {

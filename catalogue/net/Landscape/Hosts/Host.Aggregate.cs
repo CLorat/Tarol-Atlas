@@ -21,7 +21,7 @@ public partial class Host : AggregateRoot<Host>
     public Option<Id<Site>> Site { get; private set; }
     /// <summary>The segment it sits in (D-25): at most one; none where it isn't known.</summary>
     public Option<Id<Segment>> Segment { get; private set; }
-    /// <summary>The patch window it is patched and restarted in (D-31): at most one; none where it isn't agreed.</summary>
+    /// <summary>The patch window it is patched and restarted in (D-32): at most one; none where it isn't agreed.</summary>
     public Option<Id<MaintenanceWindow>> PatchWindow { get; private set; }
     public HostState State { get; private set; }
 
@@ -96,7 +96,7 @@ public partial class Host : AggregateRoot<Host>
         return Raise(new SegmentAssigned(default));
     }
 
-    /// <summary>The patch window it is patched in from now on, not a retired one (D-31); the same window again is recorded again.</summary>
+    /// <summary>The patch window it is patched in from now on, not a retired one (D-32); the same window again is recorded again.</summary>
     public Result AssignHostPatchWindow(Id<MaintenanceWindow> patchWindow, MaintenanceWindow maintenanceWindow)
     {
         if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { choose } from './filters';
 
-// Patch windows (D-31) on the seeded example landscape: "Tuesday night" (weekly; web, app, int, wms-ham), "After Patch
+// Patch windows (D-32) on the seeded example landscape: "Tuesday night" (weekly; web, app, int, wms-ham), "After Patch
 // Tuesday" (the Saturday after the second Tuesday; db, sql, win, ora, nas) and "Quarterly Saturday" (erp, arch and the
 // decommissioned intranet-01). The CRM runs on win-fra1-01 and sql-fra1-01, both after Patch Tuesday. The dates depend on
 // the day the tests run, so they are checked by their form. The tests run in order on one server; what one changes it
@@ -94,7 +94,7 @@ test("a host's window is chosen among the active windows, and a window with host
     await page.getByRole('link', { name: 'sql-fra1-01', exact: true }).click();
     await assign('After Patch Tuesday · Monthly · Europe/Berlin');
 
-    // a window with active hosts is not retired (D-31)
+    // a window with active hosts is not retired (D-32)
     await page.goto('/#/patch-windows');
     await page.getByRole('link', { name: 'Quarterly Saturday', exact: true }).click();
     await page.getByRole('button', { name: 'Actions' }).click();

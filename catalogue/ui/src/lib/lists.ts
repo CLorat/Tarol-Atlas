@@ -100,7 +100,7 @@ export interface LinkRow extends LinksRow {
     readonly crossing: LinkCrossing | undefined;
 }
 
-/** A system with the patch windows of its hosts (D-31). */
+/** A system with the patch windows of its hosts (D-32). */
 export type SystemListRow = SystemRow & { readonly windows: SystemWindows };
 
 /** The lists. */
@@ -207,7 +207,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         },
     ];
     const kind = (k: string): string => t(`enum.ComponentKind.${k}`);
-    // a window's coming on its wall clock: `2026-12-15 22:00–02:00`, marked while it runs (D-31)
+    // a window's coming on its wall clock: `2026-12-15 22:00–02:00`, marked while it runs (D-32)
     const occurrenceText = (o: Occurrence | null): string => {
         if (!o) return '';
         const span = `${o.start}–${o.end.slice(o.start.slice(0, 10) === o.end.slice(0, 10) ? 11 : 0)}`;
@@ -291,7 +291,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             needColumn<SystemListRow>('availability', t('col.availability'), (r) => r.availability),
             objectiveColumn<SystemListRow>('rto', t('col.rto'), (r) => r.rto),
             objectiveColumn<SystemListRow>('rpo', t('col.rpo'), (r) => r.rpo),
-            // every host it runs on is patched in one window (D-31): shown, not reported (D-22)
+            // every host it runs on is patched in one window (D-32): shown, not reported (D-22)
             {
                 key: 'oneWindow',
                 header: t('col.oneWindow'),
@@ -1402,7 +1402,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
-    // patch windows (D-31): when each comes next, its hosts and what goes down in it
+    // patch windows (D-32): when each comes next, its hosts and what goes down in it
     const frequency = (v: string): string => t(`enum.WindowFrequency.${v}`);
     const patchWindows: ListDefinition<WindowRow> = {
         key: 'patchWindows',

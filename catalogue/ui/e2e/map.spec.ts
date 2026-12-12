@@ -117,7 +117,7 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Patch windows',
         'Accounts',
         'Certificates',
-        // the app's own patch window pages (D-31) after the model's screens
+        // the app's own patch window pages (D-32) after the model's screens
         'What goes down',
         'Upcoming windows',
     ]);

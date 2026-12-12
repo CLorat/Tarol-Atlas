@@ -246,7 +246,7 @@
             }))}
     />
 {/snippet}
-<!-- a host's patch window, named with its schedule's frequency and time zone; only active windows (D-31) -->
+<!-- a host's patch window, named with its schedule's frequency and time zone; only active windows (D-32) -->
 {#snippet patchWindowPicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
     <ChoicePicker
         {form}
@@ -279,7 +279,7 @@
         'openings',
         lists.openings.title,
     )}{/snippet}
-<!-- what goes down in a patch window and the coming windows (D-31) join the Operations group after the model's screens -->
+<!-- what goes down in a patch window and the coming windows (D-32) join the Operations group after the model's screens -->
 {#snippet operationsNav()}{@render entry('/patch-impact', 'impact', lists.patchImpact.title)}{@render entry(
         '/patch-calendar',
         'calendar',

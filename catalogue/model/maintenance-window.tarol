@@ -11,7 +11,7 @@ value DayOffset: Int (range 1..27) en "Days after" de "Tage danach"
 /// An IANA time zone: `Europe/Berlin`, `UTC`.
 value TimeZoneName: String (length 1..64, pattern "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$") en "Time zone" de "Zeitzone"
 
-/// How often a window comes (D-31). Quarterly: in January, April, July and October.
+/// How often a window comes (D-32). Quarterly: in January, April, July and October.
 enum WindowFrequency:
   Weekly en "Weekly" de "Wöchentlich",
   Monthly en "Monthly" de "Monatlich",
@@ -34,7 +34,7 @@ enum MonthWeek:
   Fourth en "Fourth" de "Vierter",
   Last en "Last" de "Letzter"
 
-/// A recurring maintenance (patch) window (D-31): when the hosts assigned to it may be patched and restarted. Its schedule is
+/// A recurring maintenance (patch) window (D-32): when the hosts assigned to it may be patched and restarted. Its schedule is
 /// readable fields, not a cron text, so lists sort and filter it: every Tuesday 22:00 for 4 h; the Saturday after the second
 /// Tuesday (the second Tuesday, 4 days after) 06:00 for 4 h; the first Saturday of each quarter. A host names its window.
 aggregate MaintenanceWindow {
@@ -139,7 +139,7 @@ command ChangeMaintenanceWindow on MaintenanceWindow {
   emits Changed from input
 }
 
-/// The window is given up, once no active host is patched in it (D-31; counted in the Hosts list, like RetireSegment's).
+/// The window is given up, once no active host is patched in it (D-32; counted in the Hosts list, like RetireSegment's).
 command RetireMaintenanceWindow on MaintenanceWindow {
   label en "Retire patch window" de "Patch-Fenster ablösen"
   transitions Active -> Retired

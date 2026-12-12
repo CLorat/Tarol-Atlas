@@ -1,4 +1,4 @@
-// Patch windows (D-31): when each comes next, what goes down in it and what that takes with it along the links, and the
+// Patch windows (D-32): when each comes next, what goes down in it and what that takes with it along the links, and the
 // windows of the coming weeks. Computed over the snapshot like the other lists (landscape.ts says why). Pure functions,
 // unit-tested in windows.test.ts.
 import type { MaintenanceWindowsRow, MonthWeek, RecoveryObjective, Weekday } from './api';
@@ -284,7 +284,7 @@ export function upcomingRows(s: Snapshot, now: Date, days = 28): UpcomingRow[] {
 }
 
 /**
- * A system's patch windows (D-31): the windows of the active hosts its active components run on. `single` names the one
+ * A system's patch windows (D-32): the windows of the active hosts its active components run on. `single` names the one
  * window when every such host is in it (a failure of the window takes all of them down together); null otherwise, or
  * when a host has none.
  */

@@ -22,7 +22,7 @@ const quarterly = maintenanceWindow('q', {
     hours: 8,
 });
 
-describe('a window on its wall clock (D-31)', () => {
+describe('a window on its wall clock (D-32)', () => {
     it("reads the time zone's wall clock, and none for an unknown zone", () => {
         expect(wallClock(now, 'Europe/Berlin')?.toISOString()).toBe('2026-12-12T09:00:00.000Z');
         expect(wallClock(now, 'America/New_York')?.toISOString()).toBe('2026-12-12T03:00:00.000Z');
@@ -65,7 +65,7 @@ describe('a window on its wall clock (D-31)', () => {
     });
 });
 
-describe('what goes down in a window (D-31)', () => {
+describe('what goes down in a window (D-32)', () => {
     // shop-web (Webshop) on web-01 calls crm-api (CRM) on app-01, which reads crm-db on db-01; reporting on db-01 too
     const on = (c: ReturnType<typeof component>, h: string) => ({ ...c, host: hostId(h) });
     const snapshot: Snapshot = {

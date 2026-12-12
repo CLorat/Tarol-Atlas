@@ -312,7 +312,7 @@ small and documented until they are released; 26–29 wait for a release (M3) an
    in an upcast.
 9. **Two optionals can't be compared.** `skip when exposure == input.exposure` with both `Exposure?` is "compare an optional
    value with null" [verified]. Suggestion: allow `==` between two optionals of one type (equal when both are none).
-10. **No recurring schedule, no time zone.** A patch window (catalogue D-31) recurs: every Tuesday 22:00 for 4 h, or the
+11. **No recurring schedule, no time zone.** A patch window (catalogue D-32) recurs: every Tuesday 22:00 for 4 h, or the
     Saturday after the second Tuesday of a month, in `Europe/Berlin`. The model holds it as plain fields (frequency, weekday,
     week of the month, days after, start as a `HH:MM` text, hours, an IANA zone as a pattern-checked text), and the browser
     computes the next coming on the zone's wall clock (`catalogue/ui/src/lib/windows.ts`): a list can't carry it, nor sort or

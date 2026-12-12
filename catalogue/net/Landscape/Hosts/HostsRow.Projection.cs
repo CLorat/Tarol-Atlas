@@ -5,7 +5,7 @@ namespace Landscape;
 /// Every host, with its operating system and the number of active components on it (a rollup of the Components list).
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
 /// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
-/// Version 4: its patch window and the window's name (D-31); RetireMaintenanceWindow counts a window's active hosts here.
+/// Version 4: its patch window and the window's name (D-32); RetireMaintenanceWindow counts a window's active hosts here.
 /// </summary>
 [Projection("hosts", Version = 4)]
 public sealed partial record HostsRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? OperatingSystem, string? OsVersion, string? Owner, Guid? Site, Guid? Segment, Guid? PatchWindow, HostState State)
@@ -56,7 +56,7 @@ public enum HostsSort { Name }
 /// Every host, with its operating system and the number of active components on it (a rollup of the Components list).
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
 /// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
-/// Version 4: its patch window and the window's name (D-31); RetireMaintenanceWindow counts a window's active hosts here.
+/// Version 4: its patch window and the window's name (D-32); RetireMaintenanceWindow counts a window's active hosts here.
 /// </summary>
 [Endpoint("GET /api/hosts")]
 public sealed record Hosts(HostKind? Kind, Guid? OperatingSystem, Guid? Site, Guid? Segment, Guid? PatchWindow, HostState? State, HostsSort Sort = HostsSort.Name) : IQuery<HostsRow>;

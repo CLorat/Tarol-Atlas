@@ -15,12 +15,12 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Account** (D-15) | name (unique), kind (service, API), system?, directory?, owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
 | **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
 | **Vendor** (D-17) | name (unique), roles, owner?, contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
-| **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description?, site? (D-24), segment? (D-25), patch window? (D-31) | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost; AssignHostSite, ClearHostSite, AssignHostSegment, ClearHostSegment |
+| **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description?, site? (D-24), segment? (D-25), patch window? (D-32) | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost; AssignHostSite, ClearHostSite, AssignHostSegment, ClearHostSegment |
 | **Site** (D-24) | name (unique, released when closed), kind (data centre, office, cloud region), location?, provider? (a vendor), owner?, description? | Active → Closed (frozen), once no active host is at it | Open, Rename, Change, Close |
 | **SiteConnection** (D-24) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
 | **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
-| **MaintenanceWindow** (D-31, shown as "Patch window") | name (unique, released when retired), frequency (weekly, monthly, quarterly), weekday, week of the month?, days after?, start, hours, time zone, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostPatchWindow, ClearHostPatchWindow |
+| **MaintenanceWindow** (D-32, shown as "Patch window") | name (unique, released when retired), frequency (weekly, monthly, quarterly), weekday, week of the month?, days after?, start, hours, time zone, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostPatchWindow, ClearHostPatchWindow |
 
 A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
 vendor (`SetComponentVendor`) and its host (`AssignComponentHost`, `ClearComponentHost`), a host its site (`AssignHostSite`,
@@ -398,7 +398,7 @@ Tests: `SystemHasRecoveryObjectives`, `RetiredSystemKeepsRecoveryObjectives`; th
 was reversed **[verified]**. The seed gives every live system objectives, from 1 h (Webshop, CRM, Integration Platform) to
 1 week (Reporting); the retired intranet has none. Backups, a DR site and redundancy are the next steps of E-26.
 
-**D-31 Patch windows are their own item; a host is patched in at most one** (owner, 2026-12-12, ADR-006 §2.6 E-26/E-27,
+**D-32 Patch windows are their own item; a host is patched in at most one** (owner, 2026-12-12, ADR-006 §2.6 E-26/E-27,
 P-11: "… start with RTO/RPO. Patch windows, I guess."). The questions: "what goes down in window X?", "which critical systems
 have all their hosts in one window?", "when is the next window?".
 * **A maintenance (patch) window** (`MaintenanceWindow`, shown as "Patch window"): a name (unique, case ignored, given up when
@@ -413,7 +413,7 @@ have all their hosts in one window?", "when is the next window?".
 * **A host is patched in at most one window**: `AssignHostPatchWindow` (not a retired window, `Host.WindowRetired`) and
   `ClearHostPatchWindow`, two commands for D-23's reason. The Hosts list (version 4) carries the window and its name.
 * **The next coming** is computed in the browser (`ui/src/lib/windows.ts`) on the window's wall clock: the language has no
-  recurring schedule and no time zones (upstream Tarol-Language 10 below). A window that spans a change of daylight saving time
+  recurring schedule and no time zones (upstream Tarol-Language 11). A window that spans a change of daylight saving time
   is taken as its hours on the wall clock. Shown as `2026-12-15 22:00–2026-12-16 02:00`, "(running)" while it runs.
 * **Pages and columns** (no findings, D-22):
   * Patch windows (Operations): schedule, time zone, next window, hosts, the systems down in it, the systems that need them,
@@ -441,7 +441,7 @@ component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks
 
 **Screens (steps 4j, 4k; Tarol-Language D-43 … D-45, D-49).** The screens are grouped in the navigation: Landscape (systems,
 components, frameworks, and the app's databases and shares through ScreenApp's `navGroups`), Operations (hosts, patch windows, accounts,
-certificates, and the app's What goes down and Upcoming windows pages; D-31), Network (sites, site connections, segments, remote access, and the app's Exposed and Required openings pages; D-24 … D-28), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
+certificates, and the app's What goes down and Upcoming windows pages; D-32), Network (sites, site connections, segments, remote access, and the app's Exposed and Required openings pages; D-24 … D-28), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
 rules (the active links) and the certificates in use; the three lists are computed pages, and ListScreen shows the model's
 tabs over their rows. Related lists on the generated details: a component's interfaces, what it needs, what needs it and
 its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a vendor makes or

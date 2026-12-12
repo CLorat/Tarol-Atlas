@@ -255,7 +255,7 @@ export const clientNetwork = (
     state: 'Active',
     ...more,
 });
-/** A patch window (D-31): weekly by default. */
+/** A patch window (D-32): weekly by default. */
 export const maintenanceWindow = (id: string, more: Partial<MaintenanceWindowsRow> = {}): MaintenanceWindowsRow => ({
     id,
     name: id,

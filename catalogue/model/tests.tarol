@@ -702,7 +702,7 @@ test RetiredSystemKeepsRecoveryObjectives {
   then error SoftwareSystem.SystemRetired
 }
 
-/// A weekly window comes every week; a monthly or quarterly one counts from a weekday of the month (D-31).
+/// A weekly window comes every week; a monthly or quarterly one counts from a weekday of the month (D-32).
 test PatchWindowScheduleIsReadable {
   when AddMaintenanceWindow { name <- "Tuesday night" frequency <- Weekly weekday <- Tuesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik
   then emits MaintenanceWindow.Added { hours <- 4 }
@@ -714,7 +714,7 @@ test PatchWindowScheduleIsReadable {
   then emits MaintenanceWindow.Added { offsetDays <- 4 }
 }
 
-/// A host is patched in one window; it moves, and it can have none (D-31).
+/// A host is patched in one window; it moves, and it can have none (D-32).
 test HostIsPatchedInAWindow {
   given AddMaintenanceWindow { name <- "Tuesday night" frequency <- Weekly weekday <- Tuesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik -> tue
   given AddMaintenanceWindow { name <- "Quarterly" frequency <- Quarterly weekday <- Saturday week <- First start <- "06:00" hours <- 8 timeZone <- "Europe/Berlin" } by erik -> q
@@ -729,7 +729,7 @@ test HostIsPatchedInAWindow {
   then emits nothing
 }
 
-/// A retired window gets no host (D-31).
+/// A retired window gets no host (D-32).
 test NoHostInARetiredWindow {
   given AddMaintenanceWindow { name <- "Old window" frequency <- Weekly weekday <- Sunday start <- "02:00" hours <- 2 timeZone <- "UTC" } by erik -> old
   given RetireMaintenanceWindow on old by erik
@@ -738,7 +738,7 @@ test NoHostInARetiredWindow {
   then error Host.WindowRetired
 }
 
-/// A window is not retired while an active host is in it; then it is frozen and its name is free again (D-31, D-13).
+/// A window is not retired while an active host is in it; then it is frozen and its name is free again (D-32, D-13).
 test ActiveHostKeepsPatchWindow {
   given AddMaintenanceWindow { name <- "Tuesday night" frequency <- Weekly weekday <- Tuesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik -> tue
   given AddMaintenanceWindow { name <- "Wednesday night" frequency <- Weekly weekday <- Wednesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik -> wed

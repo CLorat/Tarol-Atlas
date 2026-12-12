@@ -2,7 +2,7 @@
 namespace Landscape;
 
 /// <summary>
-/// A recurring maintenance (patch) window (D-31): when the hosts assigned to it may be patched and restarted. Its schedule is
+/// A recurring maintenance (patch) window (D-32): when the hosts assigned to it may be patched and restarted. Its schedule is
 /// readable fields, not a cron text, so lists sort and filter it: every Tuesday 22:00 for 4 h; the Saturday after the second
 /// Tuesday (the second Tuesday, 4 days after) 06:00 for 4 h; the first Saturday of each quarter. A host names its window.
 /// </summary>
@@ -51,7 +51,7 @@ public partial class MaintenanceWindow : AggregateRoot<MaintenanceWindow>
         return Raise(new Changed(frequency, weekday, week.ToOption(), offsetDays, start, hours, timeZone, owner, description));
     }
 
-    /// <summary>The window is given up, once no active host is patched in it (D-31; counted in the Hosts list, like RetireSegment's).</summary>
+    /// <summary>The window is given up, once no active host is patched in it (D-32; counted in the Hosts list, like RetireSegment's).</summary>
     public Result RetireMaintenanceWindow(long hostsCount)
     {
         if (State is MaintenanceWindowState.Retired) return Error.Conflict(MaintenanceWindowErrors.WindowRetired);
