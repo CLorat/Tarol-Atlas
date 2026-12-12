@@ -110,6 +110,14 @@ memory for now (O-9). Steps M1 … M7 follow, one PR each.
 | M7 One site (`deploy/staging/Caddyfile`, `deploy.yml`): `atlas.lorat.eu` serves the catalogue, the Atlas server moves to `legacy.atlas.lorat.eu` (O-1), `catalogue.atlas.lorat.eu` redirects there (308, path and query kept, no password asked for the redirect); the deploy's health check follows the names and checks the redirect. The images (O-10): the catalogue is published as `tarol-atlas:sha-…` and `:main`, the Atlas server in the same package as `tarol-atlas:legacy-sha-…` and `:legacy-main`, because GHCR refused a new package `tarol-atlas-legacy` ("denied", the first try reverted) | done: the Caddyfile run with Caddy 2.10.2 against two stub apps answers 200 with the password, 401 without, 308 from the old name **[verified]**; the health-check script, run against it, passes, and fails against main's Caddyfile, with a 301 redirect and with legacy unlocked **[verified]**; the first deploy failed its health check (the domain still answered with Atlas, legacy not at all): Caddy reads its Caddyfile only at start and `deploy.sh` never restarted it, so it now recreates Caddy when the Caddyfile changed (tested with a stub `docker`: first run, unchanged, changed) **[verified]**; the site kept the old names meanwhile; the next deploy recreated Caddy and passed: the catalogue 200 at the domain, legacy 200 once its certificate was there, 401 without the password, 308 from the old name **[verified]**. The images' new tags: CI and the deploy after the merge **[unverified]** until then |
 tarol-components layout, elkjs and dagre on the seed and on 300 components, and their bundle sizes **[verified]**.
 
+## Features (2026-12)
+
+One feature at a time, each in one or two PRs into `main`; every merge deploys to the test site.
+
+| Feature | Status |
+|---|---|
+| **Hosts** (D-23 in `catalogue/docs/model.md`): the machine or VM a component runs on, its own aggregate (unique name, kind, operating system as a framework and major, owner, description, Active → Decommissioned, frozen); a component runs on at most one host (`AssignComponentHost`, `ClearComponentHost`); decommissioning a host with active components is refused (`Host.ComponentsOnHost`, as D-21), not reported (D-22) | step 1, model and backend: 7 model tests (57 .NET tests in all), each new guard and the name's release failed once when reversed or removed **[verified]**; the seed's 11 hosts (one decommissioned) with 28 of 29 components on them, served by the running host **[verified]**; the generated Hosts list and host page with its components work unchanged **[verified, screenshot]**; `pnpm verify` and 35 Playwright tests pass **[verified]**. Step 2 (the UI: Hosts list with filters, query bar and CSV, host column and filter on Components, choosing a host on a component) follows |
+
 ## Known gaps
 
 * **Not built (by the brief, designed as extension points in `docs/extensions.md`):** live status (GLPI, Prometheus,
