@@ -19,6 +19,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Site** (D-24) | name (unique, released when closed), kind (data centre, office, cloud region), location?, provider? (a vendor), owner?, description? | Active → Closed (frozen), once no active host is at it | Open, Rename, Change, Close |
 | **SiteConnection** (D-24) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
+| **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
 
 A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
 vendor (`SetComponentVendor`) and its host (`AssignComponentHost`, `ClearComponentHost`), a host its site (`AssignHostSite`,
@@ -307,6 +308,29 @@ each guard, the frozen state, the name's release and the CIDR pattern failed the
 has six segments: FRA DMZ (110), FRA Application (120, internal), FRA Database (130, restricted), FRA Management (199,
 restricted, empty), HAM Warehouse LAN (20) and MUC Office LAN (30, with an IPv6 range); every host is in one.
 
+**D-26 Remote access is a point-to-site VPN with grouped client networks** (owner, 2026-12-12: "remote access is just instead
+of site to site: point to site, with grouped client networks"; ADR-006 E-21a). The question: "who can reach the very-high
+database from home?"
+* **A client network** is a named group of clients ("Admins", "Field staff", "Partner Nordwerk"): its address pool (CIDRs),
+  the gateway it arrives at (an open site and an active segment, refused otherwise: `ClientNetwork.SiteClosed`,
+  `ClientNetwork.SegmentRetired`; that the segment is at the site is not checked), whether its clients authenticate with MFA,
+  its trust level (like a segment's), what it may reach (segments and systems; the ids of a list are not checked), the VPN's
+  provider (a vendor), about how many clients, an owner and a description. Retired, it is history and frozen.
+* It is no site connection: its far end is a group of clients, not a site (D-24). It is no segment either, but it behaves like
+  one: **what it may reach** is computed in the browser (`network.ts`, `clientReach`): the active components on active hosts
+  in the segments it names, and the active components of the systems it names. The Remote access list shows them with the
+  highest protection need among them and the very-high components; Databases and shares get a column "Remote access" (the
+  client networks that may reach each store); a segment's page lists the client networks that reach it or arrive there.
+* **In the network view** a client network is an area of its own (first, lowest trust first) with one box for its clients
+  (with or without MFA), and an arrow to each segment it may reach and to the hosts of each system it may reach; an arrow into
+  higher trust is marked like a link's (D-25). Shown, never reported (D-22): a partner without MFA reaching the ERP is a row
+  and an arrow, not a finding (the prototype's `vpn-no-mfa`).
+Tests: `ClientNetworkArrivesAtAGateway`, `ClientNetworkNameIsUniqueUntilRetired`, `NoClientNetworkAtAClosedSite`,
+`NoClientNetworkInARetiredSegment`; each guard, the frozen state and the name's release failed them once when reversed or
+removed **[verified]**. The seed has three: Admins (MFA, internal, arriving in FRA Management, reaching management,
+application and database), Field staff (MFA, reaching CRM and Warehouse) and Partner Nordwerk (no MFA, untrusted, reaching the
+ERP).
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
@@ -316,7 +340,7 @@ component and what they offer (`ERP/erp-db:sql · Oracle Net 1521/TCP`); it asks
 
 **Screens (steps 4j, 4k; Tarol-Language D-43 … D-45, D-49).** The screens are grouped in the navigation: Landscape (systems,
 components, frameworks, and the app's databases and shares through ScreenApp's `navGroups`), Operations (hosts, accounts,
-certificates), Network (sites, site connections, segments; D-24, D-25), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
+certificates), Network (sites, site connections, segments, remote access; D-24 … D-26), Parties (vendors); the map stays above the groups. Tabs: systems in sunset, the firewall
 rules (the active links) and the certificates in use; the three lists are computed pages, and ListScreen shows the model's
 tabs over their rows. Related lists on the generated details: a component's interfaces, what it needs, what needs it and
 its certificates; who reaches an interface; the links of an account; the accounts of a certificate; what a vendor makes or
