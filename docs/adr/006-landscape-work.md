@@ -1,9 +1,10 @@
 # ADR-006: What Atlas should do for the people who run, plan and review a landscape
 
 * Status: **proposed** (2026-12-12); P-9 decided by the owner the same day: the network is built (§2.5), remote access
-  as point-to-site VPN with grouped client networks. This is a thinking phase about the product: what a person should be able to do, see
-  and feel. Technical prerequisites (persistence, sign-in, framework work) are left out on purpose; they follow from the
-  features the owner picks.
+  as point-to-site VPN with grouped client networks; P-10 decided the same day: identity (E-24, §2.6), all three parts.
+  This is a thinking phase about the product: what a person should be able to do, see and feel. Technical
+  prerequisites (persistence, sign-in, framework work) are left out on purpose; they follow from the features the owner
+  picks.
 * Asked by the owner (2026-12-12): "what we need to easily manage a landscape, so that the tool is helpful for operations,
   planning and reviewing", meaning "from the final user experience, what the tool should do feature-wise".
 
@@ -268,6 +269,6 @@ Each feature is built like the hosts feature: one or two PRs, merged when green,
 | P-6 | Review campaigns (E-11) | per system / also hosts, accounts, vendors, certificates | per system first |
 | P-7 | Spreadsheet import (E-17) | yes, early / later / no | early, if a real landscape is to be loaded soon |
 | P-9 | How much network | **decided (owner, 2026-12-12): build it**: sites and site connections (E-20), segments and the network view (E-21), point-to-site VPN with client networks (E-21a), exposure (E-23), required openings (E-22); no firewall rule base, routing or IPAM | |
-| P-10 | Identity (E-24) | not modelled / identity providers and how users sign in to each system / also accounts and client networks tied to their provider | all three: identity is the next thing every application needs |
+| P-10 | Identity (E-24) | **decided (owner, 2026-12-12): all three**: identity providers, how users sign in to each system, accounts and client networks tied to their provider | |
 | P-11 | Which other application needs first (E-25 … E-30) | data / continuity / operations / environments / licences and cost / capabilities and processes | continuity and operations first (they serve the operator), then data; environments last (largest, it multiplies the model) |
 | P-8 | Anything missing from this list that the tool must do? | | |
