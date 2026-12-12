@@ -1426,4 +1426,38 @@ public sealed class LandscapeModelTests
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error InterfaceRemoved");
         Assert.Equal(InterfaceErrors.InterfaceRemoved, Assert.IsType<Error>(violation5).Code);
     }
+
+    /// <summary>A system's recovery objectives are set with their reason, and cleared again (D-30).</summary>
+    [Fact]
+    public async Task SystemHasRecoveryObjectives()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new SetSystemRecoveryObjectives(shop, RecoveryObjective.Hour1, RecoveryObjective.Minutes15, new RecoveryReason("Orders stop")), Actor.User("erik"));
+        var recoveryObjectivesSet2 = Assert.Single(outcome2.Events.OfType<SoftwareSystem.RecoveryObjectivesSet>());
+        Assert.Equal(RecoveryObjective.Hour1, recoveryObjectivesSet2.RecoveryTime);
+        Assert.Equal(RecoveryObjective.Minutes15, recoveryObjectivesSet2.RecoveryPoint);
+        var outcome3 = await test.When(new SetSystemRecoveryObjectives(shop, null, null, Option.None), Actor.User("erik"));
+        var recoveryObjectivesSet3 = Assert.Single(outcome3.Events.OfType<SoftwareSystem.RecoveryObjectivesSet>());
+    }
+
+    /// <summary>A retired system's recovery objectives don't change (D-30, frozen like the rest of it).</summary>
+    [Fact]
+    public async Task RetiredSystemKeepsRecoveryObjectives()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new RetireSystem(intranet), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
+        var outcome3 = await test.When(new SetSystemRecoveryObjectives(intranet, RecoveryObjective.Week1, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
+        Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
+    }
 }

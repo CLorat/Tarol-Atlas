@@ -11,7 +11,8 @@ screen SystemsScreen {
   // In sunset: still running, but nothing new should come to depend on it.
   tab "retiring" Systems where state = Retiring en "Sunset" de "Auslaufend"
   actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
-    StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors
+    StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors,
+    SetSystemRecoveryObjectives
 }
 
 screen ComponentsScreen {

@@ -1,0 +1,15 @@
+context Landscape
+
+/// A recovery objective (D-30): how long a system may be down (RTO) or how much data it may lose (RPO), strictest first. Fixed
+/// steps, not a free duration: the organisation agrees on a few tiers, and lists sort, filter and compare them.
+enum RecoveryObjective:
+  Minutes15 en "15 min" de "15 Min.",
+  Hour1 en "1 h" de "1 Std.",
+  Hours4 en "4 h" de "4 Std.",
+  Hours8 en "8 h" de "8 Std.",
+  Day1 en "1 day" de "1 Tag",
+  Days3 en "3 days" de "3 Tage",
+  Week1 en "1 week" de "1 Woche"
+
+/// Why a system's recovery objectives are what they are: "orders stop at the tills", "rebuilt from the ERP overnight".
+value RecoveryReason: String (length 1..500) en "Reason" de "Begründung"
