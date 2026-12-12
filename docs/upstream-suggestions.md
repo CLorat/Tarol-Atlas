@@ -303,3 +303,12 @@ small and documented until they are released; 26–29 wait for a release (M3) an
 6. **A model test can't name a validation failure.** `then error "Validation.Pattern"` on an input that breaks a value's
    pattern fails: the pipeline answers `Invalid` (field errors), not an `Error` [verified]. The catalogue tests the CIDR
    pattern in hand-written C# (`CidrTests`). Suggestion: `then invalid cidrs` (the field, optionally the rule).
+7. **A field's starting value doesn't reach the list's row.** `exposure: Exposure = Internal` on Interface: the aggregate starts
+   at Internal (a model test sees it), but the Interfaces list's row starts at `default(Exposure)`, the enum's first member
+   (Internet), because no event sets the column [verified, the running host listed every interface as Internet]. Suggestion:
+   the projection's `When` for the creating event sets the column to the field's starting value.
+8. **An upcast takes no enum member.** `upcast from 1 { exposure <- Internal }` is a parse error (it takes numbers, texts,
+   durations, dates, `null`) [verified]. The catalogue made the field optional instead. Suggestion: enum members (and lists)
+   in an upcast.
+9. **Two optionals can't be compared.** `skip when exposure == input.exposure` with both `Exposure?` is "compare an optional
+   value with null" [verified]. Suggestion: allow `==` between two optionals of one type (equal when both are none).
