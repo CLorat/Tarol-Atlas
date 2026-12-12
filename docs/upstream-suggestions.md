@@ -241,8 +241,13 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     its CSV sees the result. The catalogue's "Show on map" needs the same rows, so `keptRows` in `url-state.ts` repeats
     ListScreen's rule, and `e2e/map.spec.ts` checks that both agree. Suggestion: export the rule
     (`listRows(rows, filters, columns, state, tabs)`) or a bindable read-only `shown`.
+    **Done in 0.1.0-preview.25** (Tarol-Svelte step 24, CLorat/Tarol-Svelte#101): `listRows(rows, columns, filters, state,
+    tabs)`, which ListScreen itself uses; `keptRows` is gone, the map calls it (ADR-005 M3).
 26. **A filter takes one value.** `ListFilter` is one value or "All", so "Database or File share" can't be chosen. Suggestion:
     `chosen: Record<string, string[] | null>` (OR within a filter, AND across), over a server list as repeated query keys.
+    **Done in 0.1.0-preview.25** (step 24): `ListFilter.multiple` (checkboxes, "label: first +n"), `chosen` holds an array
+    for it. Every catalogue filter takes several values (M3). Over a server list a scalar filter's "any of" stays a
+    Tarol-Net change; the catalogue's lists are in memory.
 27. **A filter's choices show no counts.** A choice can empty the list without warning. Suggestion: each choice with the
     number of rows it keeps under the other filters (over `rows` counted in the browser; over a server list a facet count
     in the list's response, a Tarol-Net change).
@@ -254,3 +259,5 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     above 8 values, "Clear filters"; a sheet on a phone. Several values per filter (26) stay open.
 29. **No query bar.** Suggestion: one input that reads and writes the filters (`kind:database,share c:very-high "nightly"`),
     completing filter keys and values from the filters' choices, and replacing the list's separate search box.
+    **Done in 0.1.0-preview.25** (step 24): `ListQuery` in ListScreen's `query` snippet, bound to the same `chosen` and
+    `search` as the chips; it completes names and values and names what it can't read. The catalogue's lists use it (M3).

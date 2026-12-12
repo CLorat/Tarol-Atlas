@@ -8,12 +8,12 @@
   (`?list=…&show=map`), it fades every system no row of that list stands on.
 -->
 <script lang="ts">
-    import { getScreenContext } from '@clorat/tarol-components';
+    import { getScreenContext, listRows } from '@clorat/tarol-components';
     import { Button, Checkbox, Select, TextField, type Translate } from '@clorat/tarol-design';
     import { untrack } from 'svelte';
     import type { Snapshot } from '../landscape';
     import type { ListDefinition, Lists } from '../lists';
-    import { isolationOf, keptRows, readState, shownList, withoutIsolation, withoutShow } from '../url-state';
+    import { isolationOf, readState, shownList, withoutIsolation, withoutShow } from '../url-state';
     import { colourings, legend, type ColourBy } from './colour';
     import type { CanvasApi } from './elk-layout';
     import { directions, emptyView, landscapeGraph, type Direction, type MapView } from './landscape-graph';
@@ -63,7 +63,8 @@
     const lit = $derived.by(() => {
         if (!from?.systemsOf) return undefined;
         const tabs = ctx.app.screens.flatMap((s) => s.reads).find((r) => r.request === from?.read)?.tabs ?? [];
-        const kept = keptRows(from, from.rows(snapshot), readState(location.search, from), tabs);
+        // the rows the list shows, by ListScreen's own rule
+        const kept = listRows(from.rows(snapshot), from.columns, from.filters, readState(location.search, from), tabs);
         return new Set(kept.flatMap((r) => from?.systemsOf?.(r) ?? []));
     });
     function showAll(): void {
