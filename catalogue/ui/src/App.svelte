@@ -33,7 +33,7 @@
     setTarol(client);
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
-    const lists = definitions(t, today);
+    const lists = definitions(t, today, new Date());
     // values on the generated pages as the catalogue's lists and CSV write them (S-13): English, dates as
     // yyyy-mm-dd (en-CA writes them so, and numbers as en does), times on a 24-hour clock
     const locale = 'en-CA';
@@ -151,6 +151,11 @@
         snapshot={s}
         file="remote-access"
     />{/snippet}
+{#snippet identityProviderList(s: Snapshot)}<LandscapeList
+        definition={lists.identityProviders}
+        snapshot={s}
+        file="identity-providers"
+    />{/snippet}
 {#snippet vendorList(s: Snapshot)}<LandscapeList definition={lists.vendors} snapshot={s} file="vendors" />{/snippet}
 {#snippet storeList(s: Snapshot)}<LandscapeList
         definition={lists.stores}
@@ -169,6 +174,7 @@
 {#snippet siteConnections()}{@render list(siteConnectionList, 'siteConnections')}{/snippet}
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
+{#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
 {#snippet exposedList(s: Snapshot)}<LandscapeList definition={lists.exposed} snapshot={s} file="exposed" />{/snippet}
 {#snippet exposed()}{@render list(exposedList)}{/snippet}
@@ -178,6 +184,24 @@
         file="required-openings"
     />{/snippet}
 {#snippet openings()}{@render list(openingList)}{/snippet}
+{#snippet patchWindowList(s: Snapshot)}<LandscapeList
+        definition={lists.patchWindows}
+        snapshot={s}
+        file="patch-windows"
+    />{/snippet}
+{#snippet patchWindows()}{@render list(patchWindowList, 'maintenanceWindows')}{/snippet}
+{#snippet patchImpactList(s: Snapshot)}<LandscapeList
+        definition={lists.patchImpact}
+        snapshot={s}
+        file="what-goes-down"
+    />{/snippet}
+{#snippet patchImpact()}{@render list(patchImpactList)}{/snippet}
+{#snippet patchCalendarList(s: Snapshot)}<LandscapeList
+        definition={lists.patchCalendar}
+        snapshot={s}
+        file="upcoming-windows"
+    />{/snippet}
+{#snippet patchCalendar()}{@render list(patchCalendarList)}{/snippet}
 {#snippet mapPage(s: Snapshot)}<MapPage snapshot={s} {t} {lists} />{/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
@@ -228,9 +252,23 @@
             }))}
     />
 {/snippet}
+<!-- a host's patch window, named with its schedule's frequency and time zone; only active windows (D-32) -->
+{#snippet patchWindowPicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <ChoicePicker
+        {form}
+        {path}
+        {label}
+        options={(snapshot?.maintenanceWindows ?? [])
+            .filter((w) => w.state === 'Active')
+            .map((w) => ({
+                value: w.id,
+                label: [w.name, t(`enum.WindowFrequency.${w.frequency}`), w.timeZone].join(' · '),
+            }))}
+    />
+{/snippet}
 <!-- an entry of the app's own in the navigation: the map above the model's groups, the databases and
      shares in the Landscape group (navGroups) -->
-{#snippet entry(to: string, icon: 'map' | 'stores' | 'exposed' | 'openings', label: string)}
+{#snippet entry(to: string, icon: 'map' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar', label: string)}
     <li>
         <!-- as ScreenApp marks its entries: closed, the menu keeps the icon and hides the label -->
         <a href="#{to}" aria-current={current === `#${to}` ? 'page' : undefined}>
@@ -247,6 +285,12 @@
         'openings',
         lists.openings.title,
     )}{/snippet}
+<!-- what goes down in a patch window and the coming windows (D-32) join the Operations group after the model's screens -->
+{#snippet operationsNav()}{@render entry('/patch-impact', 'impact', lists.patchImpact.title)}{@render entry(
+        '/patch-calendar',
+        'calendar',
+        lists.patchCalendar.title,
+    )}{/snippet}
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
 {#snippet frameworksIcon()}<NavIcon name="FrameworksScreen" />{/snippet}
@@ -254,10 +298,12 @@
 {#snippet certificatesIcon()}<NavIcon name="CertificatesScreen" />{/snippet}
 {#snippet vendorsIcon()}<NavIcon name="VendorsScreen" />{/snippet}
 {#snippet hostsIcon()}<NavIcon name="HostsScreen" />{/snippet}
+{#snippet patchWindowsIcon()}<NavIcon name="MaintenanceWindowsScreen" />{/snippet}
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
+{#snippet identityProvidersIcon()}<NavIcon name="IdentityProvidersScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -270,7 +316,15 @@
     title={t('app.title')}
     navLabel={t('app.nav')}
     home="/map"
-    routes={{ '/map': map, '/stores': stores, '/exposed': exposed, '/openings': openings, '/systems/:id': system }}
+    routes={{
+        '/map': map,
+        '/stores': stores,
+        '/exposed': exposed,
+        '/openings': openings,
+        '/patch-impact': patchImpact,
+        '/patch-calendar': patchCalendar,
+        '/systems/:id': system,
+    }}
     pages={{
         systems,
         components,
@@ -284,6 +338,8 @@
         siteConnections,
         segments,
         clientNetworks,
+        identityProviders,
+        maintenanceWindows: patchWindows,
     }}
     inputs={{
         interface: interfacePicker,
@@ -291,8 +347,9 @@
         site: sitePicker,
         peer: sitePicker,
         segment: segmentPicker,
+        patchWindow: patchWindowPicker,
     }}
-    navGroups={{ Landscape: landscapeNav, Network: networkNav }}
+    navGroups={{ Landscape: landscapeNav, Operations: operationsNav, Network: networkNav }}
     icons={{
         SystemsScreen: systemsIcon,
         ComponentsScreen: componentsIcon,
@@ -301,10 +358,12 @@
         CertificatesScreen: certificatesIcon,
         VendorsScreen: vendorsIcon,
         HostsScreen: hostsIcon,
+        MaintenanceWindowsScreen: patchWindowsIcon,
         SitesScreen: sitesIcon,
         SiteConnectionsScreen: siteConnectionsIcon,
         SegmentsScreen: segmentsIcon,
         ClientNetworksScreen: clientNetworksIcon,
+        IdentityProvidersScreen: identityProvidersIcon,
     }}
 >
     {#snippet nav()}

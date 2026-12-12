@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, segments, client networks, hosts with their operating systems, sites and segments, systems with their environment, vendors and recovery objectives, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, systems with their environment, vendors and recovery objectives, components with their interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -103,6 +103,27 @@ public static class LandscapeSeed
                 Text(x, "description", v => V(Description.Create(v)))), name);
         }
 
+        // identity providers (D-29): registered first, then whom each takes its users from and trusts, by name
+        var identityProviders = new Dictionary<string, Id<IdentityProvider>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("identity-providers").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            identityProviders[name] = (Id<IdentityProvider>)await Create(new RegisterIdentityProvider(Text(x, "site", v => SiteOf(v, name)),
+                V(IdentityProviderName.Create(name)), Enum.Parse<IdentityProviderKind>(x.GetProperty("kind").GetString()!),
+                Text(x, "product", v => V(IdentityProduct.Create(v))), Text(x, "domain", v => V(IdentityDomain.Create(v))),
+                x.TryGetProperty("cloud", out var cloud) && cloud.GetBoolean(), x.GetProperty("mfa").GetBoolean(), [], [],
+                Text(x, "owner", v => V(Owner.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        Id<IdentityProvider> IdentityProviderOf(string name, string where)
+            => identityProviders.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown identity provider {name}");
+        foreach (var x in root.GetProperty("identity-providers").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            if (!x.TryGetProperty("synced-from", out _) && !x.TryGetProperty("trusts", out _)) continue;
+            await Change(new SetIdentityProviderFederation(identityProviders[name], Strings(x, "synced-from", v => IdentityProviderOf(v, name)),
+                Strings(x, "trusts", v => IdentityProviderOf(v, name))), name);
+        }
+
         var segments = new Dictionary<string, Id<Segment>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("segments").EnumerateArray())
         {
@@ -111,6 +132,19 @@ public static class LandscapeSeed
                 Enum.Parse<TrustLevel>(x.GetProperty("trust").GetString()!),
                 x.TryGetProperty("vlan", out var vlan) ? V(VlanId.Create(vlan.GetInt32())) : Option.None,
                 Strings(x, "cidrs", v => V(Cidr.Create(v))), Text(x, "owner", v => V(Owner.Create(v))),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+
+        // patch windows (D-32) before the hosts patched in them
+        var windows = new Dictionary<string, Id<MaintenanceWindow>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("maintenance-windows").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            windows[name] = (Id<MaintenanceWindow>)await Create(new AddMaintenanceWindow(V(WindowName.Create(name)),
+                Enum.Parse<WindowFrequency>(x.GetProperty("frequency").GetString()!), Enum.Parse<Weekday>(x.GetProperty("weekday").GetString()!),
+                Enumerated<MonthWeek>(x, "week"), x.TryGetProperty("offset-days", out var offset) ? V(DayOffset.Create(offset.GetInt32())) : Option.None,
+                V(ClockTime.Create(x.GetProperty("start").GetString()!)), V(WindowHours.Create(x.GetProperty("hours").GetInt32())),
+                V(TimeZoneName.Create(x.GetProperty("time-zone").GetString()!)), Text(x, "owner", v => V(Owner.Create(v))),
                 Text(x, "description", v => V(Description.Create(v)))), name);
         }
 
@@ -129,6 +163,11 @@ public static class LandscapeSeed
             {
                 if (!segments.TryGetValue(segment.GetString()!, out var inSegment)) throw new InvalidOperationException($"{name}: unknown segment {segment.GetString()}");
                 await Change(new AssignHostSegment(id, inSegment), name);
+            }
+            if (h.TryGetProperty("patch-window", out var window))
+            {
+                if (!windows.TryGetValue(window.GetString()!, out var inWindow)) throw new InvalidOperationException($"{name}: unknown patch window {window.GetString()}");
+                await Change(new AssignHostPatchWindow(id, inWindow), name);
             }
             if (h.TryGetProperty("state", out var state) && state.GetString() == "Decommissioned") decommissionedHosts.Add((id, name));
         }

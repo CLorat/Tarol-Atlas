@@ -34,6 +34,8 @@ const snapshot: Snapshot = {
     clientNetworks: [],
     segments: [],
     hosts: [host('db-01', null), host('test-01', null), host('idle-01', null)],
+    identityProviders: [],
+    maintenanceWindows: [],
 };
 
 describe('environments', () => {

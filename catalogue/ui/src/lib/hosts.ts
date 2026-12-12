@@ -1,7 +1,8 @@
 // Hosts (D-23): the rows of the Hosts list, computed over the snapshot like the other lists (landscape.ts says why): the
 // operating system with its major's end of support, and the active components on a host with their systems. Pure
 // functions, unit-tested in hosts.test.ts.
-import type { EnvironmentKind, HostKind, HostState } from './api';
+import type { EnvironmentKind, HostKind, HostState, MaintenanceWindowsRow } from './api';
+import { nextOccurrence, type Occurrence } from './windows';
 import {
     componentRows,
     environmentOrder,
@@ -41,6 +42,10 @@ export interface HostRow {
     readonly systemIds: readonly string[];
     /** The environments of those systems (D-34), production first; more than one: a host shared across environments. */
     readonly environments: readonly EnvironmentKind[];
+    /** Its patch window (D-32): its name, empty when none is agreed, its id, and the window's next coming at `now`. */
+    readonly patchWindow: string;
+    readonly patchWindowId: string | null;
+    readonly nextPatch: Occurrence | null;
     /** The strictest RTO of its active components (D-30): when the host is down, everything on it is; null without one. */
     readonly rto: HostObjective | null;
 }
@@ -51,13 +56,17 @@ export interface HostObjective extends Objective {
 }
 
 /** Every host, with its operating system's support on `today` and the active components that run on it. */
-export function hostRows(s: Snapshot, today: string): HostRow[] {
+export function hostRows(s: Snapshot, today: string, now: Date = new Date(`${today}T12:00:00Z`)): HostRow[] {
+    const windows = new Map(s.maintenanceWindows.map((w) => [w.id, w]));
     const systems = new Map(s.systems.map((x) => [x.id, x.name]));
     const frameworks = new Map(s.frameworks.map((f) => [f.id, f]));
     const sites = new Map(s.sites.map((x) => [x.id, x.name]));
     const segments = new Map(s.segments.map((x) => [x.id, x.name]));
     const rows = componentRows(s);
     const environmentOf = new Map(s.systems.map((x) => [x.id, x.environment]));
+    // an active window's next coming; none without a window
+    const nextPatch = (w: MaintenanceWindowsRow | undefined): Occurrence | null =>
+        w?.state === 'Active' ? nextOccurrence(w, now) : null;
     return s.hosts.map((h) => {
         const on = s.components.filter((c) => c.host === h.id && c.state === 'Active');
         const environments = new Set(on.map((c) => environmentOf.get(c.system) ?? 'Production'));
@@ -90,6 +99,9 @@ export function hostRows(s: Snapshot, today: string): HostRow[] {
             systems: sorted(on.map((c) => systems.get(c.system) ?? c.system)),
             systemIds: sorted(on.map((c) => c.system)),
             environments: environmentOrder.filter((e) => environments.has(e)),
+            patchWindow: h.patchWindow ? (h.patchWindowName ?? windows.get(h.patchWindow)?.name ?? '') : '',
+            patchWindowId: h.patchWindow,
+            nextPatch: nextPatch(h.patchWindow ? windows.get(h.patchWindow) : undefined),
             rto:
                 strictest?.recovery.rto != null
                     ? { ...strictest.recovery.rto, component: `${strictest.system}/${strictest.name}` }

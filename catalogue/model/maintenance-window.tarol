@@ -1,0 +1,162 @@
+context Landscape
+
+/// A patch window's name: `Tuesday night`, `After Patch Tuesday`.
+value WindowName: String (length 1..100) en "Name" de "Name"
+/// A time of day on a 24-hour clock, in the window's time zone: `22:00`.
+value ClockTime: String (length 5..5, pattern "^([01][0-9]|2[0-3]):[0-5][0-9]$") en "Starts at" de "Beginnt um"
+/// How long a window lasts, in hours: `22:00`, 4 h ends at 02:00.
+value WindowHours: Int (range 1..72) en "Duration (h)" de "Dauer (Std.)"
+/// Days after the named weekday of the month: the Saturday after the second Tuesday is 4.
+value DayOffset: Int (range 1..27) en "Days after" de "Tage danach"
+/// An IANA time zone: `Europe/Berlin`, `UTC`.
+value TimeZoneName: String (length 1..64, pattern "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$") en "Time zone" de "Zeitzone"
+
+/// How often a window comes (D-32). Quarterly: in January, April, July and October.
+enum WindowFrequency:
+  Weekly en "Weekly" de "Wöchentlich",
+  Monthly en "Monthly" de "Monatlich",
+  Quarterly en "Quarterly" de "Vierteljährlich"
+
+enum Weekday:
+  Monday en "Monday" de "Montag",
+  Tuesday en "Tuesday" de "Dienstag",
+  Wednesday en "Wednesday" de "Mittwoch",
+  Thursday en "Thursday" de "Donnerstag",
+  Friday en "Friday" de "Freitag",
+  Saturday en "Saturday" de "Samstag",
+  Sunday en "Sunday" de "Sonntag"
+
+/// Which of a month's weekdays a monthly or quarterly window counts from.
+enum MonthWeek:
+  First en "First" de "Erster",
+  Second en "Second" de "Zweiter",
+  Third en "Third" de "Dritter",
+  Fourth en "Fourth" de "Vierter",
+  Last en "Last" de "Letzter"
+
+/// A recurring maintenance (patch) window (D-32): when the hosts assigned to it may be patched and restarted. Its schedule is
+/// readable fields, not a cron text, so lists sort and filter it: every Tuesday 22:00 for 4 h; the Saturday after the second
+/// Tuesday (the second Tuesday, 4 days after) 06:00 for 4 h; the first Saturday of each quarter. A host names its window.
+aggregate MaintenanceWindow {
+  name: WindowName
+  frequency: WindowFrequency
+  /// The day: every week's, or the month's weekday the window counts from.
+  weekday: Weekday
+  /// Monthly and quarterly: which of the month's weekdays; none for a weekly window.
+  week: MonthWeek?
+  /// Monthly and quarterly: the days after that weekday the window starts; none: on it.
+  offsetDays: DayOffset?
+  start: ClockTime
+  hours: WindowHours
+  timeZone: TimeZoneName
+  owner: Owner?
+  description: Description?
+
+  /// Global search (D-54): its name finds it.
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Abgelöst"
+
+  /// A name names one window, whatever its case; a retired window gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Retired
+
+  event Added {
+    name: WindowName
+    frequency: WindowFrequency
+    weekday: Weekday
+    week: MonthWeek?
+    offsetDays: DayOffset?
+    start: ClockTime
+    hours: WindowHours
+    timeZone: TimeZoneName
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed { name: WindowName }
+  event Changed {
+    frequency: WindowFrequency
+    weekday: Weekday
+    week: MonthWeek?
+    offsetDays: DayOffset?
+    start: ClockTime
+    hours: WindowHours
+    timeZone: TimeZoneName
+    owner: Owner?
+    description: Description?
+  }
+  event Retired { -> Retired }
+
+  frozen in Retired raises WindowRetired
+  error NameTaken conflict en "Another patch window has this name." de "Ein anderes Patch-Fenster hat diesen Namen."
+  error WindowRetired conflict en "The patch window is retired; it can't be changed." de "Das Patch-Fenster ist abgelöst und kann nicht mehr geändert werden."
+  error HostsInWindow conflict en "Active hosts are still patched in this window; assign them another window or clear it first." de "Aktive Hosts werden noch in diesem Fenster gepatcht; ordnen Sie ihnen zuerst ein anderes Fenster zu oder entfernen Sie es."
+  error WeekNeeded invalid en "Name the week of the month a monthly or quarterly window counts from." de "Nennen Sie die Woche im Monat, von der ein monatliches oder vierteljährliches Fenster ausgeht."
+  error WeeklyHasNoWeek invalid en "A weekly window comes every week; leave the week of the month and the days after empty." de "Ein wöchentliches Fenster kommt jede Woche; lassen Sie Woche im Monat und Tage danach leer."
+}
+
+/// A new patch window. A monthly or quarterly one names its week of the month; a weekly one names none, and no days after.
+command AddMaintenanceWindow creates MaintenanceWindow {
+  label en "Add patch window" de "Patch-Fenster anlegen"
+  name: WindowName
+  frequency: WindowFrequency
+  weekday: Weekday
+  week: MonthWeek?
+  offsetDays: DayOffset?
+  start: ClockTime
+  hours: WindowHours
+  timeZone: TimeZoneName
+  owner: Owner?
+  description: Description?
+  guard weekNamed: input.frequency == Weekly or input.week != null raises WeekNeeded at week
+  guard weeklyPlain: input.frequency != Weekly or (input.week == null and input.offsetDays == null) raises WeeklyHasNoWeek at week
+  emits Added from input
+}
+
+command RenameMaintenanceWindow on MaintenanceWindow {
+  label en "Rename patch window" de "Patch-Fenster umbenennen"
+  name: WindowName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its schedule, time zone, owner and description; the hosts in it keep it.
+command ChangeMaintenanceWindow on MaintenanceWindow {
+  label en "Change patch window" de "Patch-Fenster ändern"
+  frequency: WindowFrequency
+  weekday: Weekday
+  week: MonthWeek?
+  offsetDays: DayOffset?
+  start: ClockTime
+  hours: WindowHours
+  timeZone: TimeZoneName
+  owner: Owner?
+  description: Description?
+  guard weekNamed: input.frequency == Weekly or input.week != null raises WeekNeeded at week
+  guard weeklyPlain: input.frequency != Weekly or (input.week == null and input.offsetDays == null) raises WeeklyHasNoWeek at week
+  emits Changed from input
+}
+
+/// The window is given up, once no active host is patched in it (D-32; counted in the Hosts list, like RetireSegment's).
+command RetireMaintenanceWindow on MaintenanceWindow {
+  label en "Retire patch window" de "Patch-Fenster ablösen"
+  transitions Active -> Retired
+  guard noActiveHosts: not any(Hosts where patchWindow == this and state == Active) raises HostsInWindow
+  emits Retired { }
+}
+
+/// A patch window with its hosts.
+view MaintenanceWindowDetails of MaintenanceWindow {
+  shows all
+  title name
+  related Hosts by patchWindow en "Hosts" de "Hosts"
+}
+
+/// Every patch window, with the number of active hosts in it (a rollup of the Hosts list).
+list MaintenanceWindows of MaintenanceWindow version 1 {
+  columns name sort default, frequency, weekday, week, offsetDays, start, hours, timeZone, owner, state,
+    count Hosts by patchWindow where state == Active as hosts en "Hosts" de "Hosts"
+  filter frequency, weekday, state
+}

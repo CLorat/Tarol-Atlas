@@ -21,6 +21,9 @@ export const access = {
   addLink: {
     editor: "always"
   },
+  addMaintenanceWindow: {
+    editor: "always"
+  },
   addMajor: {
     editor: "always"
   },
@@ -34,6 +37,9 @@ export const access = {
     editor: "always"
   },
   assignComponentHost: {
+    editor: "always"
+  },
+  assignHostPatchWindow: {
     editor: "always"
   },
   assignHostSegment: {
@@ -65,10 +71,16 @@ export const access = {
   changeHost: {
     editor: "always"
   },
+  changeIdentityProvider: {
+    editor: "always"
+  },
   changeInterface: {
     editor: "always"
   },
   changeLink: {
+    editor: "always"
+  },
+  changeMaintenanceWindow: {
     editor: "always"
   },
   changeSegment: {
@@ -93,6 +105,9 @@ export const access = {
     editor: "always"
   },
   clearComponentHost: {
+    editor: "always"
+  },
+  clearHostPatchWindow: {
     editor: "always"
   },
   clearHostSegment: {
@@ -166,6 +181,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  identityProviderDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  identityProviders: {
+    viewer: "always",
+    editor: "always"
+  },
   interfaceDetails: {
     viewer: "always",
     editor: "always"
@@ -183,6 +206,14 @@ export const access = {
     editor: "always"
   },
   linkSystemDocumentation: {
+    editor: "always"
+  },
+  maintenanceWindowDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  maintenanceWindows: {
+    viewer: "always",
     editor: "always"
   },
   moveClientNetworkGateway: {
@@ -207,6 +238,9 @@ export const access = {
     editor: "always"
   },
   registerHost: {
+    editor: "always"
+  },
+  registerIdentityProvider: {
     editor: "always"
   },
   registerVendor: {
@@ -236,6 +270,12 @@ export const access = {
   renameHost: {
     editor: "always"
   },
+  renameIdentityProvider: {
+    editor: "always"
+  },
+  renameMaintenanceWindow: {
+    editor: "always"
+  },
   renameSegment: {
     editor: "always"
   },
@@ -258,6 +298,12 @@ export const access = {
     editor: "always"
   },
   retireClientNetwork: {
+    editor: "always"
+  },
+  retireIdentityProvider: {
+    editor: "always"
+  },
+  retireMaintenanceWindow: {
     editor: "always"
   },
   retireSegment: {
@@ -293,6 +339,9 @@ export const access = {
     editor: "always"
   },
   setEndOfSupport: {
+    editor: "always"
+  },
+  setIdentityProviderFederation: {
     editor: "always"
   },
   setInterfaceExposure: {

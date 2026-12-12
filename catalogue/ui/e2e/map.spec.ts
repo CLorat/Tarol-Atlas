@@ -104,7 +104,13 @@ test('map: isolate, only its system, hide, collapse, search, colour by and SVG (
 test("the navigation: the overview first, then the model's screens in their groups", async ({ page }) => {
     await page.goto('/');
     // the groups in the model's navigation order (D-53)
-    await expect(page.locator('.t-nav-heading')).toHaveText(['Landscape', 'Operations', 'Network', 'Parties']);
+    await expect(page.locator('.t-nav-heading')).toHaveText([
+        'Landscape',
+        'Operations',
+        'Identity',
+        'Network',
+        'Parties',
+    ]);
     // the app's own databases and shares page joins the Landscape group after the model's screens (navGroups)
     await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([
         'Systems',
@@ -114,9 +120,14 @@ test("the navigation: the overview first, then the model's screens in their grou
     ]);
     await expect(page.getByRole('list', { name: 'Operations' }).getByRole('link')).toHaveText([
         'Hosts',
+        'Patch windows',
         'Accounts',
         'Certificates',
+        // the app's own patch window pages (D-32) after the model's screens
+        'What goes down',
+        'Upcoming windows',
     ]);
+    await expect(page.getByRole('list', { name: 'Identity' }).getByRole('link')).toHaveText(['Identity providers']);
     await expect(page.getByRole('list', { name: 'Network' }).getByRole('link')).toHaveText([
         'Sites',
         'Site connections',

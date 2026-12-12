@@ -62,6 +62,21 @@ public enum EnvironmentKind { Production, QaTest, Development }
 [JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
 public enum HostKind { Physical, Virtual, Cloud, Appliance }
 
+/// <summary>What an identity provider is (D-29).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<IdentityProviderKind>))]
+public enum IdentityProviderKind { ActiveDirectory, EntraId, OtherIdp, Local }
+
+/// <summary>How often a window comes (D-32). Quarterly: in January, April, July and October.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<WindowFrequency>))]
+public enum WindowFrequency { Weekly, Monthly, Quarterly }
+
+[JsonConverter(typeof(JsonStringEnumConverter<Weekday>))]
+public enum Weekday { Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday }
+
+/// <summary>Which of a month's weekdays a monthly or quarterly window counts from.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<MonthWeek>))]
+public enum MonthWeek { First, Second, Third, Fourth, Last }
+
 /// <summary>How far a segment is trusted, lowest first (D-25): a link from a lower to a higher level crosses into higher trust.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<TrustLevel>))]
 public enum TrustLevel { Untrusted, Dmz, Internal, Restricted }

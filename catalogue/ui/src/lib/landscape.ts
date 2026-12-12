@@ -13,9 +13,11 @@ import type {
     FrameworkCategory,
     FrameworksRow,
     HostsRow,
+    IdentityProvidersRow,
     InterfacesRow,
     LinkKind,
     LinksRow,
+    MaintenanceWindowsRow,
     ProtectionNeed,
     RecoveryObjective,
     SegmentsRow,
@@ -46,6 +48,10 @@ export interface Snapshot {
     readonly segments: readonly SegmentsRow[];
     /** Groups of clients that arrive over a point-to-site VPN (D-26). */
     readonly clientNetworks: readonly ClientNetworksRow[];
+    /** Where people and accounts sign in (D-29). */
+    readonly identityProviders: readonly IdentityProvidersRow[];
+    /** The patch windows hosts are patched in (D-32). */
+    readonly maintenanceWindows: readonly MaintenanceWindowsRow[];
 }
 
 /** One end of a link, as a list shows it. */

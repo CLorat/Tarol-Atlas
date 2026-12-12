@@ -499,6 +499,89 @@ export const screens = [
         label: "command.ClearHostSegment",
         aggregate: "Host",
         kind: "change"
+      },
+      {
+        operation: "AssignHostPatchWindow",
+        request: "assignHostPatchWindow",
+        label: "command.AssignHostPatchWindow",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "ClearHostPatchWindow",
+        request: "clearHostPatchWindow",
+        label: "command.ClearHostPatchWindow",
+        aggregate: "Host",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Operations"
+    }
+  },
+  {
+    name: "MaintenanceWindowsScreen",
+    context: "Landscape",
+    route: "/patch-windows",
+    title: "screen.MaintenanceWindowsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "MaintenanceWindows",
+        request: "maintenanceWindows",
+        aggregate: "MaintenanceWindow",
+        route: "/patch-windows",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.MaintenanceWindowsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "MaintenanceWindowDetails",
+        request: "maintenanceWindowDetails",
+        aggregate: "MaintenanceWindow",
+        route: "/patch-windows/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddMaintenanceWindow",
+        request: "addMaintenanceWindow",
+        label: "command.AddMaintenanceWindow",
+        aggregate: "MaintenanceWindow",
+        kind: "create"
+      },
+      {
+        operation: "RenameMaintenanceWindow",
+        request: "renameMaintenanceWindow",
+        label: "command.RenameMaintenanceWindow",
+        aggregate: "MaintenanceWindow",
+        kind: "change"
+      },
+      {
+        operation: "ChangeMaintenanceWindow",
+        request: "changeMaintenanceWindow",
+        label: "command.ChangeMaintenanceWindow",
+        aggregate: "MaintenanceWindow",
+        kind: "change"
+      },
+      {
+        operation: "RetireMaintenanceWindow",
+        request: "retireMaintenanceWindow",
+        label: "command.RetireMaintenanceWindow",
+        aggregate: "MaintenanceWindow",
+        kind: "change"
       }
     ],
     roles: [
@@ -665,6 +748,82 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Operations"
+    }
+  },
+  {
+    name: "IdentityProvidersScreen",
+    context: "Landscape",
+    route: "/identity-providers",
+    title: "screen.IdentityProvidersScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "IdentityProviders",
+        request: "identityProviders",
+        aggregate: "IdentityProvider",
+        route: "/identity-providers",
+        tabs: [
+          {
+            key: "local",
+            label: "tab.IdentityProvidersScreen.local",
+            query: {
+              kind: "Local"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "IdentityProviderDetails",
+        request: "identityProviderDetails",
+        aggregate: "IdentityProvider",
+        route: "/identity-providers/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RegisterIdentityProvider",
+        request: "registerIdentityProvider",
+        label: "command.RegisterIdentityProvider",
+        aggregate: "IdentityProvider",
+        kind: "create"
+      },
+      {
+        operation: "RenameIdentityProvider",
+        request: "renameIdentityProvider",
+        label: "command.RenameIdentityProvider",
+        aggregate: "IdentityProvider",
+        kind: "change"
+      },
+      {
+        operation: "ChangeIdentityProvider",
+        request: "changeIdentityProvider",
+        label: "command.ChangeIdentityProvider",
+        aggregate: "IdentityProvider",
+        kind: "change"
+      },
+      {
+        operation: "SetIdentityProviderFederation",
+        request: "setIdentityProviderFederation",
+        label: "command.SetIdentityProviderFederation",
+        aggregate: "IdentityProvider",
+        kind: "change"
+      },
+      {
+        operation: "RetireIdentityProvider",
+        request: "retireIdentityProvider",
+        label: "command.RetireIdentityProvider",
+        aggregate: "IdentityProvider",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Identity"
     }
   },
   {
@@ -1306,6 +1465,7 @@ export const reads = {
     title: "name",
     references: {
       operatingSystem: "Framework",
+      patchWindow: "MaintenanceWindow",
       segment: "Segment",
       site: "Site"
     },
@@ -1331,17 +1491,69 @@ export const reads = {
       "siteName",
       "segment",
       "segmentName",
+      "patchWindow",
+      "patchWindowName",
       "state",
       "components"
     ],
     references: {
       operatingSystem: "Framework",
+      patchWindow: "MaintenanceWindow",
       segment: "Segment",
       site: "Site"
     },
     copies: {
       operatingSystemName: "operatingSystem",
+      patchWindowName: "patchWindow",
       segmentName: "segment",
+      siteName: "site"
+    }
+  },
+  identityProviderDetails: {
+    kind: "view",
+    aggregate: "IdentityProvider",
+    title: "name",
+    references: {
+      site: "Site",
+      syncedFrom: "IdentityProvider",
+      trusts: "IdentityProvider"
+    },
+    related: [
+      {
+        request: "identityProviders",
+        column: "syncedFrom",
+        label: "related.IdentityProviderDetails.IdentityProviders.syncedFrom"
+      },
+      {
+        request: "identityProviders",
+        column: "trusts",
+        label: "related.IdentityProviderDetails.IdentityProviders.trusts"
+      }
+    ]
+  },
+  identityProviders: {
+    kind: "list",
+    aggregate: "IdentityProvider",
+    columns: [
+      "name",
+      "kind",
+      "product",
+      "domain",
+      "site",
+      "siteName",
+      "cloud",
+      "mfa",
+      "syncedFrom",
+      "trusts",
+      "owner",
+      "state"
+    ],
+    references: {
+      site: "Site",
+      syncedFrom: "IdentityProvider",
+      trusts: "IdentityProvider"
+    },
+    copies: {
       siteName: "site"
     }
   },
@@ -1431,6 +1643,35 @@ export const reads = {
       targetSystem: "target",
       transport: "interface"
     }
+  },
+  maintenanceWindowDetails: {
+    kind: "view",
+    aggregate: "MaintenanceWindow",
+    title: "name",
+    related: [
+      {
+        request: "hosts",
+        column: "patchWindow",
+        label: "related.MaintenanceWindowDetails.Hosts"
+      }
+    ]
+  },
+  maintenanceWindows: {
+    kind: "list",
+    aggregate: "MaintenanceWindow",
+    columns: [
+      "name",
+      "frequency",
+      "weekday",
+      "week",
+      "offsetDays",
+      "start",
+      "hours",
+      "timeZone",
+      "owner",
+      "state",
+      "hosts"
+    ]
   },
   segmentDetails: {
     kind: "view",
@@ -1682,6 +1923,10 @@ export const pickers = {
     list: "hosts",
     label: "name"
   },
+  IdentityProvider: {
+    list: "identityProviders",
+    label: "name"
+  },
   Interface: {
     list: "interfaces",
     label: "name"
@@ -1689,6 +1934,10 @@ export const pickers = {
   Link: {
     list: "links",
     label: "sourceName"
+  },
+  MaintenanceWindow: {
+    list: "maintenanceWindows",
+    label: "name"
   },
   Segment: {
     list: "segments",
@@ -1723,6 +1972,9 @@ export const hints = {
   addInterface: {
     description: "multiline"
   },
+  addMaintenanceWindow: {
+    description: "multiline"
+  },
   addSegment: {
     description: "multiline"
   },
@@ -1738,7 +1990,13 @@ export const hints = {
   changeHost: {
     description: "multiline"
   },
+  changeIdentityProvider: {
+    description: "multiline"
+  },
   changeInterface: {
+    description: "multiline"
+  },
+  changeMaintenanceWindow: {
     description: "multiline"
   },
   changeSegment: {
@@ -1767,6 +2025,9 @@ export const hints = {
   },
   registerHost: {
     description: "multiline"
+  },
+  registerIdentityProvider: {
+    description: "multiline"
   }
 } as const;
 
@@ -1774,6 +2035,9 @@ export const hints = {
 export const errorFields = {
   addClientNetwork: {
     "ClientNetwork.NameTaken": "name"
+  },
+  addMaintenanceWindow: {
+    "MaintenanceWindow.NameTaken": "name"
   },
   addSegment: {
     "Segment.NameTaken": "name"
@@ -1796,6 +2060,9 @@ export const errorFields = {
   registerHost: {
     "Host.NameTaken": "name"
   },
+  registerIdentityProvider: {
+    "IdentityProvider.NameTaken": "name"
+  },
   registerVendor: {
     "Vendor.NameTaken": "name"
   },
@@ -1810,6 +2077,12 @@ export const errorFields = {
   },
   renameHost: {
     "Host.NameTaken": "name"
+  },
+  renameIdentityProvider: {
+    "IdentityProvider.NameTaken": "name"
+  },
+  renameMaintenanceWindow: {
+    "MaintenanceWindow.NameTaken": "name"
   },
   renameSegment: {
     "Segment.NameTaken": "name"
@@ -1839,7 +2112,9 @@ export const search: Readonly<Record<string, string>> = {
   component: "Component",
   framework: "Framework",
   host: "Host",
+  identity_provider: "IdentityProvider",
   interface: "Interface",
+  maintenance_window: "MaintenanceWindow",
   segment: "Segment",
   site: "Site",
   site_connection: "SiteConnection",

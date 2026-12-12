@@ -142,6 +142,13 @@ them. The catalogue has no business processes yet (E-30), so:
 | a duration as text (`4h`, `90m`) | one of seven steps, 15 min … 1 week | the lists sort, filter and compare them without parsing; an organisation agrees on a few tiers |
 | not passed to elements | a component inherits the strictest RTO and RPO of every system that uses it along the links, and a host shows the strictest RTO on it | the owner's question: "a shared database used by a 1-hour system needs 1 hour" (as protection needs, D-11) |
 | no finding | none, columns only | catalogue D-22 |
+| no maintenance or patch window | a patch window (frequency, weekday, week of the month, days after, start, hours, time zone) and a host's window; what goes down in it, the next coming, one window for all of a system's hosts (catalogue D-32) | the owner's second continuity step; the prototype has no operations data (E-27) |
+
+## The catalogue's identity (ADR-006 §2.6, 2026-12-12)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| an identity provider is an element of kind `directory`, and signing in a flow of kind `auth` ("identity provider, LDAP, OIDC") | an identity provider is its own item: kind (Active Directory, Entra ID, other IdP, an application's own user store), product, domain, site or cloud, MFA, the providers it takes users from and trusts (catalogue D-29) | the owner's P-10: how people sign in to an application, and what fails with a provider, are questions of their own; a component of kind `directory` would have no MFA, federation or kind of store |
 
 ## The catalogue's environments (ADR-006 §2.6 E-28, 2026-12-12)
 
@@ -152,4 +159,3 @@ The prototype has no environment: a landscape file describes one landscape, and 
 | none; another landscape per environment | a required label per system: production, QA/test, development (catalogue D-34); a test copy is a system of its own | the owner's "a label if the system is prod, qa/test, dev": one catalogue answers "only production" and shows a test system reaching into production |
 | — | the environment as a column and filter on Systems, Components, Hosts and Links, and a choice on the map and the network view | "show me only production" everywhere |
 | — | a link between environments is marked on Links, not reported | catalogue D-22 |
-

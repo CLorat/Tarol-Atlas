@@ -7,7 +7,7 @@ each other. The model (`model/*.tarol`, Tarol language v2) is the truth; `tarol 
 The prototype beside it (`../src`, `../ui`, network-first, git-backed) is the functional reference only.
 
 * [docs/model.md](docs/model.md): the aggregates and why they are cut this way, and the invariants (no findings: D-22).
-* [seed/example-landscape.json](seed/example-landscape.json): the example landscape (8 systems, 29 components, 12 hosts, 3 sites, 2 site connections, 6 segments, 3 client networks, 13 frameworks, 17 interfaces, 28 links, 15 accounts, 6 certificates, 8 vendors; a component's `needs` become `AddLink` commands).
+* [seed/example-landscape.json](seed/example-landscape.json): the example landscape (8 systems, 29 components, 12 hosts, 3 sites, 2 site connections, 6 segments, 3 client networks, 5 identity providers, 13 frameworks, 17 interfaces, 28 links, 15 accounts, 6 certificates, 8 vendors; a component's `needs` become `AddLink` commands).
 
 ```bash
 # @clorat/tarol (package.json), the version of TarolVersion in net/Directory.Build.props (lockstep: tarol refuses another);

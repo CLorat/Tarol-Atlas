@@ -59,6 +59,8 @@ const snapshot: Snapshot = {
         clientNetwork('admins', 'Internal', true, { segments: ['data'] }, { name: 'Admins', pool: ['10.40.0.0/24'] }),
         clientNetwork('gone', 'Untrusted', false, { segments: ['data'] }, { state: 'Retired' }),
     ],
+    identityProviders: [],
+    maintenanceWindows: [],
 };
 
 describe('required openings', () => {

@@ -30,6 +30,7 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
+import { identityProviderRows, type IdentityProviderRow } from './identity';
 import { openingRows, type OpeningRow } from './openings';
 import {
     clientNetworkRows,
@@ -49,6 +50,17 @@ import {
     type SiteRow,
 } from './network';
 import type { TableColumn, TableFilter, Tone } from './table';
+import {
+    impactRows,
+    systemWindows,
+    upcomingRows,
+    windowRows,
+    type ImpactRow,
+    type Occurrence,
+    type SystemWindows,
+    type UpcomingRow,
+    type WindowRow,
+} from './windows';
 
 /** A list screen: its rows from the snapshot and how they are shown. */
 export interface ListDefinition<T> {
@@ -80,6 +92,9 @@ const noHost = '-';
 const noSite = '-';
 // the remote-access filter's value for a store no client network reaches
 const noRemote = '-';
+// the runs-at filter's values for a cloud service and a provider at no recorded site (D-29)
+const inCloud = '+cloud';
+const nowhere = '-';
 // the recovery filters' value for a row without an objective (D-30)
 const noObjective = '-';
 
@@ -93,9 +108,12 @@ export interface LinkRow extends LinksRow {
     readonly targetEnvironment: EnvironmentKind;
 }
 
+/** A system with the patch windows of its hosts (D-32). */
+export type SystemListRow = SystemRow & { readonly windows: SystemWindows };
+
 /** The lists. */
 export interface Lists {
-    readonly systems: ListDefinition<SystemRow>;
+    readonly systems: ListDefinition<SystemListRow>;
     readonly components: ListDefinition<ComponentRow>;
     readonly majors: ListDefinition<MajorRow>;
     readonly stores: ListDefinition<RemoteStoreRow>;
@@ -108,8 +126,12 @@ export interface Lists {
     readonly siteConnections: ListDefinition<SiteConnectionRow>;
     readonly segments: ListDefinition<SegmentRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
+    readonly identityProviders: ListDefinition<IdentityProviderRow>;
     readonly exposed: ListDefinition<ExposedRow>;
     readonly openings: ListDefinition<OpeningRow>;
+    readonly patchWindows: ListDefinition<WindowRow>;
+    readonly patchImpact: ListDefinition<ImpactRow>;
+    readonly patchCalendar: ListDefinition<UpcomingRow>;
 }
 
 /** A database or share with the client networks that may reach it (D-26). */
@@ -133,8 +155,8 @@ export function linkRows(s: Snapshot): LinkRow[] {
     }));
 }
 
-/** The lists with the app's texts; `today` (ISO date) decides a major's support. */
-export function definitions(t: Translate, today: string): Lists {
+/** The lists with the app's texts; `today` (ISO date) decides a major's support, `now` a patch window's next coming. */
+export function definitions(t: Translate, today: string, now: Date = new Date(`${today}T12:00:00Z`)): Lists {
     const neighbours = (ns: readonly Neighbour[]): string =>
         list(ns.map((n) => `${n.label} (${t(`enum.LinkKind.${n.kind}`)})`));
     const need = (n: string): string => t(`enum.ProtectionNeed.${n}`);
@@ -218,6 +240,20 @@ export function definitions(t: Translate, today: string): Lists {
         options: environmentOptions,
     });
     const kind = (k: string): string => t(`enum.ComponentKind.${k}`);
+    // a window's coming on its wall clock: `2026-12-15 22:00–02:00`, marked while it runs (D-32)
+    const occurrenceText = (o: Occurrence | null): string => {
+        if (!o) return '';
+        const span = `${o.start}–${o.end.slice(o.start.slice(0, 10) === o.end.slice(0, 10) ? 11 : 0)}`;
+        return o.running ? t('window.running', { span }) : span;
+    };
+    const schedule = (w: WindowRow): string => {
+        const weekday = t(`enum.Weekday.${w.weekday}`);
+        const time = t('window.at', { start: w.start, hours: String(w.hours) });
+        if (w.frequency === 'Weekly') return t('window.weekly', { weekday, time });
+        const anchor = t('window.anchor', { week: w.week ? t(`enum.MonthWeek.${w.week}`).toLowerCase() : '', weekday });
+        const on = w.offsetDays ? t('window.after', { days: String(w.offsetDays), anchor }) : anchor;
+        return t(w.frequency === 'Monthly' ? 'window.monthly' : 'window.quarterly', { day: on, time });
+    };
     // a component's need: the effective value, marked when its own assessment set it (D-9, D-10)
     interface Protected {
         readonly protection: Protection;
@@ -262,12 +298,16 @@ export function definitions(t: Translate, today: string): Lists {
         { key: 'served', label: t('col.servedSystems'), values: (r) => r.protection.servedSystems },
     ];
 
-    const systems: ListDefinition<SystemRow> = {
+    const systems: ListDefinition<SystemListRow> = {
         key: 'systems',
         title: t('list.systems'),
         read: 'systems',
         systemsOf: (r) => [r.id],
-        rows: systemRows,
+        rows: (s) => {
+            const windows = systemWindows(s);
+            const none: SystemWindows = { hosts: 0, windows: [], single: null, unassigned: 0 };
+            return systemRows(s).map((r) => ({ ...r, windows: windows.get(r.id) ?? none }));
+        },
         sort: 'name',
         rowKey: (r) => r.id,
         columns: [
@@ -279,12 +319,33 @@ export function definitions(t: Translate, today: string): Lists {
                 href: (r) => `#/systems/${r.id}`,
             },
             { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
-            environmentColumn<SystemRow>((r) => r.environment),
-            needColumn<SystemRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
-            needColumn<SystemRow>('integrity', t('col.integrity'), (r) => r.integrity),
-            needColumn<SystemRow>('availability', t('col.availability'), (r) => r.availability),
-            objectiveColumn<SystemRow>('rto', t('col.rto'), (r) => r.rto),
-            objectiveColumn<SystemRow>('rpo', t('col.rpo'), (r) => r.rpo),
+            environmentColumn<SystemListRow>((r) => r.environment),
+            needColumn<SystemListRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
+            needColumn<SystemListRow>('integrity', t('col.integrity'), (r) => r.integrity),
+            needColumn<SystemListRow>('availability', t('col.availability'), (r) => r.availability),
+            objectiveColumn<SystemListRow>('rto', t('col.rto'), (r) => r.rto),
+            objectiveColumn<SystemListRow>('rpo', t('col.rpo'), (r) => r.rpo),
+            // every host it runs on is patched in one window (D-32): shown, not reported (D-22)
+            {
+                key: 'oneWindow',
+                header: t('col.oneWindow'),
+                text: (r) => r.windows.single ?? '',
+                sortBy: (r) => r.windows.single ?? '\uffff',
+                tone: (r) =>
+                    r.windows.single !== null && recoveryRank(r.rto) <= recoveryRank('Hours4') ? 'warn' : undefined,
+            },
+            {
+                key: 'patchWindows',
+                header: t('col.patchWindows'),
+                text: (r) =>
+                    list([
+                        ...r.windows.windows,
+                        ...(r.windows.unassigned > 0
+                            ? [t('window.unassigned', { count: String(r.windows.unassigned) })]
+                            : []),
+                    ]),
+                wrap: true,
+            },
             {
                 key: 'state',
                 header: t('field.SoftwareSystem.state'),
@@ -303,12 +364,19 @@ export function definitions(t: Translate, today: string): Lists {
             { key: 'frameworks', header: t('col.frameworks'), text: (r) => list(r.frameworks), wrap: true },
         ],
         filters: [
-            environmentFilter<SystemRow>((r) => [r.environment]),
-            needFilter<SystemRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
-            needFilter<SystemRow>('integrity', t('col.integrity'), (r) => r.integrity),
-            needFilter<SystemRow>('availability', t('col.availability'), (r) => r.availability),
-            objectiveFilter<SystemRow>('rto', t('col.rto'), (r) => r.rto),
-            objectiveFilter<SystemRow>('rpo', t('col.rpo'), (r) => r.rpo),
+            environmentFilter<SystemListRow>((r) => [r.environment]),
+            needFilter<SystemListRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
+            needFilter<SystemListRow>('integrity', t('col.integrity'), (r) => r.integrity),
+            needFilter<SystemListRow>('availability', t('col.availability'), (r) => r.availability),
+            objectiveFilter<SystemListRow>('rto', t('col.rto'), (r) => r.rto),
+            objectiveFilter<SystemListRow>('rpo', t('col.rpo'), (r) => r.rpo),
+            {
+                key: 'oneWindow',
+                label: t('col.oneWindow'),
+                values: (r) => [r.windows.hosts === 0 ? 'noHosts' : r.windows.single !== null ? 'yes' : 'no'],
+                textOf: (v) => t(`window.one.${v}`),
+            },
+            { key: 'patchWindow', label: t('col.patchWindows'), values: (r) => r.windows.windows },
             {
                 key: 'state',
                 label: t('field.SoftwareSystem.state'),
@@ -873,6 +941,19 @@ export function definitions(t: Translate, today: string): Lists {
                 sortBy: (r) => r.environments.map((e) => environmentOrder.indexOf(e)).join(''),
                 tone: (r) => (r.environments.length > 1 ? 'warn' : undefined),
             },
+            {
+                key: 'patchWindow',
+                header: t('col.patchWindow'),
+                text: (r) => r.patchWindow,
+                sortBy: (r) => r.patchWindow || '\uffff',
+                href: (r) => (r.patchWindowId ? `#/patch-windows/${r.patchWindowId}` : undefined),
+            },
+            {
+                key: 'nextPatch',
+                header: t('col.nextPatch'),
+                text: (r) => occurrenceText(r.nextPatch),
+                sortBy: (r) => r.nextPatch?.start ?? '9999',
+            },
             // when the host is down, everything on it is: the strictest RTO of what runs on it, and what needs it (D-30)
             {
                 ...objectiveColumn<HostRow>('rto', t('col.strictestRto'), (r) => r.rto?.objective ?? null),
@@ -917,6 +998,12 @@ export function definitions(t: Translate, today: string): Lists {
             { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
             environmentFilter<HostRow>((r) => r.environments),
             objectiveFilter<HostRow>('rto', t('col.strictestRto'), (r) => r.rto?.objective ?? null),
+            {
+                key: 'patchWindow',
+                label: t('col.patchWindow'),
+                values: (r) => [r.patchWindow || noSite],
+                textOf: (v) => (v === noSite ? t('window.none') : v),
+            },
             {
                 key: 'site',
                 label: t('col.site'),
@@ -1383,6 +1470,241 @@ export function definitions(t: Translate, today: string): Lists {
         ],
     };
 
+    // patch windows (D-32): when each comes next, its hosts and what goes down in it
+    const frequency = (v: string): string => t(`enum.WindowFrequency.${v}`);
+    const patchWindows: ListDefinition<WindowRow> = {
+        key: 'patchWindows',
+        title: t('list.patchWindows'),
+        read: 'maintenanceWindows',
+        systemsOf: (r) => [...r.impact.down],
+        rows: (s) => windowRows(s, now),
+        sort: 'next',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/patch-windows/${r.id}`,
+            },
+            {
+                key: 'frequency',
+                header: t('col.frequency'),
+                text: (r) => frequency(r.frequency),
+                sortBy: (r) => r.frequency,
+            },
+            { key: 'schedule', header: t('col.schedule'), text: schedule, wrap: true },
+            { key: 'timeZone', header: t('col.timeZone'), text: (r) => r.timeZone },
+            {
+                key: 'next',
+                header: t('col.nextPatch'),
+                text: (r) => occurrenceText(r.next),
+                sortBy: (r) => r.next?.start ?? '9999',
+                tone: (r) => (r.next?.running ? 'warn' : undefined),
+            },
+            {
+                key: 'hosts',
+                header: t('col.hosts'),
+                text: (r) => String(r.hosts ?? 0),
+                sortBy: (r) => r.hosts ?? 0,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            { key: 'down', header: t('col.downSystems'), text: (r) => list(r.downSystems), wrap: true },
+            { key: 'needing', header: t('col.needingSystems'), text: (r) => list(r.needingSystems), wrap: true },
+            objectiveColumn<WindowRow>('rto', t('col.strictestRto'), (r) => r.strictestRto),
+            { key: 'owner', header: t('col.owner'), text: (r) => r.owner ?? '', sortBy: (r) => r.owner ?? '' },
+            {
+                key: 'state',
+                header: t('field.MaintenanceWindow.state'),
+                text: (r) => t(`state.MaintenanceWindow.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'frequency', label: t('col.frequency'), values: (r) => [r.frequency], textOf: frequency },
+            { key: 'down', label: t('col.downSystems'), values: (r) => r.downSystems },
+            { key: 'owner', label: t('col.owner'), values: (r) => (r.owner ? [r.owner] : []) },
+            {
+                key: 'state',
+                label: t('field.MaintenanceWindow.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.MaintenanceWindow.${v}`),
+            },
+        ],
+    };
+
+    // what goes down in a window: the systems on its hosts, and those that need them along the links (the map's V3)
+    const patchImpact: ListDefinition<ImpactRow> = {
+        key: 'patchImpact',
+        title: t('list.patchImpact'),
+        systemsOf: (r) => [r.systemId],
+        rows: (s) => impactRows(s, now),
+        sort: 'window',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'window',
+                header: t('col.patchWindow'),
+                text: (r) => r.window,
+                sortBy: (r) => `${r.window}/${r.how}/${r.system}`,
+                href: (r) => `#/patch-windows/${r.windowId}`,
+            },
+            {
+                key: 'next',
+                header: t('col.nextPatch'),
+                text: (r) => occurrenceText(r.next),
+                sortBy: (r) => r.next?.start ?? '9999',
+            },
+            {
+                key: 'system',
+                header: t('col.system'),
+                text: (r) => r.system,
+                sortBy: (r) => r.system,
+                href: (r) => `#/systems/${r.systemId}`,
+            },
+            {
+                key: 'how',
+                header: t('col.how'),
+                text: (r) => t(`window.how.${r.how}`),
+                sortBy: (r) => r.how,
+                tone: (r) => (r.how === 'down' ? 'warn' : undefined),
+            },
+            { key: 'through', header: t('col.through'), text: (r) => list(r.through), wrap: true },
+            objectiveColumn<ImpactRow>('rto', t('col.rto'), (r) => r.rto),
+        ],
+        filters: [
+            { key: 'window', label: t('col.patchWindow'), values: (r) => [r.window] },
+            { key: 'how', label: t('col.how'), values: (r) => [r.how], textOf: (v) => t(`window.how.${v}`) },
+            { key: 'system', label: t('col.system'), values: (r) => [r.system] },
+            objectiveFilter<ImpactRow>('rto', t('col.rto'), (r) => r.rto),
+        ],
+    };
+
+    // the windows of the next four weeks, earliest first
+    const patchCalendar: ListDefinition<UpcomingRow> = {
+        key: 'patchCalendar',
+        title: t('list.patchCalendar'),
+        systemsOf: (r) => r.downSystemIds,
+        rows: (s) => upcomingRows(s, now),
+        sort: 'start',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'start',
+                header: t('col.when'),
+                text: (r) => occurrenceText(r.occurrence),
+                sortBy: (r) => r.occurrence.start,
+                tone: (r) => (r.occurrence.running ? 'warn' : undefined),
+            },
+            {
+                key: 'weekday',
+                header: t('col.weekday'),
+                text: (r) => t(`enum.Weekday.${r.weekday}`),
+            },
+            {
+                key: 'window',
+                header: t('col.patchWindow'),
+                text: (r) => r.window,
+                sortBy: (r) => r.window,
+                href: (r) => `#/patch-windows/${r.windowId}`,
+            },
+            { key: 'timeZone', header: t('col.timeZone'), text: (r) => r.timeZone },
+            {
+                key: 'hosts',
+                header: t('col.hosts'),
+                text: (r) => String(r.hosts),
+                sortBy: (r) => r.hosts,
+                align: 'end',
+            },
+            { key: 'down', header: t('col.downSystems'), text: (r) => list(r.downSystems), wrap: true },
+            { key: 'needing', header: t('col.needingSystems'), text: (r) => list(r.needingSystems), wrap: true },
+            objectiveColumn<UpcomingRow>('rto', t('col.strictestRto'), (r) => r.strictestRto),
+        ],
+        filters: [
+            { key: 'window', label: t('col.patchWindow'), values: (r) => [r.window] },
+            { key: 'down', label: t('col.downSystems'), values: (r) => r.downSystems },
+        ],
+    };
+
+    // identity providers (D-29): where each runs, MFA, and the providers on both sides of its synchronisations and trusts
+    const runsAt = (r: IdentityProviderRow): string => (r.cloud ? inCloud : r.site || nowhere);
+    const runsAtText = (v: string): string =>
+        v === inCloud ? t('runsAt.cloud') : v === nowhere ? t('runsAt.none') : v;
+    const identityProviders: ListDefinition<IdentityProviderRow> = {
+        key: 'identityProviders',
+        title: t('list.identityProviders'),
+        read: 'identityProviders',
+        rows: identityProviderRows,
+        sort: 'name',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/identity-providers/${r.id}`,
+            },
+            {
+                key: 'kind',
+                header: t('col.kind'),
+                text: (r) => t(`enum.IdentityProviderKind.${r.kind}`),
+                sortBy: (r) => r.kind,
+            },
+            { key: 'product', header: t('col.product'), text: (r) => r.product, sortBy: (r) => r.product },
+            { key: 'domain', header: t('col.domain'), text: (r) => r.domain, wrap: true },
+            {
+                key: 'runsAt',
+                header: t('col.runsAt'),
+                text: (r) => (r.cloud ? t('runsAt.cloud') : r.site),
+                sortBy: (r) => runsAtText(runsAt(r)),
+                href: (r) => (r.siteId ? `#/sites/${r.siteId}` : undefined),
+            },
+            {
+                key: 'mfa',
+                header: t('col.mfa'),
+                text: (r) => t(r.mfa ? 'value.yes' : 'value.no'),
+                sortBy: (r) => (r.mfa ? 1 : 0),
+            },
+            { key: 'syncedFrom', header: t('col.syncedFrom'), text: (r) => list(r.syncedFrom), wrap: true },
+            { key: 'trusts', header: t('col.trusts'), text: (r) => list(r.trusts), wrap: true },
+            { key: 'syncedTo', header: t('col.syncedTo'), text: (r) => list(r.syncedTo), wrap: true },
+            { key: 'trustedBy', header: t('col.trustedBy'), text: (r) => list(r.trustedBy), wrap: true },
+            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            {
+                key: 'state',
+                header: t('field.IdentityProvider.state'),
+                text: (r) => t(`state.IdentityProvider.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            {
+                key: 'kind',
+                label: t('col.kind'),
+                values: (r) => [r.kind],
+                textOf: (v) => t(`enum.IdentityProviderKind.${v}`),
+            },
+            { key: 'runsAt', label: t('col.runsAt'), values: (r) => [runsAt(r)], textOf: runsAtText },
+            {
+                key: 'mfa',
+                label: t('col.mfa'),
+                values: (r) => [r.mfa ? 'yes' : 'no'],
+                textOf: (v) => t(`value.${v}`),
+            },
+            {
+                key: 'state',
+                label: t('field.IdentityProvider.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.IdentityProvider.${v}`),
+            },
+        ],
+    };
+
     return {
         systems,
         components,
@@ -1397,7 +1719,11 @@ export function definitions(t: Translate, today: string): Lists {
         siteConnections,
         segments,
         clientNetworks,
+        identityProviders,
         exposed,
         openings,
+        patchWindows,
+        patchImpact,
+        patchCalendar,
     };
 }

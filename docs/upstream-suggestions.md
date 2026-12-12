@@ -300,6 +300,8 @@ small and documented until they are released; 26–29 wait for a release (M3) an
 5. **A test's expected Bool is written as `Assert.Equal(true, …)`.** `then emits SiteConnection.Added { redundant <- true }`
    generates `Assert.Equal(true, e.Redundant)`, which xUnit's analyzer refuses (xUnit2004, an error with warnings as errors)
    [verified]. The catalogue's test checks the bandwidth only. Suggestion: generate `Assert.True` / `Assert.False` for Bool.
+   The same for none: `then emits IdentityProvider.Registered { domain <- null }` generates `Assert.Equal(null, …)`, which
+   xUnit2003 refuses [verified]; generate `Assert.Null`.
 6. **A model test can't name a validation failure.** `then error "Validation.Pattern"` on an input that breaks a value's
    pattern fails: the pipeline answers `Invalid` (field errors), not an `Error` [verified]. The catalogue tests the CIDR
    pattern in hand-written C# (`CidrTests`). Suggestion: `then invalid cidrs` (the field, optionally the rule).
@@ -314,6 +316,17 @@ small and documented until they are released; 26–29 wait for a release (M3) an
    not checked: a misspelt name passes `tarol check` and fails only when an old event is read.
 9. **Two optionals can't be compared.** `skip when exposure == input.exposure` with both `Exposure?` is "compare an optional
    value with null" [verified]. Suggestion: allow `==` between two optionals of one type (equal when both are none).
+10. **A guard can't name its own aggregate's id.** SetIdentityProviderFederation should refuse a provider that takes users
+   from or trusts itself: `not any(input.trusts, p => p == this)` is "unknown name this" [verified]; `this` exists only in a
+   guard over a list (`any(L where c == this)`, D-58). The catalogue doesn't check it (D-29). Suggestion: `this` (the
+   aggregate's id) in every guard of a command `on A`.
+11. **No recurring schedule, no time zone.** A patch window (catalogue D-32) recurs: every Tuesday 22:00 for 4 h, or the
+    Saturday after the second Tuesday of a month, in `Europe/Berlin`. The model holds it as plain fields (frequency, weekday,
+    week of the month, days after, start as a `HH:MM` text, hours, an IANA zone as a pattern-checked text), and the browser
+    computes the next coming on the zone's wall clock (`catalogue/ui/src/lib/windows.ts`): a list can't carry it, nor sort or
+    filter by it on the server, and a time zone isn't checked to exist. `cannot-say.md` lists per-tenant time zones only.
+    Suggestion: a `Recurrence` type (or a rule with its examples) whose next occurrence after `now` a list may derive
+    (`derived next: DateTime = next(schedule, now)`), and a `TimeZone` value checked against the IANA database.
 12. **A test without a required input passes `tarol check` and crashes `tarol generate`.** After `environment: EnvironmentKind`
     was added to PlanSystem, every `given PlanSystem { … }` without it was clean in `tarol check`; `tarol generate` stopped
     with a stack trace, `Error: SystemLifecycle: PlanSystem needs environment` [verified, 0.1.0-preview.25]. Suggestion: a
