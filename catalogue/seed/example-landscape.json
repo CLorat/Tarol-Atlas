@@ -16,18 +16,18 @@
     { "name": "Windows Server", "category": "OperatingSystem", "majors": { "2012": "2023-10-10", "2019": "2029-01-09", "2022": "2031-10-14" } }
   ],
   "hosts": [
-    { "name": "web-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Web front ends, behind the load balancer.", "site": "Frankfurt DC" },
-    { "name": "app-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "site": "Frankfurt DC" },
-    { "name": "db-fra1-01", "kind": "Physical", "os": "Ubuntu 24.04", "owner": "Database Team", "description": "PostgreSQL and the search index's storage.", "site": "Frankfurt DC" },
-    { "name": "erp-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Finance IT", "site": "Frankfurt DC" },
-    { "name": "ora-fra1-01", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "owner": "Database Team", "description": "Oracle, licensed per core.", "site": "Frankfurt DC" },
-    { "name": "win-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Sales IT", "site": "Frankfurt DC" },
-    { "name": "sql-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Database Team", "site": "Frankfurt DC" },
-    { "name": "int-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Platform Team", "site": "Frankfurt DC" },
-    { "name": "nas-fra1-01", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC" },
-    { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC" },
-    { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse" },
-    { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "state": "Decommissioned" }
+    { "name": "web-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Web front ends, behind the load balancer.", "site": "Frankfurt DC", "segment": "FRA DMZ" },
+    { "name": "app-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application" },
+    { "name": "db-fra1-01", "kind": "Physical", "os": "Ubuntu 24.04", "owner": "Database Team", "description": "PostgreSQL and the search index's storage.", "site": "Frankfurt DC", "segment": "FRA Database" },
+    { "name": "erp-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application" },
+    { "name": "ora-fra1-01", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "owner": "Database Team", "description": "Oracle, licensed per core.", "site": "Frankfurt DC", "segment": "FRA Database" },
+    { "name": "win-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Sales IT", "site": "Frankfurt DC", "segment": "FRA Application" },
+    { "name": "sql-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Database Team", "site": "Frankfurt DC", "segment": "FRA Database" },
+    { "name": "int-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application" },
+    { "name": "nas-fra1-01", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database" },
+    { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application" },
+    { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN" },
+    { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned" }
   ],
   "vendors": [
     { "name": "Payflow", "roles": ["SaasProvider"], "owner": "E-Commerce", "contact": "Merchant support, merchants@payflow.example",
@@ -51,6 +51,14 @@
     { "name": "Frankfurt DC", "kind": "DataCentre", "location": "Frankfurt am Main, Hanauer Landstraße (colocation, row F)", "provider": "Mainhaus Colocation", "owner": "IT Operations", "description": "The data centre: every production system runs here." },
     { "name": "Hamburg warehouse", "kind": "Office", "location": "Hamburg, Am Hafen 12", "owner": "Logistics IT", "description": "The central warehouse: its scanners and their gateway." },
     { "name": "Munich office", "kind": "Office", "location": "Munich, Leopoldstraße 40", "owner": "Workplace IT", "description": "Head office and sales." }
+  ],
+  "segments": [
+    { "name": "FRA DMZ", "trust": "Dmz", "vlan": 110, "cidrs": ["10.10.110.0/24"], "site": "Frankfurt DC", "owner": "Network Team", "description": "Behind the perimeter firewall: the web front ends." },
+    { "name": "FRA Application", "trust": "Internal", "vlan": 120, "cidrs": ["10.10.120.0/24"], "site": "Frankfurt DC", "owner": "Network Team" },
+    { "name": "FRA Database", "trust": "Restricted", "vlan": 130, "cidrs": ["10.10.130.0/24"], "site": "Frankfurt DC", "owner": "Network Team", "description": "Databases and file shares; reached from the application tier only." },
+    { "name": "FRA Management", "trust": "Restricted", "vlan": 199, "cidrs": ["10.10.199.0/24"], "site": "Frankfurt DC", "owner": "Network Team", "description": "Out-of-band management: iDRAC, switches, the hypervisors." },
+    { "name": "HAM Warehouse LAN", "trust": "Internal", "vlan": 20, "cidrs": ["10.20.20.0/24"], "site": "Hamburg warehouse", "owner": "Logistics IT" },
+    { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "owner": "Workplace IT" }
   ],
   "site-connections": [
     { "name": "VPN Hamburg – Frankfurt", "kind": "SiteToSiteVpn", "site": "Hamburg warehouse", "peer": "Frankfurt DC", "provider": "Telekabel", "bandwidth": 200, "redundant": false,
