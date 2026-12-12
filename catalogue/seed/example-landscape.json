@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks by \"Name major\", vendors, accounts and certificates by name. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts by name, vendors, accounts and certificates by name. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -10,7 +10,23 @@
     { "name": "SQL Server", "category": "DatabaseEngine", "majors": { "2019": "2030-01-08" } },
     { "name": "Oracle Database", "category": "DatabaseEngine", "majors": { "19": "2029-12-31" } },
     { "name": "RabbitMQ", "category": "Broker", "majors": { "3": null } },
-    { "name": "Elasticsearch", "category": "Product", "majors": { "8": null } }
+    { "name": "Elasticsearch", "category": "Product", "majors": { "8": null } },
+    { "name": "Ubuntu", "category": "OperatingSystem", "majors": { "20.04": "2025-05-31", "24.04": "2029-05-31" } },
+    { "name": "Red Hat Enterprise Linux", "category": "OperatingSystem", "majors": { "8": "2029-05-31", "9": "2032-05-31" } },
+    { "name": "Windows Server", "category": "OperatingSystem", "majors": { "2012": "2023-10-10", "2019": "2029-01-09", "2022": "2031-10-14" } }
+  ],
+  "hosts": [
+    { "name": "web-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Web front ends, behind the load balancer." },
+    { "name": "app-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team" },
+    { "name": "db-fra1-01", "kind": "Physical", "os": "Ubuntu 24.04", "owner": "Database Team", "description": "PostgreSQL and the search index's storage." },
+    { "name": "erp-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Finance IT" },
+    { "name": "ora-fra1-01", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "owner": "Database Team", "description": "Oracle, licensed per core." },
+    { "name": "win-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Sales IT" },
+    { "name": "sql-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Database Team" },
+    { "name": "int-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Platform Team" },
+    { "name": "nas-fra1-01", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB)." },
+    { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT" },
+    { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "state": "Decommissioned" }
   ],
   "vendors": [
     { "name": "Payflow", "roles": ["SaasProvider"], "owner": "E-Commerce", "contact": "Merchant support, merchants@payflow.example",
@@ -32,9 +48,9 @@
       "description": "The online shop: catalogue, basket, checkout.",
       "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
       "components": [
-        { "name": "shop-web", "kind": "Webapp", "frameworks": ["Angular 20"],
+        { "name": "shop-web", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
           "needs": [{ "target": "Webshop/shop-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
-        { "name": "shop-api", "kind": "Service", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 10"],
+        { "name": "shop-api", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 10"],
           "needs": [
             { "target": "Webshop/shop-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-shop-api" },
             { "target": "Webshop/shop-search", "interface": "https", "kind": "Calls", "authentication": "ApiAccount", "account": "shop-api" },
@@ -43,9 +59,9 @@
             { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Publishes", "purpose": "orders placed", "authentication": "ServiceAccount", "account": "svc-shop-api" },
             { "target": "CRM/crm-api", "interface": "https", "kind": "Calls", "purpose": "customer accounts", "authentication": "ApiAccount", "account": "svc-webshop" }
           ] },
-        { "name": "shop-search", "kind": "Service", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": ["Elasticsearch 8"] },
-        { "name": "shop-db", "kind": "Database", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 16"] },
-        { "name": "shop-images", "kind": "Share", "interfaces": [{ "name": "nfs", "protocol": "NFS", "port": 2049, "transport": "tcp" }], "description": "Product images, NFS." },
+        { "name": "shop-search", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": ["Elasticsearch 8"] },
+        { "name": "shop-db", "kind": "Database", "host": "db-fra1-01", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 16"] },
+        { "name": "shop-images", "kind": "Share", "host": "nas-fra1-01", "interfaces": [{ "name": "nfs", "protocol": "NFS", "port": 2049, "transport": "tcp" }], "description": "Product images, NFS." },
         { "name": "payflow", "kind": "External", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "description": "PayFlow payment API (SaaS).", "vendor": "Payflow" }
       ]
     },
@@ -53,52 +69,52 @@
       "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live",
       "vendor": "Nordwerk Software", "support-by": ["Rhein IT Services"],
       "components": [
-        { "name": "erp-core", "kind": "Service", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": ["Java 17", "Spring Boot 3"],
+        { "name": "erp-core", "kind": "Service", "host": "erp-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": ["Java 17", "Spring Boot 3"],
           "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-core" },
                     { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Consumes", "purpose": "orders to invoice", "authentication": "ServiceAccount", "account": "svc-erp-core" }] },
-        { "name": "erp-batch", "kind": "Service", "description": "Nightly invoicing and the invoice export.", "frameworks": ["Java 17"],
+        { "name": "erp-batch", "kind": "Service", "host": "erp-fra1-01", "description": "Nightly invoicing and the invoice export.", "frameworks": ["Java 17"],
           "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-batch" },
                     { "target": "Document Archive/archive-share", "interface": "smb", "kind": "Mounts", "purpose": "invoice PDFs", "authentication": "ServiceAccount", "account": "svc-erp-batch" }] },
-        { "name": "erp-ui", "kind": "Webapp", "frameworks": ["Angular 18"],
+        { "name": "erp-ui", "kind": "Webapp", "host": "erp-fra1-01", "frameworks": ["Angular 18"],
           "needs": [{ "target": "ERP/erp-core", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
-        { "name": "erp-db", "kind": "Database", "interfaces": [{ "name": "sql", "protocol": "Oracle Net", "port": 1521, "transport": "tcp" }], "description": "Shared: read by reporting too.", "frameworks": ["Oracle Database 19"] }
+        { "name": "erp-db", "kind": "Database", "host": "ora-fra1-01", "interfaces": [{ "name": "sql", "protocol": "Oracle Net", "port": 1521, "transport": "tcp" }], "description": "Shared: read by reporting too.", "frameworks": ["Oracle Database 19"] }
       ]
     },
     {
       "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live",
       "vendor": "Kundenwerk", "support-by": ["Rhein IT Services"],
       "components": [
-        { "name": "crm-web", "kind": "Webapp", "frameworks": [".NET 6"],
+        { "name": "crm-web", "kind": "Webapp", "host": "win-fra1-01", "frameworks": [".NET 6"],
           "needs": [{ "target": "CRM/crm-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" },
                     { "target": "Legacy Intranet/legacy-sso", "interface": "https", "kind": "Calls", "purpose": "staff login", "authentication": "UserDelegation" }] },
-        { "name": "crm-api", "kind": "Service", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"],
+        { "name": "crm-api", "kind": "Service", "host": "win-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"],
           "needs": [{ "target": "CRM/crm-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-crm-api" }] },
-        { "name": "crm-db", "kind": "Database", "interfaces": [{ "name": "sql", "protocol": "TDS", "port": 1433, "transport": "tcp" }], "frameworks": ["SQL Server 2019"] }
+        { "name": "crm-db", "kind": "Database", "host": "sql-fra1-01", "interfaces": [{ "name": "sql", "protocol": "TDS", "port": 1433, "transport": "tcp" }], "frameworks": ["SQL Server 2019"] }
       ]
     },
     {
       "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live",
       "support-by": ["Rhein IT Services"],
       "components": [
-        { "name": "wms-web", "kind": "Webapp", "frameworks": ["Angular 20"],
+        { "name": "wms-web", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
           "needs": [{ "target": "Warehouse/wms-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
-        { "name": "wms-api", "kind": "Service", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 8"],
+        { "name": "wms-api", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 8"],
           "needs": [{ "target": "Warehouse/wms-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-wms-api" },
                     { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Consumes", "purpose": "orders to pick", "authentication": "ServiceAccount", "account": "svc-wms-api" },
                     { "target": "ERP/erp-core", "interface": "https", "kind": "Calls", "purpose": "stock bookings", "authentication": "ApiAccount", "account": "svc-wms" }] },
-        { "name": "wms-scanner-gateway", "kind": "Service", "frameworks": [".NET 8"],
+        { "name": "wms-scanner-gateway", "kind": "Service", "host": "app-fra1-01", "frameworks": [".NET 8"],
           "needs": [{ "target": "Warehouse/wms-api", "interface": "https", "kind": "Calls", "authentication": "ApiAccount", "account": "scanner-gateway" }] },
-        { "name": "wms-db", "kind": "Database", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 16"] },
-        { "name": "scan-inbox", "kind": "Share", "description": "Scanned delivery notes. Nothing reads it any more." }
+        { "name": "wms-db", "kind": "Database", "host": "db-fra1-01", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 16"] },
+        { "name": "scan-inbox", "kind": "Share", "host": "nas-fra1-01", "description": "Scanned delivery notes. Nothing reads it any more." }
       ]
     },
     {
       "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live",
       "components": [
-        { "name": "broker", "kind": "Queue", "interfaces": [{ "name": "amqp", "protocol": "AMQP" }], "frameworks": ["RabbitMQ 3"] },
-        { "name": "order-events", "kind": "Queue", "interfaces": [{ "name": "amqp", "protocol": "AMQP", "port": 5672, "transport": "tcp" }], "description": "Exchange order.events on the broker.",
+        { "name": "broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP" }], "frameworks": ["RabbitMQ 3"] },
+        { "name": "order-events", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP", "port": 5672, "transport": "tcp" }], "description": "Exchange order.events on the broker.",
           "needs": [{ "target": "Integration Platform/broker", "interface": "amqp", "kind": "Calls", "purpose": "hosted on" }] },
-        { "name": "integration-hub", "kind": "Service", "frameworks": ["Java 21", "Spring Boot 3"],
+        { "name": "integration-hub", "kind": "Service", "host": "int-fra1-01", "frameworks": ["Java 21", "Spring Boot 3"],
           "needs": [{ "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Publishes", "authentication": "ServiceAccount", "account": "svc-integration-hub" }] }
       ]
     },
@@ -106,12 +122,12 @@
       "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live",
       "support-by": ["Klartext Consulting"],
       "components": [
-        { "name": "reporting-etl", "kind": "Service", "description": "Nightly batch.", "frameworks": ["Python 3.12"],
+        { "name": "reporting-etl", "kind": "Service", "host": "int-fra1-01", "description": "Nightly batch.", "frameworks": ["Python 3.12"],
           "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "Reads", "purpose": "invoices, stock", "authentication": "ServiceAccount", "account": "svc-reporting-etl" },
                     { "target": "CRM/crm-db", "interface": "sql", "kind": "Reads", "purpose": "customers", "authentication": "ServiceAccount", "account": "svc-reporting-etl" },
                     { "target": "Reporting/dwh", "interface": "sql", "kind": "Writes", "authentication": "ServiceAccount", "account": "svc-reporting-etl" }] },
-        { "name": "dwh", "kind": "Database", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 14"] },
-        { "name": "reporting-portal", "kind": "Webapp", "frameworks": ["Python 3.12"],
+        { "name": "dwh", "kind": "Database", "host": "db-fra1-01", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 14"] },
+        { "name": "reporting-portal", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Python 3.12"],
           "needs": [{ "target": "Reporting/dwh", "interface": "sql", "kind": "Reads", "authentication": "ServiceAccount", "account": "svc-reporting-portal" }] }
       ]
     },
@@ -120,18 +136,18 @@
       "vendor": "Archivium", "support-by": ["Archivium"],
       "description": "Replaced by the ERP's own archive in 2027.",
       "components": [
-        { "name": "archive-web", "kind": "Webapp", "frameworks": ["Java 8"],
+        { "name": "archive-web", "kind": "Webapp", "host": "arch-fra1-01", "frameworks": ["Java 8"],
           "needs": [{ "target": "Document Archive/archive-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-archive-web" },
                     { "target": "Document Archive/archive-share", "interface": "smb", "kind": "Reads", "authentication": "ServiceAccount", "account": "svc-archive-web" }] },
-        { "name": "archive-share", "kind": "Share", "interfaces": [{ "name": "smb", "protocol": "SMB", "port": 445, "transport": "tcp" }], "cia": { "a": "normal" }, "cia-reason": "ERP mounts it for the nightly import only; a day without it delays the import, nothing else." },
-        { "name": "archive-db", "kind": "Database", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 12"] }
+        { "name": "archive-share", "kind": "Share", "host": "nas-fra1-01", "interfaces": [{ "name": "smb", "protocol": "SMB", "port": 445, "transport": "tcp" }], "cia": { "a": "normal" }, "cia-reason": "ERP mounts it for the nightly import only; a day without it delays the import, nothing else." },
+        { "name": "archive-db", "kind": "Database", "host": "arch-fra1-01", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 12"] }
       ]
     },
     {
       "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired",
       "components": [
-        { "name": "intranet-web", "kind": "Webapp", "frameworks": [".NET 6"] },
-        { "name": "legacy-sso", "kind": "Service", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"] }
+        { "name": "intranet-web", "kind": "Webapp", "host": "intranet-01", "frameworks": [".NET 6"] },
+        { "name": "legacy-sso", "kind": "Service", "host": "intranet-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"] }
       ]
     }
   ],
