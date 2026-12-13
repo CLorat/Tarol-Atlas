@@ -277,6 +277,10 @@ small and documented until they are released; 26–29 wait for a release (M3) an
 32. **A custom input gets a field error as its code.** In an `inputs` snippet, `form.error(path)` is the code
     (`SiteConnection.SameSite`), where the generated fields show its text [verified]. `SitePicker.svelte` translates it with
     `getMessages()`. Suggestion: `form.error` gives the text, or the snippet gets the translated error.
+33. **A tab over `rows` with no filter of its key does nothing, silently.** ListScreen keeps a tab's rows through the filter
+    of the same key [verified, 0.1.0-preview.25, `list-rows.js` `tabRows`]; the Wireless list's tab "WPA2 shared password"
+    (`security = Wpa2Personal`) showed every SSID until the list got a `security` filter (catalogue D-41). Suggestion: a
+    dev-mode warning for a tab key no filter has, or a tab compares the row's field of that name when no filter does.
 
 ## Tarol-Language
 
