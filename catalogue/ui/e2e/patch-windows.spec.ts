@@ -58,6 +58,8 @@ test("what goes down: the systems on a window's hosts, and those that need them"
 
 test('upcoming windows: the next four weeks, earliest first', async ({ page }) => {
     await page.goto('/#/patch-calendar');
+    // the rows first: the page may still be loading (the list reads its column once)
+    await expect(rows(page).first()).toBeVisible();
     const when = await column(page, 1);
     // every week's Tuesday night at least four times, and the dates in order
     expect(when.length).toBeGreaterThanOrEqual(4);
