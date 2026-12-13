@@ -490,5 +490,9 @@
     { "about": "system:ERP", "text": "Migration to the new ERP release in Q2: don't change its interfaces until then." },
     { "about": "component:CRM/crm-db", "text": "Disk at 85 %; the extension is ordered (ticket INFRA-4711)." },
     { "about": "host:arch-fra1-01", "text": "Ubuntu 20.04 is out of support; the archive is retired before a rebuild." }
+  ],
+  "review-campaigns": [
+    { "name": "Yearly review 2027", "team": "Security", "due": "2027-03-31", "scope-environment": "Production",
+      "confirmed": ["Webshop", "ERP"], "not-mine": { "HR": "People data is reviewed with the works council; the People team answers it." } }
   ]
 }

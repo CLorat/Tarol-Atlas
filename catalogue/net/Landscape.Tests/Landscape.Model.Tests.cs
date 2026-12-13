@@ -354,7 +354,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("CRM"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
+        var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.Normal, Option.None), Actor.User("erik"));
         var classified2 = Assert.Single(outcome2.Events.OfType<SoftwareSystem.Classified>());
         Assert.Equal(ProtectionNeed.VeryHigh, classified2.Confidentiality);
         Assert.Equal(ProtectionNeed.High, classified2.Integrity);
@@ -369,7 +369,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("CRM"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
+        var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"{outcome2.Result}");
         Assert.Empty(outcome2.Events);
     }
@@ -387,7 +387,7 @@ public sealed class LandscapeModelTests
         await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
-        var outcome3 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        var outcome3 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.Normal, ProtectionNeed.Normal, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
         Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
     }
@@ -2753,5 +2753,140 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new ChangePerson(paul, Option.None, new PersonName("Paul Richter"), Option.None, new PhoneNumber("+49 69 1234-533"), Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error PersonLeft");
         Assert.Equal(PersonErrors.PersonLeft, Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A campaign reviews at least one system, and once closed it isn't changed (D-56).</summary>
+    [Fact]
+    public async Task CampaignHasSystemsAndClosesForGood()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Security"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var security = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new StartReviewCampaign(security, new CampaignName("Yearly review 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { }), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NoSystems");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == ReviewCampaignErrors.NoSystems);
+        var outcome4 = await test.When(new StartReviewCampaign(security, new CampaignName("Yearly review 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given StartReviewCampaign: {outcome4.Result}");
+        var review = (Id<ReviewCampaign>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new StartReviewCampaign(security, new CampaignName("YEARLY REVIEW 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error NameTaken");
+        Assert.Equal(ReviewCampaignErrors.NameTaken, Assert.IsType<Error>(violation5).Code);
+        var outcome6 = await test.When(new CloseReviewCampaign(review), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given CloseReviewCampaign: {outcome6.Result}");
+        var outcome7 = await test.When(new ChangeReviewCampaignDue(review, new DateOnly(2027, 4, 30)), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error CampaignClosed");
+        Assert.Equal(ReviewCampaignErrors.CampaignClosed, Assert.IsType<Error>(violation7).Code);
+    }
+
+    /// <summary>A system under review is confirmed as still right, once; one not under review can't be (D-57).</summary>
+    [Fact]
+    public async Task ReviewIsConfirmedOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2027, 2, 1, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Security"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var security = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ConfirmSystemReview(shop), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NotUnderReview");
+        Assert.Equal(SoftwareSystemErrors.NotUnderReview, Assert.IsType<Error>(violation3).Code);
+        var outcome4 = await test.When(new StartReviewCampaign(security, new CampaignName("Yearly review 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given StartReviewCampaign: {outcome4.Result}");
+        var review = (Id<ReviewCampaign>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new PutSystemUnderReview(shop, review), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given PutSystemUnderReview: {outcome5.Result}");
+        test.At(new DateTimeOffset(2027, 2, 1, 9, 0, 0, TimeSpan.Zero));
+        var outcome6 = await test.When(new ConfirmSystemReview(shop), Actor.User("anna"));
+        var reviewConfirmed6 = Assert.Single(outcome6.Events.OfType<SoftwareSystem.ReviewConfirmed>());
+        Assert.Equal(new DateOnly(2027, 2, 1), reviewConfirmed6.LastReviewedOn.GetValueOrThrow());
+        var outcome7 = await test.When(new ConfirmSystemReview(shop), Actor.User("anna"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error NotUnderReview");
+        Assert.Equal(SoftwareSystemErrors.NotUnderReview, Assert.IsType<Error>(violation7).Code);
+        var outcome8 = await test.When(new PutSystemUnderReview(shop, review), Actor.User("erik"));
+        Assert.Empty(outcome8.Events);
+    }
+
+    /// <summary>"Not mine" hands the system back with a reason (D-57).</summary>
+    [Fact]
+    public async Task NotMineHandsItBack()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Security"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var security = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DeclineSystemReview(shop, new ReviewReason("Not ours")), Actor.User("anna"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NotUnderReview");
+        Assert.Equal(SoftwareSystemErrors.NotUnderReview, Assert.IsType<Error>(violation3).Code);
+        var outcome4 = await test.When(new StartReviewCampaign(security, new CampaignName("Yearly review 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given StartReviewCampaign: {outcome4.Result}");
+        var review = (Id<ReviewCampaign>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new PutSystemUnderReview(shop, review), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given PutSystemUnderReview: {outcome5.Result}");
+        var outcome6 = await test.When(new DeclineSystemReview(shop, new ReviewReason("Moved to the E-Commerce team")), Actor.User("anna"));
+        var reviewDeclined6 = Assert.Single(outcome6.Events.OfType<SoftwareSystem.ReviewDeclined>());
+        Assert.Equal("Moved to the E-Commerce team", reviewDeclined6.DeclineReason.GetValueOrThrow().Value);
+        var outcome7 = await test.When(new ConfirmSystemReview(shop), Actor.User("anna"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error NotUnderReview");
+        Assert.Equal(SoftwareSystemErrors.NotUnderReview, Assert.IsType<Error>(violation7).Code);
+    }
+
+    /// <summary>During a review, a change of protection needs says why; outside one it may (D-57).</summary>
+    [Fact]
+    public async Task ReclassifyingDuringAReviewNeedsAReason()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Security"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var security = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ClassifySystem(shop, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.VeryHigh, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"{outcome3.Result}");
+        var outcome4 = await test.When(new StartReviewCampaign(security, new CampaignName("Yearly review 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given StartReviewCampaign: {outcome4.Result}");
+        var review = (Id<ReviewCampaign>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new PutSystemUnderReview(shop, review), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given PutSystemUnderReview: {outcome5.Result}");
+        var outcome6 = await test.When(new ClassifySystem(shop, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, Option.None), Actor.User("anna"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error ReasonRequired");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == SoftwareSystemErrors.ReasonRequired);
+        var outcome7 = await test.When(new ClassifySystem(shop, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, new ReviewReason("No card data since the PSP took over")), Actor.User("anna"));
+        var classified7 = Assert.Single(outcome7.Events.OfType<SoftwareSystem.Classified>());
+        Assert.Equal("No card data since the PSP took over", classified7.ClassificationReason.GetValueOrThrow().Value);
+    }
+
+    /// <summary>Closing a campaign ends the reviews still waiting in it, not those of another campaign (D-56).</summary>
+    [Fact]
+    public async Task ClosingACampaignLapsesItsWaitingReviews()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Security"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var security = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new StartReviewCampaign(security, new CampaignName("Q1"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given StartReviewCampaign: {outcome3.Result}");
+        var first = (Id<ReviewCampaign>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new StartReviewCampaign(security, new CampaignName("Q2"), new DateOnly(2027, 6, 30), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given StartReviewCampaign: {outcome4.Result}");
+        var second = (Id<ReviewCampaign>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new PutSystemUnderReview(shop, second), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given PutSystemUnderReview: {outcome5.Result}");
+        var outcome6 = await test.When(new LapseSystemReview(shop, first), Actor.User("erik"));
+        Assert.Empty(outcome6.Events);
+        var outcome7 = await test.When(new LapseSystemReview(shop, second), Actor.User("erik"));
+        var reviewLapsed7 = Assert.Single(outcome7.Events.OfType<SoftwareSystem.ReviewLapsed>());
     }
 }

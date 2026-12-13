@@ -195,7 +195,8 @@ public sealed class DraftTests : IAsyncDisposable
     [Fact]
     public async Task Edits_Are_Pushed_After_The_Batch_Window_And_Quick_Ones_Become_One_Commit()
     {
-        var host = await StartAsync();
+        // The two edits must land inside one window; 300 ms was too short on busy CI runners (a third commit appeared).
+        var host = await StartAsync("--Atlas:Editing:BatchWindow=00:00:03");
         var draft = await OpenAsync(host);
         var id = draft["id"]!.GetValue<string>();
         var branch = draft["branch"]!.GetValue<string>();

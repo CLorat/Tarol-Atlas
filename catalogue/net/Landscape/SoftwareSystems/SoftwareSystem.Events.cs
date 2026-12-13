@@ -27,12 +27,51 @@ public partial class SoftwareSystem
     public sealed record Described(Option<Description> Description) : Event;
     private void On(Described e) => Description = e.Description;
 
-    public sealed record Classified(ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : Event;
+    [EventType("software_system.classified", 2)]
+    public sealed record Classified(ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, Option<ReviewReason> ClassificationReason) : Event;
     private void On(Classified e)
     {
         Confidentiality = e.Confidentiality;
         Integrity = e.Integrity;
         Availability = e.Availability;
+        ClassificationReason = e.ClassificationReason;
+    }
+
+    public sealed record ReviewStarted(Option<Id<ReviewCampaign>> ReviewCampaign, bool UnderReview, bool ConfirmedInReview, bool DeclinedInReview, Option<ReviewStatus> ReviewStatus) : Event;
+    private void On(ReviewStarted e)
+    {
+        ReviewCampaign = e.ReviewCampaign;
+        UnderReview = e.UnderReview;
+        ConfirmedInReview = e.ConfirmedInReview;
+        DeclinedInReview = e.DeclinedInReview;
+        ReviewStatus = e.ReviewStatus;
+    }
+
+    public sealed record ReviewConfirmed(bool UnderReview, bool ConfirmedInReview, Option<ReviewStatus> ReviewStatus, Option<DateOnly> LastReviewedOn, Option<string> LastReviewedBy) : Event;
+    private void On(ReviewConfirmed e)
+    {
+        UnderReview = e.UnderReview;
+        ConfirmedInReview = e.ConfirmedInReview;
+        ReviewStatus = e.ReviewStatus;
+        LastReviewedOn = e.LastReviewedOn;
+        LastReviewedBy = e.LastReviewedBy;
+    }
+
+    public sealed record ReviewDeclined(bool UnderReview, bool DeclinedInReview, Option<ReviewStatus> ReviewStatus, Option<string> DeclinedBy, Option<ReviewReason> DeclineReason) : Event;
+    private void On(ReviewDeclined e)
+    {
+        UnderReview = e.UnderReview;
+        DeclinedInReview = e.DeclinedInReview;
+        ReviewStatus = e.ReviewStatus;
+        DeclinedBy = e.DeclinedBy;
+        DeclineReason = e.DeclineReason;
+    }
+
+    public sealed record ReviewLapsed(bool UnderReview, Option<ReviewStatus> ReviewStatus) : Event;
+    private void On(ReviewLapsed e)
+    {
+        UnderReview = e.UnderReview;
+        ReviewStatus = e.ReviewStatus;
     }
 
     [EventType("software_system.went_live", 2)]

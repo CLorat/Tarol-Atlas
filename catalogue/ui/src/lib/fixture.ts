@@ -119,6 +119,14 @@ export const system = (
     retireOn: null,
     liveSince: null,
     sunsetSince: null,
+    reviewCampaign: null,
+    underReview: false,
+    confirmedInReview: false,
+    declinedInReview: false,
+    reviewStatus: null,
+    lastReviewedOn: null,
+    lastReviewedBy: null,
+    declineReason: null,
     environment: 'Production',
     dataClassification: null,
     dataCategories: [],
@@ -385,6 +393,7 @@ export const emptySnapshot: Snapshot = {
     teams: [],
     people: [],
     notes: [],
+    reviewCampaigns: [],
 };
 
 /** A network device (D-38) of a kind. */

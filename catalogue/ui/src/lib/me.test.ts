@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PeopleRow, TeamsRow } from './api';
-import { host, system } from './fixture';
+import { emptySnapshot, host, system } from './fixture';
 import type { Snapshot } from './landscape';
 import { myLandscape, personFor } from './me';
 
@@ -28,6 +28,7 @@ const team = (id: string, members: string[], state: TeamsRow['state'] = 'Active'
 
 // Anna is in Platform and Security (and an old team); Platform owns a host and the shop, Security the shop too.
 const snapshot: Snapshot = {
+    ...emptySnapshot,
     people: [
         person('anna', { name: 'Anna Berg', mail: 'anna.berg@example.com', login: 'CORP\\aberg' }),
         person('jonas', { name: 'Jonas Weber', mail: 'jonas@example.com' }),

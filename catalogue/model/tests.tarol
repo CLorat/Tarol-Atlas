@@ -1349,3 +1349,74 @@ test PersonWhoLeftIsFrozen {
   when ChangePerson { name <- "Paul Richter" phone <- "+49 69 1234-533" } on paul by erik
   then error PersonLeft
 }
+
+/// A campaign reviews at least one system, and once closed it isn't changed (D-56).
+test CampaignHasSystemsAndClosesForGood {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
+  given FormTeam { name <- "Security" members <- [] } by erik -> security
+  when StartReviewCampaign { name <- "Yearly review 2027" team <- security due <- 2027-03-31 systems <- [] } by erik
+  then error NoSystems
+  given StartReviewCampaign { name <- "Yearly review 2027" team <- security due <- 2027-03-31 systems <- [shop] } by erik -> review
+  when StartReviewCampaign { name <- "YEARLY REVIEW 2027" team <- security due <- 2027-03-31 systems <- [shop] } by erik
+  then error ReviewCampaign.NameTaken
+  given CloseReviewCampaign on review by erik
+  when ChangeReviewCampaignDue { due <- 2027-04-30 } on review by erik
+  then error CampaignClosed
+}
+
+/// A system under review is confirmed as still right, once; one not under review can't be (D-57).
+test ReviewIsConfirmedOnce {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
+  given FormTeam { name <- "Security" members <- [] } by erik -> security
+  when ConfirmSystemReview on shop by erik
+  then error NotUnderReview
+  given StartReviewCampaign { name <- "Yearly review 2027" team <- security due <- 2027-03-31 systems <- [shop] } by erik -> review
+  given PutSystemUnderReview { campaign <- review } on shop by erik
+  when ConfirmSystemReview on shop by anna at 2027-02-01T09:00
+  then emits ReviewConfirmed { lastReviewedOn <- 2027-02-01 }
+  when ConfirmSystemReview on shop by anna
+  then error NotUnderReview
+  when PutSystemUnderReview { campaign <- review } on shop by erik
+  then emits nothing
+}
+
+/// "Not mine" hands the system back with a reason (D-57).
+test NotMineHandsItBack {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
+  given FormTeam { name <- "Security" members <- [] } by erik -> security
+  when DeclineSystemReview { reason <- "Not ours" } on shop by anna
+  then error NotUnderReview
+  given StartReviewCampaign { name <- "Yearly review 2027" team <- security due <- 2027-03-31 systems <- [shop] } by erik -> review
+  given PutSystemUnderReview { campaign <- review } on shop by erik
+  when DeclineSystemReview { reason <- "Moved to the E-Commerce team" } on shop by anna
+  then emits ReviewDeclined { declineReason <- "Moved to the E-Commerce team" }
+  when ConfirmSystemReview on shop by anna
+  then error NotUnderReview
+}
+
+/// During a review, a change of protection needs says why; outside one it may (D-57).
+test ReclassifyingDuringAReviewNeedsAReason {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
+  given FormTeam { name <- "Security" members <- [] } by erik -> security
+  when ClassifySystem { confidentiality <- VeryHigh integrity <- High availability <- VeryHigh } on shop by erik
+  then ok
+  given StartReviewCampaign { name <- "Yearly review 2027" team <- security due <- 2027-03-31 systems <- [shop] } by erik -> review
+  given PutSystemUnderReview { campaign <- review } on shop by erik
+  when ClassifySystem { confidentiality <- High integrity <- High availability <- VeryHigh } on shop by anna
+  then error ReasonRequired
+  when ClassifySystem { confidentiality <- High integrity <- High availability <- VeryHigh reason <- "No card data since the PSP took over" } on shop by anna
+  then emits Classified { classificationReason <- "No card data since the PSP took over" }
+}
+
+/// Closing a campaign ends the reviews still waiting in it, not those of another campaign (D-56).
+test ClosingACampaignLapsesItsWaitingReviews {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
+  given FormTeam { name <- "Security" members <- [] } by erik -> security
+  given StartReviewCampaign { name <- "Q1" team <- security due <- 2027-03-31 systems <- [shop] } by erik -> first
+  given StartReviewCampaign { name <- "Q2" team <- security due <- 2027-06-30 systems <- [shop] } by erik -> second
+  given PutSystemUnderReview { campaign <- second } on shop by erik
+  when LapseSystemReview { campaign <- first } on shop by erik
+  then emits nothing
+  when LapseSystemReview { campaign <- second } on shop by erik
+  then emits ReviewLapsed
+}

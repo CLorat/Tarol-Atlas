@@ -13,6 +13,12 @@ public static class SoftwareSystemErrors
     /// <summary>Another system has this name.</summary>
     public const string NameTaken = "SoftwareSystem.NameTaken";
 
+    /// <summary>The system isn't waiting for a review.</summary>
+    public const string NotUnderReview = "SoftwareSystem.NotUnderReview";
+
+    /// <summary>During a review, say why the protection needs change.</summary>
+    public const string ReasonRequired = "SoftwareSystem.ReasonRequired";
+
     /// <summary>The dates follow the lifecycle: go-live, then sunset, then retirement.</summary>
     public const string DatesOutOfOrder = "SoftwareSystem.DatesOutOfOrder";
 

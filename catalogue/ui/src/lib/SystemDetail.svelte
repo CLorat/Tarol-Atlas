@@ -11,6 +11,7 @@
     import { ChangeHistory, DetailLayout, ScreenActions } from '@clorat/tarol-components';
     import { Button, type Translate } from '@clorat/tarol-design';
     import { lifecycle } from './lifecycle';
+    import { reviewDueRows } from './reviews';
     import { changeHistory, query } from '@clorat/tarol-svelte';
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
     import { systemContext, type Connection } from './map/context';
@@ -57,6 +58,9 @@
     // where it stands in its lifecycle and what usually follows (E-8, D-55); the form opens from here
     const stage = $derived(lifecycle(snapshot, id, today));
     let screenActions = $state<ReturnType<typeof ScreenActions>>();
+    // its review (E-11, D-57): the campaign it waits in, its last confirmation and when the next is due
+    const review = $derived(reviewDueRows(snapshot, today).find((r) => r.id === id));
+    const campaign = $derived(snapshot.reviewCampaigns.find((c) => c.id === row?.reviewCampaign));
 
     // ids in the history by their names: systems, components (System/name), frameworks, accounts, certificates, vendors
     const labels = $derived(
@@ -222,6 +226,30 @@
                         </Button>
                     {/if}
                 </div>
+            {/if}
+
+            {#if review}
+                <h2>{t('detail.review')}</h2>
+                {#if row?.underReview && campaign}
+                    <div class="next" role="note" aria-label={t('detail.review')}>
+                        <p>{t('review.waiting', { campaign: campaign.name, due: campaign.due })}</p>
+                        <Button variant="secondary" onclick={() => screenActions?.start('confirmSystemReview')}>
+                            {t('enum.ReviewStatus.Confirmed')}
+                        </Button>
+                        <Button variant="secondary" onclick={() => screenActions?.start('declineSystemReview')}>
+                            {t('enum.ReviewStatus.NotMine')}
+                        </Button>
+                    </div>
+                {/if}
+                <p>
+                    {review.lastReviewed
+                        ? t('review.lastReviewed', { date: review.lastReviewed, by: row?.lastReviewedBy ?? '' })
+                        : t('review.never')}
+                    {t('review.nextDue', {
+                        due: review.nextDue ?? t('review.dueNow'),
+                        interval: t(`review.every${String(review.interval)}`),
+                    })}
+                </p>
             {/if}
 
             <h2>{t('detail.protection')}</h2>

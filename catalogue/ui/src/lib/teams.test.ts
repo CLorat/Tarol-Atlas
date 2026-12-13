@@ -30,6 +30,7 @@ const person = (id: string, more: Partial<PeopleRow> = {}): PeopleRow => ({
 // Payments owns the webshop (live) and an old shop (retired) and a host; Platform owns another host; Anna left.
 const snapshot: Snapshot = {
     teams: [team('payments', ['tobias', 'anna']), team('platform', ['anna', 'jonas'], { state: 'Disbanded' })],
+    reviewCampaigns: [],
     people: [
         person('tobias', { name: 'Tobias Lang' }),
         person('anna', { name: 'Anna Berg', state: 'Left' }),

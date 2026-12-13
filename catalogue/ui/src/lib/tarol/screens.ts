@@ -4,6 +4,68 @@ import { access, may, type Operation } from './access.js';
 /** The model's screens: route, title (a message id), what each reads and which commands it offers. */
 export const screens = [
   {
+    name: "ReviewsScreen",
+    context: "Landscape",
+    route: "/reviews",
+    title: "screen.ReviewsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "ReviewCampaigns",
+        request: "reviewCampaigns",
+        aggregate: "ReviewCampaign",
+        route: "/reviews",
+        tabs: [
+          {
+            key: "open",
+            label: "tab.ReviewsScreen.open",
+            query: {
+              state: "Open"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ReviewCampaignDetails",
+        request: "reviewCampaignDetails",
+        aggregate: "ReviewCampaign",
+        route: "/reviews/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "StartReviewCampaign",
+        request: "startReviewCampaign",
+        label: "command.StartReviewCampaign",
+        aggregate: "ReviewCampaign",
+        kind: "create"
+      },
+      {
+        operation: "ChangeReviewCampaignDue",
+        request: "changeReviewCampaignDue",
+        label: "command.ChangeReviewCampaignDue",
+        aggregate: "ReviewCampaign",
+        kind: "change"
+      },
+      {
+        operation: "CloseReviewCampaign",
+        request: "closeReviewCampaign",
+        label: "command.CloseReviewCampaign",
+        aggregate: "ReviewCampaign",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Planning"
+    }
+  },
+  {
     name: "SystemsScreen",
     context: "Landscape",
     route: "/systems",
@@ -94,6 +156,20 @@ export const screens = [
         operation: "PlanSystemDates",
         request: "planSystemDates",
         label: "command.PlanSystemDates",
+        aggregate: "SoftwareSystem",
+        kind: "change"
+      },
+      {
+        operation: "ConfirmSystemReview",
+        request: "confirmSystemReview",
+        label: "command.ConfirmSystemReview",
+        aggregate: "SoftwareSystem",
+        kind: "change"
+      },
+      {
+        operation: "DeclineSystemReview",
+        request: "declineSystemReview",
+        label: "command.DeclineSystemReview",
         aggregate: "SoftwareSystem",
         kind: "change"
       },
@@ -2767,6 +2843,49 @@ export const reads = {
       systemName: "system"
     }
   },
+  reviewCampaignDetails: {
+    kind: "view",
+    aggregate: "ReviewCampaign",
+    title: "name",
+    references: {
+      scopeTeam: "Team",
+      systems: "SoftwareSystem",
+      team: "Team"
+    },
+    related: [
+      {
+        request: "systems",
+        column: "reviewCampaign",
+        label: "related.ReviewCampaignDetails.Systems"
+      }
+    ]
+  },
+  reviewCampaigns: {
+    kind: "list",
+    aggregate: "ReviewCampaign",
+    columns: [
+      "name",
+      "team",
+      "teamName",
+      "startedOn",
+      "due",
+      "scopeEnvironment",
+      "scopeTeam",
+      "scopeTeamName",
+      "state",
+      "pending",
+      "confirmed",
+      "notMine"
+    ],
+    references: {
+      scopeTeam: "Team",
+      team: "Team"
+    },
+    copies: {
+      scopeTeamName: "scopeTeam",
+      teamName: "team"
+    }
+  },
   segmentDetails: {
     kind: "view",
     aggregate: "Segment",
@@ -3002,10 +3121,15 @@ export const reads = {
     title: "name",
     references: {
       regimes: "ComplianceRegime",
+      reviewCampaign: "ReviewCampaign",
       supportBy: "Vendor",
       team: "Team",
       vendor: "Vendor"
     },
+    users: [
+      "lastReviewedBy",
+      "declinedBy"
+    ],
     related: [
       {
         request: "signIns",
@@ -3032,6 +3156,14 @@ export const reads = {
       "retireOn",
       "liveSince",
       "sunsetSince",
+      "reviewCampaign",
+      "underReview",
+      "confirmedInReview",
+      "declinedInReview",
+      "reviewStatus",
+      "lastReviewedOn",
+      "lastReviewedBy",
+      "declineReason",
       "environment",
       "dataClassification",
       "dataCategories",
@@ -3050,6 +3182,7 @@ export const reads = {
     ],
     references: {
       regimes: "ComplianceRegime",
+      reviewCampaign: "ReviewCampaign",
       supportBy: "Vendor",
       team: "Team",
       vendor: "Vendor"
@@ -3057,7 +3190,10 @@ export const reads = {
     copies: {
       teamName: "team",
       vendorName: "vendor"
-    }
+    },
+    users: [
+      "lastReviewedBy"
+    ]
   },
   teamDetails: {
     kind: "view",
@@ -3350,6 +3486,10 @@ export const pickers = {
     list: "people",
     label: "name"
   },
+  ReviewCampaign: {
+    list: "reviewCampaigns",
+    label: "name"
+  },
   Segment: {
     list: "segments",
     label: "name"
@@ -3611,6 +3751,9 @@ export const errorFields = {
   },
   renameWirelessNetwork: {
     "WirelessNetwork.SsidTaken": "ssid"
+  },
+  startReviewCampaign: {
+    "ReviewCampaign.NameTaken": "name"
   }
 } as const;
 
@@ -3632,6 +3775,7 @@ export const search: Readonly<Record<string, string>> = {
   maintenance_window: "MaintenanceWindow",
   network_device: "NetworkDevice",
   person: "Person",
+  review_campaign: "ReviewCampaign",
   segment: "Segment",
   site: "Site",
   site_connection: "SiteConnection",

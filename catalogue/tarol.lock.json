@@ -1708,6 +1708,66 @@
       "version": 1,
       "fields": []
     },
+    "Landscape/review_campaign.closed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "systems",
+          "type": "List<SoftwareSystem>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/review_campaign.due_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "due",
+          "type": "Date",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/review_campaign.started": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "CampaignName",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "due",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "scopeEnvironment",
+          "type": "EnvironmentKind?",
+          "pii": false
+        },
+        {
+          "name": "scopeTeam",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "systems",
+          "type": "List<SoftwareSystem>",
+          "pii": false
+        },
+        {
+          "name": "startedOn",
+          "type": "Date",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/segment.added": {
       "version": 2,
       "fields": [
@@ -2085,7 +2145,7 @@
       ]
     },
     "Landscape/software_system.classified": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "confidentiality",
@@ -2100,6 +2160,11 @@
         {
           "name": "availability",
           "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "classificationReason",
+          "type": "ReviewReason?",
           "pii": false
         }
       ]
@@ -2284,6 +2349,111 @@
         {
           "name": "sunsetSince",
           "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.review_confirmed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "underReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "confirmedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reviewStatus",
+          "type": "ReviewStatus?",
+          "pii": false
+        },
+        {
+          "name": "lastReviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "lastReviewedBy",
+          "type": "User?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.review_declined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "underReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "declinedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reviewStatus",
+          "type": "ReviewStatus?",
+          "pii": false
+        },
+        {
+          "name": "declinedBy",
+          "type": "User?",
+          "pii": false
+        },
+        {
+          "name": "declineReason",
+          "type": "ReviewReason?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.review_lapsed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "underReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reviewStatus",
+          "type": "ReviewStatus?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.review_started": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reviewCampaign",
+          "type": "ReviewCampaign?",
+          "pii": false
+        },
+        {
+          "name": "underReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "confirmedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "declinedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reviewStatus",
+          "type": "ReviewStatus?",
           "pii": false
         }
       ]
@@ -4001,6 +4171,76 @@
         }
       ]
     },
+    "Landscape/ReviewCampaigns": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "CampaignName",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "startedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "due",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "scopeEnvironment",
+          "type": "EnvironmentKind?",
+          "pii": false
+        },
+        {
+          "name": "scopeTeam",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ReviewCampaignState",
+          "pii": false
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "scopeTeamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "scopeTeam.name from Teams"
+        },
+        {
+          "name": "pending",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Systems by reviewCampaign where underReview"
+        },
+        {
+          "name": "confirmed",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Systems by reviewCampaign where confirmedInReview"
+        },
+        {
+          "name": "notMine",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Systems by reviewCampaign where declinedInReview"
+        }
+      ]
+    },
     "Landscape/Segments": {
       "version": 2,
       "columns": [
@@ -4331,7 +4571,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 10,
+      "version": 11,
       "columns": [
         {
           "name": "name",
@@ -4372,6 +4612,46 @@
         {
           "name": "sunsetSince",
           "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewCampaign",
+          "type": "ReviewCampaign?",
+          "pii": false
+        },
+        {
+          "name": "underReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "confirmedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "declinedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reviewStatus",
+          "type": "ReviewStatus?",
+          "pii": false
+        },
+        {
+          "name": "lastReviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "lastReviewedBy",
+          "type": "User?",
+          "pii": false
+        },
+        {
+          "name": "declineReason",
+          "type": "ReviewReason?",
           "pii": false
         },
         {
