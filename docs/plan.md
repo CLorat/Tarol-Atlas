@@ -29,7 +29,7 @@ PR usable on its own. **It waits for the parent's go**, and for the owner's answ
 |---|---|---|
 | 11 | Trainings and qualifications (counts, expiries in Due) | Q-2, Q-14 |
 | 12 | Import from CSV/XLSX | a real organisation can be loaded |
-| 13 | **Regimes and requirements**: requirements of 4.2 traced to a catalogue applied through scopes (Q-19); ISO/IEC 27001 Annex A as data, grouped after the DQS whitepaper's management processes K1 … K4 and ISMS processes P1 … P14 (D-6) | by codes and our own short titles: the whitepaper's text is DQS's and is not copied |
+| 13 | **Regimes and requirements**: the standards are already requirements (D-14); next, a standard's clauses and controls as requirements beneath it, met by policies, roles and later assets (Q-19); ISO/IEC 27001 Annex A as data, grouped after the DQS whitepaper's management processes K1 … K4 and ISMS processes P1 … P14 (D-6) | by codes and our own short titles: the whitepaper's text is DQS's and is not copied |
 | 14 | **Risk** (6.1): risks of the value-creating processes and the assets they need, impact measured on the process (the whitepaper's approach), treatment with due days | ADR-007 Q-22 put it after the issues; the processes and needs of steps 6 … 10 are what it needs |
 | 15 | My area, reviews per owner team; reports and the activity feed | Q-15 |
 

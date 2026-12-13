@@ -389,10 +389,18 @@ export const screens = [
         route: "/requirements",
         tabs: [
           {
-            key: "isms",
-            label: "tab.RequirementsScreen.isms",
+            key: "addressed",
+            label: "tab.RequirementsScreen.addressed",
             query: {
               addressed: true,
+              state: "InForce"
+            }
+          },
+          {
+            key: "standard",
+            label: "tab.RequirementsScreen.standard",
+            query: {
+              source: "Standard",
               state: "InForce"
             }
           },
@@ -1164,7 +1172,7 @@ export const reads = {
     references: {
       deputy: "Person",
       person: "Person",
-      scopes: "Scope",
+      requirements: "Requirement",
       team: "Team"
     }
   },
@@ -1179,13 +1187,13 @@ export const reads = {
       "teamName",
       "deputy",
       "deputyName",
-      "scopes",
+      "requirements",
       "state"
     ],
     references: {
       deputy: "Person",
       person: "Person",
-      scopes: "Scope",
+      requirements: "Requirement",
       team: "Team"
     },
     copies: {
@@ -1245,13 +1253,13 @@ export const reads = {
       "approvedVersion",
       "approvedOn",
       "reviewDays",
-      "scopes",
+      "requirements",
       "state"
     ],
     references: {
       approver: "Person",
       owner: "Team",
-      scopes: "Scope"
+      requirements: "Requirement"
     },
     copies: {
       approverName: "approver",
@@ -1265,7 +1273,7 @@ export const reads = {
     references: {
       approver: "Person",
       owner: "Team",
-      scopes: "Scope"
+      requirements: "Requirement"
     }
   },
   requirementDetails: {
@@ -1277,7 +1285,19 @@ export const reads = {
       owner: "Team",
       party: "InterestedParty",
       sites: "Site"
-    }
+    },
+    related: [
+      {
+        request: "policies",
+        column: "requirements",
+        label: "related.RequirementDetails.Policies"
+      },
+      {
+        request: "managementRoles",
+        column: "requirements",
+        label: "related.RequirementDetails.ManagementRoles"
+      }
+    ]
   },
   requirements: {
     kind: "list",
@@ -1316,26 +1336,13 @@ export const reads = {
       areas: "BusinessArea",
       owner: "Team",
       sites: "Site"
-    },
-    related: [
-      {
-        request: "policies",
-        column: "scopes",
-        label: "related.ScopeDetails.Policies"
-      },
-      {
-        request: "managementRoles",
-        column: "scopes",
-        label: "related.ScopeDetails.ManagementRoles"
-      }
-    ]
+    }
   },
   scopes: {
     kind: "list",
     aggregate: "Scope",
     columns: [
       "name",
-      "standard",
       "owner",
       "ownerName",
       "areas",

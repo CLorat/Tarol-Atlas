@@ -195,7 +195,7 @@ export interface ChangePolicy {
   description: Description | null;
   document: Url | null;
   reviewDays: ReviewDays;
-  scopes: IdOfScope[];
+  requirements: IdOfRequirement[];
 }
 
 export interface ChangePolicyOwner {
@@ -224,12 +224,11 @@ export interface ChangeRole {
   name: RoleName;
   responsibilities: RoleText;
   authorities: RoleText | null;
-  scopes: IdOfScope[];
+  requirements: IdOfRequirement[];
 }
 
 export interface ChangeScope {
   name: ScopeName;
-  standard: ManagementStandard;
   statement: Description | null;
 }
 
@@ -302,7 +301,7 @@ export interface DraftPolicy {
   description: Description | null;
   document: Url | null;
   reviewDays: ReviewDays;
-  scopes: IdOfScope[];
+  requirements: IdOfRequirement[];
 }
 
 export interface EstablishBusinessArea {
@@ -317,7 +316,7 @@ export interface EstablishRole {
   name: RoleName;
   responsibilities: RoleText;
   authorities: RoleText | null;
-  scopes: IdOfScope[];
+  requirements: IdOfRequirement[];
 }
 
 export interface ExcludeArea {
@@ -366,7 +365,7 @@ export type IdOfInterestedParty = InterestedPartyId;
 
 export type IdOfPerson = PersonId;
 
-export type IdOfScope = ScopeId;
+export type IdOfRequirement = RequirementId;
 
 export type IdOfSite = SiteId;
 
@@ -444,7 +443,7 @@ export interface ManagementRoleDetails {
   name: RoleName;
   responsibilities: RoleText;
   authorities: RoleText | null;
-  scopes: IdOfScope[];
+  requirements: IdOfRequirement[];
   person: IdOfPerson | null;
   team: IdOfTeam | null;
   deputy: IdOfPerson | null;
@@ -459,14 +458,12 @@ export interface ManagementRolesRow {
   person: string | null;
   team: string | null;
   deputy: string | null;
-  scopes: string[];
+  requirements: string[];
   state: ManagementRoleState;
   personName?: string;
   teamName?: string;
   deputyName?: string;
 }
-
-export type ManagementStandard = "Iso27001" | "Iso9001" | "Iso14001" | "Iso45001" | "Gdp" | "Other";
 
 export interface MoveProcess {
   area: IdOfBusinessArea;
@@ -533,7 +530,7 @@ export interface PoliciesRow {
   approvedVersion: string | null;
   approvedOn: string | null;
   reviewDays: number;
-  scopes: string[];
+  requirements: string[];
   state: PolicyState;
   ownerName?: string;
   approverName?: string;
@@ -547,7 +544,7 @@ export interface PolicyDetails {
   description: Description | null;
   document: Url | null;
   reviewDays: ReviewDays;
-  scopes: IdOfScope[];
+  requirements: IdOfRequirement[];
   approvedVersion: PolicyVersion | null;
   approvedOn: string | null;
   state: PolicyState;
@@ -697,7 +694,6 @@ export interface ScopeDetails {
   id: string;
   owner: IdOfTeam;
   name: ScopeName;
-  standard: ManagementStandard;
   statement: Description | null;
   areas: IdOfBusinessArea[];
   sites: IdOfSite[];
@@ -720,7 +716,6 @@ export type ScopeState = "Active" | "Withdrawn";
 export interface ScopesRow {
   id: string;
   name: string;
-  standard: ManagementStandard;
   owner: string;
   areas: string[];
   sites: string[];
@@ -737,7 +732,6 @@ export interface SetProcessSites {
 export interface SetScope {
   owner: IdOfTeam;
   name: ScopeName;
-  standard: ManagementStandard;
   statement: Description | null;
 }
 
@@ -1143,8 +1137,8 @@ export type ManagementRolesQuery = {
   readonly person?: string | undefined;
   /** Equal to the row's team; absent: any */
   readonly team?: string | undefined;
-  /** A value (repeat the key for more) in the row's scopes; absent: any */
-  readonly scopes?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's requirements; absent: any */
+  readonly requirements?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1207,8 +1201,8 @@ export type PoliciesQuery = {
   readonly owner?: string | undefined;
   /** Equal to the row's approver; absent: any */
   readonly approver?: string | undefined;
-  /** A value (repeat the key for more) in the row's scopes; absent: any */
-  readonly scopes?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's requirements; absent: any */
+  readonly requirements?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Draft" | "InForce" | "Retired" | undefined;
   /** The order (default Title); the id breaks ties */
@@ -1374,8 +1368,6 @@ export type ScopesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Scopes. */
 export type ScopesQuery = {
-  /** Equal to the row's standard; absent: any */
-  readonly standard?: "Iso27001" | "Iso9001" | "Iso14001" | "Iso45001" | "Gdp" | "Other" | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** A value (repeat the key for more) in the row's areas; absent: any */
@@ -1583,7 +1575,6 @@ export const shapes = {
     IssueKind: ["Internal", "External"],
     IssueState: ["Open", "Closed"],
     ManagementRoleState: ["Active", "Retired"],
-    ManagementStandard: ["Iso27001", "Iso9001", "Iso14001", "Iso45001", "Gdp", "Other"],
     PartyKind: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
     PersonState: ["Active", "Left"],
     PolicyState: ["Draft", "InForce", "Retired"],
@@ -1865,11 +1856,11 @@ export const shapes = {
         reviewDays: {
           type: "integer",
         },
-        scopes: {
+        requirements: {
           type: "list",
           of: {
             type: "id",
-            id: "Scope",
+            id: "Requirement",
           },
         },
       },
@@ -1981,11 +1972,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
-        scopes: {
+        requirements: {
           type: "list",
           of: {
             type: "id",
-            id: "Scope",
+            id: "Requirement",
           },
         },
       },
@@ -2001,10 +1992,6 @@ export const shapes = {
       fields: {
         name: {
           type: "text",
-        },
-        standard: {
-          type: "enum",
-          enum: "ManagementStandard",
         },
         statement: {
           type: "text",
@@ -2253,11 +2240,11 @@ export const shapes = {
         reviewDays: {
           type: "integer",
         },
-        scopes: {
+        requirements: {
           type: "list",
           of: {
             type: "id",
-            id: "Scope",
+            id: "Requirement",
           },
         },
       },
@@ -2302,11 +2289,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
-        scopes: {
+        requirements: {
           type: "list",
           of: {
             type: "id",
-            id: "Scope",
+            id: "Requirement",
           },
         },
       },
@@ -2796,10 +2783,6 @@ export const shapes = {
         },
         name: {
           type: "text",
-        },
-        standard: {
-          type: "enum",
-          enum: "ManagementStandard",
         },
         statement: {
           type: "text",
@@ -3325,11 +3308,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
-        scopes: {
+        requirements: {
           type: "list",
           of: {
             type: "id",
-            id: "Scope",
+            id: "Requirement",
           },
         },
         person: {
@@ -3375,7 +3358,7 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
-        scopes: {
+        requirements: {
           type: "list",
           of: {
             type: "uuid",
@@ -3407,7 +3390,7 @@ export const shapes = {
           type: "uuid",
           optional: true,
         },
-        scopes: {
+        requirements: {
           type: "list",
           of: {
             type: "uuid",
@@ -3554,7 +3537,7 @@ export const shapes = {
         reviewDays: {
           type: "integer",
         },
-        scopes: {
+        requirements: {
           type: "list",
           of: {
             type: "uuid",
@@ -3582,7 +3565,7 @@ export const shapes = {
           type: "uuid",
           optional: true,
         },
-        scopes: {
+        requirements: {
           type: "list",
           of: {
             type: "uuid",
@@ -3631,11 +3614,11 @@ export const shapes = {
         reviewDays: {
           type: "integer",
         },
-        scopes: {
+        requirements: {
           type: "list",
           of: {
             type: "id",
-            id: "Scope",
+            id: "Requirement",
           },
         },
         approvedVersion: {
@@ -3837,10 +3820,6 @@ export const shapes = {
         name: {
           type: "text",
         },
-        standard: {
-          type: "enum",
-          enum: "ManagementStandard",
-        },
         statement: {
           type: "text",
           nullable: true,
@@ -3927,10 +3906,6 @@ export const shapes = {
         name: {
           type: "text",
         },
-        standard: {
-          type: "enum",
-          enum: "ManagementStandard",
-        },
         owner: {
           type: "uuid",
         },
@@ -3988,11 +3963,6 @@ export const shapes = {
         },
       },
       filters: {
-        standard: {
-          type: "enum",
-          values: ["Iso27001", "Iso9001", "Iso14001", "Iso45001", "Gdp", "Other"],
-          optional: true,
-        },
         owner: {
           type: "uuid",
           optional: true,
@@ -4657,7 +4627,7 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "document": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
     "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
-    "scopes": [{"rule":"Required","code":"Required"}],
+    "requirements": [{"rule":"Required","code":"Required"}],
   },
   changePolicyOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -4681,11 +4651,10 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "responsibilities": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":4000}],
     "authorities": [{"rule":"Length","code":"Length","min":1,"max":4000}],
-    "scopes": [{"rule":"Required","code":"Required"}],
+    "requirements": [{"rule":"Required","code":"Required"}],
   },
   changeScope: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
-    "standard": [{"rule":"Required","code":"Required"}],
     "statement": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeScopeOwner: {
@@ -4737,7 +4706,7 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "document": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
     "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
-    "scopes": [{"rule":"Required","code":"Required"}],
+    "requirements": [{"rule":"Required","code":"Required"}],
   },
   establishBusinessArea: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -4749,7 +4718,7 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "responsibilities": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":4000}],
     "authorities": [{"rule":"Length","code":"Length","min":1,"max":4000}],
-    "scopes": [{"rule":"Required","code":"Required"}],
+    "requirements": [{"rule":"Required","code":"Required"}],
   },
   excludeArea: {
     "area": [{"rule":"Required","code":"Required"}],
@@ -4833,7 +4802,6 @@ export const rules = {
   setScope: {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
-    "standard": [{"rule":"Required","code":"Required"}],
     "statement": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   setScopeBoundary: {

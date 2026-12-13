@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>
 /// A requirement of an interested party (D-11, ISO/IEC 27001 4.2 b and c): what it asks, where it comes from, whether the
-/// ISMS addresses it, the business areas and sites it applies to (a scope, step 4, is chosen from those), and the team that
+/// management system addresses it, the business areas and sites it applies to (a scope, step 4, is chosen from those), and the team that
 /// meets it.
 /// </summary>
 [Searchable]

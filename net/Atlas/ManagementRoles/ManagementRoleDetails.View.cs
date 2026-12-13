@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/management-roles/{managementRole}")]
-public sealed record ManagementRoleDetails(Guid Id, RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Scope>> Scopes, Option<Id<Person>> Person, Option<Id<Team>> Team, Option<Id<Person>> Deputy, ManagementRoleState State) : IView<ManagementRole, ManagementRoleDetails>
+public sealed record ManagementRoleDetails(Guid Id, RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Requirement>> Requirements, Option<Id<Person>> Person, Option<Id<Team>> Team, Option<Id<Person>> Deputy, ManagementRoleState State) : IView<ManagementRole, ManagementRoleDetails>
 {
-    public static ManagementRoleDetails From(ManagementRole managementRole) => new(managementRole.Id.Value, managementRole.Name, managementRole.Responsibilities, managementRole.Authorities, managementRole.Scopes, managementRole.Person, managementRole.Team, managementRole.Deputy, managementRole.State);
+    public static ManagementRoleDetails From(ManagementRole managementRole) => new(managementRole.Id.Value, managementRole.Name, managementRole.Responsibilities, managementRole.Authorities, managementRole.Requirements, managementRole.Person, managementRole.Team, managementRole.Deputy, managementRole.State);
 }

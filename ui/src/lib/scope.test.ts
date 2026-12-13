@@ -50,12 +50,14 @@ const requirement = (
     where: { areas?: string[]; sites?: string[] },
     addressed = true,
     state: RequirementsRow['state'] = 'InForce',
+    source: RequirementsRow['source'] = 'Law',
+    reference: string | null = null,
 ): RequirementsRow => ({
     id: title,
     title,
     party: 'p',
-    source: 'Law',
-    reference: null,
+    source,
+    reference,
     addressed,
     owner: 'o',
     areas: (where.areas ?? []).map(uuid),
@@ -69,7 +71,6 @@ const scope = (over: Partial<ScopeDetails> = {}): ScopeDetails => ({
     id: uuid('ISMS'),
     owner: asId<'Team'>(uuid('team')),
     name: 'ISMS',
-    standard: 'Iso27001',
     statement: null,
     areas: [ofArea('Transport'), ofArea('IT')],
     sites: [ofSite('HAM')],
@@ -110,20 +111,20 @@ describe('scope statement', () => {
         expect(s.undecided.map((x) => x.name)).toEqual(['Facility', 'FRA']);
     });
 
-    it('takes in the requirements in force that apply to an area or site in scope, for an ISMS only the addressed ones', () => {
+    it('takes in the addressed requirements in force that apply to an area or site in scope, standards first', () => {
         const rs = [
             requirement('GDPR', { areas: ['IT'] }),
-            requirement('At HAM', { sites: ['HAM'] }),
+            requirement('At HAM', { sites: ['HAM'] }, true, 'InForce', 'Contract'),
             requirement('ADR', { areas: ['Transport'] }, false),
             requirement('Garage only', { areas: ['Garage'] }),
             requirement('Withdrawn', { areas: ['IT'] }, true, 'Withdrawn'),
+            requirement('Run an ISMS', { areas: ['Transport'] }, true, 'InForce', 'Standard', 'ISO/IEC 27001:2022'),
+            requirement('Run a QMS', { areas: ['IT'] }, true, 'InForce', 'Standard'),
         ];
-        expect(statement(scope(), areas, [], sites, rs).requirements.map((r) => r.title)).toEqual(['At HAM', 'GDPR']);
-        expect(statement(scope({ standard: 'Gdp' }), areas, [], sites, rs).requirements.map((r) => r.title)).toEqual([
-            'ADR',
-            'At HAM',
-            'GDPR',
-        ]);
+        const s = statement(scope(), areas, [], sites, rs);
+        expect(s.requirements.map((r) => r.title)).toEqual(['Run a QMS', 'Run an ISMS', 'GDPR', 'At HAM']);
+        // the standards it answers to, by reference where there is one (D-14)
+        expect(s.standards).toEqual(['Run a QMS', 'ISO/IEC 27001:2022']);
     });
 });
 

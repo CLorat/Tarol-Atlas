@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Step 4 on the seeded fictional company: two scopes. "ISMS Nordwind" (ISO/IEC 27001) covers 6 business areas and 4 sites,
-// leaves out the fleet garage and its workshop, and hasn't decided on Facility; "GDP warehousing and transport" decides on
-// every seeded area and site. The tests run in order on one server; a site an earlier test opened is undecided in both.
+// Step 4 on the seeded fictional company: one integrated scope (D-14), "Nordwind Logistik", covers 6 business areas and 4
+// sites, leaves out the fleet garage and its workshop, and hasn't decided on Facility; ISO/IEC 27001, ISO 9001 and GDP are
+// requirements it takes in. The tests run in order on one server; a site an earlier test opened is undecided too.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 
@@ -15,14 +15,13 @@ async function openStatement(page: Page, name: string): Promise<void> {
 
 test('the overview counts the scopes and lists what a scope has not decided on', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('region', { name: 'The organisation in figures' })).toContainText('Scopes 2');
+    await expect(page.getByRole('region', { name: 'The organisation in figures' })).toContainText('Scopes 1');
     const todo = page.getByRole('region', { name: 'To do' });
-    await expect(todo).toContainText('Decide whether business area Facility is in ISMS Nordwind');
-    await expect(todo).not.toContainText('business area Facility is in GDP warehousing and transport');
+    await expect(todo).toContainText('Decide whether business area Facility is in Nordwind Logistik');
 });
 
 test('the scope statement shows what is in, what is out and why, and what crosses the boundary', async ({ page }) => {
-    await openStatement(page, 'ISMS Nordwind');
+    await openStatement(page, 'Nordwind Logistik');
     const inScope = page.getByRole('region', { name: 'In scope' });
     await expect(inScope).toContainText(
         'Transport (Core (value-creating)): Dangerous goods transport, Dispatch, Line haul',
@@ -40,21 +39,29 @@ test('the scope statement shows what is in, what is out and why, and what crosse
     await expect(requirements).toContainText(
         'Protect personal data by appropriate technical and organisational measures',
     );
-    // not addressed by the ISMS, and one that names no business area or site
+    // not addressed by the management system, and one that names no business area or site
     await expect(requirements).not.toContainText('Dangerous goods only with trained drivers');
     await expect(requirements).not.toContainText('Report significant incidents within 24 hours');
 });
 
-test('a GDP scope takes in every requirement in force where it applies', async ({ page }) => {
-    await openStatement(page, 'GDP warehousing and transport');
-    await expect(page.getByRole('region', { name: 'Requirements taken in' })).toContainText(
-        'Dangerous goods only with trained drivers',
-    );
-    await expect(page.getByRole('region', { name: 'Left out' })).toContainText('Facility');
+test('a scope is set for no standard: the standards are requirements it takes in, named at the top', async ({
+    page,
+}) => {
+    await openStatement(page, 'Nordwind Logistik');
+    await expect(
+        page.getByText('ISO/IEC 27001:2022, ISO 9001:2015, EU GDP guidelines 2013/C 343/01, ch. 9'),
+    ).toBeVisible();
+    const requirements = page.getByRole('region', { name: 'Requirements taken in' });
+    await expect(requirements.getByRole('heading', { level: 3 })).toHaveText([
+        'Standard or guideline',
+        'Law or regulation',
+        'Contract',
+    ]);
+    await expect(requirements).toContainText('Run a certified quality management system');
 });
 
 test('printed, the statement stands alone', async ({ page }) => {
-    await openStatement(page, 'ISMS Nordwind');
+    await openStatement(page, 'Nordwind Logistik');
     await page.emulateMedia({ media: 'print' });
     await expect(page.getByRole('navigation')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Print' })).toBeHidden();
@@ -63,8 +70,8 @@ test('printed, the statement stands alone', async ({ page }) => {
 
 test('a business area in scope is not left out', async ({ page }) => {
     await page.goto('/#/scopes');
-    await row(page, 'ISMS Nordwind').getByRole('link', { name: 'ISMS Nordwind', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'ISMS Nordwind', level: 1 })).toBeVisible();
+    await row(page, 'Nordwind Logistik').getByRole('link', { name: 'Nordwind Logistik', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Nordwind Logistik', level: 1 })).toBeVisible();
     await page.getByRole('button', { name: 'Actions' }).click();
     await page.getByRole('menuitem', { name: 'Leave out a business area' }).click();
     const dialog = page.getByRole('dialog', { name: 'Leave out a business area' });

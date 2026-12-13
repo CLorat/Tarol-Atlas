@@ -23,10 +23,6 @@ public enum PartyKind { Customer, Authority, Employees, WorksCouncil, Supplier, 
 [JsonConverter(typeof(JsonStringEnumConverter<RequirementSource>))]
 public enum RequirementSource { Law, Contract, Standard, Other }
 
-/// <summary>The management system standard a scope is set for (D-12).</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ManagementStandard>))]
-public enum ManagementStandard { Iso27001, Iso9001, Iso14001, Iso45001, Gdp, Other }
-
 /// <summary>
 /// What crosses a scope's boundary (ISO/IEC 27001 4.3 c): an interface (information or goods are exchanged) or a dependency
 /// (the scope relies on it).

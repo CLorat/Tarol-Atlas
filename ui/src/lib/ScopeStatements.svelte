@@ -27,7 +27,6 @@
             {#each scopes.value.items as s (s.id)}
                 <li>
                     <a href="#/scopes/{s.id}/statement">{s.name}</a>
-                    ({t(`enum.ManagementStandard.${s.standard}`)})
                 </li>
             {/each}
         </ul>

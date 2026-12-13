@@ -367,7 +367,7 @@
       ]
     },
     "Atlas/management_role.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -385,14 +385,14 @@
           "pii": false
         },
         {
-          "name": "scopes",
-          "type": "List<Scope>",
+          "name": "requirements",
+          "type": "List<Requirement>",
           "pii": false
         }
       ]
     },
     "Atlas/management_role.established": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -410,8 +410,8 @@
           "pii": false
         },
         {
-          "name": "scopes",
-          "type": "List<Scope>",
+          "name": "requirements",
+          "type": "List<Requirement>",
           "pii": false
         }
       ]
@@ -554,7 +554,7 @@
       ]
     },
     "Atlas/policy.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "approver",
@@ -582,14 +582,14 @@
           "pii": false
         },
         {
-          "name": "scopes",
-          "type": "List<Scope>",
+          "name": "requirements",
+          "type": "List<Requirement>",
           "pii": false
         }
       ]
     },
     "Atlas/policy.drafted": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "owner",
@@ -622,8 +622,8 @@
           "pii": false
         },
         {
-          "name": "scopes",
-          "type": "List<Scope>",
+          "name": "requirements",
+          "type": "List<Requirement>",
           "pii": false
         }
       ]
@@ -802,16 +802,11 @@
       ]
     },
     "Atlas/scope.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
           "type": "ScopeName",
-          "pii": false
-        },
-        {
-          "name": "standard",
-          "type": "ManagementStandard",
           "pii": false
         },
         {
@@ -862,7 +857,7 @@
       ]
     },
     "Atlas/scope.set": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "owner",
@@ -872,11 +867,6 @@
         {
           "name": "name",
           "type": "ScopeName",
-          "pii": false
-        },
-        {
-          "name": "standard",
-          "type": "ManagementStandard",
           "pii": false
         },
         {
@@ -1300,7 +1290,7 @@
       ]
     },
     "Atlas/ManagementRoles": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -1323,8 +1313,8 @@
           "pii": false
         },
         {
-          "name": "scopes",
-          "type": "List<Scope>",
+          "name": "requirements",
+          "type": "List<Requirement>",
           "pii": false,
           "column": "uuid[]"
         },
@@ -1389,7 +1379,7 @@
       ]
     },
     "Atlas/Policies": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "title",
@@ -1422,8 +1412,8 @@
           "pii": false
         },
         {
-          "name": "scopes",
-          "type": "List<Scope>",
+          "name": "requirements",
+          "type": "List<Requirement>",
           "pii": false,
           "column": "uuid[]"
         },
@@ -1529,16 +1519,11 @@
       ]
     },
     "Atlas/Scopes": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "ScopeName",
-          "pii": false
-        },
-        {
-          "name": "standard",
-          "type": "ManagementStandard",
           "pii": false
         },
         {

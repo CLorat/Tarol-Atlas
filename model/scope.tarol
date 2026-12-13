@@ -1,20 +1,11 @@
 context Atlas
 
-/// A scope's name: `ISMS Nordwind`, `GDP warehousing`.
+/// A scope's name: `Nordwind Logistik`, `Hamburg warehouse`.
 value ScopeName: String (length 1..150) en "Name" de "Name"
 /// Why something is outside the scope: `Maintenance contracted out; the garage holds no customer data`.
 value ExclusionReason: String (length 1..500) en "Reason" de "Begründung"
 /// Who or what is on the other side of an interface: `Subcontracted carriers`, `Cloud TMS provider`.
 value Counterpart: String (length 1..150) en "With" de "Mit"
-
-/// The management system standard a scope is set for (D-12).
-enum ManagementStandard:
-  Iso27001 en "ISO/IEC 27001 (information security)" de "ISO/IEC 27001 (Informationssicherheit)",
-  Iso9001 en "ISO 9001 (quality)" de "ISO 9001 (Qualität)",
-  Iso14001 en "ISO 14001 (environment)" de "ISO 14001 (Umwelt)",
-  Iso45001 en "ISO 45001 (occupational health and safety)" de "ISO 45001 (Arbeitsschutz)",
-  Gdp en "EU GDP (good distribution practice)" de "EU-GDP (Gute Vertriebspraxis)",
-  Other en "Other" de "Sonstige"
 
 /// What crosses a scope's boundary (ISO/IEC 27001 4.3 c): an interface (information or goods are exchanged) or a dependency
 /// (the scope relies on it).
@@ -39,13 +30,13 @@ record ScopeInterface {
   description: Description?
 }
 
-/// The scope of a management system (D-12, ISO/IEC 27001 4.3): the business areas and sites it covers, those it leaves out
-/// and why, and what crosses its boundary. Every active business area and open site is either in or out of a scope; one
+/// The scope of the management system (D-12, ISO/IEC 27001 4.3): the business areas and sites it covers, those it leaves out
+/// and why, and what crosses its boundary. A scope is integrated, not set for one standard (D-14): ISO/IEC 27001, ISO 9001,
+/// GDP and the laws are requirements, and the scope takes in those that apply to what it covers. Every active business area and open site is either in or out of a scope; one
 /// that is neither is a to-do of the scope's owner.
 aggregate Scope {
   owner: Team
   name: ScopeName
-  standard: ManagementStandard
   statement: Description? en "Scope statement" de "Geltungsbereichserklärung"
   areas: List<BusinessArea> en "Business areas in scope" de "Geschäftsbereiche im Geltungsbereich"
   sites: List<Site> en "Sites in scope" de "Standorte im Geltungsbereich"
@@ -61,17 +52,17 @@ aggregate Scope {
 
   unique name ignoring case raises ScopeNameTaken released in Withdrawn
 
-  event Set en "Set" de "Festgelegt" {
+  event Set version 2 en "Set" de "Festgelegt" {
     owner: Team
     name: ScopeName
-    standard: ManagementStandard
     statement: Description?
+    upcast from 1 { }
     -> Active
   }
-  event Changed en "Changed" de "Geändert" {
+  event Changed version 2 en "Changed" de "Geändert" {
     name: ScopeName
-    standard: ManagementStandard
     statement: Description?
+    upcast from 1 { }
   }
   event BoundarySet en "Boundary set" de "Abgrenzung festgelegt" {
     areas: List<BusinessArea>
@@ -122,7 +113,6 @@ command SetScope creates Scope {
   label en "Set a scope" de "Geltungsbereich festlegen"
   owner: Team
   name: ScopeName
-  standard: ManagementStandard
   statement: Description?
   reads Team at input.owner
   guard activeOwner: Team.state == Team.Active raises ScopeOwnerDisbanded
@@ -132,7 +122,6 @@ command SetScope creates Scope {
 command ChangeScope on Scope {
   label en "Change" de "Ändern"
   name: ScopeName
-  standard: ManagementStandard
   statement: Description?
   emits Changed from input
 }
@@ -210,13 +199,11 @@ command WithdrawScope on Scope {
 view ScopeDetails of Scope {
   shows all
   title name
-  related Policies by scopes en "Policies" de "Leitlinien"
-  related ManagementRoles by scopes en "Roles" de "Rollen"
 }
 
-/// Every scope with its standard, owner, the business areas and sites it covers and those it leaves out (an active area or
+/// Every scope with its owner, the business areas and sites it covers and those it leaves out (an active area or
 /// open site in neither is undecided: a to-do on the overview).
-list Scopes of Scope version 1 {
-  columns name sort default, standard, owner, owner.name, areas, sites, excludedAreas, excludedSites, state
-  filter standard, owner, areas, sites, state
+list Scopes of Scope version 2 {
+  columns name sort default, owner, owner.name, areas, sites, excludedAreas, excludedSites, state
+  filter owner, areas, sites, state
 }

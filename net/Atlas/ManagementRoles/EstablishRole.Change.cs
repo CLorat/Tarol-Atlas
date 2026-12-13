@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/management-roles")]
-public sealed partial record EstablishRole(RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Scope>> Scopes) : ICreation<ManagementRole>, IValidatable
+public sealed partial record EstablishRole(RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Requirement>> Requirements) : ICreation<ManagementRole>, IValidatable
 {
-    public Result<ManagementRole> Execute(ChangeContext context) => ManagementRole.EstablishRole(Name, Responsibilities, Authorities, Scopes, context.Now);
+    public Result<ManagementRole> Execute(ChangeContext context) => ManagementRole.EstablishRole(Name, Responsibilities, Authorities, Requirements, context.Now);
 }

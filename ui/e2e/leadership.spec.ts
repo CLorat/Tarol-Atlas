@@ -40,6 +40,16 @@ test('a role shows who fills it', async ({ page }) => {
     await expect(row(page, 'Information security officer')).toContainText('Tim Lorenz');
 });
 
+test('a requirement shows the policies and roles that answer it', async ({ page }) => {
+    // D-14: policies and roles link to requirements (a standard, a law, a contract), not to a scope
+    const title = 'Run a certified information security management system';
+    await page.goto('/#/requirements');
+    await page.getByRole('link', { name: title, exact: true }).click();
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Policies' })).toContainText('Information security policy');
+    await expect(page.getByRole('region', { name: 'Roles' })).toContainText('Information security officer');
+});
+
 test('a policy is not approved ahead', async ({ page }) => {
     await openPolicy(page, 'Supplier security policy');
     await page.getByRole('button', { name: 'Actions' }).click();

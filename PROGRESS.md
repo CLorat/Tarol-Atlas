@@ -85,6 +85,18 @@ deployed nowhere yet (D-8).
   rather than count, so they hold when the seed's other policies fall due later.
 * Screenshots: due, policies and roles added.
 
+### Step 5′, the owner's correction (D-14) [verified]
+
+* Scopes are integrated: no standard on a scope; the seed's two scopes (ISMS, GDP) become one, *Nordwind Logistik*. ISO/IEC
+  27001 and ISO 9001 are seeded as requirements (source standard) beside GDP and the laws; the Requirements page has a
+  *Standards* tab. The scope statement names the standards at the top and groups the requirements it takes in by source.
+* Policies and roles link to the requirements they answer, not to scopes; a requirement's page lists its policies and roles.
+* Stored events upcast to version 2 (scope set/changed, policy drafted/changed, role established/changed); 3 tests read
+  version 1 payloads, and the policy one fails without its upcaster. 39 .NET tests.
+* `pnpm verify`: 16 unit tests; the statement rule fails once on purpose when it takes in requirements the management system
+  doesn't address. `pnpm e2e`: 34 tests; new: the standards at the top of the statement and grouped by source, the Standards
+  tab, a requirement's policies and roles. Screenshots updated.
+
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
 

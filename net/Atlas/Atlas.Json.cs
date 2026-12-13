@@ -163,7 +163,7 @@ namespace Atlas;
 [JsonSerializable(typeof(IReadOnlyList<ExcludedSite>))]
 [JsonSerializable(typeof(IReadOnlyList<Id<BusinessArea>>))]
 [JsonSerializable(typeof(IReadOnlyList<Id<Person>>))]
-[JsonSerializable(typeof(IReadOnlyList<Id<Scope>>))]
+[JsonSerializable(typeof(IReadOnlyList<Id<Requirement>>))]
 [JsonSerializable(typeof(IReadOnlyList<Id<Site>>))]
 [JsonSerializable(typeof(IReadOnlyList<ScopeInterface>))]
 [JsonSerializable(typeof(IssueSource))]

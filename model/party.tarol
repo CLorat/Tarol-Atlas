@@ -121,7 +121,7 @@ list InterestedParties of InterestedParty version 1 {
 }
 
 /// A requirement of an interested party (D-11, ISO/IEC 27001 4.2 b and c): what it asks, where it comes from, whether the
-/// ISMS addresses it, the business areas and sites it applies to (a scope, step 4, is chosen from those), and the team that
+/// management system addresses it, the business areas and sites it applies to (a scope, step 4, is chosen from those), and the team that
 /// meets it.
 aggregate Requirement {
   party: InterestedParty
@@ -130,7 +130,7 @@ aggregate Requirement {
   description: Description?
   source: RequirementSource
   reference: RequirementReference?
-  addressed: Bool en "Addressed by the ISMS" de "Im ISMS behandelt"
+  addressed: Bool en "Addressed by the management system" de "Im Managementsystem behandelt"
   areas: List<BusinessArea>
   sites: List<Site>
 
@@ -220,10 +220,13 @@ command WithdrawRequirement on Requirement {
 view RequirementDetails of Requirement {
   shows all
   title title
+  related Policies by requirements en "Policies" de "Leitlinien"
+  related ManagementRoles by requirements en "Roles" de "Rollen"
 }
 
-/// Every requirement with its party, source, whether the ISMS addresses it, and where it applies.
+/// Every requirement with its party, source, whether the management system addresses it, and where it applies.
 list Requirements of Requirement version 1 {
   columns title sort default, party, party.name, party.kind, source, reference, addressed, owner, owner.name, areas, sites, state
   filter party, partyKind, source, addressed, owner, areas, sites, state
+  picker
 }

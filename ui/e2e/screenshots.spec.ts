@@ -27,7 +27,7 @@ test('due', async ({ page }) => {
 
 test('scope statement', async ({ page }) => {
     await page.goto('/#/scope-statements');
-    await page.getByRole('link', { name: 'ISMS Nordwind', exact: true }).click();
+    await page.getByRole('link', { name: 'Nordwind Logistik', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Left out' })).toBeVisible();
     await page.screenshot({ path: join(out, 'scope-statement.png'), fullPage: true });
 });

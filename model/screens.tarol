@@ -52,8 +52,10 @@ screen RequirementsScreen {
   title en "Requirements" de "Anforderungen"
   navigation group "Context"
   shows Requirements, RequirementDetails
-  // 4.2 c: the requirements the ISMS addresses; the others are recorded but handled elsewhere (D-11)
-  tab "isms" Requirements where addressed = true and state = InForce en "Addressed by the ISMS" de "Im ISMS behandelt"
+  // 4.2 c: the requirements the management system addresses; the others are recorded but handled elsewhere (D-11)
+  tab "addressed" Requirements where addressed = true and state = InForce en "Addressed" de "Behandelt"
+  // D-14: ISO/IEC 27001, ISO 9001, GDP are requirements like the laws
+  tab "standard" Requirements where source = Standard and state = InForce en "Standards" de "Normen"
   tab "law" Requirements where source = Law and state = InForce en "Laws" de "Gesetze"
   tab "contract" Requirements where source = Contract and state = InForce en "Contracts" de "Verträge"
   actions RecordRequirement, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement

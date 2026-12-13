@@ -2,7 +2,7 @@
   @component
   A scope's printable statement (D-12, ISO/IEC 27001 4.3): the statement text, the business areas (with their processes) and
   sites in scope, what is left out and why, what is still undecided, the interfaces and dependencies, and the requirements
-  the scope takes in. Changes happen on the scope's page; this one only reads.
+  the scope takes in, by source; the standards among them are named at the top (D-14). Changes happen on the scope's page; this one only reads.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
@@ -12,6 +12,7 @@
         requests,
         type BusinessAreasRow,
         type BusinessProcessesRow,
+        type RequirementSource,
         type RequirementsRow,
         type ScopeDetails,
         type SitesRow,
@@ -43,6 +44,7 @@
     );
     const owner = $derived(teams.value?.items.find((x) => x.id === scope.value?.owner)?.name ?? '');
     const today = new Date().toLocaleDateString('en-CA');
+    const sources: readonly RequirementSource[] = ['Standard', 'Law', 'Contract', 'Other'];
 </script>
 
 <article class="statement">
@@ -57,8 +59,8 @@
         <h1>{t('statement.title', { scope: scope.value.name })}</h1>
         <dl class="facts">
             <div>
-                <dt>{t('statement.standard')}</dt>
-                <dd>{t(`enum.ManagementStandard.${scope.value.standard}`)}</dd>
+                <dt>{t('statement.standards')}</dt>
+                <dd>{s.standards.join(', ') || t('statement.none')}</dd>
             </div>
             <div>
                 <dt>{t('statement.owner')}</dt>
@@ -164,14 +166,17 @@
             {#if s.requirements.length === 0}
                 <p>{t('statement.none')}</p>
             {:else}
-                <ul>
-                    {#each s.requirements as r (r.id)}
-                        <li>
-                            <a href="#/requirements/{r.id}">{r.title}</a>
-                            <span class="muted">({[r.party, r.reference].filter((v) => v).join(', ')})</span>
-                        </li>
-                    {/each}
-                </ul>
+                {#each sources.filter((x) => s.requirements.some((r) => r.source === x)) as source (source)}
+                    <h3>{t(`enum.RequirementSource.${source}`)}</h3>
+                    <ul>
+                        {#each s.requirements.filter((r) => r.source === source) as r (r.id)}
+                            <li>
+                                <a href="#/requirements/{r.id}">{r.title}</a>
+                                <span class="muted">({[r.party, r.reference].filter((v) => v).join(', ')})</span>
+                            </li>
+                        {/each}
+                    </ul>
+                {/each}
             {/if}
         </section>
     {/if}
