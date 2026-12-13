@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Step 3 on the seeded fictional company: 10 interested parties (the Hamburg warehouse's neighbours without requirements yet)
-// and 11 requirements in force, 9 of them addressed by the ISMS (the NIS2 report names no area or site). The tests run in
+// and 13 requirements in force (ISO/IEC 27001 and ISO 9001 among them, D-14), 11 of them addressed by the management system
+// (the NIS2 report names no area or site). The tests run in
 // order on one server; what one adds is left out of the other tests' counts.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
@@ -10,10 +11,11 @@ test('the overview counts the interested parties and their requirements, and wha
     await page.goto('/');
     const figures = page.getByRole('region', { name: 'The organisation in figures' });
     await expect(figures).toContainText('Interested parties 10');
-    await expect(figures).toContainText('Requirements in the ISMS 9');
+    await expect(figures).toContainText('Requirements addressed 11');
     const sources = page.getByRole('region', { name: 'Requirements in force by source' });
     await expect(sources).toContainText('Law or regulation 5');
     await expect(sources).toContainText('Contract 5');
+    await expect(sources).toContainText('Standard or guideline 3');
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toContainText('Record the requirements of Neighbours of the Hamburg warehouse');
     await expect(todo).toContainText('Say where Report significant incidents within 24 hours applies');
@@ -32,11 +34,16 @@ test('an interested party shows its requirements', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Requirements' })).toContainText('GDPR Art. 32');
 });
 
-test('the requirements the ISMS addresses are a tab of their own', async ({ page }) => {
+test('the requirements the management system addresses, and the standards, are tabs of their own', async ({ page }) => {
     await page.goto('/#/requirements');
+    await expect(rows(page)).toHaveCount(13);
+    await page.getByRole('tab', { name: 'Standards' }).click();
+    await expect(rows(page)).toHaveCount(3);
+    await expect(row(page, 'Run a certified information security management system')).toContainText(
+        'ISO/IEC 27001:2022',
+    );
+    await page.getByRole('tab', { name: 'Addressed' }).click();
     await expect(rows(page)).toHaveCount(11);
-    await page.getByRole('tab', { name: 'Addressed by the ISMS' }).click();
-    await expect(rows(page)).toHaveCount(9);
     await expect(row(page, 'Dangerous goods only with trained drivers and documents')).toHaveCount(0);
 });
 

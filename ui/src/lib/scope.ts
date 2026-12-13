@@ -5,6 +5,7 @@ import type {
     BusinessAreasRow,
     BusinessProcessesRow,
     InterfaceKind,
+    RequirementSource,
     RequirementsRow,
     ScopeDetails,
     ScopesRow,
@@ -30,19 +31,24 @@ export interface Statement {
         readonly description: string | null;
     }[];
     /**
-     * The requirements in force that apply to a business area or site in the scope; for an ISO/IEC 27001 scope only those
-     * the ISMS addresses (4.2 c).
+     * The requirements in force that the management system addresses (4.2 c) and that apply to a business area or site in
+     * the scope, standards first, then laws, contracts and the rest, each by title. A scope is integrated (D-14): ISO/IEC
+     * 27001, ISO 9001 or GDP are among these requirements, not a property of the scope.
      */
     readonly requirements: readonly {
         readonly id: string;
         readonly title: string;
+        readonly source: RequirementSource;
         readonly party: string | null;
         readonly reference: string | null;
     }[];
+    /** The standards the scope answers to: the references (else titles) of its requirements whose source is a standard. */
+    readonly standards: readonly string[];
 }
 
 const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name);
 const kindOrder: Record<AreaKind, number> = { Core: 0, Supporting: 1, Management: 2 };
+const sourceOrder: Record<RequirementSource, number> = { Standard: 0, Law: 1, Contract: 2, Other: 3 };
 
 /** A scope's statement from its details and the current lists; an id no list knows shows as the id. */
 export function statement(
@@ -64,6 +70,21 @@ export function statement(
         ...scope.excludedAreas.map((x) => x.area),
         ...scope.excludedSites.map((x) => x.site),
     ]);
+    const taken = requirements
+        .filter(
+            (r) =>
+                r.state === 'InForce' &&
+                r.addressed &&
+                (r.areas.some((a) => inAreas.has(a)) || r.sites.some((s) => inSites.has(s))),
+        )
+        .map((r) => ({
+            id: r.id,
+            title: r.title,
+            source: r.source,
+            party: r.partyName ?? null,
+            reference: r.reference,
+        }))
+        .sort((a, b) => sourceOrder[a.source] - sourceOrder[b.source] || a.title.localeCompare(b.title));
     return {
         areasIn: scope.areas
             .map((id) => ({
@@ -90,15 +111,8 @@ export function statement(
         interfaces: [...scope.interfaces].sort(
             (a, b) => a.kind.localeCompare(b.kind) || a.counterpart.localeCompare(b.counterpart),
         ),
-        requirements: requirements
-            .filter(
-                (r) =>
-                    r.state === 'InForce' &&
-                    (scope.standard !== 'Iso27001' || r.addressed) &&
-                    (r.areas.some((a) => inAreas.has(a)) || r.sites.some((s) => inSites.has(s))),
-            )
-            .map((r) => ({ id: r.id, title: r.title, party: r.partyName ?? null, reference: r.reference }))
-            .sort((a, b) => a.title.localeCompare(b.title)),
+        requirements: taken,
+        standards: taken.filter((r) => r.source === 'Standard').map((r) => r.reference ?? r.title),
     };
 }
 

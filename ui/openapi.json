@@ -6638,9 +6638,9 @@
             }
           },
           {
-            "name": "scopes",
+            "name": "requirements",
             "in": "query",
-            "description": "A value (repeat the key for more) in the row\u0027s scopes; absent: any",
+            "description": "A value (repeat the key for more) in the row\u0027s requirements; absent: any",
             "schema": {
               "type": "array",
               "items": {
@@ -9313,9 +9313,9 @@
             }
           },
           {
-            "name": "scopes",
+            "name": "requirements",
             "in": "query",
-            "description": "A value (repeat the key for more) in the row\u0027s scopes; absent: any",
+            "description": "A value (repeat the key for more) in the row\u0027s requirements; absent: any",
             "schema": {
               "type": "array",
               "items": {
@@ -12332,22 +12332,6 @@
         ],
         "operationId": "Scopes",
         "parameters": [
-          {
-            "name": "standard",
-            "in": "query",
-            "description": "Equal to the row\u0027s standard; absent: any",
-            "schema": {
-              "enum": [
-                "Iso27001",
-                "Iso9001",
-                "Iso14001",
-                "Iso45001",
-                "Gdp",
-                "Other"
-              ],
-              "type": "string"
-            }
-          },
           {
             "name": "owner",
             "in": "query",
@@ -19837,7 +19821,7 @@
           "description",
           "document",
           "reviewDays",
-          "scopes"
+          "requirements"
         ],
         "type": "object",
         "properties": {
@@ -19870,10 +19854,10 @@
           "reviewDays": {
             "$ref": "#/components/schemas/ReviewDays"
           },
-          "scopes": {
+          "requirements": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/IdOfScope"
+              "$ref": "#/components/schemas/IdOfRequirement"
             }
           }
         }
@@ -19971,7 +19955,7 @@
           "name",
           "responsibilities",
           "authorities",
-          "scopes"
+          "requirements"
         ],
         "type": "object",
         "properties": {
@@ -19991,10 +19975,10 @@
               }
             ]
           },
-          "scopes": {
+          "requirements": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/IdOfScope"
+              "$ref": "#/components/schemas/IdOfRequirement"
             }
           }
         }
@@ -20002,16 +19986,12 @@
       "ChangeScope": {
         "required": [
           "name",
-          "standard",
           "statement"
         ],
         "type": "object",
         "properties": {
           "name": {
             "$ref": "#/components/schemas/ScopeName"
-          },
-          "standard": {
-            "$ref": "#/components/schemas/ManagementStandard"
           },
           "statement": {
             "oneOf": [
@@ -20396,7 +20376,7 @@
           "description",
           "document",
           "reviewDays",
-          "scopes"
+          "requirements"
         ],
         "type": "object",
         "properties": {
@@ -20432,10 +20412,10 @@
           "reviewDays": {
             "$ref": "#/components/schemas/ReviewDays"
           },
-          "scopes": {
+          "requirements": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/IdOfScope"
+              "$ref": "#/components/schemas/IdOfRequirement"
             }
           }
         }
@@ -20486,7 +20466,7 @@
           "name",
           "responsibilities",
           "authorities",
-          "scopes"
+          "requirements"
         ],
         "type": "object",
         "properties": {
@@ -20506,10 +20486,10 @@
               }
             ]
           },
-          "scopes": {
+          "requirements": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/IdOfScope"
+              "$ref": "#/components/schemas/IdOfRequirement"
             }
           }
         }
@@ -20737,10 +20717,10 @@
         "format": "uuid",
         "x-tarol-id": "Person"
       },
-      "IdOfScope": {
+      "IdOfRequirement": {
         "type": "string",
         "format": "uuid",
-        "x-tarol-id": "Scope"
+        "x-tarol-id": "Requirement"
       },
       "IdOfSite": {
         "type": "string",
@@ -21096,7 +21076,7 @@
           "name",
           "responsibilities",
           "authorities",
-          "scopes",
+          "requirements",
           "person",
           "team",
           "deputy",
@@ -21124,10 +21104,10 @@
               }
             ]
           },
-          "scopes": {
+          "requirements": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/IdOfScope"
+              "$ref": "#/components/schemas/IdOfRequirement"
             }
           },
           "person": {
@@ -21179,7 +21159,7 @@
           "person",
           "team",
           "deputy",
-          "scopes",
+          "requirements",
           "state"
         ],
         "type": "object",
@@ -21212,7 +21192,7 @@
             ],
             "format": "uuid"
           },
-          "scopes": {
+          "requirements": {
             "type": "array",
             "items": {
               "type": "string",
@@ -21232,17 +21212,6 @@
             "type": "string"
           }
         }
-      },
-      "ManagementStandard": {
-        "enum": [
-          "Iso27001",
-          "Iso9001",
-          "Iso14001",
-          "Iso45001",
-          "Gdp",
-          "Other"
-        ],
-        "type": "string"
       },
       "MoveProcess": {
         "required": [
@@ -21572,7 +21541,7 @@
           "approvedVersion",
           "approvedOn",
           "reviewDays",
-          "scopes",
+          "requirements",
           "state"
         ],
         "type": "object",
@@ -21609,7 +21578,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "scopes": {
+          "requirements": {
             "type": "array",
             "items": {
               "type": "string",
@@ -21636,7 +21605,7 @@
           "description",
           "document",
           "reviewDays",
-          "scopes",
+          "requirements",
           "approvedVersion",
           "approvedOn",
           "state"
@@ -21679,10 +21648,10 @@
           "reviewDays": {
             "$ref": "#/components/schemas/ReviewDays"
           },
-          "scopes": {
+          "requirements": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/IdOfScope"
+              "$ref": "#/components/schemas/IdOfRequirement"
             }
           },
           "approvedVersion": {
@@ -22318,7 +22287,6 @@
           "id",
           "owner",
           "name",
-          "standard",
           "statement",
           "areas",
           "sites",
@@ -22338,9 +22306,6 @@
           },
           "name": {
             "$ref": "#/components/schemas/ScopeName"
-          },
-          "standard": {
-            "$ref": "#/components/schemas/ManagementStandard"
           },
           "statement": {
             "oneOf": [
@@ -22437,7 +22402,6 @@
         "required": [
           "id",
           "name",
-          "standard",
           "owner",
           "areas",
           "sites",
@@ -22453,9 +22417,6 @@
           },
           "name": {
             "type": "string"
-          },
-          "standard": {
-            "$ref": "#/components/schemas/ManagementStandard"
           },
           "owner": {
             "type": "string",
@@ -22513,7 +22474,6 @@
         "required": [
           "owner",
           "name",
-          "standard",
           "statement"
         ],
         "type": "object",
@@ -22523,9 +22483,6 @@
           },
           "name": {
             "$ref": "#/components/schemas/ScopeName"
-          },
-          "standard": {
-            "$ref": "#/components/schemas/ManagementStandard"
           },
           "statement": {
             "oneOf": [

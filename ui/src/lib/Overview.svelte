@@ -1,7 +1,7 @@
 <!--
   @component
   The start page: the organisation as described, its figures (business areas, value-creating processes, open issues,
-  interested parties, requirements the ISMS addresses, open sites by kind, teams, people) and a short to-do list of what is
+  interested parties, requirements the management system addresses, open sites by kind, teams, people) and a short to-do list of what is
   missing: issues due for review or without a review date, core areas without processes, parties without requirements,
   addressed requirements that apply nowhere, areas and sites a scope hasn't decided on, what is due (a policy to review),
   drafts to approve, roles nobody fills, teams without a lead or members. To-dos, never findings.

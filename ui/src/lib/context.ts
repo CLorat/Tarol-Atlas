@@ -6,14 +6,14 @@ import type { InterestedPartiesRow, RequirementSource, RequirementsRow } from '.
 export interface PartyContext {
     /** Active interested parties. */
     readonly parties: number;
-    /** Requirements in force that the ISMS addresses (4.2 c). */
+    /** Requirements in force that the management system addresses (4.2 c). */
     readonly addressed: number;
     /** Requirements in force by source, most first. */
     readonly bySource: readonly { readonly source: RequirementSource; readonly count: number }[];
     /** Active parties without a requirement in force: what they require is not recorded yet. */
     readonly partiesWithoutRequirements: readonly { readonly id: string; readonly name: string }[];
     /**
-     * Requirements in force that the ISMS addresses but that name no business area and no site: no scope (step 4) can take
+     * Requirements in force that the management system addresses but that name no business area and no site: no scope (step 4) can take
      * them in until they say where they apply.
      */
     readonly requirementsWithoutPlace: readonly { readonly id: string; readonly title: string }[];

@@ -36,7 +36,7 @@ const requirement = (
 });
 
 describe('party context', () => {
-    it('counts active parties, requirements the ISMS addresses, and requirements in force by source', () => {
+    it('counts active parties, requirements the management system addresses, and requirements in force by source', () => {
         const c = partyContext(
             [party('Pharma', 2), party('Old', 0, 'Retired')],
             [

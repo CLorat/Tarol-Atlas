@@ -10,7 +10,7 @@ const policy = (title: string, state: PoliciesRow['state'], approverName = 'Henr
     approvedVersion: state === 'Draft' ? null : '1.0',
     approvedOn: state === 'Draft' ? null : '2026-01-01',
     reviewDays: 365,
-    scopes: [],
+    requirements: [],
     state,
     approverName,
 });
@@ -19,7 +19,7 @@ const role = (
     person: string | null,
     team: string | null,
     state: ManagementRolesRow['state'] = 'Active',
-): ManagementRolesRow => ({ id: name, name, person, team, deputy: null, scopes: [], state });
+): ManagementRolesRow => ({ id: name, name, person, team, deputy: null, requirements: [], state });
 
 describe('due', () => {
     it("opens each item's page and keeps the server's order and values", () => {
