@@ -22,6 +22,7 @@
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
+    import TeamCard from './lib/TeamCard.svelte';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
@@ -181,6 +182,12 @@
     />{/snippet}
 {#snippet haGroupList(s: Snapshot)}<LandscapeList definition={lists.haGroups} snapshot={s} file="ha-groups" />{/snippet}
 {#snippet networkDevices()}{@render list(deviceList, 'networkDevices')}{/snippet}
+{#snippet connectionList(s: Snapshot)}<LandscapeList
+        definition={lists.deviceConnections}
+        snapshot={s}
+        file="device-connections"
+    />{/snippet}
+{#snippet deviceConnections()}{@render list(connectionList, 'deviceConnections')}{/snippet}
 {#snippet haGroups()}{@render list(haGroupList, 'haGroups')}{/snippet}
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
@@ -333,6 +340,18 @@
             }))}
     />
 {/snippet}
+<!-- an owner team on the generated pages, with its contact card (D-44): a detail's field and a related list's cell -->
+{#snippet teamValue(value: unknown)}
+    {#if typeof value === 'string' && snapshot}<TeamCard team={value} {snapshot} {t} />{/if}
+{/snippet}
+{#snippet teamCell(row: Readonly<Record<string, unknown>>)}
+    {#if typeof row['team'] === 'string' && snapshot}<TeamCard
+            team={row['team']}
+            {snapshot}
+            {t}
+            fallback={typeof row['teamName'] === 'string' ? row['teamName'] : ''}
+        />{/if}
+{/snippet}
 <!-- an entry of the app's own in the navigation: the map above the model's groups, the databases and
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
@@ -426,6 +445,7 @@
         maintenanceWindows: patchWindows,
         networkDevices,
         haGroups,
+        deviceConnections,
     }}
     asides={{
         hostDetails: hostAside,
@@ -448,6 +468,8 @@
         managementSegment: segmentPicker,
         patchWindow: patchWindowPicker,
     }}
+    values={{ team: teamValue }}
+    cells={{ team: teamCell }}
     navGroups={{
         Landscape: landscapeNav,
         Operations: operationsNav,

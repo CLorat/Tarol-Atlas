@@ -22,6 +22,7 @@
     import type { Snapshot } from './landscape';
     import type { ListDefinition } from './lists';
     import SavedViews from './SavedViews.svelte';
+    import TeamCard from './TeamCard.svelte';
     import ImpactLink from './impact/ImpactLink.svelte';
     import { readState, writeState, type ListState } from './url-state';
 
@@ -122,7 +123,10 @@
             {@const tone = c.tone?.(row)}
             {#if tone}<span class="tone tone-{tone}" aria-hidden="true"></span>{/if}
             {@const href = c.href?.(row)}
-            {#if href}
+            {@const team = c.team?.(row)}
+            {#if team}
+                <TeamCard {team} {snapshot} {t} fallback={c.text(row)} />
+            {:else if href}
                 <a class:wrap={c.wrap} {href}>{c.text(row)}</a>
             {:else}
                 <span class:wrap={c.wrap}>{c.text(row)}</span>

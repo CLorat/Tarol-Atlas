@@ -173,6 +173,13 @@ test('the network devices and HA groups', async ({ page }) => {
     await audit(page, 'HA groups');
 });
 
+test("an owner team's contact card", async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('button', { name: 'How to reach Payments' }).first().click();
+    await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
+    await audit(page, 'contact card');
+});
+
 test('the Due inbox (D-51)', async ({ page }) => {
     await page.goto('/#/due');
     await expect(page.locator('tbody tr').first()).toBeVisible();
