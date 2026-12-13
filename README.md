@@ -29,7 +29,7 @@ packages: `NODE_AUTH_TOKEN` for npm, and your user-level NuGet config for the so
 npm install && npm run model:check        # the model's diagnostics
 npm run model:generate                    # net/, ui/src/lib/tarol, .claude/skills/tarol-model
 npm run model:verify                      # in CI: fails on any difference
-dotnet test --solution net/Atlas.slnx     # build with warnings as errors, the model's and the host's tests
+dotnet test --solution net/Atlas.slnx     # build with warnings as errors, the model's and the host's tests (Docker for PostgreSQL)
 cd ui && pnpm install && pnpm verify      # format, lint, typecheck, unit tests, build (500 kB chunk budget)
 pnpm api:generate                         # after a model change: OpenAPI from the host → src/lib/api.ts
 pnpm e2e                                  # Playwright on the seeded host (PW_CHROMIUM=<chromium> if needed)
@@ -45,5 +45,11 @@ cd ui && pnpm dev                         # http://127.0.0.1:5174, /api proxied 
 
 In Development the host signs every request in as `dev` with the roles `viewer,editor` (`Atlas:Dev`, or the header
 `X-Dev-Roles`). In Staging it signs every request in as the fixed user `Atlas:TestUser` (`:User` required) and belongs only
-behind a proxy that asks for a password. Elsewhere it needs a real authentication scheme. The store is in memory: a restart
-loads the seed again.
+behind a proxy that asks for a password. Elsewhere it needs a real authentication scheme. Without a database the store is in
+memory and a restart loads the seed again; with `ConnectionStrings__Atlas` (a PostgreSQL connection string) the data is kept
+and the seed fills an empty database only (D-15). The image and PostgreSQL together:
+
+```bash
+docker build --secret id=packages_token,env=NODE_AUTH_TOKEN -t tarol-atlas .
+ATLAS_DB_PASSWORD=<choose one> docker compose -f deploy/atlas/compose.yml up -d    # http://127.0.0.1:8080, Staging
+```

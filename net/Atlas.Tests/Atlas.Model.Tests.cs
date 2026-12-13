@@ -286,4 +286,347 @@ public sealed class AtlasModelTests
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ProcessOwnerDisbanded");
         Assert.Equal(BusinessProcessErrors.ProcessOwnerDisbanded, Assert.IsType<Error>(violation5).Code);
     }
+
+    [Fact]
+    public async Task ARequirementNeedsAnActiveParty()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<RequirementsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireInterestedParty(insurer), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireInterestedParty: {outcome3.Result}");
+        var outcome4 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error PartyNotActive");
+        Assert.Equal(RequirementErrors.PartyNotActive, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task APartyWithRequirementsInForceStays()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<RequirementsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
+        var requirement = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome4 = await test.When(new RetireInterestedParty(insurer), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error HasActiveRequirements");
+        Assert.Equal(InterestedPartyErrors.HasActiveRequirements, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task APartyWithoutRequirementsInForceGoes()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<RequirementsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
+        var mfa = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new WithdrawRequirement(mfa), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given WithdrawRequirement: {outcome4.Result}");
+        await asked.CatchUp();
+        var outcome5 = await test.When(new RetireInterestedParty(insurer), Actor.User("ada"));
+        Assert.Equal(InterestedPartyState.Retired, test.Load(insurer).State);
+    }
+
+    [Fact]
+    public async Task AWithdrawnRequirementIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
+        var mfa = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new WithdrawRequirement(mfa), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given WithdrawRequirement: {outcome4.Result}");
+        var outcome5 = await test.When(new ChangeRequirementOwner(mfa, compliance), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error RequirementWithdrawn");
+        Assert.Equal(RequirementErrors.RequirementWithdrawn, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task AnAreaInScopeIsNotLeftOut()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
+        var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetScopeBoundary(isms, new Id<BusinessArea>[] { garage }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given SetScopeBoundary: {outcome4.Result}");
+        var outcome5 = await test.When(new ExcludeArea(isms, garage, new ExclusionReason("Contracted out")), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error AlreadyInScope");
+        Assert.Equal(ScopeErrors.AlreadyInScope, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task ALeftOutAreaIsNotTakenIn()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
+        var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ExcludeArea(isms, garage, new ExclusionReason("Contracted out")), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ExcludeArea: {outcome4.Result}");
+        var outcome5 = await test.When(new SetScopeBoundary(isms, new Id<BusinessArea>[] { garage }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error AlreadyLeftOut");
+        Assert.Equal(ScopeErrors.AlreadyLeftOut, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task AnAreaIsTakenInOnceItsExclusionIsRemoved()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
+        var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ExcludeArea(isms, garage, new ExclusionReason("Contracted out")), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ExcludeArea: {outcome4.Result}");
+        var outcome5 = await test.When(new RemoveAreaExclusion(isms, garage), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RemoveAreaExclusion: {outcome5.Result}");
+        var outcome6 = await test.When(new SetScopeBoundary(isms, new Id<BusinessArea>[] { garage }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.Equal(ScopeState.Active, test.Load(isms).State);
+    }
+
+    [Fact]
+    public async Task AnInterfaceIsNamedOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
+        var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddScopeInterface(isms, InterfaceKind.Dependency, new Counterpart("Cloud TMS"), Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddScopeInterface: {outcome4.Result}");
+        var outcome5 = await test.When(new AddScopeInterface(isms, InterfaceKind.Interface, new Counterpart("Cloud TMS"), Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error InterfaceExists");
+        Assert.Equal(ScopeErrors.InterfaceExists, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task AWithdrawnScopeIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
+        var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new WithdrawScope(isms), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given WithdrawScope: {outcome4.Result}");
+        var outcome5 = await test.When(new ChangeScope(isms, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ScopeWithdrawn");
+        Assert.Equal(ScopeErrors.ScopeWithdrawn, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task APolicyNeedsAnActiveApprover()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new PersonLeaves(henrike), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given PersonLeaves: {outcome3.Result}");
+        var outcome4 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ApproverLeft");
+        Assert.Equal(PolicyErrors.ApproverLeft, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task APolicyIsNotApprovedAhead()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
+        var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero));
+        var outcome4 = await test.When(new ApprovePolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 14)), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ApprovedInTheFuture");
+        Assert.Equal(PolicyErrors.ApprovedInTheFuture, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task APolicyIsDueAfterItsReviewInterval()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
+        var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ApprovePolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 13)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ApprovePolicy: {outcome4.Result}");
+        var rows1 = ProjectionTest<PolicyReviewDueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(PolicyReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 12, 13, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = policy.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "policy-review-due");
+        var rows2 = ProjectionTest<PolicyReviewDueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(PolicyReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 12, 14, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = policy.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "policy-review-due");
+    }
+
+    [Fact]
+    public async Task AReapprovedPolicyIsNotDue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
+        var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ApprovePolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 13)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ApprovePolicy: {outcome4.Result}");
+        test.At(new DateTimeOffset(2027, 12, 1, 9, 0, 0, TimeSpan.Zero));
+        var outcome5 = await test.When(new ReviewPolicy(policy, new PolicyVersion("1.1"), new DateOnly(2027, 12, 1)), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given ReviewPolicy: {outcome5.Result}");
+        var rows1 = ProjectionTest<PolicyReviewDueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(PolicyReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 12, 20, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = policy.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "policy-review-due");
+    }
+
+    [Fact]
+    public async Task ADraftIsNeverDue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(30), new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
+        var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<PolicyReviewDueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(PolicyReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2028, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = policy.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "policy-review-due");
+    }
+
+    [Fact]
+    public async Task ADeputyIsSomeoneElse()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new EstablishRole(new RoleName("Information security officer"), new RoleText("Runs the ISMS."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EstablishRole: {outcome3.Result}");
+        var iso = (Id<ManagementRole>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new FillRole(iso, henrike, Option.None, henrike), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error DeputyIsHolder");
+        Assert.Equal(ManagementRoleErrors.DeputyIsHolder, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task ADraftIsApprovedBeforeItIsReviewed()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
+        var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ReviewPolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 13)), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error NotInForce");
+        Assert.Equal(PolicyErrors.NotInForce, Assert.IsType<Error>(violation4).Code);
+    }
 }

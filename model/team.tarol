@@ -87,6 +87,8 @@ view PersonDetails of Person {
   shows all
   title name
   related Teams by members en "Teams" de "Teams"
+  related ManagementRoles by person en "Roles" de "Rollen"
+  related Policies by approver en "Policies to approve" de "Freizugebende Leitlinien"
 }
 
 /// Everyone, with how to reach them.
@@ -208,6 +210,11 @@ view TeamDetails of Team {
   related BusinessAreas by owner en "Business areas" de "Geschäftsbereiche"
   related BusinessProcesses by owner en "Processes" de "Prozesse"
   related Issues by owner en "Issues" de "Themen"
+  related InterestedParties by owner en "Interested parties" de "Interessierte Parteien"
+  related Requirements by owner en "Requirements" de "Anforderungen"
+  related Scopes by owner en "Scopes" de "Geltungsbereiche"
+  related Policies by owner en "Policies" de "Leitlinien"
+  related ManagementRoles by team en "Roles" de "Rollen"
 }
 
 /// Every team, with its members and the number of open sites it owns.

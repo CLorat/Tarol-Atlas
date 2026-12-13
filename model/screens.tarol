@@ -2,7 +2,7 @@ context Atlas
 
 // The menu: the business domain first (D-6), then the organisation that carries it; later interested parties, scopes and
 // policies (ISO/IEC 27001 clauses 4 and 5).
-navigation order "Business", "Organisation"
+navigation order "Business", "Context", "Leadership", "Organisation"
 
 screen BusinessAreasScreen {
   route "/business-areas"
@@ -34,6 +34,59 @@ screen IssuesScreen {
   tab "external" Issues where kind = External and state = Open en "External" de "Extern"
   tab "internal" Issues where kind = Internal and state = Open en "Internal" de "Intern"
   actions RaiseIssue, ChangeIssue, ReviewIssue, ChangeIssueOwner, CloseIssue, ReopenIssue
+}
+
+screen InterestedPartiesScreen {
+  route "/interested-parties"
+  title en "Interested parties" de "Interessierte Parteien"
+  navigation group "Context" en "Context" de "Kontext"
+  shows InterestedParties, InterestedPartyDetails
+  tab "active" InterestedParties where state = Active en "Active" de "Aktiv"
+  tab "customers" InterestedParties where kind = Customer and state = Active en "Customers" de "Kunden"
+  tab "authorities" InterestedParties where kind = Authority and state = Active en "Authorities" de "Behörden"
+  actions AddInterestedParty, RenameInterestedParty, ChangeInterestedParty, ChangeInterestedPartyOwner, RetireInterestedParty
+}
+
+screen RequirementsScreen {
+  route "/requirements"
+  title en "Requirements" de "Anforderungen"
+  navigation group "Context"
+  shows Requirements, RequirementDetails
+  // 4.2 c: the requirements the management system addresses; the others are recorded but handled elsewhere (D-11)
+  tab "addressed" Requirements where addressed = true and state = InForce en "Addressed" de "Behandelt"
+  // D-14: ISO/IEC 27001, ISO 9001, GDP are requirements like the laws
+  tab "standard" Requirements where source = Standard and state = InForce en "Standards" de "Normen"
+  tab "law" Requirements where source = Law and state = InForce en "Laws" de "Gesetze"
+  tab "contract" Requirements where source = Contract and state = InForce en "Contracts" de "Verträge"
+  actions RecordRequirement, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
+}
+
+screen ScopesScreen {
+  route "/scopes"
+  title en "Scopes" de "Geltungsbereiche"
+  navigation group "Context"
+  shows Scopes, ScopeDetails
+  tab "active" Scopes where state = Active en "Active" de "Aktiv"
+  actions SetScope, ChangeScope, SetScopeBoundary, ExcludeArea, RemoveAreaExclusion, ExcludeSite, RemoveSiteExclusion, AddScopeInterface, RemoveScopeInterface, ChangeScopeOwner, WithdrawScope
+}
+
+screen PoliciesScreen {
+  route "/policies"
+  title en "Policies" de "Leitlinien"
+  navigation group "Leadership" en "Leadership" de "Führung"
+  shows Policies, PolicyDetails
+  tab "in-force" Policies where state = InForce en "In force" de "In Kraft"
+  tab "draft" Policies where state = Draft en "Drafts" de "Entwürfe"
+  actions DraftPolicy, ChangePolicy, ApprovePolicy, ReviewPolicy, ChangePolicyOwner, RetirePolicy
+}
+
+screen RolesScreen {
+  route "/roles"
+  title en "Roles" de "Rollen"
+  navigation group "Leadership"
+  shows ManagementRoles, ManagementRoleDetails
+  tab "active" ManagementRoles where state = Active en "Active" de "Aktiv"
+  actions EstablishRole, ChangeRole, FillRole, RetireRole
 }
 
 screen OrganisationScreen {

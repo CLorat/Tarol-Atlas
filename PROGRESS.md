@@ -5,17 +5,19 @@ How the work on Tarol Atlas stands. Updated with every step; if a session is int
 ## Cycle 2: organisation-driven (since 2026-12-13)
 
 Built like an ISMS starts (ISO/IEC 27001 clauses 4 and 5), with the business domain first (D-6), one small PR per step,
-deployed nowhere yet (D-8).
+deployed nowhere yet (D-8; the image exists since D-15, unpublished).
 
 | Step | What | State |
 |---|---|---|
 | Reset | the first cycle frozen on `legacy/v1`, `main` started with the agent rules, the build setup and CI | done |
 | ADR-007 | organisation-driven landscape: context, scopes and policies first, then processes, assets, owners and requirements; first build steps and questions Q-1 … Q-25 ([docs/adr/007-organisation-driven-landscape.md](docs/adr/007-organisation-driven-landscape.md)) | in review: waiting for the owner's answers |
 | 1 | **Skeleton**: the model at the root, the generated backend, the host with sign-in and seed, the web app (ScreenApp, overview, search), CI; Organisation, sites, teams, people | done (#84) |
-| 2 | **Business domain (4.1)**: business areas (core / supporting / management, owner team, description), core first with their value-creating processes (D-6, D-9); internal and external issues (D-10); the process landscape | in review |
-| 3 | Interested parties (4.2) and their requirements | planned |
-| 4 | Scopes (4.3), chosen from business areas and sites; the printable scope statement | planned |
-| 5 | Policies and roles (5.2, 5.3); policies past review in a Due list; the plan for processes and assets, requirements, risk | planned |
+| 2 | **Business domain (4.1)**: business areas (core / supporting / management, owner team, description), core first with their value-creating processes (D-6, D-9); internal and external issues (D-10); the process landscape | done (#85) |
+| 3 | **Interested parties (4.2)** and their requirements: source, reference, addressed by the ISMS, where they apply (D-11) | done (#86) |
+| 4 | **Scopes (4.3)** per management system, chosen from business areas and sites, with exclusions, interfaces and dependencies; the printable scope statement (D-12) | done (#87) |
+| 5 | **Policies and roles (5.2, 5.3)**; policies past review in the Due list (D-13); the plan for what comes next ([docs/plan.md](docs/plan.md)) | done (#88) |
+| 5′ | **The owner's correction**: integrated scopes, standards as requirements, policies and roles linked to requirements (D-14) | done (#89) |
+| 5b | **Persistence**: PostgreSQL when configured, the container image, the seed into an empty store only (D-15) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -41,6 +43,76 @@ deployed nowhere yet (D-8).
   retire refusal, a new issue without a review date as a to-do, axe on the landscape.
 * Screenshots: overview, landscape, business areas, processes, issues added.
 * The audit history (`/api/history`) covers the three new aggregates.
+
+### Step 3, what it gives [verified]
+
+* The model: `InterestedParty` and `Requirement` (`model/party.tarol`); screens Interested parties (tabs active / customers /
+  authorities) and Requirements (tabs addressed by the ISMS / laws / contracts), in a new menu group *Context*; business area,
+  site and team pages list the requirements that apply to them or that they meet. The seed adds 10 parties and 11
+  requirements.
+* `dotnet test --solution net/Atlas.slnx`: 24 tests. "A party with requirements in force stays" fails once on purpose when the
+  generated check is inverted (`APartyWithRequirementsInForceStays`), and passes again restored.
+* `pnpm verify`: 9 unit tests. The two new to-do rules (parties without requirements, addressed requirements that apply
+  nowhere) each fail once on purpose when their condition is changed, and pass again restored. Main chunk 80 kB, framework
+  166 kB (minified).
+* `pnpm e2e`: 21 tests; new: the overview's context figures and to-dos, a party with its requirements, the ISMS tab, a
+  business area's requirements, the refusal to drop a party with requirements, axe on the requirements list and a requirement.
+* Screenshots: interested parties and requirements added; the overview renewed.
+
+### Step 4, what it gives [verified]
+
+* The model: `Scope` (`model/scope.tarol`) with business areas and sites in scope, left-out areas and sites with reasons,
+  interfaces and dependencies; screen Scopes in the Context menu; business area, site and team pages list their scopes. The
+  seed sets two: *ISMS Nordwind* (ISO/IEC 27001; Facility undecided on purpose) and *GDP warehousing and transport*.
+* `dotnet test --solution net/Atlas.slnx`: 29 tests. "A left-out area is not taken in" fails once on purpose when the generated
+  check is inverted (`ALeftOutAreaIsNotTakenIn`, and `AnAreaInScopeIsNotLeftOut` whose setup it blocks), and passes restored.
+* `pnpm verify`: 13 unit tests. The undecided rule and the rule "an ISMS takes in only addressed requirements" each fail once
+  on purpose, and pass restored. Main chunk 105 kB, framework 166 kB (minified).
+* `pnpm e2e`: 27 tests; new: the overview's scope figure and undecided to-do, the statement (in, out with reasons,
+  undecided, interfaces, requirements taken in), a GDP scope's requirements, the print layout, the refusal to leave out an
+  area in scope, axe on the statement.
+* Screenshots: scopes and the scope statement added.
+
+### Step 5, what it gives [verified]
+
+* The model: `Policy` and `ManagementRole` (`model/policy.tarol`) and the due rule `policy-review-due`; screens Policies (tabs in
+  force / drafts) and Roles in a new menu group *Leadership*; the **Due** page (`/api/due`). The seed adds 5 policies (the
+  information security policy due, one draft) and 5 roles (the data protection officer vacant).
+* `dotnet test --solution net/Atlas.slnx`: 36 tests, among them the due rule at fixed days (due the day after approval + 365,
+  not after a review, never for a draft). It fails once on purpose when the generated due day is moved by 30 days, and passes
+  restored.
+* `pnpm verify`: 16 unit tests; the rule "a role nobody fills" fails once on purpose. Main chunk 125 kB, framework 166 kB.
+* `pnpm e2e`: 33 tests; new: the overview's leadership figures and to-dos, the Due list, a role's holder and deputy, the refusal
+  to approve ahead, a recorded review ending what is due, axe on the Due list and the policies. The tests name the due policy
+  rather than count, so they hold when the seed's other policies fall due later.
+* Screenshots: due, policies and roles added.
+
+### Step 5′, the owner's correction (D-14) [verified]
+
+* Scopes are integrated: no standard on a scope; the seed's two scopes (ISMS, GDP) become one, *Nordwind Logistik*. ISO/IEC
+  27001 and ISO 9001 are seeded as requirements (source standard) beside GDP and the laws; the Requirements page has a
+  *Standards* tab. The scope statement names the standards at the top and groups the requirements it takes in by source.
+* Policies and roles link to the requirements they answer, not to scopes; a requirement's page lists its policies and roles.
+* Stored events upcast to version 2 (scope set/changed, policy drafted/changed, role established/changed); 3 tests read
+  version 1 payloads, and the policy one fails without its upcaster. 39 .NET tests.
+* `pnpm verify`: 16 unit tests; the statement rule fails once on purpose when it takes in requirements the management system
+  doesn't address. `pnpm e2e`: 34 tests; new: the standards at the top of the statement and grouped by source, the Standards
+  tab, a requirement's policies and roles. Screenshots updated.
+
+### Step 5b, persistence and the image (D-15) [verified]
+
+* `ConnectionStrings:Atlas` keeps the data in PostgreSQL (store, read models, history, search; `AtlasStorage`); without it
+  the host stays in memory. The seed goes into an empty store only, before the host listens.
+* `dotnet test`: 41 tests; `StorageTests` (PostgreSQL in a container) seed an empty store, then a second start on the same
+  database finds data and loads nothing. With the emptiness check broken on purpose the second start loads the seed again,
+  and the test fails; restored, it passes.
+* By hand on PostgreSQL 17: 107 events after the seed, the same 107 after a restart, the log "The store holds data; the seed
+  … is not loaded". The image's runtime stage with `deploy/atlas/compose.yml`: healthy, the app at `/`, an issue entered
+  before `docker compose down` is there after `up`. The full image (with GitHub Packages) is built in CI only.
+* A first start on an empty database logs one retried `fail` from the audit host (Tarol-Net 15).
+
+After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
+comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
 
 ## Kept from the first cycle
 

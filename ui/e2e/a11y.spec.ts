@@ -43,3 +43,30 @@ test('the process landscape', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Core: value creation' })).toBeVisible();
     await audit(page, 'landscape');
 });
+
+test('a requirement', async ({ page }) => {
+    await page.goto('/#/requirements');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'requirements');
+    await page.getByRole('link', { name: 'Keep driving and rest time records for one year', exact: true }).click();
+    await expect(
+        page.getByRole('heading', { name: 'Keep driving and rest time records for one year', level: 1 }),
+    ).toBeVisible();
+    await audit(page, 'requirement');
+});
+
+test('a scope statement', async ({ page }) => {
+    await page.goto('/#/scope-statements');
+    await page.getByRole('link', { name: 'Nordwind Logistik', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Scope statement: Nordwind Logistik', level: 1 })).toBeVisible();
+    await audit(page, 'scope statement');
+});
+
+test('the due list and a policy', async ({ page }) => {
+    await page.goto('/#/due');
+    await expect(page.getByRole('list', { name: 'Due' })).toBeVisible();
+    await audit(page, 'due');
+    await page.goto('/#/policies');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'policies');
+});

@@ -1,0 +1,77 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Step 5 on the seeded fictional company: 5 policies (4 in force; the information security policy, approved 2025-11-20 for a
+// year, is due; the supplier security policy is a draft) and 5 roles (the data protection officer vacant). The other policies
+// become due later, so the tests name the policy instead of counting what is due. The tests run in order on one server; the
+// last one records the review.
+const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
+const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
+const day = (offset: number): string => new Date(Date.now() + offset * 86_400_000).toLocaleDateString('en-CA');
+
+async function openPolicy(page: Page, title: string): Promise<void> {
+    await page.goto('/#/policies');
+    await row(page, title).getByRole('link', { name: title, exact: true }).click();
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+}
+
+test('the overview counts policies and roles and lists what is due and to do', async ({ page }) => {
+    await page.goto('/');
+    const figures = page.getByRole('region', { name: 'The organisation in figures' });
+    await expect(figures).toContainText('Policies in force 4');
+    await expect(figures).toContainText('Roles 5');
+    const todo = page.getByRole('region', { name: 'To do' });
+    await expect(todo).toContainText('Review Information security policy: approved on 2025-11-20, the review is due');
+    await expect(todo).toContainText('Have Supplier security policy approved (Henrike Albers)');
+    await expect(todo).toContainText('Name who fills the role Data protection officer');
+});
+
+test('the due list names the policy to review and opens it', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Due', exact: true }).click();
+    const list = page.getByRole('list', { name: 'Due' });
+    await list.getByRole('link', { name: /Review Information security policy/ }).click();
+    await expect(page.getByRole('heading', { name: 'Information security policy', level: 1 })).toBeVisible();
+});
+
+test('a role shows who fills it', async ({ page }) => {
+    await page.goto('/#/roles');
+    await expect(rows(page)).toHaveCount(5);
+    await expect(row(page, 'Information security officer')).toContainText('Ben Kraus');
+    await expect(row(page, 'Information security officer')).toContainText('Tim Lorenz');
+});
+
+test('a requirement shows the policies and roles that answer it', async ({ page }) => {
+    // D-14: policies and roles link to requirements (a standard, a law, a contract), not to a scope
+    const title = 'Run a certified information security management system';
+    await page.goto('/#/requirements');
+    await page.getByRole('link', { name: title, exact: true }).click();
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Policies' })).toContainText('Information security policy');
+    await expect(page.getByRole('region', { name: 'Roles' })).toContainText('Information security officer');
+});
+
+test('a policy is not approved ahead', async ({ page }) => {
+    await openPolicy(page, 'Supplier security policy');
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Record the approval' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Record the approval' });
+    await dialog.getByRole('textbox', { name: /^Version/ }).fill('1.0');
+    await dialog.getByLabel(/^Approved on/).fill(day(2));
+    await dialog.getByRole('button', { name: 'Record the approval' }).click();
+    await expect(dialog).toContainText('A policy is approved today or earlier, not ahead.');
+});
+
+test('a recorded review ends what is due', async ({ page }) => {
+    await openPolicy(page, 'Information security policy');
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Record a review' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Record a review' });
+    await dialog.getByRole('textbox', { name: /^Version/ }).fill('2.1');
+    await dialog.getByLabel(/^Approved on/).fill(day(0));
+    await dialog.getByRole('button', { name: 'Record a review' }).click();
+    await expect(dialog).toBeHidden();
+    await page.goto('/#/due');
+    await expect(page.getByRole('heading', { name: 'Due', level: 1 })).toBeVisible();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+    await expect(page.getByText(/Review Information security policy/)).toHaveCount(0);
+});

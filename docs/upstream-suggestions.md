@@ -1,9 +1,23 @@
 # Upstream suggestions
 
 What the frameworks lack for Atlas, written down instead of worked around. The numbers continue `legacy/v1`'s
-[list](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/upstream-suggestions.md) (Tarol-Language up to 22,
-Tarol-Svelte up to 43); [ADR-007](adr/007-organisation-driven-landscape.md) (§6) reserves Tarol-Language 23 … 26 and
+[list](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/upstream-suggestions.md) (Tarol-Net up to 14,
+Tarol-Language up to 22, Tarol-Svelte up to 43); [ADR-007](adr/007-organisation-driven-landscape.md) (§6) reserves Tarol-Language 23 … 26 and
 Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them.
+
+## Tarol-Net
+
+### 15. Projection storage is prepared without a lock on a new database
+
+* **Met in:** step 5b (D-15).
+* **What happens:** the first start on an empty PostgreSQL logged `fail: Tarol.Audit.AuditHost[12004]` "Projection tarol-audit
+  v1: its storage cannot be prepared (attempt 1)" with `23505: duplicate key value violates unique constraint
+  "pg_type_typname_nsp_index"`: two hosts ran `CREATE TABLE IF NOT EXISTS` for the same name at once, which PostgreSQL
+  does not make safe. The host retried after 100 ms and was current; the next starts logged nothing **[verified]** (the
+  host's log, Tarol 0.1.0-preview.25).
+* **Suggestion:** prepare a projection's tables under the advisory lock the runner gate already takes, or treat `23505` on
+  `pg_type` during `Prepare` as "exists" and log it below `fail`.
+* **Meanwhile:** nothing to do in Atlas; the retry is the framework's. A `fail` line on a first start is expected until then.
 
 ## Tarol-Language
 
@@ -25,6 +39,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** apply the prefix to `route` too (or say in the skill that `route` is absolute, and let `tarol check` warn
   when it doesn't start with the prefix).
 * **Meanwhile:** the model writes the full path (`route GET "/api/organisation"`).
+
+### 29. `min` and `max` together write two `Range` attributes
+
+* **Met in:** step 5 (`value ReviewDays: Int (min 30, max 1095)`).
+* **What happens:** `tarol check` accepts it; the generator writes `[Range(Min = 30), Range(Max = 1095)]`, and the build fails
+  with CS0579 (duplicate attribute) **[verified]**.
+* **Suggestion:** merge them into one `[Range(Min = 30, Max = 1095)]`, or let `tarol check` refuse the pair and point to
+  `range 30..1095`.
+* **Meanwhile:** the model writes `range 30..1095`, the form the skill documents.
 
 ## Tarol-Svelte
 
@@ -53,3 +76,14 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   in its own state).
 * **Suggestion:** the tab in the route (`#/processes?tab=core`, or `/processes/core`), so a figure or a to-do can open it.
 * **Meanwhile:** the figure links to the list, whose tab the reader picks.
+
+### 49. A link from a generated detail page, and a print layout
+
+* **Met in:** step 4 (the scope statement, D-12).
+* **What happens:** `ScreenApp` (0.1.0-preview.25) takes the app's own routes, navigation entries and icons, but nothing for a
+  generated detail page: the scope's page can't link its statement **[verified by reading]** (`ScreenAppProps`). `AppShell` has
+  no print styles: a printed page carries the header and the menu **[verified]** (print emulation before the app's rule).
+* **Suggestion:** a per-view slot (`asides={{ ScopeDetails: snippet }}` with the record) for links and summaries beside a detail;
+  `@media print` in `AppShell` that leaves the main content alone.
+* **Meanwhile:** a *Scope statements* entry in the Context menu lists the statements; `app.css` hides the header and the
+  menu when printing.

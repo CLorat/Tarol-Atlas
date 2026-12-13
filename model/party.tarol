@@ -1,0 +1,232 @@
+context Atlas
+
+/// An interested party's name: `Pharma customers`, `Federal Office for Goods Transport`, `Works council`.
+value PartyName: String (length 1..150) en "Name" de "Name"
+/// A requirement in a few words: `Keep pharma goods at 15–25 °C`, `Report significant incidents within 24 hours`.
+value RequirementTitle: String (length 1..200) en "Title" de "Titel"
+/// Where the requirement is written down: `GDPR Art. 32`, `Framework contract Pharma §7`, `EU GDP guidelines 9.2`.
+value RequirementReference: String (length 1..300) en "Reference" de "Fundstelle"
+
+/// Who an interested party is (ISO/IEC 27001 4.2 a): the groups a logistics company usually answers to.
+enum PartyKind:
+  Customer en "Customer" de "Kunde",
+  Authority en "Authority" de "Behörde",
+  Employees en "Employees" de "Beschäftigte",
+  WorksCouncil en "Works council" de "Betriebsrat",
+  Supplier en "Supplier or subcontractor" de "Lieferant oder Subunternehmer",
+  Insurer en "Insurer" de "Versicherer",
+  Owner en "Owner or shareholder" de "Eigentümer oder Gesellschafter",
+  Public en "Neighbours and public" de "Nachbarn und Öffentlichkeit",
+  Other en "Other" de "Sonstige"
+
+/// Where a requirement comes from (D-11): a law or regulation, a contract (a works agreement too), a standard or guideline
+/// the organisation follows, or something else (an expectation not written down).
+enum RequirementSource:
+  Law en "Law or regulation" de "Gesetz oder Verordnung",
+  Contract en "Contract" de "Vertrag",
+  Standard en "Standard or guideline" de "Norm oder Leitlinie",
+  Other en "Other" de "Sonstige"
+
+/// An interested party (D-11, ISO/IEC 27001 4.2): a group whose requirements matter to the organisation. Its owner team
+/// looks after the relationship and keeps its requirements current.
+aggregate InterestedParty {
+  owner: Team
+  name: PartyName
+  kind: PartyKind
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Nicht mehr relevant"
+
+  unique name ignoring case raises PartyNameTaken released in Retired
+
+  event Added en "Added" de "Aufgenommen" {
+    owner: Team
+    name: PartyName
+    kind: PartyKind
+    description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: PartyName }
+  event Changed en "Changed" de "Geändert" {
+    kind: PartyKind
+    description: Description?
+  }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "No longer relevant" de "Nicht mehr relevant" { -> Retired }
+
+  frozen in Retired raises PartyRetired
+  error PartyNameTaken conflict en "Another interested party has this name." de "Eine andere interessierte Partei hat diesen Namen."
+  error PartyRetired conflict en "The interested party is no longer relevant; it can't be changed." de "Die interessierte Partei ist nicht mehr relevant und kann nicht mehr geändert werden."
+  error PartyOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error HasActiveRequirements conflict en "The interested party still has requirements in force; withdraw them first." de "Die interessierte Partei hat noch geltende Anforderungen; bitte zuerst zurückziehen."
+}
+
+command AddInterestedParty creates InterestedParty {
+  label en "Add an interested party" de "Interessierte Partei aufnehmen"
+  owner: Team
+  name: PartyName
+  kind: PartyKind
+  description: Description?
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises PartyOwnerDisbanded
+  emits Added from input
+}
+
+command RenameInterestedParty on InterestedParty {
+  label en "Rename" de "Umbenennen"
+  name: PartyName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command ChangeInterestedParty on InterestedParty {
+  label en "Change" de "Ändern"
+  kind: PartyKind
+  description: Description?
+  emits Changed from input
+}
+
+command ChangeInterestedPartyOwner on InterestedParty {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises PartyOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// A party is no longer relevant once none of its requirements is in force.
+command RetireInterestedParty on InterestedParty {
+  label en "No longer relevant" de "Nicht mehr relevant"
+  transitions Active -> Retired
+  guard noActiveRequirements: not any(Requirements where party == this and state != Withdrawn) raises HasActiveRequirements
+  emits Retired { }
+}
+
+view InterestedPartyDetails of InterestedParty {
+  shows all
+  title name
+  related Requirements by party en "Requirements" de "Anforderungen"
+}
+
+/// Every interested party with its kind, owner and number of requirements in force.
+list InterestedParties of InterestedParty version 1 {
+  columns name sort default, kind, owner, owner.name, state, count Requirements by party where state != Withdrawn as requirements sort en "Requirements"
+  filter kind, owner, state
+  picker
+}
+
+/// A requirement of an interested party (D-11, ISO/IEC 27001 4.2 b and c): what it asks, where it comes from, whether the
+/// management system addresses it, the business areas and sites it applies to (a scope, step 4, is chosen from those), and the team that
+/// meets it.
+aggregate Requirement {
+  party: InterestedParty
+  owner: Team
+  title: RequirementTitle
+  description: Description?
+  source: RequirementSource
+  reference: RequirementReference?
+  addressed: Bool en "Addressed by the management system" de "Im Managementsystem behandelt"
+  areas: List<BusinessArea>
+  sites: List<Site>
+
+  searchable title title
+
+  states en "State" de "Status"
+    InForce initial en "In force" de "Gültig",
+    Withdrawn en "Withdrawn" de "Zurückgezogen"
+
+  event Recorded en "Recorded" de "Aufgenommen" {
+    party: InterestedParty
+    owner: Team
+    title: RequirementTitle
+    description: Description?
+    source: RequirementSource
+    reference: RequirementReference?
+    addressed: Bool
+    areas: List<BusinessArea>
+    sites: List<Site>
+    -> InForce
+  }
+  event Changed en "Changed" de "Geändert" {
+    title: RequirementTitle
+    description: Description?
+    source: RequirementSource
+    reference: RequirementReference?
+    addressed: Bool
+    areas: List<BusinessArea>
+    sites: List<Site>
+  }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Withdrawn en "Withdrawn" de "Zurückgezogen" { -> Withdrawn }
+
+  frozen in Withdrawn raises RequirementWithdrawn
+  error RequirementWithdrawn conflict en "The requirement is withdrawn; it can't be changed." de "Die Anforderung ist zurückgezogen und kann nicht mehr geändert werden."
+  error PartyNotActive conflict en "That interested party is no longer relevant; choose an active one." de "Diese interessierte Partei ist nicht mehr relevant; bitte eine aktive wählen."
+  error RequirementOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+/// A requirement of an active party, met by an active team. The business areas and sites are not checked (a list of
+/// references can't be read).
+command RecordRequirement creates Requirement {
+  label en "Record a requirement" de "Anforderung aufnehmen"
+  party: InterestedParty
+  owner: Team
+  title: RequirementTitle
+  description: Description?
+  source: RequirementSource
+  reference: RequirementReference?
+  addressed: Bool
+  areas: List<BusinessArea>
+  sites: List<Site>
+  reads InterestedParty at input.party
+  reads Team at input.owner
+  guard activeParty: InterestedParty.state == InterestedParty.Active raises PartyNotActive
+  guard activeOwner: Team.state == Team.Active raises RequirementOwnerDisbanded
+  emits Recorded from input
+}
+
+command ChangeRequirement on Requirement {
+  label en "Change" de "Ändern"
+  title: RequirementTitle
+  description: Description?
+  source: RequirementSource
+  reference: RequirementReference?
+  addressed: Bool
+  areas: List<BusinessArea>
+  sites: List<Site>
+  emits Changed from input
+}
+
+command ChangeRequirementOwner on Requirement {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises RequirementOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command WithdrawRequirement on Requirement {
+  label en "Withdraw" de "Zurückziehen"
+  transitions InForce -> Withdrawn
+  emits Withdrawn { }
+}
+
+view RequirementDetails of Requirement {
+  shows all
+  title title
+  related Policies by requirements en "Policies" de "Leitlinien"
+  related ManagementRoles by requirements en "Roles" de "Rollen"
+}
+
+/// Every requirement with its party, source, whether the management system addresses it, and where it applies.
+list Requirements of Requirement version 1 {
+  columns title sort default, party, party.name, party.kind, source, reference, addressed, owner, owner.name, areas, sites, state
+  filter party, partyKind, source, addressed, owner, areas, sites, state
+  picker
+}

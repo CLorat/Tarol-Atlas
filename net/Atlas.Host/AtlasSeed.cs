@@ -11,12 +11,26 @@ namespace Atlas.Hosting;
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
 /// description, people, teams with their lead and members, sites with their owner team, business areas, their processes and
-/// the issues that touch them (taken over from legacy/v1's
+/// the issues that touch them, the interested parties and their requirements, the scope, the policies and the roles (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
 /// </summary>
 public static class AtlasSeed
 {
+    /// <summary>Runs the file's commands if the store is still empty (<see cref="AtlasStorage.IsEmpty"/>), never into data in use.</summary>
+    /// <param name="services">The host's services.</param>
+    /// <param name="path">The organisation file.</param>
+    /// <param name="tenant">The tenant to fill.</param>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns><see langword="true"/> when the seed was loaded, <see langword="false"/> when the store held data.</returns>
+    public static async Task<bool> RunIfEmpty(IServiceProvider services, string path, Guid tenant, CancellationToken cancellationToken)
+    {
+        if (!await AtlasStorage.IsEmpty(services, cancellationToken))
+            return false;
+        await Run(services, path, tenant, cancellationToken);
+        return true;
+    }
+
     /// <summary>Runs the file's commands in the tenant.</summary>
     /// <param name="services">The host's services.</param>
     /// <param name="path">The organisation file.</param>
@@ -105,7 +119,80 @@ public static class AtlasSeed
                 Text(x, "source", v => V(IssueSource.Create(v))), Strings(x, "areas", v => AreaOf(v, title)),
                 Strings(x, "sites", v => SiteOf(v, title)), Day(x, "review-on")), title);
         }
+
+        // the context (D-11): interested parties, then their requirements and where they apply
+        var parties = new Dictionary<string, Id<InterestedParty>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("interested-parties").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            parties[name] = (Id<InterestedParty>)await Create(new AddInterestedParty(TeamOf(x.GetProperty("owner").GetString()!, name),
+                V(PartyName.Create(name)), Enum.Parse<PartyKind>(x.GetProperty("kind").GetString()!),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+
+        // requirements, the standards (ISO/IEC 27001, ISO 9001, GDP) among them like the laws (D-14)
+        var requirements = new Dictionary<string, Id<Requirement>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("requirements").EnumerateArray())
+        {
+            var title = x.GetProperty("title").GetString()!;
+            var party = x.GetProperty("party").GetString()!;
+            requirements[title] = (Id<Requirement>)await Create(new RecordRequirement(
+                parties.TryGetValue(party, out var p) ? p : throw new InvalidOperationException($"{title}: unknown interested party {party}"),
+                TeamOf(x.GetProperty("owner").GetString()!, title), V(RequirementTitle.Create(title)),
+                Text(x, "description", v => V(Description.Create(v))), Enum.Parse<RequirementSource>(x.GetProperty("source").GetString()!),
+                Text(x, "reference", v => V(RequirementReference.Create(v))), x.GetProperty("addressed").GetBoolean(),
+                Strings(x, "areas", v => AreaOf(v, title)), Strings(x, "sites", v => SiteOf(v, title))), title);
+        }
+        Id<Requirement> RequirementOf(string title, string where)
+            => requirements.TryGetValue(title, out var id) ? id : throw new InvalidOperationException($"{where}: unknown requirement {title}");
+
+        // the scopes (D-12, D-14: integrated, not one per standard): what each covers, what it leaves out and why, what crosses its boundary
+        foreach (var x in root.GetProperty("scopes").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var id = (Id<Scope>)await Create(new SetScope(TeamOf(x.GetProperty("owner").GetString()!, name), V(ScopeName.Create(name)),
+                Text(x, "statement", v => V(Description.Create(v)))), name);
+            await Change(new SetScopeBoundary(id, Strings(x, "areas", v => AreaOf(v, name)), Strings(x, "sites", v => SiteOf(v, name))), name);
+            foreach (var e in Items(x, "excluded-areas"))
+                await Change(new ExcludeArea(id, AreaOf(e.GetProperty("area").GetString()!, name),
+                    V(ExclusionReason.Create(e.GetProperty("reason").GetString()!))), name);
+            foreach (var e in Items(x, "excluded-sites"))
+                await Change(new ExcludeSite(id, SiteOf(e.GetProperty("site").GetString()!, name),
+                    V(ExclusionReason.Create(e.GetProperty("reason").GetString()!))), name);
+            foreach (var e in Items(x, "interfaces"))
+                await Change(new AddScopeInterface(id, Enum.Parse<InterfaceKind>(e.GetProperty("kind").GetString()!),
+                    V(Counterpart.Create(e.GetProperty("counterpart").GetString()!)), Text(e, "description", v => V(Description.Create(v)))), name);
+        }
+
+        // leadership (D-13): policies, approved when the file gives a version and a day; roles, filled when it names someone
+        foreach (var x in root.GetProperty("policies").EnumerateArray())
+        {
+            var title = x.GetProperty("title").GetString()!;
+            var id = (Id<Policy>)await Create(new DraftPolicy(TeamOf(x.GetProperty("owner").GetString()!, title),
+                PersonOf(x.GetProperty("approver").GetString()!, title), V(PolicyTitle.Create(title)),
+                Text(x, "description", v => V(Description.Create(v))), Text(x, "document", v => V(Url.Create(v))),
+                V(ReviewDays.Create(x.GetProperty("review-days").GetInt32())),
+                Strings(x, "requirements", v => RequirementOf(v, title))), title);
+            if (Day(x, "approved-on") is { } approvedOn)
+                await Change(new ApprovePolicy(id, V(PolicyVersion.Create(x.GetProperty("version").GetString()!)), approvedOn), title);
+        }
+
+        foreach (var x in root.GetProperty("roles").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var id = (Id<ManagementRole>)await Create(new EstablishRole(V(RoleName.Create(name)),
+                V(RoleText.Create(x.GetProperty("responsibilities").GetString()!)), Text(x, "authorities", v => V(RoleText.Create(v))),
+                Strings(x, "requirements", v => RequirementOf(v, name))), name);
+            var person = Text(x, "person", v => PersonOf(v, name));
+            var team = Text(x, "team", v => TeamOf(v, name));
+            if (person.IsSome || team.IsSome)
+                await Change(new FillRole(id, person, team, Text(x, "deputy", v => PersonOf(v, name))), name);
+        }
     }
+
+    // the objects of an array property; missing: none
+    private static IEnumerable<JsonElement> Items(JsonElement e, string name)
+        => e.TryGetProperty(name, out var v) ? v.EnumerateArray() : [];
 
     // a day as the file writes it: 2027-01-15
     private static DateOnly? Day(JsonElement e, string name)

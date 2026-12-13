@@ -7,21 +7,23 @@ using Tarol.Queries;
 using Tarol.Search;
 using Tarol.Security;
 
-// Atlas's host (hand-written). In memory for now: the store and the read models start empty on every start, and the seed
-// (seed/organisation.json) is loaded when Atlas:Seed names a file. Development signs every request in as Atlas:Dev and Staging
+// Atlas's host (hand-written). With ConnectionStrings:Atlas the data is kept in PostgreSQL, else in memory (AtlasStorage, D-15);
+// the seed (seed/organisation.json) is loaded when Atlas:Seed names a file and the store is still empty. Development signs every request in as Atlas:Dev and Staging
 // as the fixed test user Atlas:TestUser (no identity provider yet, AtlasSignIn); other environments have no sign-in configured
 // and refuse every call. The built app, when it is in wwwroot (the container image), is served from the same origin.
 var builder = WebApplication.CreateSlimBuilder(args);
+var database = builder.Configuration.GetConnectionString(AtlasStorage.ConnectionName);
 var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new SecurityModule(AtlasSecurity.Map)))
-    .UseInMemoryStore()
-    .UseInMemoryReadModels()
+    .UseAtlasStore(database)
     .AddProjections(p => p.AddModules())
-    // the history of every item, field by field (in memory like the store)
-    .AddAudit(a => a.Add<Organisation>().Add<Person>().Add<Site>().Add<Team>().Add<BusinessArea>().Add<BusinessProcess>().Add<Issue>())
-    .UseInMemoryAudit()
-    // one search box over the organisation: the model's searchable aggregates (AtlasSearch), in memory like the store
+    // the history of every item, field by field
+    .AddAudit(a => a.Add<Organisation>().Add<Person>().Add<Site>().Add<Team>().Add<BusinessArea>().Add<BusinessProcess>().Add<Issue>().Add<InterestedParty>().Add<Requirement>().Add<Scope>().Add<Policy>().Add<ManagementRole>())
+    // one search box over the organisation: the model's searchable aggregates (AtlasSearch)
     .AddSearch(s => s.AddAtlas())
-    .UseInMemorySearch()
+    // the history and the search index where the store is
+    .UseAtlasIndexes(database)
+    // what is due (a policy past its review day): the model's findings, shown by the app as due, never as findings (D-13)
+    .AddFindings(f => f.Add(AtlasFindings.Rules))
     .AddSecurity(roles => { })
     .AddEndpoints();
 builder.Services.AddAtlasSignIn(builder.Environment, builder.Configuration);
@@ -42,6 +44,8 @@ app.MapOpenApi();
 app.MapModules();
 app.MapTarolMe("/api/me");
 app.MapTarolSearch("/api/search");
+// what is due, at /api/due (the app says "due", never "findings")
+app.MapTarolFindings("/api/due");
 // not in the OpenAPI document (a RequestDelegate endpoint): the app reads it untyped
 app.MapAudit("/api/history", "history");
 
@@ -60,7 +64,10 @@ if (args is ["openapi", var file])
 
 if (app.Configuration["Atlas:Seed"] is { Length: > 0 } seed)
 {
-    await AtlasSeed.Run(app.Services, seed, AtlasSignIn.SeedTenant(app.Services), app.Lifetime.ApplicationStopping);
+    // before the host listens, so /api/me answering means the data is in; into an empty store only, so a restart or a new
+    // image keeps what was entered
+    if (!await AtlasSeed.RunIfEmpty(app.Services, seed, AtlasSignIn.SeedTenant(app.Services), app.Lifetime.ApplicationStopping))
+        app.Logger.LogInformation("The store holds data; the seed {Seed} is not loaded", seed);
 }
 
 app.Run();

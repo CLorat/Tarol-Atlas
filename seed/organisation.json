@@ -524,5 +524,423 @@
       "review-on": "2027-04-30",
       "description": "Telematics data can show drivers' performance; its use needs an agreement with the works council."
     }
+  ],
+  "interested-parties": [
+    {
+      "name": "Pharma customers",
+      "kind": "Customer",
+      "owner": "Warehousing",
+      "description": "Manufacturers and wholesalers whose medicines Nordwind stores in Hamburg and carries temperature-controlled."
+    },
+    {
+      "name": "Retail customers",
+      "kind": "Customer",
+      "owner": "Transport",
+      "description": "Retail chains supplied by regional distribution from Bremen and Frankfurt."
+    },
+    {
+      "name": "Federal Office for Goods Transport",
+      "kind": "Authority",
+      "owner": "Transport",
+      "description": "Supervises road haulage: licences, driving and rest times, dangerous goods."
+    },
+    {
+      "name": "Data protection authority",
+      "kind": "Authority",
+      "owner": "Compliance",
+      "description": "The supervisory authority for personal data in Hamburg."
+    },
+    {
+      "name": "Federal Office for Information Security",
+      "kind": "Authority",
+      "owner": "Compliance",
+      "description": "Receives the reports of significant incidents once NIS2 applies."
+    },
+    {
+      "name": "Employees",
+      "kind": "Employees",
+      "owner": "HR",
+      "description": "Drivers, warehouse staff, workshop and office staff."
+    },
+    {
+      "name": "Works council",
+      "kind": "WorksCouncil",
+      "owner": "HR",
+      "description": "Co-determines technical systems that can monitor employees."
+    },
+    {
+      "name": "Cyber insurer",
+      "kind": "Insurer",
+      "owner": "Compliance",
+      "description": "Insures against the costs of a cyber attack."
+    },
+    {
+      "name": "Subcontracted carriers",
+      "kind": "Supplier",
+      "owner": "Purchasing",
+      "description": "Carriers that run line-haul tours on Nordwind's orders."
+    },
+    {
+      "name": "Neighbours of the Hamburg warehouse",
+      "kind": "Public",
+      "owner": "Facility",
+      "description": "Residents next to HAM-2: noise and lorry traffic at night."
+    }
+  ],
+  "requirements": [
+    {
+      "title": "Run a certified information security management system",
+      "party": "Pharma customers",
+      "owner": "Compliance",
+      "source": "Standard",
+      "reference": "ISO/IEC 27001:2022",
+      "addressed": true,
+      "areas": [
+        "Transport",
+        "Warehousing",
+        "Management",
+        "HR",
+        "IT",
+        "Purchasing"
+      ],
+      "description": "The quality agreement asks for a valid ISO/IEC 27001 certificate; the yearly surveillance audit is shown to the customer."
+    },
+    {
+      "title": "Run a certified quality management system",
+      "party": "Retail customers",
+      "owner": "Compliance",
+      "source": "Standard",
+      "reference": "ISO 9001:2015",
+      "addressed": true,
+      "areas": [
+        "Transport",
+        "Warehousing",
+        "Management",
+        "Purchasing"
+      ],
+      "description": "Retail tenders ask for an ISO 9001 certificate."
+    },
+    {
+      "title": "Store and carry medicines at 15–25 °C, with records",
+      "party": "Pharma customers",
+      "owner": "Warehousing",
+      "source": "Standard",
+      "reference": "EU GDP guidelines 2013/C 343/01, ch. 9",
+      "addressed": true,
+      "areas": [
+        "Warehousing",
+        "Transport"
+      ],
+      "sites": [
+        "HAM-2"
+      ],
+      "description": "Temperature records must be complete, tamper-proof and available for audits."
+    },
+    {
+      "title": "Report a quality or security incident within 24 hours",
+      "party": "Pharma customers",
+      "owner": "Compliance",
+      "source": "Contract",
+      "reference": "Quality agreement Pharma §11",
+      "addressed": true,
+      "areas": [
+        "Warehousing",
+        "Transport"
+      ]
+    },
+    {
+      "title": "Delivery status in the customer portal within 15 minutes",
+      "party": "Retail customers",
+      "owner": "Transport",
+      "source": "Contract",
+      "reference": "Framework contract Retail, annex 3",
+      "addressed": true,
+      "areas": [
+        "Transport"
+      ],
+      "sites": [
+        "BRE",
+        "FRA"
+      ]
+    },
+    {
+      "title": "Keep driving and rest time records for one year",
+      "party": "Federal Office for Goods Transport",
+      "owner": "Transport",
+      "source": "Law",
+      "reference": "Regulation (EC) 561/2006; Regulation (EU) 165/2014",
+      "addressed": true,
+      "areas": [
+        "Transport"
+      ]
+    },
+    {
+      "title": "Dangerous goods only with trained drivers and documents",
+      "party": "Federal Office for Goods Transport",
+      "owner": "Transport",
+      "source": "Law",
+      "reference": "ADR 8.2, 5.4",
+      "addressed": false,
+      "areas": [
+        "Transport"
+      ],
+      "description": "Handled by the dangerous goods officer, outside the ISMS."
+    },
+    {
+      "title": "Protect personal data by appropriate technical and organisational measures",
+      "party": "Data protection authority",
+      "owner": "Compliance",
+      "source": "Law",
+      "reference": "GDPR Art. 32",
+      "addressed": true,
+      "areas": [
+        "HR",
+        "IT",
+        "Transport",
+        "Warehousing"
+      ]
+    },
+    {
+      "title": "Report significant incidents within 24 hours",
+      "party": "Federal Office for Information Security",
+      "owner": "Compliance",
+      "source": "Law",
+      "reference": "NIS2 Art. 23 (national implementation)",
+      "addressed": true
+    },
+    {
+      "title": "Safe workplaces and risk assessments",
+      "party": "Employees",
+      "owner": "Facility",
+      "source": "Law",
+      "reference": "Arbeitsschutzgesetz §5",
+      "addressed": false,
+      "areas": [
+        "Facility"
+      ],
+      "sites": [
+        "HAM",
+        "HAM-2",
+        "HAM-W",
+        "BRE",
+        "FRA"
+      ]
+    },
+    {
+      "title": "Telematics data not used to monitor performance",
+      "party": "Works council",
+      "owner": "HR",
+      "source": "Contract",
+      "reference": "Works agreement on telematics",
+      "addressed": true,
+      "areas": [
+        "Transport",
+        "Fleet garage"
+      ]
+    },
+    {
+      "title": "Multi-factor authentication for remote access and offline backups",
+      "party": "Cyber insurer",
+      "owner": "IT",
+      "source": "Contract",
+      "reference": "Cyber policy, risk questionnaire",
+      "addressed": true,
+      "areas": [
+        "IT"
+      ],
+      "sites": [
+        "HAM"
+      ]
+    },
+    {
+      "title": "Order and tour data only for the tours given",
+      "party": "Subcontracted carriers",
+      "owner": "Purchasing",
+      "source": "Contract",
+      "reference": "Carrier framework agreement §8",
+      "addressed": true,
+      "areas": [
+        "Purchasing",
+        "Transport"
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "name": "Nordwind Logistik",
+      "owner": "Compliance",
+      "statement": "The integrated management system of Nordwind Logistik GmbH (information security, quality, GDP) covers road transport (line haul, regional distribution, dispatch, dangerous goods) and contract warehousing for retail and pharma customers, with the management, HR, IT and purchasing processes they rely on, at the head office in Hamburg, the Hamburg warehouse and the depots in Bremen and Frankfurt.",
+      "areas": [
+        "Transport",
+        "Warehousing",
+        "Management",
+        "HR",
+        "IT",
+        "Purchasing"
+      ],
+      "sites": [
+        "HAM",
+        "HAM-2",
+        "BRE",
+        "FRA"
+      ],
+      "excluded-areas": [
+        {
+          "area": "Fleet garage",
+          "reason": "Vehicle maintenance is done to the manufacturers' specifications; the garage handles no customer or order data. Its telematics interface is covered as a dependency."
+        }
+      ],
+      "excluded-sites": [
+        {
+          "site": "HAM-W",
+          "reason": "The workshop hosts the fleet garage only; it has no network connection to the head office."
+        }
+      ],
+      "interfaces": [
+        {
+          "kind": "Interface",
+          "counterpart": "Subcontracted carriers",
+          "description": "Tour orders and delivery status, through the carrier portal."
+        },
+        {
+          "kind": "Interface",
+          "counterpart": "Pharma customers",
+          "description": "Orders, stock and temperature records (EDI)."
+        },
+        {
+          "kind": "Dependency",
+          "counterpart": "Cloud TMS provider",
+          "description": "The transport management system runs as a service; the provider's ISO 27001 certificate is checked yearly."
+        },
+        {
+          "kind": "Dependency",
+          "counterpart": "Fleet garage",
+          "description": "Roadworthy vehicles and the telematics units fitted in them."
+        },
+        {
+          "kind": "Dependency",
+          "counterpart": "Calibrated temperature loggers",
+          "description": "Calibration certificates kept by Facility."
+        }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "title": "Information security policy",
+      "owner": "Compliance",
+      "approver": "Henrike Albers",
+      "review-days": 365,
+      "requirements": [
+        "Run a certified information security management system",
+        "Report significant incidents within 24 hours"
+      ],
+      "version": "2.0",
+      "approved-on": "2025-11-20",
+      "description": "The objectives of information security at Nordwind, the commitment of the management, and how the ISMS is run and improved.",
+      "document": "https://docs.nordwind.example/isms/information-security-policy"
+    },
+    {
+      "title": "Acceptable use of IT",
+      "owner": "IT",
+      "approver": "Henrike Albers",
+      "review-days": 365,
+      "requirements": [
+        "Run a certified information security management system",
+        "Multi-factor authentication for remote access and offline backups"
+      ],
+      "version": "1.2",
+      "approved-on": "2026-06-01",
+      "description": "What employees may and may not do with company devices, mail, cloud services and mobile phones.",
+      "document": "https://docs.nordwind.example/it/acceptable-use"
+    },
+    {
+      "title": "Data protection policy",
+      "owner": "Compliance",
+      "approver": "Henrike Albers",
+      "review-days": 365,
+      "requirements": [
+        "Protect personal data by appropriate technical and organisational measures"
+      ],
+      "version": "1.0",
+      "approved-on": "2026-03-15",
+      "document": "https://docs.nordwind.example/compliance/data-protection"
+    },
+    {
+      "title": "GDP quality policy",
+      "owner": "Warehousing",
+      "approver": "Henrike Albers",
+      "review-days": 730,
+      "requirements": [
+        "Store and carry medicines at 15–25 °C, with records",
+        "Run a certified quality management system"
+      ],
+      "version": "3.1",
+      "approved-on": "2026-09-01",
+      "document": "https://docs.nordwind.example/quality/gdp-policy"
+    },
+    {
+      "title": "Supplier security policy",
+      "owner": "Purchasing",
+      "approver": "Henrike Albers",
+      "review-days": 365,
+      "requirements": [
+        "Run a certified information security management system",
+        "Order and tour data only for the tours given"
+      ],
+      "description": "What carriers and IT service providers must ensure before they get access to orders, tours or systems."
+    }
+  ],
+  "roles": [
+    {
+      "name": "Information security officer",
+      "responsibilities": "Runs the ISMS: risk assessment, the statement of applicability, internal audits, reports to the management.",
+      "authorities": "May stop a change that bypasses the security requirements until the management decides.",
+      "requirements": [
+        "Run a certified information security management system",
+        "Report significant incidents within 24 hours"
+      ],
+      "person": "Ben Kraus",
+      "team": "Compliance",
+      "deputy": "Tim Lorenz"
+    },
+    {
+      "name": "Top management",
+      "responsibilities": "Sets the policy and objectives, provides resources, reviews the ISMS once a year (ISO/IEC 27001 5.1, 9.3).",
+      "requirements": [
+        "Run a certified information security management system",
+        "Run a certified quality management system"
+      ],
+      "person": "Henrike Albers",
+      "team": "Management"
+    },
+    {
+      "name": "Responsible person (GDP)",
+      "responsibilities": "Ensures storage and transport of medicines follow the GDP guidelines; releases returned goods.",
+      "authorities": "May block stock and stop a tour.",
+      "requirements": [
+        "Store and carry medicines at 15–25 °C, with records"
+      ],
+      "person": "Aylin Demir",
+      "deputy": "Lena Brandt"
+    },
+    {
+      "name": "IT security contact",
+      "responsibilities": "Receives and handles security incidents in IT, operates backups and access management.",
+      "requirements": [
+        "Multi-factor authentication for remote access and offline backups",
+        "Report significant incidents within 24 hours"
+      ],
+      "team": "IT",
+      "person": "Sanne de Vries",
+      "deputy": "Tim Lorenz"
+    },
+    {
+      "name": "Data protection officer",
+      "responsibilities": "Advises on and monitors the processing of personal data (GDPR Art. 39).",
+      "requirements": [
+        "Protect personal data by appropriate technical and organisational measures"
+      ]
+    }
   ]
 }

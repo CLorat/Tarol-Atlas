@@ -284,6 +284,469 @@ export const screens = [
     }
   },
   {
+    name: "InterestedPartiesScreen",
+    context: "Atlas",
+    route: "/interested-parties",
+    title: "screen.InterestedPartiesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "InterestedParties",
+        request: "interestedParties",
+        aggregate: "InterestedParty",
+        route: "/interested-parties",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.InterestedPartiesScreen.active",
+            query: {
+              state: "Active"
+            }
+          },
+          {
+            key: "customers",
+            label: "tab.InterestedPartiesScreen.customers",
+            query: {
+              kind: "Customer",
+              state: "Active"
+            }
+          },
+          {
+            key: "authorities",
+            label: "tab.InterestedPartiesScreen.authorities",
+            query: {
+              kind: "Authority",
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "InterestedPartyDetails",
+        request: "interestedPartyDetails",
+        aggregate: "InterestedParty",
+        route: "/interested-parties/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddInterestedParty",
+        request: "addInterestedParty",
+        label: "command.AddInterestedParty",
+        aggregate: "InterestedParty",
+        kind: "create"
+      },
+      {
+        operation: "RenameInterestedParty",
+        request: "renameInterestedParty",
+        label: "command.RenameInterestedParty",
+        aggregate: "InterestedParty",
+        kind: "change"
+      },
+      {
+        operation: "ChangeInterestedParty",
+        request: "changeInterestedParty",
+        label: "command.ChangeInterestedParty",
+        aggregate: "InterestedParty",
+        kind: "change"
+      },
+      {
+        operation: "ChangeInterestedPartyOwner",
+        request: "changeInterestedPartyOwner",
+        label: "command.ChangeInterestedPartyOwner",
+        aggregate: "InterestedParty",
+        kind: "change"
+      },
+      {
+        operation: "RetireInterestedParty",
+        request: "retireInterestedParty",
+        label: "command.RetireInterestedParty",
+        aggregate: "InterestedParty",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Context"
+    }
+  },
+  {
+    name: "RequirementsScreen",
+    context: "Atlas",
+    route: "/requirements",
+    title: "screen.RequirementsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Requirements",
+        request: "requirements",
+        aggregate: "Requirement",
+        route: "/requirements",
+        tabs: [
+          {
+            key: "addressed",
+            label: "tab.RequirementsScreen.addressed",
+            query: {
+              addressed: true,
+              state: "InForce"
+            }
+          },
+          {
+            key: "standard",
+            label: "tab.RequirementsScreen.standard",
+            query: {
+              source: "Standard",
+              state: "InForce"
+            }
+          },
+          {
+            key: "law",
+            label: "tab.RequirementsScreen.law",
+            query: {
+              source: "Law",
+              state: "InForce"
+            }
+          },
+          {
+            key: "contract",
+            label: "tab.RequirementsScreen.contract",
+            query: {
+              source: "Contract",
+              state: "InForce"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "RequirementDetails",
+        request: "requirementDetails",
+        aggregate: "Requirement",
+        route: "/requirements/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordRequirement",
+        request: "recordRequirement",
+        label: "command.RecordRequirement",
+        aggregate: "Requirement",
+        kind: "create"
+      },
+      {
+        operation: "ChangeRequirement",
+        request: "changeRequirement",
+        label: "command.ChangeRequirement",
+        aggregate: "Requirement",
+        kind: "change"
+      },
+      {
+        operation: "ChangeRequirementOwner",
+        request: "changeRequirementOwner",
+        label: "command.ChangeRequirementOwner",
+        aggregate: "Requirement",
+        kind: "change"
+      },
+      {
+        operation: "WithdrawRequirement",
+        request: "withdrawRequirement",
+        label: "command.WithdrawRequirement",
+        aggregate: "Requirement",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Context"
+    }
+  },
+  {
+    name: "ScopesScreen",
+    context: "Atlas",
+    route: "/scopes",
+    title: "screen.ScopesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Scopes",
+        request: "scopes",
+        aggregate: "Scope",
+        route: "/scopes",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.ScopesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ScopeDetails",
+        request: "scopeDetails",
+        aggregate: "Scope",
+        route: "/scopes/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "SetScope",
+        request: "setScope",
+        label: "command.SetScope",
+        aggregate: "Scope",
+        kind: "create"
+      },
+      {
+        operation: "ChangeScope",
+        request: "changeScope",
+        label: "command.ChangeScope",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "SetScopeBoundary",
+        request: "setScopeBoundary",
+        label: "command.SetScopeBoundary",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "ExcludeArea",
+        request: "excludeArea",
+        label: "command.ExcludeArea",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "RemoveAreaExclusion",
+        request: "removeAreaExclusion",
+        label: "command.RemoveAreaExclusion",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "ExcludeSite",
+        request: "excludeSite",
+        label: "command.ExcludeSite",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "RemoveSiteExclusion",
+        request: "removeSiteExclusion",
+        label: "command.RemoveSiteExclusion",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "AddScopeInterface",
+        request: "addScopeInterface",
+        label: "command.AddScopeInterface",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "RemoveScopeInterface",
+        request: "removeScopeInterface",
+        label: "command.RemoveScopeInterface",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "ChangeScopeOwner",
+        request: "changeScopeOwner",
+        label: "command.ChangeScopeOwner",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "WithdrawScope",
+        request: "withdrawScope",
+        label: "command.WithdrawScope",
+        aggregate: "Scope",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Context"
+    }
+  },
+  {
+    name: "PoliciesScreen",
+    context: "Atlas",
+    route: "/policies",
+    title: "screen.PoliciesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Policies",
+        request: "policies",
+        aggregate: "Policy",
+        route: "/policies",
+        tabs: [
+          {
+            key: "in-force",
+            label: "tab.PoliciesScreen.in-force",
+            query: {
+              state: "InForce"
+            }
+          },
+          {
+            key: "draft",
+            label: "tab.PoliciesScreen.draft",
+            query: {
+              state: "Draft"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "PolicyDetails",
+        request: "policyDetails",
+        aggregate: "Policy",
+        route: "/policies/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DraftPolicy",
+        request: "draftPolicy",
+        label: "command.DraftPolicy",
+        aggregate: "Policy",
+        kind: "create"
+      },
+      {
+        operation: "ChangePolicy",
+        request: "changePolicy",
+        label: "command.ChangePolicy",
+        aggregate: "Policy",
+        kind: "change"
+      },
+      {
+        operation: "ApprovePolicy",
+        request: "approvePolicy",
+        label: "command.ApprovePolicy",
+        aggregate: "Policy",
+        kind: "change"
+      },
+      {
+        operation: "ReviewPolicy",
+        request: "reviewPolicy",
+        label: "command.ReviewPolicy",
+        aggregate: "Policy",
+        kind: "change"
+      },
+      {
+        operation: "ChangePolicyOwner",
+        request: "changePolicyOwner",
+        label: "command.ChangePolicyOwner",
+        aggregate: "Policy",
+        kind: "change"
+      },
+      {
+        operation: "RetirePolicy",
+        request: "retirePolicy",
+        label: "command.RetirePolicy",
+        aggregate: "Policy",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Leadership"
+    }
+  },
+  {
+    name: "RolesScreen",
+    context: "Atlas",
+    route: "/roles",
+    title: "screen.RolesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "ManagementRoles",
+        request: "managementRoles",
+        aggregate: "ManagementRole",
+        route: "/roles",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.RolesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ManagementRoleDetails",
+        request: "managementRoleDetails",
+        aggregate: "ManagementRole",
+        route: "/roles/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "EstablishRole",
+        request: "establishRole",
+        label: "command.EstablishRole",
+        aggregate: "ManagementRole",
+        kind: "create"
+      },
+      {
+        operation: "ChangeRole",
+        request: "changeRole",
+        label: "command.ChangeRole",
+        aggregate: "ManagementRole",
+        kind: "change"
+      },
+      {
+        operation: "FillRole",
+        request: "fillRole",
+        label: "command.FillRole",
+        aggregate: "ManagementRole",
+        kind: "change"
+      },
+      {
+        operation: "RetireRole",
+        request: "retireRole",
+        label: "command.RetireRole",
+        aggregate: "ManagementRole",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Leadership"
+    }
+  },
+  {
     name: "OrganisationScreen",
     context: "Atlas",
     route: "/organisation",
@@ -568,6 +1031,16 @@ export const reads = {
         request: "issues",
         column: "areas",
         label: "related.BusinessAreaDetails.Issues"
+      },
+      {
+        request: "requirements",
+        column: "areas",
+        label: "related.BusinessAreaDetails.Requirements"
+      },
+      {
+        request: "scopes",
+        column: "areas",
+        label: "related.BusinessAreaDetails.Scopes"
       }
     ]
   },
@@ -627,6 +1100,39 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  interestedParties: {
+    kind: "list",
+    aggregate: "InterestedParty",
+    columns: [
+      "name",
+      "kind",
+      "owner",
+      "ownerName",
+      "state",
+      "requirements"
+    ],
+    references: {
+      owner: "Team"
+    },
+    copies: {
+      ownerName: "owner"
+    }
+  },
+  interestedPartyDetails: {
+    kind: "view",
+    aggregate: "InterestedParty",
+    title: "name",
+    references: {
+      owner: "Team"
+    },
+    related: [
+      {
+        request: "requirements",
+        column: "party",
+        label: "related.InterestedPartyDetails.Requirements"
+      }
+    ]
+  },
   issueDetails: {
     kind: "view",
     aggregate: "Issue",
@@ -659,6 +1165,43 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  managementRoleDetails: {
+    kind: "view",
+    aggregate: "ManagementRole",
+    title: "name",
+    references: {
+      deputy: "Person",
+      person: "Person",
+      requirements: "Requirement",
+      team: "Team"
+    }
+  },
+  managementRoles: {
+    kind: "list",
+    aggregate: "ManagementRole",
+    columns: [
+      "name",
+      "person",
+      "personName",
+      "team",
+      "teamName",
+      "deputy",
+      "deputyName",
+      "requirements",
+      "state"
+    ],
+    references: {
+      deputy: "Person",
+      person: "Person",
+      requirements: "Requirement",
+      team: "Team"
+    },
+    copies: {
+      deputyName: "deputy",
+      personName: "person",
+      teamName: "team"
+    }
+  },
   organisationDetails: {
     kind: "view",
     aggregate: "Organisation",
@@ -685,8 +1228,137 @@ export const reads = {
         request: "teams",
         column: "members",
         label: "related.PersonDetails.Teams"
+      },
+      {
+        request: "managementRoles",
+        column: "person",
+        label: "related.PersonDetails.ManagementRoles"
+      },
+      {
+        request: "policies",
+        column: "approver",
+        label: "related.PersonDetails.Policies"
       }
     ]
+  },
+  policies: {
+    kind: "list",
+    aggregate: "Policy",
+    columns: [
+      "title",
+      "owner",
+      "ownerName",
+      "approver",
+      "approverName",
+      "approvedVersion",
+      "approvedOn",
+      "reviewDays",
+      "requirements",
+      "state"
+    ],
+    references: {
+      approver: "Person",
+      owner: "Team",
+      requirements: "Requirement"
+    },
+    copies: {
+      approverName: "approver",
+      ownerName: "owner"
+    }
+  },
+  policyDetails: {
+    kind: "view",
+    aggregate: "Policy",
+    title: "title",
+    references: {
+      approver: "Person",
+      owner: "Team",
+      requirements: "Requirement"
+    }
+  },
+  requirementDetails: {
+    kind: "view",
+    aggregate: "Requirement",
+    title: "title",
+    references: {
+      areas: "BusinessArea",
+      owner: "Team",
+      party: "InterestedParty",
+      sites: "Site"
+    },
+    related: [
+      {
+        request: "policies",
+        column: "requirements",
+        label: "related.RequirementDetails.Policies"
+      },
+      {
+        request: "managementRoles",
+        column: "requirements",
+        label: "related.RequirementDetails.ManagementRoles"
+      }
+    ]
+  },
+  requirements: {
+    kind: "list",
+    aggregate: "Requirement",
+    columns: [
+      "title",
+      "party",
+      "partyName",
+      "partyKind",
+      "source",
+      "reference",
+      "addressed",
+      "owner",
+      "ownerName",
+      "areas",
+      "sites",
+      "state"
+    ],
+    references: {
+      areas: "BusinessArea",
+      owner: "Team",
+      party: "InterestedParty",
+      sites: "Site"
+    },
+    copies: {
+      ownerName: "owner",
+      partyKind: "party",
+      partyName: "party"
+    }
+  },
+  scopeDetails: {
+    kind: "view",
+    aggregate: "Scope",
+    title: "name",
+    references: {
+      areas: "BusinessArea",
+      owner: "Team",
+      sites: "Site"
+    }
+  },
+  scopes: {
+    kind: "list",
+    aggregate: "Scope",
+    columns: [
+      "name",
+      "owner",
+      "ownerName",
+      "areas",
+      "sites",
+      "excludedAreas",
+      "excludedSites",
+      "state"
+    ],
+    references: {
+      areas: "BusinessArea",
+      owner: "Team",
+      sites: "Site"
+    },
+    copies: {
+      ownerName: "owner"
+    }
   },
   siteDetails: {
     kind: "view",
@@ -705,6 +1377,16 @@ export const reads = {
         request: "issues",
         column: "sites",
         label: "related.SiteDetails.Issues"
+      },
+      {
+        request: "requirements",
+        column: "sites",
+        label: "related.SiteDetails.Requirements"
+      },
+      {
+        request: "scopes",
+        column: "sites",
+        label: "related.SiteDetails.Scopes"
       }
     ]
   },
@@ -754,6 +1436,31 @@ export const reads = {
         request: "issues",
         column: "owner",
         label: "related.TeamDetails.Issues"
+      },
+      {
+        request: "interestedParties",
+        column: "owner",
+        label: "related.TeamDetails.InterestedParties"
+      },
+      {
+        request: "requirements",
+        column: "owner",
+        label: "related.TeamDetails.Requirements"
+      },
+      {
+        request: "scopes",
+        column: "owner",
+        label: "related.TeamDetails.Scopes"
+      },
+      {
+        request: "policies",
+        column: "owner",
+        label: "related.TeamDetails.Policies"
+      },
+      {
+        request: "managementRoles",
+        column: "team",
+        label: "related.TeamDetails.ManagementRoles"
       }
     ]
   },
@@ -793,12 +1500,32 @@ export const pickers = {
     list: "businessProcesses",
     label: "name"
   },
+  InterestedParty: {
+    list: "interestedParties",
+    label: "name"
+  },
   Issue: {
     list: "issues",
     label: "title"
   },
+  ManagementRole: {
+    list: "managementRoles",
+    label: "name"
+  },
   Person: {
     list: "people",
+    label: "name"
+  },
+  Policy: {
+    list: "policies",
+    label: "title"
+  },
+  Requirement: {
+    list: "requirements",
+    label: "title"
+  },
+  Scope: {
+    list: "scopes",
     label: "name"
   },
   Site: {
@@ -813,11 +1540,33 @@ export const pickers = {
 
 /** Widget hints per command input that the OpenAPI document can't say (`multiline`: a long text). */
 export const hints = {
+  addInterestedParty: {
+    description: "multiline"
+  },
+  addScopeInterface: {
+    description: "multiline"
+  },
   changeBusinessArea: {
+    description: "multiline"
+  },
+  changeInterestedParty: {
     description: "multiline"
   },
   changeIssue: {
     description: "multiline"
+  },
+  changePolicy: {
+    description: "multiline"
+  },
+  changeRequirement: {
+    description: "multiline"
+  },
+  changeRole: {
+    responsibilities: "multiline",
+    authorities: "multiline"
+  },
+  changeScope: {
+    statement: "multiline"
   },
   changeSite: {
     description: "multiline"
@@ -839,8 +1588,15 @@ export const hints = {
     inputs: "multiline",
     outputs: "multiline"
   },
+  draftPolicy: {
+    description: "multiline"
+  },
   establishBusinessArea: {
     description: "multiline"
+  },
+  establishRole: {
+    responsibilities: "multiline",
+    authorities: "multiline"
   },
   formTeam: {
     description: "multiline",
@@ -851,13 +1607,37 @@ export const hints = {
   },
   raiseIssue: {
     description: "multiline"
+  },
+  recordRequirement: {
+    description: "multiline"
+  },
+  setScope: {
+    statement: "multiline"
   }
 } as const;
 
 /** The input a coded refusal belongs to (a 409 of a `unique` field the command sets): a form shows the code at that input. */
 export const errorFields = {
+  addInterestedParty: {
+    "InterestedParty.PartyNameTaken": "name"
+  },
+  changePolicy: {
+    "Policy.PolicyTitleTaken": "title"
+  },
+  changeRole: {
+    "ManagementRole.RoleNameTaken": "name"
+  },
+  changeScope: {
+    "Scope.ScopeNameTaken": "name"
+  },
+  draftPolicy: {
+    "Policy.PolicyTitleTaken": "title"
+  },
   establishBusinessArea: {
     "BusinessArea.AreaNameTaken": "name"
+  },
+  establishRole: {
+    "ManagementRole.RoleNameTaken": "name"
   },
   formTeam: {
     "Team.NameTaken": "name"
@@ -868,11 +1648,17 @@ export const errorFields = {
   renameBusinessArea: {
     "BusinessArea.AreaNameTaken": "name"
   },
+  renameInterestedParty: {
+    "InterestedParty.PartyNameTaken": "name"
+  },
   renameSite: {
     "Site.SiteNameTaken": "name"
   },
   renameTeam: {
     "Team.NameTaken": "name"
+  },
+  setScope: {
+    "Scope.ScopeNameTaken": "name"
   }
 } as const;
 
@@ -883,8 +1669,13 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 export const search: Readonly<Record<string, string>> = {
   business_area: "BusinessArea",
   business_process: "BusinessProcess",
+  interested_party: "InterestedParty",
   issue: "Issue",
+  management_role: "ManagementRole",
   person: "Person",
+  policy: "Policy",
+  requirement: "Requirement",
+  scope: "Scope",
   site: "Site",
   team: "Team"
 };

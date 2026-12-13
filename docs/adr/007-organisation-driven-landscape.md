@@ -1,10 +1,17 @@
 # ADR-007: An organisation-driven landscape: processes, assets and their owners
 
 * Status: **proposed** (2026-12-13). This is the design for the **second product cycle**, built step by step from an empty
-  `main`. Steps 1 (skeleton: organisation, sites, teams, people, #84) and 2 (business areas, processes, issues, #85) are built, following the recommendations of Q-2, Q-20
-  and §3.3 until the owner answers ([decisions](../decisions.md) D-3 … D-5, D-9, D-10); business areas are typed core, supporting or
-  management, following the owner's direction and the DQS whitepaper on process orientation in ISO/IEC 27001:2022 (D-6). Nothing is built until the owner answers Q-1 … Q-25 (§9). The first build steps (§10) can start once Q-1 … Q-4
-  and Q-19 are answered.
+  `main`. The owner's answers to Q-1 … Q-25 (§9) are still open; steps that need none were built on its recommendations.
+* Built since it was written (see [decisions](../decisions.md)): steps 1 … 5 of §10, ISO/IEC 27001 clauses 4 and 5: the
+  skeleton with organisation, sites, teams and people (#84, D-3 … D-5); business areas typed core, supporting or management
+  after the DQS whitepaper on process orientation in ISO/IEC 27001:2022, one level of processes, the process landscape and
+  issues (#85, D-6, D-9, D-10); interested parties and their requirements (#86, D-11); scopes with their statement (#87,
+  D-12); policies, management roles and the Due list (#88, D-13, following Q-21 and Q-23).
+* **Changed by the owner since (D-14, #89):** scopes are **integrated**, not one per management system, and **standards are
+  requirements** (ISO/IEC 27001, ISO 9001, EU GDP recorded like laws, addressed by the management system or not); policies
+  and roles name the requirements they answer instead of scopes. Where O-3, O-4, O-5, §3.1, §3.5, §3.6 and Q-19 below speak of
+  a scope per management system or of regimes applied through scopes, D-14 holds. The step plan after step 5 is kept in
+  [docs/plan.md](../plan.md), which follows §10's order.
 * Asked by the owner (2026-12-13): "I want to rethink what systems is and how to incorporate process and make this tool not
   only IT driven but organisation driven. Say we have businesses like Transport and Warehousing as core. Those have
   processes, and those processes have asset needs: a person/role is an asset, an application is an asset, a trailer is an

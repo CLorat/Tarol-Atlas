@@ -1,0 +1,153 @@
+// A scope's statement and the scopes' to-dos (ISO/IEC 27001 4.3), computed from the scope and the lists it names (pure, so it
+// is tested without a server).
+import type {
+    AreaKind,
+    BusinessAreasRow,
+    BusinessProcessesRow,
+    InterfaceKind,
+    RequirementSource,
+    RequirementsRow,
+    ScopeDetails,
+    ScopesRow,
+    SitesRow,
+} from './api';
+
+interface Named {
+    readonly id: string;
+    readonly name: string;
+}
+
+/** What a scope statement shows: what is in, what is out and why, what is undecided, what crosses the boundary. */
+export interface Statement {
+    readonly areasIn: readonly (Named & { readonly kind: AreaKind; readonly processes: readonly string[] })[];
+    readonly sitesIn: readonly Named[];
+    readonly areasOut: readonly (Named & { readonly reason: string })[];
+    readonly sitesOut: readonly (Named & { readonly reason: string })[];
+    /** Active business areas and open sites the scope neither covers nor leaves out. */
+    readonly undecided: readonly Named[];
+    readonly interfaces: readonly {
+        readonly kind: InterfaceKind;
+        readonly counterpart: string;
+        readonly description: string | null;
+    }[];
+    /**
+     * The requirements in force that the management system addresses (4.2 c) and that apply to a business area or site in
+     * the scope, standards first, then laws, contracts and the rest, each by title. A scope is integrated (D-14): ISO/IEC
+     * 27001, ISO 9001 or GDP are among these requirements, not a property of the scope.
+     */
+    readonly requirements: readonly {
+        readonly id: string;
+        readonly title: string;
+        readonly source: RequirementSource;
+        readonly party: string | null;
+        readonly reference: string | null;
+    }[];
+    /** The standards the scope answers to: the references (else titles) of its requirements whose source is a standard. */
+    readonly standards: readonly string[];
+}
+
+const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name);
+const kindOrder: Record<AreaKind, number> = { Core: 0, Supporting: 1, Management: 2 };
+const sourceOrder: Record<RequirementSource, number> = { Standard: 0, Law: 1, Contract: 2, Other: 3 };
+
+/** A scope's statement from its details and the current lists; an id no list knows shows as the id. */
+export function statement(
+    scope: ScopeDetails,
+    areas: readonly BusinessAreasRow[],
+    processes: readonly BusinessProcessesRow[],
+    sites: readonly SitesRow[],
+    requirements: readonly RequirementsRow[],
+): Statement {
+    const area = new Map(areas.map((a) => [a.id, a]));
+    const site = new Map(sites.map((s) => [s.id, s]));
+    const areaName = (id: string): string => area.get(id)?.name ?? id;
+    const siteName = (id: string): string => site.get(id)?.name ?? id;
+    const inAreas = new Set<string>(scope.areas);
+    const inSites = new Set<string>(scope.sites);
+    const decided = new Set<string>([
+        ...scope.areas,
+        ...scope.sites,
+        ...scope.excludedAreas.map((x) => x.area),
+        ...scope.excludedSites.map((x) => x.site),
+    ]);
+    const taken = requirements
+        .filter(
+            (r) =>
+                r.state === 'InForce' &&
+                r.addressed &&
+                (r.areas.some((a) => inAreas.has(a)) || r.sites.some((s) => inSites.has(s))),
+        )
+        .map((r) => ({
+            id: r.id,
+            title: r.title,
+            source: r.source,
+            party: r.partyName ?? null,
+            reference: r.reference,
+        }))
+        .sort((a, b) => sourceOrder[a.source] - sourceOrder[b.source] || a.title.localeCompare(b.title));
+    return {
+        areasIn: scope.areas
+            .map((id) => ({
+                id,
+                name: areaName(id),
+                kind: area.get(id)?.kind ?? 'Supporting',
+                processes: processes
+                    .filter((p) => p.area === id && p.state === 'Active')
+                    .map((p) => p.name)
+                    .sort((a, b) => a.localeCompare(b)),
+            }))
+            .sort((a, b) => kindOrder[a.kind] - kindOrder[b.kind] || byName(a, b)),
+        sitesIn: scope.sites.map((id) => ({ id, name: siteName(id) })).sort(byName),
+        areasOut: scope.excludedAreas
+            .map((x) => ({ id: x.area, name: areaName(x.area), reason: x.reason }))
+            .sort(byName),
+        sitesOut: scope.excludedSites
+            .map((x) => ({ id: x.site, name: siteName(x.site), reason: x.reason }))
+            .sort(byName),
+        undecided: [
+            ...areas.filter((a) => a.state === 'Active' && !decided.has(a.id)).sort(byName),
+            ...sites.filter((s) => s.state === 'Open' && !decided.has(s.id)).sort(byName),
+        ].map((x) => ({ id: x.id, name: x.name })),
+        interfaces: [...scope.interfaces].sort(
+            (a, b) => a.kind.localeCompare(b.kind) || a.counterpart.localeCompare(b.counterpart),
+        ),
+        requirements: taken,
+        standards: taken.filter((r) => r.source === 'Standard').map((r) => r.reference ?? r.title),
+    };
+}
+
+/** An active business area or open site that an active scope neither covers nor leaves out. */
+export interface Undecided {
+    readonly scope: Named;
+    readonly item: Named & { readonly kind: 'area' | 'site' };
+}
+
+/** The undecided areas and sites of every active scope, by scope, areas before sites, each by name. */
+export function undecided(
+    scopes: readonly ScopesRow[],
+    areas: readonly BusinessAreasRow[],
+    sites: readonly SitesRow[],
+): readonly Undecided[] {
+    return scopes
+        .filter((s) => s.state === 'Active')
+        .sort(byName)
+        .flatMap((s) => {
+            const decided = new Set<string>([
+                ...s.areas,
+                ...s.sites,
+                ...s.excludedAreas.map((x) => x.area),
+                ...s.excludedSites.map((x) => x.site),
+            ]);
+            const scope = { id: s.id, name: s.name };
+            return [
+                ...areas
+                    .filter((a) => a.state === 'Active' && !decided.has(a.id))
+                    .sort(byName)
+                    .map((a) => ({ scope, item: { id: a.id, name: a.name, kind: 'area' as const } })),
+                ...sites
+                    .filter((x) => x.state === 'Open' && !decided.has(x.id))
+                    .sort(byName)
+                    .map((x) => ({ scope, item: { id: x.id, name: x.name, kind: 'site' as const } })),
+            ];
+        });
+}

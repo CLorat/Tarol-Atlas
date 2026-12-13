@@ -11,8 +11,11 @@
     import { query, setTarol } from '@clorat/tarol-svelte';
     import { requests, rules, shapes } from './lib/api';
     import NavIcon from './lib/NavIcon.svelte';
+    import Due from './lib/Due.svelte';
     import Landscape from './lib/Landscape.svelte';
     import Overview from './lib/Overview.svelte';
+    import ScopeStatement from './lib/ScopeStatement.svelte';
+    import ScopeStatements from './lib/ScopeStatements.svelte';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
@@ -55,9 +58,26 @@
 
 {#snippet overviewPage()}<Overview />{/snippet}
 {#snippet landscapePage()}<Landscape />{/snippet}
+{#snippet duePage()}<Due />{/snippet}
+{#snippet policiesIcon()}<NavIcon name="PoliciesScreen" />{/snippet}
+{#snippet rolesIcon()}<NavIcon name="RolesScreen" />{/snippet}
+{#snippet statementsPage()}<ScopeStatements />{/snippet}
+{#snippet statementPage(params: Readonly<Record<string, string>>)}<ScopeStatement id={params['id'] ?? ''} />{/snippet}
+{#snippet contextNav()}
+    <li>
+        <a href="#/scope-statements" aria-current={current.startsWith('#/scope-statements') ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="statement" /></span><span class="t-nav-label">
+                {t('statements.title')}
+            </span>
+        </a>
+    </li>
+{/snippet}
+{#snippet scopesIcon()}<NavIcon name="ScopesScreen" />{/snippet}
 {#snippet areasIcon()}<NavIcon name="BusinessAreasScreen" />{/snippet}
 {#snippet processesIcon()}<NavIcon name="ProcessesScreen" />{/snippet}
 {#snippet issuesIcon()}<NavIcon name="IssuesScreen" />{/snippet}
+{#snippet partiesIcon()}<NavIcon name="InterestedPartiesScreen" />{/snippet}
+{#snippet requirementsIcon()}<NavIcon name="RequirementsScreen" />{/snippet}
 {#snippet organisationIcon()}<NavIcon name="OrganisationScreen" />{/snippet}
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
@@ -73,11 +93,23 @@
     title={t('app.title')}
     navLabel={t('app.nav')}
     home="/overview"
-    routes={{ '/overview': overviewPage, '/landscape': landscapePage }}
+    routes={{
+        '/overview': overviewPage,
+        '/landscape': landscapePage,
+        '/due': duePage,
+        '/scope-statements': statementsPage,
+        '/scopes/:id/statement': statementPage,
+    }}
+    navGroups={{ Context: contextNav }}
     icons={{
         BusinessAreasScreen: areasIcon,
         ProcessesScreen: processesIcon,
         IssuesScreen: issuesIcon,
+        InterestedPartiesScreen: partiesIcon,
+        RequirementsScreen: requirementsIcon,
+        ScopesScreen: scopesIcon,
+        PoliciesScreen: policiesIcon,
+        RolesScreen: rolesIcon,
         OrganisationScreen: organisationIcon,
         SitesScreen: sitesIcon,
         TeamsScreen: teamsIcon,
@@ -90,6 +122,13 @@
             <a href="#/overview" aria-current={current === '#/overview' ? 'page' : undefined}>
                 <span class="t-nav-icon" aria-hidden="true"><NavIcon name="overview" /></span><span class="t-nav-label">
                     {t('overview.title')}
+                </span>
+            </a>
+        </li>
+        <li>
+            <a href="#/due" aria-current={current === '#/due' ? 'page' : undefined}>
+                <span class="t-nav-icon" aria-hidden="true"><NavIcon name="due" /></span><span class="t-nav-label">
+                    {t('due.title')}
                 </span>
             </a>
         </li>

@@ -105,6 +105,8 @@ view SiteDetails of Site {
   title name
   related BusinessProcesses by sites en "Processes" de "Prozesse"
   related Issues by sites en "Issues" de "Themen"
+  related Requirements by sites en "Requirements" de "Anforderungen"
+  related Scopes by sites en "In the scopes" de "In den Geltungsbereichen"
 }
 
 /// Every site with its kind and owner.

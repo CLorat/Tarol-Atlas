@@ -110,3 +110,140 @@ test AProcessNeedsAnActiveOwner {
   when DefineProcess { area <- area  owner <- old  name <- "Line haul"  sites <- [] } by ada
   then error ProcessOwnerDisbanded
 }
+
+test ARequirementNeedsAnActiveParty {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  given RetireInterestedParty on insurer by ada
+  when RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada
+  then error PartyNotActive
+}
+
+test APartyWithRequirementsInForceStays {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada
+  when RetireInterestedParty on insurer by ada
+  then error HasActiveRequirements
+}
+
+test APartyWithoutRequirementsInForceGoes {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada -> mfa
+  given WithdrawRequirement on mfa by ada
+  when RetireInterestedParty on insurer by ada
+  then state Retired
+}
+
+test AWithdrawnRequirementIsFrozen {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada -> mfa
+  given WithdrawRequirement on mfa by ada
+  when ChangeRequirementOwner { owner <- compliance } on mfa by ada
+  then error RequirementWithdrawn
+}
+
+test AnAreaInScopeIsNotLeftOut {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
+  given SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
+  when ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
+  then error AlreadyInScope
+}
+
+test ALeftOutAreaIsNotTakenIn {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
+  given ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
+  when SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
+  then error AlreadyLeftOut
+}
+
+test AnAreaIsTakenInOnceItsExclusionIsRemoved {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
+  given ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
+  given RemoveAreaExclusion { area <- garage } on isms by ada
+  when SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
+  then state Active
+}
+
+test AnInterfaceIsNamedOnce {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
+  given AddScopeInterface { kind <- Dependency  counterpart <- "Cloud TMS" } on isms by ada
+  when AddScopeInterface { kind <- Interface  counterpart <- "Cloud TMS" } on isms by ada
+  then error InterfaceExists
+}
+
+test AWithdrawnScopeIsFrozen {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
+  given WithdrawScope on isms by ada
+  when ChangeScope { name <- "Nordwind" } on isms by ada
+  then error ScopeWithdrawn
+}
+
+test APolicyNeedsAnActiveApprover {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given PersonLeaves on henrike by ada
+  when DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada
+  then error ApproverLeft
+}
+
+test APolicyIsNotApprovedAhead {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
+  when ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-14 } on policy by ada at 2026-12-13T12:00
+  then error ApprovedInTheFuture
+}
+
+test APolicyIsDueAfterItsReviewInterval {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
+  given ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
+  then no finding policy-review-due on policy at 2027-12-13
+  then finding policy-review-due on policy at 2027-12-14
+}
+
+test AReapprovedPolicyIsNotDue {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
+  given ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
+  given ReviewPolicy { approvedVersion <- "1.1"  approvedOn <- 2027-12-01 } on policy by ada at 2027-12-01T09:00
+  then no finding policy-review-due on policy at 2027-12-20
+}
+
+test ADraftIsNeverDue {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 30  requirements <- [] } by ada -> policy
+  then no finding policy-review-due on policy at 2028-01-01
+}
+
+test ADeputyIsSomeoneElse {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given EstablishRole { name <- "Information security officer"  responsibilities <- "Runs the ISMS."  requirements <- [] } by ada -> iso
+  when FillRole { person <- henrike  deputy <- henrike } on iso by ada
+  then error DeputyIsHolder
+}
+
+test ADraftIsApprovedBeforeItIsReviewed {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
+  when ReviewPolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
+  then error NotInForce
+}

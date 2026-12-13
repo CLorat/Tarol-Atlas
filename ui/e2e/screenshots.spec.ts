@@ -19,10 +19,28 @@ test('landscape', async ({ page }) => {
     await page.screenshot({ path: join(out, 'landscape.png'), fullPage: true });
 });
 
+test('due', async ({ page }) => {
+    await page.goto('/#/due');
+    await expect(page.getByRole('list', { name: 'Due' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'due.png') });
+});
+
+test('scope statement', async ({ page }) => {
+    await page.goto('/#/scope-statements');
+    await page.getByRole('link', { name: 'Nordwind Logistik', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Left out' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'scope-statement.png'), fullPage: true });
+});
+
 for (const [path, name] of [
     ['#/business-areas', 'business-areas'],
     ['#/processes', 'processes'],
     ['#/issues', 'issues'],
+    ['#/interested-parties', 'interested-parties'],
+    ['#/requirements', 'requirements'],
+    ['#/scopes', 'scopes'],
+    ['#/policies', 'policies'],
+    ['#/roles', 'roles'],
     ['#/sites', 'sites'],
     ['#/teams', 'teams'],
     ['#/people', 'people'],

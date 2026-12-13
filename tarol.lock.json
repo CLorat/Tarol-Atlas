@@ -188,6 +188,70 @@
         }
       ]
     },
+    "Atlas/interested_party.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "PartyName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "PartyKind",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interested_party.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "PartyKind",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interested_party.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interested_party.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "PartyName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interested_party.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/issue.changed": {
       "version": 1,
       "fields": [
@@ -302,6 +366,80 @@
         }
       ]
     },
+    "Atlas/management_role.changed": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "responsibilities",
+          "type": "RoleText",
+          "pii": false
+        },
+        {
+          "name": "authorities",
+          "type": "RoleText?",
+          "pii": false
+        },
+        {
+          "name": "requirements",
+          "type": "List<Requirement>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/management_role.established": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "responsibilities",
+          "type": "RoleText",
+          "pii": false
+        },
+        {
+          "name": "authorities",
+          "type": "RoleText?",
+          "pii": false
+        },
+        {
+          "name": "requirements",
+          "type": "List<Requirement>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/management_role.filled": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "person",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "deputy",
+          "type": "Person?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/management_role.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/organisation.described": {
       "version": 1,
       "fields": [
@@ -397,6 +535,373 @@
       ]
     },
     "Atlas/person.left": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/policy.approved": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "approvedVersion",
+          "type": "PolicyVersion",
+          "pii": false
+        },
+        {
+          "name": "approvedOn",
+          "type": "Date",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/policy.changed": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "approver",
+          "type": "Person",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "PolicyTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "document",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        },
+        {
+          "name": "requirements",
+          "type": "List<Requirement>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/policy.drafted": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "approver",
+          "type": "Person",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "PolicyTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "document",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        },
+        {
+          "name": "requirements",
+          "type": "List<Requirement>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/policy.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/policy.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/policy.reviewed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "approvedVersion",
+          "type": "PolicyVersion",
+          "pii": false
+        },
+        {
+          "name": "approvedOn",
+          "type": "Date",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/requirement.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "title",
+          "type": "RequirementTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "source",
+          "type": "RequirementSource",
+          "pii": false
+        },
+        {
+          "name": "reference",
+          "type": "RequirementReference?",
+          "pii": false
+        },
+        {
+          "name": "addressed",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/requirement.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/requirement.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "party",
+          "type": "InterestedParty",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "RequirementTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "source",
+          "type": "RequirementSource",
+          "pii": false
+        },
+        {
+          "name": "reference",
+          "type": "RequirementReference?",
+          "pii": false
+        },
+        {
+          "name": "addressed",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/requirement.withdrawn": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/scope.area_excluded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "area",
+          "type": "BusinessArea",
+          "pii": false
+        },
+        {
+          "name": "reason",
+          "type": "ExclusionReason",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.area_exclusion_removed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "area",
+          "type": "BusinessArea",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.boundary_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.changed": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ScopeName",
+          "pii": false
+        },
+        {
+          "name": "statement",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.interface_added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "InterfaceKind",
+          "pii": false
+        },
+        {
+          "name": "counterpart",
+          "type": "Counterpart",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.interface_removed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "counterpart",
+          "type": "Counterpart",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.set": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ScopeName",
+          "pii": false
+        },
+        {
+          "name": "statement",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.site_excluded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "reason",
+          "type": "ExclusionReason",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.site_exclusion_removed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.withdrawn": {
       "version": 1,
       "fields": []
     },
@@ -699,6 +1204,43 @@
         }
       ]
     },
+    "Atlas/InterestedParties": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "PartyName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "PartyKind",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "InterestedPartyState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "requirements",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Requirements by party where state != Withdrawn"
+        }
+      ]
+    },
     "Atlas/Issues": {
       "version": 1,
       "columns": [
@@ -747,6 +1289,60 @@
         }
       ]
     },
+    "Atlas/ManagementRoles": {
+      "version": 2,
+      "columns": [
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "person",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "deputy",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "requirements",
+          "type": "List<Requirement>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ManagementRoleState",
+          "pii": false
+        },
+        {
+          "name": "personName",
+          "type": "PersonName",
+          "pii": false,
+          "copied": "person.name from People"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "deputyName",
+          "type": "PersonName",
+          "pii": false,
+          "copied": "deputy.name from People"
+        }
+      ]
+    },
     "Atlas/People": {
       "version": 1,
       "columns": [
@@ -779,6 +1375,196 @@
           "name": "state",
           "type": "PersonState",
           "pii": false
+        }
+      ]
+    },
+    "Atlas/Policies": {
+      "version": 2,
+      "columns": [
+        {
+          "name": "title",
+          "type": "PolicyTitle",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "approver",
+          "type": "Person",
+          "pii": false
+        },
+        {
+          "name": "approvedVersion",
+          "type": "PolicyVersion?",
+          "pii": false
+        },
+        {
+          "name": "approvedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        },
+        {
+          "name": "requirements",
+          "type": "List<Requirement>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "PolicyState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "approverName",
+          "type": "PersonName",
+          "pii": false,
+          "copied": "approver.name from People"
+        }
+      ]
+    },
+    "Atlas/Requirements": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "title",
+          "type": "RequirementTitle",
+          "pii": false
+        },
+        {
+          "name": "party",
+          "type": "InterestedParty",
+          "pii": false
+        },
+        {
+          "name": "source",
+          "type": "RequirementSource",
+          "pii": false
+        },
+        {
+          "name": "reference",
+          "type": "RequirementReference?",
+          "pii": false
+        },
+        {
+          "name": "addressed",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "RequirementState",
+          "pii": false
+        },
+        {
+          "name": "partyName",
+          "type": "PartyName",
+          "pii": false,
+          "copied": "party.name from InterestedParties"
+        },
+        {
+          "name": "partyKind",
+          "type": "PartyKind",
+          "pii": false,
+          "copied": "party.kind from InterestedParties"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "interestedPartiesRequirementsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Withdrawn"
+        },
+        {
+          "name": "retireInterestedPartyNoActiveRequirementsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Withdrawn"
+        }
+      ]
+    },
+    "Atlas/Scopes": {
+      "version": 2,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ScopeName",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "excludedAreas",
+          "type": "List<ExcludedArea>",
+          "pii": false,
+          "column": "json"
+        },
+        {
+          "name": "excludedSites",
+          "type": "List<ExcludedSite>",
+          "pii": false,
+          "column": "json"
+        },
+        {
+          "name": "state",
+          "type": "ScopeState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
         }
       ]
     },
@@ -890,6 +1676,45 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Sites by owner where state != Closed"
+        }
+      ]
+    }
+  },
+  "findings": {
+    "Atlas/policy-review-due": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "PolicyState",
+          "pii": false
+        },
+        {
+          "name": "approvedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "PolicyTitle",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "p.state == Policy.InForce and p.approvedOn != null"
+        },
+        {
+          "name": "policyReviewDueDate",
+          "type": "Date",
+          "pii": false,
+          "derived": "p.approvedOn + days(p.reviewDays)"
         }
       ]
     }
