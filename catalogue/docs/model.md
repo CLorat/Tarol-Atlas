@@ -1123,6 +1123,42 @@ the other "not reviewed") **[verified]**; `reviews.test.ts`; `e2e/reviews.spec.t
 closed, a fix with its reason and a confirmation). The seed: "Yearly review 2027" by Security over the live production
 systems; Webshop and ERP confirmed, HR "not mine", the rest waiting.
 
+**D-70 A spreadsheet is imported one kind at a time, matched by name, previewed before anything is written** (owner,
+2026-12-13, ADR-006 E-17, P-7: "spreadsheet import early"). `#/import`, in the Landscape group. The owner chooses what the
+file holds (people, teams, systems, components or hosts, in the order they name each other: a team its people, a system its
+team, a component its system and host), gives a CSV file or pastes one, and maps its columns; the app guesses each field's
+column from the headers (the field, its English or German label from the model, or a usual alias: `Anwendung`, `Owner`,
+`C`/`I`/`A`, `Hostname`), and a choice is changed by hand. The German labels are written out in `plan.ts` (`germanFields`,
+`germanChoices`) rather than read from the generated German messages, which share a module with the English texts the
+main chunk loads (it would carry the whole German table, about 50 kB); `plan.test.ts` checks them against the model.
+* **CSV as exported:** the separator is the one of `,`, `;` and tab that the header line uses most (a German Excel writes
+  `;`); quoted fields may hold the separator, doubled quotes and line breaks; a byte order mark, CRLF and blank lines are
+  read (`import/csv.ts`).
+* **Matching:** a line is the item in use of the same name, case ignored (a component: its system and name; a retired name
+  is free again, D-13), else a new one. An item in use only: a disbanded team, a person who left, a retired system or a
+  decommissioned host is no one to name. A `name` that differs only in case is not a rename.
+* **An empty cell keeps what is there.** A file that has no description for an item leaves its description alone; it does
+  not clear it. Clearing a field is done on the item's page.
+* **A choice** reads its member's name, its English or German label, any case and spacing (`Very high`, `sehr hoch`,
+  `VeryHigh`), or an alias (`prod`, `1`…`3` for protection needs). **An item named** is found by its name; a team's
+  members are names in one cell, separated by `;`, `,` or a line break.
+* **The preview** is a list over the lines (the framework's ListScreen: search, a status filter, sort, CSV): the line
+  number, the status (new, changed, unchanged, error) as a badge, the item, and for a changed item each field that changes
+  (old → new), for a line in error what is wrong. Above it the counts ("2 new, 1 changed, 1 unchanged, 1 with errors").
+  Nothing is written by the preview; applying it is D-71. The lists show no descriptions, so a matched item's description
+  is not compared in the preview.
+Tests: `csv.test.ts` (separators, quotes, line breaks, BOM, padding), `plan.test.ts` (the mapping by header, the choices,
+matching, the changes, the errors, duplicates, members, components by system), `e2e/import.spec.ts` (a German export:
+mapping, the counts, a changed field, an error; a column unmapped plans again; the status filter) and an axe check; the
+duplicate rule and the required-for-new rule each failed their tests once when removed **[verified]**.
+
+**D-72 What is wrong with a line is a column of the preview, not a finding** (D-22). Each cell is checked with the rules
+the backend declares for the command's field (`rules` from the OpenAPI document, `check` from tarol-svelte), so a cell
+the backend would refuse reads the same code: `Length`, `Pattern`, `Email`. The import's own codes: `Required` (a field
+that names the item, or a field a new item needs: a system's protection needs and environment, a component's and a host's
+kind), `choice` (not one of the choices), `reference` (no such item in use) and `duplicate` (an earlier line of the file
+names the same item). A line with any of them is "Error" and will not be applied; the other lines still will.
+
 **D-58 Activity: the landscape-wide feed from the audit history, every aggregate audited** (ADR-006 E-14, theme 3 step 3).
 * **Every aggregate is audited** (`Program.cs`, `AddAudit`): My landscape (D-45) brought most of them; interfaces, sign-ins,
   site and device connections, wireless networks and retention rules were still missing, so their changes were nowhere;
