@@ -825,6 +825,18 @@ splits the ERP (Finance, Logistics, HR; its database in the core), the Webshop (
 the core), the CRM (Sales, Service; its database in the core) and the Integration Platform (Broker, Adapters); the other
 systems are all core. Four components were added so that every part has one: `erp-stock`, `erp-payroll`, `shop-accounts` and
 `crm-service-desk`.
+In the app (step 2): a system's page groups its components by subsystem, each group headed with its team, its number of
+active components and its strictest C/I/A, the core last as "(core)"; a system without subsystems has one group, its core,
+so every system's page has the same shape. A retired subsystem shows there only while a component still names it. The
+Subsystems page lists each subsystem with its system, team, active components and the rollup of its active components: the
+strictest C/I/A (their effective needs, D-11), RTO and RPO (D-30) and every data category they hold (D-35). Components has
+a Subsystem column and both Components and Links a Subsystem facet whose values name the system, "ERP / Finance" and
+"ERP / (core)" (a subsystem's name alone repeats across systems); a link is in a subsystem when either end is. "What is
+affected?" (D-46) and "What goes down" (D-32) name the subsystems hit, "ERP / Finance, HR, (core)": those whose components
+go down or are cut off, or need what does; a system that isn't split is named alone. A component is placed with a picker
+that names each active subsystem with its system. A team's page and the Teams list count its subsystems (D-43).
+Tests: `subsystems.test.ts` (the rollup, the grouping, the parts hit, the facets; each failed once with the strictest
+objective, the core's order or its condition reversed) and `subsystems.spec.ts` on the seeded host **[verified]**.
 
 ## Upstream requests (`upstream/`)
 
