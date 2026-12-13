@@ -1,0 +1,135 @@
+context Landscape
+
+/// What a backup holds: "Full database dump", "VM snapshot of the host", "Object storage replica".
+value BackupScope: String (length 1..200) en "What" de "Was"
+/// How many days a backup is kept.
+value RetentionDays: Int (range 1..3650) en "Kept (days)" de "Aufbewahrt (Tage)"
+
+/// How often a backup is taken (D-48), most often first. Continuous: replication or log shipping.
+enum BackupFrequency:
+  Continuous en "Continuous" de "Laufend",
+  Minutes15 en "Every 15 min" de "Alle 15 Min.",
+  Hourly en "Hourly" de "Stündlich",
+  Hours4 en "Every 4 h" de "Alle 4 Std.",
+  Daily en "Daily" de "Täglich",
+  Weekly en "Weekly" de "Wöchentlich",
+  Monthly en "Monthly" de "Monatlich"
+
+/// How a system's DR site stands by (D-48): running and taking over at once, ready to start, or to be built up.
+enum Standby:
+  Hot en "Hot standby" de "Hot Standby",
+  Warm en "Warm standby" de "Warm Standby",
+  Cold en "Cold standby" de "Cold Standby"
+
+/// How a system is redundant (D-48).
+enum Redundancy:
+  ActiveActive en "Active/active" de "Aktiv/aktiv",
+  ActivePassive en "Active/passive" de "Aktiv/passiv",
+  NoRedundancy en "None" de "Keine"
+
+/// A backup of a system or of one of its components (D-48): what it holds, where it is kept (a site, or a vendor's
+/// service), how often it is taken, how long it is kept, and when a restore from it was last tested.
+aggregate Backup {
+  /// What it backs up: a system or a component, one of them.
+  system: SoftwareSystem?
+  component: Component?
+  scope: BackupScope
+  /// Where it is kept: a site of the landscape, or a vendor (a cloud backup service), at least one.
+  site: Site?
+  vendor: Vendor?
+  frequency: BackupFrequency
+  retentionDays: RetentionDays?
+  lastRestoreTest: Date?
+  description: Description?
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Abgelöst"
+
+  event Added en "Backup added" de "Sicherung angelegt" {
+    system: SoftwareSystem?
+    component: Component?
+    scope: BackupScope
+    site: Site?
+    vendor: Vendor?
+    frequency: BackupFrequency
+    retentionDays: RetentionDays?
+    description: Description?
+    -> Active
+  }
+  event Changed en "Backup changed" de "Sicherung geändert" {
+    scope: BackupScope
+    site: Site?
+    vendor: Vendor?
+    frequency: BackupFrequency
+    retentionDays: RetentionDays?
+    description: Description?
+  }
+  event RestoreTested en "Restore tested" de "Wiederherstellung getestet" { lastRestoreTest: Date? }
+  event Retired en "Backup retired" de "Sicherung abgelöst" { -> Retired }
+
+  frozen in Retired raises BackupRetired
+  error BackupRetired conflict en "The backup is retired; it can't be changed." de "Die Sicherung ist abgelöst und kann nicht mehr geändert werden."
+  error BackupOfNothing invalid en "Name the system or the component it backs up, one of them." de "Nennen Sie das System oder die Komponente, die gesichert wird, eins davon."
+  error BackupNowhere invalid en "Name where it is kept: a site or a vendor." de "Nennen Sie, wo sie aufbewahrt wird: einen Standort oder einen Anbieter."
+}
+
+/// A new backup of a system or a component, kept at a site or by a vendor.
+command AddBackup creates Backup {
+  label en "Add backup" de "Sicherung anlegen"
+  system: SoftwareSystem?
+  component: Component?
+  scope: BackupScope
+  site: Site?
+  vendor: Vendor?
+  frequency: BackupFrequency
+  retentionDays: RetentionDays?
+  description: Description?
+  reads SoftwareSystem at input.system
+  reads Component at input.component
+  reads Site at input.site
+  reads Vendor at input.vendor
+  guard ofOne: (input.system == null) != (input.component == null) raises BackupOfNothing at system
+  guard keptSomewhere: input.site != null or input.vendor != null raises BackupNowhere at site
+  emits Added from input
+}
+
+/// What it holds, where it is kept, how often and how long; what it backs up doesn't change.
+command ChangeBackup on Backup {
+  label en "Change backup" de "Sicherung ändern"
+  scope: BackupScope
+  site: Site?
+  vendor: Vendor?
+  frequency: BackupFrequency
+  retentionDays: RetentionDays?
+  description: Description?
+  reads Site at input.site
+  reads Vendor at input.vendor
+  guard keptSomewhere: input.site != null or input.vendor != null raises BackupNowhere at site
+  emits Changed from input
+}
+
+/// A restore from it was tested on this day (none: not known).
+command RecordRestoreTest on Backup {
+  label en "Record restore test" de "Wiederherstellungstest erfassen"
+  lastRestoreTest: Date?
+  emits RestoreTested from input
+}
+
+command RetireBackup on Backup {
+  label en "Retire backup" de "Sicherung ablösen"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view BackupDetails of Backup {
+  shows all
+  title scope
+}
+
+/// Every backup, with what it backs up and where it is kept; the app compares it with the recovery objectives (D-30).
+list Backups of Backup version 1 {
+  columns scope sort default, system, system.name, component, component.name, site, site.name, vendor, vendor.name,
+    frequency, retentionDays, lastRestoreTest, state
+  filter system, component, site, vendor, frequency, state
+}

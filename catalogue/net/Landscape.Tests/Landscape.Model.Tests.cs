@@ -2755,6 +2755,92 @@ public sealed class LandscapeModelTests
         Assert.Equal(PersonErrors.PersonLeft, Assert.IsType<Error>(violation3).Code);
     }
 
+    /// <summary>A backup backs up a system or a component, one of them, and is kept at a site or by a vendor (D-48).</summary>
+    [Fact]
+    public async Task BackupBacksUpOneThingSomewhere()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(erp, new ComponentName("erp-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given OpenSite: {outcome3.Result}");
+        var fra = (Id<Site>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddBackup(Option.None, db, fra, Option.None, new BackupScope("RMAN full"), BackupFrequency.Daily, new RetentionDays(30), Option.None), Actor.User("erik"));
+        var added4 = Assert.Single(outcome4.Events.OfType<Backup.Added>());
+        Assert.Equal(30, added4.RetentionDays.GetValueOrThrow().Value);
+        var outcome5 = await test.When(new AddBackup(Option.None, Option.None, fra, Option.None, new BackupScope("Nothing"), BackupFrequency.Daily, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error BackupOfNothing");
+        Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == BackupErrors.BackupOfNothing);
+        var outcome6 = await test.When(new AddBackup(erp, db, fra, Option.None, new BackupScope("Both"), BackupFrequency.Daily, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error BackupOfNothing");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == BackupErrors.BackupOfNothing);
+        var outcome7 = await test.When(new AddBackup(erp, Option.None, Option.None, Option.None, new BackupScope("Nowhere"), BackupFrequency.Weekly, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error BackupNowhere");
+        Assert.Contains(Assert.IsType<Invalid>(violation7).Errors, error => error.Code == BackupErrors.BackupNowhere);
+    }
+
+    /// <summary>A restore test is recorded with its day; a retired backup is frozen (D-48).</summary>
+    [Fact]
+    public async Task BackupRestoreIsTested()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var fra = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddBackup(erp, Option.None, fra, Option.None, new BackupScope("VM snapshots"), BackupFrequency.Hours4, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddBackup: {outcome3.Result}");
+        var backup = (Id<Backup>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RecordRestoreTest(backup, new DateOnly(2026, 11, 20)), Actor.User("erik"));
+        var restoreTested4 = Assert.Single(outcome4.Events.OfType<Backup.RestoreTested>());
+        Assert.Equal(new DateOnly(2026, 11, 20), restoreTested4.LastRestoreTest.GetValueOrThrow());
+        var outcome5 = await test.When(new RetireBackup(backup), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireBackup: {outcome5.Result}");
+        var outcome6 = await test.When(new RecordRestoreTest(backup, new DateOnly(2026, 12, 1)), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error BackupRetired");
+        Assert.Equal(BackupErrors.BackupRetired, Assert.IsType<Error>(violation6).Code);
+    }
+
+    /// <summary>A system names its DR site, how it stands by, and its redundancy (D-48).</summary>
+    [Fact]
+    public async Task SystemHasADrSite()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Hamburg DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetSystemContinuity(shop, ham, Standby.Warm, Redundancy.ActivePassive), Actor.User("erik"));
+        var continuitySet3 = Assert.Single(outcome3.Events.OfType<SoftwareSystem.ContinuitySet>());
+        Assert.Equal(Standby.Warm, continuitySet3.Standby);
+    }
+
+    /// <summary>A system's operations are recorded and cleared again (D-49).</summary>
+    [Fact]
+    public async Task SystemHasOperations()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Platform"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var platform = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetSystemOperations(shop, new ToolName("Grafana"), Option.None, true, false, platform, SupportHours.AroundTheClock, platform, Option.None, Option.None), Actor.User("erik"));
+        var operationsSet3 = Assert.Single(outcome3.Events.OfType<SoftwareSystem.OperationsSet>());
+        Assert.Equal("Grafana", operationsSet3.MonitoringTool.GetValueOrThrow().Value);
+        var outcome4 = await test.When(new SetSystemOperations(shop, Option.None, Option.None, null, null, Option.None, null, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var operationsSet4 = Assert.Single(outcome4.Events.OfType<SoftwareSystem.OperationsSet>());
+    }
+
     /// <summary>A campaign reviews at least one system, and once closed it isn't changed (D-56).</summary>
     [Fact]
     public async Task CampaignHasSystemsAndClosesForGood()

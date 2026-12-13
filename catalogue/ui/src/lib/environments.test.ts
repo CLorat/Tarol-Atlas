@@ -40,6 +40,7 @@ const snapshot: Snapshot = {
     identityProviders: [],
     maintenanceWindows: [],
     notes: [],
+    backups: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],
