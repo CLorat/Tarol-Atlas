@@ -168,6 +168,36 @@ describe('what is affected (D-46)', () => {
         expect(down('acc')).toEqual([['Warehouse', ['Warehouse/gw']]]);
     });
 
+    it('a patch window walks its switches, and the devices of every start go down together (D-46, D-40)', () => {
+        // acc has uplinks to two core switches: one of them down leaves it connected, both cut wms-01 off
+        const wired = (windowOf: (id: string) => string | null): Snapshot => ({
+            ...snapshot,
+            networkDevices: [
+                ...snapshot.networkDevices.filter((d) => d.id !== 'sw'),
+                device('sw-1', 'CoreSwitch', { patchWindow: windowOf('sw-1') }),
+                device('sw-2', 'CoreSwitch', { patchWindow: windowOf('sw-2') }),
+                device('acc', 'AccessSwitch', { patchWindow: windowOf('acc') }),
+            ],
+            deviceConnections: [deviceConnection('acc', 'sw-1'), deviceConnection('acc', 'sw-2')],
+            hosts: snapshot.hosts.map((h) => (h.id === 'wms-01' ? { ...h, connectedTo: 'acc' } : h)),
+        });
+        const down = (s: Snapshot, ...starts: Start[]) =>
+            impactOf(s, starts)
+                .systems.filter((x) => x.how === 'down')
+                .map((x) => x.name);
+        // the window patches the access switch: what hangs on it goes down with it
+        const accInWindow = wired((id) => (id === 'acc' ? 'tue' : null));
+        expect(down(accInWindow, { kind: 'patchWindow', id: 'tue' })).toContain('Warehouse');
+        // one core switch alone is redundant; both, as two starts or in one window, cut the access switch off
+        const none = wired(() => null);
+        expect(down(none, { kind: 'networkDevice', id: 'sw-1' })).not.toContain('Warehouse');
+        expect(down(none, { kind: 'networkDevice', id: 'sw-1' }, { kind: 'networkDevice', id: 'sw-2' })).toContain(
+            'Warehouse',
+        );
+        const coresInWindow = wired((id) => (id.startsWith('sw-') ? 'tue' : null));
+        expect(down(coresInWindow, { kind: 'patchWindow', id: 'tue' })).toContain('Warehouse');
+    });
+
     it('an identity provider: no sign-in where it is the way in, and links with its accounts fail', () => {
         expect(how({ kind: 'identityProvider', id: 'ad' })).toEqual([
             ['Warehouse', 'cut', ['Warehouse/gw → CRM/api']],

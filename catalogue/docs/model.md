@@ -731,8 +731,9 @@ D-32's "What goes down"). The model has nothing new: the page reads the snapshot
   A network device (D-38): a firewall cuts the active links between two segments it separates, unless another active member
   of its HA group (D-39) stays up; the devices of all starts are taken together, so an HA pair is down only when both are
   (a patch window takes its firewalls too, so "both members in one window" shows here). Since D-40 a network device also
-  takes down what runs on the hosts that lose connectivity with it (`whenDown`: on it, or behind a switch cut off with it);
-  a patch window doesn't walk its switches yet. A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items
+  takes down what runs on the hosts that lose connectivity with it (`whenDown`: on it, or behind a switch cut off with it),
+  worked out over the devices of every start together like the firewalls: a patch window walks its switches, and an access
+  switch with two uplinks is cut off only when both are down. A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items
   the model gains later plug in with what they take down, cut or switch off.
 * **Where.** "What is affected?" beside every generated detail of those items (ScreenApp's `asides`; a link per major on
   a framework's page), at the top of a system's page, and over a list's rows shown (`?list=hosts&…&show=impact`, by
