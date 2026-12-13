@@ -3,8 +3,8 @@
 * Status: **proposed** (2026-12-12); P-9 decided by the owner the same day: the network is built (§2.5), remote access
   as point-to-site VPN with grouped client networks; P-10 decided the same day: identity (E-24, §2.6), all three parts;
   P-11 decided further the same day: data (E-25) after continuity, environments (E-28) as a label per system only.
-  P-1 … P-7 decided by the owner on 2026-12-13 as recommended ("implement your recommendations"). P-14 decided by the owner
-  the same day: subsystems (E-34), named "Subsystem".
+  P-1 … P-7 decided by the owner on 2026-12-13 as recommended ("implement your recommendations"); P-13 (devices, E-33)
+  and P-14 (subsystems, E-34, named "Subsystem") decided by the owner the same day.
   This is a thinking phase about the product: what a person should be able to do, see and feel. Technical
   prerequisites (persistence, sign-in, framework work) are left out on purpose; they follow from the features the owner
   picks.
@@ -162,6 +162,20 @@ open with a captive portal), the segment it drops into, the sites it is broadcas
 (a wireless controller or a cloud vendor). It behaves like a client network for paths: "what can the guest Wi-Fi reach?",
 "which SSIDs use a shared password?", "which wireless networks reach very-high data?". No access points, no RF planning.
 
+**E-33 Devices: OT, printers and IoT** (owner, 2026-12-13: "I actually like devices. They are a hybrid of components and
+hosts."). A PLC, an HMI, a data logger or sensor, a drive, a camera, a badge reader, a printer or an IoT device is the machine
+and the thing that talks at once: it has a site (with floor or room), a segment and a patch window like a host, and
+interfaces and links like a component. So it is neither a host with a component on it (double bookkeeping) nor a component
+kind, but an item of its own. OT and IoT devices are **grouped**, not listed one by one ("Temperature loggers, hall 3, 120
+units"); printers may be listed one by one, and a few special OT devices too. A device names its kind, vendor and model, its
+firmware as a framework major (so end of support works), its quantity, the system it belongs to ("Production line 3
+(SCADA)", "Printing") and its owner team. **Links start or end at a device** (Modbus 502, OPC UA 4840, BACnet 47808, Profinet,
+IPP 631, SNMP), and everything that works along links works for devices: protection needs and recovery objectives inherited,
+data carried, required openings, exposure, "what goes down" and "What is affected?". The questions: "What can reach the OT
+segment?", "Which device groups run firmware past end of support?", "What stops if the SCADA server fails?", "Which
+printers are on floor 2 in Munich?". A Devices list with tabs for OT, printers and IoT answers them; the map and the network
+view draw a group as one box ("×120").
+
 **Not proposed:**
 * modelling the real firewall rule base, routing or IP address management (IPAM): tools like NetBox or the firewall's
   own manager do that better. Atlas links to them (E-3) and may import from them (E-17).
@@ -272,6 +286,7 @@ Not every feature is equal. Value for each kind of user, against the effort felt
 | E-30 capabilities, processes, users | | ● | ●● | ●● | ●●● | M |
 | E-31 network devices, HA, switches and uplinks | ●●● | | ●● | ●● | | M–L |
 | E-32 wireless networks | ● | | ● | ●●● | | S–M |
+| E-33 devices: OT, printers, IoT | ●●● | ●● | ●● | ●●● | ● | M–L |
 | E-34 subsystems | ●● | ●● | ●●● | ● | | M |
 
 ## 4. Proposed order
@@ -308,5 +323,6 @@ Each feature is built like the hosts feature: one or two PRs, merged when green,
 | P-10 | Identity (E-24) | **decided (owner, 2026-12-12): all three**: identity providers, how users sign in to each system, accounts and client networks tied to their provider | |
 | P-11 | Which other application needs first (E-25 … E-30) | **partly decided (owner, 2026-12-12): continuity first** ("Also a session for surviving a failure, but start with RTO/RPO. Patch windows, I guess."): RTO/RPO (catalogue D-30), then patch windows; backups, the DR site and redundancy later. **Decided further the same day: data next, after continuity** ("Next would be data sensitivity, special compliance data with data retention, and a label if the system is prod, qa/test, dev."): E-25 data (classification, special categories, compliance regimes, retention) and E-28 reduced to a label per system (catalogue D-34). **Decided 2026-12-13 by the recommendation:** the rest of continuity (backups, the DR site, redundancy) and E-27 operations next; E-29 and E-30 stay open | continuity and operations first (they serve the operator), then data; environments last (largest, it multiplies the model) |
 | P-12 | Network devices and wireless (E-31, E-32) | **decided (owner, 2026-12-13): build both**: firewalls also as HA groups, core and access switches and how they are connected, wireless networks as proposed; no access points or RF planning | |
+| P-13 | OT devices, printers and IoT (E-33) | **decided (owner, 2026-12-13): devices, a hybrid of component and host**: "I actually like devices. They are a hybrid of components and hosts. We are in prototyping, so breaking changes are fine: better to work towards an ideal product and an ideal user experience." OT devices are grouped, not listed one by one ("Temperature loggers, hall 3, 120 units"); printers may be listed one by one; links start or end at a device (catalogue D-62, D-63) | |
 | P-14 | Subsystems (E-34) and their name | **decided (owner, 2026-12-13)**: build them ("At some point we need subsystems that lay a system out into sub-parts … in the application context, a bit like a bounded context, basically a layer down. And the system is the overarching one, where we also put processes in."); the name: "ok, we go with Subsystem". Breaking changes are fine while prototyping ("better to work towards an ideal product and an ideal user experience"). Processes (E-30) attach to the system | |
 | P-8 | Anything missing from this list that the tool must do? | | |
