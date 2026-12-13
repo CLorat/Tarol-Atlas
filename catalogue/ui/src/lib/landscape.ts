@@ -17,6 +17,7 @@ import type {
     InterfacesRow,
     LinkKind,
     DeviceConnectionsRow,
+    WirelessNetworksRow,
     HaGroupsRow,
     LinksRow,
     NetworkDevicesRow,
@@ -70,6 +71,7 @@ export interface Snapshot {
     readonly haGroups: readonly HaGroupsRow[];
     /** The cables between them: uplinks, port channels, stack and HA links (D-40). */
     readonly deviceConnections: readonly DeviceConnectionsRow[];
+    readonly wirelessNetworks: readonly WirelessNetworksRow[];
     readonly retentions: readonly RetentionsRow[];
 }
 

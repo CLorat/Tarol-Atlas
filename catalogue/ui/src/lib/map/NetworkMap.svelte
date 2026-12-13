@@ -13,7 +13,7 @@
     import type { CanvasApi } from './elk-layout';
     import { LayoutRunner } from './layout-runner.svelte';
     import MapCanvas from './MapCanvas.svelte';
-    import { networkGraph, networkLook, NO_SEGMENT, trustColour } from './network-graph';
+    import { networkGraph, networkLook, NO_SEGMENT, trustColour, type NetHost } from './network-graph';
     import { downloadSvg } from './svg-export';
 
     interface Props {
@@ -65,6 +65,15 @@
     const ups = $derived(graph.arrows.filter((a) => a.crossing === 'up').length);
     let canvas: CanvasApi | undefined = $state();
     const chosen = $derived(selected ? hosts.get(selected) : undefined);
+    // a box's own page: a host's, a network device's (D-38), a wireless network's (D-41) or a client network's
+    const openHref = (h: NetHost): string =>
+        h.kind !== null
+            ? `#/hosts/${h.id}`
+            : h.device
+              ? `#/network-devices/${h.id}`
+              : h.wireless
+                ? `#/wireless/${h.id}`
+                : `#/client-networks/${h.id}`;
 </script>
 
 <section aria-labelledby="network-title" class="map">
@@ -109,6 +118,7 @@
                 segments: graph.systems.filter((x) => !x.remote && !x.devices && x.id !== NO_SEGMENT).length,
                 hosts: [...hosts.values()].filter((h) => h.kind !== null).length,
                 remote: graph.systems.filter((x) => x.remote).length,
+                wireless: [...hosts.values()].filter((h) => h.wireless).length,
                 arrows: graph.arrows.length,
                 up: ups,
             })}
@@ -119,7 +129,7 @@
         <div class="selection" role="group" aria-label={t('map.selection')}>
             <strong>{chosen.name}</strong>
             <span>{chosen.components.join(', ')}</span>
-            <a href={chosen.kind === null ? `#/client-networks/${chosen.id}` : `#/hosts/${chosen.id}`}>
+            <a href={openHref(chosen)}>
                 {t('map.open')}
             </a>
         </div>

@@ -188,6 +188,8 @@
 {#snippet haGroups()}{@render list(haGroupList, 'haGroups')}{/snippet}
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
+{#snippet wirelessList(s: Snapshot)}<LandscapeList definition={lists.wireless} snapshot={s} file="wireless" />{/snippet}
+{#snippet wirelessNetworks()}{@render list(wirelessList, 'wirelessNetworks')}{/snippet}
 {#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
 {#snippet signIns()}{@render list(signInList, 'signIns')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
@@ -334,6 +336,7 @@
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
 {#snippet networkDevicesIcon()}<NavIcon name="NetworkDevicesScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
+{#snippet wirelessIcon()}<NavIcon name="WirelessNetworksScreen" />{/snippet}
 {#snippet identityProvidersIcon()}<NavIcon name="IdentityProvidersScreen" />{/snippet}
 {#snippet signInsIcon()}<NavIcon name="SignInsScreen" />{/snippet}
 {#snippet regimesIcon()}<NavIcon name="RegimesScreen" />{/snippet}
@@ -372,6 +375,7 @@
         siteConnections,
         segments,
         clientNetworks,
+        wirelessNetworks,
         identityProviders,
         signIns,
         maintenanceWindows: patchWindows,
@@ -408,6 +412,7 @@
         SegmentsScreen: segmentsIcon,
         NetworkDevicesScreen: networkDevicesIcon,
         ClientNetworksScreen: clientNetworksIcon,
+        WirelessNetworksScreen: wirelessIcon,
         IdentityProvidersScreen: identityProvidersIcon,
         SignInsScreen: signInsIcon,
         RegimesScreen: regimesIcon,

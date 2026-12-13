@@ -23,6 +23,7 @@ import type {
     SystemsRow,
     VendorId,
     VendorsRow,
+    WirelessNetworksRow,
 } from './api';
 
 const sys = (id: string) => id as SoftwareSystemId;
@@ -374,6 +375,31 @@ export const deviceConnection = (
     speed: null,
     redundant: false,
     ports: null,
+    state: 'Active',
+    ...more,
+});
+
+/** A wireless network (D-41): its SSID is its id. */
+export const wireless = (
+    id: string,
+    security: WirelessNetworksRow['security'],
+    segment: string,
+    reaches: { segments?: string[]; systems?: string[] } = {},
+    more: Partial<WirelessNetworksRow> = {},
+): WirelessNetworksRow => ({
+    id,
+    ssid: id,
+    purpose: 'Corporate',
+    security,
+    identityProvider: null,
+    segment,
+    trust: 'Internal',
+    sites: [],
+    controller: null,
+    cloudController: null,
+    reachesSegments: reaches.segments ?? [],
+    reachesSystems: reaches.systems ?? [],
+    owner: null,
     state: 'Active',
     ...more,
 });

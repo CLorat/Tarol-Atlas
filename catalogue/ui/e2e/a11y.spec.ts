@@ -86,6 +86,12 @@ test('the remote access list', async ({ page }) => {
     await audit(page, 'remote access');
 });
 
+test('the wireless list (D-41)', async ({ page }) => {
+    await page.goto('/#/wireless');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'wireless');
+});
+
 test('the exposed interfaces', async ({ page }) => {
     await page.goto('/#/exposed');
     await expect(page.locator('tbody tr').first()).toBeVisible();
