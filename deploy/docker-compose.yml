@@ -1,0 +1,20 @@
+# Tarol Atlas following a git repository, re-read on push (webhook) and every 5 minutes.
+# Secrets come from the environment (.env next to this file, not committed): ATLAS_REPOSITORY may carry a token
+# (https://oauth2:<token>@git.example.com/infra/landscape.git), ATLAS_WEBHOOK_SECRET is the webhook's shared secret.
+services:
+  atlas:
+    image: tarol-atlas:latest
+    build: ..
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    environment:
+      Atlas__Source__Repository: ${ATLAS_REPOSITORY:?set ATLAS_REPOSITORY}
+      Atlas__Source__Branch: ${ATLAS_BRANCH:-main}
+      Atlas__Source__SubPath: ${ATLAS_SUBPATH:-}
+      Atlas__WebhookSecret: ${ATLAS_WEBHOOK_SECRET:-}
+      # behind a reverse proxy on a sub-path: Atlas__PathBase: /atlas
+    volumes:
+      - atlas-data:/data
+volumes:
+  atlas-data:

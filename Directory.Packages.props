@@ -1,0 +1,8 @@
+<Project>
+  <!-- Central package management, as in Tarol-Net: every version here is used; transitive pinning on.
+       The new cycle starts empty: a step that adds a project adds the versions it uses (the first cycle's list is on legacy/v1). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+</Project>

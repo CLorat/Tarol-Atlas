@@ -1,0 +1,41 @@
+name: CI
+
+# Cycle 2 starts empty: this checks the repository's text files until a step adds the .NET solution and the web app, and with
+# them their jobs (the first cycle's full CI is on legacy/v1). It does not publish or deploy: the test site deploys from
+# legacy/v1 until this cycle has something to show. Actions are pinned to full SHAs.
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    name: repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No trailing whitespace or conflict markers
+        run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
+      - name: Every Markdown link to a file in the repository resolves
+        run: |
+          status=0
+          while IFS= read -r file; do
+            dir=$(dirname "$file")
+            while IFS= read -r target; do
+              case "$target" in http*|mailto:*|\#*) continue ;; esac
+              path="${target%%#*}"
+              [[ -e "$dir/$path" ]] || { echo "::error file=$file::broken link: $target"; status=1; }
+            done < <(grep -oE '\]\([^)]+\)' "$file" | sed -E 's/^\]\(//; s/\)$//')
+          done < <(git ls-files '*.md')
+          exit $status
