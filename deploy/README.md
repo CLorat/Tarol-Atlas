@@ -5,20 +5,19 @@
 | `docker-compose.yml` | Running the Atlas server on your own host, following a landscape repository ([docs/operating.md](../docs/operating.md)) |
 | `atlas.service`, `atlas.env.example` | the same as a systemd service |
 | `install-windows-service.ps1` | the same as a Windows service |
-| `staging/` | **the test site**: both apps after every merge to `main` (below; design in [ADR-004](../docs/adr/004-test-deployment.md)) |
+| `staging/` | **the test site's legacy part**: this branch's catalogue after every push to `legacy/v1` (below; design in [ADR-004](../docs/adr/004-test-deployment.md)); `staging/tofu` creates the VM |
 
 ## The test site
 
-After every merge to `main` that passes CI, the Atlas server and the catalogue run on one Hetzner VM:
+> **Since 2026-12-13 this branch is legacy** on the test site. The owner: "I want the new product cycle on main and
+> atlas.lorat.eu, and the previous one on legacy.atlas.lorat.eu." The proxy (Caddy, TLS, the password), atlas.lorat.eu
+> and the VM's setup belong to `main` now (its `deploy/README.md`); this branch deploys only its catalogue, below it.
+> The Atlas server (`legacy-sha-…`, ADR-005 O-1) is retired: it is no longer published or deployed.
 
-* <https://atlas.lorat.eu>: the catalogue, the one app (ADR-005), signed in as one fixed test user (`test`, roles `viewer`
-  and `editor`).
-* <https://legacy.atlas.lorat.eu>: the Atlas server on its bundled example, kept as legacy (ADR-005 O-1; read-only, no
-  login of its own).
-* <https://catalogue.atlas.lorat.eu>: the catalogue's old name, a permanent redirect (308) to <https://atlas.lorat.eu>
-  with the path and query.
-
-Both apps ask for one shared user name and password first (basic auth at the proxy).
+* <https://legacy.atlas.lorat.eu>: this branch's catalogue, signed in as one fixed test user (`test`, roles `viewer` and
+  `editor`), behind main's password.
+* <https://catalogue.atlas.lorat.eu>: the catalogue's old name, a permanent redirect (308) to legacy.atlas.lorat.eu
+  (main's Caddyfile).
 
 > **The catalogue keeps nothing.** Its store, read models, history and search are in memory. Every deploy, every restart
 > and every reboot starts again from the example landscape (`catalogue/seed/example-landscape.json`); whatever was entered
@@ -27,22 +26,18 @@ Both apps ask for one shared user name and password first (basic auth at the pro
 ### How it works
 
 ```
-merge to main ─▶ CI: ui, catalogue, .NET, e2e, container image, catalogue image   (any failure: nothing is published)
-                  └▶ publish: the tested images → ghcr.io/clorat/tarol-atlas: the catalogue as :sha-<commit> and :main,
-                      Atlas (legacy) as :legacy-sha-<commit> and :legacy-main
-                      └▶ deploy (deploy.yml, environment "staging"):
-                           scp compose.yml, Caddyfile, deploy.sh → /opt/atlas;  .env from the secrets
-                           ssh: docker login with the job's token → compose pull → up → recreate caddy if the Caddyfile
-                                changed → recreate catalogue → logout
-                           health check: https://atlas.lorat.eu/api/me and https://legacy.atlas.lorat.eu/health/ready
-                           with the password = 200, without = 401; catalogue.atlas.lorat.eu = 308 to atlas.lorat.eu;
-                           otherwise the job fails
+push to legacy/v1 ─▶ CI: ui, catalogue, .NET, e2e, container image, catalogue image   (any failure: nothing is published)
+                     └▶ publish: the tested catalogue → ghcr.io/clorat/tarol-atlas:v1-sha-<commit> and :v1-main
+                         └▶ deploy (deploy.yml, environment "staging"):
+                              scp compose.yml, deploy.sh → /opt/atlas/legacy (compose project atlas-legacy);  .env: the tag
+                              ssh: create the docker network "edge" if missing → docker login with the job's token →
+                                   compose pull → up (the catalogue recreated: from the seed) → logout →
+                                   wait until the container's health check (/api/me) is healthy, else fail
 ```
 
-On the VM (`/opt/atlas`), `compose.yml` runs three containers: `caddy` (ports 80 and 443, certificates from Let's Encrypt
-kept in the volume `caddy-data`, basic auth on both apps), `atlas` and `catalogue` (no published ports; reachable only
-through Caddy). The catalogue runs as the environment `Staging`: every request is the fixed user `Catalogue:TestUser`, the
-header `X-Dev-Roles` is ignored, and the host refuses to start without that user. Development's sign-in never runs there.
+The catalogue publishes no port: it is on the network `edge` as `legacy-catalogue`, where main's Caddy (`/opt/atlas`,
+compose project `atlas-staging`) reaches it. The health check runs on the VM because `legacy.<domain>` is main's to serve;
+main's deploy checks that name through the proxy, with and without the password.
 
 ### Setting it up once
 
@@ -108,34 +103,21 @@ the GitHub repository.
    `GITHUB_TOKEN` (`packages: write` only in the `publish` job), and the VM pulls with the deploy job's token, which expires
    when the job ends.
 
-7. **First deploy**: merge to `main`, or *Actions → CI → Run workflow* on `main`.
+7. **First deploy**: main's deploy (the proxy and the new product), then a push to `legacy/v1` (or *Actions → CI → Run
+   workflow* on `legacy/v1`) for the legacy catalogue.
 
 ### Rollback
 
-*Actions → Deploy → Run workflow*, tag `sha-<full commit>` of an earlier `main` commit (the commits of `main`, or the
-tags listed under the repository's *Packages*). Only that job runs; it deploys both images of that commit and checks them.
-The next merge to `main` deploys the newest again.
-
-A rollback reaches back only to the image rename (ADR-005 M7, O-10): before it, `tarol-atlas:sha-…` was the Atlas server
-and there is no `legacy-sha-…` tag, so `docker compose pull` fails and the running containers stay as they are.
+*Actions → Deploy → Run workflow* on `legacy/v1`, tag `v1-sha-<full commit>` of an earlier `legacy/v1` commit, or
+`sha-<full commit>` for the catalogue's images from before the second cycle took the domain. Only that job runs.
 
 ### Looking at the VM
 
 ```bash
-ssh root@<ipv4>
+cd /opt/atlas/legacy && docker compose ps && docker compose logs --tail 100 catalogue
 ```
 
-```bash
-cd /opt/atlas && docker compose ps && docker compose logs --tail 100 catalogue
-```
-
-Restart the catalogue from the seed by hand: `docker compose up -d --force-recreate catalogue`. Security updates install
-themselves (unattended-upgrades); reboot now and then (`reboot`; the containers come back, the catalogue from the seed).
-
-### Changing the password
-
-Update `STAGING_BASIC_AUTH_PASSWORD` and `STAGING_BASIC_AUTH_HASH`, then run *Deploy* with the current tag: the job rewrites
-`.env` and Caddy reads it on restart (`docker compose up -d` recreates `caddy` when its environment changed).
+Restart the catalogue from the seed by hand: `docker compose up -d --force-recreate catalogue`.
 
 ### Tear down
 

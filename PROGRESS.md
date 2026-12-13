@@ -77,6 +77,16 @@ application; vendors and suppliers.
 | Viewer: vendors panel (`v`), vendor / support rows in the sidebar, SaaS systems | done: `VendorsPanel`, `vendors.ts`, focus key `vendor:<id>`; unit tests and an e2e test (both fail without the vendor focus), screenshots in `docs/viewer.md`; e2e 26 passed. Main chunk 83.1 → 84.8 kB gzip (72.4 kB brotli) **[verified]**. The vendor findings now carry the vendor's id as first ref, so a risk can cover one vendor's contract **[verified]** |
 | Edit-session live updates over Tarol's `AddUiEvents` (SignalR) instead of Atlas's own SSE | done: Tarol 0.1.0-preview.12 (`eng/tarol-feed.sh` packs SignalR and its Tarol dependencies), `atlas.session-changed` keyed by session with presence `atlas.session-presence`, `SessionAccess` (viewer or editor, open session); the UI uses `@clorat/tarol-client/push`. `GET /api/drafts/{id}/events` and `DraftInfo.present` are gone (the sessions panel subscribes to presence). Tests: `DraftTests` with `MessagePushClient` (a refusal test fails when the key check allows everything) **[verified]**; `eng/apphost.sh` with Zitadel: both present, the edit live, 21/21 **[verified]**; e2e 26 passed. Main chunk 84.8 → 86.4 kB gzip (the push client). The landscape reload stays SSE: the hub needs a login (upstream §5) |
 
+## Legacy on the test site (2026-12-13)
+
+The owner: "I want the new product cycle on main and atlas.lorat.eu, and the previous one on legacy.atlas.lorat.eu." This
+branch now deploys only its catalogue, to `/opt/atlas/legacy` on the VM (compose project `atlas-legacy`, no ports, on the
+docker network `edge` as `legacy-catalogue`), published as `tarol-atlas:v1-sha-<commit>` and `:v1-main` (main took
+`sha-…` and `main`). main's stack in `/opt/atlas` runs Caddy, which serves it at legacy.atlas.lorat.eu. The Atlas server
+(`legacy-sha-…`) is retired. `deploy.sh` ran on Docker with a stand-in image and a shim for GHCR: the network created,
+the catalogue reachable as `legacy-catalogue:8080` on `edge`, a second run passes, and an unhealthy container fails the
+deploy with its logs **[verified]**; the deploy itself runs after the merge **[unverified]** until then.
+
 ## Test deployment (ADR-004, 2026-12)
 
 After every merge to `main` that passes CI, both apps run on one Hetzner Cloud VM behind Caddy (TLS, basic auth):
