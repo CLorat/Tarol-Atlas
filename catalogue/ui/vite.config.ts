@@ -9,7 +9,14 @@ const proxy = { '/api': api };
 export default defineConfig({
     plugins: [svelte()],
     base: './',
-    build: { target: 'es2022', outDir: 'dist', emptyOutDir: true },
+    build: {
+        target: 'es2022',
+        outDir: 'dist',
+        emptyOutDir: true,
+        // the framework (Svelte, Tarol-Svelte, tarol-components, tarol-design) in a chunk of its own: it changes with a
+        // Tarol release, the app with every feature, so the browser keeps it cached, and neither nears Vite's 500 kB warning
+        rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'framework', test: /node_modules/ }] } } },
+    },
     server: { port: 5174, strictPort: true, proxy },
     preview: { port: 5174, strictPort: true, proxy },
     test: { include: ['src/**/*.test.ts'] },

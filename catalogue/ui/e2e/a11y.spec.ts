@@ -186,3 +186,9 @@ test("an owner team's contact card", async ({ page }) => {
     await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
     await audit(page, 'contact card');
 });
+
+test('the Due inbox (D-51)', async ({ page }) => {
+    await page.goto('/#/due');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'due');
+});

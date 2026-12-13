@@ -41,6 +41,7 @@ import {
 import { hostRows, type HostRow } from './hosts';
 import { deviceRows, haGroupRows, type DeviceRow, type HaGroupRow } from './devices';
 import { periodText, retentionRows, type RetentionRow } from './retention';
+import { dueItems, horizons, horizonsOf, type DueItem } from './due';
 import { ownedKinds, personRows, teamRows, type PersonRow, type TeamRow } from './teams';
 import {
     identityProviderRows,
@@ -171,6 +172,7 @@ export interface Lists {
     readonly patchWindows: ListDefinition<WindowRow>;
     readonly patchImpact: ListDefinition<ImpactRow>;
     readonly retention: ListDefinition<RetentionRow>;
+    readonly due: ListDefinition<DueItem>;
     readonly patchCalendar: ListDefinition<UpcomingRow>;
 }
 
@@ -2211,6 +2213,62 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // the Due inbox (D-50, D-51): what comes due, by date, with what to do and whose it is; a to-do list, nothing is red
+    const relative = (days: number): string =>
+        days === 0
+            ? t('due.today')
+            : days > 0
+              ? t(days === 1 ? 'due.inDay' : 'due.inDays', { n: String(days) })
+              : t(days === -1 ? 'due.dayAgo' : 'due.daysAgo', { n: String(-days) });
+    const due: ListDefinition<DueItem> = {
+        key: 'due',
+        title: t('list.due'),
+        rows: (s) => dueItems(s, today),
+        sort: 'when',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'when',
+                header: t('col.when'),
+                text: (r) => `${r.when}${r.time ? ` ${r.time}` : ''} (${relative(r.days)})`,
+                sortBy: (r) => `${r.when} ${r.what}`,
+            },
+            {
+                key: 'what',
+                header: t('col.what'),
+                text: (r) => t(`due.kind.${r.kind}`, { what: r.what }),
+                sortBy: (r) => r.what,
+                href: (r) => r.href,
+            },
+            { key: 'action', header: t('col.toDo'), text: (r) => t(`due.action.${r.action}`) },
+            { key: 'owners', header: t('col.team'), text: (r) => list(r.owners), wrap: true },
+            { key: 'concerns', header: t('col.concerns'), text: (r) => list(r.concerns), wrap: true },
+        ],
+        filters: [
+            {
+                key: 'within',
+                label: t('col.within'),
+                values: horizonsOf,
+                options: [...horizons.map(String), 'later'].map((value) => ({
+                    value,
+                    label: value === 'later' ? t('due.later') : t('due.withinDays', { n: value }),
+                })),
+            },
+            {
+                key: 'kind',
+                label: t('col.kind'),
+                values: (r) => [r.kind],
+                textOf: (v) => t(`due.kindName.${v}`),
+            },
+            {
+                key: 'team',
+                label: t('col.team'),
+                values: (r) => (r.owners.length > 0 ? [...r.owners] : [noTeam]),
+                textOf: (v) => (v === noTeam ? t('team.none') : v),
+            },
+        ],
+    };
+
     // network devices (D-38): kind, site, operating system and its support, HA group, patch window, what ends on and passes it
     const deviceKind = (v: string): string => t(`enum.DeviceKind.${v}`);
     const haMode = (v: string): string => t(`enum.HaMode.${v}`);
@@ -2593,5 +2651,6 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         patchImpact,
         patchCalendar,
         retention,
+        due,
     };
 }

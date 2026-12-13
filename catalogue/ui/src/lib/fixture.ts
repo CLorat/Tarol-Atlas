@@ -1,7 +1,6 @@
 // Builders for the unit tests' snapshots (test-only; nothing in the app imports it).
 import type { Snapshot } from './landscape';
 import type {
-    TeamsRow,
     AccountsRow,
     CertificatesRow,
     ClientNetworksRow,
@@ -25,6 +24,7 @@ import type {
     SystemsRow,
     VendorId,
     VendorsRow,
+    TeamsRow,
 } from './api';
 
 const sys = (id: string) => id as SoftwareSystemId;
@@ -331,18 +331,6 @@ export const maintenanceWindow = (id: string, more: Partial<MaintenanceWindowsRo
     state: 'Active',
     ...more,
 });
-/** A team (D-42) named by its id. */
-export const team = (id: string): TeamsRow => ({
-    id,
-    name: id,
-    mail: null,
-    chat: null,
-    phone: null,
-    onCall: null,
-    onCallSchedule: null,
-    members: [],
-    state: 'Active',
-});
 /** A snapshot with no rows; a test spreads it and sets the lists it needs. */
 export const emptySnapshot: Snapshot = {
     systems: [],
@@ -424,6 +412,19 @@ export const deviceConnection = (
     speed: null,
     redundant: false,
     ports: null,
+    state: 'Active',
+    ...more,
+});
+/** A team with no members (D-42). */
+export const team = (id: string, name: string = id, more: Partial<TeamsRow> = {}): TeamsRow => ({
+    id,
+    name,
+    mail: null,
+    chat: null,
+    phone: null,
+    onCall: null,
+    onCallSchedule: null,
+    members: [],
     state: 'Active',
     ...more,
 });
