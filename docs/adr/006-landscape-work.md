@@ -3,7 +3,8 @@
 * Status: **proposed** (2026-12-12); P-9 decided by the owner the same day: the network is built (§2.5), remote access
   as point-to-site VPN with grouped client networks; P-10 decided the same day: identity (E-24, §2.6), all three parts;
   P-11 decided further the same day: data (E-25) after continuity, environments (E-28) as a label per system only.
-  P-1 … P-7 decided by the owner on 2026-12-13 as recommended ("implement your recommendations").
+  P-1 … P-7 decided by the owner on 2026-12-13 as recommended ("implement your recommendations"). P-14 decided by the owner
+  the same day: subsystems (E-34), named "Subsystem".
   This is a thinking phase about the product: what a person should be able to do, see and feel. Technical
   prerequisites (persistence, sign-in, framework work) are left out on purpose; they follow from the features the owner
   picks.
@@ -200,6 +201,19 @@ the model **[verified by reading `catalogue/model/*.tarol`]**:
   accounts fail".
 * A client network's MFA (E-21a) names the identity provider that enforces it.
 
+**E-34 Subsystems: a layer down inside a system** (owner, 2026-12-13: "At some point we need subsystems that lay a system
+out into sub-parts … in the application context, a bit like a bounded context, basically a layer down. And the system is the
+overarching one, where we also put processes in."). A subsystem is a bounded part of a system, like a bounded context: the
+ERP's Finance, Logistics and HR, the Webshop's Catalogue, Checkout and Accounts. It has a name (unique in its system), an
+owner, a description and a lifecycle; components belong to one subsystem of their system, and devices will too.
+* A system's page groups its components by subsystem; a Subsystems list shows each with its system, components, strictest
+  protection needs and owner; Components and Links filter by subsystem.
+* On the map, a system's box holds its subsystems as boxes that collapse like a system does ("Finance +7"); a link between
+  two subsystems of one system is drawn, links inside a collapsed subsystem are not.
+* "What is affected?" and "what goes down" name the subsystem: "ERP / Finance".
+* A subsystem has no protection needs of its own: it shows the strictest of its members, and the system's needs flow down
+  as before. Business processes (E-30) will attach to the **system**, the overarching one, not to subsystems.
+
 ### 2.4 Everyday ease
 
 **E-15 Edit where you look.** Change a field right in a list row or on the detail page, without a separate form. Bulk
@@ -258,6 +272,7 @@ Not every feature is equal. Value for each kind of user, against the effort felt
 | E-30 capabilities, processes, users | | ● | ●● | ●● | ●●● | M |
 | E-31 network devices, HA, switches and uplinks | ●●● | | ●● | ●● | | M–L |
 | E-32 wireless networks | ● | | ● | ●●● | | S–M |
+| E-34 subsystems | ●● | ●● | ●●● | ● | | M |
 
 ## 4. Proposed order
 
@@ -293,4 +308,5 @@ Each feature is built like the hosts feature: one or two PRs, merged when green,
 | P-10 | Identity (E-24) | **decided (owner, 2026-12-12): all three**: identity providers, how users sign in to each system, accounts and client networks tied to their provider | |
 | P-11 | Which other application needs first (E-25 … E-30) | **partly decided (owner, 2026-12-12): continuity first** ("Also a session for surviving a failure, but start with RTO/RPO. Patch windows, I guess."): RTO/RPO (catalogue D-30), then patch windows; backups, the DR site and redundancy later. **Decided further the same day: data next, after continuity** ("Next would be data sensitivity, special compliance data with data retention, and a label if the system is prod, qa/test, dev."): E-25 data (classification, special categories, compliance regimes, retention) and E-28 reduced to a label per system (catalogue D-34). **Decided 2026-12-13 by the recommendation:** the rest of continuity (backups, the DR site, redundancy) and E-27 operations next; E-29 and E-30 stay open | continuity and operations first (they serve the operator), then data; environments last (largest, it multiplies the model) |
 | P-12 | Network devices and wireless (E-31, E-32) | **decided (owner, 2026-12-13): build both**: firewalls also as HA groups, core and access switches and how they are connected, wireless networks as proposed; no access points or RF planning | |
+| P-14 | Subsystems (E-34) and their name | **decided (owner, 2026-12-13)**: build them ("At some point we need subsystems that lay a system out into sub-parts … in the application context, a bit like a bounded context, basically a layer down. And the system is the overarching one, where we also put processes in."); the name: "ok, we go with Subsystem". Breaking changes are fine while prototyping ("better to work towards an ideal product and an ideal user experience"). Processes (E-30) attach to the system | |
 | P-8 | Anything missing from this list that the tool must do? | | |
