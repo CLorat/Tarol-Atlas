@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>Sets the three protection needs together: they are judged together (a classification), not one at a time.</summary>
 [Endpoint("POST /api/software-systems/{softwareSystem}/classify-system")]
-public sealed partial record ClassifySystem(Id<SoftwareSystem> SoftwareSystem, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : IChange<SoftwareSystem>, IValidatable
+public sealed partial record ClassifySystem(Id<SoftwareSystem> SoftwareSystem, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, Option<ReviewReason> Reason) : IChange<SoftwareSystem>, IValidatable
 {
-    public Result Execute(SoftwareSystem softwareSystem, ChangeContext context) => softwareSystem.ClassifySystem(Confidentiality, Integrity, Availability);
+    public Result Execute(SoftwareSystem softwareSystem, ChangeContext context) => softwareSystem.ClassifySystem(Confidentiality, Integrity, Availability, Reason);
 }

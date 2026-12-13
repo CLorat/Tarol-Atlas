@@ -27,6 +27,18 @@ public sealed class SoftwareSystemOwnerChangedV1ToV2 : IEventUpcaster
     }
 }
 
+/// <summary>Classified as version 1 stored it, read as version 2.</summary>
+[Upcasts<SoftwareSystem>]
+public sealed class SoftwareSystemClassifiedV1ToV2 : IEventUpcaster
+{
+    public EventType From => new("software_system.classified", 1);
+    public EventType Into => new("software_system.classified", 2);
+
+    public void Upcast(System.Text.Json.Nodes.JsonObject payload)
+    {
+    }
+}
+
 /// <summary>WentLive as version 1 stored it, read as version 2.</summary>
 [Upcasts<SoftwareSystem>]
 public sealed class SoftwareSystemWentLiveV1ToV2 : IEventUpcaster

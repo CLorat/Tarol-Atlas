@@ -300,6 +300,11 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     none on, so the catalogue derives the suggestion from the system's state on its page (`lifecycle.ts`) and opens the form
     with `start(…)`. That works, but a notice right after the change (and `start` chained from it) needs
     `ScreenActions`' `onsuccess(request, created)`. Suggestion: pass it on.
+37. **The change history shows a reference's value as its id.** A system's history says "Review campaign: — →
+    01a26e4d-…" and "Host: — → 01a2…": `ChangeHistory`'s `label` names the *targets* (the rows' objects), not the ids in
+    their values. The catalogue lives with it on a system's and a campaign's page. Suggestion: `label` (or a `values`
+    callback) also for a field's before and after when the field is a reference, as the model's `x-tarol` reference types
+    say which fields are.
 
 ## Tarol-Language
 

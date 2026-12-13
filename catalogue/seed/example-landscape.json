@@ -549,5 +549,9 @@
       "needs": [
         { "target": "Building access/access-control", "interface": "https", "kind": "Calls", "purpose": "may this badge open this door?" }
       ] }
+  ],
+  "review-campaigns": [
+    { "name": "Yearly review 2027", "team": "Security", "due": "2027-03-31", "scope-environment": "Production",
+      "confirmed": ["Webshop", "ERP"], "not-mine": { "HR": "People data is reviewed with the works council; the People team answers it." } }
   ]
 }
