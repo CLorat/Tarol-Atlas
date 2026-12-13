@@ -12037,6 +12037,15 @@
             }
           },
           {
+            "name": "subsystem",
+            "in": "query",
+            "description": "Equal to the row\u0027s subsystem; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "site",
             "in": "query",
             "description": "Equal to the row\u0027s site; absent: any",
@@ -12878,6 +12887,221 @@
           "Idempotency.KeyReused",
           "Segment.NotFound",
           "Stream.VersionConflict"
+        ]
+      }
+    },
+    "/api/devices/{device}/assign-device-subsystem": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "AssignDeviceSubsystem",
+        "parameters": [
+          {
+            "name": "device",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Device"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignDeviceSubsystem"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Device.DeviceDecommissioned",
+          "Device.NameTaken",
+          "Device.NotFound",
+          "Device.SubsystemNotActive",
+          "Device.SubsystemOfOtherSystem",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Stream.VersionConflict",
+          "Subsystem.NotFound"
         ]
       }
     },
@@ -13775,6 +13999,217 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ClearDeviceSegment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Device.DeviceDecommissioned",
+          "Device.NameTaken",
+          "Device.NotFound",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
+    "/api/devices/{device}/clear-device-subsystem": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "ClearDeviceSubsystem",
+        "parameters": [
+          {
+            "name": "device",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Device"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClearDeviceSubsystem"
               }
             }
           }
@@ -50476,6 +50911,17 @@
           }
         }
       },
+      "AssignDeviceSubsystem": {
+        "required": [
+          "subsystem"
+        ],
+        "type": "object",
+        "properties": {
+          "subsystem": {
+            "$ref": "#/components/schemas/IdOfSubsystem"
+          }
+        }
+      },
       "AssignDeviceSystem": {
         "required": [
           "system"
@@ -52308,6 +52754,9 @@
       "ClearDeviceSegment": {
         "type": "object"
       },
+      "ClearDeviceSubsystem": {
+        "type": "object"
+      },
       "ClearDeviceSystem": {
         "type": "object"
       },
@@ -53494,6 +53943,7 @@
           "team",
           "description",
           "system",
+          "subsystem",
           "site",
           "location",
           "segment",
@@ -53582,6 +54032,16 @@
               },
               {
                 "$ref": "#/components/schemas/IdOfSoftwareSystem"
+              }
+            ]
+          },
+          "subsystem": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfSubsystem"
               }
             ]
           },
@@ -53754,6 +54214,7 @@
           "firmwareVersion",
           "team",
           "system",
+          "subsystem",
           "site",
           "location",
           "segment",
@@ -53817,6 +54278,13 @@
             ],
             "format": "uuid"
           },
+          "subsystem": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
           "site": {
             "type": [
               "null",
@@ -53860,6 +54328,9 @@
             "type": "string"
           },
           "systemName": {
+            "type": "string"
+          },
+          "subsystemName": {
             "type": "string"
           },
           "siteName": {

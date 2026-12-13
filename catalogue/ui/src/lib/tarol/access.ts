@@ -69,6 +69,9 @@ export const access = {
   assignDeviceSite: {
     editor: "always"
   },
+  assignDeviceSubsystem: {
+    editor: "always"
+  },
   assignDeviceSystem: {
     editor: "always"
   },
@@ -189,6 +192,9 @@ export const access = {
     editor: "always"
   },
   clearDeviceSegment: {
+    editor: "always"
+  },
+  clearDeviceSubsystem: {
     editor: "always"
   },
   clearDeviceSystem: {

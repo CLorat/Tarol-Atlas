@@ -3098,4 +3098,99 @@ public sealed class LandscapeModelTests
         Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error SelfLink");
         Assert.Equal(LinkErrors.SelfLink, Assert.IsType<Error>(violation7).Code);
     }
+
+    /// <summary>A device in a system takes a subsystem of that system; one of another system is refused (D-68).</summary>
+    [Fact]
+    public async Task DeviceIsPlacedInASubsystemOfItsSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Production line 3"), Option.None, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var line = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var erp = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSubsystem(line, Option.None, new SubsystemName("Control"), Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSubsystem: {outcome3.Result}");
+        var control = (Id<Subsystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSubsystem(erp, Option.None, new SubsystemName("Finance"), Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSubsystem: {outcome4.Result}");
+        var finance = (Id<Subsystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("PLCs line 3"), DeviceType.Plc, Option.None, Option.None, new DeviceQuantity(4), Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RegisterDevice: {outcome5.Result}");
+        var plcs = (Id<Device>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AssignDeviceSystem(plcs, line), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AssignDeviceSystem: {outcome6.Result}");
+        var outcome7 = await test.When(new AssignDeviceSubsystem(plcs, control), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AssignDeviceSubsystem: {outcome7.Result}");
+        var outcome8 = await test.When(new AssignDeviceSubsystem(plcs, finance), Actor.User("erik"));
+        Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error SubsystemOfOtherSystem");
+        Assert.Equal(DeviceErrors.SubsystemOfOtherSystem, Assert.IsType<Error>(violation8).Code);
+    }
+
+    /// <summary>A device in no system joins the subsystem's system with it (D-68).</summary>
+    [Fact]
+    public async Task DeviceJoinsTheSubsystemsSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Production line 3"), Option.None, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var line = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSubsystem(line, Option.None, new SubsystemName("Monitoring"), Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSubsystem: {outcome2.Result}");
+        var monitoring = (Id<Subsystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("Cameras line 3"), DeviceType.Camera, Option.None, Option.None, new DeviceQuantity(2), Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterDevice: {outcome3.Result}");
+        var cameras = (Id<Device>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignDeviceSubsystem(cameras, monitoring), Actor.User("erik"));
+        var systemAssigned4 = Assert.Single(outcome4.Events.OfType<Device.SystemAssigned>());
+        Assert.Equal(line, systemAssigned4.System);
+    }
+
+    /// <summary>A device given to another system leaves its subsystem; a retired subsystem takes no device (D-68).</summary>
+    [Fact]
+    public async Task DeviceLeavesItsSubsystemWithItsSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Production line 3"), Option.None, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var line = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(Option.None, new SystemName("Building access"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var access = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSubsystem(line, Option.None, new SubsystemName("Control"), Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSubsystem: {outcome3.Result}");
+        var control = (Id<Subsystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("HMIs line 3"), DeviceType.Hmi, Option.None, Option.None, new DeviceQuantity(3), Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterDevice: {outcome4.Result}");
+        var hmis = (Id<Device>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AssignDeviceSubsystem(hmis, control), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AssignDeviceSubsystem: {outcome5.Result}");
+        var outcome6 = await test.When(new AssignDeviceSystem(hmis, access), Actor.User("erik"));
+        var subsystemAssigned6 = Assert.Single(outcome6.Events.OfType<Device.SubsystemAssigned>());
+    }
+
+    /// <summary>A retired subsystem takes no device (D-68).</summary>
+    [Fact]
+    public async Task RetiredSubsystemGetsNoDevice()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Production line 3"), Option.None, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var line = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSubsystem(line, Option.None, new SubsystemName("Old cell"), Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSubsystem: {outcome2.Result}");
+        var old = (Id<Subsystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireSubsystem(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireSubsystem: {outcome3.Result}");
+        var outcome4 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("PLCs cell 9"), DeviceType.Plc, Option.None, Option.None, new DeviceQuantity(1), Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterDevice: {outcome4.Result}");
+        var plcs = (Id<Device>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AssignDeviceSubsystem(plcs, old), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SubsystemNotActive");
+        Assert.Equal(DeviceErrors.SubsystemNotActive, Assert.IsType<Error>(violation5).Code);
+    }
 }
