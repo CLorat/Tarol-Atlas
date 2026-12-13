@@ -61,3 +61,12 @@ test('a scope statement', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Scope statement: ISMS Nordwind', level: 1 })).toBeVisible();
     await audit(page, 'scope statement');
 });
+
+test('the due list and a policy', async ({ page }) => {
+    await page.goto('/#/due');
+    await expect(page.getByRole('list', { name: 'Due' })).toBeVisible();
+    await audit(page, 'due');
+    await page.goto('/#/policies');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'policies');
+});

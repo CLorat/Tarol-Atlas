@@ -17,11 +17,13 @@ var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new Secu
     .UseInMemoryReadModels()
     .AddProjections(p => p.AddModules())
     // the history of every item, field by field (in memory like the store)
-    .AddAudit(a => a.Add<Organisation>().Add<Person>().Add<Site>().Add<Team>().Add<BusinessArea>().Add<BusinessProcess>().Add<Issue>().Add<InterestedParty>().Add<Requirement>().Add<Scope>())
+    .AddAudit(a => a.Add<Organisation>().Add<Person>().Add<Site>().Add<Team>().Add<BusinessArea>().Add<BusinessProcess>().Add<Issue>().Add<InterestedParty>().Add<Requirement>().Add<Scope>().Add<Policy>().Add<ManagementRole>())
     .UseInMemoryAudit()
     // one search box over the organisation: the model's searchable aggregates (AtlasSearch), in memory like the store
     .AddSearch(s => s.AddAtlas())
     .UseInMemorySearch()
+    // what is due (a policy past its review day): the model's findings, shown by the app as due, never as findings (D-13)
+    .AddFindings(f => f.Add(AtlasFindings.Rules))
     .AddSecurity(roles => { })
     .AddEndpoints();
 builder.Services.AddAtlasSignIn(builder.Environment, builder.Configuration);
@@ -42,6 +44,8 @@ app.MapOpenApi();
 app.MapModules();
 app.MapTarolMe("/api/me");
 app.MapTarolSearch("/api/search");
+// what is due, at /api/due (the app says "due", never "findings")
+app.MapTarolFindings("/api/due");
 // not in the OpenAPI document (a RequestDelegate endpoint): the app reads it untyped
 app.MapAudit("/api/history", "history");
 

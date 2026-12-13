@@ -14,8 +14,8 @@ deployed nowhere yet (D-8).
 | 1 | **Skeleton**: the model at the root, the generated backend, the host with sign-in and seed, the web app (ScreenApp, overview, search), CI; Organisation, sites, teams, people | done (#84) |
 | 2 | **Business domain (4.1)**: business areas (core / supporting / management, owner team, description), core first with their value-creating processes (D-6, D-9); internal and external issues (D-10); the process landscape | done (#85) |
 | 3 | **Interested parties (4.2)** and their requirements: source, reference, addressed by the ISMS, where they apply (D-11) | done (#86) |
-| 4 | **Scopes (4.3)** per management system, chosen from business areas and sites, with exclusions, interfaces and dependencies; the printable scope statement (D-12) | in review |
-| 5 | Policies and roles (5.2, 5.3); policies past review in a Due list; the plan for processes and assets, requirements, risk | planned |
+| 4 | **Scopes (4.3)** per management system, chosen from business areas and sites, with exclusions, interfaces and dependencies; the printable scope statement (D-12) | done (#87) |
+| 5 | **Policies and roles (5.2, 5.3)**; policies past review in the Due list (D-13); the plan for what comes next ([docs/plan.md](docs/plan.md)) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -70,6 +70,23 @@ deployed nowhere yet (D-8).
   undecided, interfaces, requirements taken in), a GDP scope's requirements, the print layout, the refusal to leave out an
   area in scope, axe on the statement.
 * Screenshots: scopes and the scope statement added.
+
+### Step 5, what it gives [verified]
+
+* The model: `Policy` and `ManagementRole` (`model/policy.tarol`) and the due rule `policy-review-due`; screens Policies (tabs in
+  force / drafts) and Roles in a new menu group *Leadership*; the **Due** page (`/api/due`). The seed adds 5 policies (the
+  information security policy due, one draft) and 5 roles (the data protection officer vacant).
+* `dotnet test --solution net/Atlas.slnx`: 36 tests, among them the due rule at fixed days (due the day after approval + 365,
+  not after a review, never for a draft). It fails once on purpose when the generated due day is moved by 30 days, and passes
+  restored.
+* `pnpm verify`: 16 unit tests; the rule "a role nobody fills" fails once on purpose. Main chunk 125 kB, framework 166 kB.
+* `pnpm e2e`: 33 tests; new: the overview's leadership figures and to-dos, the Due list, a role's holder and deputy, the refusal
+  to approve ahead, a recorded review ending what is due, axe on the Due list and the policies. The tests name the due policy
+  rather than count, so they hold when the seed's other policies fall due later.
+* Screenshots: due, policies and roles added.
+
+After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
+comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
 
 ## Kept from the first cycle
 

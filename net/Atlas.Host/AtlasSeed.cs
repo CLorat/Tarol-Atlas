@@ -11,7 +11,7 @@ namespace Atlas.Hosting;
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
 /// description, people, teams with their lead and members, sites with their owner team, business areas, their processes and
-/// the issues that touch them, the interested parties and their requirements, the scopes (taken over from legacy/v1's
+/// the issues that touch them, the interested parties and their requirements, the scopes, the policies and the roles (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
 /// </summary>
@@ -129,10 +129,11 @@ public static class AtlasSeed
         }
 
         // the scopes (D-12): what each covers, what it leaves out and why, what crosses its boundary
+        var scopes = new Dictionary<string, Id<Scope>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("scopes").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
-            var id = (Id<Scope>)await Create(new SetScope(TeamOf(x.GetProperty("owner").GetString()!, name), V(ScopeName.Create(name)),
+            var id = scopes[name] = (Id<Scope>)await Create(new SetScope(TeamOf(x.GetProperty("owner").GetString()!, name), V(ScopeName.Create(name)),
                 Enum.Parse<ManagementStandard>(x.GetProperty("standard").GetString()!),
                 Text(x, "statement", v => V(Description.Create(v)))), name);
             await Change(new SetScopeBoundary(id, Strings(x, "areas", v => AreaOf(v, name)), Strings(x, "sites", v => SiteOf(v, name))), name);
@@ -145,6 +146,33 @@ public static class AtlasSeed
             foreach (var e in Items(x, "interfaces"))
                 await Change(new AddScopeInterface(id, Enum.Parse<InterfaceKind>(e.GetProperty("kind").GetString()!),
                     V(Counterpart.Create(e.GetProperty("counterpart").GetString()!)), Text(e, "description", v => V(Description.Create(v)))), name);
+        }
+        Id<Scope> ScopeOf(string name, string where)
+            => scopes.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown scope {name}");
+
+        // leadership (D-13): policies, approved when the file gives a version and a day; roles, filled when it names someone
+        foreach (var x in root.GetProperty("policies").EnumerateArray())
+        {
+            var title = x.GetProperty("title").GetString()!;
+            var id = (Id<Policy>)await Create(new DraftPolicy(TeamOf(x.GetProperty("owner").GetString()!, title),
+                PersonOf(x.GetProperty("approver").GetString()!, title), V(PolicyTitle.Create(title)),
+                Text(x, "description", v => V(Description.Create(v))), Text(x, "document", v => V(Url.Create(v))),
+                V(ReviewDays.Create(x.GetProperty("review-days").GetInt32())),
+                Strings(x, "scopes", v => ScopeOf(v, title))), title);
+            if (Day(x, "approved-on") is { } approvedOn)
+                await Change(new ApprovePolicy(id, V(PolicyVersion.Create(x.GetProperty("version").GetString()!)), approvedOn), title);
+        }
+
+        foreach (var x in root.GetProperty("roles").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var id = (Id<ManagementRole>)await Create(new EstablishRole(V(RoleName.Create(name)),
+                V(RoleText.Create(x.GetProperty("responsibilities").GetString()!)), Text(x, "authorities", v => V(RoleText.Create(v))),
+                Strings(x, "scopes", v => ScopeOf(v, name))), name);
+            var person = Text(x, "person", v => PersonOf(v, name));
+            var team = Text(x, "team", v => TeamOf(v, name));
+            if (person.IsSome || team.IsSome)
+                await Change(new FillRole(id, person, team, Text(x, "deputy", v => PersonOf(v, name))), name);
         }
     }
 

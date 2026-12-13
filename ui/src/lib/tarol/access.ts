@@ -10,6 +10,9 @@ export const access = {
   addScopeInterface: {
     editor: "always"
   },
+  approvePolicy: {
+    editor: "always"
+  },
   businessAreaDetails: {
     viewer: "always",
     editor: "always"
@@ -47,6 +50,12 @@ export const access = {
   changePerson: {
     editor: "always"
   },
+  changePolicy: {
+    editor: "always"
+  },
+  changePolicyOwner: {
+    editor: "always"
+  },
   changeProcessOwner: {
     editor: "always"
   },
@@ -54,6 +63,9 @@ export const access = {
     editor: "always"
   },
   changeRequirementOwner: {
+    editor: "always"
+  },
+  changeRole: {
     editor: "always"
   },
   changeScope: {
@@ -89,13 +101,22 @@ export const access = {
   disbandTeam: {
     editor: "always"
   },
+  draftPolicy: {
+    editor: "always"
+  },
   establishBusinessArea: {
+    editor: "always"
+  },
+  establishRole: {
     editor: "always"
   },
   excludeArea: {
     editor: "always"
   },
   excludeSite: {
+    editor: "always"
+  },
+  fillRole: {
     editor: "always"
   },
   formTeam: {
@@ -114,6 +135,14 @@ export const access = {
     editor: "always"
   },
   issues: {
+    viewer: "always",
+    editor: "always"
+  },
+  managementRoleDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  managementRoles: {
     viewer: "always",
     editor: "always"
   },
@@ -136,6 +165,14 @@ export const access = {
     editor: "always"
   },
   personLeaves: {
+    editor: "always"
+  },
+  policies: {
+    viewer: "always",
+    editor: "always"
+  },
+  policyDetails: {
+    viewer: "always",
     editor: "always"
   },
   raiseIssue: {
@@ -185,10 +222,19 @@ export const access = {
   retireInterestedParty: {
     editor: "always"
   },
+  retirePolicy: {
+    editor: "always"
+  },
   retireProcess: {
     editor: "always"
   },
+  retireRole: {
+    editor: "always"
+  },
   reviewIssue: {
+    editor: "always"
+  },
+  reviewPolicy: {
     editor: "always"
   },
   scopeDetails: {
@@ -216,6 +262,10 @@ export const access = {
     editor: "always"
   },
   sites: {
+    viewer: "always",
+    editor: "always"
+  },
+  tarolFindings: {
     viewer: "always",
     editor: "always"
   },
