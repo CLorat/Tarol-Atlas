@@ -23,6 +23,7 @@ import type {
     SystemsRow,
     VendorId,
     VendorsRow,
+    TeamsRow,
 } from './api';
 
 const sys = (id: string) => id as SoftwareSystemId;
@@ -376,6 +377,19 @@ export const deviceConnection = (
     speed: null,
     redundant: false,
     ports: null,
+    state: 'Active',
+    ...more,
+});
+/** A team with no members (D-42). */
+export const team = (id: string, name: string = id, more: Partial<TeamsRow> = {}): TeamsRow => ({
+    id,
+    name,
+    mail: null,
+    chat: null,
+    phone: null,
+    onCall: null,
+    onCallSchedule: null,
+    members: [],
     state: 'Active',
     ...more,
 });
