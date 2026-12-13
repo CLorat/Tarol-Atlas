@@ -7,7 +7,9 @@ import { toCsv } from '@clorat/tarol-components';
 import type { Translate } from '@clorat/tarol-design';
 import type { ProtectionNeed, RecoveryObjective, SystemsRow } from './api';
 import { needRank, recoveryOrder, systemRows, type Snapshot, type SystemRow } from './landscape';
-import { campaignProgress } from './reviews';
+import { dueItems } from './due';
+import { campaignProgress, reviewDueRows } from './reviews';
+import { quarterOf, roadmapRows } from './roadmap';
 
 /** One fact at the top of a report. */
 export interface ReportFact {
@@ -311,6 +313,140 @@ export function campaignReport(s: Snapshot, t: Translate, campaignId: string, to
                     x.reviewStatus === 'Confirmed' ? (x.lastReviewedOn ?? '') : '',
                     x.reviewStatus === 'NotMine' ? (x.declineReason ?? '') : '',
                 ]),
+            },
+        ],
+        notes: [],
+    };
+}
+
+/** The quarter `n` quarters after `quarter` (`2027 Q1` + 1 → `2027 Q2`), in `quarterOf`'s notation. */
+export function quarterPlus(quarter: string, n: number): string {
+    const i = Number(quarter.slice(0, 4)) * 4 + Number(quarter.slice(6)) - 1 + n;
+    return `${String(Math.floor(i / 4))} Q${String((i % 4) + 1)}`;
+}
+
+/**
+ * The roadmap outlook (E-7): what is overdue, and what is planned for this quarter and the three after it: go-lives,
+ * sunsets, retirements, decommissions, ends of support and contract ends.
+ */
+export function roadmapReport(s: Snapshot, t: Translate, today: string): Report {
+    const rows = roadmapRows(s, today);
+    const first = quarterOf(today);
+    const last = quarterPlus(first, 3);
+    const overdue = rows.filter((r) => r.status === 'overdue').sort((a, b) => a.date.localeCompare(b.date));
+    const coming = rows
+        .filter((r) => r.status === 'planned' && r.quarter >= first && r.quarter <= last)
+        .sort((a, b) => a.date.localeCompare(b.date) || byText(a.subject, b.subject));
+    const kind = (k: string): string => t(`roadmap.kind.${k}`);
+    const count = (k: string): string => String(coming.filter((r) => r.kind === k).length);
+    const line = (r: (typeof rows)[number]): string[] => [r.date, kind(r.kind), r.subject, r.teams.join(', ')];
+    return {
+        key: 'roadmap',
+        title: t('report.roadmap.title'),
+        lead: t('report.roadmap.lead', { first, last }),
+        facts: [
+            { label: t('roadmap.status.overdue'), value: String(overdue.length) },
+            { label: t('report.roadmap.coming'), value: String(coming.length) },
+            { label: kind('goLive'), value: count('goLive') },
+            { label: kind('retire'), value: count('retire') },
+            { label: kind('endOfSupport'), value: count('endOfSupport') },
+        ],
+        tables: [
+            {
+                key: 'roadmap-overdue',
+                title: t('report.roadmap.overdue'),
+                headers: [t('report.date'), t('col.what'), t('report.subject'), t('col.teams')],
+                rows: overdue.map(line),
+            },
+            {
+                key: 'roadmap-coming',
+                title: t('report.roadmap.comingTable', { first, last }),
+                headers: [t('report.quarter'), t('report.date'), t('col.what'), t('report.subject'), t('col.teams')],
+                rows: coming.map((r) => [r.quarter, ...line(r)]),
+            },
+        ],
+        notes: [],
+    };
+}
+
+/** One open question of a team: what to do, about what, by when. */
+interface Question {
+    readonly team: string;
+    readonly kind: 'due' | 'review' | 'classify' | 'objectives' | 'overdue';
+    readonly what: string;
+    readonly when: string;
+}
+
+/**
+ * The open questions per owner team (D-50: to-dos, not warnings): what comes due within 90 days, systems waiting for or
+ * due a review, live systems without a data classification or recovery objectives, and lifecycle dates that passed (ends
+ * of support and contracts are already what comes due).
+ */
+export function questionsReport(s: Snapshot, t: Translate, today: string): Report {
+    const noTeam = t('report.noTeam');
+    const teamName = new Map(s.teams.map((x) => [x.id, x.name]));
+    const nameOf = (id: string | null): string => (id ? (teamName.get(id) ?? noTeam) : noTeam);
+    const questions: Question[] = [];
+    const each = (teams: readonly string[]): readonly string[] => (teams.length > 0 ? teams : [noTeam]);
+    for (const d of dueItems(s, today).filter((x) => x.days <= 90)) {
+        for (const team of each(d.owners))
+            questions.push({ team, kind: 'due', what: t(`due.kind.${d.kind}`, { what: d.what }), when: d.when });
+    }
+    for (const r of reviewDueRows(s, today).filter((x) => x.due === 'never' || x.due === 'overdue')) {
+        questions.push({ team: r.team || noTeam, kind: 'review', what: r.name, when: r.nextDue ?? '' });
+    }
+    for (const x of s.systems.filter((y) => y.state === 'Live')) {
+        if (x.dataClassification === null)
+            questions.push({ team: nameOf(x.team), kind: 'classify', what: x.name, when: '' });
+        if (x.recoveryTime === null || x.recoveryPoint === null)
+            questions.push({ team: nameOf(x.team), kind: 'objectives', what: x.name, when: '' });
+    }
+    // the lifecycle steps only: ends of support and contracts are already what comes due
+    const steps = new Set(['goLive', 'sunset', 'retire', 'componentEnds', 'hostEnds']);
+    for (const r of roadmapRows(s, today).filter((x) => x.status === 'overdue' && steps.has(x.kind))) {
+        for (const team of each(r.teams))
+            questions.push({
+                team,
+                kind: 'overdue',
+                what: `${t(`roadmap.kind.${r.kind}`)}: ${r.subject}`,
+                when: r.date,
+            });
+    }
+    const kinds: Question['kind'][] = ['due', 'review', 'classify', 'objectives', 'overdue'];
+    const teams = [...new Set(questions.map((q) => q.team))].sort(
+        (a, b) => Number(a === noTeam) - Number(b === noTeam) || byText(a, b),
+    );
+    const ordered = [...questions].sort(
+        (a, b) =>
+            byText(a.team, b.team) ||
+            kinds.indexOf(a.kind) - kinds.indexOf(b.kind) ||
+            (a.when || '9999').localeCompare(b.when || '9999') ||
+            byText(a.what, b.what),
+    );
+    return {
+        key: 'questions',
+        title: t('report.questions.title'),
+        lead: t('report.questions.lead'),
+        facts: [
+            { label: t('report.questions.open'), value: String(questions.length) },
+            { label: t('report.questions.teams'), value: String(teams.filter((x) => x !== noTeam).length) },
+        ],
+        tables: [
+            {
+                key: 'questions-by-team',
+                title: t('report.questions.byTeam'),
+                headers: [t('col.team'), ...kinds.map((k) => t(`report.questions.kind.${k}`))],
+                numeric: [1, 2, 3, 4, 5],
+                rows: teams.map((team) => [
+                    team,
+                    ...kinds.map((k) => String(questions.filter((q) => q.team === team && q.kind === k).length)),
+                ]),
+            },
+            {
+                key: 'questions-all',
+                title: t('report.questions.all'),
+                headers: [t('col.team'), t('report.questions.question'), t('col.what'), t('report.date')],
+                rows: ordered.map((q) => [q.team, t(`report.questions.kind.${q.kind}`), q.what, q.when]),
             },
         ],
         notes: [],

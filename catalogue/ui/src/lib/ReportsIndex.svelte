@@ -14,6 +14,8 @@
     const landscape = $derived([
         { href: '#/reports/protection', title: t('report.protection.title'), lead: t('report.protection.lead') },
         { href: '#/reports/continuity', title: t('report.continuity.title'), lead: t('report.continuity.lead') },
+        { href: '#/reports/roadmap', title: t('report.roadmap.title'), lead: t('report.roadmap.short') },
+        { href: '#/reports/questions', title: t('report.questions.title'), lead: t('report.questions.lead') },
     ]);
     const campaigns = $derived(
         [...snapshot.reviewCampaigns].sort(

@@ -52,3 +52,25 @@ test("a campaign's review result: each answer, who and why", async ({ page }) =>
     );
     await expect(table(page, 'Progress per owner team').getByRole('row', { name: /^Payments/ })).toBeVisible();
 });
+
+test('the roadmap outlook keeps to this quarter and the three after it', async ({ page }) => {
+    await page.goto('/#/reports');
+    await page.getByRole('link', { name: 'Roadmap outlook' }).click();
+    const coming = page.getByRole('table', { name: /^Planned from \d{4} Q\d to \d{4} Q\d$/ });
+    await expect(coming.locator('tbody tr').first()).toBeVisible();
+    const quarters = new Set(await coming.locator('tbody tr th').allTextContents());
+    expect(quarters.size).toBeGreaterThan(0);
+    expect(quarters.size).toBeLessThanOrEqual(4);
+    // the Document Archive's retirement (2026-11-30) has passed without it
+    await expect(table(page, 'Overdue').getByRole('row', { name: /Retirement Document Archive/ })).toBeVisible();
+});
+
+test('the open questions per team are to-dos, one line each', async ({ page }) => {
+    await page.goto('/#/reports/questions');
+    const all = table(page, 'Every open question');
+    await expect(
+        all.getByRole('row', { name: /^Payments Lifecycle date passed Retirement: Document Archive/ }),
+    ).toBeVisible();
+    await expect(all.getByRole('row', { name: /^Data & Analytics Review Reporting\b/ }).first()).toBeVisible();
+    await expect(table(page, 'Open questions per owner team').getByRole('row', { name: /^Payments/ })).toBeVisible();
+});

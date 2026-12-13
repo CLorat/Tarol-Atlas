@@ -18,6 +18,7 @@
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
     import { roadmapList, type RoadmapRow } from './lib/roadmap';
+    import type { ReportKind } from './lib/report-kind';
     import { reviewDueList } from './lib/reviews';
     import ScopeSystems from './lib/ScopeSystems.svelte';
     import NavIcon from './lib/NavIcon.svelte';
@@ -268,7 +269,7 @@
     {#await import('./lib/ReportsIndex.svelte') then { default: ReportsIndex }}<ReportsIndex snapshot={s} {t} />{/await}
 {/snippet}
 {#snippet reportsIndex()}{@render ready(reportsIndex_)}{/snippet}
-{#snippet reportPage(kind: 'protection' | 'continuity' | 'review', s: Snapshot, id: string)}
+{#snippet reportPage(kind: ReportKind, s: Snapshot, id: string)}
     {#await import('./lib/ReportPage.svelte') then { default: ReportPage }}<ReportPage
             {kind}
             {id}
@@ -281,6 +282,10 @@
 {#snippet protectionReportPage()}{@render ready(protectionReport_)}{/snippet}
 {#snippet continuityReport_(s: Snapshot)}{@render reportPage('continuity', s, '')}{/snippet}
 {#snippet continuityReportPage()}{@render ready(continuityReport_)}{/snippet}
+{#snippet roadmapReport_(s: Snapshot)}{@render reportPage('roadmap', s, '')}{/snippet}
+{#snippet roadmapReportPage()}{@render ready(roadmapReport_)}{/snippet}
+{#snippet questionsReport_(s: Snapshot)}{@render reportPage('questions', s, '')}{/snippet}
+{#snippet questionsReportPage()}{@render ready(questionsReport_)}{/snippet}
 {#snippet reviewReportPage(params: Readonly<Record<string, string>>)}
     {#snippet page(s: Snapshot)}{@render reportPage('review', s, params['id'] ?? '')}{/snippet}
     {@render ready(page)}
@@ -603,6 +608,8 @@
         '/reports': reportsIndex,
         '/reports/protection': protectionReportPage,
         '/reports/continuity': continuityReportPage,
+        '/reports/roadmap': roadmapReportPage,
+        '/reports/questions': questionsReportPage,
         '/reports/review/:id': reviewReportPage,
         '/stores': stores,
         '/exposed': exposed,

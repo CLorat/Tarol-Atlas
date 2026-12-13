@@ -5,11 +5,19 @@
 <script lang="ts">
     import type { Translate } from '@clorat/tarol-design';
     import type { Snapshot } from './landscape';
-    import { campaignReport, continuityReport, protectionReport, type Report } from './reports';
+    import type { ReportKind } from './report-kind';
+    import {
+        campaignReport,
+        continuityReport,
+        protectionReport,
+        questionsReport,
+        roadmapReport,
+        type Report,
+    } from './reports';
     import ReportView from './ReportView.svelte';
 
     interface Props {
-        kind: 'protection' | 'continuity' | 'review';
+        kind: ReportKind;
         /** A campaign's id, for `review`. */
         id?: string;
         snapshot: Snapshot;
@@ -18,13 +26,14 @@
     }
     const { kind, id = '', snapshot, today, t }: Props = $props();
 
-    const report: Report | null = $derived(
-        kind === 'protection'
-            ? protectionReport(snapshot, t)
-            : kind === 'continuity'
-              ? continuityReport(snapshot, t)
-              : campaignReport(snapshot, t, id, today),
-    );
+    const make: Record<ReportKind, () => Report | null> = {
+        protection: () => protectionReport(snapshot, t),
+        continuity: () => continuityReport(snapshot, t),
+        review: () => campaignReport(snapshot, t, id, today),
+        roadmap: () => roadmapReport(snapshot, t, today),
+        questions: () => questionsReport(snapshot, t, today),
+    };
+    const report = $derived(make[kind]());
 </script>
 
 {#if report}<ReportView {report} {today} {t} />{:else}<p>{t('report.empty')}</p>{/if}

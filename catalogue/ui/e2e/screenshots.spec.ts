@@ -193,6 +193,9 @@ test('reports: protection need and compliance, and a review result printed (E-13
     await expect(page.locator('table').first()).toBeVisible();
     await page.emulateMedia({ media: 'print' });
     await page.screenshot({ path: join(out, 'report-review-print.png'), fullPage: true });
+    await page.goto('/#/reports/questions');
+    await expect(page.locator('table').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'report-questions.png'), fullPage: true });
     await page.emulateMedia({ media: 'screen' });
 });
 
