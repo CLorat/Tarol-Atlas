@@ -16,7 +16,7 @@ deployed nowhere yet (D-8; the image exists since D-15, unpublished).
 | 3 | **Interested parties (4.2)** and their requirements: source, reference, addressed by the ISMS, where they apply (D-11) | done (#86) |
 | 4 | **Scopes (4.3)** per management system, chosen from business areas and sites, with exclusions, interfaces and dependencies; the printable scope statement (D-12) | done (#87) |
 | 5 | **Policies and roles (5.2, 5.3)**; policies past review in the Due list (D-13); the plan for what comes next ([docs/plan.md](docs/plan.md)) | done (#88) |
-| 5′ | **The owner's correction**: integrated scopes, standards as requirements, policies and roles linked to requirements (D-14) | #89 |
+| 5′ | **The owner's correction**: integrated scopes, standards as requirements, policies and roles linked to requirements (D-14) | done (#89) |
 | 5b | **Persistence**: PostgreSQL when configured, the container image, the seed into an empty store only (D-15) | in review |
 
 ### Step 1, what it gives [verified]
