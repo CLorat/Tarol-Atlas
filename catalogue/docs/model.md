@@ -816,7 +816,8 @@ as members"; P-1, P-2: owners and operations first). The questions: "who owns th
   until their members are set again (the lists show active members only).
 * **Personal data:** a person's mail and phone are work contact data the catalogue exists to show; they are not marked
   `pii` (which would seal them per subject and keep them out of the lists and the contact cards). Deleting a person who has
-  left is not possible yet (no deletion in the model; `retention` would delete the whole stream after a period).
+  left is not possible yet: the model's `retention` counts from the last event in any state, so it would delete active people
+  too (upstream Tarol-Language 16); people who have left stay, frozen.
 Tests: `TeamFormedWithMembers`, `TeamNameIsUniqueUntilDisbanded`, `TeamKeptWhileItOwnsSystems`, `PersonWhoLeftIsFrozen`;
 the guard, both frozen states and the name's release failed them once when reversed or removed **[verified]**. The seed has
 six teams (Platform, Network, Payments, CRM, Data & Analytics, Security) with fourteen people, two to three each; four sign
@@ -861,8 +862,8 @@ member rule, the list cell and the detail field each failed their test once when
 
 **D-45 My landscape is the start page; the signed-in person is found by their login, mail or name** (owner, 2026-12-13,
 ADR-006 E-10, P-1, P-2). No model change.
-* **Who is signed in:** the host says it (`GET /api/me`: the subject `sub`, and a name or mail where the identity provider
-  gives them). The app finds the first active person whose login at their identity provider (D-42) is the subject, else whose
+* **Who is signed in:** the host says it (`GET /api/me`). Tarol-Net's `/me` gives the subject `sub` only, no name or mail
+  (upstream Tarol-Net 11); the app reads both should they arrive. The app finds the first active person whose login at their identity provider (D-42) is the subject, else whose
   mail is the subject or the signed-in mail, else whose name is the subject or the signed-in name, case ignored
   (`me.ts`, `personFor`). The development sign-in's subject is `dev` (`Catalogue:Dev:User`), which matches nobody in the
   seed: the page says so and asks whose landscape to show; setting `Catalogue:Dev:User` (or the Staging test user) to a
