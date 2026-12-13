@@ -44,7 +44,8 @@ test('a file is mapped by its headers and previewed line by line: new, changed, 
     await expect(row(page, 'Ticketing')).toContainText('New');
     await expect(row(page, 'Billing')).toContainText('Error');
     await expect(row(page, 'Billing')).toContainText('Owner team: no "Nobody" in the landscape');
-    await expect(page.getByText('Nothing has been written: this is a preview.')).toBeVisible();
+    // only the new and changed lines are applied
+    await expect(page.getByRole('button', { name: 'Apply 2 lines' })).toBeEnabled();
     // the menu has it in the Landscape group
     await expect(page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Import' })).toBeVisible();
 });
@@ -58,4 +59,31 @@ test('a column mapped otherwise plans again; the status filter keeps the lines w
     await expect(page.locator('#import-summary')).toContainText('2 with errors');
     await choose(page, 'Status', 'Error');
     await expect(rows(page)).toHaveCount(2);
+});
+
+// Applying (D-71) changes the seeded store for the tests after it: only phones of two people no other test looks at.
+test('an editor applies the changed lines; each says so, and the file then reads as unchanged', async ({ page }) => {
+    await page.goto('/#/import');
+    await page.getByLabel('The file holds').selectOption({ label: 'People' });
+    await page
+        .getByLabel('Or paste the file here')
+        .fill('name,phone\nNoah Becker,+49 69 1234-571\nDavid Schulz,+49 89 5550-142\nNobody,12\n');
+    // the person "Nobody" is new but has a phone too short for the rules: an error, left out
+    await expect(row(page, 'Nobody')).toContainText('Error');
+    await page.getByRole('button', { name: 'Apply 2 lines' }).click();
+    await expect(page.getByRole('status')).toHaveText('2 lines applied.');
+    await expect(row(page, 'Noah Becker')).toContainText('Applied');
+    // the landscape is read again: the same file changes nothing now
+    await expect(row(page, 'Noah Becker')).toContainText('Unchanged');
+    await expect(page.getByRole('button', { name: 'Apply 0 lines' })).toBeDisabled();
+    await page.goto('/#/people');
+    await expect(page.locator('tbody tr').filter({ hasText: 'Noah Becker' })).toContainText('+49 69 1234-571');
+});
+
+test('a viewer sees the preview but cannot apply it', async ({ page }) => {
+    await page.setExtraHTTPHeaders({ 'X-Dev-Roles': 'viewer' });
+    await upload(page);
+    await expect(page.locator('#import-summary')).toContainText('1 new');
+    await expect(page.getByRole('button', { name: /^Apply/ })).toHaveCount(0);
+    await expect(page.getByText('Applying an import needs the editor role.')).toBeVisible();
 });

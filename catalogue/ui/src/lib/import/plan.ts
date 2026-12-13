@@ -373,6 +373,15 @@ const same = (a: Value, b: Value): boolean =>
         ? a === b
         : a.length === b.length && a.every((x, i) => x === b[i]);
 
+/** How {@link planImport} shows values and what it knows beyond the snapshot. */
+export interface PlanOptions {
+    /** A value as the preview shows it (a choice by its label, an item by its name). */
+    readonly show?: (field: ImportField, value: Value) => string;
+    /** The matched items' descriptions, read from their details (the lists carry none): a description is compared with
+     * them; one not read yet counts as a change, from "?". */
+    readonly descriptions?: ReadonlyMap<string, string | null>;
+}
+
 /**
  * Plans a file for one kind. `mapping` names each field's column (`null`: not in the file). Each line is matched to an item
  * in use by its name (a component by its system and name, case ignored); an empty cell keeps the item's value (D-70); a
@@ -384,9 +393,12 @@ export function planImport(
     table: Table,
     mapping: Readonly<Record<string, number | null>>,
     s: Snapshot,
-    show: (field: ImportField, value: Value) => string = (_, v) =>
-        v === null || typeof v === 'string' ? (v ?? '') : v.join(', '),
+    options: PlanOptions = {},
 ): Plan {
+    const show =
+        options.show ??
+        ((_: ImportField, v: Value) => (v === null || typeof v === 'string' ? (v ?? '') : v.join(', ')));
+    const descriptions = options.descriptions ?? new Map<string, string | null>();
     const def = kinds[kind];
     const existing = new Map(def.existing(s).map((e) => [e.key, e]));
     const seen = new Set<string>();
@@ -433,8 +445,14 @@ export function planImport(
             for (const f of def.fields) {
                 const to = values[f.key];
                 // the naming fields matched it (case ignored): they are not changes
-                if (to === undefined || f.need === 'always' || !(f.key in match.current)) continue;
-                const from = match.current[f.key] ?? null;
+                if (to === undefined || f.need === 'always') continue;
+                const known = f.key === 'description' ? descriptions.has(match.id) : f.key in match.current;
+                if (f.key === 'description' && !known) {
+                    changes.push({ field: f.key, from: '?', to: show(f, to) });
+                    continue;
+                }
+                if (!known) continue;
+                const from = (f.key === 'description' ? descriptions.get(match.id) : match.current[f.key]) ?? null;
                 if (!same(from, to)) changes.push({ field: f.key, from: show(f, from), to: show(f, to) });
             }
         }
