@@ -146,3 +146,11 @@ test('the retention page and the retentions list (D-37)', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'retentions');
 });
+
+test('what is affected', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'app-fra1-01', exact: true }).click();
+    await page.getByRole('link', { name: 'What is affected?' }).click();
+    await expect(page.locator('table.affected tbody tr').first()).toBeVisible();
+    await audit(page, 'impact');
+});
