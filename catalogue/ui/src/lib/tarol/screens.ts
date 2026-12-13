@@ -1018,6 +1018,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetSiteConnectionDevices",
+        request: "setSiteConnectionDevices",
+        label: "command.SetSiteConnectionDevices",
+        aggregate: "SiteConnection",
+        kind: "change"
+      },
+      {
         operation: "EndSiteConnection",
         request: "endSiteConnection",
         label: "command.EndSiteConnection",
@@ -1170,10 +1177,177 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetClientNetworkGatewayDevice",
+        request: "setClientNetworkGatewayDevice",
+        label: "command.SetClientNetworkGatewayDevice",
+        aggregate: "ClientNetwork",
+        kind: "change"
+      },
+      {
         operation: "RetireClientNetwork",
         request: "retireClientNetwork",
         label: "command.RetireClientNetwork",
         aggregate: "ClientNetwork",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    }
+  },
+  {
+    name: "NetworkDevicesScreen",
+    context: "Landscape",
+    route: "/network-devices",
+    title: "screen.NetworkDevicesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "NetworkDevices",
+        request: "networkDevices",
+        aggregate: "NetworkDevice",
+        route: "/network-devices",
+        tabs: [
+          {
+            key: "firewalls",
+            label: "tab.NetworkDevicesScreen.firewalls",
+            query: {
+              kind: "Firewall"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "NetworkDeviceDetails",
+        request: "networkDeviceDetails",
+        aggregate: "NetworkDevice",
+        route: "/network-devices/:id"
+      },
+      {
+        kind: "list",
+        operation: "HaGroups",
+        request: "haGroups",
+        aggregate: "HaGroup",
+        route: "/network-devices/ha-groups"
+      },
+      {
+        kind: "view",
+        operation: "HaGroupDetails",
+        request: "haGroupDetails",
+        aggregate: "HaGroup",
+        route: "/network-devices/ha-group-details/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RegisterNetworkDevice",
+        request: "registerNetworkDevice",
+        label: "command.RegisterNetworkDevice",
+        aggregate: "NetworkDevice",
+        kind: "create"
+      },
+      {
+        operation: "RenameNetworkDevice",
+        request: "renameNetworkDevice",
+        label: "command.RenameNetworkDevice",
+        aggregate: "NetworkDevice",
+        kind: "change"
+      },
+      {
+        operation: "ChangeNetworkDevice",
+        request: "changeNetworkDevice",
+        label: "command.ChangeNetworkDevice",
+        aggregate: "NetworkDevice",
+        kind: "change"
+      },
+      {
+        operation: "AssignDeviceSite",
+        request: "assignDeviceSite",
+        label: "command.AssignDeviceSite",
+        aggregate: "NetworkDevice",
+        kind: "change"
+      },
+      {
+        operation: "AssignDeviceManagementSegment",
+        request: "assignDeviceManagementSegment",
+        label: "command.AssignDeviceManagementSegment",
+        aggregate: "NetworkDevice",
+        kind: "change"
+      },
+      {
+        operation: "AssignDevicePatchWindow",
+        request: "assignDevicePatchWindow",
+        label: "command.AssignDevicePatchWindow",
+        aggregate: "NetworkDevice",
+        kind: "change"
+      },
+      {
+        operation: "SetDeviceSupport",
+        request: "setDeviceSupport",
+        label: "command.SetDeviceSupport",
+        aggregate: "NetworkDevice",
+        kind: "change"
+      },
+      {
+        operation: "JoinHaGroup",
+        request: "joinHaGroup",
+        label: "command.JoinHaGroup",
+        aggregate: "NetworkDevice",
+        kind: "change"
+      },
+      {
+        operation: "LeaveHaGroup",
+        request: "leaveHaGroup",
+        label: "command.LeaveHaGroup",
+        aggregate: "NetworkDevice",
+        kind: "change"
+      },
+      {
+        operation: "SetFirewallSegments",
+        request: "setFirewallSegments",
+        label: "command.SetFirewallSegments",
+        aggregate: "NetworkDevice",
+        kind: "change"
+      },
+      {
+        operation: "DecommissionNetworkDevice",
+        request: "decommissionNetworkDevice",
+        label: "command.DecommissionNetworkDevice",
+        aggregate: "NetworkDevice",
+        kind: "change"
+      },
+      {
+        operation: "FormHaGroup",
+        request: "formHaGroup",
+        label: "command.FormHaGroup",
+        aggregate: "HaGroup",
+        kind: "create"
+      },
+      {
+        operation: "RenameHaGroup",
+        request: "renameHaGroup",
+        label: "command.RenameHaGroup",
+        aggregate: "HaGroup",
+        kind: "change"
+      },
+      {
+        operation: "ChangeHaGroup",
+        request: "changeHaGroup",
+        label: "command.ChangeHaGroup",
+        aggregate: "HaGroup",
+        kind: "change"
+      },
+      {
+        operation: "DissolveHaGroup",
+        request: "dissolveHaGroup",
+        label: "command.DissolveHaGroup",
+        aggregate: "HaGroup",
         kind: "change"
       }
     ],
@@ -1481,6 +1655,7 @@ export const reads = {
     aggregate: "ClientNetwork",
     title: "name",
     references: {
+      gatewayDevice: "NetworkDevice",
       identityProvider: "IdentityProvider",
       provider: "Vendor",
       reachesSegments: "Segment",
@@ -1509,9 +1684,12 @@ export const reads = {
       "providerName",
       "clients",
       "owner",
+      "gatewayDevice",
+      "gatewayDeviceName",
       "state"
     ],
     references: {
+      gatewayDevice: "NetworkDevice",
       identityProvider: "IdentityProvider",
       provider: "Vendor",
       reachesSegments: "Segment",
@@ -1520,6 +1698,7 @@ export const reads = {
       site: "Site"
     },
     copies: {
+      gatewayDeviceName: "gatewayDevice",
       identityProviderName: "identityProvider",
       providerName: "provider",
       segmentName: "segment",
@@ -1647,6 +1826,29 @@ export const reads = {
       "name",
       "category",
       "majors"
+    ]
+  },
+  haGroupDetails: {
+    kind: "view",
+    aggregate: "HaGroup",
+    title: "name",
+    related: [
+      {
+        request: "networkDevices",
+        column: "haGroup",
+        label: "related.HaGroupDetails.NetworkDevices"
+      }
+    ]
+  },
+  haGroups: {
+    kind: "list",
+    aggregate: "HaGroup",
+    columns: [
+      "name",
+      "mode",
+      "owner",
+      "state",
+      "members"
     ]
   },
   hostDetails: {
@@ -1878,6 +2080,85 @@ export const reads = {
       "hosts"
     ]
   },
+  networkDeviceDetails: {
+    kind: "view",
+    aggregate: "NetworkDevice",
+    title: "name",
+    references: {
+      haGroup: "HaGroup",
+      managementSegment: "Segment",
+      operatingSystem: "Framework",
+      patchWindow: "MaintenanceWindow",
+      separates: "Segment",
+      site: "Site",
+      supportBy: "Vendor",
+      vendor: "Vendor"
+    },
+    related: [
+      {
+        request: "siteConnections",
+        column: "siteDevice",
+        label: "related.NetworkDeviceDetails.SiteConnections.siteDevice"
+      },
+      {
+        request: "siteConnections",
+        column: "peerDevice",
+        label: "related.NetworkDeviceDetails.SiteConnections.peerDevice"
+      },
+      {
+        request: "clientNetworks",
+        column: "gatewayDevice",
+        label: "related.NetworkDeviceDetails.ClientNetworks"
+      }
+    ]
+  },
+  networkDevices: {
+    kind: "list",
+    aggregate: "NetworkDevice",
+    columns: [
+      "name",
+      "kind",
+      "vendor",
+      "vendorName",
+      "product",
+      "operatingSystem",
+      "operatingSystemName",
+      "osVersion",
+      "owner",
+      "site",
+      "siteName",
+      "managementSegment",
+      "managementSegmentName",
+      "patchWindow",
+      "patchWindowName",
+      "supportBy",
+      "supportName",
+      "haGroup",
+      "haGroupName",
+      "haRole",
+      "separates",
+      "state"
+    ],
+    references: {
+      haGroup: "HaGroup",
+      managementSegment: "Segment",
+      operatingSystem: "Framework",
+      patchWindow: "MaintenanceWindow",
+      separates: "Segment",
+      site: "Site",
+      supportBy: "Vendor",
+      vendor: "Vendor"
+    },
+    copies: {
+      haGroupName: "haGroup",
+      managementSegmentName: "managementSegment",
+      operatingSystemName: "operatingSystem",
+      patchWindowName: "patchWindow",
+      siteName: "site",
+      supportName: "supportBy",
+      vendorName: "vendor"
+    }
+  },
   regimeDetails: {
     kind: "view",
     aggregate: "ComplianceRegime",
@@ -2007,8 +2288,10 @@ export const reads = {
     title: "name",
     references: {
       peer: "Site",
+      peerDevice: "NetworkDevice",
       provider: "Vendor",
-      site: "Site"
+      site: "Site",
+      siteDevice: "NetworkDevice"
     }
   },
   siteConnections: {
@@ -2027,16 +2310,24 @@ export const reads = {
       "redundant",
       "contractId",
       "contractEnds",
+      "siteDevice",
+      "siteDeviceName",
+      "peerDevice",
+      "peerDeviceName",
       "state"
     ],
     references: {
       peer: "Site",
+      peerDevice: "NetworkDevice",
       provider: "Vendor",
-      site: "Site"
+      site: "Site",
+      siteDevice: "NetworkDevice"
     },
     copies: {
+      peerDeviceName: "peerDevice",
       peerName: "peer",
       providerName: "provider",
+      siteDeviceName: "siteDevice",
       siteName: "site"
     }
   },
@@ -2221,6 +2512,10 @@ export const pickers = {
     list: "frameworks",
     label: "name"
   },
+  HaGroup: {
+    list: "haGroups",
+    label: "name"
+  },
   Host: {
     list: "hosts",
     label: "name"
@@ -2239,6 +2534,10 @@ export const pickers = {
   },
   MaintenanceWindow: {
     list: "maintenanceWindows",
+    label: "name"
+  },
+  NetworkDevice: {
+    list: "networkDevices",
     label: "name"
   },
   Segment: {
@@ -2296,6 +2595,9 @@ export const hints = {
   changeClientNetwork: {
     description: "multiline"
   },
+  changeHaGroup: {
+    description: "multiline"
+  },
   changeHost: {
     description: "multiline"
   },
@@ -2306,6 +2608,9 @@ export const hints = {
     description: "multiline"
   },
   changeMaintenanceWindow: {
+    description: "multiline"
+  },
+  changeNetworkDevice: {
     description: "multiline"
   },
   changeRegime: {
@@ -2332,6 +2637,9 @@ export const hints = {
   describeSystem: {
     description: "multiline"
   },
+  formHaGroup: {
+    description: "multiline"
+  },
   openSite: {
     description: "multiline"
   },
@@ -2342,6 +2650,9 @@ export const hints = {
     description: "multiline"
   },
   registerIdentityProvider: {
+    description: "multiline"
+  },
+  registerNetworkDevice: {
     description: "multiline"
   },
   registerRegime: {
@@ -2366,6 +2677,9 @@ export const errorFields = {
   createAccount: {
     "Account.NameTaken": "name"
   },
+  formHaGroup: {
+    "HaGroup.NameTaken": "name"
+  },
   openSite: {
     "Site.NameTaken": "name"
   },
@@ -2380,6 +2694,9 @@ export const errorFields = {
   },
   registerIdentityProvider: {
     "IdentityProvider.NameTaken": "name"
+  },
+  registerNetworkDevice: {
+    "NetworkDevice.NameTaken": "name"
   },
   registerRegime: {
     "ComplianceRegime.NameTaken": "name"
@@ -2396,6 +2713,9 @@ export const errorFields = {
   renameFramework: {
     "Framework.NameTaken": "name"
   },
+  renameHaGroup: {
+    "HaGroup.NameTaken": "name"
+  },
   renameHost: {
     "Host.NameTaken": "name"
   },
@@ -2404,6 +2724,9 @@ export const errorFields = {
   },
   renameMaintenanceWindow: {
     "MaintenanceWindow.NameTaken": "name"
+  },
+  renameNetworkDevice: {
+    "NetworkDevice.NameTaken": "name"
   },
   renameRegime: {
     "ComplianceRegime.NameTaken": "name"
@@ -2436,10 +2759,12 @@ export const search: Readonly<Record<string, string>> = {
   compliance_regime: "ComplianceRegime",
   component: "Component",
   framework: "Framework",
+  ha_group: "HaGroup",
   host: "Host",
   identity_provider: "IdentityProvider",
   interface: "Interface",
   maintenance_window: "MaintenanceWindow",
+  network_device: "NetworkDevice",
   segment: "Segment",
   site: "Site",
   site_connection: "SiteConnection",
