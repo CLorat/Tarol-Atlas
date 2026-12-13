@@ -11,6 +11,7 @@
         filterChoices,
         formatQuery,
         getScreenContext,
+        listRows,
         ListQuery,
         ListScreen,
         type ChosenValue,
@@ -19,8 +20,11 @@
     } from '@clorat/tarol-components';
     import { getMessages } from '@clorat/tarol-design';
     import { untrack } from 'svelte';
+    import { SvelteSet } from 'svelte/reactivity';
     import type { Snapshot } from './landscape';
     import type { ListDefinition } from './lists';
+    import BulkEdit from './BulkEdit.svelte';
+    import { commandLabel } from './commands';
     import RowFix from './RowFix.svelte';
     import SavedViews from './SavedViews.svelte';
     import ImpactLink from './impact/ImpactLink.svelte';
@@ -38,6 +42,10 @@
     const ctx = getScreenContext();
     const t = getMessages();
     const { title, columns, sort: initialSort, rowKey } = $derived(definition);
+    // a list with bulk commands can select rows (D-53): "Select rows" puts a checkbox in its first column's cells; the
+    // columns and the CSV stay as they are, and the list reads as before until someone selects
+    let selecting = $state(false);
+    const selectKey = $derived(definition.bulk && selecting ? columns[0]?.key : undefined);
     // every filter takes several values (ADR-005 §4 item 1): OR within a filter, AND across
     const filters = $derived(definition.filters.map((f) => ({ ...f, multiple: true })));
     const tabs = $derived(
@@ -64,6 +72,20 @@
     const sortKey = $derived(sort ?? initialSort);
     const sortDirection = $derived(direction ?? byKey.get(initialSort)?.sortFirst ?? 'ascending');
     const current: ListState = $derived({ chosen, search: search ?? '', sort, direction, tab });
+
+    // the rows selected for a bulk command (D-53), by key; "Select all shown" takes the rows the list shows now
+    const selected = new SvelteSet<string>();
+    const shown = (): T[] => listRows(rows, columns, filters, current, tabs);
+    const selectedRows = $derived(rows.filter((r) => selected.has(rowKey(r))));
+    const rowName = (r: T): string => columns[0]?.text(r) ?? rowKey(r);
+    function toggle(row: T, on: boolean): void {
+        if (on) selected.add(rowKey(row));
+        else selected.delete(rowKey(row));
+    }
+    function selectShown(): void {
+        selected.clear();
+        for (const r of shown()) selected.add(rowKey(r));
+    }
 
     // the URL follows the state without a history entry per keystroke; ScreenApp's route (the hash) stays
     $effect(() => {
@@ -102,6 +124,35 @@
         </a>
     {/if}
 </div>
+{#if definition.bulk}
+    <div class="selection">
+        <button
+            type="button"
+            class="link"
+            aria-pressed={selecting}
+            onclick={() => {
+                selecting = !selecting;
+                if (!selecting) selected.clear();
+            }}
+        >
+            {selecting ? t('bulk.done') : t('bulk.start')}
+        </button>
+        {#if selecting}
+            <button type="button" class="link" onclick={selectShown}>{t('bulk.selectShown')}</button>
+        {/if}
+    </div>
+    {#if selecting && selected.size > 0}
+        <BulkEdit
+            selected={selectedRows}
+            actions={definition.bulk}
+            {snapshot}
+            name={rowName}
+            onclear={() => {
+                selected.clear();
+            }}
+        />
+    {/if}
+{/if}
 <ListScreen
     {title}
     {rows}
@@ -119,6 +170,16 @@
 >
     {#snippet cell(row: T, column: Column)}
         {@const c = byKey.get(column.key)}
+        {#if selectKey !== undefined && column.key === selectKey}
+            <input
+                type="checkbox"
+                aria-label={t('bulk.selectRow', { item: rowName(row) })}
+                checked={selected.has(rowKey(row))}
+                onchange={(e) => {
+                    toggle(row, e.currentTarget.checked);
+                }}
+            />
+        {/if}
         {@const fix = definition.fix?.column === column.key ? definition.fix.of(row) : undefined}
         {#if fix}
             <RowFix fix={fix.fix} label={fix.label} item={fix.item} />
@@ -130,6 +191,11 @@
                 <a class:wrap={c.wrap} {href}>{c.text(row)}</a>
             {:else}
                 <span class:wrap={c.wrap}>{c.text(row)}</span>
+            {/if}
+            <!-- a change in place (D-53): the command that sets this value, the model's form for this row -->
+            {@const edit = c.edit?.(row)}
+            {#if edit}
+                <RowFix fix={edit} label={commandLabel(edit.command)} item={rowName(row)} compact />
             {/if}
         {/if}
     {/snippet}
@@ -152,6 +218,20 @@
     }
     .to-impact + .to-map {
         margin-inline-start: 0;
+    }
+    .selection {
+        display: flex;
+        gap: var(--t-space-4);
+        margin-block: var(--t-space-2);
+    }
+    .link {
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--t-color-link, var(--t-color-primary));
+        text-decoration: underline;
+        cursor: pointer;
+        font: inherit;
     }
     .to-map {
         margin-inline-start: auto;

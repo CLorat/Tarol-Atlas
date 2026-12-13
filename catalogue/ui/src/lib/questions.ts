@@ -5,6 +5,9 @@
 import type { ProtectionNeed } from './api';
 import { componentRows, needRank, type Snapshot } from './landscape';
 import { retentionRows } from './retention';
+import type { RowFix } from './table';
+
+export type { RowFix } from './table';
 
 /** The questions, in the order the overview names them. */
 export const questions = [
@@ -18,14 +21,6 @@ export const questions = [
     'unsupportedMajor',
 ] as const;
 export type Question = (typeof questions)[number];
-
-/** A command that answers a line in place: its request name, the aggregate's id, inputs the row fills, a view to start from. */
-export interface RowFix {
-    readonly command: string;
-    readonly ids?: Readonly<Record<string, string>>;
-    readonly fixed?: Readonly<Record<string, unknown>>;
-    readonly from?: Readonly<Record<string, unknown>>;
-}
 
 export interface QuestionRow {
     /** `<question>:<item id>`. */

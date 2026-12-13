@@ -15,6 +15,8 @@
     import { systemContext, type Connection } from './map/context';
     import SystemContext from './map/SystemContext.svelte';
     import { periodText, retentionRows } from './retention';
+    import { commandLabel } from './commands';
+    import RowFix from './RowFix.svelte';
     import { componentRows, needRank, type HeldData, type Need, type Objective, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
     import { noSignIn, systemSignIns } from './identity';
@@ -134,12 +136,29 @@
         {#snippet meta(d: SystemDetails)}
             <span class="state state-{d.state}">{t(`state.SoftwareSystem.${d.state}`)}</span>
             <span class="sep environment">{t('col.environment')}: {t(`enum.EnvironmentKind.${d.environment}`)}</span>
-            {#if d.team}<span class="sep">
-                    {t('detail.owner')}:
-                    <a href="#/teams/{d.team}">
+            <!-- changed in place (D-53): the model's form of the command that sets it, for this system -->
+            {#if d.state !== 'Retired'}<RowFix
+                    fix={{
+                        command: 'changeSystemEnvironment',
+                        ids: { softwareSystem: id },
+                        from: { environment: d.environment },
+                    }}
+                    label={commandLabel('changeSystemEnvironment')}
+                    item={d.name}
+                    compact
+                />{/if}
+            <span class="sep owner">
+                {t('detail.owner')}:
+                {#if d.team}<a href="#/teams/{d.team}">
                         {snapshot.teams.find((x) => x.id === d.team)?.name ?? row?.teamName ?? ''}
-                    </a>
-                </span>{/if}
+                    </a>{:else}{t('team.none')}{/if}
+            </span>
+            {#if d.state !== 'Retired'}<RowFix
+                    fix={{ command: 'changeSystemOwner', ids: { softwareSystem: id }, from: { team: d.team } }}
+                    label={commandLabel('changeSystemOwner')}
+                    item={d.name}
+                    compact
+                />{/if}
         {/snippet}
         {#snippet actions()}
             <ImpactLink starts={[{ kind: 'system', id }]} />
@@ -159,7 +178,21 @@
                 <dd class="need-{d.availability}">{need(d.availability)}</dd>
             </dl>
 
-            <h2>{t('detail.recovery')}</h2>
+            <h2 class="with-edit">{t('detail.recovery')}</h2>
+            {#if d.state !== 'Retired'}<RowFix
+                    fix={{
+                        command: 'setSystemRecoveryObjectives',
+                        ids: { softwareSystem: id },
+                        from: {
+                            recoveryTime: d.recoveryTime,
+                            recoveryPoint: d.recoveryPoint,
+                            recoveryReason: d.recoveryReason,
+                        },
+                    }}
+                    label={commandLabel('setSystemRecoveryObjectives')}
+                    item={d.name}
+                    compact
+                />{/if}
             <dl class="cia">
                 <dt>{t('field.SoftwareSystem.recoveryTime')}</dt>
                 <dd>{objective(d.recoveryTime)}</dd>
@@ -380,6 +413,9 @@
 {/if}
 
 <style>
+    .with-edit {
+        display: inline-block;
+    }
     h2 {
         font-size: var(--t-text-lg);
         margin-block: var(--t-space-5) var(--t-space-2);

@@ -1,7 +1,7 @@
 // The lists: columns, filters and default sort over the derived rows (landscape.ts) and the links as the server lists them.
 import type { Translate } from '@clorat/tarol-design';
-import { humanize, text } from '@clorat/tarol-components';
-import { en as modelTexts } from './tarol/messages';
+import { commandLabel } from './commands';
+import type { BulkAction } from './bulk';
 import {
     componentRows,
     dataOrder,
@@ -23,6 +23,11 @@ import {
     type SystemRow,
 } from './landscape';
 import type {
+    ComponentId,
+    HostId,
+    MaintenanceWindowId,
+    SoftwareSystemId,
+    TeamId,
     DataCategory,
     DataClassification,
     EnvironmentKind,
@@ -99,6 +104,8 @@ export interface ListDefinition<T> {
     readonly read?: string;
     /** The systems a row stands on, for "Show on map"; absent: the list has no place on the system map. */
     readonly systemsOf?: (row: T) => readonly string[];
+    /** Commands for the selected rows (bulk edit, D-53); absent: the list has no selection. */
+    readonly bulk?: readonly BulkAction<T>[];
     /** A column whose cell runs a command for its row (a fix in place, D-52): the command, its label, the row's item. */
     readonly fix?: {
         readonly column: string;
@@ -438,6 +445,35 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         title: t('list.systems'),
         read: 'systems',
         systemsOf: (r) => [r.id],
+        // bulk edit (D-53): set the owner team or the environment of the selected systems
+        bulk: [
+            {
+                command: 'changeSystemOwner',
+                input: t('col.team'),
+                options: (s) => [
+                    { value: '', label: t('team.none') },
+                    ...s.teams
+                        .filter((x) => x.state === 'Active')
+                        .map((x) => ({ value: x.id, label: x.name }))
+                        .sort((a, b) => a.label.localeCompare(b.label, 'en')),
+                ],
+                run: (c, r, v) =>
+                    c.changeSystemOwner({
+                        softwareSystem: r.id as SoftwareSystemId,
+                        team: v === '' ? null : (v as TeamId),
+                    }),
+            },
+            {
+                command: 'changeSystemEnvironment',
+                input: t('col.environment'),
+                options: () => environmentOptions,
+                run: (c, r, v) =>
+                    c.changeSystemEnvironment({
+                        softwareSystem: r.id as SoftwareSystemId,
+                        environment: v as EnvironmentKind,
+                    }),
+            },
+        ],
         rows: (s) => {
             const ways = systemSignIns(s);
             const windows = systemWindows(s);
@@ -459,8 +495,25 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortBy: (r) => r.name,
                 href: (r) => `#/systems/${r.id}`,
             },
-            ownerColumn(),
-            environmentColumn<SystemListRow>((r) => r.environment),
+            // edited in place (D-53): a retired system is frozen, so it offers none
+            {
+                ...ownerColumn<SystemListRow>(),
+                edit: (r) =>
+                    r.state === 'Retired'
+                        ? undefined
+                        : { command: 'changeSystemOwner', ids: { softwareSystem: r.id }, from: { team: r.ownerId } },
+            },
+            {
+                ...environmentColumn<SystemListRow>((r) => r.environment),
+                edit: (r) =>
+                    r.state === 'Retired'
+                        ? undefined
+                        : {
+                              command: 'changeSystemEnvironment',
+                              ids: { softwareSystem: r.id },
+                              from: { environment: r.environment },
+                          },
+            },
             classificationColumn<SystemListRow>((r) => r.classification),
             {
                 key: 'categories',
@@ -599,6 +652,19 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
     const components: ListDefinition<ComponentRow> = {
         key: 'components',
         title: t('list.components'),
+        // bulk edit (D-53): run the selected components on one host
+        bulk: [
+            {
+                command: 'assignComponentHost',
+                input: t('col.host'),
+                options: (s) =>
+                    s.hosts
+                        .filter((h) => h.state === 'Active')
+                        .map((h) => ({ value: h.id, label: h.name }))
+                        .sort((a, b) => a.label.localeCompare(b.label, 'en')),
+                run: (c, r, v) => c.assignComponentHost({ component: r.id as ComponentId, host: v as HostId }),
+            },
+        ],
         systemsOf: (r) => [r.systemId],
         rows: componentRows,
         sort: 'system',
@@ -647,6 +713,11 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 text: (r) => r.host,
                 sortBy: (r) => r.host || '\uffff',
                 href: (r) => (r.hostId ? `#/hosts/${r.hostId}` : undefined),
+                // a decommissioned component is frozen (D-53)
+                edit: (r) =>
+                    r.state === 'Active'
+                        ? { command: 'assignComponentHost', ids: { component: r.id }, from: { host: r.hostId } }
+                        : undefined,
             },
             {
                 key: 'state',
@@ -1156,6 +1227,20 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
     const hosts: ListDefinition<HostRow> = {
         key: 'hosts',
         title: t('list.hosts'),
+        // bulk edit (D-53): patch the selected hosts in one window
+        bulk: [
+            {
+                command: 'assignHostPatchWindow',
+                input: t('col.patchWindow'),
+                options: (s) =>
+                    s.maintenanceWindows
+                        .filter((w) => w.state === 'Active')
+                        .map((w) => ({ value: w.id, label: w.name }))
+                        .sort((a, b) => a.label.localeCompare(b.label, 'en')),
+                run: (c, r, v) =>
+                    c.assignHostPatchWindow({ host: r.id as HostId, patchWindow: v as MaintenanceWindowId }),
+            },
+        ],
         read: 'hosts',
         systemsOf: (r) => r.systemIds,
         rows: (s) => hostRows(s, today),
@@ -1204,6 +1289,15 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 text: (r) => r.patchWindow,
                 sortBy: (r) => r.patchWindow || '\uffff',
                 href: (r) => (r.patchWindowId ? `#/patch-windows/${r.patchWindowId}` : undefined),
+                // a decommissioned host is frozen (D-53)
+                edit: (r) =>
+                    r.state === 'Active'
+                        ? {
+                              command: 'assignHostPatchWindow',
+                              ids: { host: r.id },
+                              from: { patchWindow: r.patchWindowId },
+                          }
+                        : undefined,
             },
             {
                 key: 'nextPatch',
@@ -2268,9 +2362,6 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
 
     // open questions (D-52): what the landscape doesn't say yet, the most important first, with a fix in the row where one
     // command answers it; to-do lists, not findings (D-22, D-50)
-    // a command's label as the model's Actions menu names it: its message, else its name in words (tarol-components' rule)
-    const commandLabel = (request: string): string =>
-        text(modelTexts, [`command.${request.charAt(0).toUpperCase()}${request.slice(1)}`], humanize(request));
     const questionDetail = (r: QuestionRow): string =>
         r.question === 'hostPlace'
             ? t(`questions.missing.${r.detail}`)
