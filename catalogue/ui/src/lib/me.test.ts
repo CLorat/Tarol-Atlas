@@ -58,6 +58,7 @@ const snapshot: Snapshot = {
     networkDevices: [],
     haGroups: [],
     deviceConnections: [],
+    wirelessNetworks: [],
 };
 
 describe('who is signed in (D-45)', () => {

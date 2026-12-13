@@ -59,6 +59,7 @@
         sites: 'Site',
         segments: 'Segment',
         clientNetworks: 'ClientNetwork',
+        wirelessNetworks: 'WirelessNetwork',
         networkDevices: 'NetworkDevice',
         haGroups: 'HaGroup',
         maintenanceWindows: 'MaintenanceWindow',

@@ -27,6 +27,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **NetworkDevice** (D-38) | name (unique, released when decommissioned), kind (firewall, core switch, access switch), vendor?, product?, operating system? (a framework and its major, D-4), owner team? (D-43), description?, site?, management segment?, patch window?, supported by? (a vendor), HA group? and role?, separated segments (a firewall's) | Active → Decommissioned (frozen) | Register, Rename, Change, AssignSite, AssignManagementSegment, AssignPatchWindow, SetSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, Decommission |
 | **HaGroup** (D-39) | name (unique, released when dissolved), mode (active/passive, active/active, cluster, stack), owner team? (D-43), description? | Active → Dissolved (frozen), once no active device is a member | Form, Rename, Change, Dissolve |
 | **DeviceConnection** (D-40) | device, peer (two different network devices), kind (uplink, port channel, stack link, HA sync link, inter-site trunk), speed? (Mbit/s), redundant, ports?, description? | Active → Removed (frozen) | Connect, Change, Remove; a host's ConnectHostToSwitch, DisconnectHostFromSwitch |
+| **WirelessNetwork** (D-41) | SSID (unique ignoring case, released when retired), purpose (corporate, guest, IoT, production/OT), security (WPA3/WPA2-Enterprise, WPA3/WPA2-Personal, open with a captive portal), identity provider? (required for enterprise), segment, trust, sites, controller? (a network device) or cloud controller? (a vendor), the segments and systems it may reach, owner team? (D-43), description? | Active → Retired (frozen) | Add, Rename, Change, Move, SetSites, SetReach, SetController, Retire |
 | **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner team? (D-43) | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
 | **DataRetention** (D-37) | system, data category (its key), kind (fixed months or until the purpose ends), months?, basis?, note?, deletion (automatic, manual, not deleted) | New → Recorded ⇄ Cleared | SetDataRetention, ChangeDataRetention, ClearDataRetention |
 | **Team** (D-42) | name (unique, released when disbanded), description?, mail?, chat?, phone?, on-call note?, on-call schedule (address)?, members (people) | Active → Disbanded (frozen), once it owns no system that isn't retired | Form, Rename, Change, SetMembers, Disband |
@@ -773,6 +774,32 @@ Tests: `AccessSwitchUplinksToCore`, `RemovedDeviceConnectionIsFrozen`, `HostIsCo
 frozen state failed them once when reversed or removed **[verified]**. The seed has two core switches as a stack and two
 or three access switches per site (25 connections), every host on an access switch; the scanner closet's acc-ham-1 hangs
 on a single uplink to core-ham-1, so "core-ham-1 fails" cuts off wms-ham-01 and the Warehouse's scanner gateway.
+
+**D-41 A wireless network is an SSID that drops its clients into a segment and reaches like a client network** (owner,
+2026-12-13, ADR-006 E-32, P-12, step 3: "Yes, add wireless like your proposal").
+* **A wireless network** has its SSID (unique ignoring case while it is active, `WirelessNetwork.SsidTaken`), a purpose,
+  its security, the segment its clients drop into (an active one, `WirelessNetwork.SegmentRetired`), a trust level, the
+  sites it is broadcast at and its controller: a wireless controller (a network device of the new kind
+  `WirelessController`; its kind is not checked, Tarol-Language 4) or a cloud vendor. An enterprise SSID (WPA3/WPA2
+  with 802.1X) names the identity provider its clients sign in through (D-29,
+  `WirelessNetwork.EnterpriseNeedsIdentityProvider`). A retired one is history and frozen. No access points, no RF planning.
+* **Paths and reachability as a client network's** (D-26): it may reach the segments and systems it names; the required
+  openings (D-28) start at its segment's ranges (`Wi-Fi <SSID>`, reason `wireless: <SSID>`), and an opening into its own
+  segment needs no firewall.
+* **The Wireless list** answers "what can the guest Wi-Fi reach?" (May reach, Systems, Highest need reached, Very high),
+  "which SSIDs use a shared password?" (the Sign-in column and filter: identity provider, shared password, open; the model's
+  tab "WPA2 shared password") and "which wireless networks reach very-high protection needs?" (the Highest need filter):
+  columns, never findings (D-22).
+* **The network view** draws each active SSID as a box in its segment, with an arrow to what it may reach.
+* "What loses connectivity if a device fails" (D-40) now counts only the devices that reached a firewall or core switch
+  before the failure: a device connected to nothing is not lost through another one.
+* **Its owner is a team** (D-43): the Wireless list has the owner team column and facet, and a team's page and the Teams
+  list count its SSIDs.
+Tests: `CorporateSsidSignsInThroughAnIdentityProvider`, `GuestSsidIsUniqueUntilRetired`, `SsidDropsIntoAnActiveSegment`;
+each guard, the frozen state and the release failed them once when reversed or removed **[verified]**. The seed has the
+controller wlc-fra-1 (on both Frankfurt cores), the segments Corporate WLAN, Guest WLAN and IoT WLAN, and the SSIDs Corp
+(WPA3-Enterprise through Entra ID, every site, reaches CRM, ERP, Warehouse and Reporting), Guest (open with a captive
+portal, a cloud controller, reaches nothing inside) and IoT (WPA2-Personal, the Hamburg scanners, reaches the Warehouse).
 
 **D-42 Teams and people are their own items; a team names its members** (owner, 2026-12-13, ADR-006 P-4: "teams, with people
 as members"; P-1, P-2: owners and operations first). The questions: "who owns this?", "whom do I call?", "what is mine?".
