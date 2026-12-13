@@ -213,6 +213,13 @@ test("an owner team's contact card", async ({ page }) => {
     await audit(page, 'contact card');
 });
 
+test('my landscape', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('Show the landscape of').selectOption({ label: 'Anna Berg' });
+    await expect(page.getByRole('heading', { name: 'My landscape: Anna Berg', level: 1 })).toBeVisible();
+    await audit(page, 'my landscape');
+});
+
 test('the Due inbox (D-51)', async ({ page }) => {
     await page.goto('/#/due');
     await expect(page.locator('tbody tr').first()).toBeVisible();

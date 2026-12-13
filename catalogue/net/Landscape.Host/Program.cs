@@ -21,8 +21,8 @@ var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new 
     .AddReactionWorker()
     .UseInMemoryReadModels()
     .AddProjections(p => p.AddModules())
-    // the history of every item, field by field (in memory like the store): every aggregate, so the landscape-wide
-    // activity feed (E-14, D-58) misses no kind of change
+    // the history of every item, field by field (in memory like the store): every aggregate, so My landscape (D-45) sees
+    // the changes to a team's items and the landscape-wide activity feed (E-14, D-58) misses no kind of change
     .AddAudit(a => a
         .Add<Account>().Add<Certificate>().Add<ClientNetwork>().Add<Component>().Add<ComplianceRegime>()
         .Add<DataRetention>().Add<DeviceConnection>().Add<Framework>().Add<HaGroup>().Add<Landscape.Host>()

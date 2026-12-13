@@ -859,6 +859,26 @@ Tests: `teams.test.ts` (the card's members: active only, sorted, with their cont
 system's page, a generated detail page, the map, "What goes down", "What is affected?") and an axe check of an open card; the card's
 member rule, the list cell and the detail field each failed their test once when removed **[verified]**.
 
+**D-45 My landscape is the start page; the signed-in person is found by their login, mail or name** (owner, 2026-12-13,
+ADR-006 E-10, P-1, P-2). No model change.
+* **Who is signed in:** the host says it (`GET /api/me`: the subject `sub`, and a name or mail where the identity provider
+  gives them). The app finds the first active person whose login at their identity provider (D-42) is the subject, else whose
+  mail is the subject or the signed-in mail, else whose name is the subject or the signed-in name, case ignored
+  (`me.ts`, `personFor`). The development sign-in's subject is `dev` (`Catalogue:Dev:User`), which matches nobody in the
+  seed: the page says so and asks whose landscape to show; setting `Catalogue:Dev:User` (or the Staging test user) to a
+  person's login, e.g. `anna.berg@example.com` or `CORP\aberg`, makes it theirs. A colleague's landscape is `#/me/<person>`.
+* **What it shows:** the person's active teams, each with its contact card (D-44); everything those teams own that is in
+  use, grouped by kind, each linked to its page; "Due for me", the Due inbox's lines (D-51) of
+  those teams (`dueFor`) that come due in the next 90 days, what has passed included, each linked to where to act, with a
+  link to the whole inbox; and the
+  recent changes others made to those items, newest first: the audit history of the items, without the signed-in subject's
+  own changes. The host audits the owned aggregates and the teams and people now, not only the first seven (`Program.cs`).
+* **The start page:** ScreenApp's `home` is `/me`; the menu has "My landscape" above the landscape map.
+Tests: `me.test.ts` (the matching order, nobody for `dev`, the landscape: active teams, items in use, each once) and
+`me.spec.ts` (the start page, choosing a person, teams with their cards, the owned items and their links, "Due for me", the
+changes by others), an axe check; the matching by login, the "in use" rule and the "Due for me" section each failed their
+test once when removed **[verified]**.
+
 **D-66 A subsystem is its own aggregate** (owner, 2026-12-13, ADR-006 E-34, P-14: "subsystems that lay a system out into
 sub-parts … a bit like a bounded context, basically a layer down"; the name: "ok, we go with Subsystem"). A subsystem is a
 bounded part of a system: the ERP's Finance, Logistics and HR. It has a name (unique in its system, case ignored, given up when
@@ -1015,9 +1035,9 @@ closed, a fix with its reason and a confirmation). The seed: "Yearly review 2027
 systems; Webshop and ERP confirmed, HR "not mine", the rest waiting.
 
 **D-58 Activity: the landscape-wide feed from the audit history, every aggregate audited** (ADR-006 E-14, theme 3 step 3).
-* **Every aggregate is audited** (`Program.cs`, `AddAudit`): before, 9 of 26 were (systems, components, links, frameworks,
-  accounts, certificates, vendors, subsystems, campaigns), so a host's or a person's change was nowhere. People are audited
-  too; the history needs `viewer` or `editor`, who see the people list anyway.
+* **Every aggregate is audited** (`Program.cs`, `AddAudit`): My landscape (D-45) brought most of them; interfaces, sign-ins,
+  site and device connections, wireless networks and retention rules were still missing, so their changes were nowhere.
+  People are audited too; the history needs `viewer` or `editor`, who see the people list anyway.
 * **The Activity page** (`#/activity`, Compliance group; `ActivityPage.svelte`, `ActivityFeed.svelte`, `activity.ts`): the
   changes newest first, one per event with its fields before → after, as on a system's page. Filters: **person** (the
   people with a login, then other actors seen, such as the seed), **team** (its members' logins), **kind** (stream type),
