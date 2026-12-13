@@ -219,3 +219,14 @@ test('the Due inbox (D-51)', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'due');
 });
+
+test('importing a spreadsheet, with its preview (D-70)', async ({ page }) => {
+    await page.goto('/#/import');
+    await page.getByLabel('CSV file').setInputFiles({
+        name: 'systems.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from('name,team,environment\nERP,Platform,\nBilling,Nobody,prod\n'),
+    });
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'import');
+});

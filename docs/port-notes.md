@@ -197,3 +197,11 @@ The prototype has no layer between a system and its elements.
 | Prototype | Catalogue | Why |
 |---|---|---|
 | none: a system's elements are one flat set | a subsystem is its own item in a system (catalogue D-66); a component belongs to at most one, or to the system's core, "(core)" (D-67) | the owner's "a bit like a bounded context, basically a layer down" |
+
+## The catalogue's spreadsheet import (ADR-006 E-17, 2026-12-13)
+
+The prototype reads its landscape from YAML files and has no import.
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| none: items are written in YAML | a CSV file of one kind (people, teams, systems, components, hosts) is mapped, matched by name and previewed line by line (catalogue D-70, D-72) | the owner's "spreadsheet import early" (ADR-006 P-7): real landscapes start in Excel |

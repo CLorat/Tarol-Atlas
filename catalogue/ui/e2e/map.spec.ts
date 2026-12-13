@@ -127,6 +127,8 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Components',
         'Frameworks',
         'Databases and shares',
+        // importing a spreadsheet (D-70)
+        'Import',
     ]);
     await expect(page.getByRole('list', { name: 'Operations' }).getByRole('link')).toHaveText([
         'Hosts',

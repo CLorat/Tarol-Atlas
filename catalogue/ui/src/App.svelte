@@ -296,6 +296,14 @@
         />{/await}
 {/snippet}
 {#snippet impact()}{@render ready(impactPage)}{/snippet}
+<!-- importing a spreadsheet (D-70): in a chunk of its own, opened rarely -->
+{#snippet importPage(s: Snapshot)}
+    {#await import('./lib/import/ImportPage.svelte') then { default: ImportPage }}<ImportPage
+            snapshot={s}
+            {t}
+        />{/await}
+{/snippet}
+{#snippet importScreen()}{@render ready(importPage)}{/snippet}
 <!-- "What is affected?" beside the generated details of what can be a start (D-46) -->
 {#snippet affected(kind: string, view: Readonly<Record<string, unknown>>)}
     <p class="affected-link"><ImpactLink starts={[{ kind, id: String(view['id']) }]} /></p>
@@ -434,7 +442,8 @@
         | 'calendar'
         | 'retention'
         | 'roadmap'
-        | 'reviewDue',
+        | 'reviewDue'
+        | 'import',
     label: string,
 )}
     <li>
@@ -453,7 +462,11 @@
         reviewDue.title,
     )}{/snippet}
 {#snippet reviewsIcon()}<NavIcon name="ReviewsScreen" />{/snippet}
-{#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{/snippet}
+{#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{@render entry(
+        '/import',
+        'import',
+        t('app.import'),
+    )}{/snippet}
 <!-- the app's exposed interfaces (D-27) join the Network group after the model's screens -->
 {#snippet networkNav()}{@render entry('/exposed', 'exposed', lists.exposed.title)}{@render entry(
         '/openings',
@@ -516,6 +529,7 @@
         '/patch-calendar': patchCalendar,
         '/systems/:id': system,
         '/impact': impact,
+        '/import': importScreen,
     }}
     pages={{
         systems,

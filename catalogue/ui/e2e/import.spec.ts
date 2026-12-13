@@ -1,0 +1,61 @@
+import { expect, test, type Page } from '@playwright/test';
+import { choose } from './filters';
+
+// Importing a spreadsheet (D-70, D-72) on the seeded example landscape: a German Excel export of systems (semicolons,
+// German headers and choices), mapped by its headers, previewed line by line. Nothing is written.
+const csv = [
+    'Anwendung;Verantwortlich;Vertraulichkeit;Integrität;Verfügbarkeit;Umgebung',
+    'ERP;Payments;;;;', // as it is
+    'CRM;Platform;;;;', // another owner team
+    'Ticketing;Security;Hoch;Normal;Normal;Produktion', // new
+    'Billing;Nobody;Normal;Normal;Normal;prod', // no such team
+].join('\r\n');
+
+const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
+const row = (page: Page, item: string) =>
+    rows(page).filter({ has: page.getByRole('gridcell', { name: item, exact: true }) });
+
+async function upload(page: Page): Promise<void> {
+    await page.goto('/#/import');
+    await page.getByLabel('The file holds').selectOption({ label: 'Systems' });
+    await page
+        .getByLabel('CSV file')
+        .setInputFiles({ name: 'systeme.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+}
+
+test('a file is mapped by its headers and previewed line by line: new, changed, unchanged, errors', async ({
+    page,
+}) => {
+    await upload(page);
+    await expect(page.getByText('4 lines and 6 columns read from systeme.csv.')).toBeVisible();
+    // the German headers found their fields
+    await expect(page.getByLabel('Name (required)')).toHaveValue('0');
+    await expect(page.getByLabel('Owner team', { exact: true })).toHaveValue('1');
+    await expect(page.getByLabel('Environment (required for new items)')).toHaveValue('5');
+
+    const summary = page.locator('#import-summary');
+    await expect(summary).toContainText('1 new');
+    await expect(summary).toContainText('1 changed');
+    await expect(summary).toContainText('1 unchanged');
+    await expect(summary).toContainText('1 with errors');
+    await expect(row(page, 'ERP')).toContainText('Unchanged');
+    await expect(row(page, 'CRM')).toContainText('Changed');
+    await expect(row(page, 'CRM')).toContainText('Owner team: CRM → Platform');
+    await expect(row(page, 'Ticketing')).toContainText('New');
+    await expect(row(page, 'Billing')).toContainText('Error');
+    await expect(row(page, 'Billing')).toContainText('Owner team: no "Nobody" in the landscape');
+    await expect(page.getByText('Nothing has been written: this is a preview.')).toBeVisible();
+    // the menu has it in the Landscape group
+    await expect(page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Import' })).toBeVisible();
+});
+
+test('a column mapped otherwise plans again; the status filter keeps the lines with errors', async ({ page }) => {
+    await upload(page);
+    await expect(row(page, 'Ticketing')).toContainText('New');
+    // without the environment column a new system lacks a required field
+    await page.getByLabel('Environment (required for new items)').selectOption({ label: '(not in the file)' });
+    await expect(row(page, 'Ticketing')).toContainText('Environment is empty');
+    await expect(page.locator('#import-summary')).toContainText('2 with errors');
+    await choose(page, 'Status', 'Error');
+    await expect(rows(page)).toHaveCount(2);
+});
