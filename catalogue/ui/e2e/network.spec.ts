@@ -19,8 +19,8 @@ test('sites: the hosts at each, what runs there and the sites it is joined to', 
     await expect(row(page, 'Frankfurt DC')).toContainText('Mainhaus Colocation');
     await expect(row(page, 'Frankfurt DC')).toContainText('Hamburg warehouse, Munich office');
     await expect(row(page, 'Hamburg warehouse')).toContainText('Warehouse');
-    // the Munich office's one host is decommissioned: no host, no system there
-    await expect(row(page, 'Munich office').locator('td').nth(4)).toHaveText('0');
+    // the Munich office's old host is decommissioned; the print server and the access control run there (D-62)
+    await expect(row(page, 'Munich office').locator('td').nth(4)).toHaveText('2');
 
     await queryBar(page).fill('kind:office');
     expect(await column(page, 1)).toEqual(['Hamburg warehouse', 'Munich office']);
@@ -59,7 +59,7 @@ test("site connections: what a line or VPN carries, and whether there's another 
 test("hosts: each host's site, as a column and a filter", async ({ page }) => {
     await page.goto('/#/hosts');
     await choose(page, 'Site', 'Hamburg warehouse');
-    expect(await column(page, 1)).toEqual(['wms-ham-01']);
+    expect(await column(page, 1)).toEqual(['scada-ham-01', 'wms-ham-01']);
     await row(page, 'wms-ham-01').getByRole('link', { name: 'Hamburg warehouse' }).click();
     await expect(page.getByRole('heading', { name: 'Hamburg warehouse', level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'wms-ham-01', exact: true })).toBeVisible();
@@ -115,8 +115,8 @@ test('a site connection joins two open sites; a site with active hosts is not cl
 
 test('segments: trust, VLAN and ranges, the hosts in each, and the links from lower trust', async ({ page }) => {
     await page.goto('/#/segments');
-    // six wired, three wireless (D-41)
-    await expect(rows(page)).toHaveCount(9);
+    // eight wired (two for the devices, D-62), three wireless (D-41)
+    await expect(rows(page)).toHaveCount(11);
     const db = row(page, 'FRA Database');
     await expect(db).toContainText('Restricted');
     await expect(db).toContainText('130');
@@ -126,7 +126,7 @@ test('segments: trust, VLAN and ranges, the hosts in each, and the links from lo
     await expect(row(page, 'FRA Application')).toContainText('FRA DMZ');
 
     await queryBar(page).fill('trust:restricted');
-    expect(await column(page, 1)).toEqual(['FRA Database', 'FRA Management']);
+    expect(await column(page, 1)).toEqual(['FRA Database', 'FRA Management', 'HAM OT line 3']);
 });
 
 test('links: the segments each crosses, and those into higher trust', async ({ page }) => {
@@ -156,7 +156,7 @@ test('the network view: segments as areas, hosts in them, arrows into higher tru
         }),
     ).toHaveCount(1);
     await expect(page.locator('p.status')).toContainText(
-        '9 segments, 13 hosts, 3 client networks, 3 wireless networks',
+        '11 segments, 16 hosts, 3 client networks, 3 wireless networks',
     );
 
     // a reload keeps the view; Systems goes back to the landscape map

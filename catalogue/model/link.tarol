@@ -1,12 +1,20 @@
 context Landscape
 
-/// "Component source needs component target, at its interface": the flow a firewall rule opens (D-18). Its id is derived
-/// from source, interface and kind, so the same link is always the same stream: a duplicate can't exist, and a removed link
-/// comes back as itself. The interface says the protocol, port and transport; `target` is the interface's component.
+/// "Source needs target, at its interface": the flow a firewall rule opens (D-18). Either end is a component or a device
+/// (D-63): `source` and `target` are the ends' ids, `sourceComponent` or `sourceDevice` and `targetComponent` or
+/// `targetDevice` name them. Its id is derived from source, interface and kind, so the same link is always the same stream:
+/// a duplicate can't exist, and a removed link comes back as itself. The interface says the protocol, port and transport;
+/// the target is what offers the interface.
 aggregate Link {
   key source, interface, kind
-  source: Component
-  target: Component
+  /// The source end's id, a component's or a device's (D-63).
+  source: Guid
+  /// The target end's id: what offers the interface.
+  target: Guid
+  sourceComponent: Component?
+  sourceDevice: Device?
+  targetComponent: Component?
+  targetDevice: Device?
   interface: Interface
   kind: LinkKind
   purpose: Purpose?
@@ -20,16 +28,25 @@ aggregate Link {
     Removed en "Removed" de "Entfernt"
 
   /// Written by Begin when AddLink finds no stream for the key; the link becomes active in the same commit.
-  event Started {
-    source: Component
+  /// Version 2: the source is an end's id (D-63); a stored version 1 holds the component's id under the same name.
+  event Started version 2 {
+    source: Guid
     interface: Interface
     kind: LinkKind
+    upcast from 1 { }
   }
-  event LinkAdded {
-    target: Component
+  /// Version 2: the ends by kind (D-63). A stored version 1 keeps its target's id; the ends' references read as none,
+  /// because an upcast copies no field (upstream suggestion Tarol-Language 17).
+  event LinkAdded version 2 {
+    target: Guid
+    sourceComponent: Component?
+    sourceDevice: Device?
+    targetComponent: Component?
+    targetDevice: Device?
     purpose: Purpose?
     authentication: Authentication?
     account: Account?
+    upcast from 1 { sourceComponent <- null  sourceDevice <- null  targetComponent <- null  targetDevice <- null }
     -> Active
   }
   event LinkChanged {
@@ -40,33 +57,39 @@ aggregate Link {
   event LinkRemoved { -> Removed }
 
   frozen in Removed raises LinkRemoved
-  error SelfLink conflict en "A component can't need itself." de "Eine Komponente kann sich nicht selbst benötigen."
+  error SelfLink conflict en "A component or device can't need itself." de "Eine Komponente oder ein Gerät kann sich nicht selbst benötigen."
+  error OneSource invalid en "Name the source: a component or a device, not both." de "Nennen Sie die Quelle: eine Komponente oder ein Gerät, nicht beides."
   error InterfaceNotActive conflict en "The interface is removed." de "Die Schnittstelle ist entfernt."
   error LinkRemoved conflict en "The link is removed; add it again instead." de "Die Verbindung ist entfernt; bitte neu anlegen."
 }
 
-/// Source needs the component of an active interface: the interface names the target, so the two can't disagree. Source and
-/// interface must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed); a removed one becomes
-/// active again, with its history.
-command AddLink on Link key (input.source, input.interface, input.kind) orStart unfreezes {
-  source: Component
+/// Source needs what offers an active interface: the interface names the target, so the two can't disagree. The source is
+/// a component or a device (D-63), exactly one; it and the interface must exist ([Read]). Adding an active link again is
+/// refused (LinkState.NotAllowed); a removed one becomes active again, with its history.
+command AddLink on Link key (endOf(input.sourceComponent, input.sourceDevice), input.interface, input.kind) orStart unfreezes {
+  sourceComponent: Component?
+  sourceDevice: Device?
   interface: Interface
   kind: LinkKind
   purpose: Purpose?
   authentication: Authentication?
   account: Account?
   reads Account at input.account
-  reads Component at input.source
+  reads Component at input.sourceComponent
+  reads Device at input.sourceDevice
   reads Interface at input.interface
   transitions New, Removed -> Active
-  guard notItself: input.source != Interface.component raises SelfLink
+  guard oneSource: (input.sourceComponent != null and input.sourceDevice == null) or (input.sourceComponent == null and input.sourceDevice != null) raises OneSource at sourceComponent
+  guard notItself: endOf(input.sourceComponent, input.sourceDevice) != Interface.offeredBy raises SelfLink
   guard interfaceActive: Interface.state == Interface.Active raises InterfaceNotActive
-  emits LinkAdded from input { target <- Interface.component }
+  emits LinkAdded from input { target <- Interface.offeredBy  targetComponent <- Interface.component  targetDevice <- Interface.device }
 }
 
-/// Where it attaches stays: another interface is another link (remove this one, add that one).
-command ChangeLink on Link key (input.source, input.interface, input.kind) {
-  source: Component
+/// Where it attaches stays: another interface is another link (remove this one, add that one). The link is found by its
+/// source (a component or a device), interface and kind.
+command ChangeLink on Link key (endOf(input.sourceComponent, input.sourceDevice), input.interface, input.kind) {
+  sourceComponent: Component?
+  sourceDevice: Device?
   interface: Interface
   kind: LinkKind
   purpose: Purpose?
@@ -76,8 +99,9 @@ command ChangeLink on Link key (input.source, input.interface, input.kind) {
   emits LinkChanged from input
 }
 
-command RemoveLink on Link key (input.source, input.interface, input.kind) {
-  source: Component
+command RemoveLink on Link key (endOf(input.sourceComponent, input.sourceDevice), input.interface, input.kind) {
+  sourceComponent: Component?
+  sourceDevice: Device?
   interface: Interface
   kind: LinkKind
   transitions Active -> Removed
@@ -91,11 +115,12 @@ view LinkDetails of Link {
 
 /// Every link: what a component needs (filter source), what needs it (filter target), what reaches an interface (filter
 /// interface), the edges of the system map. With the interface's protocol, port and transport it is the list of the
-/// firewall rules the landscape needs (D-18).
-list Links of Link version 4 {
-  columns source, source.name as sourceName, source.systemName as sourceSystem, target, target.name as targetName,
-    target.systemName as targetSystem, interface, interface.name as interfaceName, interface.protocol as protocol,
+/// firewall rules the landscape needs (D-18). Version 5: either end a component or a device (D-63).
+list Links of Link version 5 {
+  columns source, sourceComponent, sourceComponent.name as sourceName, sourceComponent.systemName as sourceSystem, sourceDevice,
+    sourceDevice.name as sourceDeviceName, target, targetComponent, targetComponent.name as targetName,
+    targetComponent.systemName as targetSystem, targetDevice, targetDevice.name as targetDeviceName, interface, interface.name as interfaceName, interface.protocol as protocol,
     interface.port as port, interface.transport as transport, kind sort default, purpose, authentication, account,
     account.name as accountName, state
-  filter source, target, interface, kind, transport, authentication, account, state
+  filter source, target, sourceComponent, sourceDevice, targetComponent, targetDevice, interface, kind, transport, authentication, account, state
 }

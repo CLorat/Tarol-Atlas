@@ -1,7 +1,7 @@
 context Landscape
 
 // The menu: the landscape first, then what runs it, then who supplies it.
-navigation order "Landscape", "Operations", "Identity", "Network", "Teams", "Parties", "Compliance"
+navigation order "Planning", "Landscape", "Operations", "Identity", "Network", "Teams", "Parties", "Compliance"
 
 screen SystemsScreen {
   route "/systems"
@@ -11,7 +11,7 @@ screen SystemsScreen {
   // In sunset: still running, but nothing new should come to depend on it.
   tab "retiring" Systems where state = Retiring en "Sunset" de "Auslaufend"
   actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
-    StartRetiringSystem, RetireSystem, PlanSystemDates, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors,
+    StartRetiringSystem, RetireSystem, PlanSystemDates, ConfirmSystemReview, DeclineSystemReview, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors,
     SetSystemRecoveryObjectives, SetSystemContinuity, SetSystemOperations, ChangeSystemEnvironment, DescribeSystemData
 }
 
@@ -56,6 +56,20 @@ screen HostsScreen {
   actions RegisterHost, RenameHost, ChangeHost, PlanHostDecommission, DecommissionHost, AssignHostSite, ClearHostSite,
     AssignHostSegment, ClearHostSegment, AssignHostPatchWindow, ClearHostPatchWindow, ConnectHostToSwitch,
     DisconnectHostFromSwitch
+}
+
+screen DevicesScreen {
+  route "/devices"
+  title en "Devices" de "Geräte"
+  navigation group "Operations"
+  shows Devices, DeviceDetails
+  // OT and IoT devices are counted in groups, printers listed one by one (D-62)
+  tab "ot" Devices where area = Ot en "OT" de "OT"
+  tab "printers" Devices where area = Printing en "Printers" de "Drucker"
+  tab "iot" Devices where area = Iot en "IoT" de "IoT"
+  actions RegisterDevice, RenameDevice, ChangeDevice, CountDevices, AssignDeviceSystem, ClearDeviceSystem, PlaceDevice,
+    ClearDevicePlace, AssignDeviceSegment, ClearDeviceSegment, AssignDeviceWindow, ClearDeviceWindow, AddDeviceInterface,
+    DecommissionDevice
 }
 
 screen MaintenanceWindowsScreen {
@@ -206,4 +220,13 @@ screen RegimesScreen {
   shows Regimes, RegimeDetails, Retentions, DataRetentionDetails
   tab "active" Regimes where state = Active en "In force" de "In Kraft"
   actions RegisterRegime, RenameRegime, ChangeRegime, RetireRegime, SetDataRetention, ChangeDataRetention, ClearDataRetention
+}
+
+screen ReviewsScreen {
+  route "/reviews"
+  title en "Reviews" de "Prüfungen"
+  navigation group "Planning" en "Plan and review" de "Planen und prüfen"
+  shows ReviewCampaigns, ReviewCampaignDetails
+  tab "open" ReviewCampaigns where state = Open en "Open" de "Offen"
+  actions StartReviewCampaign, ChangeReviewCampaignDue, CloseReviewCampaign
 }

@@ -25,6 +25,7 @@ const components = lists.components as unknown as ListDefinition<unknown>;
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [],
     systems: [system('shop', 'Webshop'), system('erp', 'ERP'), system('old', 'Intranet', 'Retired')],
     components: [

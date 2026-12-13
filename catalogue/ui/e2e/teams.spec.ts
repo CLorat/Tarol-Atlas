@@ -11,8 +11,17 @@ const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRol
 
 test('teams: their members, how to reach them, and what each owns', async ({ page }) => {
     await page.goto('/#/teams');
-    await expect(rows(page)).toHaveCount(6);
-    expect(await column(page, 1)).toEqual(['CRM', 'Data & Analytics', 'Network', 'Payments', 'Platform', 'Security']);
+    await expect(rows(page)).toHaveCount(8);
+    expect(await column(page, 1)).toEqual([
+        'CRM',
+        'Data & Analytics',
+        'Facilities',
+        'Network',
+        'Payments',
+        'Platform',
+        'Production IT',
+        'Security',
+    ]);
     const payments = row(page, 'Payments');
     await expect(payments).toContainText('Elif Yılmaz, Paul Richter, Tobias Lang');
     await expect(payments).toContainText('#team-payments');
@@ -50,7 +59,7 @@ test('every list with an owner has the owner team as a column and a facet (D-43)
 
 test('people: their teams and where they sign in', async ({ page }) => {
     await page.goto('/#/people');
-    await expect(rows(page)).toHaveCount(14);
+    await expect(rows(page)).toHaveCount(16);
     // Anna Berg is in two teams and signs in at AD corp
     const anna = row(page, 'Anna Berg');
     await expect(anna).toContainText('Platform, Security');

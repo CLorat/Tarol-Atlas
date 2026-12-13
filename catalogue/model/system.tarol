@@ -60,6 +60,19 @@ aggregate SoftwareSystem {
   /// before the date was asked.
   liveSince: Date?
   sunsetSince: Date?
+  /// Its latest review (D-57): the campaign, whether it waits for an answer, the answer, and the last confirmation.
+  reviewCampaign: ReviewCampaign?
+  underReview: Bool
+  /// Its answer in that campaign, as flags the campaign's counts read (a rollup reads no optional enum).
+  confirmedInReview: Bool
+  declinedInReview: Bool
+  reviewStatus: ReviewStatus?
+  lastReviewedOn: Date?
+  lastReviewedBy: User?
+  declinedBy: User?
+  declineReason: ReviewReason?
+  /// Why its protection needs were last changed; required during a review (D-57).
+  classificationReason: ReviewReason?
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name
@@ -87,7 +100,17 @@ aggregate SoftwareSystem {
   event Renamed { name: SystemName }
   event OwnerChanged version 2 { team: Team?  upcast from 1 { team <- null } }
   event Described { description: Description? }
-  event Classified { confidentiality: ProtectionNeed  integrity: ProtectionNeed  availability: ProtectionNeed }
+  event Classified version 2 {
+    confidentiality: ProtectionNeed
+    integrity: ProtectionNeed
+    availability: ProtectionNeed
+    classificationReason: ReviewReason?
+    upcast from 1 { }
+  }
+  event ReviewStarted en "Review started" de "Prüfung begonnen" { reviewCampaign: ReviewCampaign?  underReview: Bool  confirmedInReview: Bool  declinedInReview: Bool  reviewStatus: ReviewStatus? }
+  event ReviewConfirmed en "Confirmed as still right" de "Als richtig bestätigt" { underReview: Bool  confirmedInReview: Bool  reviewStatus: ReviewStatus?  lastReviewedOn: Date?  lastReviewedBy: User? }
+  event ReviewDeclined en "Handed back: not mine" de "Zurückgegeben: nicht meins" { underReview: Bool  declinedInReview: Bool  reviewStatus: ReviewStatus?  declinedBy: User?  declineReason: ReviewReason? }
+  event ReviewLapsed en "Not reviewed in time" de "Nicht rechtzeitig geprüft" { underReview: Bool  reviewStatus: ReviewStatus? }
   event WentLive version 2 { liveSince: Date?  upcast from 1 { }  -> Live }
   event RetirementStarted version 2 { sunsetSince: Date?  upcast from 1 { }  -> Retiring }
   event DatesPlanned en "Dates planned" de "Termine geplant" { goLiveOn: Date?  sunsetOn: Date?  retireOn: Date? }
@@ -135,6 +158,8 @@ aggregate SoftwareSystem {
   error SystemRetired conflict en "The system is retired; it can't be changed." de "Das System ist abgelöst und kann nicht mehr geändert werden."
   error ComponentsActive conflict en "Components of the system are still active; decommission them first." de "Komponenten des Systems sind noch aktiv; nehmen Sie sie zuerst außer Betrieb."
   error NameTaken conflict en "Another system has this name." de "Ein anderes System hat diesen Namen."
+  error NotUnderReview conflict en "The system isn't waiting for a review." de "Das System wartet auf keine Prüfung."
+  error ReasonRequired invalid en "During a review, say why the protection needs change." de "Begründen Sie während einer Prüfung, warum sich der Schutzbedarf ändert."
   error DatesOutOfOrder invalid en "The dates follow the lifecycle: go-live, then sunset, then retirement." de "Die Termine folgen dem Lebenszyklus: Inbetriebnahme, dann Auslaufen, dann Ablösung."
   error DateInFuture invalid en "A step is recorded on the day it happened, not ahead." de "Ein Schritt wird an dem Tag erfasst, an dem er geschah, nicht im Voraus."
   error DocumentationLinkExists conflict en "The system already links to this address." de "Das System verweist schon auf diese Adresse."
@@ -175,8 +200,11 @@ command ClassifySystem on SoftwareSystem {
   confidentiality: ProtectionNeed
   integrity: ProtectionNeed
   availability: ProtectionNeed
+  /// Why; required while the system waits for a review (D-57).
+  reason: ReviewReason?
   skip when confidentiality == input.confidentiality and integrity == input.integrity and availability == input.availability
-  emits Classified from input
+  guard reasonedInReview: not underReview or input.reason != null raises ReasonRequired at reason
+  emits Classified from input { classificationReason <- input.reason }
 }
 
 /// The system went live on the day given (D-55): today or earlier, never ahead.
@@ -297,13 +325,15 @@ view SystemDetails of SoftwareSystem {
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
 /// Version 7: its team (D-43). Version 8: the number of its active subsystems (D-66). Version 9: its planned and actual dates
-/// (D-54, D-55). Version 10: its typed links (D-47), for the impact page's buttons.
-/// Version 11: its DR site, standby and redundancy (D-48). Version 12: how it is operated (D-49).
-list Systems of SoftwareSystem version 12 {
+/// (D-54, D-55). Version 10: its latest review (D-57). Version 11: its typed links
+/// (D-47), for the impact page's buttons. Version 12: its DR site, standby and redundancy (D-48).
+/// Version 13: how it is operated (D-49).
+list Systems of SoftwareSystem version 13 {
   columns name sort default, team, team.name, documentation, drSite, drSite.name, standby, redundancy,
     monitoringTool, monitoringUrl, centralLogging, siem, alertTeam, supportHours, osPatchedBy, middlewarePatchedBy,
-    applicationPatchedBy, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
+    applicationPatchedBy, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, reviewCampaign, underReview,
+    confirmedInReview, declinedInReview, reviewStatus, lastReviewedOn, lastReviewedBy, declineReason, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten",
     count Subsystems by system where state == Active as subsystems en "Subsystems" de "Teilsysteme"
-  filter standby, redundancy, supportHours, alertTeam, team, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
+  filter standby, redundancy, supportHours, alertTeam, team, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state, reviewCampaign, reviewStatus
 }

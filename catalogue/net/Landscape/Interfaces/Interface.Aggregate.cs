@@ -7,10 +7,14 @@ namespace Landscape;
 /// The prototype's `interface &lt;id&gt; { protocol; port; app }` on an element.
 /// </summary>
 [Searchable]
-[Unique(nameof(Component), nameof(Name), Error = InterfaceErrors.InterfaceNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(InterfaceState.Removed)])]
+[Unique(nameof(OfferedBy), nameof(Name), Error = InterfaceErrors.InterfaceNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(InterfaceState.Removed)])]
 public partial class Interface : AggregateRoot<Interface>
 {
-    public Id<Component> Component { get; private set; }
+    /// <summary>The id of what offers it, the component's or the device's (D-63): one required id for the unique name.</summary>
+    public Guid OfferedBy { get; private set; }
+    /// <summary>What offers it: a component, or a device (D-63); exactly one.</summary>
+    public Option<Id<Component>> Component { get; private set; }
+    public Option<Id<Device>> Device { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public InterfaceName Name { get; private set; }
     /// <summary>The application protocol: HTTPS, Oracle Net, SMB, AMQP …</summary>
     [Searchable(SearchWeight.C)] public Protocol Protocol { get; private set; }
@@ -27,7 +31,19 @@ public partial class Interface : AggregateRoot<Interface>
     {
         if (componentAggregate.State != ComponentState.Active) return Error.Conflict(InterfaceErrors.InterfaceOfDecommissioned);
         var @interface = new Interface(Id<Interface>.New(now));
-        @interface.Raise(new InterfaceAdded(component, name, protocol, port, transport.ToOption(), description, exposure.ToOption()));
+        @interface.Raise(new InterfaceAdded(LandscapeRules.ComponentEnd(component), component, default, name, protocol, port, transport.ToOption(), description, exposure.ToOption()));
+        return @interface;
+    }
+
+    /// <summary>
+    /// A device offers an interface (D-63): Modbus 502, OPC UA 4840, BACnet 47808, IPP 631, SNMP 161. The device must exist and
+    /// be active.
+    /// </summary>
+    public static Result<Interface> AddDeviceInterface(Id<Device> device, InterfaceName name, Protocol protocol, Option<Port> port, Transport? transport, Option<Description> description, Exposure? exposure, Device deviceAggregate, DateTimeOffset now)
+    {
+        if (deviceAggregate.State != DeviceState.Active) return Error.Conflict(InterfaceErrors.InterfaceOfDecommissionedDevice);
+        var @interface = new Interface(Id<Interface>.New(now));
+        @interface.Raise(new InterfaceAdded(LandscapeRules.DeviceEnd(device), default, device, name, protocol, port, transport.ToOption(), description, exposure.ToOption()));
         return @interface;
     }
 

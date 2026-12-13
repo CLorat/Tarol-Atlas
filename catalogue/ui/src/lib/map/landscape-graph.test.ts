@@ -9,6 +9,7 @@ import { coreGroup, emptyView, landscapeGraph, neighbourhood, type MapView } fro
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [],
     systems: [system('shop', 'Webshop'), system('erp', 'ERP'), system('old', 'Intranet', 'Retired')],
     components: [
