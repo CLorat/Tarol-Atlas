@@ -1061,6 +1061,47 @@ Tests: `LifecycleStepsRecordTheirDay`; the order and day guards and the dependan
 lifecycle rule in `roadmap.test.ts`; the page in `e2e/roadmap.spec.ts`. The seeder takes each system's `live-since` and
 `sunset-since` from the file.
 
+**D-56 A review campaign is its own item; it puts its systems under review and ends the reviews it leaves open** (owner,
+2026-12-13: "implement your recommendations", ADR-006 E-11, P-6: "per system first"). Security asks owners to confirm their
+systems by a date ("Yearly review 2027: all live production systems", due 31 March).
+* **Name (unique), owner team (D-43), due day, scope, systems, started day.** The scope is what the person chose: an
+  environment (D-34) and an owner team, each optional; the app turns it into the live systems it picks (`ScopeSystems`, "7
+  live systems: …"), and the campaign keeps that list. A system that goes live later joins the next campaign. A campaign
+  needs at least one system (`ReviewCampaign.NoSystems`). Open → Closed, frozen there (`CampaignClosed`).
+* **The first reactions of the catalogue.** Starting a campaign puts each of its systems under review
+  (`PutSystemUnderReview`, `reactsTo ReviewCampaign.Started for each s in event.systems`); closing it marks those still
+  waiting "not reviewed" (`LapseSystemReview`, on `Closed`, which carries the list). Both are internal: no HTTP entry, run by
+  the outbox worker shortly after the commit (`WithReactions(GeneratedReactions.Set)`, `AddReactionWorker()` in the host,
+  Tarol.Sagas; the in-memory store keeps the outbox like the events). A redelivered start doesn't reopen an answered review
+  (a skip when the system is already in that campaign), and a close lapses only its own campaign's reviews. The seeder runs
+  the first reaction itself before the worker starts and records the file's answers; the worker's replay then skips.
+* The Reviews list (version 1) counts the systems waiting, confirmed and handed back per campaign (rollups over three flags of
+  the Systems list: a rollup's condition can't read an optional enum).
+
+**D-57 A system's review: "Still right", a fix in place, or "Not mine"; reclassifying during it needs a reason** (same
+decision).
+* While a system waits (`underReview`), its page says so ("Waiting for review in Yearly review 2027, due 2027-03-31") with
+  "Still right" and "Not mine". **Still right** (`ConfirmSystemReview`) records the reviewer (`currentUser`) and the day
+  (`lastReviewedOn`); **not mine** (`DeclineSystemReview`) records who and why, which hands it back. A **fix in place** is
+  any of the system's own changes, made on its page before confirming; they are in its history.
+* **Reclassifying during a review needs a reason**: `ClassifySystem` takes an optional `reason` (`Classified` version 2,
+  `classificationReason`), required while the system waits (`SoftwareSystem.ReasonRequired`). Outside a review it may be given.
+* **Review interval by protection need** (computed where shown, `reviews.ts`): every 12 months, every 6 where a need is very
+  high. The next review is due that long after the last confirmation, or now when it was never confirmed. The Review due
+  list (Planning group) shows every system with its interval, last review, next due day (overdue and never confirmed
+  marked, never a finding, D-22), campaign and answer, with filters and CSV.
+* **A campaign's page** (`CampaignDetail.svelte`, `#/reviews/<id>`): the progress per owner team (waiting, still right, not
+  mine, not reviewed; *late* when a team still waits after the due day), the checklist with each answer, and **what changed
+  during the review**: the history of its systems from its start day (Tarol.Audit's `from`). Reference values in that
+  history are shown as ids (upstream Tarol-Svelte 37).
+* Systems list version 10 (team, subsystems, dates, review); a campaign is audited (`Add<ReviewCampaign>()`).
+Tests: `CampaignHasSystemsAndClosesForGood`, `ReviewIsConfirmedOnce`, `NotMineHandsItBack`,
+`ReclassifyingDuringAReviewNeedsAReason`, `ClosingACampaignLapsesItsWaitingReviews`; each guard and skip failed once when
+reversed or removed **[verified]**; the reactions ran in the running host (start: 2 systems waiting; confirm one, close:
+the other "not reviewed") **[verified]**; `reviews.test.ts`; `e2e/reviews.spec.ts` (a campaign started from the form and
+closed, a fix with its reason and a confirmation). The seed: "Yearly review 2027" by Security over the live production
+systems; Webshop and ERP confirmed, HR "not mine", the rest waiting.
+
 **D-64 A device takes part in everything that travels along links, and is placed like a host** (same decision: "everything
 that works for components works for devices, adapted where it makes sense"). Computed in the browser over the snapshot,
 like D-11 and D-30, with a device as an end of its own (`activeEnds`, `nodes` in `ui/src/lib/landscape.ts`):

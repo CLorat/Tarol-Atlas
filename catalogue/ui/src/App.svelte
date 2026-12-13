@@ -19,6 +19,9 @@
     import LandscapeList from './lib/LandscapeList.svelte';
     import { roadmapList, type RoadmapRow } from './lib/roadmap';
     import RoadmapTimeline from './lib/RoadmapTimeline.svelte';
+    import CampaignDetail from './lib/CampaignDetail.svelte';
+    import { reviewDueList } from './lib/reviews';
+    import ScopeSystems from './lib/ScopeSystems.svelte';
     import NavIcon from './lib/NavIcon.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
@@ -40,6 +43,8 @@
     const lists = definitions(t, today, new Date());
     // the roadmap (E-7, D-54): its own list, the timeline above it shows the same rows
     const roadmap = roadmapList(t, today);
+    // when each system's next review is due (E-11, D-57)
+    const reviewDue = reviewDueList(t, today);
     // values on the generated pages as the catalogue's lists and CSV write them (S-13): English, dates as
     // yyyy-mm-dd (en-CA writes them so, and numbers as en does), times on a 24-hour clock
     const locale = 'en-CA';
@@ -232,6 +237,16 @@
         above={roadmapTimeline}
     />{/snippet}
 {#snippet roadmapPage()}{@render list(roadmapList_)}{/snippet}
+{#snippet reviewDueList_(s: Snapshot)}<LandscapeList definition={reviewDue} snapshot={s} file="review-due" />{/snippet}
+{#snippet reviewDuePage()}{@render list(reviewDueList_)}{/snippet}
+{#snippet campaign(params: Readonly<Record<string, string>>)}
+    {#snippet page(s: Snapshot)}<CampaignDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
+    {@render ready(page)}
+{/snippet}
+<!-- a review campaign's systems: the live systems its scope picks (D-56) -->
+{#snippet scopeSystems(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <ScopeSystems {form} {path} {label} {snapshot} {t} />
+{/snippet}
 {#snippet exposedList(s: Snapshot)}<LandscapeList definition={lists.exposed} snapshot={s} file="exposed" />{/snippet}
 {#snippet exposed()}{@render list(exposedList)}{/snippet}
 {#snippet openingList(s: Snapshot)}<LandscapeList
@@ -411,7 +426,18 @@
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
     to: string,
-    icon: 'me' | 'map' | 'due' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention' | 'roadmap',
+    icon:
+        | 'me'
+        | 'map'
+        | 'due'
+        | 'stores'
+        | 'exposed'
+        | 'openings'
+        | 'impact'
+        | 'calendar'
+        | 'retention'
+        | 'roadmap'
+        | 'reviewDue',
     label: string,
 )}
     <li>
@@ -423,6 +449,13 @@
         </a>
     </li>
 {/snippet}
+<!-- the roadmap and when reviews are due (E-7, E-11) join the Planning group after the model's reviews -->
+{#snippet planningNav()}{@render entry('/roadmap', 'roadmap', roadmap.title)}{@render entry(
+        '/review-due',
+        'reviewDue',
+        reviewDue.title,
+    )}{/snippet}
+{#snippet reviewsIcon()}<NavIcon name="ReviewsScreen" />{/snippet}
 {#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{/snippet}
 <!-- the app's exposed interfaces (D-27) join the Network group after the model's screens -->
 {#snippet networkNav()}{@render entry('/exposed', 'exposed', lists.exposed.title)}{@render entry(
@@ -476,6 +509,8 @@
         '/me/:person': mePage,
         '/map': map,
         '/roadmap': roadmapPage,
+        '/review-due': reviewDuePage,
+        '/reviews/:id': campaign,
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,
@@ -532,6 +567,7 @@
         segment: segmentPicker,
         managementSegment: segmentPicker,
         patchWindow: patchWindowPicker,
+        systems: scopeSystems,
         subsystem: subsystemPicker,
     }}
     values={{ team: teamValue }}
@@ -541,6 +577,7 @@
         Operations: operationsNav,
         Network: networkNav,
         Compliance: complianceNav,
+        Planning: planningNav,
     }}
     icons={{
         SystemsScreen: systemsIcon,
@@ -564,6 +601,7 @@
         PeopleScreen: peopleIcon,
         SignInsScreen: signInsIcon,
         RegimesScreen: regimesIcon,
+        ReviewsScreen: reviewsIcon,
     }}
 >
     {#snippet nav()}
@@ -571,7 +609,6 @@
         {@render entry('/map', 'map', t('app.map'))}
         <!-- what comes due (D-51), right under the map: the owners' to-do list -->
         {@render entry('/due', 'due', lists.due.title)}
-        {@render entry('/roadmap', 'roadmap', roadmap.title)}
     {/snippet}
     {#snippet actions()}
         <SearchBox

@@ -2,6 +2,68 @@
   "generator": "tarol",
   "screens": [
     {
+      "name": "ReviewsScreen",
+      "context": "Landscape",
+      "route": "/reviews",
+      "title": "screen.ReviewsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "ReviewCampaigns",
+          "request": "reviewCampaigns",
+          "aggregate": "ReviewCampaign",
+          "route": "/reviews",
+          "tabs": [
+            {
+              "key": "open",
+              "label": "tab.ReviewsScreen.open",
+              "query": {
+                "state": "Open"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "ReviewCampaignDetails",
+          "request": "reviewCampaignDetails",
+          "aggregate": "ReviewCampaign",
+          "route": "/reviews/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "StartReviewCampaign",
+          "request": "startReviewCampaign",
+          "label": "command.StartReviewCampaign",
+          "aggregate": "ReviewCampaign",
+          "kind": "create"
+        },
+        {
+          "operation": "ChangeReviewCampaignDue",
+          "request": "changeReviewCampaignDue",
+          "label": "command.ChangeReviewCampaignDue",
+          "aggregate": "ReviewCampaign",
+          "kind": "change"
+        },
+        {
+          "operation": "CloseReviewCampaign",
+          "request": "closeReviewCampaign",
+          "label": "command.CloseReviewCampaign",
+          "aggregate": "ReviewCampaign",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Planning"
+      }
+    },
+    {
       "name": "SystemsScreen",
       "context": "Landscape",
       "route": "/systems",
@@ -92,6 +154,20 @@
           "operation": "PlanSystemDates",
           "request": "planSystemDates",
           "label": "command.PlanSystemDates",
+          "aggregate": "SoftwareSystem",
+          "kind": "change"
+        },
+        {
+          "operation": "ConfirmSystemReview",
+          "request": "confirmSystemReview",
+          "label": "command.ConfirmSystemReview",
+          "aggregate": "SoftwareSystem",
+          "kind": "change"
+        },
+        {
+          "operation": "DeclineSystemReview",
+          "request": "declineSystemReview",
+          "label": "command.DeclineSystemReview",
           "aggregate": "SoftwareSystem",
           "kind": "change"
         },
@@ -2958,6 +3034,49 @@
         "systemName": "system"
       }
     },
+    "reviewCampaignDetails": {
+      "kind": "view",
+      "aggregate": "ReviewCampaign",
+      "title": "name",
+      "references": {
+        "scopeTeam": "Team",
+        "systems": "SoftwareSystem",
+        "team": "Team"
+      },
+      "related": [
+        {
+          "request": "systems",
+          "column": "reviewCampaign",
+          "label": "related.ReviewCampaignDetails.Systems"
+        }
+      ]
+    },
+    "reviewCampaigns": {
+      "kind": "list",
+      "aggregate": "ReviewCampaign",
+      "columns": [
+        "name",
+        "team",
+        "teamName",
+        "startedOn",
+        "due",
+        "scopeEnvironment",
+        "scopeTeam",
+        "scopeTeamName",
+        "state",
+        "pending",
+        "confirmed",
+        "notMine"
+      ],
+      "references": {
+        "scopeTeam": "Team",
+        "team": "Team"
+      },
+      "copies": {
+        "scopeTeamName": "scopeTeam",
+        "teamName": "team"
+      }
+    },
     "segmentDetails": {
       "kind": "view",
       "aggregate": "Segment",
@@ -3193,10 +3312,15 @@
       "title": "name",
       "references": {
         "regimes": "ComplianceRegime",
+        "reviewCampaign": "ReviewCampaign",
         "supportBy": "Vendor",
         "team": "Team",
         "vendor": "Vendor"
       },
+      "users": [
+        "lastReviewedBy",
+        "declinedBy"
+      ],
       "related": [
         {
           "request": "signIns",
@@ -3222,6 +3346,14 @@
         "retireOn",
         "liveSince",
         "sunsetSince",
+        "reviewCampaign",
+        "underReview",
+        "confirmedInReview",
+        "declinedInReview",
+        "reviewStatus",
+        "lastReviewedOn",
+        "lastReviewedBy",
+        "declineReason",
         "environment",
         "dataClassification",
         "dataCategories",
@@ -3240,6 +3372,7 @@
       ],
       "references": {
         "regimes": "ComplianceRegime",
+        "reviewCampaign": "ReviewCampaign",
         "supportBy": "Vendor",
         "team": "Team",
         "vendor": "Vendor"
@@ -3247,7 +3380,10 @@
       "copies": {
         "teamName": "team",
         "vendorName": "vendor"
-      }
+      },
+      "users": [
+        "lastReviewedBy"
+      ]
     },
     "teamDetails": {
       "kind": "view",
@@ -3543,6 +3679,10 @@
       "list": "people",
       "label": "name"
     },
+    "ReviewCampaign": {
+      "list": "reviewCampaigns",
+      "label": "name"
+    },
     "Segment": {
       "list": "segments",
       "label": "name"
@@ -3809,6 +3949,9 @@
     },
     "renameWirelessNetwork": {
       "WirelessNetwork.SsidTaken": "ssid"
+    },
+    "startReviewCampaign": {
+      "ReviewCampaign.NameTaken": "name"
     }
   },
   "access": {
@@ -3951,6 +4094,9 @@
     "changeRegime": {
       "editor": "always"
     },
+    "changeReviewCampaignDue": {
+      "editor": "always"
+    },
     "changeSegment": {
       "editor": "always"
     },
@@ -4022,6 +4168,9 @@
       "viewer": "always",
       "editor": "always"
     },
+    "closeReviewCampaign": {
+      "editor": "always"
+    },
     "closeSite": {
       "editor": "always"
     },
@@ -4031,6 +4180,9 @@
     },
     "components": {
       "viewer": "always",
+      "editor": "always"
+    },
+    "confirmSystemReview": {
       "editor": "always"
     },
     "connectDevices": {
@@ -4047,6 +4199,9 @@
     },
     "dataRetentionDetails": {
       "viewer": "always",
+      "editor": "always"
+    },
+    "declineSystemReview": {
       "editor": "always"
     },
     "decommissionComponent": {
@@ -4368,6 +4523,14 @@
     "retireWirelessNetwork": {
       "editor": "always"
     },
+    "reviewCampaignDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "reviewCampaigns": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "rotateAccountCredential": {
       "editor": "always"
     },
@@ -4469,6 +4632,9 @@
     "startRetiringSystem": {
       "editor": "always"
     },
+    "startReviewCampaign": {
+      "editor": "always"
+    },
     "subsystemDetails": {
       "viewer": "always",
       "editor": "always"
@@ -4534,6 +4700,7 @@
     "maintenance_window": "MaintenanceWindow",
     "network_device": "NetworkDevice",
     "person": "Person",
+    "review_campaign": "ReviewCampaign",
     "segment": "Segment",
     "site": "Site",
     "site_connection": "SiteConnection",

@@ -126,6 +126,10 @@ public enum RetentionKind { Fixed, UntilPurposeEnds }
 [JsonConverter(typeof(JsonStringEnumConverter<Deletion>))]
 public enum Deletion { Automatic, Manual, NotDeleted }
 
+/// <summary>Where a system stands in its latest review (D-57).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ReviewStatus>))]
+public enum ReviewStatus { Pending, Confirmed, NotMine, Lapsed }
+
 /// <summary>How far a segment is trusted, lowest first (D-25): a link from a lower to a higher level crosses into higher trust.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<TrustLevel>))]
 public enum TrustLevel { Untrusted, Dmz, Internal, Restricted }

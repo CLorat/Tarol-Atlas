@@ -140,6 +140,9 @@ export const access = {
   changeRegime: {
     editor: "always"
   },
+  changeReviewCampaignDue: {
+    editor: "always"
+  },
   changeSegment: {
     editor: "always"
   },
@@ -211,6 +214,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  closeReviewCampaign: {
+    editor: "always"
+  },
   closeSite: {
     editor: "always"
   },
@@ -220,6 +226,9 @@ export const access = {
   },
   components: {
     viewer: "always",
+    editor: "always"
+  },
+  confirmSystemReview: {
     editor: "always"
   },
   connectDevices: {
@@ -236,6 +245,9 @@ export const access = {
   },
   dataRetentionDetails: {
     viewer: "always",
+    editor: "always"
+  },
+  declineSystemReview: {
     editor: "always"
   },
   decommissionComponent: {
@@ -557,6 +569,14 @@ export const access = {
   retireWirelessNetwork: {
     editor: "always"
   },
+  reviewCampaignDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  reviewCampaigns: {
+    viewer: "always",
+    editor: "always"
+  },
   rotateAccountCredential: {
     editor: "always"
   },
@@ -656,6 +676,9 @@ export const access = {
     editor: "always"
   },
   startRetiringSystem: {
+    editor: "always"
+  },
+  startReviewCampaign: {
     editor: "always"
   },
   subsystemDetails: {

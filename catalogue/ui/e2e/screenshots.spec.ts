@@ -206,3 +206,18 @@ test('what is affected: patching host app-fra1-01', async ({ page }) => {
     await page.waitForTimeout(1500);
     await page.screenshot({ path: join(out, 'impact-app-fra1-01.png'), fullPage: true });
 });
+
+test('a review campaign, review due and the start form (E-11)', async ({ page }) => {
+    await page.goto('/#/reviews');
+    await page.getByRole('link', { name: 'Yearly review 2027', exact: true }).click();
+    await expect(page.getByRole('table', { name: 'Progress per team' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'review-campaign.png') });
+    await page.goto('/#/review-due');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'review-due.png') });
+    await page.goto('/#/reviews');
+    await page.getByRole('button', { name: 'Start review campaign' }).click();
+    const form = page.getByRole('dialog', { name: 'Start review campaign' });
+    await form.getByLabel('Scope environment').selectOption({ label: 'Production' });
+    await form.screenshot({ path: join(out, 'form-start-review.png') });
+});
