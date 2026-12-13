@@ -22,7 +22,8 @@ aggregate Segment {
   vlan: VlanId?
   cidrs: List<Cidr>
   site: Site?
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
 
   /// Global search (D-54): its name finds it.
@@ -35,24 +36,26 @@ aggregate Segment {
   /// A name names one segment, whatever its case; a retired segment gives its name up (D-13).
   unique name ignoring case raises NameTaken released in Retired
 
-  event Added {
+  event Added version 2 {
     name: SegmentName
     trust: TrustLevel
     vlan: VlanId?
     cidrs: List<Cidr>
     site: Site?
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
     -> Active
   }
   event Renamed { name: SegmentName }
-  event Changed {
+  event Changed version 2 {
     trust: TrustLevel
     vlan: VlanId?
     cidrs: List<Cidr>
     site: Site?
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
   }
   event Retired { -> Retired }
 
@@ -69,7 +72,8 @@ command AddSegment creates Segment {
   vlan: VlanId?
   cidrs: List<Cidr>
   site: Site?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Site at input.site
   emits Added from input
@@ -87,7 +91,8 @@ command ChangeSegment on Segment {
   vlan: VlanId?
   cidrs: List<Cidr>
   site: Site?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Site at input.site
   emits Changed from input
@@ -110,8 +115,8 @@ view SegmentDetails of Segment {
 }
 
 /// Every segment, with its site and the number of active hosts in it (a rollup of the Hosts list).
-list Segments of Segment version 1 {
-  columns name sort default, trust, vlan, cidrs, site, site.name, owner, state,
+list Segments of Segment version 2 {
+  columns name sort default, trust, vlan, cidrs, site, site.name, team, team.name, state,
     count Hosts by segment where state == Active as hosts en "Hosts" de "Hosts"
-  filter trust, site, state
+  filter team, trust, site, state
 }

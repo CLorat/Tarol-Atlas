@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A certificate with the components it is installed on.</summary>
 [Endpoint("GET /api/certificates/{certificate}")]
-public sealed record CertificateDetails(Guid Id, CertificateSubject Subject, CertificateKind Kind, Option<IssuerName> Issuer, Option<SerialNumber> Serial, DateOnly Expires, Renewal Renewal, Option<Owner> Owner, IReadOnlyList<Id<Component>> InstalledOn, CertificateState State) : IView<Certificate, CertificateDetails>
+public sealed record CertificateDetails(Guid Id, CertificateSubject Subject, CertificateKind Kind, Option<IssuerName> Issuer, Option<SerialNumber> Serial, DateOnly Expires, Renewal Renewal, Option<Id<Team>> Team, IReadOnlyList<Id<Component>> InstalledOn, CertificateState State) : IView<Certificate, CertificateDetails>
 {
-    public static CertificateDetails From(Certificate certificate) => new(certificate.Id.Value, certificate.Subject, certificate.Kind, certificate.Issuer, certificate.Serial, certificate.Expires, certificate.Renewal, certificate.Owner, certificate.InstalledOn, certificate.State);
+    public static CertificateDetails From(Certificate certificate) => new(certificate.Id.Value, certificate.Subject, certificate.Kind, certificate.Issuer, certificate.Serial, certificate.Expires, certificate.Renewal, certificate.Team, certificate.InstalledOn, certificate.State);
 }

@@ -3,7 +3,8 @@ namespace Landscape;
 
 public partial class MaintenanceWindow
 {
-    public sealed record Added(WindowName Name, WindowFrequency Frequency, Weekday Weekday, Option<MonthWeek> Week, Option<DayOffset> OffsetDays, ClockTime Start, WindowHours Hours, TimeZoneName TimeZone, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("maintenance_window.added", 2)]
+    public sealed record Added(WindowName Name, WindowFrequency Frequency, Weekday Weekday, Option<MonthWeek> Week, Option<DayOffset> OffsetDays, ClockTime Start, WindowHours Hours, TimeZoneName TimeZone, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Added e)
     {
         Name = e.Name;
@@ -14,7 +15,7 @@ public partial class MaintenanceWindow
         Start = e.Start;
         Hours = e.Hours;
         TimeZone = e.TimeZone;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         State = MaintenanceWindowState.Active;
     }
@@ -22,7 +23,8 @@ public partial class MaintenanceWindow
     public sealed record Renamed(WindowName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(WindowFrequency Frequency, Weekday Weekday, Option<MonthWeek> Week, Option<DayOffset> OffsetDays, ClockTime Start, WindowHours Hours, TimeZoneName TimeZone, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("maintenance_window.changed", 2)]
+    public sealed record Changed(WindowFrequency Frequency, Weekday Weekday, Option<MonthWeek> Week, Option<DayOffset> OffsetDays, ClockTime Start, WindowHours Hours, TimeZoneName TimeZone, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Frequency = e.Frequency;
@@ -32,7 +34,7 @@ public partial class MaintenanceWindow
         Start = e.Start;
         Hours = e.Hours;
         TimeZone = e.TimeZone;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
     }
 

@@ -11,7 +11,8 @@ aggregate Account {
   system: SoftwareSystem?
   /// The identity provider it is in (D-33); it was a directory's name as text before.
   identityProvider: IdentityProvider?
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
   credential: Credential?
   /// The client certificate, when the credential is a certificate.
@@ -30,24 +31,24 @@ aggregate Account {
   unique name ignoring case raises NameTaken
 
   /// Version 2 (D-33): the identity provider in place of the directory's name; a stored directory name has no provider.
-  event Created version 2 {
+  event Created version 3 {
     name: AccountName
     kind: AccountKind
     system: SoftwareSystem?
     identityProvider: IdentityProvider?
-    owner: Owner?
+    team: Team?
     description: Description?
-    upcast from 1 { identityProvider <- null }
+    upcast from 2 { team <- null }
     -> Active
   }
   event Renamed { name: AccountName }
-  event Changed version 2 {
+  event Changed version 3 {
     kind: AccountKind
     system: SoftwareSystem?
     identityProvider: IdentityProvider?
-    owner: Owner?
+    team: Team?
     description: Description?
-    upcast from 1 { identityProvider <- null }
+    upcast from 2 { team <- null }
   }
   event CredentialSet {
     credential: Credential?
@@ -72,7 +73,8 @@ command CreateAccount creates Account {
   reads SoftwareSystem at input.system
   identityProvider: IdentityProvider?
   reads IdentityProvider at input.identityProvider
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   emits Created from input
 }
@@ -89,7 +91,8 @@ command ChangeAccount on Account {
   reads SoftwareSystem at input.system
   identityProvider: IdentityProvider?
   reads IdentityProvider at input.identityProvider
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   emits Changed from input
 }
@@ -133,7 +136,7 @@ view AccountDetails of Account {
 
 /// Every account, with the name of the system it belongs to. The links that use it are no rollup: a link counts while both
 /// its components are active, and a rollup's condition can't read a copy (`source.state`, D-50).
-list Accounts of Account version 3 {
-  columns name sort default, kind, system, system.name, identityProvider, identityProvider.name, owner, credential, certificate, rotationDays, rotatedOn, state
-  filter kind, system, identityProvider, credential, certificate, state
+list Accounts of Account version 4 {
+  columns name sort default, kind, system, system.name, identityProvider, identityProvider.name, team, team.name, credential, certificate, rotationDays, rotatedOn, state
+  filter team, kind, system, identityProvider, credential, certificate, state
 }

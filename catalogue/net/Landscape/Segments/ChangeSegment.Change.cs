@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>Its trust level, VLAN, address ranges, site, owner and description.</summary>
 [Endpoint("POST /api/segments/{segment}/change-segment")]
-public sealed partial record ChangeSegment(Id<Segment> Segment, [Read] Option<Id<Site>> Site, TrustLevel Trust, Option<VlanId> Vlan, IReadOnlyList<Cidr> Cidrs, Option<Owner> Owner, Option<Description> Description) : IChange<Segment>, IValidatable
+public sealed partial record ChangeSegment(Id<Segment> Segment, [Read] Option<Id<Team>> Team, [Read] Option<Id<Site>> Site, TrustLevel Trust, Option<VlanId> Vlan, IReadOnlyList<Cidr> Cidrs, Option<Description> Description) : IChange<Segment>, IValidatable
 {
-    public Result Execute(Segment segment, ChangeContext context) => segment.ChangeSegment(Trust, Vlan, Cidrs, Site, Owner, Description);
+    public Result Execute(Segment segment, ChangeContext context) => segment.ChangeSegment(Trust, Vlan, Cidrs, Site, Team, Description);
 }

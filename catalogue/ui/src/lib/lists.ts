@@ -41,6 +41,7 @@ import { hostRows, type HostRow } from './hosts';
 import { deviceRows, haGroupRows, type DeviceRow, type HaGroupRow } from './devices';
 import { periodText, retentionRows, type RetentionRow } from './retention';
 import { dueItems, horizons, horizonsOf, type DueItem } from './due';
+import { ownedKinds, personRows, teamRows, type PersonRow, type TeamRow } from './teams';
 import {
     identityProviderRows,
     noSignIn,
@@ -105,6 +106,13 @@ const supportTone: Record<Support, Tone> = { ended: 'bad', ending: 'warn', unkno
 const list = (values: readonly string[]): string => values.join(', ');
 const sortedUnique = (values: readonly string[]): string[] =>
     [...new Set(values)].sort((a, b) => a.localeCompare(b, 'en'));
+/** A row with an owner team (D-43). */
+interface Owned {
+    readonly owner: string;
+    readonly ownerId: string | null;
+}
+// the team filter's value for an item without an owner team (D-43)
+const noTeam = '-';
 // the host filter's value for a component that runs on no recorded host
 const noHost = '-';
 // the site filter's value for a host at no recorded site
@@ -151,6 +159,8 @@ export interface Lists {
     readonly haGroups: ListDefinition<HaGroupRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
     readonly identityProviders: ListDefinition<IdentityProviderRow>;
+    readonly teams: ListDefinition<TeamRow>;
+    readonly people: ListDefinition<PersonRow>;
     readonly signIns: ListDefinition<SignInRow>;
     readonly exposed: ListDefinition<ExposedRow>;
     readonly openings: ListDefinition<OpeningRow>;
@@ -336,6 +346,20 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             { value: 'no', label: t('data.lower.no') },
         ],
     });
+    // the owner team (D-43): a column that links to the team's page, and a facet on every list with an owner
+    const ownerColumn = <R extends Owned>(): TableColumn<R> => ({
+        key: 'owner',
+        header: t('col.team'),
+        text: (r) => r.owner,
+        sortBy: (r) => r.owner || '\uffff',
+        href: (r) => (r.ownerId ? `#/teams/${r.ownerId}` : undefined),
+    });
+    const ownerFilter = <R extends Owned>(): TableFilter<R> => ({
+        key: 'team',
+        label: t('col.team'),
+        values: (r) => [r.owner || noTeam],
+        textOf: (v) => (v === noTeam ? t('team.none') : v),
+    });
     const kind = (k: string): string => t(`enum.ComponentKind.${k}`);
     // a window's coming on its wall clock: `2026-12-15 22:00–02:00`, marked while it runs (D-32)
     const occurrenceText = (o: Occurrence | null): string => {
@@ -422,7 +446,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortBy: (r) => r.name,
                 href: (r) => `#/systems/${r.id}`,
             },
-            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            ownerColumn(),
             environmentColumn<SystemListRow>((r) => r.environment),
             classificationColumn<SystemListRow>((r) => r.classification),
             {
@@ -536,7 +560,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 values: (r) => [r.state],
                 textOf: (v) => t(`state.SoftwareSystem.${v}`),
             },
-            { key: 'owner', label: t('col.owner'), values: (r) => (r.owner ? [r.owner] : []) },
+            ownerFilter(),
             { key: 'framework', label: t('col.frameworks'), values: (r) => r.frameworks },
             {
                 key: 'signIn',
@@ -921,6 +945,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 text: (r) => r.system,
                 href: (r) => (r.systemId ? `#/systems/${r.systemId}` : undefined),
             },
+            ownerColumn(),
             {
                 key: 'identityProvider',
                 header: t('col.identityProvider'),
@@ -961,6 +986,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
         ],
         filters: [
+            ownerFilter(),
             { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: (v) => t(`enum.AccountKind.${v}`) },
             { key: 'system', label: t('col.system'), values: (r) => (r.system ? [r.system] : []) },
             {
@@ -1018,7 +1044,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 wrap: true,
             },
             { key: 'accounts', header: t('col.accounts'), text: (r) => list(r.accounts) },
-            { key: 'owner', header: t('col.owner'), text: (r) => r.owner },
+            ownerColumn(),
             {
                 key: 'state',
                 header: t('field.Certificate.state'),
@@ -1027,6 +1053,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
         ],
         filters: [
+            ownerFilter(),
             {
                 key: 'kind',
                 label: t('col.kind'),
@@ -1080,7 +1107,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             { key: 'certifications', header: t('col.certifications'), text: (r) => list(r.certifications) },
             { key: 'makes', header: t('col.makes'), text: (r) => list(r.makes), wrap: true },
             { key: 'supports', header: t('col.supports'), text: (r) => list(r.supports), wrap: true },
-            { key: 'owner', header: t('col.owner'), text: (r) => r.owner },
+            ownerColumn(),
             {
                 key: 'state',
                 header: t('field.Vendor.state'),
@@ -1090,6 +1117,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
         ],
         filters: [
+            ownerFilter(),
             { key: 'roles', label: t('col.roles'), values: (r) => r.roles, textOf: (v) => t(`enum.VendorRole.${v}`) },
             {
                 key: 'dpa',
@@ -1189,7 +1217,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortBy: (r) => r.segment,
                 href: (r) => (r.segmentId ? `#/segments/${r.segmentId}` : undefined),
             },
-            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            ownerColumn(),
             {
                 key: 'state',
                 header: t('field.Host.state'),
@@ -1228,7 +1256,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 values: (r) => [r.segment || noSite],
                 textOf: (v) => (v === noSite ? t('site.none') : v),
             },
-            { key: 'owner', label: t('col.owner'), values: (r) => (r.owner ? [r.owner] : []) },
+            ownerFilter(),
             {
                 key: 'state',
                 label: t('field.Host.state'),
@@ -1269,7 +1297,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
             { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
             { key: 'connectedTo', header: t('col.connectedTo'), text: (r) => list(r.connectedTo), wrap: true },
-            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            ownerColumn(),
             {
                 key: 'state',
                 header: t('field.Site.state'),
@@ -1279,6 +1307,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
         ],
         filters: [
+            ownerFilter(),
             { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: siteKind },
             { key: 'provider', label: t('col.provider'), values: (r) => (r.provider ? [r.provider] : []) },
             { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
@@ -1442,7 +1471,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 align: 'end',
             },
             { key: 'reaches', header: t('col.reaches'), text: (r) => list(r.reaches), wrap: true },
-            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            ownerColumn(),
             {
                 key: 'state',
                 header: t('field.Segment.state'),
@@ -1452,6 +1481,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
         ],
         filters: [
+            ownerFilter(),
             { key: 'trust', label: t('col.trust'), values: (r) => [r.trust], textOf: trust },
             {
                 key: 'site',
@@ -1539,7 +1569,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
             { key: 'veryHigh', header: t('col.veryHigh'), text: (r) => list(r.veryHigh), wrap: true },
             { key: 'provider', header: t('col.provider'), text: (r) => r.provider, sortBy: (r) => r.provider },
-            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            ownerColumn(),
             {
                 key: 'state',
                 header: t('field.ClientNetwork.state'),
@@ -1549,6 +1579,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
         ],
         filters: [
+            ownerFilter(),
             { key: 'trust', label: t('col.trust'), values: (r) => [r.trust], textOf: trust },
             {
                 key: 'mfa',
@@ -1762,7 +1793,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             { key: 'down', header: t('col.downSystems'), text: (r) => list(r.downSystems), wrap: true },
             { key: 'needing', header: t('col.needingSystems'), text: (r) => list(r.needingSystems), wrap: true },
             objectiveColumn<WindowRow>('rto', t('col.strictestRto'), (r) => r.strictestRto),
-            { key: 'owner', header: t('col.owner'), text: (r) => r.owner ?? '', sortBy: (r) => r.owner ?? '' },
+            ownerColumn(),
             {
                 key: 'state',
                 header: t('field.MaintenanceWindow.state'),
@@ -1774,7 +1805,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         filters: [
             { key: 'frequency', label: t('col.frequency'), values: (r) => [r.frequency], textOf: frequency },
             { key: 'down', label: t('col.downSystems'), values: (r) => r.downSystems },
-            { key: 'owner', label: t('col.owner'), values: (r) => (r.owner ? [r.owner] : []) },
+            ownerFilter(),
             {
                 key: 'state',
                 label: t('field.MaintenanceWindow.state'),
@@ -1932,7 +1963,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortBy: (r) => r.systems.length,
                 sortFirst: 'descending',
             },
-            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            ownerColumn(),
             {
                 key: 'state',
                 header: t('field.IdentityProvider.state'),
@@ -1942,6 +1973,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
         ],
         filters: [
+            ownerFilter(),
             {
                 key: 'kind',
                 label: t('col.kind'),
@@ -2183,7 +2215,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 href: (r) => r.href,
             },
             { key: 'action', header: t('col.toDo'), text: (r) => t(`due.action.${r.action}`) },
-            { key: 'owners', header: t('col.whose'), text: (r) => list(r.owners), wrap: true },
+            { key: 'owners', header: t('col.team'), text: (r) => list(r.owners), wrap: true },
             { key: 'concerns', header: t('col.concerns'), text: (r) => list(r.concerns), wrap: true },
         ],
         filters: [
@@ -2203,10 +2235,10 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 textOf: (v) => t(`due.kindName.${v}`),
             },
             {
-                key: 'owner',
-                label: t('col.whose'),
-                values: (r) => (r.owners.length > 0 ? [...r.owners] : [noData]),
-                textOf: (v) => (v === noData ? t('due.noOwner') : v),
+                key: 'team',
+                label: t('col.team'),
+                values: (r) => (r.owners.length > 0 ? [...r.owners] : [noTeam]),
+                textOf: (v) => (v === noTeam ? t('team.none') : v),
             },
         ],
     };
@@ -2351,7 +2383,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 text: (r) => yesNo(r.sharesSite),
                 sortBy: (r) => (r.sharesSite ? 0 : 1),
             },
-            { key: 'owner', header: t('col.owner'), text: (r) => r.owner, sortBy: (r) => r.owner },
+            ownerColumn(),
             {
                 key: 'state',
                 header: t('field.HaGroup.state'),
@@ -2361,6 +2393,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             },
         ],
         filters: [
+            ownerFilter(),
             { key: 'mode', label: t('col.haMode'), values: (r) => [r.mode], textOf: haMode },
             {
                 key: 'sharesWindow',
@@ -2373,6 +2406,109 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 label: t('col.sharesSite'),
                 values: (r) => [r.sharesSite ? 'yes' : 'no'],
                 textOf: (v) => t(`value.${v}`),
+            },
+        ],
+    };
+
+    // teams and people (D-42, D-43): how to reach a team, its members, and how much of the landscape it owns
+    const teams: ListDefinition<TeamRow> = {
+        key: 'teams',
+        title: t('list.teams'),
+        read: 'teams',
+        rows: teamRows,
+        sort: 'name',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/teams/${r.id}`,
+            },
+            { key: 'members', header: t('col.members'), text: (r) => list(r.members), wrap: true },
+            { key: 'mail', header: t('col.mail'), text: (r) => r.mail },
+            { key: 'chat', header: t('col.chat'), text: (r) => r.chat },
+            { key: 'phone', header: t('col.phone'), text: (r) => r.phone },
+            { key: 'onCall', header: t('col.onCall'), text: (r) => r.onCall, wrap: true },
+            ...ownedKinds.map((k): TableColumn<TeamRow> => ({
+                key: k,
+                header: t(`owned.${k}`),
+                text: (r) => String(r.counts[k]),
+                sortBy: (r) => r.counts[k],
+                sortFirst: 'descending',
+                align: 'end',
+            })),
+            {
+                key: 'state',
+                header: t('field.Team.state'),
+                text: (r) => t(`state.Team.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Disbanded' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'member', label: t('col.members'), values: (r) => r.members },
+            {
+                key: 'owns',
+                label: t('col.owns'),
+                values: (r) => ownedKinds.filter((k) => r.counts[k] > 0),
+                textOf: (v) => t(`owned.${v}`),
+            },
+            {
+                key: 'state',
+                label: t('field.Team.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Team.${v}`),
+            },
+        ],
+    };
+    const people: ListDefinition<PersonRow> = {
+        key: 'people',
+        title: t('list.people'),
+        read: 'people',
+        rows: personRows,
+        sort: 'name',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/people/${r.id}`,
+            },
+            { key: 'teams', header: t('col.teams'), text: (r) => list(r.teams), wrap: true },
+            { key: 'mail', header: t('col.mail'), text: (r) => r.mail },
+            { key: 'phone', header: t('col.phone'), text: (r) => r.phone },
+            {
+                key: 'identityProvider',
+                header: t('col.identityProvider'),
+                text: (r) => r.identityProvider,
+                sortBy: (r) => r.identityProvider,
+                href: (r) => (r.identityProviderId ? `#/identity-providers/${r.identityProviderId}` : undefined),
+            },
+            { key: 'login', header: t('col.login'), text: (r) => r.login },
+            {
+                key: 'state',
+                header: t('field.Person.state'),
+                text: (r) => t(`state.Person.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Left' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'team', label: t('col.teams'), values: (r) => r.teams },
+            {
+                key: 'identityProvider',
+                label: t('col.identityProvider'),
+                values: (r) => (r.identityProvider ? [r.identityProvider] : []),
+            },
+            {
+                key: 'state',
+                label: t('field.Person.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Person.${v}`),
             },
         ],
     };
@@ -2394,6 +2530,8 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         haGroups,
         clientNetworks,
         identityProviders,
+        teams,
+        people,
         signIns,
         exposed,
         openings,

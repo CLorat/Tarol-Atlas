@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A new patch window. A monthly or quarterly one names its week of the month; a weekly one names none, and no days after.</summary>
 [Endpoint("POST /api/maintenance-windows")]
-public sealed partial record AddMaintenanceWindow(WindowName Name, WindowFrequency Frequency, Weekday Weekday, MonthWeek? Week, Option<DayOffset> OffsetDays, ClockTime Start, WindowHours Hours, TimeZoneName TimeZone, Option<Owner> Owner, Option<Description> Description) : ICreation<MaintenanceWindow>, IValidatable
+public sealed partial record AddMaintenanceWindow([Read] Option<Id<Team>> Team, WindowName Name, WindowFrequency Frequency, Weekday Weekday, MonthWeek? Week, Option<DayOffset> OffsetDays, ClockTime Start, WindowHours Hours, TimeZoneName TimeZone, Option<Description> Description) : ICreation<MaintenanceWindow>, IValidatable
 {
-    public Result<MaintenanceWindow> Execute(ChangeContext context) => MaintenanceWindow.AddMaintenanceWindow(Name, Frequency, Weekday, Week, OffsetDays, Start, Hours, TimeZone, Owner, Description, context.Now);
+    public Result<MaintenanceWindow> Execute(ChangeContext context) => MaintenanceWindow.AddMaintenanceWindow(Name, Frequency, Weekday, Week, OffsetDays, Start, Hours, TimeZone, Team, Description, context.Now);
 }

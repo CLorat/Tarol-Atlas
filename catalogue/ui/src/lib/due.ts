@@ -28,8 +28,10 @@ export interface DueItem {
     readonly time: string;
     /** Days from today to `when`; negative once it has passed. */
     readonly days: number;
-    /** Whose it is: the item's owner, or for a major the owners of the systems and hosts on it; sorted, none: empty. */
+    /** Whose it is (D-43): the item's owner team, or for a major the teams of the systems and hosts on it; their names, sorted. */
     readonly owners: readonly string[];
+    /** The same teams' ids, for "Due for me" (`dueFor`). */
+    readonly teams: readonly string[];
     /** What it touches: the systems, components or hosts it concerns, sorted. */
     readonly concerns: readonly string[];
     /** The page to act on it. */
@@ -48,11 +50,22 @@ export function dueItems(s: Snapshot, today: string, now: Date = new Date(`${tod
         const c = components.get(componentId);
         return c ? `${systems.get(c.system)?.name ?? c.system}/${c.name}` : componentId;
     };
-    const item = (i: Omit<DueItem, 'days' | 'time'> & { readonly time?: string }): DueItem => ({
-        ...i,
-        time: i.time ?? '',
-        days: daysBetween(today, i.when),
-    });
+    const teamNames = new Map(s.teams.map((x) => [x.id, x.name]));
+    const item = (
+        i: Omit<DueItem, 'days' | 'time' | 'owners' | 'teams'> & {
+            readonly time?: string;
+            readonly teams: readonly (string | null)[];
+        },
+    ): DueItem => {
+        const teams = [...new Set(i.teams.filter((x): x is string => x !== null))];
+        return {
+            ...i,
+            time: i.time ?? '',
+            days: daysBetween(today, i.when),
+            teams: teams.sort((a, b) => byText(teamNames.get(a) ?? a, teamNames.get(b) ?? b)),
+            owners: sorted(teams.map((x) => teamNames.get(x) ?? x)),
+        };
+    };
     const items: DueItem[] = [];
 
     for (const c of s.certificates) {
@@ -65,7 +78,7 @@ export function dueItems(s: Snapshot, today: string, now: Date = new Date(`${tod
                 action: 'renew',
                 what: c.subject,
                 when: c.expires,
-                owners: sorted([c.owner ?? '']),
+                teams: [c.team],
                 concerns: sorted(on.map(label)),
                 href: `#/certificates/${c.id}`,
             }),
@@ -81,7 +94,7 @@ export function dueItems(s: Snapshot, today: string, now: Date = new Date(`${tod
                 action: 'rotate',
                 what: a.name,
                 when: addDays(a.rotatedOn, a.rotationDays),
-                owners: sorted([a.owner ?? '']),
+                teams: [a.team],
                 concerns: sorted([a.system ? (systems.get(a.system)?.name ?? '') : '']),
                 href: `#/accounts/${a.id}`,
             }),
@@ -110,10 +123,10 @@ export function dueItems(s: Snapshot, today: string, now: Date = new Date(`${tod
                 action: 'planMigration',
                 what: `${m.framework} ${m.major}`,
                 when: m.endOfSupport,
-                owners: sorted([
-                    ...users.map((c) => systems.get(c.system)?.owner ?? ''),
-                    ...onHosts.map((h) => h?.owner ?? ''),
-                ]),
+                teams: [
+                    ...users.map((c) => systems.get(c.system)?.team ?? null),
+                    ...onHosts.map((h) => h?.team ?? null),
+                ],
                 concerns: m.usedBy,
                 href: `#/frameworks/${m.frameworkId}`,
             }),
@@ -131,7 +144,7 @@ export function dueItems(s: Snapshot, today: string, now: Date = new Date(`${tod
                 action: 'decideContract',
                 what: v.name,
                 when: by,
-                owners: sorted([v.owner ?? '']),
+                teams: [v.team],
                 concerns: sorted([...(v.makesSystems ?? []), ...(v.supports ?? [])]),
                 href: `#/vendors/${v.id}`,
             }),
@@ -151,7 +164,7 @@ export function dueItems(s: Snapshot, today: string, now: Date = new Date(`${tod
                 what: w.name,
                 when: next.start.slice(0, 10),
                 time: `${next.start.slice(11)}–${next.end.slice(11)}`,
-                owners: sorted([w.owner ?? '']),
+                teams: [w.team],
                 concerns: sorted(on.map((h) => h.name)),
                 href: `#/patch-windows/${w.id}`,
             }),
@@ -170,7 +183,7 @@ export function horizonsOf(i: DueItem): string[] {
     return within.length > 0 ? within : ['later'];
 }
 
-/** The lines of these owners (a person's or a team's names): "Due for me". */
-export function dueFor(items: readonly DueItem[], owners: ReadonlySet<string>): DueItem[] {
-    return items.filter((i) => i.owners.some((o) => owners.has(o)));
+/** The lines of these teams (a person's teams, by id): "Due for me". */
+export function dueFor(items: readonly DueItem[], teams: ReadonlySet<string>): DueItem[] {
+    return items.filter((i) => i.teams.some((x) => teams.has(x)));
 }

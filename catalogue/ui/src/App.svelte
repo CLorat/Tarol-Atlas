@@ -149,6 +149,8 @@
         snapshot={s}
         file="remote-access"
     />{/snippet}
+{#snippet teamList(s: Snapshot)}<LandscapeList definition={lists.teams} snapshot={s} file="teams" />{/snippet}
+{#snippet personList(s: Snapshot)}<LandscapeList definition={lists.people} snapshot={s} file="people" />{/snippet}
 {#snippet identityProviderList(s: Snapshot)}<LandscapeList
         definition={lists.identityProviders}
         snapshot={s}
@@ -182,6 +184,8 @@
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
 {#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
+{#snippet teams()}{@render list(teamList, 'teams')}{/snippet}
+{#snippet people()}{@render list(personList, 'people')}{/snippet}
 {#snippet signIns()}{@render list(signInList, 'signIns')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
 {#snippet dueList(s: Snapshot)}<LandscapeList definition={lists.due} snapshot={s} file="due" />{/snippet}
@@ -335,6 +339,8 @@
 {#snippet networkDevicesIcon()}<NavIcon name="NetworkDevicesScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
 {#snippet identityProvidersIcon()}<NavIcon name="IdentityProvidersScreen" />{/snippet}
+{#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
+{#snippet peopleIcon()}<NavIcon name="PeopleScreen" />{/snippet}
 {#snippet signInsIcon()}<NavIcon name="SignInsScreen" />{/snippet}
 {#snippet regimesIcon()}<NavIcon name="RegimesScreen" />{/snippet}
 
@@ -374,6 +380,8 @@
         segments,
         clientNetworks,
         identityProviders,
+        teams,
+        people,
         signIns,
         maintenanceWindows: patchWindows,
         networkDevices,
@@ -409,6 +417,8 @@
         NetworkDevicesScreen: networkDevicesIcon,
         ClientNetworksScreen: clientNetworksIcon,
         IdentityProvidersScreen: identityProvidersIcon,
+        TeamsScreen: teamsIcon,
+        PeopleScreen: peopleIcon,
         SignInsScreen: signInsIcon,
         RegimesScreen: regimesIcon,
     }}

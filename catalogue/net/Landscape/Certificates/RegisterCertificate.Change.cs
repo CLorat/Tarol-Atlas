@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/certificates")]
-public sealed partial record RegisterCertificate(CertificateSubject Subject, CertificateKind Kind, Option<IssuerName> Issuer, Option<SerialNumber> Serial, DateOnly Expires, Renewal Renewal, Option<Owner> Owner) : ICreation<Certificate>, IValidatable
+public sealed partial record RegisterCertificate([Read] Option<Id<Team>> Team, CertificateSubject Subject, CertificateKind Kind, Option<IssuerName> Issuer, Option<SerialNumber> Serial, DateOnly Expires, Renewal Renewal) : ICreation<Certificate>, IValidatable
 {
-    public Result<Certificate> Execute(ChangeContext context) => Certificate.RegisterCertificate(Subject, Kind, Issuer, Serial, Expires, Renewal, Owner, context.Now);
+    public Result<Certificate> Execute(ChangeContext context) => Certificate.RegisterCertificate(Subject, Kind, Issuer, Serial, Expires, Renewal, Team, context.Now);
 }
