@@ -10,8 +10,8 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **SoftwareSystem** (shown as "System") | name (unique), owner team? (D-43), description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), DR site?, standby?, redundancy? (D-48), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Subsystem** (D-66) | system (fixed), name (unique in the system, released when retired; never "(…)"), owner team? (D-43), description? | Active → Retired (frozen), once no active component belongs to it | Add, Rename, Change, Retire; a component's AssignComponentSubsystem, ClearComponentSubsystem |
 | **Component** | system, subsystem? (D-67), name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
-| **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
-| **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
+| **Interface** (D-18; offered by a device, D-63) | offered by (a component or a device: `component?`, `device?` and the end's id `offeredBy`), name (unique in what offers it), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, AddDeviceInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
+| **Link** (ends at devices, D-63) | source, target (each a component or a device: the end's id and `sourceComponent?`/`sourceDevice?`, `targetComponent?`/`targetDevice?`), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
 | **Account** (D-15) | name (unique), kind (service, API), system?, identity provider? (D-33), owner team? (D-43), description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
 | **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner team? (D-43), installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
@@ -31,6 +31,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **HaGroup** (D-39) | name (unique, released when dissolved), mode (active/passive, active/active, cluster, stack), owner team? (D-43), description? | Active → Dissolved (frozen), once no active device is a member | Form, Rename, Change, Dissolve |
 | **DeviceConnection** (D-40) | device, peer (two different network devices), kind (uplink, port channel, stack link, HA sync link, inter-site trunk), speed? (Mbit/s), redundant, ports?, description? | Active → Removed (frozen) | Connect, Change, Remove; a host's ConnectHostToSwitch, DisconnectHostFromSwitch |
 | **WirelessNetwork** (D-41) | SSID (unique ignoring case, released when retired), purpose (corporate, guest, IoT, production/OT), security (WPA3/WPA2-Enterprise, WPA3/WPA2-Personal, open with a captive portal), identity provider? (required for enterprise), segment, trust, sites, controller? (a network device) or cloud controller? (a vendor), the segments and systems it may reach, owner team? (D-43), description? | Active → Retired (frozen) | Add, Rename, Change, Move, SetSites, SetReach, SetController, Retire |
+| **Device** (D-62) | name (unique, released when decommissioned), kind (PLC, HMI, sensor or data logger, drive, camera, badge reader, printer, IoT, other; fixed), area (OT, IoT, printers: derived from the kind), vendor?, model?, firmware? (a framework and its major, D-4), quantity (1: a single device; more: a group), owner team? (D-43), description?, system?, site? and floor or room?, segment?, patch window? | Active → Decommissioned (frozen), once it offers no active interface | Register, Rename, Change, CountDevices, AssignSystem, ClearSystem, Place, ClearPlace, AssignSegment, ClearSegment, AssignWindow, ClearWindow, Decommission; AddDeviceInterface |
 | **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner team? (D-43) | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
 | **DataRetention** (D-37) | system, data category (its key), kind (fixed months or until the purpose ends), months?, basis?, note?, deletion (automatic, manual, not deleted) | New → Recorded ⇄ Cleared | SetDataRetention, ChangeDataRetention, ClearDataRetention |
 | **Team** (D-42) | name (unique, released when disbanded), description?, mail?, chat?, phone?, on-call note?, on-call schedule (address)?, members (people) | Active → Disbanded (frozen), once it owns no system that isn't retired | Form, Rename, Change, SetMembers, Disband |
@@ -862,7 +863,7 @@ client network, a system planned with an environment); the model test failed onc
   "Unpin" for editors; a list whose rows have notes gets a last column "Note" (a pin, the text in the CSV); on the map a
   component with a note carries a pin and a system's container says "📌 note". Notes don't check that the item exists: the
   id may name any aggregate (no reference type covers "any").
-Tests: `ComponentHasTypedLinks` (model), `NoteTests` (C#: a model test can't give a `Guid`, upstream Tarol-Language 16),
+Tests: `ComponentHasTypedLinks` (model), `NoteTests` (C#: a model test can't give a `Guid`, upstream Tarol-Language 21),
 `notes.test.ts`, `e2e/links-notes.spec.ts`; the address guard, the frozen note, the unpinned filter and the links' order
 each failed once when reversed **[verified]**. The seed has links on four systems and two components and three notes.
 
@@ -906,6 +907,74 @@ never a search). No model change: the card reads the Teams and People lists the 
 Tests: `teams.test.ts` (the card's members: active only, sorted, with their contact), `cards.spec.ts` (a list cell, a
 system's page, a generated detail page, the map, "What goes down", "What is affected?") and an axe check of an open card; the card's
 member rule, the list cell and the detail field each failed their test once when removed **[verified]**.
+**D-62 A device is its own item: a hybrid of component and host, a single device or a group** (owner, 2026-12-13, ADR-006
+E-33, P-13: "I actually like devices. They are a hybrid of components and hosts. We are in prototyping, so breaking changes
+are fine"). The questions: "What can reach the OT segment?", "Which device groups run firmware past end of support?", "What
+stops if the SCADA server fails?", "Which printers are on floor 2 in Munich?".
+* **Neither a host with a component on it nor a component kind.** A PLC is the machine and the thing that talks at once:
+  modelled as a host plus a component, every PLC would be entered twice and kept in step; as a component kind, it would have
+  no site, segment or patch window of its own and would have to belong to one system. So `Device` is an aggregate with what
+  a host has (site, segment, patch window, an operating system as firmware) and what a component has (interfaces, links:
+  D-63, a system it belongs to, a vendor). The aggregate's name `Device`; the network devices (D-38) keep theirs.
+* **One item, one device or a group.** `quantity` is 1 for a single device and more for a group of identical ones: "Temperature
+  loggers, hall 3", 120. OT and IoT devices are counted in groups, printers listed one by one (the owner's words in the
+  discussion); a few special OT devices are single items, which the quantity allows. The kind decides the **area** (a
+  derived column: PLC, HMI, sensor or logger, drive and camera are OT; badge reader and IoT device are IoT; printer is
+  printers; other is other), and the area is the Devices screen's tabs (OT, Printers, IoT). Whether a kind is entered as a
+  group or one by one is the area's default, not a field: a setting per kind can't be said (upstream suggestion Tarol-Language 20: a context setting takes a
+  scalar only, and a form's default can't depend on another input), so the generated form asks the quantity every time.
+  Cameras are OT (the seed's quality inspection on line 3) and badge readers IoT (the seed's IoT segment); the owner's list
+  named both among OT devices, so the mapping is a choice to confirm.
+* **Fields.** Name (unique, case ignored, released when decommissioned, D-13), kind (fixed: another kind is another device),
+  vendor (D-17, the maker), model, firmware as a framework and major (D-4; a version without the framework is refused,
+  `Device.FirmwareVersionWithoutFirmware`), quantity, owner team (D-43), description; placed by commands of their own, as a
+  host's: the system it belongs to (not a retired one, `Device.SystemRetired`), the site (open, `Device.SiteClosed`) with its
+  floor or room, the segment (active, `Device.SegmentRetired`) and the patch window (active, `Device.WindowRetired`). Two
+  commands each (assign and clear), for D-23's reason. A device is decommissioned once it offers no active interface
+  (`Device.InterfacesOffered`, asked in the Interfaces list, D-58); its links stay until removed (no fan-out, D-55).
+* **Not refused, one question per command (D-58):** closing a site, retiring a segment or a patch window, or retiring a
+  system still asks only the hosts or components; a device there is not counted. Clearing a device's place keeps its floor
+  or room: `location <- null` on an optional value generates code that doesn't compile (upstream suggestion Tarol-Language
+  17); a new place replaces it.
+* **Not yet:** the wireless network a device uses (the SSIDs of E-32 are not on main yet).
+Tests: `DeviceNameIsUniqueUntilDecommissioned`, `DeviceFirmwareVersionNeedsFirmware`, `DeviceGroupIsCounted`, `DeviceIsPlaced`,
+`DeviceNotInARetiredSystem`, `DeviceOffersInterfaces`; the unique name, the site, the interfaces' guard failed them once when
+removed or reversed **[verified]**. The seed: an OT area in the Hamburg hall (the system "Production line 3 (SCADA)" with a
+SCADA server on `scada-ham-01`, PLCs ×6, HMIs ×4, temperature loggers ×120 on Messwerk LX 1, out of support since 2024,
+cameras ×12, all in the restricted segment "HAM OT line 3"), six printers on floors in Munich and Hamburg behind the print
+server of the system "Printing", and badge readers ×30 on the untrusted segment "MUC IoT", calling the access control of
+"Building access"; two new teams, Production IT and Facilities.
+
+**D-63 A link starts or ends at a component or a device; so does an interface's holder** (same decision; "links can start or end
+at a device: that is the breaking part"). The language has no reference to one of several aggregates, and a key or a unique
+name can't hold an optional, so neither "two optional ends" nor "a common endpoint" can be said as such. What the model says:
+* **The end's id and its typed reference.** A link's `source` and `target` are the ends' ids (`Guid`), and
+  `sourceComponent?`/`sourceDevice?`, `targetComponent?`/`targetDevice?` name them (exactly one of each pair). An
+  interface has `offeredBy` (the id) and `component?`/`device?`. The key (`source, interface, kind`, D-1) and the unique name
+  (`offeredBy, name`, D-18) use the id; the lists filter, copy names and relate by the typed references (`related Links by
+  sourceDevice` on a device's page).
+* **The id is derived, never typed in.** The model can't turn a reference into its id, so three rules are hand-written
+  (`model/ends.tarol`, `net/Landscape/Landscape.Ends.cs`): `componentEnd`, `deviceEnd` and `endOf(component?, device?)`.
+  AddLink, ChangeLink and RemoveLink take the typed source (`sourceComponent` or `sourceDevice`) and find the link by
+  `endOf(…)`; AddInterface takes a component and AddDeviceInterface a device (`POST /api/device-interfaces`), each emitting
+  its id. So a client can't make the id and the reference disagree. One source, not both and not none
+  (`Link.OneSource`); not the source's own interface (`Link.SelfLink`, comparing the ids).
+* **Why not the alternatives.** A common endpoint aggregate would make every component and device two items (the double
+  bookkeeping D-62 avoids). A record end (`{ component?, device? }`) passes `tarol check` as a key but not the build: a derived
+  id takes Guid, string, number and date parts only, and a record column has no filter or copy. Two link aggregates would
+  double every list and question. The gap is upstream suggestion Tarol-Language 16 (a reference to one of several
+  aggregates, `source: Component | Device`), which would remove the ids and the rules.
+* **Stored events (breaking):** `Link.Started`, `Link.LinkAdded` and `Interface.InterfaceAdded` are version 2. A stored
+  version 1 keeps the ids (the same JSON under the same name, or `rename component to offeredBy`), but its typed ends read as
+  none: an upcast copies no field (upstream suggestion Tarol-Language 17). The store is in memory and the seed runs on every
+  start, so nothing stored is lost here; with a durable store this would need a hand-written upcaster. Links list version 5,
+  Interfaces list version 3. Since the key's parts keep their values, a component's link keeps its id.
+* **The app** keys interfaces by `offeredBy`, so every walk over interfaces and links takes a device's in its stride; it shows
+  devices as ends from the second step (Devices list, inheritance, map, network view, openings).
+Tests: `LinksStartOrEndAtADevice`, `LinkHasOneSource`, `DeviceOffersInterfaces` (a name once per device), the old link tests
+(their source is now `sourceComponent`), and `EventJsonTests` for the stored version 1 of the three events; the one-source
+guard failed `LinkHasOneSource` once when removed **[verified]**. On the seed, 12 of the 46 links start or end at a device
+**[verified in the running host]**.
 
 **D-45 My landscape is the start page; the signed-in person is found by their login, mail or name** (owner, 2026-12-13,
 ADR-006 E-10, P-1, P-2). No model change.
@@ -1040,6 +1109,47 @@ have decommission dates.
 Tests: `LifecycleStepsRecordTheirDay`; the order and day guards and the dependants each failed once **[verified]**; the
 lifecycle rule in `roadmap.test.ts`; the page in `e2e/roadmap.spec.ts`. The seeder takes each system's `live-since` and
 `sunset-since` from the file.
+
+**D-56 A review campaign is its own item; it puts its systems under review and ends the reviews it leaves open** (owner,
+2026-12-13: "implement your recommendations", ADR-006 E-11, P-6: "per system first"). Security asks owners to confirm their
+systems by a date ("Yearly review 2027: all live production systems", due 31 March).
+* **Name (unique), owner team (D-43), due day, scope, systems, started day.** The scope is what the person chose: an
+  environment (D-34) and an owner team, each optional; the app turns it into the live systems it picks (`ScopeSystems`, "7
+  live systems: …"), and the campaign keeps that list. A system that goes live later joins the next campaign. A campaign
+  needs at least one system (`ReviewCampaign.NoSystems`). Open → Closed, frozen there (`CampaignClosed`).
+* **The first reactions of the catalogue.** Starting a campaign puts each of its systems under review
+  (`PutSystemUnderReview`, `reactsTo ReviewCampaign.Started for each s in event.systems`); closing it marks those still
+  waiting "not reviewed" (`LapseSystemReview`, on `Closed`, which carries the list). Both are internal: no HTTP entry, run by
+  the outbox worker shortly after the commit (`WithReactions(GeneratedReactions.Set)`, `AddReactionWorker()` in the host,
+  Tarol.Sagas; the in-memory store keeps the outbox like the events). A redelivered start doesn't reopen an answered review
+  (a skip when the system is already in that campaign), and a close lapses only its own campaign's reviews. The seeder runs
+  the first reaction itself before the worker starts and records the file's answers; the worker's replay then skips.
+* The Reviews list (version 1) counts the systems waiting, confirmed and handed back per campaign (rollups over three flags of
+  the Systems list: a rollup's condition can't read an optional enum).
+
+**D-57 A system's review: "Still right", a fix in place, or "Not mine"; reclassifying during it needs a reason** (same
+decision).
+* While a system waits (`underReview`), its page says so ("Waiting for review in Yearly review 2027, due 2027-03-31") with
+  "Still right" and "Not mine". **Still right** (`ConfirmSystemReview`) records the reviewer (`currentUser`) and the day
+  (`lastReviewedOn`); **not mine** (`DeclineSystemReview`) records who and why, which hands it back. A **fix in place** is
+  any of the system's own changes, made on its page before confirming; they are in its history.
+* **Reclassifying during a review needs a reason**: `ClassifySystem` takes an optional `reason` (`Classified` version 2,
+  `classificationReason`), required while the system waits (`SoftwareSystem.ReasonRequired`). Outside a review it may be given.
+* **Review interval by protection need** (computed where shown, `reviews.ts`): every 12 months, every 6 where a need is very
+  high. The next review is due that long after the last confirmation, or now when it was never confirmed. The Review due
+  list (Planning group) shows every system with its interval, last review, next due day (overdue and never confirmed
+  marked, never a finding, D-22), campaign and answer, with filters and CSV.
+* **A campaign's page** (`CampaignDetail.svelte`, `#/reviews/<id>`): the progress per owner team (waiting, still right, not
+  mine, not reviewed; *late* when a team still waits after the due day), the checklist with each answer, and **what changed
+  during the review**: the history of its systems from its start day (Tarol.Audit's `from`). Reference values in that
+  history are shown as ids (upstream Tarol-Svelte 37).
+* Systems list version 10 (team, subsystems, dates, review); a campaign is audited (`Add<ReviewCampaign>()`).
+Tests: `CampaignHasSystemsAndClosesForGood`, `ReviewIsConfirmedOnce`, `NotMineHandsItBack`,
+`ReclassifyingDuringAReviewNeedsAReason`, `ClosingACampaignLapsesItsWaitingReviews`; each guard and skip failed once when
+reversed or removed **[verified]**; the reactions ran in the running host (start: 2 systems waiting; confirm one, close:
+the other "not reviewed") **[verified]**; `reviews.test.ts`; `e2e/reviews.spec.ts` (a campaign started from the form and
+closed, a fix with its reason and a confirmation). The seed: "Yearly review 2027" by Security over the live production
+systems; Webshop and ERP confirmed, HR "not mine", the rest waiting.
 
 ## Upstream requests (`upstream/`)
 

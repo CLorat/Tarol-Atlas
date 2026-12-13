@@ -15,6 +15,8 @@
         impact: 'M12 3 2 20h20ZM12 9v5M12 17h.01',
         retention: 'M5 4h14v4H5ZM6 8v12h12V8M10 12h4',
         roadmap: 'M3 5h8M6 12h10M9 19h12M3 3v4M11 3v4M6 10v4M16 10v4M9 17v4M21 17v4',
+        reviewDue: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 8v4l2.5 2.5M4 4l2 2M20 4l-2 2',
+        ReviewsScreen: 'M9 4h6v3H9ZM7 5H5v16h14V5h-2M8.5 12l2 2 4-4M8.5 17h7',
         calendar: 'M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2',
         SystemsScreen: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.01M7 17h.01',
         ComponentsScreen: 'M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9',
@@ -31,6 +33,8 @@
             'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11ZM9.5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
         SiteConnectionsScreen:
             'M3 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 6h5a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3',
+        // a device: a box with a small screen and a sensor's waves (D-62)
+        DevicesScreen: 'M5 9h10v11H5ZM7.5 12h5v3h-5ZM18 7a4 4 0 0 1 0 6M20.5 4.5a7.5 7.5 0 0 1 0 11',
         NetworkDevicesScreen: 'M3 7h18v6H3ZM7 10h.01M11 10h.01M15 10h2M6 13v4M18 13v4M4 17h16',
         SegmentsScreen: 'M3 4h7v7H3ZM14 4h7v7h-7ZM3 15h7v5H3ZM14 15h7v5h-7ZM10 7.5h4M6.5 11v4M17.5 11v4',
         WirelessNetworksScreen: 'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',

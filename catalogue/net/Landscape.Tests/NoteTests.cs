@@ -10,7 +10,7 @@ namespace Landscape.Tests;
 
 /// <summary>
 /// A note pinned to any item (D-47). Here and not in the model's tests: a model test can't give a <c>Guid</c> input (its
-/// literal is written as a string, an item's alias as its typed id; upstream suggestion Tarol-Language 16), so the note is
+/// literal is written as a string, an item's alias as its typed id; upstream suggestion Tarol-Language 21), so the note is
 /// pinned in C# through the same pipeline.
 /// </summary>
 public sealed class NoteTests

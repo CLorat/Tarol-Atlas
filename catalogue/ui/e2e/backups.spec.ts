@@ -35,7 +35,7 @@ test('systems: backups, the oldest restore test, DR site and redundancy, and the
     await expect(row(page, 'ERP')).toContainText('Offenbach DC (Cold standby)');
     await expect(row(page, 'ERP')).toContainText('2025-08-14');
     await choose(page, 'No DR site for RTO under 4 h', 'Yes');
-    expect(await column(page, 1)).toEqual(['CRM']);
+    expect(await column(page, 1)).toEqual(['CRM', 'Production line 3 (SCADA)']);
     await choose(page, 'No DR site for RTO under 4 h', 'All');
     await choose(page, 'Redundancy', 'Active/active');
     expect(await column(page, 1)).toEqual(['Webshop']);

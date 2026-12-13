@@ -20,6 +20,7 @@ const today = '2026-12-13';
 const empty: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     systems: [],
     components: [],
     frameworks: [

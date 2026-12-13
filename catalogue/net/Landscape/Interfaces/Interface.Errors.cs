@@ -10,6 +10,9 @@ public static class InterfaceErrors
     /// <summary>The interface is removed.</summary>
     public const string InterfaceRemoved = "Interface.InterfaceRemoved";
 
+    /// <summary>The device is decommissioned; it offers no new interface.</summary>
+    public const string InterfaceOfDecommissionedDevice = "Interface.InterfaceOfDecommissionedDevice";
+
     /// <summary>The component is decommissioned; it offers no new interface.</summary>
     public const string InterfaceOfDecommissioned = "Interface.InterfaceOfDecommissioned";
 }

@@ -205,6 +205,14 @@ The prototype has no layer between a system and its elements.
 |---|---|---|
 | none: a system's elements are one flat set | a subsystem is its own item in a system (catalogue D-66); a component belongs to at most one, or to the system's core, "(core)" (D-67) | the owner's "a bit like a bounded context, basically a layer down" |
 
+## The catalogue's devices (ADR-006 E-33, P-13, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| an element of kind `printer`, `scanner` or `device` (`devices/<id>.atlas`), a group written into its name ("Label printers (Zebra ×12)"); client device profiles with a `count` | a device (catalogue D-62): kind (PLC, HMI, sensor or logger, drive, camera, badge reader, printer, IoT, other), a quantity (1 or a group), firmware as a framework major, system, site with floor or room, segment, patch window, owner team | the owner's "devices: a hybrid of components and hosts"; OT and IoT grouped, printers one by one |
+| a connection between any two elements | a link starts or ends at a component or a device; an interface is offered by either (catalogue D-63) | the language has no reference to one of two aggregates: the ends' ids beside typed references (upstream Tarol-Language 16) |
+| client device profiles (laptops, desktops, phones) with controls and baselines (`access.atlas`) | not ported: a device here is a talking machine, not a user's client | not asked for |
+
 ## Backups, DR site and redundancy (catalogue D-48, ADR-006 E-26, 2026-12-13)
 
 | Prototype | Catalogue | Why |

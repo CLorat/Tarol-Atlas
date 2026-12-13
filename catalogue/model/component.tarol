@@ -226,8 +226,8 @@ view ComponentDetails of Component {
   // a framework is dropped from its row: the form needs no choice of framework and major
   on frameworks: DropFramework { framework <- row.framework  major <- row.major }
   related Interfaces by component en "Interfaces" de "Schnittstellen"
-  related Links by source en "Needs" de "Benötigt"
-  related Links by target en "Needed by" de "Wird benötigt von"
+  related Links by sourceComponent en "Needs" de "Benötigt"
+  related Links by targetComponent en "Needed by" de "Wird benötigt von"
   related Certificates by installedOn en "Certificates" de "Zertifikate"
 }
 

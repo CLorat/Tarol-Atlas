@@ -3,8 +3,12 @@ namespace Landscape;
 
 public partial class Link
 {
-    /// <summary>Written by Begin when AddLink finds no stream for the key; the link becomes active in the same commit.</summary>
-    public sealed record Started(Id<Component> Source, Id<Interface> Interface, LinkKind Kind) : Event;
+    /// <summary>
+    /// Written by Begin when AddLink finds no stream for the key; the link becomes active in the same commit.
+    /// Version 2: the source is an end's id (D-63); a stored version 1 holds the component's id under the same name.
+    /// </summary>
+    [EventType("link.started", 2)]
+    public sealed record Started(Guid Source, Id<Interface> Interface, LinkKind Kind) : Event;
     private void On(Started e)
     {
         Source = e.Source;
@@ -12,10 +16,19 @@ public partial class Link
         Kind = e.Kind;
     }
 
-    public sealed record LinkAdded(Id<Component> Target, Option<Purpose> Purpose, Option<Authentication> Authentication, Option<Id<Account>> Account) : Event;
+    /// <summary>
+    /// Version 2: the ends by kind (D-63). A stored version 1 keeps its target's id; the ends' references read as none,
+    /// because an upcast copies no field (upstream suggestion Tarol-Language 17).
+    /// </summary>
+    [EventType("link.link_added", 2)]
+    public sealed record LinkAdded(Guid Target, Option<Id<Component>> SourceComponent, Option<Id<Device>> SourceDevice, Option<Id<Component>> TargetComponent, Option<Id<Device>> TargetDevice, Option<Purpose> Purpose, Option<Authentication> Authentication, Option<Id<Account>> Account) : Event;
     private void On(LinkAdded e)
     {
         Target = e.Target;
+        SourceComponent = e.SourceComponent;
+        SourceDevice = e.SourceDevice;
+        TargetComponent = e.TargetComponent;
+        TargetDevice = e.TargetDevice;
         Purpose = e.Purpose;
         Authentication = e.Authentication;
         Account = e.Account;

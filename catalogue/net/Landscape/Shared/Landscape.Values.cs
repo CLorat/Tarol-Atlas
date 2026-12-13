@@ -79,6 +79,17 @@ public enum DataCategory { PersonalData, SpecialPersonalData, MinorsData, Financ
 public enum DeviceLinkKind { Uplink, PortChannel, StackLink, HaSync, InterSiteTrunk }
 
 /// <summary>
+/// What a device is (D-62). The kind decides its area (OT, IoT, printers), and with it whether the catalogue lists it as a
+/// group by default: OT and IoT devices are counted in groups, printers one by one.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DeviceType>))]
+public enum DeviceType { Plc, Hmi, Sensor, Drive, Camera, BadgeReader, Printer, Iot, Other }
+
+/// <summary>The area a kind belongs to (D-62): the Devices list's tabs.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DeviceArea>))]
+public enum DeviceArea { Ot, Iot, Printing, Other }
+
+/// <summary>
 /// Which copy of the landscape a system is (D-34): the one the business runs on, one to test changes in, or one to build them
 /// in. A label per system, not a copy of its components and hosts (ADR-006 E-28, reduced by the owner 2026-12-12).
 /// </summary>
@@ -130,6 +141,10 @@ public enum RetentionKind { Fixed, UntilPurposeEnds }
 /// <summary>How data is deleted when its retention ends (D-37).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<Deletion>))]
 public enum Deletion { Automatic, Manual, NotDeleted }
+
+/// <summary>Where a system stands in its latest review (D-57).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ReviewStatus>))]
+public enum ReviewStatus { Pending, Confirmed, NotMine, Lapsed }
 
 /// <summary>How far a segment is trusted, lowest first (D-25): a link from a lower to a higher level crosses into higher trust.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<TrustLevel>))]

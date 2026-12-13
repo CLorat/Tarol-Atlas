@@ -4,25 +4,29 @@ namespace Landscape;
 /// <summary>
 /// Every link: what a component needs (filter source), what needs it (filter target), what reaches an interface (filter
 /// interface), the edges of the system map. With the interface's protocol, port and transport it is the list of the
-/// firewall rules the landscape needs (D-18).
+/// firewall rules the landscape needs (D-18). Version 5: either end a component or a device (D-63).
 /// </summary>
-[Projection("links", Version = 4)]
-public sealed partial record LinksRow(Guid Id, Guid Source, Guid Target, Guid Interface, [Sort] LinkKind Kind, string? Purpose, Authentication? Authentication, Guid? Account, LinkState State)
+[Projection("links", Version = 5)]
+public sealed partial record LinksRow(Guid Id, Guid Source, Guid? SourceComponent, Guid? SourceDevice, Guid Target, Guid? TargetComponent, Guid? TargetDevice, Guid Interface, [Sort] LinkKind Kind, string? Purpose, Authentication? Authentication, Guid? Account, LinkState State)
 {
-    public static LinksRow Empty(RecordedEvent r) => new(r.StreamId, default, default, default, LinkKind.Calls, null, null, null, LinkState.New);
-    public LinksRow When(Link.Started e) => this with { Source = e.Source.Value, Interface = e.Interface.Value, Kind = e.Kind };
-    public LinksRow When(Link.LinkAdded e) => this with { Target = e.Target.Value, Purpose = e.Purpose.Map(static v => v.Value).ToNullable(), Authentication = e.Authentication.ToNullable(), Account = e.Account.Map(static v => v.Value).ToNullable(), State = LinkState.Active };
+    public static LinksRow Empty(RecordedEvent r) => new(r.StreamId, default, null, null, default, null, null, default, LinkKind.Calls, null, null, null, LinkState.New);
+    public LinksRow When(Link.Started e) => this with { Source = e.Source, Interface = e.Interface.Value, Kind = e.Kind };
+    public LinksRow When(Link.LinkAdded e) => this with { SourceComponent = e.SourceComponent.Map(static v => v.Value).ToNullable(), SourceDevice = e.SourceDevice.Map(static v => v.Value).ToNullable(), Target = e.Target, TargetComponent = e.TargetComponent.Map(static v => v.Value).ToNullable(), TargetDevice = e.TargetDevice.Map(static v => v.Value).ToNullable(), Purpose = e.Purpose.Map(static v => v.Value).ToNullable(), Authentication = e.Authentication.ToNullable(), Account = e.Account.Map(static v => v.Value).ToNullable(), State = LinkState.Active };
     public LinksRow When(Link.LinkChanged e) => this with { Purpose = e.Purpose.Map(static v => v.Value).ToNullable(), Authentication = e.Authentication.ToNullable(), Account = e.Account.Map(static v => v.Value).ToNullable() };
     public LinksRow When(Link.LinkRemoved e) => this with { State = LinkState.Removed };
 
-    [From<ComponentsRow>(nameof(Source), nameof(ComponentsRow.Name))]
+    [From<ComponentsRow>(nameof(SourceComponent), nameof(ComponentsRow.Name))]
     public string SourceName { get; init; } = "";
-    [From<ComponentsRow>(nameof(Source), nameof(ComponentsRow.SystemName))]
+    [From<ComponentsRow>(nameof(SourceComponent), nameof(ComponentsRow.SystemName))]
     public string SourceSystem { get; init; } = "";
-    [From<ComponentsRow>(nameof(Target), nameof(ComponentsRow.Name))]
+    [From<DevicesRow>(nameof(SourceDevice), nameof(DevicesRow.Name))]
+    public string SourceDeviceName { get; init; } = "";
+    [From<ComponentsRow>(nameof(TargetComponent), nameof(ComponentsRow.Name))]
     public string TargetName { get; init; } = "";
-    [From<ComponentsRow>(nameof(Target), nameof(ComponentsRow.SystemName))]
+    [From<ComponentsRow>(nameof(TargetComponent), nameof(ComponentsRow.SystemName))]
     public string TargetSystem { get; init; } = "";
+    [From<DevicesRow>(nameof(TargetDevice), nameof(DevicesRow.Name))]
+    public string TargetDeviceName { get; init; } = "";
     [From<InterfacesRow>(nameof(Interface), nameof(InterfacesRow.Name))]
     public string InterfaceName { get; init; } = "";
     [From<InterfacesRow>(nameof(Interface), nameof(InterfacesRow.Protocol))]
@@ -40,7 +44,7 @@ public enum LinksSort { Kind }
 /// <summary>
 /// Every link: what a component needs (filter source), what needs it (filter target), what reaches an interface (filter
 /// interface), the edges of the system map. With the interface's protocol, port and transport it is the list of the
-/// firewall rules the landscape needs (D-18).
+/// firewall rules the landscape needs (D-18). Version 5: either end a component or a device (D-63).
 /// </summary>
 [Endpoint("GET /api/links")]
-public sealed record Links(Guid? Source, Guid? Target, Guid? Interface, LinkKind? Kind, Transport? Transport, Authentication? Authentication, Guid? Account, LinkState? State, LinksSort Sort = LinksSort.Kind) : IQuery<LinksRow>;
+public sealed record Links(Guid? Source, Guid? Target, Guid? SourceComponent, Guid? SourceDevice, Guid? TargetComponent, Guid? TargetDevice, Guid? Interface, LinkKind? Kind, Transport? Transport, Authentication? Authentication, Guid? Account, LinkState? State, LinksSort Sort = LinksSort.Kind) : IQuery<LinksRow>;

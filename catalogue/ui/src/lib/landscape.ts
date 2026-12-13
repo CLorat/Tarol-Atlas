@@ -39,6 +39,7 @@ import type {
     SubsystemsRow,
     SystemsRow,
     TeamsRow,
+    ReviewCampaignsRow,
     VendorsRow,
 } from './api';
 
@@ -85,6 +86,8 @@ export interface Snapshot {
     /** Who owns what (D-42, D-43): the teams and their people. */
     readonly teams: readonly TeamsRow[];
     readonly people: readonly PeopleRow[];
+    /** Review campaigns (D-56); a system names its latest. */
+    readonly reviewCampaigns: readonly ReviewCampaignsRow[];
     /** The bounded parts of systems (D-66); a component names at most one (D-67). */
     readonly subsystems: readonly SubsystemsRow[];
 }
