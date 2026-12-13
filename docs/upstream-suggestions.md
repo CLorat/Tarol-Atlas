@@ -290,6 +290,17 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     (`security = Wpa2Personal`) showed every SSID until the list got a `security` filter (catalogue D-41). Suggestion: a
     dev-mode warning for a tab key no filter has, or a tab compares the row's field of that name when no filter does.
 
+35. **No timeline.** The roadmap (catalogue D-54, ADR-006 E-7) wants quarters across with dated entries; tarol-components
+    has `Calendar` (days, weeks, a month) but nothing over quarters or years. The catalogue draws its own
+    (`RoadmapTimeline.svelte`, domain UI as the map, ADR-005 O-7) over the rows its Roadmap list shows (`LandscapeList`'s
+    `above`, with `listRows`). Suggestion: a `Timeline` of dated entries over periods (quarters, months), with "earlier" and
+    "later" buckets, a marked current period and the same tone as `Calendar`'s entries.
+36. **No word from ScreenActions after a change.** E-8 wants the step that usually follows right after a system goes into
+    sunset ("3 systems still depend on it. Add a retirement date?"). `CommandForm` has `onsuccess`, `ScreenActions` passes
+    none on, so the catalogue derives the suggestion from the system's state on its page (`lifecycle.ts`) and opens the form
+    with `start(…)`. That works, but a notice right after the change (and `start` chained from it) needs
+    `ScreenActions`' `onsuccess(request, created)`. Suggestion: pass it on.
+
 ## Tarol-Language
 
 1. **A guard can't read an optional reference's state.** `reads Host at input.host` with `host: Host?` checks that the id

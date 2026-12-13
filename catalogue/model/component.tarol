@@ -23,6 +23,8 @@ aggregate Component {
   vendor: Vendor?
   /// The machine or VM it runs on (D-23): at most one; none for an external service, or where it isn't known.
   host: Host?
+  /// When it is planned to be decommissioned (D-54); shown on the roadmap, overdue once passed while it is still active.
+  decommissionOn: Date?
   /// The subsystem of its system it belongs to (D-67): at most one; none is the system's core, "(core)" in the app.
   subsystem: Subsystem?
   /// The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.
@@ -62,6 +64,7 @@ aggregate Component {
   event Decommissioned { -> Decommissioned }
   event VendorSet { vendor: Vendor? }
   event HostAssigned { host: Host? }
+  event DecommissionPlanned en "Decommission planned" de "Stilllegung geplant" { decommissionOn: Date? }
   event SubsystemAssigned en "Subsystem assigned" de "Teilsystem zugeordnet" { subsystem: Subsystem? }
   event Assessed {
     confidentiality: ProtectionNeed?
@@ -173,6 +176,13 @@ command AssignComponentHost on Component {
   emits HostAssigned from input
 }
 
+/// When it is planned to be decommissioned (D-54); empty: no date.
+command PlanComponentDecommission on Component {
+  label en "Plan decommission" de "Stilllegung planen"
+  decommissionOn: Date?
+  emits DecommissionPlanned from input
+}
+
 /// It runs on no known host from now on.
 command ClearComponentHost on Component {
   skip when host == null
@@ -197,9 +207,10 @@ view ComponentDetails of Component {
 /// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
 /// Version 8: the host and its name (D-23); DecommissionHost counts a host's active components here.
 /// Version 9: the subsystem and its name (D-67); RetireSubsystem counts a subsystem's active components here.
-list Components of Component version 9 {
+/// Version 10: the planned decommission date (D-54).
+list Components of Component version 10 {
   columns name sort default, system, system.name, system.state, subsystem, subsystem.name, kind, vendor, host, host.name, frameworks, usesFrameworks,
-    confidentiality, integrity, availability, assessmentReason, state
+    confidentiality, integrity, availability, assessmentReason, decommissionOn, state
   filter system, systemName, subsystem, subsystemName, kind, vendor, host, usesFrameworks, state
 }
 

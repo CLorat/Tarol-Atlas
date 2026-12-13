@@ -7,8 +7,10 @@
   offers "Show on map".
 -->
 <script lang="ts" generics="T">
+    import type { Snippet } from 'svelte';
     import {
         filterChoices,
+        listRows,
         formatQuery,
         getScreenContext,
         ListQuery,
@@ -32,9 +34,11 @@
         snapshot: Snapshot;
         /** The CSV file's name without extension. */
         file: string;
+        /** Shown above the list with the rows it shows (its filters, search and tab applied): the roadmap's timeline. */
+        above?: Snippet<[readonly T[]]> | undefined;
     }
 
-    const { definition, snapshot, file }: Props = $props();
+    const { definition, snapshot, file, above }: Props = $props();
     const ctx = getScreenContext();
     const t = getMessages();
     const { title, columns, sort: initialSort, rowKey } = $derived(definition);
@@ -102,6 +106,7 @@
         </a>
     {/if}
 </div>
+{#if above}{@render above(listRows(rows, columns, filters, current, tabs))}{/if}
 <ListScreen
     {title}
     {rows}

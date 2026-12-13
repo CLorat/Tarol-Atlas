@@ -360,7 +360,16 @@ export const access = {
   personLeaves: {
     editor: "always"
   },
+  planComponentDecommission: {
+    editor: "always"
+  },
+  planHostDecommission: {
+    editor: "always"
+  },
   planSystem: {
+    editor: "always"
+  },
+  planSystemDates: {
     editor: "always"
   },
   putSystemLive: {

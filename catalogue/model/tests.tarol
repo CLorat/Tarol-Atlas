@@ -3,8 +3,8 @@ context Landscape
 /// A system goes through its lifecycle in order.
 test SystemLifecycle {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik at 2026-12-01T09:00 -> shop
-  given PutSystemLive on shop by erik
-  given StartRetiringSystem on shop by erik
+  given PutSystemLive { wentLiveOn <- 2020-01-06 } on shop by erik
+  given StartRetiringSystem { startedOn <- 2020-02-03 } on shop by erik
   when RetireSystem on shop by erik
   then state Retired of shop
 }
@@ -12,14 +12,14 @@ test SystemLifecycle {
 /// A planned system can't start retiring: it never went live.
 test NoRetiringBeforeLive {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik
-  when StartRetiringSystem by erik
+  when StartRetiringSystem { startedOn <- 2020-02-03 } by erik
   then error "SoftwareSystemState.NotAllowed"
 }
 
 /// A live system is retired through sunset, not directly (D-20).
 test LiveSystemRetiresThroughSunset {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik
-  given PutSystemLive by erik
+  given PutSystemLive { wentLiveOn <- 2020-01-06 } by erik
   when RetireSystem by erik
   then error "SoftwareSystemState.NotAllowed"
 }
@@ -27,8 +27,8 @@ test LiveSystemRetiresThroughSunset {
 /// A system in sunset is not retired while one of its components is active (D-21).
 test ActiveComponentKeepsSystemInSunset {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
-  given PutSystemLive on shop by erik
-  given StartRetiringSystem on shop by erik
+  given PutSystemLive { wentLiveOn <- 2020-01-06 } on shop by erik
+  given StartRetiringSystem { startedOn <- 2020-02-03 } on shop by erik
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   when RetireSystem on shop by erik
   then error SoftwareSystem.ComponentsActive
@@ -37,8 +37,8 @@ test ActiveComponentKeepsSystemInSunset {
 /// Once its components are decommissioned, the system is retired (D-21).
 test SystemRetiresOnceComponentsDecommissioned {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
-  given PutSystemLive on shop by erik
-  given StartRetiringSystem on shop by erik
+  given PutSystemLive { wentLiveOn <- 2020-01-06 } on shop by erik
+  given StartRetiringSystem { startedOn <- 2020-02-03 } on shop by erik
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given DecommissionComponent on db by erik
   when RetireSystem on shop by erik
@@ -228,8 +228,8 @@ test NoMoveIntoRetiredSystem {
 /// A retiring system still gets components: only retired is closed.
 test ComponentInRetiringSystem {
   given PlanSystem { name <- "Archive" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> archive
-  given PutSystemLive on archive by erik
-  given StartRetiringSystem on archive by erik
+  given PutSystemLive { wentLiveOn <- 2020-01-06 } on archive by erik
+  given StartRetiringSystem { startedOn <- 2020-02-03 } on archive by erik
   when AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
   then ok
 }
@@ -972,6 +972,48 @@ test RetiredSystemKeepsRetention {
   given RetireSystem on intranet by erik
   when SetDataRetention { system <- intranet category <- Credentials kind <- Fixed months <- 1 deletion <- Automatic } by erik
   then error DataRetention.SystemRetired
+}
+
+/// A system's planned dates follow its lifecycle: go-live, then sunset, then retirement (D-54); each may be empty.
+test PlannedDatesFollowTheLifecycle {
+  given PlanSystem { name <- "New CRM" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> crm
+  when PlanSystemDates { goLiveOn <- 2027-06-01 sunsetOn <- 2027-03-01 } on crm by erik
+  then error DatesOutOfOrder
+  when PlanSystemDates { goLiveOn <- 2027-06-01 retireOn <- 2027-01-01 } on crm by erik
+  then error DatesOutOfOrder
+  when PlanSystemDates { sunsetOn <- 2030-01-01 retireOn <- 2029-12-31 } on crm by erik
+  then error DatesOutOfOrder
+  when PlanSystemDates { goLiveOn <- 2027-06-01 sunsetOn <- 2031-01-01 retireOn <- 2031-12-31 } on crm by erik
+  then emits DatesPlanned { goLiveOn <- 2027-06-01 }
+  when PlanSystemDates { retireOn <- 2031-12-31 } on crm by erik
+  then ok
+}
+
+/// Going live and starting the sunset record the day they happened, never a day ahead (D-55).
+test LifecycleStepsRecordTheirDay {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik at 2026-12-01T09:00 -> shop
+  when PutSystemLive { wentLiveOn <- 2026-12-02 } on shop by erik at 2026-12-01T10:00
+  then error DateInFuture
+  when PutSystemLive { wentLiveOn <- 2026-11-30 } on shop by erik at 2026-12-01T10:00
+  then emits WentLive { liveSince <- 2026-11-30 }
+  when StartRetiringSystem { startedOn <- 2026-12-05 } on shop by erik at 2026-12-01T11:00
+  then error DateInFuture
+  when StartRetiringSystem { startedOn <- 2026-12-01 } on shop by erik at 2026-12-01T11:00
+  then emits RetirementStarted { sunsetSince <- 2026-12-01 }
+}
+
+/// A component and a host get a planned decommission date; a decommissioned host takes none (frozen).
+test DecommissionDatesArePlanned {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  when PlanComponentDecommission { decommissionOn <- 2027-09-30 } on api by erik
+  then emits Component.DecommissionPlanned { decommissionOn <- 2027-09-30 }
+  given RegisterHost { name <- "app-fra1-09" kind <- Virtual } by erik -> vm
+  when PlanHostDecommission { decommissionOn <- 2027-03-31 } on vm by erik
+  then emits Host.DecommissionPlanned { decommissionOn <- 2027-03-31 }
+  given DecommissionHost on vm by erik
+  when PlanHostDecommission { decommissionOn <- 2027-06-30 } on vm by erik
+  then error Host.HostDecommissioned
 }
 
 /// A network device's name is unique until it is decommissioned; a decommissioned device is frozen (D-38, D-13).
