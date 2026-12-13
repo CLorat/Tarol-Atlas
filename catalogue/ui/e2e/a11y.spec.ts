@@ -240,7 +240,7 @@ test('open questions: the overview, the list and a fix in the row (D-52)', async
 
 test('importing a spreadsheet, with its preview (D-70)', async ({ page }) => {
     await page.goto('/#/import');
-    await page.getByLabel('CSV file').setInputFiles({
+    await page.getByLabel('CSV or Excel file').setInputFiles({
         name: 'systems.csv',
         mimeType: 'text/csv',
         buffer: Buffer.from('name,team,environment\nERP,Platform,\nBilling,Nobody,prod\n'),

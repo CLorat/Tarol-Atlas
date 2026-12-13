@@ -239,7 +239,7 @@ test('a review campaign, review due and the start form (E-11)', async ({ page })
 
 test('importing a spreadsheet: systems from a German Excel export, previewed', async ({ page }) => {
     await page.goto('/#/import');
-    await page.getByLabel('CSV file').setInputFiles({
+    await page.getByLabel('CSV or Excel file').setInputFiles({
         name: 'systeme.csv',
         mimeType: 'text/csv',
         buffer: Buffer.from(
