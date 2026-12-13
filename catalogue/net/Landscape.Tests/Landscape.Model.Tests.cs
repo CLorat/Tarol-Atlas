@@ -2390,4 +2390,22 @@ public sealed class LandscapeModelTests
         var continuitySet3 = Assert.Single(outcome3.Events.OfType<SoftwareSystem.ContinuitySet>());
         Assert.Equal(Standby.Warm, continuitySet3.Standby);
     }
+
+    /// <summary>A system's operations are recorded and cleared again (D-49).</summary>
+    [Fact]
+    public async Task SystemHasOperations()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Platform"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var platform = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetSystemOperations(shop, new ToolName("Grafana"), Option.None, true, false, platform, SupportHours.AroundTheClock, platform, Option.None, Option.None), Actor.User("erik"));
+        var operationsSet3 = Assert.Single(outcome3.Events.OfType<SoftwareSystem.OperationsSet>());
+        Assert.Equal("Grafana", operationsSet3.MonitoringTool.GetValueOrThrow().Value);
+        var outcome4 = await test.When(new SetSystemOperations(shop, Option.None, Option.None, null, null, Option.None, null, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var operationsSet4 = Assert.Single(outcome4.Events.OfType<SoftwareSystem.OperationsSet>());
+    }
 }

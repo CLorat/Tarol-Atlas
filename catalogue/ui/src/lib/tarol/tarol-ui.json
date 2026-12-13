@@ -124,6 +124,13 @@
           "kind": "change"
         },
         {
+          "operation": "SetSystemOperations",
+          "request": "setSystemOperations",
+          "label": "command.SetSystemOperations",
+          "aggregate": "SoftwareSystem",
+          "kind": "change"
+        },
+        {
           "operation": "ChangeSystemEnvironment",
           "request": "changeSystemEnvironment",
           "label": "command.ChangeSystemEnvironment",
@@ -2747,7 +2754,11 @@
       "aggregate": "SoftwareSystem",
       "title": "name",
       "references": {
+        "alertTeam": "Team",
+        "applicationPatchedBy": "Team",
         "drSite": "Site",
+        "middlewarePatchedBy": "Team",
+        "osPatchedBy": "Team",
         "regimes": "ComplianceRegime",
         "supportBy": "Vendor",
         "team": "Team",
@@ -2773,6 +2784,15 @@
         "drSiteName",
         "standby",
         "redundancy",
+        "monitoringTool",
+        "monitoringUrl",
+        "centralLogging",
+        "siem",
+        "alertTeam",
+        "supportHours",
+        "osPatchedBy",
+        "middlewarePatchedBy",
+        "applicationPatchedBy",
         "environment",
         "dataClassification",
         "dataCategories",
@@ -2789,7 +2809,11 @@
         "components"
       ],
       "references": {
+        "alertTeam": "Team",
+        "applicationPatchedBy": "Team",
         "drSite": "Site",
+        "middlewarePatchedBy": "Team",
+        "osPatchedBy": "Team",
         "regimes": "ComplianceRegime",
         "supportBy": "Vendor",
         "team": "Team",
@@ -3787,6 +3811,9 @@
       "editor": "always"
     },
     "setSystemContinuity": {
+      "editor": "always"
+    },
+    "setSystemOperations": {
       "editor": "always"
     },
     "setSystemRecoveryObjectives": {

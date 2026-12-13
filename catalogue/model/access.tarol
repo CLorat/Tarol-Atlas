@@ -9,7 +9,7 @@ role Viewer claim "viewer" en "Viewer" de "Lesende" {
 role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem
   can execute PutSystemLive, StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation
-  can execute AddBackup, ChangeBackup, RecordRestoreTest, RetireBackup, SetSystemContinuity
+  can execute AddBackup, ChangeBackup, RecordRestoreTest, RetireBackup, SetSystemContinuity, SetSystemOperations
   can execute LinkComponentDocumentation, UnlinkComponentDocumentation, PinNote, ChangeNote, UnpinNote
   can execute SetSystemRecoveryObjectives, ChangeSystemEnvironment, DescribeSystemData, SetDataRetention, ChangeDataRetention, ClearDataRetention
   can execute RegisterRegime, RenameRegime, ChangeRegime, RetireRegime

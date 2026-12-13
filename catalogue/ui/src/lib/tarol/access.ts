@@ -532,6 +532,9 @@ export const access = {
   setSystemContinuity: {
     editor: "always"
   },
+  setSystemOperations: {
+    editor: "always"
+  },
   setSystemRecoveryObjectives: {
     editor: "always"
   },

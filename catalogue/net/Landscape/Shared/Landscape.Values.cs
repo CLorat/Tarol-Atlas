@@ -116,6 +116,10 @@ public enum HaRole { Active, Passive, Member }
 [JsonConverter(typeof(JsonStringEnumConverter<LinkTarget>))]
 public enum LinkTarget { Runbook, Monitoring, Logs, Tickets, Repository, Documentation, Other }
 
+/// <summary>When a system is supported (D-49).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<SupportHours>))]
+public enum SupportHours { AroundTheClock, Extended, BusinessHours }
+
 /// <summary>How long a system keeps one category of its data (D-37): a number of months, or until the purpose ends.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<RetentionKind>))]
 public enum RetentionKind { Fixed, UntilPurposeEnds }
