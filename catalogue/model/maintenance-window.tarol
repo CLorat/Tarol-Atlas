@@ -114,8 +114,8 @@ command AddMaintenanceWindow creates MaintenanceWindow {
   team: Team?
   reads Team at input.team
   description: Description?
-  guard weekNamed: input.frequency == Weekly or input.week != null raises WeekNeeded at week
-  guard weeklyPlain: input.frequency != Weekly or (input.week == null and input.offsetDays == null) raises WeeklyHasNoWeek at week
+  guard weekNamed: input.frequency == WindowFrequency.Weekly or input.week != null raises WeekNeeded at week
+  guard weeklyPlain: input.frequency != WindowFrequency.Weekly or (input.week == null and input.offsetDays == null) raises WeeklyHasNoWeek at week
   emits Added from input
 }
 
@@ -139,8 +139,8 @@ command ChangeMaintenanceWindow on MaintenanceWindow {
   team: Team?
   reads Team at input.team
   description: Description?
-  guard weekNamed: input.frequency == Weekly or input.week != null raises WeekNeeded at week
-  guard weeklyPlain: input.frequency != Weekly or (input.week == null and input.offsetDays == null) raises WeeklyHasNoWeek at week
+  guard weekNamed: input.frequency == WindowFrequency.Weekly or input.week != null raises WeekNeeded at week
+  guard weeklyPlain: input.frequency != WindowFrequency.Weekly or (input.week == null and input.offsetDays == null) raises WeeklyHasNoWeek at week
   emits Changed from input
 }
 

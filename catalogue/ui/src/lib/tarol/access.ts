@@ -9,6 +9,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  addBackup: {
+    editor: "always"
+  },
   addClientNetwork: {
     editor: "always"
   },
@@ -63,6 +66,14 @@ export const access = {
   assignHostSite: {
     editor: "always"
   },
+  backupDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  backups: {
+    viewer: "always",
+    editor: "always"
+  },
   certificateDetails: {
     viewer: "always",
     editor: "always"
@@ -72,6 +83,9 @@ export const access = {
     editor: "always"
   },
   changeAccount: {
+    editor: "always"
+  },
+  changeBackup: {
     editor: "always"
   },
   changeCertificate: {
@@ -342,6 +356,9 @@ export const access = {
   putSystemLive: {
     editor: "always"
   },
+  recordRestoreTest: {
+    editor: "always"
+  },
   regimeDetails: {
     viewer: "always",
     editor: "always"
@@ -441,6 +458,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  retireBackup: {
+    editor: "always"
+  },
   retireClientNetwork: {
     editor: "always"
   },
@@ -507,6 +527,9 @@ export const access = {
     editor: "always"
   },
   setSiteConnectionDevices: {
+    editor: "always"
+  },
+  setSystemContinuity: {
     editor: "always"
   },
   setSystemRecoveryObjectives: {

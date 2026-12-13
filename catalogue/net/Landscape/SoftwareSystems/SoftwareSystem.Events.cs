@@ -73,6 +73,14 @@ public partial class SoftwareSystem
         RecoveryReason = e.RecoveryReason;
     }
 
+    public sealed record ContinuitySet(Option<Id<Site>> DrSite, Option<Standby> Standby, Option<Redundancy> Redundancy) : Event;
+    private void On(ContinuitySet e)
+    {
+        DrSite = e.DrSite;
+        Standby = e.Standby;
+        Redundancy = e.Redundancy;
+    }
+
     public sealed record DocumentationUnlinked(Url Url) : Event;
     private void On(DocumentationUnlinked e) => Documentation = [.. Documentation.Where(d => !(d.Url == e.Url))];
 }

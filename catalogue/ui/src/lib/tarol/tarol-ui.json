@@ -117,6 +117,13 @@
           "kind": "change"
         },
         {
+          "operation": "SetSystemContinuity",
+          "request": "setSystemContinuity",
+          "label": "command.SetSystemContinuity",
+          "aggregate": "SoftwareSystem",
+          "kind": "change"
+        },
+        {
           "operation": "ChangeSystemEnvironment",
           "request": "changeSystemEnvironment",
           "label": "command.ChangeSystemEnvironment",
@@ -600,6 +607,75 @@
           "request": "retireMaintenanceWindow",
           "label": "command.RetireMaintenanceWindow",
           "aggregate": "MaintenanceWindow",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Operations"
+      }
+    },
+    {
+      "name": "BackupsScreen",
+      "context": "Landscape",
+      "route": "/backups",
+      "title": "screen.BackupsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Backups",
+          "request": "backups",
+          "aggregate": "Backup",
+          "route": "/backups",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.BackupsScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "BackupDetails",
+          "request": "backupDetails",
+          "aggregate": "Backup",
+          "route": "/backups/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "AddBackup",
+          "request": "addBackup",
+          "label": "command.AddBackup",
+          "aggregate": "Backup",
+          "kind": "create"
+        },
+        {
+          "operation": "ChangeBackup",
+          "request": "changeBackup",
+          "label": "command.ChangeBackup",
+          "aggregate": "Backup",
+          "kind": "change"
+        },
+        {
+          "operation": "RecordRestoreTest",
+          "request": "recordRestoreTest",
+          "label": "command.RecordRestoreTest",
+          "aggregate": "Backup",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireBackup",
+          "request": "retireBackup",
+          "label": "command.RetireBackup",
+          "aggregate": "Backup",
           "kind": "change"
         }
       ],
@@ -1743,6 +1819,48 @@
         "teamName": "team"
       }
     },
+    "backupDetails": {
+      "kind": "view",
+      "aggregate": "Backup",
+      "title": "scope",
+      "references": {
+        "component": "Component",
+        "site": "Site",
+        "system": "SoftwareSystem",
+        "vendor": "Vendor"
+      }
+    },
+    "backups": {
+      "kind": "list",
+      "aggregate": "Backup",
+      "columns": [
+        "scope",
+        "system",
+        "systemName",
+        "component",
+        "componentName",
+        "site",
+        "siteName",
+        "vendor",
+        "vendorName",
+        "frequency",
+        "retentionDays",
+        "lastRestoreTest",
+        "state"
+      ],
+      "references": {
+        "component": "Component",
+        "site": "Site",
+        "system": "SoftwareSystem",
+        "vendor": "Vendor"
+      },
+      "copies": {
+        "componentName": "component",
+        "siteName": "site",
+        "systemName": "system",
+        "vendorName": "vendor"
+      }
+    },
     "certificateDetails": {
       "kind": "view",
       "aggregate": "Certificate",
@@ -2629,6 +2747,7 @@
       "aggregate": "SoftwareSystem",
       "title": "name",
       "references": {
+        "drSite": "Site",
         "regimes": "ComplianceRegime",
         "supportBy": "Vendor",
         "team": "Team",
@@ -2650,6 +2769,10 @@
         "team",
         "teamName",
         "documentation",
+        "drSite",
+        "drSiteName",
+        "standby",
+        "redundancy",
         "environment",
         "dataClassification",
         "dataCategories",
@@ -2666,12 +2789,14 @@
         "components"
       ],
       "references": {
+        "drSite": "Site",
         "regimes": "ComplianceRegime",
         "supportBy": "Vendor",
         "team": "Team",
         "vendor": "Vendor"
       },
       "copies": {
+        "drSiteName": "drSite",
         "teamName": "team",
         "vendorName": "vendor"
       }
@@ -2835,6 +2960,10 @@
       "list": "accounts",
       "label": "name"
     },
+    "Backup": {
+      "list": "backups",
+      "label": "scope"
+    },
     "Certificate": {
       "list": "certificates",
       "label": "subject"
@@ -2925,6 +3054,9 @@
     }
   },
   "hints": {
+    "addBackup": {
+      "description": "multiline"
+    },
     "addClientNetwork": {
       "description": "multiline"
     },
@@ -2947,6 +3079,9 @@
       "description": "multiline"
     },
     "changeAccount": {
+      "description": "multiline"
+    },
+    "changeBackup": {
       "description": "multiline"
     },
     "changeClientNetwork": {
@@ -3131,6 +3266,9 @@
       "viewer": "always",
       "editor": "always"
     },
+    "addBackup": {
+      "editor": "always"
+    },
     "addClientNetwork": {
       "editor": "always"
     },
@@ -3185,6 +3323,14 @@
     "assignHostSite": {
       "editor": "always"
     },
+    "backupDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "backups": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "certificateDetails": {
       "viewer": "always",
       "editor": "always"
@@ -3194,6 +3340,9 @@
       "editor": "always"
     },
     "changeAccount": {
+      "editor": "always"
+    },
+    "changeBackup": {
       "editor": "always"
     },
     "changeCertificate": {
@@ -3464,6 +3613,9 @@
     "putSystemLive": {
       "editor": "always"
     },
+    "recordRestoreTest": {
+      "editor": "always"
+    },
     "regimeDetails": {
       "viewer": "always",
       "editor": "always"
@@ -3563,6 +3715,9 @@
       "viewer": "always",
       "editor": "always"
     },
+    "retireBackup": {
+      "editor": "always"
+    },
     "retireClientNetwork": {
       "editor": "always"
     },
@@ -3629,6 +3784,9 @@
       "editor": "always"
     },
     "setSiteConnectionDevices": {
+      "editor": "always"
+    },
+    "setSystemContinuity": {
       "editor": "always"
     },
     "setSystemRecoveryObjectives": {

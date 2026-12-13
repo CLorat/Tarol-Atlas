@@ -29,6 +29,10 @@ aggregate SoftwareSystem {
   /// Its recovery point objective, RPO (D-30): how much data, as time before the failure, it may lose.
   recoveryPoint: RecoveryObjective?
   recoveryReason: RecoveryReason?
+  /// The site it fails over to (D-48), how that site stands by, and how the system is redundant; none: not recorded.
+  drSite: Site?
+  standby: Standby?
+  redundancy: Redundancy?
   /// Which copy it is (D-34): production, QA/test or development. Required; a system stored before it was recorded is
   /// production (the upcast of Planned).
   environment: EnvironmentKind
@@ -85,6 +89,11 @@ aggregate SoftwareSystem {
     recoveryTime: RecoveryObjective?
     recoveryPoint: RecoveryObjective?
     recoveryReason: RecoveryReason?
+  }
+  event ContinuitySet en "Continuity set" de "Notfallvorsorge gesetzt" {
+    drSite: Site?
+    standby: Standby?
+    redundancy: Redundancy?
   }
   event DocumentationUnlinked {
     url: Url
@@ -215,6 +224,17 @@ command DescribeSystemData on SoftwareSystem {
   emits DataDescribed from input
 }
 
+/// Its DR site, how the site stands by, and its redundancy (D-48); none: not recorded. The site must exist ([Read]); that it
+/// is open isn't checked (an optional reference's state can't be read, upstream Tarol-Language 1).
+command SetSystemContinuity on SoftwareSystem {
+  label en "Set DR and redundancy" de "Notfall und Redundanz setzen"
+  drSite: Site?
+  standby: Standby?
+  redundancy: Redundancy?
+  reads Site at input.drSite
+  emits ContinuitySet from input
+}
+
 /// A system with its documentation links.
 view SystemDetails of SoftwareSystem {
   shows all
@@ -224,9 +244,10 @@ view SystemDetails of SoftwareSystem {
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
-/// Version 7: its owner team (D-42). Version 8: its typed links (D-47), for the impact page's buttons.
-list Systems of SoftwareSystem version 8 {
-  columns name sort default, team, team.name, documentation, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
+/// Version 7: its owner team (D-42). Version 8: its typed links (D-47), for the impact page's buttons. Version 9: its DR
+/// site, standby and redundancy (D-48).
+list Systems of SoftwareSystem version 9 {
+  columns name sort default, team, team.name, documentation, drSite, drSite.name, standby, redundancy, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten"
-  filter team, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
+  filter standby, redundancy, team, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
 }

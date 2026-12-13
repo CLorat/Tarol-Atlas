@@ -4,12 +4,13 @@ namespace Landscape;
 /// <summary>
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
-/// Version 7: its owner team (D-42). Version 8: its typed links (D-47), for the impact page's buttons.
+/// Version 7: its owner team (D-42). Version 8: its typed links (D-47), for the impact page's buttons. Version 9: its DR
+/// site, standby and redundancy (D-48).
 /// </summary>
-[Projection("systems", Version = 8)]
-public sealed partial record SystemsRow(Guid Id, [Sort] string Name, Guid? Team, IReadOnlyList<DocLink> Documentation, EnvironmentKind Environment, DataClassification? DataClassification, DataCategory[] DataCategories, Guid[] Regimes, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, RecoveryObjective? RecoveryTime, RecoveryObjective? RecoveryPoint, Guid? Vendor, Guid[] SupportBy, SoftwareSystemState State)
+[Projection("systems", Version = 9)]
+public sealed partial record SystemsRow(Guid Id, [Sort] string Name, Guid? Team, IReadOnlyList<DocLink> Documentation, Guid? DrSite, Standby? Standby, Redundancy? Redundancy, EnvironmentKind Environment, DataClassification? DataClassification, DataCategory[] DataCategories, Guid[] Regimes, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, RecoveryObjective? RecoveryTime, RecoveryObjective? RecoveryPoint, Guid? Vendor, Guid[] SupportBy, SoftwareSystemState State)
 {
-    public static SystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, [], EnvironmentKind.Production, null, [], [], ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, null, null, null, [], SoftwareSystemState.Planned);
+    public static SystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, [], null, null, null, EnvironmentKind.Production, null, [], [], ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, null, null, null, [], SoftwareSystemState.Planned);
     public SystemsRow When(SoftwareSystem.Planned e) => this with { Name = e.Name.Value, Team = e.Team.Map(static v => v.Value).ToNullable(), Environment = e.Environment, Confidentiality = e.Confidentiality, Integrity = e.Integrity, Availability = e.Availability, State = SoftwareSystemState.Planned };
     public SystemsRow When(SoftwareSystem.Renamed e) => this with { Name = e.Name.Value };
     public SystemsRow When(SoftwareSystem.OwnerChanged e) => this with { Team = e.Team.Map(static v => v.Value).ToNullable() };
@@ -22,6 +23,7 @@ public sealed partial record SystemsRow(Guid Id, [Sort] string Name, Guid? Team,
     public SystemsRow When(SoftwareSystem.EnvironmentChanged e) => this with { Environment = e.Environment };
     public SystemsRow When(SoftwareSystem.VendorsSet e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), SupportBy = [.. e.SupportBy.Select(static v => v.Value)] };
     public SystemsRow When(SoftwareSystem.RecoveryObjectivesSet e) => this with { RecoveryTime = e.RecoveryTime.ToNullable(), RecoveryPoint = e.RecoveryPoint.ToNullable() };
+    public SystemsRow When(SoftwareSystem.ContinuitySet e) => this with { DrSite = e.DrSite.Map(static v => v.Value).ToNullable(), Standby = e.Standby.ToNullable(), Redundancy = e.Redundancy.ToNullable() };
     public SystemsRow When(SoftwareSystem.DocumentationUnlinked e) => this with { Documentation = [.. Documentation.Where(d => !(d.Url == e.Url))] };
 
     /// <summary>Whether the row counts in Regimes.systems (a rollup over Systems): state != Retired.</summary>
@@ -41,6 +43,8 @@ public sealed partial record SystemsRow(Guid Id, [Sort] string Name, Guid? Team,
 
     [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
     public string TeamName { get; init; } = "";
+    [From<SitesRow>(nameof(DrSite), nameof(SitesRow.Name))]
+    public string DrSiteName { get; init; } = "";
     [From<VendorsRow>(nameof(Vendor), nameof(VendorsRow.Name))]
     public string VendorName { get; init; } = "";
 
@@ -53,7 +57,8 @@ public enum SystemsSort { Name }
 /// <summary>
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
-/// Version 7: its owner team (D-42). Version 8: its typed links (D-47), for the impact page's buttons.
+/// Version 7: its owner team (D-42). Version 8: its typed links (D-47), for the impact page's buttons. Version 9: its DR
+/// site, standby and redundancy (D-48).
 /// </summary>
 [Endpoint("GET /api/systems")]
-public sealed record Systems(Guid? Team, EnvironmentKind? Environment, DataClassification? DataClassification, DataCategory[]? DataCategories, Guid[]? Regimes, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, RecoveryObjective? RecoveryTime, RecoveryObjective? RecoveryPoint, Guid? Vendor, Guid[]? SupportBy, SoftwareSystemState? State, SystemsSort Sort = SystemsSort.Name) : IQuery<SystemsRow>;
+public sealed record Systems(Standby? Standby, Redundancy? Redundancy, Guid? Team, EnvironmentKind? Environment, DataClassification? DataClassification, DataCategory[]? DataCategories, Guid[]? Regimes, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, RecoveryObjective? RecoveryTime, RecoveryObjective? RecoveryPoint, Guid? Vendor, Guid[]? SupportBy, SoftwareSystemState? State, SystemsSort Sort = SystemsSort.Name) : IQuery<SystemsRow>;

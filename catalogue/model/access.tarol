@@ -2,13 +2,14 @@ context Landscape
 
 /// Reads the whole landscape and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, Team, Person, Note
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, Team, Person, Note, Backup
 }
 
 /// Changes the landscape. Every change is an event with its actor and time.
 role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem
   can execute PutSystemLive, StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation
+  can execute AddBackup, ChangeBackup, RecordRestoreTest, RetireBackup, SetSystemContinuity
   can execute LinkComponentDocumentation, UnlinkComponentDocumentation, PinNote, ChangeNote, UnpinNote
   can execute SetSystemRecoveryObjectives, ChangeSystemEnvironment, DescribeSystemData, SetDataRetention, ChangeDataRetention, ClearDataRetention
   can execute RegisterRegime, RenameRegime, ChangeRegime, RetireRegime
@@ -34,5 +35,5 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute RegisterNetworkDevice, RenameNetworkDevice, ChangeNetworkDevice, AssignDeviceSite, AssignDeviceManagementSegment
   can execute AssignDevicePatchWindow, SetDeviceSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, DecommissionNetworkDevice
   can execute FormHaGroup, RenameHaGroup, ChangeHaGroup, DissolveHaGroup, SetSiteConnectionDevices, SetClientNetworkGatewayDevice
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, Team, Person, Note
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, Team, Person, Note, Backup
 }

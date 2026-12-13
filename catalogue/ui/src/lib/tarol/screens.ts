@@ -119,6 +119,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetSystemContinuity",
+        request: "setSystemContinuity",
+        label: "command.SetSystemContinuity",
+        aggregate: "SoftwareSystem",
+        kind: "change"
+      },
+      {
         operation: "ChangeSystemEnvironment",
         request: "changeSystemEnvironment",
         label: "command.ChangeSystemEnvironment",
@@ -602,6 +609,75 @@ export const screens = [
         request: "retireMaintenanceWindow",
         label: "command.RetireMaintenanceWindow",
         aggregate: "MaintenanceWindow",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Operations"
+    }
+  },
+  {
+    name: "BackupsScreen",
+    context: "Landscape",
+    route: "/backups",
+    title: "screen.BackupsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Backups",
+        request: "backups",
+        aggregate: "Backup",
+        route: "/backups",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.BackupsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "BackupDetails",
+        request: "backupDetails",
+        aggregate: "Backup",
+        route: "/backups/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddBackup",
+        request: "addBackup",
+        label: "command.AddBackup",
+        aggregate: "Backup",
+        kind: "create"
+      },
+      {
+        operation: "ChangeBackup",
+        request: "changeBackup",
+        label: "command.ChangeBackup",
+        aggregate: "Backup",
+        kind: "change"
+      },
+      {
+        operation: "RecordRestoreTest",
+        request: "recordRestoreTest",
+        label: "command.RecordRestoreTest",
+        aggregate: "Backup",
+        kind: "change"
+      },
+      {
+        operation: "RetireBackup",
+        request: "retireBackup",
+        label: "command.RetireBackup",
+        aggregate: "Backup",
         kind: "change"
       }
     ],
@@ -1764,6 +1840,48 @@ export const reads = {
       teamName: "team"
     }
   },
+  backupDetails: {
+    kind: "view",
+    aggregate: "Backup",
+    title: "scope",
+    references: {
+      component: "Component",
+      site: "Site",
+      system: "SoftwareSystem",
+      vendor: "Vendor"
+    }
+  },
+  backups: {
+    kind: "list",
+    aggregate: "Backup",
+    columns: [
+      "scope",
+      "system",
+      "systemName",
+      "component",
+      "componentName",
+      "site",
+      "siteName",
+      "vendor",
+      "vendorName",
+      "frequency",
+      "retentionDays",
+      "lastRestoreTest",
+      "state"
+    ],
+    references: {
+      component: "Component",
+      site: "Site",
+      system: "SoftwareSystem",
+      vendor: "Vendor"
+    },
+    copies: {
+      componentName: "component",
+      siteName: "site",
+      systemName: "system",
+      vendorName: "vendor"
+    }
+  },
   certificateDetails: {
     kind: "view",
     aggregate: "Certificate",
@@ -2650,6 +2768,7 @@ export const reads = {
     aggregate: "SoftwareSystem",
     title: "name",
     references: {
+      drSite: "Site",
       regimes: "ComplianceRegime",
       supportBy: "Vendor",
       team: "Team",
@@ -2671,6 +2790,10 @@ export const reads = {
       "team",
       "teamName",
       "documentation",
+      "drSite",
+      "drSiteName",
+      "standby",
+      "redundancy",
       "environment",
       "dataClassification",
       "dataCategories",
@@ -2687,12 +2810,14 @@ export const reads = {
       "components"
     ],
     references: {
+      drSite: "Site",
       regimes: "ComplianceRegime",
       supportBy: "Vendor",
       team: "Team",
       vendor: "Vendor"
     },
     copies: {
+      drSiteName: "drSite",
       teamName: "team",
       vendorName: "vendor"
     }
@@ -2858,6 +2983,10 @@ export const pickers = {
     list: "accounts",
     label: "name"
   },
+  Backup: {
+    list: "backups",
+    label: "scope"
+  },
   Certificate: {
     list: "certificates",
     label: "subject"
@@ -2950,6 +3079,9 @@ export const pickers = {
 
 /** Widget hints per command input that the OpenAPI document can't say (`multiline`: a long text). */
 export const hints = {
+  addBackup: {
+    description: "multiline"
+  },
   addClientNetwork: {
     description: "multiline"
   },
@@ -2972,6 +3104,9 @@ export const hints = {
     description: "multiline"
   },
   changeAccount: {
+    description: "multiline"
+  },
+  changeBackup: {
     description: "multiline"
   },
   changeClientNetwork: {
