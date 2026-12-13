@@ -23,6 +23,7 @@ import {
 import type {
     DataCategory,
     DataClassification,
+    DeviceConnectionsRow,
     EnvironmentKind,
     LinksRow,
     ProtectionNeed,
@@ -159,6 +160,7 @@ export interface Lists {
     readonly segments: ListDefinition<SegmentRow>;
     readonly networkDevices: ListDefinition<DeviceRow>;
     readonly haGroups: ListDefinition<HaGroupRow>;
+    readonly deviceConnections: ListDefinition<DeviceConnectionsRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
     readonly identityProviders: ListDefinition<IdentityProviderRow>;
     readonly teams: ListDefinition<TeamRow>;
@@ -1224,6 +1226,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortBy: (r) => r.segment,
                 href: (r) => (r.segmentId ? `#/segments/${r.segmentId}` : undefined),
             },
+            { key: 'switch', header: t('col.switch'), text: (r) => r.connectedTo, sortBy: (r) => r.connectedTo },
             ownerColumn(),
             {
                 key: 'state',
@@ -1261,6 +1264,12 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 key: 'segment',
                 label: t('col.segment'),
                 values: (r) => [r.segment || noSite],
+                textOf: (v) => (v === noSite ? t('site.none') : v),
+            },
+            {
+                key: 'switch',
+                label: t('col.switch'),
+                values: (r) => [r.connectedTo || noSite],
                 textOf: (v) => (v === noSite ? t('site.none') : v),
             },
             ownerFilter(),
@@ -2210,6 +2219,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         key: 'networkDevices',
         title: t('list.networkDevices'),
         read: 'networkDevices',
+        systemsOf: (r) => r.outage.systemIds,
         rows: (s) => deviceRows(s, today),
         sort: 'name',
         rowKey: (r) => r.id,
@@ -2272,6 +2282,23 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortFirst: 'descending',
                 align: 'end',
             },
+            { key: 'uplinks', header: t('col.uplinks'), text: (r) => list(r.uplinks), wrap: true },
+            {
+                key: 'singleUplink',
+                header: t('col.singleUplink'),
+                text: (r) => (r.kind === 'AccessSwitch' ? yesNo(r.singleUplink) : ''),
+                sortBy: (r) => (r.singleUplink ? 0 : 1),
+            },
+            // what loses connectivity if it fails (D-40): hosts cut off, and their systems
+            {
+                key: 'ifItFails',
+                header: t('col.ifItFails'),
+                text: (r) => list([...r.outage.devices, ...r.outage.hosts]),
+                sortBy: (r) => r.outage.hosts.length,
+                sortFirst: 'descending',
+                wrap: true,
+            },
+            { key: 'cutOffSystems', header: t('col.cutOffSystems'), text: (r) => list(r.outage.systems), wrap: true },
             { key: 'supportBy', header: t('col.supportBy'), text: (r) => r.supportBy, sortBy: (r) => r.supportBy },
             {
                 key: 'state',
@@ -2296,12 +2323,78 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 textOf: (v) => t(`support.${v}`),
             },
             { key: 'haGroup', label: t('col.haGroup'), values: (r) => (r.haGroup ? [r.haGroup] : []) },
+            {
+                key: 'singleUplink',
+                label: t('col.singleUplink'),
+                values: (r) => (r.kind === 'AccessSwitch' ? [r.singleUplink ? 'yes' : 'no'] : []),
+                textOf: (v) => t(`value.${v}`),
+            },
             { key: 'patchWindow', label: t('col.patchWindow'), values: (r) => (r.patchWindow ? [r.patchWindow] : []) },
             {
                 key: 'state',
                 label: t('field.NetworkDevice.state'),
                 values: (r) => [r.state],
                 textOf: (v) => t(`state.NetworkDevice.${v}`),
+            },
+        ],
+    };
+
+    // device connections (D-40): which device uplinks to which, how, and whether it is two cables or one
+    const linkKind = (v: string): string => t(`enum.DeviceLinkKind.${v}`);
+    const deviceConnections: ListDefinition<DeviceConnectionsRow> = {
+        key: 'deviceConnections',
+        title: t('list.deviceConnections'),
+        read: 'deviceConnections',
+        rows: (s) => [...s.deviceConnections],
+        sort: 'device',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'device',
+                header: t('col.from'),
+                text: (r) => r.deviceName ?? '',
+                sortBy: (r) => `${r.deviceName ?? ''} ${r.peerName ?? ''}`,
+                href: (r) => `#/network-devices/device-connection-details/${r.id}`,
+            },
+            { key: 'peer', header: t('col.to'), text: (r) => r.peerName ?? '', sortBy: (r) => r.peerName ?? '' },
+            { key: 'kind', header: t('col.kind'), text: (r) => linkKind(r.kind), sortBy: (r) => linkKind(r.kind) },
+            {
+                key: 'speed',
+                header: t('col.speed'),
+                text: (r) => (r.speed === null ? '' : String(r.speed)),
+                sortBy: (r) => r.speed ?? -1,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            {
+                key: 'redundant',
+                header: t('col.redundant'),
+                text: (r) => yesNo(r.redundant),
+                sortBy: (r) => (r.redundant ? 1 : 0),
+            },
+            { key: 'ports', header: t('col.ports'), text: (r) => r.ports ?? '' },
+            {
+                key: 'state',
+                header: t('field.DeviceConnection.state'),
+                text: (r) => t(`state.DeviceConnection.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Removed' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: linkKind },
+            { key: 'device', label: t('col.devices'), values: (r) => [r.deviceName ?? '', r.peerName ?? ''] },
+            {
+                key: 'redundant',
+                label: t('col.redundant'),
+                values: (r) => [r.redundant ? 'yes' : 'no'],
+                textOf: (v) => t(`value.${v}`),
+            },
+            {
+                key: 'state',
+                label: t('field.DeviceConnection.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.DeviceConnection.${v}`),
             },
         ],
     };
@@ -2488,6 +2581,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         segments,
         networkDevices,
         haGroups,
+        deviceConnections,
         clientNetworks,
         identityProviders,
         teams,

@@ -663,6 +663,80 @@
         }
       ]
     },
+    "Landscape/device_connection.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "DeviceLinkKind",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "redundant",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "PortNote?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device_connection.connected": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "device",
+          "type": "NetworkDevice",
+          "pii": false
+        },
+        {
+          "name": "peer",
+          "type": "NetworkDevice",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceLinkKind",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "redundant",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "PortNote?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device_connection.removed": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/framework.major_added": {
       "version": 1,
       "fields": [
@@ -897,6 +971,16 @@
         {
           "name": "site",
           "type": "Site?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/host.switch_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "connectedTo",
+          "type": "NetworkDevice?",
           "pii": false
         }
       ]
@@ -2771,6 +2855,58 @@
         }
       ]
     },
+    "Landscape/DeviceConnections": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "device",
+          "type": "NetworkDevice",
+          "pii": false
+        },
+        {
+          "name": "peer",
+          "type": "NetworkDevice",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceLinkKind",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "redundant",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "PortNote?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DeviceConnectionState",
+          "pii": false
+        },
+        {
+          "name": "deviceName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "device.name from NetworkDevices"
+        },
+        {
+          "name": "peerName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "peer.name from NetworkDevices"
+        }
+      ]
+    },
     "Landscape/Frameworks": {
       "version": 2,
       "columns": [
@@ -2830,7 +2966,7 @@
       ]
     },
     "Landscape/Hosts": {
-      "version": 5,
+      "version": 6,
       "columns": [
         {
           "name": "name",
@@ -2873,6 +3009,11 @@
           "pii": false
         },
         {
+          "name": "connectedTo",
+          "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
           "name": "state",
           "type": "HostState",
           "pii": false
@@ -2906,6 +3047,12 @@
           "type": "WindowName",
           "pii": false,
           "copied": "patchWindow.name from MaintenanceWindows"
+        },
+        {
+          "name": "connectedToName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "connectedTo.name from NetworkDevices"
         },
         {
           "name": "components",
