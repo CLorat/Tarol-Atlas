@@ -91,6 +91,13 @@ around inside the frameworks.
     sends one request per member and lets `changeHistory` merge the pages newest first (`maxTargets: 1`, the login as the
     target its read turns into `actor`). Correct, but a team of 12 is 12 requests per page. Suggestion: `actor` repeatable
     like `target` (at most 100), with the same keyset paging.
+13. **`/me` says who is signed in without a name or mail.** `MapTarolMe` answers `{ subject, actor, tenant, roles }`. The
+   catalogue's My landscape (catalogue D-45) finds the person signed in by their login, then their mail, then their name;
+   only the subject arrives, so a sign-in whose subject isn't a person's login (the development sign-in's `dev`, an identity
+   provider whose `sub` is an opaque id) matches nobody [verified by reading] (`Tarol.Changes.AspNetCore.xml`,
+   0.1.0-preview.25). Suggestion: `name` and `email` from the principal's claims (`name`/`preferred_username`, `email`), each
+   `null` without one, so an app needn't read the token itself. The UI already reads both when they arrive (`me.ts`); the
+   catalogue writes no endpoint of its own meanwhile. Related to 6 (Zitadel's access tokens carry neither).
 
 ## Tarol-Svelte
 
@@ -433,3 +440,9 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     compiles, and `tarol check` passes both [verified]. The catalogue tests notes in hand-written C# (`NoteTests`).
     Suggestion: convert a given's alias to its `Guid` (`erp.Value`) for a `Guid` input, and a text literal with `Guid.Parse`;
     or let `tarol check` refuse what can't be generated (as 12, 15 and 18).
+22. **Retention counts from the last event, in any state.** A person who has left (catalogue D-42) should be deleted after a
+    while; `retention 365 d` on Person would delete everyone whose record hasn't changed for a year, active colleagues
+    included. Marking mail and phone `pii` would seal them per subject, but also keep them out of the lists and the contact
+    cards the catalogue exists for. Suggestion: `retention 365 d in Left`, counted from entering the state and stopped when
+    a command leaves it, with the deletion recorded in the audit (who, when, which stream) and the unique keys it held
+    released. The catalogue keeps people who have left, frozen, meanwhile.

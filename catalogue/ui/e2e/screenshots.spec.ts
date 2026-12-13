@@ -44,11 +44,18 @@ for (const [path, name] of [
     ['#/regimes', 'regimes'],
     ['#/retention', 'retention'],
     ['#/due', 'due'],
+    ['#/questions/list', 'open-questions-list'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);
     });
 }
+
+test('open questions', async ({ page }) => {
+    await page.goto('/#/questions');
+    await expect(page.getByRole('heading', { name: 'Open questions', level: 1 })).toBeVisible();
+    await page.screenshot({ path: join(out, 'open-questions.png') });
+});
 
 test('network view', async ({ page }) => {
     await page.goto('/?view=network#/map');

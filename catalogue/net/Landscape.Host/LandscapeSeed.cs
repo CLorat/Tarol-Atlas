@@ -12,7 +12,7 @@ namespace Landscape.Hosting;
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: people and teams, vendors with their
 /// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives, typed links, sign-ins and subsystems, components with their subsystems, interfaces, typed links, hosts and frameworks, certificates and where they
-/// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, devices with their interfaces (D-62, D-63), then the links, each at an interface of its target (a component's or a device's). Every step is an event
+/// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, devices with their subsystems and interfaces (D-62, D-63, D-68), then the links, each at an interface of its target (a component's or a device's). Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
 public static class LandscapeSeed
@@ -268,6 +268,8 @@ public static class LandscapeSeed
         var needs = new List<(Id<Component> Source, JsonElement Need, string Where)>();
         var lifecycles = new List<(Id<SoftwareSystem> System, string? State, string Name, JsonElement Item)>();
         var systems = new Dictionary<string, Id<SoftwareSystem>>(StringComparer.Ordinal);
+        // each system's subsystems by name (D-66)
+        var partsOf = new Dictionary<string, Dictionary<string, Id<Subsystem>>>(StringComparer.Ordinal);
         foreach (var s in root.GetProperty("systems").EnumerateArray())
         {
             var name = s.GetProperty("name").GetString()!;
@@ -323,6 +325,7 @@ public static class LandscapeSeed
             }
             // its bounded parts (D-66); a component without one is part of the system's core (D-67)
             var subsystems = new Dictionary<string, Id<Subsystem>>(StringComparer.Ordinal);
+            partsOf[name] = subsystems;
             if (s.TryGetProperty("subsystems", out var parts))
             {
                 foreach (var x in parts.EnumerateArray())
@@ -524,6 +527,7 @@ public static class LandscapeSeed
         // devices (D-62) after the systems they belong to, with their interfaces (D-63) beside the components'; a device's
         // interface is named "<device>:<interface>"
         var deviceNeeds = new List<(Id<Device> Source, JsonElement Need, string Where)>();
+        // a device's subsystem is one of its system's (D-68), by name
         foreach (var x in root.GetProperty("devices").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
@@ -534,6 +538,13 @@ public static class LandscapeSeed
                 Team: Text(x, "team", t => TeamOf(t, name)), Description: Text(x, "description", v => V(Description.Create(v)))), name);
             if (x.TryGetProperty("system", out var system))
                 await Change(new AssignDeviceSystem(device, systems.TryGetValue(system.GetString()!, out var s) ? s : throw new InvalidOperationException($"{name}: unknown system {system.GetString()}")), name);
+            if (x.TryGetProperty("subsystem", out var part))
+            {
+                var of = x.GetProperty("system").GetString()!;
+                if (!partsOf.TryGetValue(of, out var parts) || !parts.TryGetValue(part.GetString()!, out var subsystem))
+                    throw new InvalidOperationException($"{name}: unknown subsystem {of}/{part.GetString()}");
+                await Change(new AssignDeviceSubsystem(device, subsystem), name);
+            }
             if (x.TryGetProperty("site", out var site))
                 await Change(new PlaceDevice(device, SiteOf(site.GetString()!, name), Text(x, "location", v => V(DeviceLocation.Create(v)))), name);
             if (x.TryGetProperty("segment", out var segment)) await Change(new AssignDeviceSegment(device, SegmentNamed(segment.GetString()!, name)), name);

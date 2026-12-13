@@ -37,7 +37,7 @@ test("a system's page groups its components by subsystem, the core last", async 
 
 test('subsystems: a list with their system, team, components and strictest needs', async ({ page }) => {
     await page.goto('/#/subsystems');
-    await expect(rows(page)).toHaveCount(10);
+    await expect(rows(page)).toHaveCount(12);
     expect(await column(page, 1)).toEqual([
         'CRM',
         'CRM',
@@ -46,6 +46,8 @@ test('subsystems: a list with their system, team, components and strictest needs
         'ERP',
         'Integration Platform',
         'Integration Platform',
+        'Production line 3 (SCADA)',
+        'Production line 3 (SCADA)',
         'Webshop',
         'Webshop',
         'Webshop',
@@ -142,8 +144,9 @@ test('the map: a split system holds its subsystems, each collapses on its own (D
     const map = page.getByRole('application', { name: 'Landscape map' });
     const part = (name: string) => map.getByRole('button', { name, exact: true });
     // the ERP's three subsystems and its core, the Webshop's three and its core, the CRM's two and its core, the
-    // Integration Platform's two (no core); the other systems are not split
-    await expect(map.locator('g.group')).toHaveCount(13);
+    // Integration Platform's two (no core), Production line 3's Control (its Monitoring holds devices only, which the map
+    // doesn't draw); the other systems are not split
+    await expect(map.locator('g.group')).toHaveCount(14);
     await expect(part('ERP / Finance')).toBeVisible();
     await expect(part('ERP / (core)')).toBeVisible();
     await expect(part('Reporting / (core)')).toHaveCount(0);
@@ -166,4 +169,16 @@ test('the map: a split system holds its subsystems, each collapses on its own (D
     // the subsystem's page from the map
     await selection.getByRole('link', { name: 'Open its page' }).click();
     await expect(page.getByRole('heading', { name: 'Finance', level: 1 })).toBeVisible();
+});
+
+test("devices belong to subsystems too: a subsystem's page lists its devices (D-68)", async ({ page }) => {
+    await page.goto('/#/subsystems');
+    await page.getByRole('link', { name: 'Monitoring', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Monitoring', level: 1 })).toBeVisible();
+    const devices = page.locator('.t-related', {
+        has: page.getByRole('heading', { name: 'Devices', exact: true, level: 2 }),
+    });
+    await expect(devices.locator('tbody tr')).toHaveCount(2);
+    await expect(devices).toContainText('Cameras line 3');
+    await expect(devices).toContainText('Temperature loggers, hall 3');
 });

@@ -30,7 +30,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **HaGroup** (D-39) | name (unique, released when dissolved), mode (active/passive, active/active, cluster, stack), owner team? (D-43), description? | Active → Dissolved (frozen), once no active device is a member | Form, Rename, Change, Dissolve |
 | **DeviceConnection** (D-40) | device, peer (two different network devices), kind (uplink, port channel, stack link, HA sync link, inter-site trunk), speed? (Mbit/s), redundant, ports?, description? | Active → Removed (frozen) | Connect, Change, Remove; a host's ConnectHostToSwitch, DisconnectHostFromSwitch |
 | **WirelessNetwork** (D-41) | SSID (unique ignoring case, released when retired), purpose (corporate, guest, IoT, production/OT), security (WPA3/WPA2-Enterprise, WPA3/WPA2-Personal, open with a captive portal), identity provider? (required for enterprise), segment, trust, sites, controller? (a network device) or cloud controller? (a vendor), the segments and systems it may reach, owner team? (D-43), description? | Active → Retired (frozen) | Add, Rename, Change, Move, SetSites, SetReach, SetController, Retire |
-| **Device** (D-62) | name (unique, released when decommissioned), kind (PLC, HMI, sensor or data logger, drive, camera, badge reader, printer, IoT, other; fixed), area (OT, IoT, printers: derived from the kind), vendor?, model?, firmware? (a framework and its major, D-4), quantity (1: a single device; more: a group), owner team? (D-43), description?, system?, site? and floor or room?, segment?, patch window? | Active → Decommissioned (frozen), once it offers no active interface | Register, Rename, Change, CountDevices, AssignSystem, ClearSystem, Place, ClearPlace, AssignSegment, ClearSegment, AssignWindow, ClearWindow, Decommission; AddDeviceInterface |
+| **Device** (D-62; its subsystem D-68) | name (unique, released when decommissioned), kind (PLC, HMI, sensor or data logger, drive, camera, badge reader, printer, IoT, other; fixed), area (OT, IoT, printers: derived from the kind), vendor?, model?, firmware? (a framework and its major, D-4), quantity (1: a single device; more: a group), owner team? (D-43), description?, system?, site? and floor or room?, segment?, patch window? | Active → Decommissioned (frozen), once it offers no active interface | Register, Rename, Change, CountDevices, AssignSystem, ClearSystem, Place, ClearPlace, AssignSegment, ClearSegment, AssignWindow, ClearWindow, Decommission; AddDeviceInterface |
 | **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner team? (D-43) | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
 | **DataRetention** (D-37) | system, data category (its key), kind (fixed months or until the purpose ends), months?, basis?, note?, deletion (automatic, manual, not deleted) | New → Recorded ⇄ Cleared | SetDataRetention, ChangeDataRetention, ClearDataRetention |
 | **Team** (D-42) | name (unique, released when disbanded), description?, mail?, chat?, phone?, on-call note?, on-call schedule (address)?, members (people) | Active → Disbanded (frozen), once it owns no system that isn't retired | Form, Rename, Change, SetMembers, Disband |
@@ -567,6 +567,32 @@ the horizon rule and the teams' names each failed it once), `e2e/due.spec.ts` (t
 map, and the framework packages build into a chunk of their own (Vite's code-splitting groups), so the app's chunk stays
 well below Vite's 500 kB warning.
 
+**D-52 Open questions: what the landscape doesn't say yet, answered in place** (ADR-006 E-12, theme 2; owner 2026-12-13, P-3
+as D-50). Named to-do lists that help complete the landscape, never "health" or "findings". The overview (`#/questions`,
+in the menu under Due) names each question with the number of its lines ("3 open", or "Answered everywhere") and links to
+them; the list (`#/questions/list`) has one line per item and question, the question's detail, the systems it serves and
+its highest protection need (C, I or A of what it serves; a component's effective needs, D-11), the most important first.
+The questions, of what is in use (nothing retired or decommissioned):
+* Which team owns this system? (a system not retired without an owner team, D-43) — answered by ChangeSystemOwner;
+* Where does this component run? (an active component on no host) — AssignComponentHost, with the host picker;
+* Where is this host? (an active host without a site, else without a segment) — AssignHostSite or AssignHostSegment;
+* How does this link authenticate? (an active link between active components without authentication) — ChangeLink, which
+  starts from the link's purpose and account so they are kept;
+* How fast must this system be back? (no RTO or no RPO, D-30) — SetSystemRecoveryObjectives;
+* How long is this personal data kept? (personal data held without a retention, D-37) — SetDataRetention for that category;
+* How do people sign in to this system? (no active sign-in, D-31) — AddSignIn for the system;
+* When does this move off an unsupported version? (an active component on a major past its end of support) — no single
+  command: a migration to plan; its line links to the component.
+"Answered in place": the line's Answer column has a button that opens the model's form of that command for the row
+(`RowFix.svelte`: tarol-components' `CommandForm` with the row's id or inputs filled in and its current values), so the
+validation and the server's errors are those of the Actions menu; a change reloads the landscape and the line goes away.
+The button is named like the Actions menu (the command's message, else its name in words). The computation is
+`questionRows` in `ui/src/lib/questions.ts`. No severity or colour (D-50): the need orders the lines and is shown as text.
+Tests: `questions.test.ts` (what is asked of what, the order by need, the fix per question, the counts; asking retired
+systems and dropping the order each failed it once), `e2e/questions.spec.ts` (the overview's counts and links, the order,
+an answer in the row; it failed once without the row's button), an axe check of both pages and the row's form
+**[verified]**. The system page and the map now load in chunks of their own, so the main chunk stays below Vite's 500 kB.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
@@ -818,7 +844,8 @@ as members"; P-1, P-2: owners and operations first). The questions: "who owns th
   until their members are set again (the lists show active members only).
 * **Personal data:** a person's mail and phone are work contact data the catalogue exists to show; they are not marked
   `pii` (which would seal them per subject and keep them out of the lists and the contact cards). Deleting a person who has
-  left is not possible yet (no deletion in the model; `retention` would delete the whole stream after a period).
+  left is not possible yet: the model's `retention` counts from the last event in any state, so it would delete active people
+  too (upstream Tarol-Language 22); people who have left stay, frozen.
 Tests: `TeamFormedWithMembers`, `TeamNameIsUniqueUntilDisbanded`, `TeamKeptWhileItOwnsSystems`, `PersonWhoLeftIsFrozen`;
 the guard, both frozen states and the name's release failed them once when reversed or removed **[verified]**. The seed has
 six teams (Platform, Network, Payments, CRM, Data & Analytics, Security) with fourteen people, two to three each; four sign
@@ -951,8 +978,8 @@ guard failed `LinkHasOneSource` once when removed **[verified]**. On the seed, 1
 
 **D-45 My landscape is the start page; the signed-in person is found by their login, mail or name** (owner, 2026-12-13,
 ADR-006 E-10, P-1, P-2). No model change.
-* **Who is signed in:** the host says it (`GET /api/me`: the subject `sub`, and a name or mail where the identity provider
-  gives them). The app finds the first active person whose login at their identity provider (D-42) is the subject, else whose
+* **Who is signed in:** the host says it (`GET /api/me`). Tarol-Net's `/me` gives the subject `sub` only, no name or mail
+  (upstream Tarol-Net 13); the app reads both should they arrive. The app finds the first active person whose login at their identity provider (D-42) is the subject, else whose
   mail is the subject or the signed-in mail, else whose name is the subject or the signed-in name, case ignored
   (`me.ts`, `personFor`). The development sign-in's subject is `dev` (`Catalogue:Dev:User`), which matches nobody in the
   seed: the page says so and asks whose landscape to show; setting `Catalogue:Dev:User` (or the Staging test user) to a
@@ -1042,6 +1069,17 @@ subsystems. Isolating a subsystem starts from its components. An empty subsystem
 drawn. The selection names it "ERP / Finance" and opens the subsystem's page (the system's for the core).
 Tests: `landscape-graph.test.ts` (the groups, the merged arrows, isolation, the nested layout; the collapse's merging and the
 isolation from a subsystem each failed once when removed) and the map test of `subsystems.spec.ts` **[verified]**.
+
+Devices (D-62) join subsystems the same way (D-68, step 4): a device names at most one subsystem, `AssignDeviceSubsystem` and
+`ClearDeviceSubsystem` as a component's. A device in a system takes a subsystem of that system (`Device.SubsystemOfOtherSystem`)
+and an active one (`Device.SubsystemNotActive`); a device in no system joins the subsystem's system in the same commit (a
+device's system is optional, D-62). `AssignDeviceSystem` to another system and `ClearDeviceSystem` clear its subsystem. The
+Devices list (version 2) has the subsystem and its name, a subsystem's page lists its devices. `RetireSubsystem` asks the
+Components list only (one question per command, D-58), so a subsystem with active devices but no active components can be
+retired; its devices keep naming it, as a component keeps a decommissioned host. Tests: `DeviceIsPlacedInASubsystemOfItsSystem`,
+`DeviceJoinsTheSubsystemsSystem`, `DeviceLeavesItsSubsystemWithItsSystem`, `RetiredSubsystemGetsNoDevice`; each failed once
+with its rule reversed **[verified]**. The seed splits Production line 3 (SCADA) into Control (scada-server, the PLCs and
+HMIs) and Monitoring (the temperature loggers and cameras).
 
 **D-54 Planned dates: a system's go-live, sunset and retirement, a component's and a host's decommission** (owner,
 2026-12-13: "implement your recommendations", ADR-006 E-7, P-5: "a roadmap first, no what-if plans yet"). The questions:

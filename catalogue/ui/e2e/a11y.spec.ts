@@ -226,6 +226,18 @@ test('the Due inbox (D-51)', async ({ page }) => {
     await audit(page, 'due');
 });
 
+test('open questions: the overview, the list and a fix in the row (D-52)', async ({ page }) => {
+    await page.goto('/#/questions');
+    await expect(page.getByRole('heading', { name: 'Open questions', level: 1 })).toBeVisible();
+    await audit(page, 'open questions');
+    await page.goto('/#/questions/list');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'open questions list');
+    await page.getByRole('button', { name: 'Assign component host: Webshop/payflow' }).click();
+    await expect(page.getByRole('dialog', { name: 'Assign component host' })).toBeVisible();
+    await audit(page, 'fix in the row');
+});
+
 test('importing a spreadsheet, with its preview (D-70)', async ({ page }) => {
     await page.goto('/#/import');
     await page.getByLabel('CSV or Excel file').setInputFiles({
