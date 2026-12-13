@@ -1,0 +1,113 @@
+context Atlas
+
+/// A site's short name as people use it: `HAM`, `HAM-2`, `FRA`.
+value SiteName: String (length 1..60) en "Name" de "Name"
+/// Where it is: street, postcode and town.
+value Address: String (length 1..300) en "Address" de "Adresse"
+
+/// What a site is for. A site may be several; its main use counts.
+enum SiteKind:
+  HeadOffice en "Head office" de "Zentrale",
+  Depot en "Transport depot" de "Speditionsstandort",
+  Warehouse en "Warehouse" de "Lager",
+  CrossDock en "Cross-dock hub" de "Umschlaglager",
+  Workshop en "Workshop" de "Werkstatt",
+  Office en "Office" de "Büro",
+  DataCentre en "Data centre" de "Rechenzentrum",
+  Other en "Other" de "Sonstiges"
+
+/// A place the organisation works at (D-4: its owner team is required from the first event). Rooms and buildings come with
+/// ADR-007 step 4; here a site is what a scope picks (ISO 27001 clause 4.3).
+aggregate Site {
+  owner: Team
+  name: SiteName
+  kind: SiteKind
+  address: Address?
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Open initial en "Open" de "In Betrieb",
+    Closed en "Closed" de "Geschlossen"
+
+  unique name ignoring case raises SiteNameTaken released in Closed
+
+  event Opened en "Opened" de "Eröffnet" {
+    owner: Team
+    name: SiteName
+    kind: SiteKind
+    address: Address?
+    description: Description?
+    -> Open
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: SiteName }
+  event Changed en "Changed" de "Geändert" {
+    kind: SiteKind
+    address: Address?
+    description: Description?
+  }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Closed en "Closed" de "Geschlossen" { -> Closed }
+
+  frozen in Closed raises SiteClosed
+  error SiteNameTaken conflict en "Another open site has this name." de "Ein anderer offener Standort hat diesen Namen."
+  error SiteClosed conflict en "The site is closed; it can't be changed." de "Der Standort ist geschlossen und kann nicht mehr geändert werden."
+  error OwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command OpenSite creates Site {
+  label en "Open a site" de "Standort eröffnen"
+  owner: Team
+  name: SiteName
+  kind: SiteKind
+  address: Address?
+  description: Description?
+  reads Team at input.owner
+  guard activeOwner: Team.state == Active raises OwnerDisbanded
+  emits Opened from input
+}
+
+command RenameSite on Site {
+  label en "Rename" de "Umbenennen"
+  name: SiteName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its kind, address and description.
+command ChangeSite on Site {
+  label en "Change" de "Ändern"
+  kind: SiteKind
+  address: Address?
+  description: Description?
+  emits Changed from input
+}
+
+/// Another team owns the site from now on.
+command ChangeSiteOwner on Site {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Active raises OwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command CloseSite on Site {
+  label en "Close" de "Schließen"
+  transitions Open -> Closed
+  emits Closed { }
+}
+
+view SiteDetails of Site {
+  shows all
+  title name
+}
+
+/// Every site with its kind and owner.
+list Sites of Site version 1 {
+  columns name sort default, kind, address, owner, owner.name, state
+  filter kind, owner, state
+  picker
+}

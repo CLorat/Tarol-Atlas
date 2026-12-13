@@ -1,0 +1,438 @@
+{
+  "events": {
+    "Atlas/organisation.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "OrganisationName",
+          "pii": false
+        },
+        {
+          "name": "legalName",
+          "type": "LegalName?",
+          "pii": false
+        },
+        {
+          "name": "registerEntry",
+          "type": "RegisterEntry?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "website",
+          "type": "Url?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/organisation.started": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/person.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "PersonName",
+          "pii": false
+        },
+        {
+          "name": "jobTitle",
+          "type": "JobTitle?",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "login",
+          "type": "LoginName?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/person.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "PersonName",
+          "pii": false
+        },
+        {
+          "name": "jobTitle",
+          "type": "JobTitle?",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "login",
+          "type": "LoginName?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/person.left": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/site.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "SiteKind",
+          "pii": false
+        },
+        {
+          "name": "address",
+          "type": "Address?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/site.closed": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/site.opened": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "SiteName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "SiteKind",
+          "pii": false
+        },
+        {
+          "name": "address",
+          "type": "Address?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/site.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/site.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SiteName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/team.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "lead",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "chat",
+          "type": "ChatChannel?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "onCall",
+          "type": "OnCallNote?",
+          "pii": false
+        },
+        {
+          "name": "onCallSchedule",
+          "type": "Url?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/team.disbanded": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/team.formed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "TeamName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "lead",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "chat",
+          "type": "ChatChannel?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "onCall",
+          "type": "OnCallNote?",
+          "pii": false
+        },
+        {
+          "name": "onCallSchedule",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "members",
+          "type": "List<Person>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/team.members_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "members",
+          "type": "List<Person>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/team.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "TeamName",
+          "pii": false
+        }
+      ]
+    }
+  },
+  "lists": {
+    "Atlas/People": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "PersonName",
+          "pii": false
+        },
+        {
+          "name": "jobTitle",
+          "type": "JobTitle?",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "login",
+          "type": "LoginName?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "PersonState",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/Sites": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SiteName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "SiteKind",
+          "pii": false
+        },
+        {
+          "name": "address",
+          "type": "Address?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SiteState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "teamsSitesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Closed"
+        },
+        {
+          "name": "disbandTeamOwnsNoSitesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Closed"
+        }
+      ]
+    },
+    "Atlas/Teams": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "TeamName",
+          "pii": false
+        },
+        {
+          "name": "lead",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "chat",
+          "type": "ChatChannel?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "onCall",
+          "type": "OnCallNote?",
+          "pii": false
+        },
+        {
+          "name": "onCallSchedule",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "members",
+          "type": "List<Person>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "TeamState",
+          "pii": false
+        },
+        {
+          "name": "leadName",
+          "type": "PersonName",
+          "pii": false,
+          "copied": "lead.name from People"
+        },
+        {
+          "name": "sites",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Sites by owner where state != Closed"
+        }
+      ]
+    }
+  }
+}

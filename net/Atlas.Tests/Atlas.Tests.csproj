@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests of the Atlas context. Atlas.Model.Tests.cs is generated from the model's tests (tarol.generated.json); hand-written
+       tests live in files of their own. -->
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Tarol" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+    <ProjectReference Include="../Atlas/Atlas.csproj" />
+    <!-- the host's sign-in by environment and the seed (SignInTests.cs, SeedTests.cs) -->
+    <ProjectReference Include="../Atlas.Host/Atlas.Host.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

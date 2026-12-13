@@ -1,0 +1,46 @@
+# Upstream suggestions
+
+What the frameworks lack for Atlas, written down instead of worked around. The numbers continue `legacy/v1`'s
+[list](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/upstream-suggestions.md) (Tarol-Language up to 22,
+Tarol-Svelte up to 43); ADR-007 (§6, on the branch `claude/adr-007-organisation`) reserves Tarol-Language 23 … 26 and
+Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them.
+
+## Tarol-Language
+
+### 27. Generated code passes the recommended analysis
+
+* **Met in:** step 1 (D-2).
+* **What happens:** with `AnalysisLevel` `latest-recommended` and `EnforceCodeStyleInBuild` (Tarol-Net's own conventions), the
+  generated context fails the build: CA1822 on an event's `On` that reads no state (`Organisation.Events.cs`, an event
+  without a state change) and IDE0005 on unused usings in `Atlas.Usings.cs` **[verified]**.
+* **Suggestion:** the generator writes code that passes Tarol-Net's analysis settings (a static or omitted `On`, only the
+  usings a context needs), and Tarol-Language's `eng/verify-net.sh` builds with them.
+* **Meanwhile:** Atlas builds with the application settings the generator is verified against.
+
+### 28. A view's or command's `route` keeps the context's `routePrefix`
+
+* **Met in:** step 1.
+* **What happens:** in a context with `routePrefix "/api"`, `route GET "/organisation"` maps `/organisation`, not
+  `/api/organisation`; every other read and command gets the prefix **[verified]**.
+* **Suggestion:** apply the prefix to `route` too (or say in the skill that `route` is absolute, and let `tarol check` warn
+  when it doesn't start with the prefix).
+* **Meanwhile:** the model writes the full path (`route GET "/api/organisation"`).
+
+## Tarol-Svelte
+
+### 46. Reload: read every open query again
+
+* **Met in:** step 1.
+* **What happens:** without push, another person's change shows only after a new read. `client.invalidate()` drops the
+  cache but no query reads again; `Query.refresh()` exists per query, but ScreenApp's pages own theirs.
+* **Suggestion:** `refreshAll()` on the Tarol-Svelte context (or `ScreenApp`'s own Reload action) that reads every mounted
+  query again.
+* **Meanwhile:** the header's Reload reloads the page.
+
+### 47. Counts for a start page
+
+* **Met in:** step 1 (the overview, D-7).
+* **What happens:** a list answers at most 200 rows (`limit` 1 … 200); the overview reads one page of sites, teams and people
+  to count them by state and kind.
+* **Suggestion:** a list's facet counts (`?facets=state,kind` → counts per value), so a start page needs no rows.
+* **Meanwhile:** one page of 200 rows each; enough for an organisation's sites, teams and contacts.

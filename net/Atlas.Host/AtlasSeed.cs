@@ -1,0 +1,89 @@
+using System.Text.Json;
+using Tarol.Changes;
+using Tarol.Kernel;
+using Tarol.Options;
+using Tarol.Primitives;
+using Tarol.Results;
+using Tarol.StronglyTypedId;
+
+namespace Atlas.Hosting;
+
+/// <summary>
+/// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
+/// description, people, teams with their lead and members, sites with their owner team (taken over from legacy/v1's
+/// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
+/// refusal and says which item it was.
+/// </summary>
+public static class AtlasSeed
+{
+    /// <summary>Runs the file's commands in the tenant.</summary>
+    /// <param name="services">The host's services.</param>
+    /// <param name="path">The organisation file.</param>
+    /// <param name="tenant">The tenant to fill.</param>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns>A task.</returns>
+    public static async Task Run(IServiceProvider services, string path, Guid tenant, CancellationToken cancellationToken)
+    {
+        using var scope = services.CreateScope();
+        var pipeline = scope.ServiceProvider.GetRequiredService<ChangePipeline>();
+        var context = OperationContext.Start(Actor.System("Seed"), (Id<ITenant>)tenant, TimeProvider.System);
+        using var file = JsonDocument.Parse(await File.ReadAllBytesAsync(path, cancellationToken));
+        var root = file.RootElement;
+
+        async Task<Guid> Create<T>(ICreation<T> creation, string what) where T : AggregateRoot<T>, IAggregateRoot<T>
+            => Check(await pipeline.Run(creation, context, cancellationToken: cancellationToken), what).StreamId;
+        async Task Change<T>(IChange<T> change, string what) where T : AggregateRoot<T>, IAggregateRoot<T>
+            => Check(await pipeline.Run(change, context, cancellationToken: cancellationToken), what);
+
+        var organisation = root.GetProperty("organisation");
+        await Change(new DescribeOrganisation(V(OrganisationName.Create(organisation.GetProperty("name").GetString()!)),
+            Text(organisation, "legal-name", v => V(LegalName.Create(v))), Text(organisation, "register-entry", v => V(RegisterEntry.Create(v))),
+            Text(organisation, "description", v => V(Description.Create(v))), Text(organisation, "website", v => V(Url.Create(v)))), "organisation");
+
+        var people = new Dictionary<string, Id<Person>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("people").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            people[name] = (Id<Person>)await Create(new AddPerson(V(PersonName.Create(name)), Text(x, "job-title", v => V(JobTitle.Create(v))),
+                Text(x, "mail", v => V(MailAddress.Create(v))), Text(x, "phone", v => V(PhoneNumber.Create(v))),
+                Text(x, "login", v => V(LoginName.Create(v)))), name);
+        }
+        Id<Person> PersonOf(string name, string where)
+            => people.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown person {name}");
+
+        var teams = new Dictionary<string, Id<Team>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("teams").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            teams[name] = (Id<Team>)await Create(new FormTeam(Text(x, "lead", v => PersonOf(v, name)), V(TeamName.Create(name)),
+                Text(x, "description", v => V(Description.Create(v))), Text(x, "mail", v => V(MailAddress.Create(v))),
+                Text(x, "chat", v => V(ChatChannel.Create(v))), Text(x, "phone", v => V(PhoneNumber.Create(v))),
+                Text(x, "on-call", v => V(OnCallNote.Create(v))), Text(x, "on-call-schedule", v => V(Url.Create(v))),
+                Strings(x, "members", v => PersonOf(v, name))), name);
+        }
+        Id<Team> TeamOf(string name, string where)
+            => teams.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown team {name}");
+
+        foreach (var x in root.GetProperty("sites").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            await Create(new OpenSite(TeamOf(x.GetProperty("owner").GetString()!, name), V(SiteName.Create(name)),
+                Enum.Parse<SiteKind>(x.GetProperty("kind").GetString()!), Text(x, "address", v => V(Address.Create(v))),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+    }
+
+    // a list of strings, each made into a value; missing: empty
+    private static T[] Strings<T>(JsonElement e, string name, Func<string, T> make)
+        => e.TryGetProperty(name, out var v) ? [.. v.EnumerateArray().Select(x => make(x.GetString()!))] : [];
+
+    private static Option<T> Text<T>(JsonElement e, string name, Func<string, T> make) where T : notnull
+        => e.TryGetProperty(name, out var v) && v.GetString() is { Length: > 0 } s ? make(s) : Option.None;
+
+    // a value from the file, through its rules (a value the rules refuse stops the seed with the refusal)
+    private static T V<T>(Result<T> value) where T : notnull
+        => value.TryGetValue(out T? v) ? v : throw new InvalidOperationException($"seed: {value}");
+
+    private static ChangeOutcome Check(Result<ChangeOutcome> result, string what)
+        => result.TryGetValue(out ChangeOutcome outcome) ? outcome : throw new InvalidOperationException($"seed: {what}: {result}");
+}
