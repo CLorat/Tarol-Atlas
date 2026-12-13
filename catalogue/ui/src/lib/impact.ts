@@ -115,7 +115,8 @@ function firewallCuts(s: Snapshot, down: ReadonlySet<string>): string[] {
         .map((l) => l.id);
 }
 
-// a patch window takes down its hosts' components, and its firewalls cut what they separate
+// a patch window takes down its hosts' components, its firewalls cut what they separate, and what loses connectivity
+// behind its switches goes down (its devices are taken with every other start's)
 registerImpactStart('patchWindow', (s, id) => {
     const w = s.maintenanceWindows.find((x) => x.id === id);
     const devices = new Set(s.networkDevices.filter((d) => d.patchWindow === id).map((d) => d.id));
@@ -131,10 +132,11 @@ registerImpactStart('patchWindow', (s, id) => {
     );
 });
 // a network device (D-38): a firewall cuts the links between the segments it separates, unless its HA partner takes over;
-// the hosts that lose connectivity with it (on it, or on a switch cut off behind it, D-40) take their components down
+// the hosts that lose connectivity (on it, or on a switch cut off behind it, D-40) take their components down. Both are
+// worked out over the devices of every start together (`impactOf`), so a redundant pair is down only when both are.
 registerImpactStart('networkDevice', (s, id) => {
     const d = s.networkDevices.find((x) => x.id === id);
-    return d && { name: d.name, down: activeOn(s, new Set(whenDown(s, id).hostIds)), devices: [id] };
+    return d && { name: d.name, down: [], devices: [id] };
 });
 // a line between two sites cuts the links between components at its two sites, unless another active line joins them
 registerImpactStart('siteConnection', (s, id) => {
@@ -280,13 +282,19 @@ export function impactOf(s: Snapshot, starts: readonly Start[]): Impact {
             if (system && n !== from) mark(system, 'needs', what);
         }
     };
-    // the firewalls of every start together (an HA pair down only when both are)
+    // the devices of every start together: firewalls cut (an HA pair only when both are down), and the hosts that lose
+    // connectivity behind them go down (a switch with two uplinks only when both are, D-40)
     const devicesDown = new Set(known.flatMap((k) => k.origin.devices ?? []));
     const deviceCuts = firewallCuts(s, devicesDown);
+    const deviceHosts = devicesDown.size > 0 ? new Set(whenDown(s, devicesDown).hostIds) : new Set<string>();
     const names = new Map(s.networkDevices.map((d) => [d.id, d.name]));
     const origins = [
         ...known.map((k) => k.origin),
-        { name: [...devicesDown].map((d) => names.get(d) ?? d).join(', '), down: [], cut: deviceCuts },
+        {
+            name: [...devicesDown].map((d) => names.get(d) ?? d).join(', '),
+            down: activeOn(s, deviceHosts),
+            cut: deviceCuts,
+        },
     ];
     for (const origin of origins) {
         const down = origin.down.filter((c) => byId.has(c));
