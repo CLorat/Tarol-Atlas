@@ -3,21 +3,21 @@ namespace Atlas;
 
 public partial class Scope
 {
-    public sealed record Set(Id<Team> Owner, ScopeName Name, ManagementStandard Standard, Option<Description> Statement) : Event;
+    [EventType("scope.set", 2)]
+    public sealed record Set(Id<Team> Owner, ScopeName Name, Option<Description> Statement) : Event;
     private void On(Set e)
     {
         Owner = e.Owner;
         Name = e.Name;
-        Standard = e.Standard;
         Statement = e.Statement;
         State = ScopeState.Active;
     }
 
-    public sealed record Changed(ScopeName Name, ManagementStandard Standard, Option<Description> Statement) : Event;
+    [EventType("scope.changed", 2)]
+    public sealed record Changed(ScopeName Name, Option<Description> Statement) : Event;
     private void On(Changed e)
     {
         Name = e.Name;
-        Standard = e.Standard;
         Statement = e.Statement;
     }
 

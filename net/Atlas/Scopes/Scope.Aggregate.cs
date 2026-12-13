@@ -2,8 +2,9 @@
 namespace Atlas;
 
 /// <summary>
-/// The scope of a management system (D-12, ISO/IEC 27001 4.3): the business areas and sites it covers, those it leaves out
-/// and why, and what crosses its boundary. Every active business area and open site is either in or out of a scope; one
+/// The scope of the management system (D-12, ISO/IEC 27001 4.3): the business areas and sites it covers, those it leaves out
+/// and why, and what crosses its boundary. A scope is integrated, not set for one standard (D-14): ISO/IEC 27001, ISO 9001,
+/// GDP and the laws are requirements, and the scope takes in those that apply to what it covers. Every active business area and open site is either in or out of a scope; one
 /// that is neither is a to-do of the scope's owner.
 /// </summary>
 [Searchable]
@@ -12,7 +13,6 @@ public partial class Scope : AggregateRoot<Scope>
 {
     public Id<Team> Owner { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public ScopeName Name { get; private set; }
-    public ManagementStandard Standard { get; private set; }
     public Option<Description> Statement { get; private set; }
     public IReadOnlyList<Id<BusinessArea>> Areas { get; private set; } = [];
     public IReadOnlyList<Id<Site>> Sites { get; private set; } = [];
@@ -21,18 +21,18 @@ public partial class Scope : AggregateRoot<Scope>
     public IReadOnlyList<ScopeInterface> Interfaces { get; private set; } = [];
     public ScopeState State { get; private set; }
 
-    public static Result<Scope> SetScope(Id<Team> owner, ScopeName name, ManagementStandard standard, Option<Description> statement, Team team, DateTimeOffset now)
+    public static Result<Scope> SetScope(Id<Team> owner, ScopeName name, Option<Description> statement, Team team, DateTimeOffset now)
     {
         if (team.State != TeamState.Active) return Error.Conflict(ScopeErrors.ScopeOwnerDisbanded);
         var scope = new Scope(Id<Scope>.New(now));
-        scope.Raise(new Set(owner, name, standard, statement));
+        scope.Raise(new Set(owner, name, statement));
         return scope;
     }
 
-    public Result ChangeScope(ScopeName name, ManagementStandard standard, Option<Description> statement)
+    public Result ChangeScope(ScopeName name, Option<Description> statement)
     {
         if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
-        return Raise(new Changed(name, standard, statement));
+        return Raise(new Changed(name, statement));
     }
 
     /// <summary>The business areas and sites the scope covers; none of them may be left out at the same time.</summary>

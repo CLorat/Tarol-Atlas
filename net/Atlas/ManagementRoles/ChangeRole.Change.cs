@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/management-roles/{managementRole}/change-role")]
-public sealed partial record ChangeRole(Id<ManagementRole> ManagementRole, RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Scope>> Scopes) : IChange<ManagementRole>, IValidatable
+public sealed partial record ChangeRole(Id<ManagementRole> ManagementRole, RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Requirement>> Requirements) : IChange<ManagementRole>, IValidatable
 {
-    public Result Execute(ManagementRole managementRole, ChangeContext context) => managementRole.ChangeRole(Name, Responsibilities, Authorities, Scopes);
+    public Result Execute(ManagementRole managementRole, ChangeContext context) => managementRole.ChangeRole(Name, Responsibilities, Authorities, Requirements);
 }

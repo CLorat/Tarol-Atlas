@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/scopes/{scope}/change-scope")]
-public sealed partial record ChangeScope(Id<Scope> Scope, ScopeName Name, ManagementStandard Standard, Option<Description> Statement) : IChange<Scope>, IValidatable
+public sealed partial record ChangeScope(Id<Scope> Scope, ScopeName Name, Option<Description> Statement) : IChange<Scope>, IValidatable
 {
-    public Result Execute(Scope scope, ChangeContext context) => scope.ChangeScope(Name, Standard, Statement);
+    public Result Execute(Scope scope, ChangeContext context) => scope.ChangeScope(Name, Statement);
 }

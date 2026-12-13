@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/policies")]
-public sealed partial record DraftPolicy([Read] Id<Team> Owner, [Read] Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Scope>> Scopes) : ICreation<Policy>, IValidatable
+public sealed partial record DraftPolicy([Read] Id<Team> Owner, [Read] Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements) : ICreation<Policy>, IValidatable
 {
-    public Result<Policy> Execute(ChangeContext context) => Policy.DraftPolicy(Owner, Approver, Title, Description, Document, ReviewDays, Scopes, context.Read<Team>(), context.Read<Person>(), context.Now);
+    public Result<Policy> Execute(ChangeContext context) => Policy.DraftPolicy(Owner, Approver, Title, Description, Document, ReviewDays, Requirements, context.Read<Team>(), context.Read<Person>(), context.Now);
 }

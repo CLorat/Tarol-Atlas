@@ -2,15 +2,15 @@
 namespace Atlas;
 
 /// <summary>
-/// Every scope with its standard, owner, the business areas and sites it covers and those it leaves out (an active area or
+/// Every scope with its owner, the business areas and sites it covers and those it leaves out (an active area or
 /// open site in neither is undecided: a to-do on the overview).
 /// </summary>
-[Projection("scopes", Version = 1)]
-public sealed partial record ScopesRow(Guid Id, [Sort] string Name, ManagementStandard Standard, Guid Owner, Guid[] Areas, Guid[] Sites, IReadOnlyList<ExcludedArea> ExcludedAreas, IReadOnlyList<ExcludedSite> ExcludedSites, ScopeState State)
+[Projection("scopes", Version = 2)]
+public sealed partial record ScopesRow(Guid Id, [Sort] string Name, Guid Owner, Guid[] Areas, Guid[] Sites, IReadOnlyList<ExcludedArea> ExcludedAreas, IReadOnlyList<ExcludedSite> ExcludedSites, ScopeState State)
 {
-    public static ScopesRow Empty(RecordedEvent r) => new(r.StreamId, "", ManagementStandard.Iso27001, default, [], [], [], [], ScopeState.Active);
-    public ScopesRow When(Scope.Set e) => this with { Name = e.Name.Value, Standard = e.Standard, Owner = e.Owner.Value, State = ScopeState.Active };
-    public ScopesRow When(Scope.Changed e) => this with { Name = e.Name.Value, Standard = e.Standard };
+    public static ScopesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, [], [], [], [], ScopeState.Active);
+    public ScopesRow When(Scope.Set e) => this with { Name = e.Name.Value, Owner = e.Owner.Value, State = ScopeState.Active };
+    public ScopesRow When(Scope.Changed e) => this with { Name = e.Name.Value };
     public ScopesRow When(Scope.BoundarySet e) => this with { Areas = [.. e.Areas.Select(static v => v.Value)], Sites = [.. e.Sites.Select(static v => v.Value)] };
     public ScopesRow When(Scope.AreaExcluded e) => this with { ExcludedAreas = [.. ExcludedAreas, new ExcludedArea(e.Area, e.Reason)] };
     public ScopesRow When(Scope.AreaExclusionRemoved e) => this with { ExcludedAreas = [.. ExcludedAreas.Where(x => !(x.Area == e.Area))] };
@@ -26,8 +26,8 @@ public sealed partial record ScopesRow(Guid Id, [Sort] string Name, ManagementSt
 public enum ScopesSort { Name }
 
 /// <summary>
-/// Every scope with its standard, owner, the business areas and sites it covers and those it leaves out (an active area or
+/// Every scope with its owner, the business areas and sites it covers and those it leaves out (an active area or
 /// open site in neither is undecided: a to-do on the overview).
 /// </summary>
 [Endpoint("GET /api/scopes")]
-public sealed record Scopes(ManagementStandard? Standard, Guid? Owner, Guid[]? Areas, Guid[]? Sites, ScopeState? State, ScopesSort Sort = ScopesSort.Name) : IQuery<ScopesRow>;
+public sealed record Scopes(Guid? Owner, Guid[]? Areas, Guid[]? Sites, ScopeState? State, ScopesSort Sort = ScopesSort.Name) : IQuery<ScopesRow>;

@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/scopes")]
-public sealed partial record SetScope([Read] Id<Team> Owner, ScopeName Name, ManagementStandard Standard, Option<Description> Statement) : ICreation<Scope>, IValidatable
+public sealed partial record SetScope([Read] Id<Team> Owner, ScopeName Name, Option<Description> Statement) : ICreation<Scope>, IValidatable
 {
-    public Result<Scope> Execute(ChangeContext context) => Scope.SetScope(Owner, Name, Standard, Statement, context.Read<Team>(), context.Now);
+    public Result<Scope> Execute(ChangeContext context) => Scope.SetScope(Owner, Name, Statement, context.Read<Team>(), context.Now);
 }

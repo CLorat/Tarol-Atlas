@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>
 /// A role of the management system (D-13, ISO/IEC 27001 5.3): what it answers for and may decide, and who fills it, a person
-/// or a team, with a deputy. A role nobody fills is a to-do.
+/// or a team, with a deputy, and the requirements that ask for it (D-14). A role nobody fills is a to-do.
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = ManagementRoleErrors.RoleNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(ManagementRoleState.Retired)])]
@@ -12,23 +12,23 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
     [SearchTitle, Searchable(SearchWeight.A)] public RoleName Name { get; private set; }
     public RoleText Responsibilities { get; private set; }
     public Option<RoleText> Authorities { get; private set; }
-    public IReadOnlyList<Id<Scope>> Scopes { get; private set; } = [];
+    public IReadOnlyList<Id<Requirement>> Requirements { get; private set; } = [];
     public Option<Id<Person>> Person { get; private set; }
     public Option<Id<Team>> Team { get; private set; }
     public Option<Id<Person>> Deputy { get; private set; }
     public ManagementRoleState State { get; private set; }
 
-    public static Result<ManagementRole> EstablishRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Scope>> scopes, DateTimeOffset now)
+    public static Result<ManagementRole> EstablishRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Requirement>> requirements, DateTimeOffset now)
     {
         var managementRole = new ManagementRole(Id<ManagementRole>.New(now));
-        managementRole.Raise(new Established(name, responsibilities, authorities, scopes));
+        managementRole.Raise(new Established(name, responsibilities, authorities, requirements));
         return managementRole;
     }
 
-    public Result ChangeRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Scope>> scopes)
+    public Result ChangeRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Requirement>> requirements)
     {
         if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
-        return Raise(new Changed(name, responsibilities, authorities, scopes));
+        return Raise(new Changed(name, responsibilities, authorities, requirements));
     }
 
     /// <summary>Who fills the role: a person, a team, or both (a team with a named person in it); none leaves it vacant.</summary>

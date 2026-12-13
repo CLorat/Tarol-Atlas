@@ -2,12 +2,12 @@
 namespace Atlas;
 
 /// <summary>Every role with who fills it and its deputy.</summary>
-[Projection("management-roles", Version = 1)]
-public sealed partial record ManagementRolesRow(Guid Id, [Sort] string Name, Guid? Person, Guid? Team, Guid? Deputy, Guid[] Scopes, ManagementRoleState State)
+[Projection("management-roles", Version = 2)]
+public sealed partial record ManagementRolesRow(Guid Id, [Sort] string Name, Guid? Person, Guid? Team, Guid? Deputy, Guid[] Requirements, ManagementRoleState State)
 {
     public static ManagementRolesRow Empty(RecordedEvent r) => new(r.StreamId, "", null, null, null, [], ManagementRoleState.Active);
-    public ManagementRolesRow When(ManagementRole.Established e) => this with { Name = e.Name.Value, Scopes = [.. e.Scopes.Select(static v => v.Value)], State = ManagementRoleState.Active };
-    public ManagementRolesRow When(ManagementRole.Changed e) => this with { Name = e.Name.Value, Scopes = [.. e.Scopes.Select(static v => v.Value)] };
+    public ManagementRolesRow When(ManagementRole.Established e) => this with { Name = e.Name.Value, Requirements = [.. e.Requirements.Select(static v => v.Value)], State = ManagementRoleState.Active };
+    public ManagementRolesRow When(ManagementRole.Changed e) => this with { Name = e.Name.Value, Requirements = [.. e.Requirements.Select(static v => v.Value)] };
     public ManagementRolesRow When(ManagementRole.Filled e) => this with { Person = e.Person.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable(), Deputy = e.Deputy.Map(static v => v.Value).ToNullable() };
     public ManagementRolesRow When(ManagementRole.Retired e) => this with { State = ManagementRoleState.Retired };
 
@@ -23,4 +23,4 @@ public enum ManagementRolesSort { Name }
 
 /// <summary>Every role with who fills it and its deputy.</summary>
 [Endpoint("GET /api/management-roles")]
-public sealed record ManagementRoles(Guid? Person, Guid? Team, Guid[]? Scopes, ManagementRoleState? State, ManagementRolesSort Sort = ManagementRolesSort.Name) : IQuery<ManagementRolesRow>;
+public sealed record ManagementRoles(Guid? Person, Guid? Team, Guid[]? Requirements, ManagementRoleState? State, ManagementRolesSort Sort = ManagementRolesSort.Name) : IQuery<ManagementRolesRow>;

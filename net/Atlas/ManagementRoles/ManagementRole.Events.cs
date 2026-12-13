@@ -3,23 +3,25 @@ namespace Atlas;
 
 public partial class ManagementRole
 {
-    public sealed record Established(RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Scope>> Scopes) : Event;
+    [EventType("management_role.established", 2)]
+    public sealed record Established(RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Requirement>> Requirements) : Event;
     private void On(Established e)
     {
         Name = e.Name;
         Responsibilities = e.Responsibilities;
         Authorities = e.Authorities;
-        Scopes = e.Scopes;
+        Requirements = e.Requirements;
         State = ManagementRoleState.Active;
     }
 
-    public sealed record Changed(RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Scope>> Scopes) : Event;
+    [EventType("management_role.changed", 2)]
+    public sealed record Changed(RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Requirement>> Requirements) : Event;
     private void On(Changed e)
     {
         Name = e.Name;
         Responsibilities = e.Responsibilities;
         Authorities = e.Authorities;
-        Scopes = e.Scopes;
+        Requirements = e.Requirements;
     }
 
     public sealed record Filled(Option<Id<Person>> Person, Option<Id<Team>> Team, Option<Id<Person>> Deputy) : Event;

@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/scopes/{scope}")]
-public sealed record ScopeDetails(Guid Id, Id<Team> Owner, ScopeName Name, ManagementStandard Standard, Option<Description> Statement, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<ExcludedArea> ExcludedAreas, IReadOnlyList<ExcludedSite> ExcludedSites, IReadOnlyList<ScopeInterface> Interfaces, ScopeState State) : IView<Scope, ScopeDetails>
+public sealed record ScopeDetails(Guid Id, Id<Team> Owner, ScopeName Name, Option<Description> Statement, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<ExcludedArea> ExcludedAreas, IReadOnlyList<ExcludedSite> ExcludedSites, IReadOnlyList<ScopeInterface> Interfaces, ScopeState State) : IView<Scope, ScopeDetails>
 {
-    public static ScopeDetails From(Scope scope) => new(scope.Id.Value, scope.Owner, scope.Name, scope.Standard, scope.Statement, scope.Areas, scope.Sites, scope.ExcludedAreas, scope.ExcludedSites, scope.Interfaces, scope.State);
+    public static ScopeDetails From(Scope scope) => new(scope.Id.Value, scope.Owner, scope.Name, scope.Statement, scope.Areas, scope.Sites, scope.ExcludedAreas, scope.ExcludedSites, scope.Interfaces, scope.State);
 }

@@ -589,6 +589,38 @@
   ],
   "requirements": [
     {
+      "title": "Run a certified information security management system",
+      "party": "Pharma customers",
+      "owner": "Compliance",
+      "source": "Standard",
+      "reference": "ISO/IEC 27001:2022",
+      "addressed": true,
+      "areas": [
+        "Transport",
+        "Warehousing",
+        "Management",
+        "HR",
+        "IT",
+        "Purchasing"
+      ],
+      "description": "The quality agreement asks for a valid ISO/IEC 27001 certificate; the yearly surveillance audit is shown to the customer."
+    },
+    {
+      "title": "Run a certified quality management system",
+      "party": "Retail customers",
+      "owner": "Compliance",
+      "source": "Standard",
+      "reference": "ISO 9001:2015",
+      "addressed": true,
+      "areas": [
+        "Transport",
+        "Warehousing",
+        "Management",
+        "Purchasing"
+      ],
+      "description": "Retail tenders ask for an ISO 9001 certificate."
+    },
+    {
       "title": "Store and carry medicines at 15–25 °C, with records",
       "party": "Pharma customers",
       "owner": "Warehousing",
@@ -735,10 +767,9 @@
   ],
   "scopes": [
     {
-      "name": "ISMS Nordwind",
-      "standard": "Iso27001",
+      "name": "Nordwind Logistik",
       "owner": "Compliance",
-      "statement": "The information security management system of Nordwind Logistik GmbH covers road transport (line haul, regional distribution, dispatch, dangerous goods) and contract warehousing for retail and pharma customers, with the management, HR, IT and purchasing processes they rely on, at the head office in Hamburg, the Hamburg warehouse and the depots in Bremen and Frankfurt.",
+      "statement": "The integrated management system of Nordwind Logistik GmbH (information security, quality, GDP) covers road transport (line haul, regional distribution, dispatch, dangerous goods) and contract warehousing for retail and pharma customers, with the management, HR, IT and purchasing processes they rely on, at the head office in Hamburg, the Hamburg warehouse and the depots in Bremen and Frankfurt.",
       "areas": [
         "Transport",
         "Warehousing",
@@ -785,66 +816,7 @@
           "kind": "Dependency",
           "counterpart": "Fleet garage",
           "description": "Roadworthy vehicles and the telematics units fitted in them."
-        }
-      ]
-    },
-    {
-      "name": "GDP warehousing and transport",
-      "standard": "Gdp",
-      "owner": "Warehousing",
-      "statement": "Storage and temperature-controlled transport of medicines for pharma customers from the Hamburg warehouse.",
-      "areas": [
-        "Warehousing",
-        "Transport"
-      ],
-      "sites": [
-        "HAM-2"
-      ],
-      "excluded-areas": [
-        {
-          "area": "HR",
-          "reason": "Not part of storing or carrying medicines."
         },
-        {
-          "area": "Fleet garage",
-          "reason": "Not part of storing or carrying medicines."
-        },
-        {
-          "area": "Facility",
-          "reason": "Not part of storing or carrying medicines."
-        },
-        {
-          "area": "IT",
-          "reason": "Not part of storing or carrying medicines."
-        },
-        {
-          "area": "Purchasing",
-          "reason": "Not part of storing or carrying medicines."
-        },
-        {
-          "area": "Management",
-          "reason": "Not part of storing or carrying medicines."
-        }
-      ],
-      "excluded-sites": [
-        {
-          "site": "HAM",
-          "reason": "No medicines are stored or handled here."
-        },
-        {
-          "site": "HAM-W",
-          "reason": "No medicines are stored or handled here."
-        },
-        {
-          "site": "BRE",
-          "reason": "No medicines are stored or handled here."
-        },
-        {
-          "site": "FRA",
-          "reason": "No medicines are stored or handled here."
-        }
-      ],
-      "interfaces": [
         {
           "kind": "Dependency",
           "counterpart": "Calibrated temperature loggers",
@@ -859,8 +831,9 @@
       "owner": "Compliance",
       "approver": "Henrike Albers",
       "review-days": 365,
-      "scopes": [
-        "ISMS Nordwind"
+      "requirements": [
+        "Run a certified information security management system",
+        "Report significant incidents within 24 hours"
       ],
       "version": "2.0",
       "approved-on": "2025-11-20",
@@ -872,8 +845,9 @@
       "owner": "IT",
       "approver": "Henrike Albers",
       "review-days": 365,
-      "scopes": [
-        "ISMS Nordwind"
+      "requirements": [
+        "Run a certified information security management system",
+        "Multi-factor authentication for remote access and offline backups"
       ],
       "version": "1.2",
       "approved-on": "2026-06-01",
@@ -885,8 +859,8 @@
       "owner": "Compliance",
       "approver": "Henrike Albers",
       "review-days": 365,
-      "scopes": [
-        "ISMS Nordwind"
+      "requirements": [
+        "Protect personal data by appropriate technical and organisational measures"
       ],
       "version": "1.0",
       "approved-on": "2026-03-15",
@@ -897,8 +871,9 @@
       "owner": "Warehousing",
       "approver": "Henrike Albers",
       "review-days": 730,
-      "scopes": [
-        "GDP warehousing and transport"
+      "requirements": [
+        "Store and carry medicines at 15–25 °C, with records",
+        "Run a certified quality management system"
       ],
       "version": "3.1",
       "approved-on": "2026-09-01",
@@ -909,8 +884,9 @@
       "owner": "Purchasing",
       "approver": "Henrike Albers",
       "review-days": 365,
-      "scopes": [
-        "ISMS Nordwind"
+      "requirements": [
+        "Run a certified information security management system",
+        "Order and tour data only for the tours given"
       ],
       "description": "What carriers and IT service providers must ensure before they get access to orders, tours or systems."
     }
@@ -920,8 +896,9 @@
       "name": "Information security officer",
       "responsibilities": "Runs the ISMS: risk assessment, the statement of applicability, internal audits, reports to the management.",
       "authorities": "May stop a change that bypasses the security requirements until the management decides.",
-      "scopes": [
-        "ISMS Nordwind"
+      "requirements": [
+        "Run a certified information security management system",
+        "Report significant incidents within 24 hours"
       ],
       "person": "Ben Kraus",
       "team": "Compliance",
@@ -930,9 +907,9 @@
     {
       "name": "Top management",
       "responsibilities": "Sets the policy and objectives, provides resources, reviews the ISMS once a year (ISO/IEC 27001 5.1, 9.3).",
-      "scopes": [
-        "ISMS Nordwind",
-        "GDP warehousing and transport"
+      "requirements": [
+        "Run a certified information security management system",
+        "Run a certified quality management system"
       ],
       "person": "Henrike Albers",
       "team": "Management"
@@ -941,8 +918,8 @@
       "name": "Responsible person (GDP)",
       "responsibilities": "Ensures storage and transport of medicines follow the GDP guidelines; releases returned goods.",
       "authorities": "May block stock and stop a tour.",
-      "scopes": [
-        "GDP warehousing and transport"
+      "requirements": [
+        "Store and carry medicines at 15–25 °C, with records"
       ],
       "person": "Aylin Demir",
       "deputy": "Lena Brandt"
@@ -950,8 +927,9 @@
     {
       "name": "IT security contact",
       "responsibilities": "Receives and handles security incidents in IT, operates backups and access management.",
-      "scopes": [
-        "ISMS Nordwind"
+      "requirements": [
+        "Multi-factor authentication for remote access and offline backups",
+        "Report significant incidents within 24 hours"
       ],
       "team": "IT",
       "person": "Sanne de Vries",
@@ -960,8 +938,8 @@
     {
       "name": "Data protection officer",
       "responsibilities": "Advises on and monitors the processing of personal data (GDPR Art. 39).",
-      "scopes": [
-        "ISMS Nordwind"
+      "requirements": [
+        "Protect personal data by appropriate technical and organisational measures"
       ]
     }
   ]

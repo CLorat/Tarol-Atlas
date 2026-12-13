@@ -148,7 +148,7 @@ test AWithdrawnRequirementIsFrozen {
 test AnAreaInScopeIsNotLeftOut {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
   given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
-  given SetScope { owner <- compliance  name <- "ISMS"  standard <- Iso27001 } by ada -> isms
+  given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
   when ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
   then error AlreadyInScope
@@ -157,7 +157,7 @@ test AnAreaInScopeIsNotLeftOut {
 test ALeftOutAreaIsNotTakenIn {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
   given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
-  given SetScope { owner <- compliance  name <- "ISMS"  standard <- Iso27001 } by ada -> isms
+  given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
   when SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
   then error AlreadyLeftOut
@@ -166,7 +166,7 @@ test ALeftOutAreaIsNotTakenIn {
 test AnAreaIsTakenInOnceItsExclusionIsRemoved {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
   given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
-  given SetScope { owner <- compliance  name <- "ISMS"  standard <- Iso27001 } by ada -> isms
+  given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
   given RemoveAreaExclusion { area <- garage } on isms by ada
   when SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
@@ -176,7 +176,7 @@ test AnAreaIsTakenInOnceItsExclusionIsRemoved {
 test AnInterfaceIsNamedOnce {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
   given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
-  given SetScope { owner <- compliance  name <- "ISMS"  standard <- Iso27001 } by ada -> isms
+  given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given AddScopeInterface { kind <- Dependency  counterpart <- "Cloud TMS" } on isms by ada
   when AddScopeInterface { kind <- Interface  counterpart <- "Cloud TMS" } on isms by ada
   then error InterfaceExists
@@ -185,9 +185,9 @@ test AnInterfaceIsNamedOnce {
 test AWithdrawnScopeIsFrozen {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
   given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
-  given SetScope { owner <- compliance  name <- "ISMS"  standard <- Iso27001 } by ada -> isms
+  given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given WithdrawScope on isms by ada
-  when ChangeScope { name <- "ISMS"  standard <- Iso27001 } on isms by ada
+  when ChangeScope { name <- "Nordwind" } on isms by ada
   then error ScopeWithdrawn
 }
 
@@ -195,14 +195,14 @@ test APolicyNeedsAnActiveApprover {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
   given PersonLeaves on henrike by ada
-  when DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  scopes <- [] } by ada
+  when DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada
   then error ApproverLeft
 }
 
 test APolicyIsNotApprovedAhead {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  scopes <- [] } by ada -> policy
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
   when ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-14 } on policy by ada at 2026-12-13T12:00
   then error ApprovedInTheFuture
 }
@@ -210,7 +210,7 @@ test APolicyIsNotApprovedAhead {
 test APolicyIsDueAfterItsReviewInterval {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  scopes <- [] } by ada -> policy
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
   given ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
   then no finding policy-review-due on policy at 2027-12-13
   then finding policy-review-due on policy at 2027-12-14
@@ -219,7 +219,7 @@ test APolicyIsDueAfterItsReviewInterval {
 test AReapprovedPolicyIsNotDue {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  scopes <- [] } by ada -> policy
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
   given ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
   given ReviewPolicy { approvedVersion <- "1.1"  approvedOn <- 2027-12-01 } on policy by ada at 2027-12-01T09:00
   then no finding policy-review-due on policy at 2027-12-20
@@ -228,14 +228,14 @@ test AReapprovedPolicyIsNotDue {
 test ADraftIsNeverDue {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 30  scopes <- [] } by ada -> policy
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 30  requirements <- [] } by ada -> policy
   then no finding policy-review-due on policy at 2028-01-01
 }
 
 test ADeputyIsSomeoneElse {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given EstablishRole { name <- "Information security officer"  responsibilities <- "Runs the ISMS."  scopes <- [] } by ada -> iso
+  given EstablishRole { name <- "Information security officer"  responsibilities <- "Runs the ISMS."  requirements <- [] } by ada -> iso
   when FillRole { person <- henrike  deputy <- henrike } on iso by ada
   then error DeputyIsHolder
 }
@@ -243,7 +243,7 @@ test ADeputyIsSomeoneElse {
 test ADraftIsApprovedBeforeItIsReviewed {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  scopes <- [] } by ada -> policy
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
   when ReviewPolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
   then error NotInForce
 }

@@ -12,7 +12,8 @@ value RoleName: String (length 1..150) en "Name" de "Name"
 value RoleText: Text (length 1..4000) en "Text" de "Text"
 
 /// A policy (D-13, ISO/IEC 27001 5.2 and 7.5): its facts, not its text (a link to the document, ADR-007 Q-23); drafted by its owner team, approved by a named person in a version on a day,
-/// reviewed every so many days, for the scopes it applies to. Approving again (a new version, or the same after a review)
+/// reviewed every so many days, linked to the requirements it answers (D-14: a law, a standard such as ISO/IEC 27001 or ISO
+/// 9001, a contract), not to a scope. Approving again (a new version, or the same after a review)
 /// starts the next review period. Past its review day it is due: a to-do of its owner team.
 aggregate Policy {
   owner: Team
@@ -21,7 +22,7 @@ aggregate Policy {
   description: Description?
   document: Url? en "Document" de "Dokument"
   reviewDays: ReviewDays
-  scopes: List<Scope>
+  requirements: List<Requirement> en "Answers the requirements" de "Erfüllt die Anforderungen"
   approvedVersion: PolicyVersion? en "Version" de "Version"
   approvedOn: Date? en "Approved on" de "Freigegeben am"
 
@@ -34,23 +35,25 @@ aggregate Policy {
 
   unique title ignoring case raises PolicyTitleTaken released in Retired
 
-  event Drafted en "Drafted" de "Entworfen" {
+  event Drafted version 2 en "Drafted" de "Entworfen" {
     owner: Team
     approver: Person
     title: PolicyTitle
     description: Description?
     document: Url?
     reviewDays: ReviewDays
-    scopes: List<Scope>
+    requirements: List<Requirement>
+    upcast from 1 { requirements <- [] }
     -> Draft
   }
-  event Changed en "Changed" de "Geändert" {
+  event Changed version 2 en "Changed" de "Geändert" {
     approver: Person
     title: PolicyTitle
     description: Description?
     document: Url?
     reviewDays: ReviewDays
-    scopes: List<Scope>
+    requirements: List<Requirement>
+    upcast from 1 { requirements <- [] }
   }
   event Approved en "Approved" de "Freigegeben" {
     approvedVersion: PolicyVersion
@@ -81,7 +84,7 @@ command DraftPolicy creates Policy {
   description: Description?
   document: Url? en "Document" de "Dokument"
   reviewDays: ReviewDays
-  scopes: List<Scope>
+  requirements: List<Requirement>
   reads Team at input.owner
   reads Person at input.approver
   guard activeOwner: Team.state == Team.Active raises PolicyOwnerDisbanded
@@ -96,7 +99,7 @@ command ChangePolicy on Policy {
   description: Description?
   document: Url? en "Document" de "Dokument"
   reviewDays: ReviewDays
-  scopes: List<Scope>
+  requirements: List<Requirement>
   reads Person at input.approver
   guard activeApprover: Person.state == Person.Active raises ApproverLeft
   emits Changed from input
@@ -142,10 +145,10 @@ view PolicyDetails of Policy {
   title title
 }
 
-/// Every policy with its owner, approver, version, approval day, review interval and scopes.
-list Policies of Policy version 1 {
-  columns title sort default, owner, owner.name, approver, approver.name, approvedVersion, approvedOn, reviewDays, scopes, state
-  filter owner, approver, scopes, state
+/// Every policy with its owner, approver, version, approval day, review interval and the requirements it answers.
+list Policies of Policy version 2 {
+  columns title sort default, owner, owner.name, approver, approver.name, approvedVersion, approvedOn, reviewDays, requirements, state
+  filter owner, approver, requirements, state
 }
 
 /// A policy in force past its review day (approval day + review interval): its owner team reviews it and records the
@@ -156,12 +159,12 @@ finding policy-review-due warning about Policy p
   en "Review {title}: approved on {approved}, the review is due." de "{title} überprüfen: freigegeben am {approved}, die Überprüfung ist fällig."
 
 /// A role of the management system (D-13, ISO/IEC 27001 5.3): what it answers for and may decide, and who fills it, a person
-/// or a team, with a deputy. A role nobody fills is a to-do.
+/// or a team, with a deputy, and the requirements that ask for it (D-14). A role nobody fills is a to-do.
 aggregate ManagementRole {
   name: RoleName
   responsibilities: RoleText en "Responsibilities" de "Verantwortlichkeiten"
   authorities: RoleText? en "Authorities" de "Befugnisse"
-  scopes: List<Scope>
+  requirements: List<Requirement> en "Answers the requirements" de "Erfüllt die Anforderungen"
   person: Person? en "Filled by (person)" de "Besetzt durch (Person)"
   team: Team? en "Filled by (team)" de "Besetzt durch (Team)"
   deputy: Person? en "Deputy" de "Vertretung"
@@ -174,18 +177,20 @@ aggregate ManagementRole {
 
   unique name ignoring case raises RoleNameTaken released in Retired
 
-  event Established en "Established" de "Eingerichtet" {
+  event Established version 2 en "Established" de "Eingerichtet" {
     name: RoleName
     responsibilities: RoleText
     authorities: RoleText?
-    scopes: List<Scope>
+    requirements: List<Requirement>
+    upcast from 1 { requirements <- [] }
     -> Active
   }
-  event Changed en "Changed" de "Geändert" {
+  event Changed version 2 en "Changed" de "Geändert" {
     name: RoleName
     responsibilities: RoleText
     authorities: RoleText?
-    scopes: List<Scope>
+    requirements: List<Requirement>
+    upcast from 1 { requirements <- [] }
   }
   event Filled en "Filled" de "Besetzt" {
     person: Person?
@@ -205,7 +210,7 @@ command EstablishRole creates ManagementRole {
   name: RoleName
   responsibilities: RoleText en "Responsibilities" de "Verantwortlichkeiten"
   authorities: RoleText? en "Authorities" de "Befugnisse"
-  scopes: List<Scope>
+  requirements: List<Requirement> en "Answers the requirements" de "Erfüllt die Anforderungen"
   emits Established from input
 }
 
@@ -214,7 +219,7 @@ command ChangeRole on ManagementRole {
   name: RoleName
   responsibilities: RoleText en "Responsibilities" de "Verantwortlichkeiten"
   authorities: RoleText? en "Authorities" de "Befugnisse"
-  scopes: List<Scope>
+  requirements: List<Requirement> en "Answers the requirements" de "Erfüllt die Anforderungen"
   emits Changed from input
 }
 
@@ -240,7 +245,7 @@ view ManagementRoleDetails of ManagementRole {
 }
 
 /// Every role with who fills it and its deputy.
-list ManagementRoles of ManagementRole version 1 {
-  columns name sort default, person, person.name, team, team.name, deputy, deputy.name, scopes, state
-  filter person, team, scopes, state
+list ManagementRoles of ManagementRole version 2 {
+  columns name sort default, person, person.name, team, team.name, deputy, deputy.name, requirements, state
+  filter person, team, requirements, state
 }

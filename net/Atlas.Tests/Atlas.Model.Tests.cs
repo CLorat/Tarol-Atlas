@@ -385,7 +385,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
         var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new SetScopeBoundary(isms, new Id<BusinessArea>[] { garage }, new Id<Site>[] { }), Actor.User("ada"));
@@ -406,7 +406,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
         var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new ExcludeArea(isms, garage, new ExclusionReason("Contracted out")), Actor.User("ada"));
@@ -427,7 +427,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
         var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new ExcludeArea(isms, garage, new ExclusionReason("Contracted out")), Actor.User("ada"));
@@ -449,7 +449,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
         var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddScopeInterface(isms, InterfaceKind.Dependency, new Counterpart("Cloud TMS"), Option.None), Actor.User("ada"));
@@ -470,12 +470,12 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
         var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new WithdrawScope(isms), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given WithdrawScope: {outcome4.Result}");
-        var outcome5 = await test.When(new ChangeScope(isms, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new ChangeScope(isms, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ScopeWithdrawn");
         Assert.Equal(ScopeErrors.ScopeWithdrawn, Assert.IsType<Error>(violation5).Code);
     }
@@ -493,7 +493,7 @@ public sealed class AtlasModelTests
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new PersonLeaves(henrike), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given PersonLeaves: {outcome3.Result}");
-        var outcome4 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Scope>[] { }), Actor.User("ada"));
+        var outcome4 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ApproverLeft");
         Assert.Equal(PolicyErrors.ApproverLeft, Assert.IsType<Error>(violation4).Code);
     }
@@ -509,7 +509,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Scope>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
         var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero));
@@ -530,7 +530,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Scope>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
         var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new ApprovePolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 13)), Actor.User("ada"));
@@ -557,7 +557,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Scope>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
         var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new ApprovePolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 13)), Actor.User("ada"));
@@ -583,7 +583,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(30), new Id<Scope>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(30), new Id<Requirement>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
         var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
         var rows1 = ProjectionTest<PolicyReviewDueFindingRow>.Over(test.Store);
@@ -603,7 +603,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new EstablishRole(new RoleName("Information security officer"), new RoleText("Runs the ISMS."), Option.None, new Id<Scope>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new EstablishRole(new RoleName("Information security officer"), new RoleText("Runs the ISMS."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given EstablishRole: {outcome3.Result}");
         var iso = (Id<ManagementRole>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new FillRole(iso, henrike, Option.None, henrike), Actor.User("ada"));
@@ -622,7 +622,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Scope>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
         var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new ReviewPolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 13)), Actor.User("ada"));

@@ -3,7 +3,8 @@ namespace Atlas;
 
 public partial class Policy
 {
-    public sealed record Drafted(Id<Team> Owner, Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Scope>> Scopes) : Event;
+    [EventType("policy.drafted", 2)]
+    public sealed record Drafted(Id<Team> Owner, Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements) : Event;
     private void On(Drafted e)
     {
         Owner = e.Owner;
@@ -12,11 +13,12 @@ public partial class Policy
         Description = e.Description;
         Document = e.Document;
         ReviewDays = e.ReviewDays;
-        Scopes = e.Scopes;
+        Requirements = e.Requirements;
         State = PolicyState.Draft;
     }
 
-    public sealed record Changed(Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Scope>> Scopes) : Event;
+    [EventType("policy.changed", 2)]
+    public sealed record Changed(Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements) : Event;
     private void On(Changed e)
     {
         Approver = e.Approver;
@@ -24,7 +26,7 @@ public partial class Policy
         Description = e.Description;
         Document = e.Document;
         ReviewDays = e.ReviewDays;
-        Scopes = e.Scopes;
+        Requirements = e.Requirements;
     }
 
     public sealed record Approved(PolicyVersion ApprovedVersion, DateOnly ApprovedOn) : Event;
