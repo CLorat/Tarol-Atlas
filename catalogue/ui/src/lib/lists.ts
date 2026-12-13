@@ -70,6 +70,22 @@ import {
 } from './network';
 import type { TableColumn, TableFilter, Tone } from './table';
 import { backupRows, frequencyMinutes, systemContinuity, type BackupRow, type SystemContinuity } from './continuity';
+import { systemOperations, type SystemOperations } from './operations';
+
+// a system without its operations recorded (D-49)
+const noOperations: SystemOperations = {
+    monitoringTool: '',
+    monitoringUrl: null,
+    centralLogging: null,
+    siem: null,
+    alertTeam: '',
+    supportHours: null,
+    osPatchedBy: '',
+    middlewarePatchedBy: '',
+    applicationPatchedBy: '',
+    unmonitored: false,
+    supportShorterThanRto: false,
+};
 
 // a system without backups, DR site or redundancy recorded (D-48)
 const noContinuity: SystemContinuity = {
@@ -160,6 +176,8 @@ export type SystemListRow = SystemRow & {
     readonly signIn: SystemSignIn;
     /** Its backups, DR site and redundancy (D-48). */
     readonly continuity: SystemContinuity;
+    /** How it is operated (D-49). */
+    readonly operations: SystemOperations;
 };
 
 /** The lists. */
@@ -383,6 +401,9 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         textOf: (v) => (v === noTeam ? t('team.none') : v),
     });
     const kind = (k: string): string => t(`enum.ComponentKind.${k}`);
+    // a yes/no recorded or not (D-49)
+    const yesNoKey = (v: boolean | null): string => (v === null ? 'unknown' : v ? 'yes' : 'no');
+    const recorded = (v: boolean | null): string => (v === null ? '' : t(`flag.${yesNoKey(v)}`));
     // a window's coming on its wall clock: `2026-12-15 22:00–02:00`, marked while it runs (D-32)
     const occurrenceText = (o: Occurrence | null): string => {
         if (!o) return '';
@@ -452,11 +473,13 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             const ways = systemSignIns(s);
             const windows = systemWindows(s);
             const continuity = systemContinuity(s, today);
+            const operations = systemOperations(s);
             const none: SystemWindows = { hosts: 0, windows: [], single: null, unassigned: 0 };
             return systemRows(s).map((r) => ({
                 ...r,
                 windows: windows.get(r.id) ?? none,
                 continuity: continuity.get(r.id) ?? noContinuity,
+                operations: operations.get(r.id) ?? noOperations,
                 signIn: ways.get(r.id) ?? noSignIn,
             }));
         },
@@ -550,6 +573,62 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 text: (r) => (r.continuity.redundancy ? t(`enum.Redundancy.${r.continuity.redundancy}`) : ''),
                 sortBy: (r) => r.continuity.redundancy ?? '\uffff',
             },
+            // how it is operated (D-49): shown, not reported (D-22)
+            {
+                key: 'monitoring',
+                header: t('col.monitoring'),
+                text: (r) => r.operations.monitoringTool,
+                sortBy: (r) => r.operations.monitoringTool || '\uffff',
+                href: (r) => r.operations.monitoringUrl ?? undefined,
+            },
+            {
+                key: 'unmonitored',
+                header: t('col.unmonitored'),
+                text: (r) => (r.operations.unmonitored ? t('flag.yes') : ''),
+                sortBy: (r) => (r.operations.unmonitored ? 0 : 1),
+                tone: (r) => (r.operations.unmonitored ? 'warn' : undefined),
+            },
+            {
+                key: 'logging',
+                header: t('col.centralLogging'),
+                text: (r) => recorded(r.operations.centralLogging),
+                sortBy: (r) => recorded(r.operations.centralLogging),
+            },
+            {
+                key: 'siem',
+                header: t('col.siem'),
+                text: (r) => recorded(r.operations.siem),
+                sortBy: (r) => recorded(r.operations.siem),
+            },
+            {
+                key: 'alertTeam',
+                header: t('col.alertTeam'),
+                text: (r) => r.operations.alertTeam,
+                sortBy: (r) => r.operations.alertTeam || '\uffff',
+            },
+            {
+                key: 'supportHours',
+                header: t('col.supportHours'),
+                text: (r) => (r.operations.supportHours ? t(`enum.SupportHours.${r.operations.supportHours}`) : ''),
+                sortBy: (r) => r.operations.supportHours ?? '\uffff',
+                tone: (r) => (r.operations.supportShorterThanRto ? 'warn' : undefined),
+            },
+            {
+                key: 'patchedBy',
+                header: t('col.patchedBy'),
+                text: (r) =>
+                    (
+                        [
+                            ['os', r.operations.osPatchedBy],
+                            ['middleware', r.operations.middlewarePatchedBy],
+                            ['application', r.operations.applicationPatchedBy],
+                        ] as const
+                    )
+                        .filter(([, team]) => team !== '')
+                        .map(([layer, team]) => t(`patched.${layer}`, { team }))
+                        .join(', '),
+                wrap: true,
+            },
             // every host it runs on is patched in one window (D-32): shown, not reported (D-22)
             {
                 key: 'oneWindow',
@@ -632,6 +711,35 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 textOf: (v) => t(`window.one.${v}`),
             },
             { key: 'patchWindow', label: t('col.patchWindows'), values: (r) => r.windows.windows },
+            {
+                key: 'unmonitored',
+                label: t('col.unmonitored'),
+                values: (r) => [r.operations.unmonitored ? 'yes' : 'no'],
+                textOf: (v) => t(`flag.${v}`),
+            },
+            {
+                key: 'siem',
+                label: t('col.siem'),
+                values: (r) => [yesNoKey(r.operations.siem)],
+                textOf: (v) => t(`flag.${v}`),
+            },
+            {
+                key: 'supportHours',
+                label: t('col.supportHours'),
+                values: (r) => [r.operations.supportHours ?? noObjective],
+                textOf: (v) => (v === noObjective ? t('recovery.none') : t(`enum.SupportHours.${v}`)),
+            },
+            {
+                key: 'supportShorterThanRto',
+                label: t('col.supportShorterThanRto'),
+                values: (r) => [r.operations.supportShorterThanRto ? 'yes' : 'no'],
+                textOf: (v) => t(`flag.${v}`),
+            },
+            {
+                key: 'alertTeam',
+                label: t('col.alertTeam'),
+                values: (r) => (r.operations.alertTeam ? [r.operations.alertTeam] : []),
+            },
             {
                 key: 'restoreTest',
                 label: t('col.restoreTest'),
