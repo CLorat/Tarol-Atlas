@@ -43,6 +43,8 @@ export type LinkId = Id<'Link'>;
 export type MaintenanceWindowId = Id<'MaintenanceWindow'>;
 /** The id of a NetworkDevice (a UUID string). */
 export type NetworkDeviceId = Id<'NetworkDevice'>;
+/** The id of a Note (a UUID string). */
+export type NoteId = Id<'Note'>;
 /** The id of a Person (a UUID string). */
 export type PersonId = Id<'Person'>;
 /** The id of a ReviewCampaign (a UUID string). */
@@ -482,6 +484,10 @@ export interface ChangeNetworkDevice {
   description: Description | null;
 }
 
+export interface ChangeNote {
+  text: NoteText;
+}
+
 export interface ChangePerson {
   identityProvider: IdOfIdentityProvider | null;
   name: PersonName;
@@ -677,6 +683,7 @@ export interface ComponentDetails {
   assessmentReason: AssessmentReason | null;
   vendor: IdOfVendor | null;
   host: IdOfHost | null;
+  documentation: DocLink[];
   decommissionOn: string | null;
   subsystem: IdOfSubsystem | null;
   state: ComponentState;
@@ -697,6 +704,7 @@ export interface ComponentsRow {
   vendor: string | null;
   host: string | null;
   frameworks: FrameworkUse[];
+  documentation: DocLink[];
   confidentiality: ProtectionNeed | null;
   integrity: ProtectionNeed | null;
   availability: ProtectionNeed | null;
@@ -904,6 +912,7 @@ export type DisconnectHostFromSwitch = object;
 export type DissolveHaGroup = object;
 
 export interface DocLink {
+  target: LinkTarget;
   title: string;
   url: Url;
 }
@@ -1173,6 +1182,12 @@ export type JsonNode = string | number | boolean | object | JsonNode[];
 
 export type LeaveHaGroup = object;
 
+export interface LinkComponentDocumentation {
+  target: LinkTarget;
+  title: string;
+  url: Url;
+}
+
 export interface LinkDetails {
   id: string;
   source: string;
@@ -1194,9 +1209,12 @@ export type LinkKind = "Calls" | "Reads" | "Writes" | "ReadsWrites" | "Mounts" |
 export type LinkState = "New" | "Active" | "Removed";
 
 export interface LinkSystemDocumentation {
+  target: LinkTarget;
   title: string;
   url: Url;
 }
+
+export type LinkTarget = "Runbook" | "Monitoring" | "Logs" | "Tickets" | "Repository" | "Documentation" | "Other";
 
 export interface LinksRow {
   id: string;
@@ -1335,6 +1353,28 @@ export interface NetworkDevicesRow {
   haGroupName?: string;
 }
 
+export interface NoteDetails {
+  id: string;
+  about: string;
+  text: NoteText;
+  author: string;
+  at: string;
+  state: NoteState;
+}
+
+export type NoteState = "Pinned" | "Unpinned";
+
+export type NoteText = string;
+
+export interface NotesRow {
+  id: string;
+  about: string;
+  text: string;
+  author: string;
+  at: string;
+  state: NoteState;
+}
+
 export type NoticePeriod = string;
 
 export type OnCallNote = string;
@@ -1376,6 +1416,11 @@ export type PersonName = string;
 export type PersonState = "Active" | "Left";
 
 export type PhoneNumber = string;
+
+export interface PinNote {
+  about: string;
+  text: NoteText;
+}
 
 export interface PlaceDevice {
   site: IdOfSite;
@@ -2039,6 +2084,7 @@ export interface SystemsRow {
   id: string;
   name: string;
   team: string | null;
+  documentation: DocLink[];
   goLiveOn: string | null;
   sunsetOn: string | null;
   retireOn: string | null;
@@ -2111,9 +2157,15 @@ export type Transport = "Tcp" | "Udp";
 
 export type TrustLevel = "Untrusted" | "Dmz" | "Internal" | "Restricted";
 
+export interface UnlinkComponentDocumentation {
+  url: Url;
+}
+
 export interface UnlinkSystemDocumentation {
   url: Url;
 }
+
+export type UnpinNote = object;
 
 export type Url = string;
 
@@ -2514,6 +2566,12 @@ export type ChangeNetworkDeviceCode = "Auth.Forbidden" | "Framework.NotFound" | 
 
 /** The input of ChangeNetworkDevice. */
 export type ChangeNetworkDeviceInput = { readonly networkDevice: NetworkDeviceId } & ChangeNetworkDevice;
+
+/** The codes ChangeNote answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeNoteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Note.NotFound" | "Note.NoteUnpinned" | "Stream.VersionConflict";
+
+/** The input of ChangeNote. */
+export type ChangeNoteInput = { readonly note: NoteId } & ChangeNote;
 
 /** The codes ChangePerson answers with, as the backend declares them (x-tarol-errors). */
 export type ChangePersonCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Person.NotFound" | "Person.PersonLeft" | "Stream.VersionConflict";
@@ -3106,6 +3164,12 @@ export type LeaveHaGroupCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 /** The input of LeaveHaGroup. */
 export type LeaveHaGroupInput = { readonly networkDevice: NetworkDeviceId } & LeaveHaGroup;
 
+/** The codes LinkComponentDocumentation answers with, as the backend declares them (x-tarol-errors). */
+export type LinkComponentDocumentationCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.DocumentationLinkExists" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of LinkComponentDocumentation. */
+export type LinkComponentDocumentationInput = { readonly component: ComponentId } & LinkComponentDocumentation;
+
 /** The codes LinkDetails answers with, as the backend declares them (x-tarol-errors). */
 export type LinkDetailsCode = "Auth.Forbidden" | "Link.NotFound";
 
@@ -3232,6 +3296,28 @@ export type NetworkDevicesQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes NoteDetails answers with, as the backend declares them (x-tarol-errors). */
+export type NoteDetailsCode = "Auth.Forbidden" | "Note.NotFound";
+
+/** The codes Notes answers with, as the backend declares them (x-tarol-errors). */
+export type NotesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Notes. */
+export type NotesQuery = {
+  /** Equal to the row's about; absent: any */
+  readonly about?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Pinned" | "Unpinned" | undefined;
+  /** The order (default At); the id breaks ties */
+  readonly sort?: "At" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes OpenSite answers with, as the backend declares them (x-tarol-errors). */
 export type OpenSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
 
@@ -3265,6 +3351,12 @@ export type PersonLeavesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 
 /** The input of PersonLeaves. */
 export type PersonLeavesInput = { readonly person: PersonId } & PersonLeaves;
+
+/** The codes PinNote answers with, as the backend declares them (x-tarol-errors). */
+export type PinNoteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PinNote. */
+export type PinNoteInput = PinNote;
 
 /** The codes PlaceDevice answers with, as the backend declares them (x-tarol-errors). */
 export type PlaceDeviceCode = "Auth.Forbidden" | "Device.DeviceDecommissioned" | "Device.NameTaken" | "Device.NotFound" | "Device.SiteClosed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Stream.VersionConflict";
@@ -4037,11 +4129,23 @@ export type TeamsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes UnlinkComponentDocumentation answers with, as the backend declares them (x-tarol-errors). */
+export type UnlinkComponentDocumentationCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of UnlinkComponentDocumentation. */
+export type UnlinkComponentDocumentationInput = { readonly component: ComponentId } & UnlinkComponentDocumentation;
+
 /** The codes UnlinkSystemDocumentation answers with, as the backend declares them (x-tarol-errors). */
 export type UnlinkSystemDocumentationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
 /** The input of UnlinkSystemDocumentation. */
 export type UnlinkSystemDocumentationInput = { readonly softwareSystem: SoftwareSystemId } & UnlinkSystemDocumentation;
+
+/** The codes UnpinNote answers with, as the backend declares them (x-tarol-errors). */
+export type UnpinNoteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Note.NotFound" | "Note.NoteUnpinned" | "NoteState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of UnpinNote. */
+export type UnpinNoteInput = { readonly note: NoteId } & UnpinNote;
 
 /** The codes UseFramework answers with, as the backend declares them (x-tarol-errors). */
 export type UseFrameworkCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -4158,9 +4262,11 @@ export const shapes = {
     InterfaceState: ["Active", "Removed"],
     LinkKind: ["Calls", "Reads", "Writes", "ReadsWrites", "Mounts", "Publishes", "Consumes"],
     LinkState: ["New", "Active", "Removed"],
+    LinkTarget: ["Runbook", "Monitoring", "Logs", "Tickets", "Repository", "Documentation", "Other"],
     MaintenanceWindowState: ["Active", "Retired"],
     MonthWeek: ["First", "Second", "Third", "Fourth", "Last"],
     NetworkDeviceState: ["Active", "Decommissioned"],
+    NoteState: ["Pinned", "Unpinned"],
     PersonState: ["Active", "Left"],
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
     Provisioning: ["Scim", "DirectoryGroups", "SelfService", "Manual"],
@@ -5346,6 +5452,20 @@ export const shapes = {
         },
       },
     },
+    changeNote: {
+      kind: "change",
+      params: {
+        note: {
+          type: "id",
+          id: "Note",
+        },
+      },
+      fields: {
+        text: {
+          type: "text",
+        },
+      },
+    },
     changePerson: {
       kind: "change",
       params: {
@@ -6258,6 +6378,27 @@ export const shapes = {
       },
       fields: {},
     },
+    linkComponentDocumentation: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        target: {
+          type: "enum",
+          enum: "LinkTarget",
+        },
+        title: {
+          type: "text",
+        },
+        url: {
+          type: "text",
+        },
+      },
+    },
     linkSystemDocumentation: {
       kind: "change",
       params: {
@@ -6267,6 +6408,10 @@ export const shapes = {
         },
       },
       fields: {
+        target: {
+          type: "enum",
+          enum: "LinkTarget",
+        },
         title: {
           type: "text",
         },
@@ -6364,6 +6509,18 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    pinNote: {
+      kind: "creation",
+      params: {},
+      fields: {
+        about: {
+          type: "uuid",
+        },
+        text: {
+          type: "text",
+        },
+      },
     },
     placeDevice: {
       kind: "change",
@@ -7693,6 +7850,20 @@ export const shapes = {
         },
       },
     },
+    unlinkComponentDocumentation: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        url: {
+          type: "text",
+        },
+      },
+    },
     unlinkSystemDocumentation: {
       kind: "change",
       params: {
@@ -7706,6 +7877,16 @@ export const shapes = {
           type: "text",
         },
       },
+    },
+    unpinNote: {
+      kind: "change",
+      params: {
+        note: {
+          type: "id",
+          id: "Note",
+        },
+      },
+      fields: {},
     },
     useFramework: {
       kind: "change",
@@ -8328,6 +8509,25 @@ export const shapes = {
           id: "Host",
           nullable: true,
         },
+        documentation: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "DocLink",
+            fields: {
+              target: {
+                type: "enum",
+                enum: "LinkTarget",
+              },
+              title: {
+                type: "text",
+              },
+              url: {
+                type: "text",
+              },
+            },
+          },
+        },
         decommissionOn: {
           type: "date",
           nullable: true,
@@ -8383,6 +8583,25 @@ export const shapes = {
                 id: "Framework",
               },
               major: {
+                type: "text",
+              },
+            },
+          },
+        },
+        documentation: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "DocLink",
+            fields: {
+              target: {
+                type: "enum",
+                enum: "LinkTarget",
+              },
+              title: {
+                type: "text",
+              },
+              url: {
                 type: "text",
               },
             },
@@ -10165,6 +10384,73 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    noteDetails: {
+      kind: "view",
+      params: {
+        note: {
+          type: "id",
+          id: "Note",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        about: {
+          type: "uuid",
+        },
+        text: {
+          type: "text",
+        },
+        author: {
+          type: "text",
+        },
+        at: {
+          type: "datetime",
+        },
+        state: {
+          type: "enum",
+          enum: "NoteState",
+        },
+      },
+    },
+    notes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        about: {
+          type: "uuid",
+        },
+        text: {
+          type: "text",
+        },
+        author: {
+          type: "text",
+        },
+        at: {
+          type: "datetime",
+        },
+        state: {
+          type: "enum",
+          enum: "NoteState",
+        },
+      },
+      filters: {
+        about: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Pinned", "Unpinned"],
+          optional: true,
+        },
+      },
+      sort: ["At"],
+    },
     people: {
       kind: "list",
       params: {},
@@ -11199,6 +11485,10 @@ export const shapes = {
             type: "record",
             record: "DocLink",
             fields: {
+              target: {
+                type: "enum",
+                enum: "LinkTarget",
+              },
               title: {
                 type: "text",
               },
@@ -11335,6 +11625,25 @@ export const shapes = {
         team: {
           type: "uuid",
           nullable: true,
+        },
+        documentation: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "DocLink",
+            fields: {
+              target: {
+                type: "enum",
+                enum: "LinkTarget",
+              },
+              title: {
+                type: "text",
+              },
+              url: {
+                type: "text",
+              },
+            },
+          },
         },
         goLiveOn: {
           type: "date",
@@ -12254,6 +12563,8 @@ export const requests = {
   changeMaintenanceWindow: ({ maintenanceWindow, ...body }: ChangeMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/change-maintenance-window`, body }),
   /** POST /api/network-devices/{networkDevice}/change-network-device */
   changeNetworkDevice: ({ networkDevice, ...body }: ChangeNetworkDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/change-network-device`, body }),
+  /** POST /api/notes/{note}/change-note */
+  changeNote: ({ note, ...body }: ChangeNoteInput): ChangeRequest => ({ method: 'POST', path: `/api/notes/${enc(note)}/change-note`, body }),
   /** POST /api/persons/{person}/change-person */
   changePerson: ({ person, ...body }: ChangePersonInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/change-person`, body }),
   /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
@@ -12394,6 +12705,8 @@ export const requests = {
   joinHaGroup: ({ networkDevice, ...body }: JoinHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/join-ha-group`, body }),
   /** POST /api/network-devices/{networkDevice}/leave-ha-group */
   leaveHaGroup: ({ networkDevice, ...body }: LeaveHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/leave-ha-group`, body }),
+  /** POST /api/components/{component}/link-component-documentation */
+  linkComponentDocumentation: ({ component, ...body }: LinkComponentDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/link-component-documentation`, body }),
   /** GET /api/links/{link} */
   linkDetails: ({ link }: { readonly link: LinkId }): ReadRequest => ({ path: `/api/links/${enc(link)}`, subject: link, stream: "Link" }),
   /** POST /api/software-systems/{softwareSystem}/link-system-documentation */
@@ -12414,6 +12727,10 @@ export const requests = {
   networkDeviceDetails: ({ networkDevice }: { readonly networkDevice: NetworkDeviceId }): ReadRequest => ({ path: `/api/network-devices/${enc(networkDevice)}`, subject: networkDevice, stream: "NetworkDevice" }),
   /** GET /api/network-devices */
   networkDevices: (query: NetworkDevicesQuery = {}): ReadRequest => ({ path: `/api/network-devices`, query }),
+  /** GET /api/notes/{note} */
+  noteDetails: ({ note }: { readonly note: NoteId }): ReadRequest => ({ path: `/api/notes/${enc(note)}`, subject: note, stream: "Note" }),
+  /** GET /api/notes */
+  notes: (query: NotesQuery = {}): ReadRequest => ({ path: `/api/notes`, query }),
   /** POST /api/sites */
   openSite: (body: OpenSiteInput): ChangeRequest<Created<SiteId>> => ({ method: 'POST', path: `/api/sites`, body }),
   /** GET /api/people */
@@ -12422,6 +12739,8 @@ export const requests = {
   personDetails: ({ person }: { readonly person: PersonId }): ReadRequest => ({ path: `/api/persons/${enc(person)}`, subject: person, stream: "Person" }),
   /** POST /api/persons/{person}/person-leaves */
   personLeaves: ({ person, ...body }: PersonLeavesInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/person-leaves`, body }),
+  /** POST /api/notes */
+  pinNote: (body: PinNoteInput): ChangeRequest<Created<NoteId>> => ({ method: 'POST', path: `/api/notes`, body }),
   /** POST /api/devices/{device}/place-device */
   placeDevice: ({ device, ...body }: PlaceDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/place-device`, body }),
   /** POST /api/components/{component}/plan-component-decommission */
@@ -12610,8 +12929,12 @@ export const requests = {
   teamDetails: ({ team }: { readonly team: TeamId }): ReadRequest => ({ path: `/api/teams/${enc(team)}`, subject: team, stream: "Team" }),
   /** GET /api/teams */
   teams: (query: TeamsQuery = {}): ReadRequest => ({ path: `/api/teams`, query }),
+  /** POST /api/components/{component}/unlink-component-documentation */
+  unlinkComponentDocumentation: ({ component, ...body }: UnlinkComponentDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/unlink-component-documentation`, body }),
   /** POST /api/software-systems/{softwareSystem}/unlink-system-documentation */
   unlinkSystemDocumentation: ({ softwareSystem, ...body }: UnlinkSystemDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/unlink-system-documentation`, body }),
+  /** POST /api/notes/{note}/unpin-note */
+  unpinNote: ({ note, ...body }: UnpinNoteInput): ChangeRequest => ({ method: 'POST', path: `/api/notes/${enc(note)}/unpin-note`, body }),
   /** POST /api/components/{component}/use-framework */
   useFramework: ({ component, ...body }: UseFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/use-framework`, body }),
   /** GET /api/vendors/{vendor} */
@@ -12844,6 +13167,9 @@ export const rules = {
     "osVersion": [{"rule":"Length","code":"Length","min":1,"max":20}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  changeNote: {
+    "text": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":1000}],
+  },
   changePerson: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
     "mail": [{"rule":"Length","code":"Length","min":3,"max":254}, {"rule":"Email","code":"Email"}],
@@ -12972,7 +13298,13 @@ export const rules = {
     "haGroup": [{"rule":"Required","code":"Required"}],
     "haRole": [{"rule":"Required","code":"Required"}],
   },
+  linkComponentDocumentation: {
+    "target": [{"rule":"Required","code":"Required"}],
+    "title": [{"rule":"Required","code":"Required"}],
+    "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+  },
   linkSystemDocumentation: {
+    "target": [{"rule":"Required","code":"Required"}],
     "title": [{"rule":"Required","code":"Required"}],
     "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
@@ -12991,6 +13323,10 @@ export const rules = {
     "kind": [{"rule":"Required","code":"Required"}],
     "location": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  pinNote: {
+    "about": [{"rule":"Required","code":"Required"}],
+    "text": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":1000}],
   },
   placeDevice: {
     "site": [{"rule":"Required","code":"Required"}],
@@ -13200,6 +13536,9 @@ export const rules = {
     "due": [{"rule":"Required","code":"Required"}],
     "systems": [{"rule":"Required","code":"Required"}],
   },
+  unlinkComponentDocumentation: {
+    "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+  },
   unlinkSystemDocumentation: {
     "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
@@ -13259,6 +13598,7 @@ export const errors = {
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
   changeMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeNetworkDevice: ["Auth.Forbidden", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.OsVersionWithoutOs", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
+  changeNote: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Note.NotFound", "Note.NoteUnpinned", "Stream.VersionConflict"],
   changePerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Person.NotFound", "Person.PersonLeft", "Stream.VersionConflict"],
   changeRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeReviewCampaignDue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ReviewCampaign.CampaignClosed", "ReviewCampaign.NameTaken", "ReviewCampaign.NotFound", "Stream.VersionConflict"],
@@ -13329,6 +13669,7 @@ export const errors = {
   interfaces: ["Auth.Forbidden", "Projection.Building"],
   joinHaGroup: ["Auth.Forbidden", "HaGroup.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.GroupDissolved", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "Stream.VersionConflict"],
   leaveHaGroup: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "Stream.VersionConflict"],
+  linkComponentDocumentation: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.DocumentationLinkExists", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   linkDetails: ["Auth.Forbidden", "Link.NotFound"],
   linkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DocumentationLinkExists", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   links: ["Auth.Forbidden", "Projection.Building"],
@@ -13339,10 +13680,13 @@ export const errors = {
   moveWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Stream.VersionConflict", "WirelessNetwork.NotFound", "WirelessNetwork.SegmentRetired", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired"],
   networkDeviceDetails: ["Auth.Forbidden", "NetworkDevice.NotFound"],
   networkDevices: ["Auth.Forbidden", "Projection.Building"],
+  noteDetails: ["Auth.Forbidden", "Note.NotFound"],
+  notes: ["Auth.Forbidden", "Projection.Building"],
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   people: ["Auth.Forbidden", "Projection.Building"],
   personDetails: ["Auth.Forbidden", "Person.NotFound"],
   personLeaves: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Person.PersonLeft", "PersonState.NotAllowed", "Stream.VersionConflict"],
+  pinNote: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   placeDevice: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Device.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Stream.VersionConflict"],
   planComponentDecommission: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   planHostDecommission: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -13437,7 +13781,9 @@ export const errors = {
   tarolSearch: ["Search.Building", "Auth.Forbidden", "Tenant.NotFound"],
   teamDetails: ["Auth.Forbidden", "Team.NotFound"],
   teams: ["Auth.Forbidden", "Projection.Building"],
+  unlinkComponentDocumentation: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  unpinNote: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Note.NotFound", "Note.NoteUnpinned", "NoteState.NotAllowed", "Stream.VersionConflict"],
   useFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
   vendors: ["Auth.Forbidden", "Projection.Building"],
@@ -13567,6 +13913,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/network-devices/{networkDevice}/change-network-device */
       changeNetworkDevice: (input: ChangeNetworkDeviceInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNetworkDeviceCode>> =>
         client.change(requests.changeNetworkDevice(input), options) as Promise<Result<undefined, ChangeNetworkDeviceCode>>,
+      /** POST /api/notes/{note}/change-note */
+      changeNote: (input: ChangeNoteInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNoteCode>> =>
+        client.change(requests.changeNote(input), options) as Promise<Result<undefined, ChangeNoteCode>>,
       /** POST /api/persons/{person}/change-person */
       changePerson: (input: ChangePersonInput, options?: ChangeOptions): Promise<Result<undefined, ChangePersonCode>> =>
         client.change(requests.changePerson(input), options) as Promise<Result<undefined, ChangePersonCode>>,
@@ -13720,6 +14069,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/network-devices/{networkDevice}/leave-ha-group */
       leaveHaGroup: (input: LeaveHaGroupInput, options?: ChangeOptions): Promise<Result<undefined, LeaveHaGroupCode>> =>
         client.change(requests.leaveHaGroup(input), options) as Promise<Result<undefined, LeaveHaGroupCode>>,
+      /** POST /api/components/{component}/link-component-documentation */
+      linkComponentDocumentation: (input: LinkComponentDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, LinkComponentDocumentationCode>> =>
+        client.change(requests.linkComponentDocumentation(input), options) as Promise<Result<undefined, LinkComponentDocumentationCode>>,
       /** POST /api/software-systems/{softwareSystem}/link-system-documentation */
       linkSystemDocumentation: (input: LinkSystemDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, LinkSystemDocumentationCode>> =>
         client.change(requests.linkSystemDocumentation(input), options) as Promise<Result<undefined, LinkSystemDocumentationCode>>,
@@ -13738,6 +14090,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/persons/{person}/person-leaves */
       personLeaves: (input: PersonLeavesInput, options?: ChangeOptions): Promise<Result<undefined, PersonLeavesCode>> =>
         client.change(requests.personLeaves(input), options) as Promise<Result<undefined, PersonLeavesCode>>,
+      /** POST /api/notes */
+      pinNote: (input: PinNoteInput, options?: ChangeOptions): Promise<Result<Created<NoteId>, PinNoteCode>> =>
+        client.change<Created<NoteId>>(requests.pinNote(input), options) as Promise<Result<Created<NoteId>, PinNoteCode>>,
       /** POST /api/devices/{device}/place-device */
       placeDevice: (input: PlaceDeviceInput, options?: ChangeOptions): Promise<Result<undefined, PlaceDeviceCode>> =>
         client.change(requests.placeDevice(input), options) as Promise<Result<undefined, PlaceDeviceCode>>,
@@ -13954,9 +14309,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/review-campaigns */
       startReviewCampaign: (input: StartReviewCampaignInput, options?: ChangeOptions): Promise<Result<Created<ReviewCampaignId>, StartReviewCampaignCode>> =>
         client.change<Created<ReviewCampaignId>>(requests.startReviewCampaign(input), options) as Promise<Result<Created<ReviewCampaignId>, StartReviewCampaignCode>>,
+      /** POST /api/components/{component}/unlink-component-documentation */
+      unlinkComponentDocumentation: (input: UnlinkComponentDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, UnlinkComponentDocumentationCode>> =>
+        client.change(requests.unlinkComponentDocumentation(input), options) as Promise<Result<undefined, UnlinkComponentDocumentationCode>>,
       /** POST /api/software-systems/{softwareSystem}/unlink-system-documentation */
       unlinkSystemDocumentation: (input: UnlinkSystemDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, UnlinkSystemDocumentationCode>> =>
         client.change(requests.unlinkSystemDocumentation(input), options) as Promise<Result<undefined, UnlinkSystemDocumentationCode>>,
+      /** POST /api/notes/{note}/unpin-note */
+      unpinNote: (input: UnpinNoteInput, options?: ChangeOptions): Promise<Result<undefined, UnpinNoteCode>> =>
+        client.change(requests.unpinNote(input), options) as Promise<Result<undefined, UnpinNoteCode>>,
       /** POST /api/components/{component}/use-framework */
       useFramework: (input: UseFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, UseFrameworkCode>> =>
         client.change(requests.useFramework(input), options) as Promise<Result<undefined, UseFrameworkCode>>,
@@ -14109,6 +14470,16 @@ export function tarol(client: TarolClient) {
       networkDevices: (query?: NetworkDevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<NetworkDevicesRow>, NetworkDevicesCode>> => {
         const r = requests.networkDevices(query);
         return client.read<Page<NetworkDevicesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NetworkDevicesRow>, NetworkDevicesCode>>;
+      },
+      /** GET /api/notes/{note} */
+      noteDetails: (p: { readonly note: NoteId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<NoteDetails, NoteDetailsCode>> => {
+        const r = requests.noteDetails(p);
+        return client.read<NoteDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<NoteDetails, NoteDetailsCode>>;
+      },
+      /** GET /api/notes */
+      notes: (query?: NotesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<NotesRow>, NotesCode>> => {
+        const r = requests.notes(query);
+        return client.read<Page<NotesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NotesRow>, NotesCode>>;
       },
       /** GET /api/people */
       people: (query?: PeopleQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<PeopleRow>, PeopleCode>> => {

@@ -118,6 +118,10 @@ public enum HaMode { ActivePassive, ActiveActive, Cluster, Stack }
 [JsonConverter(typeof(JsonStringEnumConverter<HaRole>))]
 public enum HaRole { Active, Passive, Member }
 
+/// <summary>What a link of a system or a component leads to (D-47).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<LinkTarget>))]
+public enum LinkTarget { Runbook, Monitoring, Logs, Tickets, Repository, Documentation, Other }
+
 /// <summary>How long a system keeps one category of its data (D-37): a number of months, or until the purpose ends.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<RetentionKind>))]
 public enum RetentionKind { Fixed, UntilPurposeEnds }
@@ -171,5 +175,8 @@ public sealed partial record FrameworkUse(Id<Framework> Framework, MajorVersion 
 /// <summary>A major of a framework, the unit that support is given for.</summary>
 public sealed partial record Major(MajorVersion Version, Option<DateOnly> EndOfSupport) : IValidatable;
 
-/// <summary>A documentation link of a system: wiki, repository, runbook, ticket queue.</summary>
-public sealed partial record DocLink(string Title, Url Url) : IValidatable;
+/// <summary>
+/// A typed link of a system or a component (D-47): its runbook, monitoring dashboard, logs, ticket queue, repository,
+/// documentation or anything else, shown as buttons at the top of its page and on the impact page.
+/// </summary>
+public sealed partial record DocLink(LinkTarget Target, string Title, Url Url) : IValidatable;

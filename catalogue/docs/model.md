@@ -21,6 +21,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **SiteConnection** (D-24; end devices D-38) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner team? (D-43), description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
 | **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, identity provider? (D-33), reaches (segments, systems), provider?, clients?, owner team? (D-43), description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
+| **Note** (D-47) | about (any item's id), text, author, at | Pinned → Unpinned (frozen) | Pin, Change, Unpin |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner team? (D-43), description? | Active → Retired (frozen), once no active sign-in goes through it | Register, Rename, Change, SetFederation, Retire |
 | **SignIn** (D-31) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner team? (D-43), description? | Active → Retired (frozen) | Register, Rename, Change, SetFederation, Retire |
@@ -844,6 +845,26 @@ team's page lists everything it owns (eleven `related` lists, one per kind; the 
 Tests: `ItemsNameTheirOwnerTeam` (a system's owner, a host's team) and `EventJsonTests` for a stored owner text (account,
 client network, a system planned with an environment); the model test failed once when `ChangeSystemOwner` dropped the team
 **[verified]**.
+
+**D-47 Typed links on systems and components; notes pinned to any item** (owner, 2026-12-13, ADR-006 E-3 and E-5).
+* **Typed links.** A system's documentation links and now a component's carry what they lead to (`LinkTarget`):
+  runbook, monitoring dashboard, logs, ticket queue, repository, documentation, other. `LinkSystemDocumentation` and the new
+  `LinkComponentDocumentation` ("Add link") take it; an address is there once per item (`DocumentationLinkExists`). They show
+  as buttons at the top of a system's page and beside a component's (the runbook first, opened in a new tab), and per
+  affected system on the impact page (D-46). The Systems (version 7) and Components (version 9) lists carry them.
+  The record's member is `target`, not `kind`: an event's field sets the state field of the same name, and a component has
+  a `kind`. **Migration:** the documentation event gained a required field. Every store is in memory (the test site reseeds
+  on each deploy), so its stored shape was reset in `tarol.lock.json` as D-8's was, not versioned: an upcast can't name an
+  enum member (upstream Tarol-Language 8). The seed's links say their kind; one without says documentation.
+* **Notes.** A note (`Note`) is pinned to any item by the item's id (`about`), with its text, author (the caller) and time
+  (now): `PinNote`, `ChangeNote` (the one who changes it becomes its author), `UnpinNote`; an unpinned note is frozen. The
+  app shows an item's pinned notes, the newest first, beside its generated page and on a system's page, with "Pin note" and
+  "Unpin" for editors; a list whose rows have notes gets a last column "Note" (a pin, the text in the CSV); on the map a
+  component with a note carries a pin and a system's container says "📌 note". Notes don't check that the item exists: the
+  id may name any aggregate (no reference type covers "any").
+Tests: `ComponentHasTypedLinks` (model), `NoteTests` (C#: a model test can't give a `Guid`, upstream Tarol-Language 21),
+`notes.test.ts`, `e2e/links-notes.spec.ts`; the address guard, the frozen note, the unpinned filter and the links' order
+each failed once when reversed **[verified]**. The seed has links on four systems and two components and three notes.
 
 **D-44 An owner team shows its contact card wherever it appears** (owner, 2026-12-13, ADR-006 E-2: "Whom do I call?" is
 never a search). No model change: the card reads the Teams and People lists the snapshot already has.
