@@ -840,7 +840,9 @@ ADR-006 E-10, P-1, P-2). No model change.
   seed: the page says so and asks whose landscape to show; setting `Catalogue:Dev:User` (or the Staging test user) to a
   person's login, e.g. `anna.berg@example.com` or `CORP\aberg`, makes it theirs. A colleague's landscape is `#/me/<person>`.
 * **What it shows:** the person's active teams, each with its contact card (D-44); everything those teams own that is in
-  use, grouped by kind, each linked to its page; "Due for me", a placeholder the owners' to-do list (E-4) fills; and the
+  use, grouped by kind, each linked to its page; "Due for me", the Due inbox's lines (D-51) of
+  those teams (`dueFor`) that come due in the next 90 days, what has passed included, each linked to where to act, with a
+  link to the whole inbox; and the
   recent changes others made to those items, newest first: the audit history of the items, without the signed-in subject's
   own changes. The host audits the owned aggregates and the teams and people now, not only the first seven (`Program.cs`).
 * **The start page:** ScreenApp's `home` is `/me`; the menu has "My landscape" above the landscape map.

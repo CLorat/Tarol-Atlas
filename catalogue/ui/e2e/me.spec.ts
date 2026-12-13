@@ -33,7 +33,13 @@ test("a person's teams, what they own, what is due and the recent changes by oth
     await expect(page.getByRole('heading', { name: 'int-fra1-01', level: 1 })).toBeVisible();
     await page.goBack();
 
-    await expect(page.getByRole('region', { name: 'Due for me' })).toBeVisible();
+    // what comes due for Platform and Security (the Due inbox's lines, D-51): svc-wms is Platform's, its rotation has passed
+    const due = page.getByRole('region', { name: 'Due for me' });
+    await expect(due.getByRole('link', { name: 'Credential of svc-wms is due for rotation' })).toBeVisible();
+    await expect(due).toContainText('Rotate');
+    // svc-shop-api's rotation has passed too, but it is Payments'
+    await expect(due).not.toContainText('svc-shop-api');
+    await expect(due.getByRole('link', { name: 'Everything that comes due' })).toHaveAttribute('href', '#/due');
     // the seed made every item: its changes are others' (the signed-in "dev" made none)
     await expect(
         page.getByRole('list', { name: 'Recent changes by others' }).getByRole('listitem').first(),

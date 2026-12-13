@@ -2,8 +2,8 @@
   @component
   My landscape (D-45, ADR-006 E-10): the start page for the person signed in. The host says who that is (`/api/me`); a
   person is found by their login, mail or name (`personFor`). It shows their teams with their contact cards, everything
-  those teams own that is in use, the recent changes others made to those items (the audit history), and a place for what
-  is due for them (the owners' to-do list, E-4, fills it). When nobody matches, or to see a colleague's landscape, a person
+  those teams own that is in use, what comes due for those teams in the next 90 days (the Due inbox's lines, `dueFor`,
+  D-51) and the recent changes others made to those items (the audit history). When nobody matches, or to see a colleague's landscape, a person
   is chosen: `#/me/<person>`.
 -->
 <script lang="ts">
@@ -11,6 +11,7 @@
     import { Select, type Translate } from '@clorat/tarol-design';
     import { changeHistory, type ChangeHistory as History } from '@clorat/tarol-svelte';
     import { limits, requests } from './api';
+    import { dueFor, dueIn, dueItems } from './due';
     import type { Snapshot } from './landscape';
     import { myLandscape, personFor, type SignedIn } from './me';
     import TeamCard from './TeamCard.svelte';
@@ -24,8 +25,10 @@
         me: SignedIn | undefined;
         /** A person chosen in the URL (`#/me/<id>`), else the one signed in. */
         person?: string | undefined;
+        /** Today (ISO date): what comes due is counted from it. */
+        today: string;
     }
-    const { snapshot, t, me, person }: Props = $props();
+    const { snapshot, t, me, person, today }: Props = $props();
     const ctx = getScreenContext();
 
     const signedIn = $derived(me ? personFor(snapshot, me) : undefined);
@@ -36,6 +39,14 @@
             .filter((p) => p.state === 'Active')
             .map((p) => ({ value: p.id, label: p.name }))
             .sort((a, b) => a.label.localeCompare(b.label, 'en')),
+    );
+
+    // what comes due for the person's teams within the horizon, what has passed included (the Due inbox has the rest)
+    const horizon = 90;
+    const due = $derived(
+        mine
+            ? dueFor(dueItems(snapshot, today), new Set(mine.teams.map((x) => x.id))).filter((i) => i.days <= horizon)
+            : [],
     );
 
     // each kind's aggregate, for the link to an item's page
@@ -123,8 +134,18 @@
 
         <section aria-labelledby="me-due">
             <h2 id="me-due">{t('me.due')}</h2>
-            <!-- the owners' to-do list (ADR-006 E-4) fills this section -->
-            <p class="muted" data-due="placeholder">{t('me.dueLater')}</p>
+            <ul class="due">
+                {#each due as item (item.id)}
+                    <li>
+                        <a href={item.href}>{t(`due.kind.${item.kind}`, { what: item.what })}</a>:
+                        {t(`due.action.${item.action}`)}, <time datetime={item.when}>{item.when}</time>
+                        ({dueIn(t, item.days)})
+                    </li>
+                {:else}
+                    <li class="muted">{t('me.dueNone', { n: String(horizon) })}</li>
+                {/each}
+            </ul>
+            <p><a href="#/due">{t('me.dueAll')}</a></p>
         </section>
 
         <section aria-labelledby="me-owned">

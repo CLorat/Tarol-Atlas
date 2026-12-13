@@ -238,7 +238,13 @@
 <!-- the map and the network view in a chunk of their own, loaded when the map opens (the main chunk stays under 500 kB) -->
 <!-- My landscape (D-45): the start page, for the person signed in or the one in the URL -->
 {#snippet mePage(params: Readonly<Record<string, string>>)}
-    {#snippet page(s: Snapshot)}<MyLandscape snapshot={s} {t} me={signedIn} person={params['person']} />{/snippet}
+    {#snippet page(s: Snapshot)}<MyLandscape
+            snapshot={s}
+            {t}
+            me={signedIn}
+            person={params['person']}
+            {today}
+        />{/snippet}
     {@render ready(page)}
 {/snippet}
 {#snippet mapPage(s: Snapshot)}
