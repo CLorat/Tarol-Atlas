@@ -26,6 +26,8 @@ public partial class Device : AggregateRoot<Device>
     public Option<Description> Description { get; private set; }
     /// <summary>The system it belongs to ("Production line 3 (SCADA)", "Printing"): at most one.</summary>
     public Option<Id<SoftwareSystem>> System { get; private set; }
+    /// <summary>The subsystem of its system it belongs to (D-67, D-68): at most one; none is the system's core.</summary>
+    public Option<Id<Subsystem>> Subsystem { get; private set; }
     /// <summary>Where it is (D-24) and where at the site.</summary>
     public Option<Id<Site>> Site { get; private set; }
     public Option<DeviceLocation> Location { get; private set; }
@@ -70,19 +72,24 @@ public partial class Device : AggregateRoot<Device>
         return Raise(new Counted(quantity));
     }
 
-    /// <summary>The system it belongs to from now on, not a retired one.</summary>
+    /// <summary>
+    /// The system it belongs to from now on, not a retired one. Another system than its own leaves its subsystem, which stays
+    /// with its system (D-68): it arrives in the new system's core.
+    /// </summary>
     public Result AssignDeviceSystem(Id<SoftwareSystem> system, SoftwareSystem softwareSystem)
     {
         if (State is DeviceState.Decommissioned) return Error.Conflict(DeviceErrors.DeviceDecommissioned);
         if (softwareSystem.State == SoftwareSystemState.Retired) return Error.Conflict(DeviceErrors.SystemRetired);
+        if (Subsystem.IsSome && System.IsSome && System.GetValueOrThrow() != system) Raise(new SubsystemAssigned(default));
         return Raise(new SystemAssigned(system));
     }
 
-    /// <summary>It belongs to no system from now on.</summary>
+    /// <summary>It belongs to no system from now on, and so to no subsystem.</summary>
     public Result ClearDeviceSystem()
     {
         if (State is DeviceState.Decommissioned) return Error.Conflict(DeviceErrors.DeviceDecommissioned);
         if (System.IsNone) return Result.Success();
+        if (Subsystem.IsSome) Raise(new SubsystemAssigned(default));
         return Raise(new SystemAssigned(default));
     }
 
@@ -147,6 +154,27 @@ public partial class Device : AggregateRoot<Device>
         if (State.RequireTransitionTo(DeviceState.Decommissioned).TryGetValue(out Violation? notAllowed)) return notAllowed;
         if (interfacesCount > 0) return Error.Conflict(DeviceErrors.InterfacesOffered);
         return Raise(new Decommissioned());
+    }
+
+    /// <summary>
+    /// The subsystem a device belongs to from now on, not a retired one (D-68). A device in a system takes a subsystem of that
+    /// system; a device in none joins the subsystem's system with it.
+    /// </summary>
+    public Result AssignDeviceSubsystem(Id<Subsystem> subsystem, Subsystem subsystemAggregate)
+    {
+        if (State is DeviceState.Decommissioned) return Error.Conflict(DeviceErrors.DeviceDecommissioned);
+        if (!(System.IsNone || subsystemAggregate.System == System.GetValueOrThrow())) return Error.Conflict(DeviceErrors.SubsystemOfOtherSystem);
+        if (subsystemAggregate.State != SubsystemState.Active) return Error.Conflict(DeviceErrors.SubsystemNotActive);
+        if (System.IsNone) Raise(new SystemAssigned(subsystemAggregate.System));
+        return Raise(new SubsystemAssigned(subsystem));
+    }
+
+    /// <summary>It belongs to its system's core from now on, to no subsystem.</summary>
+    public Result ClearDeviceSubsystem()
+    {
+        if (State is DeviceState.Decommissioned) return Error.Conflict(DeviceErrors.DeviceDecommissioned);
+        if (Subsystem.IsNone) return Result.Success();
+        return Raise(new SubsystemAssigned(default));
     }
 
     /// <summary>The area of its kind: the Devices list's tabs.</summary>

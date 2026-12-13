@@ -2,7 +2,8 @@
 // network, an identity provider, a framework major, a patch window, a system, a component, or several of them), every system
 // it takes down or cuts off, directly and down every chain of links (the map's "what needs it", V3), most critical first.
 // A start kind is a resolver in a registry, so items the model gains later (network devices) plug in with
-// `registerImpactStart`. Computed over the snapshot like the lists (landscape.ts says why). Pure functions, unit-tested in
+// `registerImpactStart`. Devices (D-62) are ends like components (D-63): down with their site, segment, window or system, a
+// start of their own, and a link in the chain. Computed over the snapshot like the lists (landscape.ts says why). Pure functions, unit-tested in
 // impact.test.ts.
 import type { ProtectionNeed, RecoveryObjective } from './api';
 import { needRank, recoveryRank, type Snapshot } from './landscape';
@@ -56,6 +57,9 @@ const activeOn = (s: Snapshot, hosts: ReadonlySet<string>): string[] =>
     s.components.filter((c) => c.state === 'Active' && c.host !== null && hosts.has(c.host)).map((c) => c.id);
 const activeHosts = (s: Snapshot, where: (h: Snapshot['hosts'][number]) => boolean): Set<string> =>
     new Set(s.hosts.filter((h) => h.state === 'Active' && where(h)).map((h) => h.id));
+// the active devices (D-62) a start takes down by itself: they sit at the site, in the segment, are patched in the window
+const activeDevices = (s: Snapshot, where: (d: Snapshot['devices'][number]) => boolean): string[] =>
+    s.devices.filter((d) => d.state === 'Active' && where(d)).map((d) => d.id);
 
 registerImpactStart('host', (s, id) => {
     const h = s.hosts.find((x) => x.id === id);
@@ -66,10 +70,13 @@ registerImpactStart('site', (s, id) => {
     return (
         site && {
             name: site.name,
-            down: activeOn(
-                s,
-                activeHosts(s, (h) => h.site === id),
-            ),
+            down: [
+                ...activeOn(
+                    s,
+                    activeHosts(s, (h) => h.site === id),
+                ),
+                ...activeDevices(s, (d) => d.site === id),
+            ],
         }
     );
 });
@@ -78,10 +85,13 @@ registerImpactStart('segment', (s, id) => {
     return (
         segment && {
             name: segment.name,
-            down: activeOn(
-                s,
-                activeHosts(s, (h) => h.segment === id),
-            ),
+            down: [
+                ...activeOn(
+                    s,
+                    activeHosts(s, (h) => h.segment === id),
+                ),
+                ...activeDevices(s, (d) => d.segment === id),
+            ],
         }
     );
 });
@@ -97,9 +107,15 @@ function firewallCuts(s: Snapshot, down: ReadonlySet<string>): string[] {
     );
     if (out.length === 0) return [];
     const segmentOf = new Map(s.hosts.filter((h) => h.state === 'Active').map((h) => [h.id, h.segment]));
-    const at = new Map(
-        s.components.filter((c) => c.state === 'Active').map((c) => [c.id, segmentOf.get(c.host ?? '')]),
-    );
+    const at = new Map([
+        ...s.components
+            .filter((c) => c.state === 'Active')
+            .map((c): [string, string | null | undefined] => [c.id, segmentOf.get(c.host ?? '')]),
+        // a device sits in its own segment (D-62)
+        ...s.devices
+            .filter((d) => d.state === 'Active')
+            .map((d): [string, string | null | undefined] => [d.id, d.segment]),
+    ]);
     return s.links
         .filter((l) => {
             const from = at.get(l.source);
@@ -115,26 +131,31 @@ function firewallCuts(s: Snapshot, down: ReadonlySet<string>): string[] {
         .map((l) => l.id);
 }
 
-// a patch window takes down its hosts' components, and its firewalls cut what they separate
+// a patch window takes down its hosts' components, its firewalls cut what they separate, and what loses connectivity
+// behind its switches goes down (its devices are taken with every other start's)
 registerImpactStart('patchWindow', (s, id) => {
     const w = s.maintenanceWindows.find((x) => x.id === id);
     const devices = new Set(s.networkDevices.filter((d) => d.patchWindow === id).map((d) => d.id));
     return (
         w && {
             name: w.name,
-            down: activeOn(
-                s,
-                activeHosts(s, (h) => h.patchWindow === id),
-            ),
+            down: [
+                ...activeOn(
+                    s,
+                    activeHosts(s, (h) => h.patchWindow === id),
+                ),
+                ...activeDevices(s, (d) => d.patchWindow === id),
+            ],
             devices: [...devices],
         }
     );
 });
 // a network device (D-38): a firewall cuts the links between the segments it separates, unless its HA partner takes over;
-// the hosts that lose connectivity with it (on it, or on a switch cut off behind it, D-40) take their components down
+// the hosts that lose connectivity (on it, or on a switch cut off behind it, D-40) take their components down. Both are
+// worked out over the devices of every start together (`impactOf`), so a redundant pair is down only when both are.
 registerImpactStart('networkDevice', (s, id) => {
     const d = s.networkDevices.find((x) => x.id === id);
-    return d && { name: d.name, down: activeOn(s, new Set(whenDown(s, id).hostIds)), devices: [id] };
+    return d && { name: d.name, down: [], devices: [id] };
 });
 // a line between two sites cuts the links between components at its two sites, unless another active line joins them
 registerImpactStart('siteConnection', (s, id) => {
@@ -144,9 +165,13 @@ registerImpactStart('siteConnection', (s, id) => {
     const own = pair(c.site, c.peer);
     const other = s.siteConnections.some((o) => o.id !== id && o.state === 'Active' && pair(o.site, o.peer) === own);
     const siteOf = new Map(s.hosts.filter((h) => h.state === 'Active').map((h) => [h.id, h.site]));
-    const at = new Map(
-        s.components.filter((x) => x.state === 'Active' && x.host).map((x) => [x.id, siteOf.get(x.host ?? '') ?? null]),
-    );
+    const at = new Map([
+        ...s.components
+            .filter((x) => x.state === 'Active' && x.host)
+            .map((x): [string, string | null] => [x.id, siteOf.get(x.host ?? '') ?? null]),
+        // a device is at its own site (D-62)
+        ...s.devices.filter((d) => d.state === 'Active').map((d): [string, string | null] => [d.id, d.site]),
+    ]);
     const cut =
         c.state !== 'Active' || other
             ? []
@@ -203,7 +228,10 @@ registerImpactStart('system', (s, id) => {
     return (
         x && {
             name: x.name,
-            down: s.components.filter((c) => c.system === id && c.state === 'Active').map((c) => c.id),
+            down: [
+                ...s.components.filter((c) => c.system === id && c.state === 'Active').map((c) => c.id),
+                ...activeDevices(s, (d) => d.system === id),
+            ],
         }
     );
 });
@@ -211,6 +239,12 @@ registerImpactStart('component', (s, id) => {
     const c = s.components.find((x) => x.id === id);
     const system = c ? s.systems.find((x) => x.id === c.system) : undefined;
     return c && { name: `${system?.name ?? c.system}/${c.name}`, down: c.state === 'Active' ? [id] : [] };
+});
+
+// a device or device group (D-62): it goes down, and what needs it along the links needs what goes down
+registerImpactStart('device', (s, id) => {
+    const d = s.devices.find((x) => x.id === id);
+    return d && { name: d.name, down: d.state === 'Active' ? [id] : [] };
 });
 
 /**
@@ -250,14 +284,23 @@ export interface Impact {
 /** What the starts affect, together. */
 export function impactOf(s: Snapshot, starts: readonly Start[]): Impact {
     const systems = new Map(s.systems.map((x) => [x.id, x]));
-    const active = s.components.filter((c) => c.state === 'Active');
+    // the ends of links (D-63): active components and devices; a device of no system is an end that marks no system
+    const active = [
+        ...s.components
+            .filter((c) => c.state === 'Active')
+            .map((c) => ({
+                id: c.id,
+                system: c.system,
+                label: `${systems.get(c.system)?.name ?? c.system}/${c.name}`,
+            })),
+        ...s.devices
+            .filter((d) => d.state === 'Active')
+            .map((d) => ({ id: d.id, system: d.system ?? '', label: d.name })),
+    ];
     const byId = new Map(active.map((c) => [c.id, c]));
     const links = s.links.filter((l) => l.state === 'Active' && byId.has(l.source) && byId.has(l.target));
     const linkById = new Map(links.map((l) => [l.id, l]));
-    const label = (id: string): string => {
-        const c = byId.get(id);
-        return c ? `${systems.get(c.system)?.name ?? c.system}/${c.name}` : id;
-    };
+    const label = (id: string): string => byId.get(id)?.label ?? id;
 
     const known = starts.flatMap((st) => {
         const origin = resolvers.get(st.kind)?.(s, st.id);
@@ -280,13 +323,19 @@ export function impactOf(s: Snapshot, starts: readonly Start[]): Impact {
             if (system && n !== from) mark(system, 'needs', what);
         }
     };
-    // the firewalls of every start together (an HA pair down only when both are)
+    // the devices of every start together: firewalls cut (an HA pair only when both are down), and the hosts that lose
+    // connectivity behind them go down (a switch with two uplinks only when both are, D-40)
     const devicesDown = new Set(known.flatMap((k) => k.origin.devices ?? []));
     const deviceCuts = firewallCuts(s, devicesDown);
+    const deviceHosts = devicesDown.size > 0 ? new Set(whenDown(s, devicesDown).hostIds) : new Set<string>();
     const names = new Map(s.networkDevices.map((d) => [d.id, d.name]));
     const origins = [
         ...known.map((k) => k.origin),
-        { name: [...devicesDown].map((d) => names.get(d) ?? d).join(', '), down: [], cut: deviceCuts },
+        {
+            name: [...devicesDown].map((d) => names.get(d) ?? d).join(', '),
+            down: activeOn(s, deviceHosts),
+            cut: deviceCuts,
+        },
     ];
     for (const origin of origins) {
         const down = origin.down.filter((c) => byId.has(c));

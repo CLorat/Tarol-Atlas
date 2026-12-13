@@ -18,7 +18,9 @@ import type {
     SiteState,
     TrustLevel,
 } from './api';
-import { componentRows, type Snapshot } from './landscape';
+import { deviceItemRows } from './device-items';
+import { activeEnds, componentRows, type Snapshot } from './landscape';
+import { offers } from './map/context';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort(byText);
@@ -82,6 +84,9 @@ function placed(s: Snapshot): Map<string, { readonly label: string; readonly sys
         if (c.state !== 'Active' || !site) continue;
         out.set(c.id, { label: `${systems.get(c.system) ?? c.system}/${c.name}`, system: c.system, site });
     }
+    // a device is at its own site (D-62); one of no system stands on none
+    for (const d of s.devices)
+        if (d.state === 'Active' && d.site) out.set(d.id, { label: d.name, system: d.system ?? '', site: d.site });
     return out;
 }
 
@@ -92,7 +97,9 @@ export function siteRows(s: Snapshot): SiteRow[] {
     const at = placed(s);
     const active = s.siteConnections.filter((c) => c.state === 'Active');
     return s.sites.map((site) => {
-        const systemIds = sorted([...at.values()].filter((p) => p.site === site.id).map((p) => p.system));
+        const systemIds = sorted(
+            [...at.values()].filter((p) => p.site === site.id && p.system !== '').map((p) => p.system),
+        );
         return {
             id: site.id,
             name: site.name,
@@ -132,7 +139,7 @@ export function siteConnectionRows(s: Snapshot): SiteConnectionRow[] {
     return s.siteConnections.map((c) => {
         const own = pair(c.site, c.peer);
         const carried = c.state === 'Active' ? crossing.filter((x) => x.pair === own) : [];
-        const systemIds = sorted(carried.flatMap((x) => x.systems));
+        const systemIds = sorted(carried.flatMap((x) => x.systems).filter((x) => x !== ''));
         return {
             id: c.id,
             name: c.name,
@@ -186,6 +193,11 @@ export function segmentOf(
         const x = c.state === 'Active' && c.host ? hostSegment.get(c.host) : undefined;
         if (x) out.set(c.id, { id: x.id, name: x.name, trust: x.trust });
     }
+    // a device sits in its own segment (D-62)
+    for (const d of s.devices) {
+        const x = d.state === 'Active' && d.segment ? segments.get(d.segment) : undefined;
+        if (x) out.set(d.id, { id: x.id, name: x.name, trust: x.trust });
+    }
     return out;
 }
 
@@ -223,6 +235,8 @@ export interface SegmentRow {
     readonly state: SegmentState;
     /** Active hosts in it, sorted. */
     readonly hosts: readonly string[];
+    /** Active devices in it (D-62), a group with its quantity (`Temperature loggers, hall 3 ×120`), sorted. */
+    readonly devices: readonly string[];
     readonly systems: readonly string[];
     readonly systemIds: readonly string[];
     /** The segments active links come from into it, and how many of those come from a lower trust level. */
@@ -238,10 +252,14 @@ export function segmentRows(s: Snapshot): SegmentRow[] {
     const siteNames = new Map(s.sites.map((x) => [x.id, x.name]));
     const of = segmentOf(s);
     const crossings = linkCrossings(s);
-    const active = new Set(s.components.filter((c) => c.state === 'Active').map((c) => c.id));
+    const active = activeEnds(s);
     const crossingLinks = s.links.filter((l) => l.state === 'Active' && active.has(l.source) && active.has(l.target));
     return s.segments.map((x) => {
-        const systemIds = sorted(s.components.filter((c) => of.get(c.id)?.id === x.id).map((c) => c.system));
+        const inside = s.devices.filter((d) => d.state === 'Active' && d.segment === x.id);
+        const systemIds = sorted([
+            ...s.components.filter((c) => of.get(c.id)?.id === x.id).map((c) => c.system),
+            ...inside.flatMap((d) => (d.system ? [d.system] : [])),
+        ]);
         const into = crossingLinks.filter((l) => of.get(l.target)?.id === x.id && of.get(l.source)?.id !== x.id);
         const out = crossingLinks.filter((l) => of.get(l.source)?.id === x.id && of.get(l.target)?.id !== x.id);
         return {
@@ -256,6 +274,7 @@ export function segmentRows(s: Snapshot): SegmentRow[] {
             ownerId: x.team,
             state: x.state,
             hosts: sorted(s.hosts.filter((h) => h.segment === x.id && h.state === 'Active').map((h) => h.name)),
+            devices: sorted(inside.map((d) => (d.quantity > 1 ? `${d.name} ×${String(d.quantity)}` : d.name))),
             systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
             systemIds,
             reachedFrom: sorted(into.flatMap((l) => of.get(l.source)?.name ?? [])),
@@ -265,7 +284,7 @@ export function segmentRows(s: Snapshot): SegmentRow[] {
     });
 }
 
-/** What the active networks may reach: the active components on active hosts in the segments each names and those of the systems it names. */
+/** What the active networks may reach: the active components on active hosts in the segments each names and those of the systems it names, and the active devices there (D-62). */
 function reachOf(
     s: Snapshot,
     networks: readonly {
@@ -289,7 +308,14 @@ function reachOf(
                         systems.has(c.system) || (segment !== undefined && segment !== null && segments.has(segment))
                     );
                 });
-                return [n.id, new Set(reached.map((c) => c.id))];
+                // a device in a segment it reaches, or of a system it reaches (D-62)
+                const devices = s.devices.filter(
+                    (d) =>
+                        d.state === 'Active' &&
+                        ((d.system !== null && systems.has(d.system)) ||
+                            (d.segment !== null && segments.has(d.segment))),
+                );
+                return [n.id, new Set([...reached.map((c) => c.id), ...devices.map((d) => d.id)])];
             }),
     );
 }
@@ -430,8 +456,10 @@ export interface ExposedRow {
     readonly id: string;
     /** `System/component:interface`. */
     readonly label: string;
+    /** What offers it: a component, or a device (D-63) when `device`. */
     readonly component: string;
     readonly componentId: string;
+    readonly device: boolean;
     readonly system: string;
     readonly systemId: string;
     /** `HTTPS 443/TCP`. */
@@ -455,8 +483,37 @@ export function exposedRows(s: Snapshot): ExposedRow[] {
     const hosts = new Map(s.hosts.filter((h) => h.state === 'Active').map((h) => [h.id, h]));
     const segments = new Map(s.segments.filter((x) => x.state === 'Active').map((x) => [x.id, x]));
     const siteNames = new Map(s.sites.map((x) => [x.id, x.name]));
-    const activeComponents = new Set([...components.values()].filter((c) => c.state === 'Active').map((c) => c.id));
-    return s.interfaces.flatMap((i) => {
+    const activeComponents = activeEnds(s);
+    const devices = new Map(deviceItemRows(s, '').map((d) => [d.id, d]));
+    return s.interfaces.flatMap((i): ExposedRow[] => {
+        const d = devices.get(i.offeredBy);
+        if (d)
+            return i.state !== 'Active' || !i.exposure || i.exposure === 'Internal' || d.state !== 'Active'
+                ? []
+                : [
+                      {
+                          id: i.id,
+                          label: `${d.name}:${i.name}`,
+                          component: d.name,
+                          componentId: d.id,
+                          device: true,
+                          system: d.system,
+                          systemId: d.systemId ?? '',
+                          offers: offers(i),
+                          exposure: i.exposure,
+                          host: '',
+                          hostId: null,
+                          segment: d.segment,
+                          trust: d.trust,
+                          site: d.site,
+                          confidentiality: d.protection.confidentiality.need,
+                          integrity: d.protection.integrity.need,
+                          availability: d.protection.availability.need,
+                          linksIn: s.links.filter(
+                              (l) => l.interface === i.id && l.state === 'Active' && activeComponents.has(l.source),
+                          ).length,
+                      },
+                  ];
         const c = components.get(i.offeredBy);
         if (i.state !== 'Active' || !i.exposure || i.exposure === 'Internal' || c?.state !== 'Active') return [];
         const h = c.hostId ? hosts.get(c.hostId) : undefined;
@@ -468,6 +525,7 @@ export function exposedRows(s: Snapshot): ExposedRow[] {
                 label: `${c.system}/${c.name}:${i.name}`,
                 component: c.name,
                 componentId: c.id,
+                device: false,
                 system: c.system,
                 systemId: c.systemId,
                 offers: `${i.protocol}${port}`,

@@ -43,12 +43,15 @@ test("what goes down: the systems on a window's hosts, and those that need them"
     await expect(row(page, 'Integration Platform')).toContainText('Down: runs on its hosts');
     await expect(row(page, 'ERP')).toContainText('Needs what goes down');
     await expect(row(page, 'ERP')).toContainText('Integration Platform/order-events');
+    // Printing goes down through its printers, whose firmware is updated in the window (D-62)
+    await expect(row(page, 'Printing')).toContainText('Printer MUC 2.14');
     await choose(page, 'How', 'Down: runs on its hosts');
-    // the test and development hosts are patched on Tuesday night too (D-34)
+    // the test and development hosts are patched on Tuesday night too (D-34), and the printers' firmware (D-62)
     expect(await column(page, 3)).toEqual([
         'Building access',
         'CRM Test',
         'Integration Platform',
+        'Printing',
         'Reporting',
         'Reporting Dev',
         'Warehouse',

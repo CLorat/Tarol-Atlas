@@ -7,6 +7,7 @@
 // every interface it may reach. Addresses are the segments' ranges (no IP addresses: no IPAM). Pure, unit-tested in
 // openings.test.ts. Since D-38 an opening through a firewall names the firewalls it passes: those that separate its source's
 // or its target's segment, and the device a client network arrives at; the members of one HA group (D-39) are one entry.
+// A device (D-62) is an endpoint of its own, in its own segment (D-63): "what can reach the OT segment?" is the openings into it.
 // A wireless network (D-41) needs openings as a client network does, from the segment its clients drop into.
 import type { HaMode, Transport, TrustLevel } from './api';
 import type { Snapshot } from './landscape';
@@ -20,7 +21,7 @@ export type Firewall = 'yes' | 'no' | 'unknown';
 
 export interface OpeningRow {
     readonly id: string;
-    /** The source: a host's name, a component on no host (`System/component`), or a client network. */
+    /** The source: a host's name, a component on no host (`System/component`), a device (D-62), or a client network. */
     readonly from: string;
     readonly fromSegment: string;
     readonly fromTrust: TrustLevel | null;
@@ -78,13 +79,19 @@ export function openingRows(s: Snapshot): OpeningRow[] {
     const hosts = new Map(s.hosts.filter((h) => h.state === 'Active').map((h) => [h.id, h]));
     const segments = new Map(s.segments.filter((x) => x.state === 'Active').map((x) => [x.id, x]));
     const components = new Map(s.components.filter((c) => c.state === 'Active').map((c) => [c.id, c]));
+    // a device (D-62) is its own endpoint: its segment and site stand in for a host's
+    const things = new Map(s.devices.filter((d) => d.state === 'Active').map((d) => [d.id, d]));
     const interfaces = new Map(s.interfaces.map((i) => [i.id, i]));
     const label = (id: string): string => {
         const c = components.get(id);
-        return c ? `${systemNames.get(c.system) ?? c.system}/${c.name}` : id;
+        return c ? `${systemNames.get(c.system) ?? c.system}/${c.name}` : (things.get(id)?.name ?? id);
     };
-    // a component's endpoint: its active host, else itself
+    const systemOf = (id: string): string => components.get(id)?.system ?? things.get(id)?.system ?? '';
+    const live = (id: string): boolean => components.has(id) || things.has(id);
+    // a component's endpoint: its active host, else itself; a device's: itself, in its own segment
     const endOf = (id: string): End => {
+        const d = things.get(id);
+        if (d) return { key: `device:${id}`, name: d.name, segment: d.segment ? segments.get(d.segment) : undefined };
         const c = components.get(id);
         const h = c?.host ? hosts.get(c.host) : undefined;
         if (!h) return { key: `component:${id}`, name: label(id), segment: undefined };
@@ -177,7 +184,7 @@ export function openingRows(s: Snapshot): OpeningRow[] {
 
     for (const l of s.links) {
         const i = interfaces.get(l.interface);
-        if (l.state !== 'Active' || !i || !components.has(l.source) || !components.has(l.target)) continue;
+        if (l.state !== 'Active' || !i || !live(l.source) || !live(l.target)) continue;
         const a = endOf(l.source);
         add(
             {
@@ -191,7 +198,7 @@ export function openingRows(s: Snapshot): OpeningRow[] {
             endOf(l.target),
             i,
             `${label(l.source)} → ${label(l.target)}`,
-            [components.get(l.source)?.system ?? '', components.get(l.target)?.system ?? ''],
+            [systemOf(l.source), systemOf(l.target)],
             null,
         );
     }
@@ -217,7 +224,7 @@ export function openingRows(s: Snapshot): OpeningRow[] {
                     endOf(i.offeredBy),
                     i,
                     `remote access: ${n.name}`,
-                    [components.get(i.offeredBy)?.system ?? ''],
+                    [systemOf(i.offeredBy)],
                     n.name,
                     n.gatewayDevice ? [n.gatewayDevice] : [],
                     n.segment,

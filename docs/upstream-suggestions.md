@@ -79,12 +79,32 @@ around inside the frameworks.
    person's change"). Suggestion: `e.ListsChanged(name, lists…)` (or `ReadModelsChanged`) on the same projection observer
    as `FindingsChanged`, throttled per tenant, carrying the position for `Tarol-Read-After` and no row data; and in
    Tarol-Svelte a `live` option on `list(...)` that re-reads on it. The catalogue does not write its own observer meanwhile.
+12. **No batch of commands across aggregates, and no draft.** The catalogue's spreadsheet import (catalogue D-71) applies a
+   file as one command per field that changes, one HTTP call each, in order; the first refusal stops it, and what ran
+   before stays. An owner would rather apply a file as one unit, or stage it as a draft another person reviews before it is
+   committed. Suggestion: `POST /batch` with a list of change requests committed in one transaction (all or none, each
+   result in the answer, the first refusal named by its index), and, later, drafts: events held under a draft id, readable
+   as a "what if" landscape, committed or discarded as a whole. The catalogue runs the commands one by one meanwhile.
 
 11. **The audit query takes one actor.** The activity feed (catalogue D-58, ADR-006 E-14) filters by team: the changes of
     its members. `MapAudit`'s `actor` is one id [verified, `/api/history` in `catalogue/ui/openapi.json`], so the catalogue
     sends one request per member and lets `changeHistory` merge the pages newest first (`maxTargets: 1`, the login as the
     target its read turns into `actor`). Correct, but a team of 12 is 12 requests per page. Suggestion: `actor` repeatable
     like `target` (at most 100), with the same keyset paging.
+13. **`/me` says who is signed in without a name or mail.** `MapTarolMe` answers `{ subject, actor, tenant, roles }`. The
+   catalogue's My landscape (catalogue D-45) finds the person signed in by their login, then their mail, then their name;
+   only the subject arrives, so a sign-in whose subject isn't a person's login (the development sign-in's `dev`, an identity
+   provider whose `sub` is an opaque id) matches nobody [verified by reading] (`Tarol.Changes.AspNetCore.xml`,
+   0.1.0-preview.25). Suggestion: `name` and `email` from the principal's claims (`name`/`preferred_username`, `email`), each
+   `null` without one, so an app needn't read the token itself. The UI already reads both when they arrive (`me.ts`); the
+   catalogue writes no endpoint of its own meanwhile. Related to 6 (Zitadel's access tokens carry neither).
+14. **A view read carries no `Tarol-Position`.** A list read answers with the position it holds (`Tarol-Position`), and
+    `Tarol-Read-After` makes a read wait for one. A view (an aggregate's details) answers with its `ETag` only [verified,
+    `/api/persons/{id}` against `/api/people`, 0.1.0-preview.25]. The catalogue's import (catalogue D-71) reads an item's
+    details just before changing it, to find one changed by someone else since its preview; it then reads the lists again,
+    and they may not hold that change yet, with nothing to wait for. The catalogue lays the details' values over the list's
+    for that item meanwhile. Suggestion: the stream's last position on a view read, so a client can read the lists after
+    what it saw.
 
 ## Tarol-Svelte
 
@@ -316,7 +336,17 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     request and an empty history [verified by reading, 0.1.0-preview.25, `history.svelte.js` `chunkTargets`]. The catalogue
     passes one placeholder target its read leaves out (`ActivityFeed.svelte`). Suggestion: `targets` returning `'all'` (or
     `[]` with an `all: true` option) reads once without `target`; live messages then match every subject.
-39. **No print styles, no report layout.** A report (catalogue D-74, ADR-006 E-13) is a page to print or attach. `AppShell`
+39. **The generated client and screens load as one block.** The catalogue's main chunk is 481 kB minified (93 kB gzip) with
+    its rarely opened pages already in chunks of their own (catalogue PR #79), against a 500 kB budget the build enforces.
+    By its source map [verified, 2026-12-13]: the generated `api.ts` 149 kB (`shapes`, `requests`, `rules`, `limits`,
+    `errors` and the typed queries for all 40-odd aggregates), the generated `tarol/screens.ts` 62 kB, the generated
+    `tarol/messages.ts` 56 kB (English only), the app's list definitions 67 kB and its texts 32 kB; the pages themselves
+    are 1–3 kB each. ScreenApp takes `api={{ requests, rules, shapes }}` and `app` whole at start, so none of that can
+    wait. Suggestion: tarol-codegen and Tarol-Language write the client and the screen manifest per screen (or per
+    aggregate) as modules ScreenApp loads when a route first needs them (`api: () => import('./api/accounts')`), with
+    the navigation's titles and icons kept in the start chunk; a dead export (`errors`, `limits` of reads never made)
+    left to tree-shaking rather than gathered into objects.
+40. **No print styles, no report layout.** A report (catalogue D-74, ADR-006 E-13) is a page to print or attach. `AppShell`
     prints its header and menu around it [verified, print emulation], and tarol-components has no layout for a printable
     page of facts and tables. The catalogue hides the shell in its own `@media print` (`ReportView.svelte`, by the shell's
     class names). Suggestion: `AppShell` prints only its main area, and a `Report` component (title, "as of", facts,
@@ -432,3 +462,9 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     compiles, and `tarol check` passes both [verified]. The catalogue tests notes in hand-written C# (`NoteTests`).
     Suggestion: convert a given's alias to its `Guid` (`erp.Value`) for a `Guid` input, and a text literal with `Guid.Parse`;
     or let `tarol check` refuse what can't be generated (as 12, 15 and 18).
+22. **Retention counts from the last event, in any state.** A person who has left (catalogue D-42) should be deleted after a
+    while; `retention 365 d` on Person would delete everyone whose record hasn't changed for a year, active colleagues
+    included. Marking mail and phone `pii` would seal them per subject, but also keep them out of the lists and the contact
+    cards the catalogue exists for. Suggestion: `retention 365 d in Left`, counted from entering the state and stopped when
+    a command leaves it, with the deletion recorded in the audit (who, when, which stream) and the unique keys it held
+    released. The catalogue keeps people who have left, frozen, meanwhile.

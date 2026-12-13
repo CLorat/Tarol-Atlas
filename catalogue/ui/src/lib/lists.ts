@@ -1,5 +1,7 @@
 // The lists: columns, filters and default sort over the derived rows (landscape.ts) and the links as the server lists them.
 import type { Translate } from '@clorat/tarol-design';
+import { humanize, text } from '@clorat/tarol-components';
+import { en as modelTexts } from './tarol/messages';
 import {
     componentRows,
     dataOrder,
@@ -39,10 +41,12 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
+import { deviceItemRows, type DeviceItemRow, type DeviceNeighbour } from './device-items';
 import { core, partLabel, subsystemNames, subsystemRows, type SubsystemRow } from './subsystems';
 import { deviceRows, haGroupRows, type DeviceRow, type HaGroupRow } from './devices';
 import { periodText, retentionRows, type RetentionRow } from './retention';
 import { dueIn, dueItems, horizons, horizonsOf, type DueItem } from './due';
+import { questionRows, questions as questionOrder, type QuestionRow, type RowFix } from './questions';
 import { ownedKinds, personRows, teamRows, type PersonRow, type TeamRow } from './teams';
 import {
     identityProviderRows,
@@ -72,6 +76,36 @@ import {
     type SiteRow,
 } from './network';
 import type { TableColumn, TableFilter, Tone } from './table';
+import { backupRows, frequencyMinutes, systemContinuity, type BackupRow, type SystemContinuity } from './continuity';
+import { systemOperations, type SystemOperations } from './operations';
+
+// a system without its operations recorded (D-49)
+const noOperations: SystemOperations = {
+    monitoringTool: '',
+    monitoringUrl: null,
+    centralLogging: null,
+    siem: null,
+    alertTeam: '',
+    supportHours: null,
+    osPatchedBy: '',
+    middlewarePatchedBy: '',
+    applicationPatchedBy: '',
+    unmonitored: false,
+    supportShorterThanRto: false,
+};
+
+// a system without backups, DR site or redundancy recorded (D-48)
+const noContinuity: SystemContinuity = {
+    backups: 0,
+    oldestRestoreTest: null,
+    restoreTest: 'none',
+    rpoGap: false,
+    drSite: '',
+    drSiteId: null,
+    standby: null,
+    redundancy: null,
+    noDrForStrictRto: false,
+};
 import type { Start } from './impact';
 import {
     impactRows,
@@ -99,6 +133,11 @@ export interface ListDefinition<T> {
     readonly read?: string;
     /** The systems a row stands on, for "Show on map"; absent: the list has no place on the system map. */
     readonly systemsOf?: (row: T) => readonly string[];
+    /** A column whose cell runs a command for its row (a fix in place, D-52): the command, its label, the row's item. */
+    readonly fix?: {
+        readonly column: string;
+        readonly of: (row: T) => { readonly fix: RowFix; readonly label: string; readonly item: string } | undefined;
+    };
     /** The items a row stands for, for "What is affected?" over the rows shown (D-46); absent: the list offers none. */
     readonly startsOf?: (row: T) => readonly Start[];
 }
@@ -148,7 +187,14 @@ export interface LinkRow extends LinksRow {
 }
 
 /** A system with its patch windows (D-32) and its ways in (D-31). */
-export type SystemListRow = SystemRow & { readonly windows: SystemWindows; readonly signIn: SystemSignIn };
+export type SystemListRow = SystemRow & {
+    readonly windows: SystemWindows;
+    readonly signIn: SystemSignIn;
+    /** Its backups, DR site and redundancy (D-48). */
+    readonly continuity: SystemContinuity;
+    /** How it is operated (D-49). */
+    readonly operations: SystemOperations;
+};
 
 /** The lists. */
 export interface Lists {
@@ -166,6 +212,7 @@ export interface Lists {
     readonly siteConnections: ListDefinition<SiteConnectionRow>;
     readonly segments: ListDefinition<SegmentRow>;
     readonly networkDevices: ListDefinition<DeviceRow>;
+    readonly devices: ListDefinition<DeviceItemRow>;
     readonly haGroups: ListDefinition<HaGroupRow>;
     readonly deviceConnections: ListDefinition<DeviceConnectionsRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
@@ -177,9 +224,11 @@ export interface Lists {
     readonly exposed: ListDefinition<ExposedRow>;
     readonly openings: ListDefinition<OpeningRow>;
     readonly patchWindows: ListDefinition<WindowRow>;
+    readonly backups: ListDefinition<BackupRow>;
     readonly patchImpact: ListDefinition<ImpactRow>;
     readonly retention: ListDefinition<RetentionRow>;
     readonly due: ListDefinition<DueItem>;
+    readonly questions: ListDefinition<QuestionRow>;
     readonly patchCalendar: ListDefinition<UpcomingRow>;
 }
 
@@ -380,6 +429,9 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         textOf: (v) => (v === noTeam ? t('team.none') : v),
     });
     const kind = (k: string): string => t(`enum.ComponentKind.${k}`);
+    // a yes/no recorded or not (D-49)
+    const yesNoKey = (v: boolean | null): string => (v === null ? 'unknown' : v ? 'yes' : 'no');
+    const recorded = (v: boolean | null): string => (v === null ? '' : t(`flag.${yesNoKey(v)}`));
     // a window's coming on its wall clock: `2026-12-15 22:00–02:00`, marked while it runs (D-32)
     const occurrenceText = (o: Occurrence | null): string => {
         if (!o) return '';
@@ -448,10 +500,14 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: (s) => {
             const ways = systemSignIns(s);
             const windows = systemWindows(s);
+            const continuity = systemContinuity(s, today);
+            const operations = systemOperations(s);
             const none: SystemWindows = { hosts: 0, windows: [], single: null, unassigned: 0 };
             return systemRows(s).map((r) => ({
                 ...r,
                 windows: windows.get(r.id) ?? none,
+                continuity: continuity.get(r.id) ?? noContinuity,
+                operations: operations.get(r.id) ?? noOperations,
                 signIn: ways.get(r.id) ?? noSignIn,
             }));
         },
@@ -492,6 +548,115 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             needColumn<SystemListRow>('availability', t('col.availability'), (r) => r.availability),
             objectiveColumn<SystemListRow>('rto', t('col.rto'), (r) => r.rto),
             objectiveColumn<SystemListRow>('rpo', t('col.rpo'), (r) => r.rpo),
+            // its backups and DR site against its objectives (D-48): shown, not reported (D-22)
+            {
+                key: 'backups',
+                header: t('col.backups'),
+                text: (r) => String(r.continuity.backups),
+                sortBy: (r) => r.continuity.backups,
+                align: 'end',
+            },
+            {
+                key: 'restoreTest',
+                header: t('col.restoreTest'),
+                text: (r) =>
+                    r.continuity.restoreTest === 'none'
+                        ? ''
+                        : r.continuity.restoreTest === 'never'
+                          ? t('restore.never')
+                          : (r.continuity.oldestRestoreTest ?? ''),
+                sortBy: (r) => r.continuity.oldestRestoreTest ?? (r.continuity.restoreTest === 'never' ? '0' : '9'),
+                tone: (r) =>
+                    r.continuity.restoreTest === 'old' || r.continuity.restoreTest === 'never' ? 'warn' : undefined,
+            },
+            {
+                key: 'rpoGap',
+                header: t('col.rpoGap'),
+                text: (r) => (r.continuity.rpoGap ? t('flag.yes') : ''),
+                sortBy: (r) => (r.continuity.rpoGap ? 0 : 1),
+                tone: (r) => (r.continuity.rpoGap ? 'warn' : undefined),
+            },
+            {
+                key: 'drSite',
+                header: t('col.drSite'),
+                text: (r) =>
+                    r.continuity.drSite
+                        ? r.continuity.standby
+                            ? `${r.continuity.drSite} (${t(`enum.Standby.${r.continuity.standby}`)})`
+                            : r.continuity.drSite
+                        : '',
+                sortBy: (r) => r.continuity.drSite || '\uffff',
+                href: (r) => (r.continuity.drSiteId ? `#/sites/${r.continuity.drSiteId}` : undefined),
+            },
+            {
+                key: 'noDr',
+                header: t('col.noDr'),
+                text: (r) => (r.continuity.noDrForStrictRto ? t('flag.yes') : ''),
+                sortBy: (r) => (r.continuity.noDrForStrictRto ? 0 : 1),
+                tone: (r) => (r.continuity.noDrForStrictRto ? 'warn' : undefined),
+            },
+            {
+                key: 'redundancy',
+                header: t('col.redundancy'),
+                text: (r) => (r.continuity.redundancy ? t(`enum.Redundancy.${r.continuity.redundancy}`) : ''),
+                sortBy: (r) => r.continuity.redundancy ?? '\uffff',
+            },
+            // how it is operated (D-49): shown, not reported (D-22)
+            {
+                key: 'monitoring',
+                header: t('col.monitoring'),
+                text: (r) => r.operations.monitoringTool,
+                sortBy: (r) => r.operations.monitoringTool || '\uffff',
+                href: (r) => r.operations.monitoringUrl ?? undefined,
+            },
+            {
+                key: 'unmonitored',
+                header: t('col.unmonitored'),
+                text: (r) => (r.operations.unmonitored ? t('flag.yes') : ''),
+                sortBy: (r) => (r.operations.unmonitored ? 0 : 1),
+                tone: (r) => (r.operations.unmonitored ? 'warn' : undefined),
+            },
+            {
+                key: 'logging',
+                header: t('col.centralLogging'),
+                text: (r) => recorded(r.operations.centralLogging),
+                sortBy: (r) => recorded(r.operations.centralLogging),
+            },
+            {
+                key: 'siem',
+                header: t('col.siem'),
+                text: (r) => recorded(r.operations.siem),
+                sortBy: (r) => recorded(r.operations.siem),
+            },
+            {
+                key: 'alertTeam',
+                header: t('col.alertTeam'),
+                text: (r) => r.operations.alertTeam,
+                sortBy: (r) => r.operations.alertTeam || '\uffff',
+            },
+            {
+                key: 'supportHours',
+                header: t('col.supportHours'),
+                text: (r) => (r.operations.supportHours ? t(`enum.SupportHours.${r.operations.supportHours}`) : ''),
+                sortBy: (r) => r.operations.supportHours ?? '\uffff',
+                tone: (r) => (r.operations.supportShorterThanRto ? 'warn' : undefined),
+            },
+            {
+                key: 'patchedBy',
+                header: t('col.patchedBy'),
+                text: (r) =>
+                    (
+                        [
+                            ['os', r.operations.osPatchedBy],
+                            ['middleware', r.operations.middlewarePatchedBy],
+                            ['application', r.operations.applicationPatchedBy],
+                        ] as const
+                    )
+                        .filter(([, team]) => team !== '')
+                        .map(([layer, team]) => t(`patched.${layer}`, { team }))
+                        .join(', '),
+                wrap: true,
+            },
             // every host it runs on is patched in one window (D-32): shown, not reported (D-22)
             {
                 key: 'oneWindow',
@@ -574,6 +739,59 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 textOf: (v) => t(`window.one.${v}`),
             },
             { key: 'patchWindow', label: t('col.patchWindows'), values: (r) => r.windows.windows },
+            {
+                key: 'unmonitored',
+                label: t('col.unmonitored'),
+                values: (r) => [r.operations.unmonitored ? 'yes' : 'no'],
+                textOf: (v) => t(`flag.${v}`),
+            },
+            {
+                key: 'siem',
+                label: t('col.siem'),
+                values: (r) => [yesNoKey(r.operations.siem)],
+                textOf: (v) => t(`flag.${v}`),
+            },
+            {
+                key: 'supportHours',
+                label: t('col.supportHours'),
+                values: (r) => [r.operations.supportHours ?? noObjective],
+                textOf: (v) => (v === noObjective ? t('recovery.none') : t(`enum.SupportHours.${v}`)),
+            },
+            {
+                key: 'supportShorterThanRto',
+                label: t('col.supportShorterThanRto'),
+                values: (r) => [r.operations.supportShorterThanRto ? 'yes' : 'no'],
+                textOf: (v) => t(`flag.${v}`),
+            },
+            {
+                key: 'alertTeam',
+                label: t('col.alertTeam'),
+                values: (r) => (r.operations.alertTeam ? [r.operations.alertTeam] : []),
+            },
+            {
+                key: 'restoreTest',
+                label: t('col.restoreTest'),
+                values: (r) => [r.continuity.restoreTest],
+                textOf: (v) => t(`restore.${v}`),
+            },
+            {
+                key: 'rpoGap',
+                label: t('col.rpoGap'),
+                values: (r) => [r.continuity.rpoGap ? 'yes' : 'no'],
+                textOf: (v) => t(`flag.${v}`),
+            },
+            {
+                key: 'noDr',
+                label: t('col.noDr'),
+                values: (r) => [r.continuity.noDrForStrictRto ? 'yes' : 'no'],
+                textOf: (v) => t(`flag.${v}`),
+            },
+            {
+                key: 'redundancy',
+                label: t('col.redundancy'),
+                values: (r) => [r.continuity.redundancy ?? noObjective],
+                textOf: (v) => (v === noObjective ? t('recovery.none') : t(`enum.Redundancy.${v}`)),
+            },
             {
                 key: 'state',
                 label: t('field.SoftwareSystem.state'),
@@ -1386,6 +1604,175 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // devices (D-62): single devices or groups, with firmware support, where they are and what reaches them (D-63)
+    const deviceType = (v: string): string => t(`enum.DeviceType.${v}`);
+    const deviceLinks = (ns: readonly DeviceNeighbour[]): string =>
+        list(
+            ns.map((n) =>
+                n.segment
+                    ? t('device.linkIn', { end: n.label, kind: t(`enum.LinkKind.${n.kind}`), segment: n.segment })
+                    : `${n.label} (${t(`enum.LinkKind.${n.kind}`)})`,
+            ),
+        );
+    const devices: ListDefinition<DeviceItemRow> = {
+        key: 'devices',
+        title: t('list.devices'),
+        read: 'devices',
+        systemsOf: (r) => (r.systemId ? [r.systemId] : []),
+        rows: (s) => deviceItemRows(s, today),
+        sort: 'name',
+        rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'device', id: r.id }],
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/devices/${r.id}`,
+            },
+            { key: 'kind', header: t('col.kind'), text: (r) => deviceType(r.kind), sortBy: (r) => deviceType(r.kind) },
+            // a group as "×120", a single device as 1
+            {
+                key: 'quantity',
+                header: t('col.quantity'),
+                text: (r) => (r.grouped ? `×${String(r.quantity)}` : '1'),
+                sortBy: (r) => r.quantity,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            {
+                key: 'site',
+                header: t('col.site'),
+                text: (r) => r.site,
+                sortBy: (r) => `${r.site}/${r.location}`,
+                href: (r) => (r.siteId ? `#/sites/${r.siteId}` : undefined),
+            },
+            { key: 'location', header: t('col.floorOrRoom'), text: (r) => r.location, sortBy: (r) => r.location },
+            {
+                key: 'segment',
+                header: t('col.segment'),
+                text: (r) => (r.trust ? `${r.segment} (${t(`enum.TrustLevel.${r.trust}`)})` : r.segment),
+                sortBy: (r) => r.segment,
+                href: (r) => (r.segmentId ? `#/segments/${r.segmentId}` : undefined),
+            },
+            { key: 'firmware', header: t('col.firmware'), text: (r) => r.firmware, sortBy: (r) => r.firmware },
+            {
+                key: 'support',
+                header: t('col.firmwareSupport'),
+                text: (r) => (r.support ? t(`support.${r.support}`) : ''),
+                sortBy: (r) => (r.support ? `${String(supportOrder.indexOf(r.support))} ${r.endOfSupport ?? ''}` : '9'),
+                tone: (r) => (r.support && r.state === 'Active' ? supportTone[r.support] : undefined),
+            },
+            { key: 'endOfSupport', header: t('col.endOfSupport'), text: (r) => r.endOfSupport ?? '' },
+            {
+                key: 'system',
+                header: t('col.system'),
+                text: (r) => r.system,
+                sortBy: (r) => r.system || '\uffff',
+                href: (r) => (r.systemId ? `#/systems/${r.systemId}` : undefined),
+            },
+            // its subsystem (D-68), or "(core)" when it belongs to a system but to none of its subsystems
+            {
+                key: 'subsystem',
+                header: t('col.subsystem'),
+                text: (r) => (r.systemId ? r.subsystem || core : ''),
+                sortBy: (r) => `${r.system}/${r.subsystem || '\uffff'}`,
+                href: (r) => (r.subsystemId ? `#/subsystems/${r.subsystemId}` : undefined),
+            },
+            ownerColumn(),
+            { key: 'interfaces', header: t('col.interfaces'), text: (r) => list(r.interfaces), wrap: true },
+            {
+                key: 'neededBy',
+                header: t('col.reachedBy'),
+                text: (r) => deviceLinks(r.neededBy),
+                wrap: true,
+                sortBy: (r) => r.neededBy.length,
+                sortFirst: 'descending',
+            },
+            {
+                key: 'needs',
+                header: t('col.needs'),
+                text: (r) => deviceLinks(r.needs),
+                wrap: true,
+                sortBy: (r) => r.needs.length,
+                sortFirst: 'descending',
+            },
+            // inherited along the links like a component's (D-11, D-30): what uses it raises it
+            ...protectionColumns<DeviceItemRow>().slice(0, 4),
+            ...recoveryColumns<DeviceItemRow>(),
+            {
+                key: 'patchWindow',
+                header: t('col.patchWindow'),
+                text: (r) => r.patchWindow,
+                sortBy: (r) => r.patchWindow || '\uffff',
+                href: (r) => (r.patchWindowId ? `#/patch-windows/${r.patchWindowId}` : undefined),
+            },
+            { key: 'vendor', header: t('col.vendor'), text: (r) => r.vendor, sortBy: (r) => r.vendor },
+            { key: 'model', header: t('col.model'), text: (r) => r.model },
+            {
+                key: 'state',
+                header: t('field.Device.state'),
+                text: (r) => t(`state.Device.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Decommissioned' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            // the model's tabs (OT, Printers, IoT) set it
+            { key: 'area', label: t('col.area'), values: (r) => [r.area], textOf: (v) => t(`enum.DeviceArea.${v}`) },
+            { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: deviceType },
+            {
+                key: 'grouped',
+                label: t('col.grouped'),
+                values: (r) => [r.grouped ? 'group' : 'single'],
+                textOf: (v) => t(`device.${v}`),
+            },
+            {
+                key: 'support',
+                label: t('col.firmwareSupport'),
+                values: (r) => (r.support ? [r.support] : []),
+                textOf: (v) => t(`support.${v}`),
+            },
+            {
+                key: 'site',
+                label: t('col.site'),
+                values: (r) => [r.site || noSite],
+                textOf: (v) => (v === noSite ? t('site.none') : v),
+            },
+            { key: 'location', label: t('col.floorOrRoom'), values: (r) => (r.location ? [r.location] : []) },
+            {
+                key: 'segment',
+                label: t('col.segment'),
+                values: (r) => [r.segment || noSite],
+                textOf: (v) => (v === noSite ? t('site.none') : v),
+            },
+            { key: 'system', label: t('col.system'), values: (r) => (r.system ? [r.system] : []) },
+            // "Production line 3 (SCADA) / Control": a subsystem's name alone repeats across systems (D-67)
+            {
+                key: 'subsystem',
+                label: t('col.subsystem'),
+                values: (r) => (r.system ? [partLabel(r.system, r.subsystem)] : []),
+            },
+            ownerFilter(),
+            ...protectionFilters<DeviceItemRow>().filter((f) => f.key !== 'assessment'),
+            ...recoveryFilters<DeviceItemRow>(),
+            {
+                key: 'patchWindow',
+                label: t('col.patchWindow'),
+                values: (r) => [r.patchWindow || noSite],
+                textOf: (v) => (v === noSite ? t('window.none') : v),
+            },
+            { key: 'vendor', label: t('col.vendor'), values: (r) => (r.vendor ? [r.vendor] : []) },
+            {
+                key: 'state',
+                label: t('field.Device.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Device.${v}`),
+            },
+        ],
+    };
+
     // sites (D-24): where hosts are, what runs there and which sites each is joined to
     const siteKind = (v: string): string => t(`enum.SiteKind.${v}`);
     const sites: ListDefinition<SiteRow> = {
@@ -1584,6 +1971,8 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 align: 'end',
             },
             { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            // the devices in it (D-62), a group with its count
+            { key: 'devices', header: t('list.devices'), text: (r) => list(r.devices), wrap: true },
             { key: 'reachedFrom', header: t('col.reachedFrom'), text: (r) => list(r.reachedFrom), wrap: true },
             {
                 key: 'fromLowerTrust',
@@ -1844,7 +2233,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
     const exposed: ListDefinition<ExposedRow> = {
         key: 'exposed',
         title: t('list.exposed'),
-        systemsOf: (r) => [r.systemId],
+        systemsOf: (r) => (r.systemId ? [r.systemId] : []),
         rows: exposedRows,
         sort: 'exposure',
         rowKey: (r) => r.id,
@@ -2095,6 +2484,94 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             { key: 'how', label: t('col.how'), values: (r) => [r.how], textOf: (v) => t(`window.how.${v}`) },
             { key: 'system', label: t('col.system'), values: (r) => [r.system] },
             objectiveFilter<ImpactRow>('rto', t('col.rto'), (r) => r.rto),
+        ],
+    };
+
+    // backups (D-48): what each backs up, where, how often against the RPO it must meet, and its last restore test
+    const frequencyText = (f: string): string => t(`enum.BackupFrequency.${f}`);
+    const backups: ListDefinition<BackupRow> = {
+        key: 'backups',
+        title: t('list.backups'),
+        read: 'backups',
+        systemsOf: (r) => (r.systemId ? [r.systemId] : []),
+        rows: (s) => backupRows(s, today),
+        sort: 'of',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'of',
+                header: t('col.backsUp'),
+                text: (r) => r.of,
+                sortBy: (r) => r.of,
+                href: (r) => (r.componentId ? `#/components/${r.componentId}` : `#/systems/${r.systemId}`),
+            },
+            {
+                key: 'scope',
+                header: t('col.scope'),
+                text: (r) => r.scope,
+                sortBy: (r) => r.scope,
+                href: (r) => `#/backups/${r.id}`,
+                wrap: true,
+            },
+            { key: 'where', header: t('col.where'), text: (r) => r.where, sortBy: (r) => r.where },
+            {
+                key: 'frequency',
+                header: t('col.frequency'),
+                text: (r) => frequencyText(r.frequency),
+                sortBy: (r) => frequencyMinutes[r.frequency],
+            },
+            objectiveColumn<BackupRow>('rpo', t('col.rpo'), (r) => r.rpo),
+            {
+                key: 'tooRare',
+                header: t('col.rpoGap'),
+                text: (r) => (r.tooRare ? t('flag.yes') : ''),
+                sortBy: (r) => (r.tooRare ? 0 : 1),
+                tone: (r) => (r.tooRare ? 'warn' : undefined),
+            },
+            {
+                key: 'retention',
+                header: t('col.retentionDays'),
+                text: (r) => (r.retentionDays === null ? '' : String(r.retentionDays)),
+                sortBy: (r) => r.retentionDays ?? -1,
+                align: 'end',
+            },
+            {
+                key: 'restoreTest',
+                header: t('col.restoreTest'),
+                text: (r) => r.lastRestoreTest ?? t('restore.never'),
+                sortBy: (r) => r.lastRestoreTest ?? '0',
+                tone: (r) => (r.restoreTest === 'recent' ? undefined : 'warn'),
+            },
+            {
+                key: 'state',
+                header: t('field.Backup.state'),
+                text: (r) => t(`state.Backup.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'frequency', label: t('col.frequency'), values: (r) => [r.frequency], textOf: frequencyText },
+            objectiveFilter<BackupRow>('rpo', t('col.rpo'), (r) => r.rpo),
+            {
+                key: 'tooRare',
+                label: t('col.rpoGap'),
+                values: (r) => [r.tooRare ? 'yes' : 'no'],
+                textOf: (v) => t(`flag.${v}`),
+            },
+            {
+                key: 'restoreTest',
+                label: t('col.restoreTest'),
+                values: (r) => [r.restoreTest],
+                textOf: (v) => t(`restore.${v}`),
+            },
+            { key: 'where', label: t('col.where'), values: (r) => (r.where ? [r.where] : []) },
+            {
+                key: 'state',
+                label: t('field.Backup.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Backup.${v}`),
+            },
         ],
     };
 
@@ -2475,6 +2952,70 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // open questions (D-52): what the landscape doesn't say yet, the most important first, with a fix in the row where one
+    // command answers it; to-do lists, not findings (D-22, D-50)
+    // a command's label as the model's Actions menu names it: its message, else its name in words (tarol-components' rule)
+    const commandLabel = (request: string): string =>
+        text(modelTexts, [`command.${request.charAt(0).toUpperCase()}${request.slice(1)}`], humanize(request));
+    const questionDetail = (r: QuestionRow): string =>
+        r.question === 'hostPlace'
+            ? t(`questions.missing.${r.detail}`)
+            : r.question === 'personalRetention'
+              ? category(r.detail)
+              : r.detail;
+    const questions: ListDefinition<QuestionRow> = {
+        key: 'questions',
+        title: t('list.questions'),
+        rows: (s) => questionRows(s, today),
+        sort: 'question',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'question',
+                header: t('col.question'),
+                text: (r) => t(`questions.${r.question}`),
+                sortBy: (r) => `${String(questionOrder.indexOf(r.question))} ${String(9 - needRank[r.need])} ${r.item}`,
+            },
+            {
+                key: 'item',
+                header: t('col.item'),
+                text: (r) => r.item,
+                sortBy: (r) => r.item,
+                href: (r) => r.href,
+                wrap: true,
+            },
+            { key: 'detail', header: t('col.detail'), text: questionDetail },
+            {
+                key: 'need',
+                header: t('col.questionNeed'),
+                text: (r) => need(r.need),
+                sortBy: (r) => needRank[r.need],
+                sortFirst: 'descending',
+            },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            { key: 'fix', header: t('col.answer'), text: (r) => (r.fix ? commandLabel(r.fix.command) : '') },
+        ],
+        filters: [
+            {
+                key: 'question',
+                label: t('col.question'),
+                values: (r) => [r.question],
+                options: questionOrder.map((value) => ({ value, label: t(`questions.${value}`) })),
+            },
+            {
+                key: 'need',
+                label: t('col.questionNeed'),
+                values: (r) => [r.need],
+                options: (['VeryHigh', 'High', 'Normal'] as const).map((value) => ({ value, label: need(value) })),
+            },
+            { key: 'system', label: t('col.systems'), values: (r) => [...r.systems] },
+        ],
+        fix: {
+            column: 'fix',
+            of: (r) => (r.fix ? { fix: r.fix, label: commandLabel(r.fix.command), item: r.item } : undefined),
+        },
+    };
+
     // network devices (D-38): kind, site, operating system and its support, HA group, patch window, what ends on and passes it
     const deviceKind = (v: string): string => t(`enum.DeviceKind.${v}`);
     const haMode = (v: string): string => t(`enum.HaMode.${v}`);
@@ -2845,6 +3386,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         siteConnections,
         segments,
         networkDevices,
+        devices,
         haGroups,
         deviceConnections,
         clientNetworks,
@@ -2856,9 +3398,11 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         exposed,
         openings,
         patchWindows,
+        backups,
         patchImpact,
         patchCalendar,
         retention,
         due,
+        questions,
     };
 }
