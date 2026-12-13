@@ -7,6 +7,9 @@ export const access = {
   addPerson: {
     editor: "always"
   },
+  addScopeInterface: {
+    editor: "always"
+  },
   businessAreaDetails: {
     viewer: "always",
     editor: "always"
@@ -53,6 +56,12 @@ export const access = {
   changeRequirementOwner: {
     editor: "always"
   },
+  changeScope: {
+    editor: "always"
+  },
+  changeScopeOwner: {
+    editor: "always"
+  },
   changeSite: {
     editor: "always"
   },
@@ -81,6 +90,12 @@ export const access = {
     editor: "always"
   },
   establishBusinessArea: {
+    editor: "always"
+  },
+  excludeArea: {
+    editor: "always"
+  },
+  excludeSite: {
     editor: "always"
   },
   formTeam: {
@@ -129,6 +144,15 @@ export const access = {
   recordRequirement: {
     editor: "always"
   },
+  removeAreaExclusion: {
+    editor: "always"
+  },
+  removeScopeInterface: {
+    editor: "always"
+  },
+  removeSiteExclusion: {
+    editor: "always"
+  },
   renameBusinessArea: {
     editor: "always"
   },
@@ -167,7 +191,21 @@ export const access = {
   reviewIssue: {
     editor: "always"
   },
+  scopeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  scopes: {
+    viewer: "always",
+    editor: "always"
+  },
   setProcessSites: {
+    editor: "always"
+  },
+  setScope: {
+    editor: "always"
+  },
+  setScopeBoundary: {
     editor: "always"
   },
   setTeamMembers: {
@@ -190,6 +228,9 @@ export const access = {
     editor: "always"
   },
   withdrawRequirement: {
+    editor: "always"
+  },
+  withdrawScope: {
     editor: "always"
   }
 } as const;

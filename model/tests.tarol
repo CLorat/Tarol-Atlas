@@ -144,3 +144,49 @@ test AWithdrawnRequirementIsFrozen {
   when ChangeRequirementOwner { owner <- compliance } on mfa by ada
   then error RequirementWithdrawn
 }
+
+test AnAreaInScopeIsNotLeftOut {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given SetScope { owner <- compliance  name <- "ISMS"  standard <- Iso27001 } by ada -> isms
+  given SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
+  when ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
+  then error AlreadyInScope
+}
+
+test ALeftOutAreaIsNotTakenIn {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given SetScope { owner <- compliance  name <- "ISMS"  standard <- Iso27001 } by ada -> isms
+  given ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
+  when SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
+  then error AlreadyLeftOut
+}
+
+test AnAreaIsTakenInOnceItsExclusionIsRemoved {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given SetScope { owner <- compliance  name <- "ISMS"  standard <- Iso27001 } by ada -> isms
+  given ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
+  given RemoveAreaExclusion { area <- garage } on isms by ada
+  when SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
+  then state Active
+}
+
+test AnInterfaceIsNamedOnce {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given SetScope { owner <- compliance  name <- "ISMS"  standard <- Iso27001 } by ada -> isms
+  given AddScopeInterface { kind <- Dependency  counterpart <- "Cloud TMS" } on isms by ada
+  when AddScopeInterface { kind <- Interface  counterpart <- "Cloud TMS" } on isms by ada
+  then error InterfaceExists
+}
+
+test AWithdrawnScopeIsFrozen {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given SetScope { owner <- compliance  name <- "ISMS"  standard <- Iso27001 } by ada -> isms
+  given WithdrawScope on isms by ada
+  when ChangeScope { name <- "ISMS"  standard <- Iso27001 } on isms by ada
+  then error ScopeWithdrawn
+}

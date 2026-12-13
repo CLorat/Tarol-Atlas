@@ -373,4 +373,110 @@ public sealed class AtlasModelTests
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error RequirementWithdrawn");
         Assert.Equal(RequirementErrors.RequirementWithdrawn, Assert.IsType<Error>(violation5).Code);
     }
+
+    [Fact]
+    public async Task AnAreaInScopeIsNotLeftOut()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
+        var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetScopeBoundary(isms, new Id<BusinessArea>[] { garage }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given SetScopeBoundary: {outcome4.Result}");
+        var outcome5 = await test.When(new ExcludeArea(isms, garage, new ExclusionReason("Contracted out")), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error AlreadyInScope");
+        Assert.Equal(ScopeErrors.AlreadyInScope, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task ALeftOutAreaIsNotTakenIn()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
+        var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ExcludeArea(isms, garage, new ExclusionReason("Contracted out")), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ExcludeArea: {outcome4.Result}");
+        var outcome5 = await test.When(new SetScopeBoundary(isms, new Id<BusinessArea>[] { garage }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error AlreadyLeftOut");
+        Assert.Equal(ScopeErrors.AlreadyLeftOut, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task AnAreaIsTakenInOnceItsExclusionIsRemoved()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
+        var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ExcludeArea(isms, garage, new ExclusionReason("Contracted out")), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ExcludeArea: {outcome4.Result}");
+        var outcome5 = await test.When(new RemoveAreaExclusion(isms, garage), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RemoveAreaExclusion: {outcome5.Result}");
+        var outcome6 = await test.When(new SetScopeBoundary(isms, new Id<BusinessArea>[] { garage }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.Equal(ScopeState.Active, test.Load(isms).State);
+    }
+
+    [Fact]
+    public async Task AnInterfaceIsNamedOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
+        var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddScopeInterface(isms, InterfaceKind.Dependency, new Counterpart("Cloud TMS"), Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddScopeInterface: {outcome4.Result}");
+        var outcome5 = await test.When(new AddScopeInterface(isms, InterfaceKind.Interface, new Counterpart("Cloud TMS"), Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error InterfaceExists");
+        Assert.Equal(ScopeErrors.InterfaceExists, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task AWithdrawnScopeIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), AreaKind.Supporting, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetScope(compliance, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given SetScope: {outcome3.Result}");
+        var isms = (Id<Scope>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new WithdrawScope(isms), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given WithdrawScope: {outcome4.Result}");
+        var outcome5 = await test.When(new ChangeScope(isms, new ScopeName("ISMS"), ManagementStandard.Iso27001, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ScopeWithdrawn");
+        Assert.Equal(ScopeErrors.ScopeWithdrawn, Assert.IsType<Error>(violation5).Code);
+    }
 }

@@ -25,6 +25,8 @@ export type OrganisationId = Id<'Organisation'>;
 export type PersonId = Id<'Person'>;
 /** The id of a Requirement (a UUID string). */
 export type RequirementId = Id<'Requirement'>;
+/** The id of a Scope (a UUID string). */
+export type ScopeId = Id<'Scope'>;
 /** The id of a Site (a UUID string). */
 export type SiteId = Id<'Site'>;
 /** The id of a Team (a UUID string). */
@@ -45,6 +47,12 @@ export interface AddPerson {
   mail: MailAddress | null;
   phone: PhoneNumber | null;
   login: LoginName | null;
+}
+
+export interface AddScopeInterface {
+  kind: InterfaceKind;
+  counterpart: Counterpart;
+  description: Description | null;
 }
 
 export type Address = string;
@@ -190,6 +198,16 @@ export interface ChangeRequirementOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeScope {
+  name: ScopeName;
+  standard: ManagementStandard;
+  statement: Description | null;
+}
+
+export interface ChangeScopeOwner {
+  owner: IdOfTeam;
+}
+
 export interface ChangeSite {
   kind: SiteKind;
   address: Address | null;
@@ -215,6 +233,8 @@ export type ChatChannel = string;
 export type CloseIssue = object;
 
 export type CloseSite = object;
+
+export type Counterpart = string;
 
 export interface DefineProcess {
   area: IdOfBusinessArea;
@@ -253,6 +273,28 @@ export interface EstablishBusinessArea {
   head: IdOfPerson | null;
   description: Description | null;
 }
+
+export interface ExcludeArea {
+  area: IdOfBusinessArea;
+  reason: ExclusionReason;
+}
+
+export interface ExcludeSite {
+  site: IdOfSite;
+  reason: ExclusionReason;
+}
+
+export interface ExcludedArea {
+  area: IdOfBusinessArea;
+  reason: ExclusionReason;
+}
+
+export interface ExcludedSite {
+  site: IdOfSite;
+  reason: ExclusionReason;
+}
+
+export type ExclusionReason = string;
 
 export interface FormTeam {
   lead: IdOfPerson | null;
@@ -297,6 +339,8 @@ export interface InterestedPartyDetails {
 
 export type InterestedPartyState = "Active" | "Retired";
 
+export type InterfaceKind = "Interface" | "Dependency";
+
 export interface IssueDetails {
   id: string;
   owner: IdOfTeam;
@@ -340,6 +384,8 @@ export type LegalName = string;
 export type LoginName = string;
 
 export type MailAddress = string;
+
+export type ManagementStandard = "Iso27001" | "Iso9001" | "Iso14001" | "Iso45001" | "Gdp" | "Other";
 
 export interface MoveProcess {
   area: IdOfBusinessArea;
@@ -431,6 +477,18 @@ export interface RecordRequirement {
 
 export type RegisterEntry = string;
 
+export interface RemoveAreaExclusion {
+  area: IdOfBusinessArea;
+}
+
+export interface RemoveScopeInterface {
+  counterpart: Counterpart;
+}
+
+export interface RemoveSiteExclusion {
+  site: IdOfSite;
+}
+
 export interface RenameBusinessArea {
   name: BusinessAreaName;
 }
@@ -505,7 +563,56 @@ export interface ReviewIssue {
   reviewOn: string | null;
 }
 
+export interface ScopeDetails {
+  id: string;
+  owner: IdOfTeam;
+  name: ScopeName;
+  standard: ManagementStandard;
+  statement: Description | null;
+  areas: IdOfBusinessArea[];
+  sites: IdOfSite[];
+  excludedAreas: ExcludedArea[];
+  excludedSites: ExcludedSite[];
+  interfaces: ScopeInterface[];
+  state: ScopeState;
+}
+
+export interface ScopeInterface {
+  kind: InterfaceKind;
+  counterpart: Counterpart;
+  description: Description | null;
+}
+
+export type ScopeName = string;
+
+export type ScopeState = "Active" | "Withdrawn";
+
+export interface ScopesRow {
+  id: string;
+  name: string;
+  standard: ManagementStandard;
+  owner: string;
+  areas: string[];
+  sites: string[];
+  excludedAreas: ExcludedArea[];
+  excludedSites: ExcludedSite[];
+  state: ScopeState;
+  ownerName?: string;
+}
+
 export interface SetProcessSites {
+  sites: IdOfSite[];
+}
+
+export interface SetScope {
+  owner: IdOfTeam;
+  name: ScopeName;
+  standard: ManagementStandard;
+  statement: Description | null;
+}
+
+export interface SetScopeBoundary {
+  areas: IdOfBusinessArea[];
   sites: IdOfSite[];
 }
 
@@ -578,6 +685,8 @@ export type Url = string;
 
 export type WithdrawRequirement = object;
 
+export type WithdrawScope = object;
+
 /** The codes AddInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type AddInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -589,6 +698,12 @@ export type AddPersonCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Ide
 
 /** The input of AddPerson. */
 export type AddPersonInput = AddPerson;
+
+/** The codes AddScopeInterface answers with, as the backend declares them (x-tarol-errors). */
+export type AddScopeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.InterfaceExists" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
+
+/** The input of AddScopeInterface. */
+export type AddScopeInterfaceInput = { readonly scope: ScopeId } & AddScopeInterface;
 
 /** The codes BusinessAreaDetails answers with, as the backend declares them (x-tarol-errors). */
 export type BusinessAreaDetailsCode = "Auth.Forbidden" | "BusinessArea.NotFound";
@@ -702,6 +817,18 @@ export type ChangeRequirementOwnerCode = "Auth.Forbidden" | "Idempotency.Duplica
 /** The input of ChangeRequirementOwner. */
 export type ChangeRequirementOwnerInput = { readonly requirement: RequirementId } & ChangeRequirementOwner;
 
+/** The codes ChangeScope answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeScopeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
+
+/** The input of ChangeScope. */
+export type ChangeScopeInput = { readonly scope: ScopeId } & ChangeScope;
+
+/** The codes ChangeScopeOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeScopeOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeOwnerDisbanded" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeScopeOwner. */
+export type ChangeScopeOwnerInput = { readonly scope: ScopeId } & ChangeScopeOwner;
+
 /** The codes ChangeSite answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Site.SiteClosed" | "Site.SiteNameTaken" | "Stream.VersionConflict";
 
@@ -761,6 +888,18 @@ export type EstablishBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNam
 
 /** The input of EstablishBusinessArea. */
 export type EstablishBusinessAreaInput = EstablishBusinessArea;
+
+/** The codes ExcludeArea answers with, as the backend declares them (x-tarol-errors). */
+export type ExcludeAreaCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.AlreadyExcluded" | "Scope.AlreadyInScope" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
+
+/** The input of ExcludeArea. */
+export type ExcludeAreaInput = { readonly scope: ScopeId } & ExcludeArea;
+
+/** The codes ExcludeSite answers with, as the backend declares them (x-tarol-errors). */
+export type ExcludeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.AlreadyExcluded" | "Scope.AlreadyInScope" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
+
+/** The input of ExcludeSite. */
+export type ExcludeSiteInput = { readonly scope: ScopeId } & ExcludeSite;
 
 /** The codes FormTeam answers with, as the backend declares them (x-tarol-errors). */
 export type FormTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Person.NotFound" | "Stream.VersionConflict" | "Team.NameTaken";
@@ -873,6 +1012,24 @@ export type RecordRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 /** The input of RecordRequirement. */
 export type RecordRequirementInput = RecordRequirement;
 
+/** The codes RemoveAreaExclusion answers with, as the backend declares them (x-tarol-errors). */
+export type RemoveAreaExclusionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
+
+/** The input of RemoveAreaExclusion. */
+export type RemoveAreaExclusionInput = { readonly scope: ScopeId } & RemoveAreaExclusion;
+
+/** The codes RemoveScopeInterface answers with, as the backend declares them (x-tarol-errors). */
+export type RemoveScopeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
+
+/** The input of RemoveScopeInterface. */
+export type RemoveScopeInterfaceInput = { readonly scope: ScopeId } & RemoveScopeInterface;
+
+/** The codes RemoveSiteExclusion answers with, as the backend declares them (x-tarol-errors). */
+export type RemoveSiteExclusionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
+
+/** The input of RemoveSiteExclusion. */
+export type RemoveSiteExclusionInput = { readonly scope: ScopeId } & RemoveSiteExclusion;
+
 /** The codes RenameBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type RenameBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -967,11 +1124,51 @@ export type ReviewIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 /** The input of ReviewIssue. */
 export type ReviewIssueInput = { readonly issue: IssueId } & ReviewIssue;
 
+/** The codes ScopeDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ScopeDetailsCode = "Auth.Forbidden" | "Scope.NotFound";
+
+/** The codes Scopes answers with, as the backend declares them (x-tarol-errors). */
+export type ScopesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Scopes. */
+export type ScopesQuery = {
+  /** Equal to the row's standard; absent: any */
+  readonly standard?: "Iso27001" | "Iso9001" | "Iso14001" | "Iso45001" | "Gdp" | "Other" | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** A value (repeat the key for more) in the row's areas; absent: any */
+  readonly areas?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's sites; absent: any */
+  readonly sites?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Withdrawn" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes SetProcessSites answers with, as the backend declares them (x-tarol-errors). */
 export type SetProcessSitesCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of SetProcessSites. */
 export type SetProcessSitesInput = { readonly businessProcess: BusinessProcessId } & SetProcessSites;
+
+/** The codes SetScope answers with, as the backend declares them (x-tarol-errors). */
+export type SetScopeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.ScopeNameTaken" | "Scope.ScopeOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of SetScope. */
+export type SetScopeInput = SetScope;
+
+/** The codes SetScopeBoundary answers with, as the backend declares them (x-tarol-errors). */
+export type SetScopeBoundaryCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.AlreadyLeftOut" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
+
+/** The input of SetScopeBoundary. */
+export type SetScopeBoundaryInput = { readonly scope: ScopeId } & SetScopeBoundary;
 
 /** The codes SetTeamMembers answers with, as the backend declares them (x-tarol-errors). */
 export type SetTeamMembersCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.TeamDisbanded";
@@ -1087,6 +1284,12 @@ export type WithdrawRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 /** The input of WithdrawRequirement. */
 export type WithdrawRequirementInput = { readonly requirement: RequirementId } & WithdrawRequirement;
 
+/** The codes WithdrawScope answers with, as the backend declares them (x-tarol-errors). */
+export type WithdrawScopeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "ScopeState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of WithdrawScope. */
+export type WithdrawScopeInput = { readonly scope: ScopeId } & WithdrawScope;
+
 /**
  * The shapes of the inputs and reads as data, for default screens and forms (`ScreenApp`, `CommandForm` of
  * `@clorat/tarol-components`): per change its path values and body fields, per view, row and list its fields, a list's
@@ -1099,12 +1302,15 @@ export const shapes = {
     BusinessAreaState: ["Active", "Retired"],
     BusinessProcessState: ["Active", "Retired"],
     InterestedPartyState: ["Active", "Retired"],
+    InterfaceKind: ["Interface", "Dependency"],
     IssueKind: ["Internal", "External"],
     IssueState: ["Open", "Closed"],
+    ManagementStandard: ["Iso27001", "Iso9001", "Iso14001", "Iso45001", "Gdp", "Other"],
     PartyKind: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
     PersonState: ["Active", "Left"],
     RequirementSource: ["Law", "Contract", "Standard", "Other"],
     RequirementState: ["InForce", "Withdrawn"],
+    ScopeState: ["Active", "Withdrawn"],
     SiteKind: ["HeadOffice", "Depot", "Warehouse", "CrossDock", "Workshop", "Office", "DataCentre", "Other"],
     SiteState: ["Open", "Closed"],
     TeamState: ["Active", "Disbanded"],
@@ -1151,6 +1357,28 @@ export const shapes = {
           nullable: true,
         },
         login: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addScopeInterface: {
+      kind: "change",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
+        },
+      },
+      fields: {
+        kind: {
+          type: "enum",
+          enum: "InterfaceKind",
+        },
+        counterpart: {
+          type: "text",
+        },
+        description: {
           type: "text",
           nullable: true,
         },
@@ -1387,6 +1615,43 @@ export const shapes = {
         },
       },
     },
+    changeScope: {
+      kind: "change",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+        standard: {
+          type: "enum",
+          enum: "ManagementStandard",
+        },
+        statement: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeScopeOwner: {
+      kind: "change",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
     changeSite: {
       kind: "change",
       params: {
@@ -1613,6 +1878,42 @@ export const shapes = {
         },
       },
     },
+    excludeArea: {
+      kind: "change",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
+        },
+      },
+      fields: {
+        area: {
+          type: "id",
+          id: "BusinessArea",
+        },
+        reason: {
+          type: "text",
+        },
+      },
+    },
+    excludeSite: {
+      kind: "change",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
+        },
+      },
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+        reason: {
+          type: "text",
+        },
+      },
+    },
     formTeam: {
       kind: "creation",
       params: {},
@@ -1797,6 +2098,50 @@ export const shapes = {
         },
       },
     },
+    removeAreaExclusion: {
+      kind: "change",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
+        },
+      },
+      fields: {
+        area: {
+          type: "id",
+          id: "BusinessArea",
+        },
+      },
+    },
+    removeScopeInterface: {
+      kind: "change",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
+        },
+      },
+      fields: {
+        counterpart: {
+          type: "text",
+        },
+      },
+    },
+    removeSiteExclusion: {
+      kind: "change",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
+        },
+      },
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+      },
+    },
     renameBusinessArea: {
       kind: "change",
       params: {
@@ -1945,6 +2290,52 @@ export const shapes = {
         },
       },
     },
+    setScope: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        standard: {
+          type: "enum",
+          enum: "ManagementStandard",
+        },
+        statement: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    setScopeBoundary: {
+      kind: "change",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
+        },
+      },
+      fields: {
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
+      },
+    },
     setTeamMembers: {
       kind: "change",
       params: {
@@ -1969,6 +2360,16 @@ export const shapes = {
         requirement: {
           type: "id",
           id: "Requirement",
+        },
+      },
+      fields: {},
+    },
+    withdrawScope: {
+      kind: "change",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
         },
       },
       fields: {},
@@ -2677,6 +3078,207 @@ export const shapes = {
       },
       sort: ["Title"],
     },
+    scopeDetails: {
+      kind: "view",
+      params: {
+        scope: {
+          type: "id",
+          id: "Scope",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        standard: {
+          type: "enum",
+          enum: "ManagementStandard",
+        },
+        statement: {
+          type: "text",
+          nullable: true,
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
+        excludedAreas: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "ExcludedArea",
+            fields: {
+              area: {
+                type: "id",
+                id: "BusinessArea",
+              },
+              reason: {
+                type: "text",
+              },
+            },
+          },
+        },
+        excludedSites: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "ExcludedSite",
+            fields: {
+              site: {
+                type: "id",
+                id: "Site",
+              },
+              reason: {
+                type: "text",
+              },
+            },
+          },
+        },
+        interfaces: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "ScopeInterface",
+            fields: {
+              kind: {
+                type: "enum",
+                enum: "InterfaceKind",
+              },
+              counterpart: {
+                type: "text",
+              },
+              description: {
+                type: "text",
+                nullable: true,
+              },
+            },
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ScopeState",
+        },
+      },
+    },
+    scopes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        standard: {
+          type: "enum",
+          enum: "ManagementStandard",
+        },
+        owner: {
+          type: "uuid",
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        excludedAreas: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "ExcludedArea",
+            fields: {
+              area: {
+                type: "id",
+                id: "BusinessArea",
+              },
+              reason: {
+                type: "text",
+              },
+            },
+          },
+        },
+        excludedSites: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "ExcludedSite",
+            fields: {
+              site: {
+                type: "id",
+                id: "Site",
+              },
+              reason: {
+                type: "text",
+              },
+            },
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ScopeState",
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        standard: {
+          type: "enum",
+          values: ["Iso27001", "Iso9001", "Iso14001", "Iso45001", "Gdp", "Other"],
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Withdrawn"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     siteDetails: {
       kind: "view",
       params: {
@@ -3022,6 +3624,8 @@ export const requests = {
   addInterestedParty: (body: AddInterestedPartyInput): ChangeRequest<Created<InterestedPartyId>> => ({ method: 'POST', path: `/api/interested-parties`, body }),
   /** POST /api/persons */
   addPerson: (body: AddPersonInput): ChangeRequest<Created<PersonId>> => ({ method: 'POST', path: `/api/persons`, body }),
+  /** POST /api/scopes/{scope}/add-scope-interface */
+  addScopeInterface: ({ scope, ...body }: AddScopeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/add-scope-interface`, body }),
   /** GET /api/business-areas/{businessArea} */
   businessAreaDetails: ({ businessArea }: { readonly businessArea: BusinessAreaId }): ReadRequest => ({ path: `/api/business-areas/${enc(businessArea)}`, subject: businessArea, stream: "BusinessArea" }),
   /** GET /api/business-areas */
@@ -3050,6 +3654,10 @@ export const requests = {
   changeRequirement: ({ requirement, ...body }: ChangeRequirementInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/change-requirement`, body }),
   /** POST /api/requirements/{requirement}/change-requirement-owner */
   changeRequirementOwner: ({ requirement, ...body }: ChangeRequirementOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/change-requirement-owner`, body }),
+  /** POST /api/scopes/{scope}/change-scope */
+  changeScope: ({ scope, ...body }: ChangeScopeInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/change-scope`, body }),
+  /** POST /api/scopes/{scope}/change-scope-owner */
+  changeScopeOwner: ({ scope, ...body }: ChangeScopeOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/change-scope-owner`, body }),
   /** POST /api/sites/{site}/change-site */
   changeSite: ({ site, ...body }: ChangeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site`, body }),
   /** POST /api/sites/{site}/change-site-owner */
@@ -3070,6 +3678,10 @@ export const requests = {
   disbandTeam: ({ team, ...body }: DisbandTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/disband-team`, body }),
   /** POST /api/business-areas */
   establishBusinessArea: (body: EstablishBusinessAreaInput): ChangeRequest<Created<BusinessAreaId>> => ({ method: 'POST', path: `/api/business-areas`, body }),
+  /** POST /api/scopes/{scope}/exclude-area */
+  excludeArea: ({ scope, ...body }: ExcludeAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/exclude-area`, body }),
+  /** POST /api/scopes/{scope}/exclude-site */
+  excludeSite: ({ scope, ...body }: ExcludeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/exclude-site`, body }),
   /** POST /api/teams */
   formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
   /** GET /api/interested-parties */
@@ -3096,6 +3708,12 @@ export const requests = {
   raiseIssue: (body: RaiseIssueInput): ChangeRequest<Created<IssueId>> => ({ method: 'POST', path: `/api/issues`, body }),
   /** POST /api/requirements */
   recordRequirement: (body: RecordRequirementInput): ChangeRequest<Created<RequirementId>> => ({ method: 'POST', path: `/api/requirements`, body }),
+  /** POST /api/scopes/{scope}/remove-area-exclusion */
+  removeAreaExclusion: ({ scope, ...body }: RemoveAreaExclusionInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-area-exclusion`, body }),
+  /** POST /api/scopes/{scope}/remove-scope-interface */
+  removeScopeInterface: ({ scope, ...body }: RemoveScopeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-scope-interface`, body }),
+  /** POST /api/scopes/{scope}/remove-site-exclusion */
+  removeSiteExclusion: ({ scope, ...body }: RemoveSiteExclusionInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-site-exclusion`, body }),
   /** POST /api/business-areas/{businessArea}/rename-business-area */
   renameBusinessArea: ({ businessArea, ...body }: RenameBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/rename-business-area`, body }),
   /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
@@ -3120,8 +3738,16 @@ export const requests = {
   retireProcess: ({ businessProcess, ...body }: RetireProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/retire-process`, body }),
   /** POST /api/issues/{issue}/review-issue */
   reviewIssue: ({ issue, ...body }: ReviewIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/review-issue`, body }),
+  /** GET /api/scopes/{scope} */
+  scopeDetails: ({ scope }: { readonly scope: ScopeId }): ReadRequest => ({ path: `/api/scopes/${enc(scope)}`, subject: scope, stream: "Scope" }),
+  /** GET /api/scopes */
+  scopes: (query: ScopesQuery = {}): ReadRequest => ({ path: `/api/scopes`, query }),
   /** POST /api/business-processes/{businessProcess}/set-process-sites */
   setProcessSites: ({ businessProcess, ...body }: SetProcessSitesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-sites`, body }),
+  /** POST /api/scopes */
+  setScope: (body: SetScopeInput): ChangeRequest<Created<ScopeId>> => ({ method: 'POST', path: `/api/scopes`, body }),
+  /** POST /api/scopes/{scope}/set-scope-boundary */
+  setScopeBoundary: ({ scope, ...body }: SetScopeBoundaryInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/set-scope-boundary`, body }),
   /** POST /api/teams/{team}/set-team-members */
   setTeamMembers: ({ team, ...body }: SetTeamMembersInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/set-team-members`, body }),
   /** GET /api/sites/{site} */
@@ -3140,6 +3766,8 @@ export const requests = {
   teams: (query: TeamsQuery = {}): ReadRequest => ({ path: `/api/teams`, query }),
   /** POST /api/requirements/{requirement}/withdraw-requirement */
   withdrawRequirement: ({ requirement, ...body }: WithdrawRequirementInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/withdraw-requirement`, body }),
+  /** POST /api/scopes/{scope}/withdraw-scope */
+  withdrawScope: ({ scope, ...body }: WithdrawScopeInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/withdraw-scope`, body }),
 };
 
 /** Validation rules per change and field path (`lines[].quantity`), with the backend's codes: `changeForm(…, { rules })`. */
@@ -3156,6 +3784,11 @@ export const rules = {
     "mail": [{"rule":"Length","code":"Length","min":3,"max":254}, {"rule":"Email","code":"Email"}],
     "phone": [{"rule":"Length","code":"Length","min":3,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[+0-9][0-9 ()/-]*$"}],
     "login": [{"rule":"Length","code":"Length","min":1,"max":200}],
+  },
+  addScopeInterface: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "counterpart": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeBusinessArea: {
     "kind": [{"rule":"Required","code":"Required"}],
@@ -3204,6 +3837,14 @@ export const rules = {
   changeRequirementOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
+  changeScope: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "standard": [{"rule":"Required","code":"Required"}],
+    "statement": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeScopeOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
   changeSite: {
     "kind": [{"rule":"Required","code":"Required"}],
     "address": [{"rule":"Length","code":"Length","min":1,"max":300}],
@@ -3249,6 +3890,14 @@ export const rules = {
     "kind": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  excludeArea: {
+    "area": [{"rule":"Required","code":"Required"}],
+    "reason": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}],
+  },
+  excludeSite: {
+    "site": [{"rule":"Required","code":"Required"}],
+    "reason": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}],
+  },
   formTeam: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -3289,6 +3938,15 @@ export const rules = {
     "areas": [{"rule":"Required","code":"Required"}],
     "sites": [{"rule":"Required","code":"Required"}],
   },
+  removeAreaExclusion: {
+    "area": [{"rule":"Required","code":"Required"}],
+  },
+  removeScopeInterface: {
+    "counterpart": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
+  removeSiteExclusion: {
+    "site": [{"rule":"Required","code":"Required"}],
+  },
   renameBusinessArea: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -3307,6 +3965,16 @@ export const rules = {
   setProcessSites: {
     "sites": [{"rule":"Required","code":"Required"}],
   },
+  setScope: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "standard": [{"rule":"Required","code":"Required"}],
+    "statement": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  setScopeBoundary: {
+    "areas": [{"rule":"Required","code":"Required"}],
+    "sites": [{"rule":"Required","code":"Required"}],
+  },
   setTeamMembers: {
     "members": [{"rule":"Required","code":"Required"}],
   },
@@ -3321,6 +3989,7 @@ export const limits = {
 export const errors = {
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addPerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
   businessAreas: ["Auth.Forbidden", "Projection.Building"],
   businessProcessDetails: ["Auth.Forbidden", "BusinessProcess.NotFound"],
@@ -3335,6 +4004,8 @@ export const errors = {
   changeProcessOwner: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessOwnerDisbanded", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "Stream.VersionConflict"],
   changeRequirementOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementOwnerDisbanded", "Requirement.RequirementWithdrawn", "Stream.VersionConflict", "Team.NotFound"],
+  changeScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  changeScopeOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Scope.ScopeWithdrawn", "Stream.VersionConflict", "Team.NotFound"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   changeSiteOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.OwnerDisbanded", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
@@ -3345,6 +4016,8 @@ export const errors = {
   describeProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSites", "Team.TeamDisbanded", "TeamState.NotAllowed"],
   establishBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  excludeArea: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  excludeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict", "Team.NameTaken"],
   interestedParties: ["Auth.Forbidden", "Projection.Building"],
   interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
@@ -3358,6 +4031,9 @@ export const errors = {
   personLeaves: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Person.PersonLeft", "PersonState.NotAllowed", "Stream.VersionConflict"],
   raiseIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  removeAreaExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  removeScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  removeSiteExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   renameBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   renameProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -3370,7 +4046,11 @@ export const errors = {
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   reviewIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "Stream.VersionConflict"],
+  scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
+  scopes: ["Auth.Forbidden", "Projection.Building"],
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  setScopeBoundary: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyLeftOut", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   setTeamMembers: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   siteDetails: ["Auth.Forbidden", "Site.NotFound"],
   sites: ["Auth.Forbidden", "Projection.Building"],
@@ -3380,6 +4060,7 @@ export const errors = {
   teamDetails: ["Auth.Forbidden", "Team.NotFound"],
   teams: ["Auth.Forbidden", "Projection.Building"],
   withdrawRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "RequirementState.NotAllowed", "Stream.VersionConflict"],
+  withdrawScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "ScopeState.NotAllowed", "Stream.VersionConflict"],
 } as const;
 
 /** Typed calls over a client: `const api = tarol(client); await api.changes.createAuction({ reserve: 100 })`. */
@@ -3392,6 +4073,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/persons */
       addPerson: (input: AddPersonInput, options?: ChangeOptions): Promise<Result<Created<PersonId>, AddPersonCode>> =>
         client.change<Created<PersonId>>(requests.addPerson(input), options) as Promise<Result<Created<PersonId>, AddPersonCode>>,
+      /** POST /api/scopes/{scope}/add-scope-interface */
+      addScopeInterface: (input: AddScopeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, AddScopeInterfaceCode>> =>
+        client.change(requests.addScopeInterface(input), options) as Promise<Result<undefined, AddScopeInterfaceCode>>,
       /** POST /api/business-areas/{businessArea}/change-business-area */
       changeBusinessArea: (input: ChangeBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, ChangeBusinessAreaCode>> =>
         client.change(requests.changeBusinessArea(input), options) as Promise<Result<undefined, ChangeBusinessAreaCode>>,
@@ -3422,6 +4106,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/requirements/{requirement}/change-requirement-owner */
       changeRequirementOwner: (input: ChangeRequirementOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRequirementOwnerCode>> =>
         client.change(requests.changeRequirementOwner(input), options) as Promise<Result<undefined, ChangeRequirementOwnerCode>>,
+      /** POST /api/scopes/{scope}/change-scope */
+      changeScope: (input: ChangeScopeInput, options?: ChangeOptions): Promise<Result<undefined, ChangeScopeCode>> =>
+        client.change(requests.changeScope(input), options) as Promise<Result<undefined, ChangeScopeCode>>,
+      /** POST /api/scopes/{scope}/change-scope-owner */
+      changeScopeOwner: (input: ChangeScopeOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeScopeOwnerCode>> =>
+        client.change(requests.changeScopeOwner(input), options) as Promise<Result<undefined, ChangeScopeOwnerCode>>,
       /** POST /api/sites/{site}/change-site */
       changeSite: (input: ChangeSiteInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteCode>> =>
         client.change(requests.changeSite(input), options) as Promise<Result<undefined, ChangeSiteCode>>,
@@ -3452,6 +4142,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-areas */
       establishBusinessArea: (input: EstablishBusinessAreaInput, options?: ChangeOptions): Promise<Result<Created<BusinessAreaId>, EstablishBusinessAreaCode>> =>
         client.change<Created<BusinessAreaId>>(requests.establishBusinessArea(input), options) as Promise<Result<Created<BusinessAreaId>, EstablishBusinessAreaCode>>,
+      /** POST /api/scopes/{scope}/exclude-area */
+      excludeArea: (input: ExcludeAreaInput, options?: ChangeOptions): Promise<Result<undefined, ExcludeAreaCode>> =>
+        client.change(requests.excludeArea(input), options) as Promise<Result<undefined, ExcludeAreaCode>>,
+      /** POST /api/scopes/{scope}/exclude-site */
+      excludeSite: (input: ExcludeSiteInput, options?: ChangeOptions): Promise<Result<undefined, ExcludeSiteCode>> =>
+        client.change(requests.excludeSite(input), options) as Promise<Result<undefined, ExcludeSiteCode>>,
       /** POST /api/teams */
       formTeam: (input: FormTeamInput, options?: ChangeOptions): Promise<Result<Created<TeamId>, FormTeamCode>> =>
         client.change<Created<TeamId>>(requests.formTeam(input), options) as Promise<Result<Created<TeamId>, FormTeamCode>>,
@@ -3470,6 +4166,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/requirements */
       recordRequirement: (input: RecordRequirementInput, options?: ChangeOptions): Promise<Result<Created<RequirementId>, RecordRequirementCode>> =>
         client.change<Created<RequirementId>>(requests.recordRequirement(input), options) as Promise<Result<Created<RequirementId>, RecordRequirementCode>>,
+      /** POST /api/scopes/{scope}/remove-area-exclusion */
+      removeAreaExclusion: (input: RemoveAreaExclusionInput, options?: ChangeOptions): Promise<Result<undefined, RemoveAreaExclusionCode>> =>
+        client.change(requests.removeAreaExclusion(input), options) as Promise<Result<undefined, RemoveAreaExclusionCode>>,
+      /** POST /api/scopes/{scope}/remove-scope-interface */
+      removeScopeInterface: (input: RemoveScopeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RemoveScopeInterfaceCode>> =>
+        client.change(requests.removeScopeInterface(input), options) as Promise<Result<undefined, RemoveScopeInterfaceCode>>,
+      /** POST /api/scopes/{scope}/remove-site-exclusion */
+      removeSiteExclusion: (input: RemoveSiteExclusionInput, options?: ChangeOptions): Promise<Result<undefined, RemoveSiteExclusionCode>> =>
+        client.change(requests.removeSiteExclusion(input), options) as Promise<Result<undefined, RemoveSiteExclusionCode>>,
       /** POST /api/business-areas/{businessArea}/rename-business-area */
       renameBusinessArea: (input: RenameBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, RenameBusinessAreaCode>> =>
         client.change(requests.renameBusinessArea(input), options) as Promise<Result<undefined, RenameBusinessAreaCode>>,
@@ -3503,12 +4208,21 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/set-process-sites */
       setProcessSites: (input: SetProcessSitesInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessSitesCode>> =>
         client.change(requests.setProcessSites(input), options) as Promise<Result<undefined, SetProcessSitesCode>>,
+      /** POST /api/scopes */
+      setScope: (input: SetScopeInput, options?: ChangeOptions): Promise<Result<Created<ScopeId>, SetScopeCode>> =>
+        client.change<Created<ScopeId>>(requests.setScope(input), options) as Promise<Result<Created<ScopeId>, SetScopeCode>>,
+      /** POST /api/scopes/{scope}/set-scope-boundary */
+      setScopeBoundary: (input: SetScopeBoundaryInput, options?: ChangeOptions): Promise<Result<undefined, SetScopeBoundaryCode>> =>
+        client.change(requests.setScopeBoundary(input), options) as Promise<Result<undefined, SetScopeBoundaryCode>>,
       /** POST /api/teams/{team}/set-team-members */
       setTeamMembers: (input: SetTeamMembersInput, options?: ChangeOptions): Promise<Result<undefined, SetTeamMembersCode>> =>
         client.change(requests.setTeamMembers(input), options) as Promise<Result<undefined, SetTeamMembersCode>>,
       /** POST /api/requirements/{requirement}/withdraw-requirement */
       withdrawRequirement: (input: WithdrawRequirementInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawRequirementCode>> =>
         client.change(requests.withdrawRequirement(input), options) as Promise<Result<undefined, WithdrawRequirementCode>>,
+      /** POST /api/scopes/{scope}/withdraw-scope */
+      withdrawScope: (input: WithdrawScopeInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawScopeCode>> =>
+        client.change(requests.withdrawScope(input), options) as Promise<Result<undefined, WithdrawScopeCode>>,
     },
     queries: {
       /** GET /api/business-areas/{businessArea} */
@@ -3575,6 +4289,16 @@ export function tarol(client: TarolClient) {
       requirements: (query?: RequirementsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RequirementsRow>, RequirementsCode>> => {
         const r = requests.requirements(query);
         return client.read<Page<RequirementsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RequirementsRow>, RequirementsCode>>;
+      },
+      /** GET /api/scopes/{scope} */
+      scopeDetails: (p: { readonly scope: ScopeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ScopeDetails, ScopeDetailsCode>> => {
+        const r = requests.scopeDetails(p);
+        return client.read<ScopeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ScopeDetails, ScopeDetailsCode>>;
+      },
+      /** GET /api/scopes */
+      scopes: (query?: ScopesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ScopesRow>, ScopesCode>> => {
+        const r = requests.scopes(query);
+        return client.read<Page<ScopesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ScopesRow>, ScopesCode>>;
       },
       /** GET /api/sites/{site} */
       siteDetails: (p: { readonly site: SiteId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SiteDetails, SiteDetailsCode>> => {

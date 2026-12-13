@@ -59,6 +59,15 @@ screen RequirementsScreen {
   actions RecordRequirement, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
 }
 
+screen ScopesScreen {
+  route "/scopes"
+  title en "Scopes" de "Geltungsbereiche"
+  navigation group "Context"
+  shows Scopes, ScopeDetails
+  tab "active" Scopes where state = Active en "Active" de "Aktiv"
+  actions SetScope, ChangeScope, SetScopeBoundary, ExcludeArea, RemoveAreaExclusion, ExcludeSite, RemoveSiteExclusion, AddScopeInterface, RemoveScopeInterface, ChangeScopeOwner, WithdrawScope
+}
+
 screen OrganisationScreen {
   route "/organisation"
   title en "Organisation" de "Organisation"

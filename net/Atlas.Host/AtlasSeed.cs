@@ -11,7 +11,7 @@ namespace Atlas.Hosting;
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
 /// description, people, teams with their lead and members, sites with their owner team, business areas, their processes and
-/// the issues that touch them, the interested parties and their requirements (taken over from legacy/v1's
+/// the issues that touch them, the interested parties and their requirements, the scopes (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
 /// </summary>
@@ -127,7 +127,30 @@ public static class AtlasSeed
                 Text(x, "reference", v => V(RequirementReference.Create(v))), x.GetProperty("addressed").GetBoolean(),
                 Strings(x, "areas", v => AreaOf(v, title)), Strings(x, "sites", v => SiteOf(v, title))), title);
         }
+
+        // the scopes (D-12): what each covers, what it leaves out and why, what crosses its boundary
+        foreach (var x in root.GetProperty("scopes").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var id = (Id<Scope>)await Create(new SetScope(TeamOf(x.GetProperty("owner").GetString()!, name), V(ScopeName.Create(name)),
+                Enum.Parse<ManagementStandard>(x.GetProperty("standard").GetString()!),
+                Text(x, "statement", v => V(Description.Create(v)))), name);
+            await Change(new SetScopeBoundary(id, Strings(x, "areas", v => AreaOf(v, name)), Strings(x, "sites", v => SiteOf(v, name))), name);
+            foreach (var e in Items(x, "excluded-areas"))
+                await Change(new ExcludeArea(id, AreaOf(e.GetProperty("area").GetString()!, name),
+                    V(ExclusionReason.Create(e.GetProperty("reason").GetString()!))), name);
+            foreach (var e in Items(x, "excluded-sites"))
+                await Change(new ExcludeSite(id, SiteOf(e.GetProperty("site").GetString()!, name),
+                    V(ExclusionReason.Create(e.GetProperty("reason").GetString()!))), name);
+            foreach (var e in Items(x, "interfaces"))
+                await Change(new AddScopeInterface(id, Enum.Parse<InterfaceKind>(e.GetProperty("kind").GetString()!),
+                    V(Counterpart.Create(e.GetProperty("counterpart").GetString()!)), Text(e, "description", v => V(Description.Create(v)))), name);
+        }
     }
+
+    // the objects of an array property; missing: none
+    private static IEnumerable<JsonElement> Items(JsonElement e, string name)
+        => e.TryGetProperty(name, out var v) ? v.EnumerateArray() : [];
 
     // a day as the file writes it: 2027-01-15
     private static DateOnly? Day(JsonElement e, string name)

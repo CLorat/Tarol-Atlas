@@ -568,6 +568,160 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/scope.area_excluded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "area",
+          "type": "BusinessArea",
+          "pii": false
+        },
+        {
+          "name": "reason",
+          "type": "ExclusionReason",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.area_exclusion_removed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "area",
+          "type": "BusinessArea",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.boundary_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ScopeName",
+          "pii": false
+        },
+        {
+          "name": "standard",
+          "type": "ManagementStandard",
+          "pii": false
+        },
+        {
+          "name": "statement",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.interface_added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "InterfaceKind",
+          "pii": false
+        },
+        {
+          "name": "counterpart",
+          "type": "Counterpart",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.interface_removed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "counterpart",
+          "type": "Counterpart",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ScopeName",
+          "pii": false
+        },
+        {
+          "name": "standard",
+          "type": "ManagementStandard",
+          "pii": false
+        },
+        {
+          "name": "statement",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.site_excluded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "reason",
+          "type": "ExclusionReason",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.site_exclusion_removed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/scope.withdrawn": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/site.changed": {
       "version": 1,
       "fields": [
@@ -1066,6 +1220,61 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Withdrawn"
+        }
+      ]
+    },
+    "Atlas/Scopes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ScopeName",
+          "pii": false
+        },
+        {
+          "name": "standard",
+          "type": "ManagementStandard",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "excludedAreas",
+          "type": "List<ExcludedArea>",
+          "pii": false,
+          "column": "json"
+        },
+        {
+          "name": "excludedSites",
+          "type": "List<ExcludedSite>",
+          "pii": false,
+          "column": "json"
+        },
+        {
+          "name": "state",
+          "type": "ScopeState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
         }
       ]
     },
