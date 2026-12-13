@@ -29,6 +29,7 @@ const at = (h: ReturnType<typeof host>, s: string): ReturnType<typeof host> => (
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     systems: [system('wms', 'Warehouse'), system('erp', 'ERP')],
     components: [
         on(component('api', 'wms', 'Service'), 'app-fra'),
@@ -65,6 +66,7 @@ const snapshot: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    notes: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],

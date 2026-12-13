@@ -64,9 +64,11 @@ const snapshot: Snapshot = {
     retentions: [],
     teams: [team('payments', 'Payments'), team('finance', 'Finance IT'), team('platform', 'Platform')],
     people: [],
+    reviewCampaigns: [],
     networkDevices: [],
     haGroups: [],
     deviceConnections: [],
+    notes: [],
     subsystems: [],
     wirelessNetworks: [],
 };

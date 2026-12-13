@@ -52,7 +52,52 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     /// </summary>
     public Option<DateOnly> LiveSince { get; private set; }
     public Option<DateOnly> SunsetSince { get; private set; }
+    /// <summary>Its latest review (D-57): the campaign, whether it waits for an answer, the answer, and the last confirmation.</summary>
+    public Option<Id<ReviewCampaign>> ReviewCampaign { get; private set; }
+    public bool UnderReview { get; private set; }
+    /// <summary>Its answer in that campaign, as flags the campaign's counts read (a rollup reads no optional enum).</summary>
+    public bool ConfirmedInReview { get; private set; }
+    public bool DeclinedInReview { get; private set; }
+    public Option<ReviewStatus> ReviewStatus { get; private set; }
+    public Option<DateOnly> LastReviewedOn { get; private set; }
+    public Option<string> LastReviewedBy { get; private set; }
+    public Option<string> DeclinedBy { get; private set; }
+    public Option<ReviewReason> DeclineReason { get; private set; }
+    /// <summary>Why its protection needs were last changed; required during a review (D-57).</summary>
+    public Option<ReviewReason> ClassificationReason { get; private set; }
     public SoftwareSystemState State { get; private set; }
+
+    /// <summary>A system of a starting campaign is under review (D-57), once per campaign.</summary>
+    public Result PutSystemUnderReview(Id<ReviewCampaign> campaign)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (ReviewCampaign.IsSome && ReviewCampaign.GetValueOrThrow() == campaign) return Result.Success();
+        return Raise(new ReviewStarted(campaign, true, false, false, global::Landscape.ReviewStatus.Pending));
+    }
+
+    /// <summary>A closing campaign ends the review of its systems still waiting.</summary>
+    public Result LapseSystemReview(Id<ReviewCampaign> campaign)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (!UnderReview || !(ReviewCampaign.IsSome && ReviewCampaign.GetValueOrThrow() == campaign)) return Result.Success();
+        return Raise(new ReviewLapsed(false, global::Landscape.ReviewStatus.Lapsed));
+    }
+
+    /// <summary>"Still right": the reviewer confirms the system as it stands now (D-57), after any fix made in place.</summary>
+    public Result ConfirmSystemReview(string actor, DateTimeOffset now)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (!UnderReview) return Error.Conflict(SoftwareSystemErrors.NotUnderReview);
+        return Raise(new ReviewConfirmed(false, true, global::Landscape.ReviewStatus.Confirmed, DateOnly.FromDateTime(now.UtcDateTime), actor));
+    }
+
+    /// <summary>"Not mine": the reviewer hands the system back, saying why (D-57).</summary>
+    public Result DeclineSystemReview(ReviewReason reason, string actor)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (!UnderReview) return Error.Conflict(SoftwareSystemErrors.NotUnderReview);
+        return Raise(new ReviewDeclined(false, true, global::Landscape.ReviewStatus.NotMine, actor, reason));
+    }
 
     /// <summary>A new system starts as planned; an existing one is put live right after.</summary>
     public static Result<SoftwareSystem> PlanSystem(SystemName name, Option<Id<Team>> team, Option<Description> description, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, EnvironmentKind environment, DateTimeOffset now)
@@ -82,11 +127,12 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     }
 
     /// <summary>Sets the three protection needs together: they are judged together (a classification), not one at a time.</summary>
-    public Result ClassifySystem(ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability)
+    public Result ClassifySystem(ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, Option<ReviewReason> reason)
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (Confidentiality == confidentiality && Integrity == integrity && Availability == availability) return Result.Success();
-        return Raise(new Classified(confidentiality, integrity, availability));
+        if (!(!UnderReview || reason.IsSome)) return Invalid.Field("reason", SoftwareSystemErrors.ReasonRequired);
+        return Raise(new Classified(confidentiality, integrity, availability, reason));
     }
 
     /// <summary>The system went live on the day given (D-55): today or earlier, never ahead.</summary>
@@ -136,11 +182,12 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
         return Raise(new Retired());
     }
 
-    public Result LinkSystemDocumentation(string title, Url url)
+    /// <summary>A typed link: a runbook, a dashboard, the logs, the ticket queue, the repository … (D-47).</summary>
+    public Result LinkSystemDocumentation(LinkTarget target, string title, Url url)
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (Documentation.Any(d => d.Url == url)) return Error.Conflict(SoftwareSystemErrors.DocumentationLinkExists);
-        return Raise(new DocumentationLinked(title, url));
+        return Raise(new DocumentationLinked(target, title, url));
     }
 
     public Result UnlinkSystemDocumentation(Url url)

@@ -24,6 +24,7 @@ const kept = (
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [],
     systems: [
         system('crm', 'CRM', 'Live', { dataCategories: ['PersonalData'], regimes: ['gdpr'] }),
@@ -45,6 +46,7 @@ const snapshot: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    notes: [],
     regimes: [
         { id: 'gdpr', name: 'GDPR', team: null, description: null, state: 'Active', systems: [] },
         { id: 'pci', name: 'PCI DSS', team: null, description: null, state: 'Active', systems: [] },

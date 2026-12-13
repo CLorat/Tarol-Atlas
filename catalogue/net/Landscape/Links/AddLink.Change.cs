@@ -2,18 +2,18 @@
 namespace Landscape;
 
 /// <summary>
-/// Source needs the component of an active interface: the interface names the target, so the two can't disagree. Source and
-/// interface must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed); a removed one becomes
-/// active again, with its history.
+/// Source needs what offers an active interface: the interface names the target, so the two can't disagree. The source is
+/// a component or a device (D-63), exactly one; it and the interface must exist ([Read]). Adding an active link again is
+/// refused (LinkState.NotAllowed); a removed one becomes active again, with its history.
 /// </summary>
 [Endpoint("POST /api/links/add-link")]
-public sealed partial record AddLink([Read] Option<Id<Account>> Account, [Read] Id<Component> Source, [Read] Id<Interface> Interface, LinkKind Kind, Option<Purpose> Purpose, Authentication? Authentication) : ILoads<Link>, IValidatable
+public sealed partial record AddLink([Read] Option<Id<Account>> Account, [Read] Option<Id<Component>> SourceComponent, [Read] Option<Id<Device>> SourceDevice, [Read] Id<Interface> Interface, LinkKind Kind, Option<Purpose> Purpose, Authentication? Authentication) : ILoads<Link>, IValidatable
 {
     public async ValueTask<Result<Link>> Load(IAggregateReader reader, ChangeContext context, CancellationToken cancellationToken)
     {
-        var found = await reader.Load(Link.IdOf(Source, Interface, Kind), context.Operation, cancellationToken);
-        return found.TryGetValue(out Link? existing) ? existing : Link.Begin(Source, Interface, Kind);
+        var found = await reader.Load(Link.IdOf(LandscapeRules.EndOf(SourceComponent, SourceDevice), Interface, Kind), context.Operation, cancellationToken);
+        return found.TryGetValue(out Link? existing) ? existing : Link.Begin(LandscapeRules.EndOf(SourceComponent, SourceDevice), Interface, Kind);
     }
 
-    public Result Execute(Link link, ChangeContext context) => link.AddLink(Source, Purpose, Authentication, Account, context.Read<Interface>());
+    public Result Execute(Link link, ChangeContext context) => link.AddLink(SourceComponent, SourceDevice, Purpose, Authentication, Account, context.Read<Interface>());
 }

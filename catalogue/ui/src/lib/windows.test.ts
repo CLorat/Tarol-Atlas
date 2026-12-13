@@ -71,6 +71,7 @@ describe('what goes down in a window (D-32)', () => {
     const snapshot: Snapshot = {
         teams: [],
         people: [],
+        reviewCampaigns: [],
         interfaces: [],
         accounts: [],
         certificates: [],
@@ -83,6 +84,7 @@ describe('what goes down in a window (D-32)', () => {
         identityProviders: [],
         signIns: [],
         maintenanceWindows: [weekly, patchTuesday, quarterly, maintenanceWindow('old', { state: 'Retired' })],
+        notes: [],
         regimes: [],
         networkDevices: [],
         deviceConnections: [],

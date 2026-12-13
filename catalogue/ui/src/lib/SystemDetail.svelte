@@ -11,6 +11,7 @@
     import { ChangeHistory, DetailLayout, ScreenActions } from '@clorat/tarol-components';
     import { Button, type Translate } from '@clorat/tarol-design';
     import { lifecycle } from './lifecycle';
+    import { reviewDueRows } from './reviews';
     import { changeHistory, query } from '@clorat/tarol-svelte';
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
     import { systemContext, type Connection } from './map/context';
@@ -23,6 +24,9 @@
     import TeamCard from './TeamCard.svelte';
     import { fieldEnums } from './tarol/messages';
     import ImpactLink from './impact/ImpactLink.svelte';
+    import LinkButtons from './items/LinkButtons.svelte';
+    import NotesPanel from './items/NotesPanel.svelte';
+    import { pinnedNotes } from './notes';
     import { isolationQuery } from './url-state';
     import type { Direction } from './map/landscape-graph';
 
@@ -30,8 +34,11 @@
         id: string;
         snapshot: Snapshot;
         t: Translate;
+        /** May pin and unpin notes (D-47). */
+        canEdit: boolean;
     }
-    const { id, snapshot, t }: Props = $props();
+    const { id, snapshot, t, canEdit }: Props = $props();
+    const notes = $derived(pinnedNotes(snapshot).get(id) ?? []);
 
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
@@ -51,6 +58,9 @@
     // where it stands in its lifecycle and what usually follows (E-8, D-55); the form opens from here
     const stage = $derived(lifecycle(snapshot, id, today));
     let screenActions = $state<ReturnType<typeof ScreenActions>>();
+    // its review (E-11, D-57): the campaign it waits in, its last confirmation and when the next is due
+    const review = $derived(reviewDueRows(snapshot, today).find((r) => r.id === id));
+    const campaign = $derived(snapshot.reviewCampaigns.find((c) => c.id === row?.reviewCampaign));
 
     // ids in the history by their names: systems, components (System/name), frameworks, accounts, certificates, vendors
     const labels = $derived(
@@ -79,7 +89,7 @@
     // the history of the system, its components, their interfaces and links, in one list (Tarol.Audit, the generated read)
     const targets = $derived.by(() => {
         const mine = new Set(snapshot.components.filter((c) => c.system === id).map((c) => c.id));
-        const offered = snapshot.interfaces.filter((i) => mine.has(i.component)).map((i) => i.id);
+        const offered = snapshot.interfaces.filter((i) => mine.has(i.offeredBy)).map((i) => i.id);
         const links = snapshot.links.filter((l) => mine.has(l.source) || mine.has(l.target)).map((l) => l.id);
         return [id, ...mine, ...offered, ...links];
     });
@@ -153,7 +163,10 @@
             <ScreenActions bind:this={screenActions} read="systemDetails" {id} view={details} />
         {/snippet}
         {#snippet children(d: SystemDetails)}
+            <!-- its runbook, dashboard, logs … first (D-47) -->
+            <LinkButtons links={d.documentation} />
             {#if d.description}<p>{d.description}</p>{/if}
+            <NotesPanel about={id} {notes} {canEdit} />
 
             <h2>{t('detail.lifecycle')}</h2>
             <dl class="cia dates">
@@ -213,6 +226,30 @@
                         </Button>
                     {/if}
                 </div>
+            {/if}
+
+            {#if review}
+                <h2>{t('detail.review')}</h2>
+                {#if row?.underReview && campaign}
+                    <div class="next" role="note" aria-label={t('detail.review')}>
+                        <p>{t('review.waiting', { campaign: campaign.name, due: campaign.due })}</p>
+                        <Button variant="secondary" onclick={() => screenActions?.start('confirmSystemReview')}>
+                            {t('enum.ReviewStatus.Confirmed')}
+                        </Button>
+                        <Button variant="secondary" onclick={() => screenActions?.start('declineSystemReview')}>
+                            {t('enum.ReviewStatus.NotMine')}
+                        </Button>
+                    </div>
+                {/if}
+                <p>
+                    {review.lastReviewed
+                        ? t('review.lastReviewed', { date: review.lastReviewed, by: row?.lastReviewedBy ?? '' })
+                        : t('review.never')}
+                    {t('review.nextDue', {
+                        due: review.nextDue ?? t('review.dueNow'),
+                        interval: t(`review.every${String(review.interval)}`),
+                    })}
+                </p>
             {/if}
 
             <h2>{t('detail.protection')}</h2>
@@ -445,15 +482,6 @@
                     {/each}
                 </section>
             </div>
-
-            {#if d.documentation.length > 0}
-                <h2>{t('detail.documentation')}</h2>
-                <ul>
-                    {#each d.documentation as doc (doc.url)}
-                        <li><a href={doc.url} rel="noopener noreferrer" target="_blank">{doc.title}</a></li>
-                    {/each}
-                </ul>
-            {/if}
         {/snippet}
         {#snippet aside()}
             <section aria-labelledby="history">

@@ -504,6 +504,36 @@
         }
       ]
     },
+    "Landscape/component.documentation_linked": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "target",
+          "type": "LinkTarget",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "pii": false
+        },
+        {
+          "name": "url",
+          "type": "Url",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/component.documentation_unlinked": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "url",
+          "type": "Url",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/component.framework_dropped": {
       "version": 1,
       "fields": [
@@ -746,6 +776,160 @@
     "Landscape/device_connection.removed": {
       "version": 1,
       "fields": []
+    },
+    "Landscape/device.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "firmware",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "firmwareVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.counted": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "quantity",
+          "type": "DeviceQuantity",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.decommissioned": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/device.patch_window_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "patchWindow",
+          "type": "MaintenanceWindow?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.placed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "location",
+          "type": "DeviceLocation?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.registered": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "DeviceItemName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceType",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "firmware",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "firmwareVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "quantity",
+          "type": "DeviceQuantity",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "DeviceItemName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.segment_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "segment",
+          "type": "Segment?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.system_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem?",
+          "pii": false
+        }
+      ]
     },
     "Landscape/framework.major_added": {
       "version": 1,
@@ -1145,11 +1329,21 @@
       ]
     },
     "Landscape/interface.interface_added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
+          "name": "offeredBy",
+          "type": "Guid",
+          "pii": false
+        },
+        {
           "name": "component",
-          "type": "Component",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "device",
+          "type": "Device?",
           "pii": false
         },
         {
@@ -1219,11 +1413,31 @@
       "fields": []
     },
     "Landscape/link.link_added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "target",
-          "type": "Component",
+          "type": "Guid",
+          "pii": false
+        },
+        {
+          "name": "sourceComponent",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "sourceDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "targetComponent",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "targetDevice",
+          "type": "Device?",
           "pii": false
         },
         {
@@ -1268,11 +1482,11 @@
       "fields": []
     },
     "Landscape/link.started": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "source",
-          "type": "Component",
+          "type": "Guid",
           "pii": false
         },
         {
@@ -1565,6 +1779,55 @@
         }
       ]
     },
+    "Landscape/note.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "text",
+          "type": "NoteText",
+          "pii": false
+        },
+        {
+          "name": "author",
+          "type": "User",
+          "pii": false
+        },
+        {
+          "name": "at",
+          "type": "DateTime",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/note.pinned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "about",
+          "type": "Guid",
+          "pii": false
+        },
+        {
+          "name": "text",
+          "type": "NoteText",
+          "pii": false
+        },
+        {
+          "name": "author",
+          "type": "User",
+          "pii": false
+        },
+        {
+          "name": "at",
+          "type": "DateTime",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/note.unpinned": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/person.added": {
       "version": 1,
       "fields": [
@@ -1628,6 +1891,66 @@
     "Landscape/person.left": {
       "version": 1,
       "fields": []
+    },
+    "Landscape/review_campaign.closed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "systems",
+          "type": "List<SoftwareSystem>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/review_campaign.due_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "due",
+          "type": "Date",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/review_campaign.started": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "CampaignName",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "due",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "scopeEnvironment",
+          "type": "EnvironmentKind?",
+          "pii": false
+        },
+        {
+          "name": "scopeTeam",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "systems",
+          "type": "List<SoftwareSystem>",
+          "pii": false
+        },
+        {
+          "name": "startedOn",
+          "type": "Date",
+          "pii": false
+        }
+      ]
     },
     "Landscape/segment.added": {
       "version": 2,
@@ -2006,7 +2329,7 @@
       ]
     },
     "Landscape/software_system.classified": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "confidentiality",
@@ -2021,6 +2344,11 @@
         {
           "name": "availability",
           "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "classificationReason",
+          "type": "ReviewReason?",
           "pii": false
         }
       ]
@@ -2078,6 +2406,11 @@
     "Landscape/software_system.documentation_linked": {
       "version": 1,
       "fields": [
+        {
+          "name": "target",
+          "type": "LinkTarget",
+          "pii": false
+        },
         {
           "name": "title",
           "type": "String",
@@ -2200,6 +2533,111 @@
         {
           "name": "sunsetSince",
           "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.review_confirmed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "underReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "confirmedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reviewStatus",
+          "type": "ReviewStatus?",
+          "pii": false
+        },
+        {
+          "name": "lastReviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "lastReviewedBy",
+          "type": "User?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.review_declined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "underReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "declinedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reviewStatus",
+          "type": "ReviewStatus?",
+          "pii": false
+        },
+        {
+          "name": "declinedBy",
+          "type": "User?",
+          "pii": false
+        },
+        {
+          "name": "declineReason",
+          "type": "ReviewReason?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.review_lapsed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "underReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reviewStatus",
+          "type": "ReviewStatus?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/software_system.review_started": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reviewCampaign",
+          "type": "ReviewCampaign?",
+          "pii": false
+        },
+        {
+          "name": "underReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "confirmedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "declinedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reviewStatus",
+          "type": "ReviewStatus?",
           "pii": false
         }
       ]
@@ -2928,7 +3366,7 @@
       ]
     },
     "Landscape/Components": {
-      "version": 10,
+      "version": 11,
       "columns": [
         {
           "name": "name",
@@ -2972,6 +3410,12 @@
           "pii": false,
           "column": "uuid[]",
           "derived": "map(frameworks, u => u.framework)"
+        },
+        {
+          "name": "documentation",
+          "type": "List<DocLink>",
+          "pii": false,
+          "column": "json"
         },
         {
           "name": "confidentiality",
@@ -3120,6 +3564,135 @@
           "type": "DeviceName",
           "pii": false,
           "copied": "peer.name from NetworkDevices"
+        }
+      ]
+    },
+    "Landscape/Devices": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "DeviceItemName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceType",
+          "pii": false
+        },
+        {
+          "name": "area",
+          "type": "DeviceArea",
+          "pii": false,
+          "derived": "if kind == Printer then Printing else if (kind == BadgeReader) or (kind == Iot) then DeviceArea.Iot else if kind == Other then DeviceArea.Other else Ot"
+        },
+        {
+          "name": "quantity",
+          "type": "DeviceQuantity",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "firmware",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "firmwareVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "SoftwareSystem?",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "location",
+          "type": "DeviceLocation?",
+          "pii": false
+        },
+        {
+          "name": "segment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
+          "name": "patchWindow",
+          "type": "MaintenanceWindow?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DeviceState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "firmwareName",
+          "type": "FrameworkName",
+          "pii": false,
+          "copied": "firmware.name from Frameworks"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from Systems"
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
+          "name": "segmentName",
+          "type": "SegmentName",
+          "pii": false,
+          "copied": "segment.name from Segments"
+        },
+        {
+          "name": "patchWindowName",
+          "type": "WindowName",
+          "pii": false,
+          "copied": "patchWindow.name from MaintenanceWindows"
+        },
+        {
+          "name": "interfaces",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Interfaces by device where state == Active"
         }
       ]
     },
@@ -3394,7 +3967,7 @@
       ]
     },
     "Landscape/Interfaces": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -3402,8 +3975,18 @@
           "pii": false
         },
         {
+          "name": "offeredBy",
+          "type": "Guid",
+          "pii": false
+        },
+        {
           "name": "component",
-          "type": "Component",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "device",
+          "type": "Device?",
           "pii": false
         },
         {
@@ -3442,20 +4025,58 @@
           "type": "SystemName",
           "pii": false,
           "copied": "component.systemName from Components"
+        },
+        {
+          "name": "deviceName",
+          "type": "DeviceItemName",
+          "pii": false,
+          "copied": "device.name from Devices"
+        },
+        {
+          "name": "devicesInterfacesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "decommissionDeviceNoActiveInterfacesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         }
       ]
     },
     "Landscape/Links": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "source",
-          "type": "Component",
+          "type": "Guid",
+          "pii": false
+        },
+        {
+          "name": "sourceComponent",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "sourceDevice",
+          "type": "Device?",
           "pii": false
         },
         {
           "name": "target",
-          "type": "Component",
+          "type": "Guid",
+          "pii": false
+        },
+        {
+          "name": "targetComponent",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "targetDevice",
+          "type": "Device?",
           "pii": false
         },
         {
@@ -3492,25 +4113,37 @@
           "name": "sourceName",
           "type": "ComponentName",
           "pii": false,
-          "copied": "source.name from Components"
+          "copied": "sourceComponent.name from Components"
         },
         {
           "name": "sourceSystem",
           "type": "SystemName",
           "pii": false,
-          "copied": "source.systemName from Components"
+          "copied": "sourceComponent.systemName from Components"
+        },
+        {
+          "name": "sourceDeviceName",
+          "type": "DeviceItemName",
+          "pii": false,
+          "copied": "sourceDevice.name from Devices"
         },
         {
           "name": "targetName",
           "type": "ComponentName",
           "pii": false,
-          "copied": "target.name from Components"
+          "copied": "targetComponent.name from Components"
         },
         {
           "name": "targetSystem",
           "type": "SystemName",
           "pii": false,
-          "copied": "target.systemName from Components"
+          "copied": "targetComponent.systemName from Components"
+        },
+        {
+          "name": "targetDeviceName",
+          "type": "DeviceItemName",
+          "pii": false,
+          "copied": "targetDevice.name from Devices"
         },
         {
           "name": "interfaceName",
@@ -3752,6 +4385,36 @@
         }
       ]
     },
+    "Landscape/Notes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "about",
+          "type": "Guid",
+          "pii": false
+        },
+        {
+          "name": "text",
+          "type": "NoteText",
+          "pii": false
+        },
+        {
+          "name": "author",
+          "type": "User",
+          "pii": false
+        },
+        {
+          "name": "at",
+          "type": "DateTime",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "NoteState",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/People": {
       "version": 1,
       "columns": [
@@ -3878,6 +4541,76 @@
           "type": "SystemName",
           "pii": false,
           "copied": "system.name from Systems"
+        }
+      ]
+    },
+    "Landscape/ReviewCampaigns": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "CampaignName",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "startedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "due",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "scopeEnvironment",
+          "type": "EnvironmentKind?",
+          "pii": false
+        },
+        {
+          "name": "scopeTeam",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ReviewCampaignState",
+          "pii": false
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "scopeTeamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "scopeTeam.name from Teams"
+        },
+        {
+          "name": "pending",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Systems by reviewCampaign where underReview"
+        },
+        {
+          "name": "confirmed",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Systems by reviewCampaign where confirmedInReview"
+        },
+        {
+          "name": "notMine",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Systems by reviewCampaign where declinedInReview"
         }
       ]
     },
@@ -4211,7 +4944,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 9,
+      "version": 11,
       "columns": [
         {
           "name": "name",
@@ -4222,6 +4955,12 @@
           "name": "team",
           "type": "Team?",
           "pii": false
+        },
+        {
+          "name": "documentation",
+          "type": "List<DocLink>",
+          "pii": false,
+          "column": "json"
         },
         {
           "name": "goLiveOn",
@@ -4246,6 +4985,46 @@
         {
           "name": "sunsetSince",
           "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewCampaign",
+          "type": "ReviewCampaign?",
+          "pii": false
+        },
+        {
+          "name": "underReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "confirmedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "declinedInReview",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "reviewStatus",
+          "type": "ReviewStatus?",
+          "pii": false
+        },
+        {
+          "name": "lastReviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "lastReviewedBy",
+          "type": "User?",
+          "pii": false
+        },
+        {
+          "name": "declineReason",
+          "type": "ReviewReason?",
           "pii": false
         },
         {

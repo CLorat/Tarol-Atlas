@@ -9,6 +9,7 @@ import { layOut, PORT_SIZE, portId } from './elk-layout';
 const s: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [
         offered('api', 'https'),
         offered('api', 'metrics'),
@@ -26,6 +27,7 @@ const s: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    notes: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],

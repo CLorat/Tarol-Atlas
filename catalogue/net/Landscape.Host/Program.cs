@@ -4,6 +4,7 @@ using Tarol.Audit;
 using Tarol.Changes;
 using Tarol.Changes.AspNetCore;
 using Tarol.Queries;
+using Tarol.Sagas;
 using Tarol.Search;
 using Tarol.Security;
 
@@ -13,14 +14,21 @@ using Tarol.Security;
 // configured and refuse every call. The built app, when it is in wwwroot (the container image), is served from the same origin.
 var builder = WebApplication.CreateSlimBuilder(args);
 var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new SecurityModule(LandscapeSecurity.Map)))
+    // reactions (D-56): a review campaign puts its systems under review when it starts and ends their reviews when it closes;
+    // the outbox worker runs them shortly after the commit
+    .WithReactions(Landscape.GeneratedReactions.Set)
     .UseInMemoryStore()
+    .AddReactionWorker()
     .UseInMemoryReadModels()
     .AddProjections(p => p.AddModules())
-    // the history of every item, field by field (in memory like the store): the landscape's, and what teams own (My landscape,
-    // D-45, reads the changes to a team's items) and the teams and people themselves
-    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>().Add<Subsystem>()
-        .Add<Landscape.Host>().Add<Site>().Add<Segment>().Add<ClientNetwork>().Add<NetworkDevice>().Add<HaGroup>().Add<MaintenanceWindow>()
-        .Add<IdentityProvider>().Add<ComplianceRegime>().Add<Team>().Add<Person>())
+    // the history of every item, field by field (in memory like the store): every aggregate, so My landscape (D-45) sees
+    // the changes to a team's items and the landscape-wide activity feed (E-14, D-58) misses no kind of change
+    .AddAudit(a => a
+        .Add<Account>().Add<Certificate>().Add<ClientNetwork>().Add<Component>().Add<ComplianceRegime>()
+        .Add<DataRetention>().Add<Device>().Add<DeviceConnection>().Add<Framework>().Add<HaGroup>().Add<Landscape.Host>()
+        .Add<IdentityProvider>().Add<Interface>().Add<Link>().Add<MaintenanceWindow>().Add<NetworkDevice>().Add<Note>()
+        .Add<Person>().Add<ReviewCampaign>().Add<Segment>().Add<SignIn>().Add<Site>().Add<SiteConnection>()
+        .Add<SoftwareSystem>().Add<Subsystem>().Add<Team>().Add<Vendor>().Add<WirelessNetwork>())
     .UseInMemoryAudit()
     // one search box over the landscape: the model's searchable aggregates (LandscapeSearch), in memory like the store
     .AddSearch(s => s.AddLandscape())

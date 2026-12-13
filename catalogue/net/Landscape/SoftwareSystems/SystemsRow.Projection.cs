@@ -5,24 +5,31 @@ namespace Landscape;
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
 /// Version 7: its team (D-43). Version 8: the number of its active subsystems (D-66). Version 9: its planned and actual dates
-/// (D-54, D-55).
+/// (D-54, D-55). Version 10: its latest review (D-57). Version 11: its typed links
+/// (D-47), for the impact page's buttons.
 /// </summary>
-[Projection("systems", Version = 9)]
-public sealed partial record SystemsRow(Guid Id, [Sort] string Name, Guid? Team, DateOnly? GoLiveOn, DateOnly? SunsetOn, DateOnly? RetireOn, DateOnly? LiveSince, DateOnly? SunsetSince, EnvironmentKind Environment, DataClassification? DataClassification, DataCategory[] DataCategories, Guid[] Regimes, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, RecoveryObjective? RecoveryTime, RecoveryObjective? RecoveryPoint, Guid? Vendor, Guid[] SupportBy, SoftwareSystemState State)
+[Projection("systems", Version = 11)]
+public sealed partial record SystemsRow(Guid Id, [Sort] string Name, Guid? Team, IReadOnlyList<DocLink> Documentation, DateOnly? GoLiveOn, DateOnly? SunsetOn, DateOnly? RetireOn, DateOnly? LiveSince, DateOnly? SunsetSince, Guid? ReviewCampaign, bool UnderReview, bool ConfirmedInReview, bool DeclinedInReview, ReviewStatus? ReviewStatus, DateOnly? LastReviewedOn, string? LastReviewedBy, string? DeclineReason, EnvironmentKind Environment, DataClassification? DataClassification, DataCategory[] DataCategories, Guid[] Regimes, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, RecoveryObjective? RecoveryTime, RecoveryObjective? RecoveryPoint, Guid? Vendor, Guid[] SupportBy, SoftwareSystemState State)
 {
-    public static SystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, null, null, null, null, null, EnvironmentKind.Production, null, [], [], ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, null, null, null, [], SoftwareSystemState.Planned);
+    public static SystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, [], null, null, null, null, null, null, default, default, default, null, null, null, null, EnvironmentKind.Production, null, [], [], ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, null, null, null, [], SoftwareSystemState.Planned);
     public SystemsRow When(SoftwareSystem.Planned e) => this with { Name = e.Name.Value, Team = e.Team.Map(static v => v.Value).ToNullable(), Environment = e.Environment, Confidentiality = e.Confidentiality, Integrity = e.Integrity, Availability = e.Availability, State = SoftwareSystemState.Planned };
     public SystemsRow When(SoftwareSystem.Renamed e) => this with { Name = e.Name.Value };
     public SystemsRow When(SoftwareSystem.OwnerChanged e) => this with { Team = e.Team.Map(static v => v.Value).ToNullable() };
     public SystemsRow When(SoftwareSystem.Classified e) => this with { Confidentiality = e.Confidentiality, Integrity = e.Integrity, Availability = e.Availability };
+    public SystemsRow When(SoftwareSystem.ReviewStarted e) => this with { ReviewCampaign = e.ReviewCampaign.Map(static v => v.Value).ToNullable(), UnderReview = e.UnderReview, ConfirmedInReview = e.ConfirmedInReview, DeclinedInReview = e.DeclinedInReview, ReviewStatus = e.ReviewStatus.ToNullable() };
+    public SystemsRow When(SoftwareSystem.ReviewConfirmed e) => this with { UnderReview = e.UnderReview, ConfirmedInReview = e.ConfirmedInReview, ReviewStatus = e.ReviewStatus.ToNullable(), LastReviewedOn = e.LastReviewedOn.ToNullable(), LastReviewedBy = e.LastReviewedBy.ToNullable() };
+    public SystemsRow When(SoftwareSystem.ReviewDeclined e) => this with { UnderReview = e.UnderReview, DeclinedInReview = e.DeclinedInReview, ReviewStatus = e.ReviewStatus.ToNullable(), DeclineReason = e.DeclineReason.Map(static v => v.Value).ToNullable() };
+    public SystemsRow When(SoftwareSystem.ReviewLapsed e) => this with { UnderReview = e.UnderReview, ReviewStatus = e.ReviewStatus.ToNullable() };
     public SystemsRow When(SoftwareSystem.WentLive e) => this with { LiveSince = e.LiveSince.ToNullable(), State = SoftwareSystemState.Live };
     public SystemsRow When(SoftwareSystem.RetirementStarted e) => this with { SunsetSince = e.SunsetSince.ToNullable(), State = SoftwareSystemState.Retiring };
     public SystemsRow When(SoftwareSystem.DatesPlanned e) => this with { GoLiveOn = e.GoLiveOn.ToNullable(), SunsetOn = e.SunsetOn.ToNullable(), RetireOn = e.RetireOn.ToNullable() };
     public SystemsRow When(SoftwareSystem.Retired e) => this with { State = SoftwareSystemState.Retired };
+    public SystemsRow When(SoftwareSystem.DocumentationLinked e) => this with { Documentation = [.. Documentation, new DocLink(e.Target, e.Title, e.Url)] };
     public SystemsRow When(SoftwareSystem.DataDescribed e) => this with { DataClassification = e.DataClassification.ToNullable(), DataCategories = [.. e.DataCategories], Regimes = [.. e.Regimes.Select(static v => v.Value)] };
     public SystemsRow When(SoftwareSystem.EnvironmentChanged e) => this with { Environment = e.Environment };
     public SystemsRow When(SoftwareSystem.VendorsSet e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), SupportBy = [.. e.SupportBy.Select(static v => v.Value)] };
     public SystemsRow When(SoftwareSystem.RecoveryObjectivesSet e) => this with { RecoveryTime = e.RecoveryTime.ToNullable(), RecoveryPoint = e.RecoveryPoint.ToNullable() };
+    public SystemsRow When(SoftwareSystem.DocumentationUnlinked e) => this with { Documentation = [.. Documentation.Where(d => !(d.Url == e.Url))] };
 
     /// <summary>Whether the row counts in Regimes.systems (a rollup over Systems): state != Retired.</summary>
     public bool RegimesSystemsWhere => State != SoftwareSystemState.Retired;
@@ -56,7 +63,8 @@ public enum SystemsSort { Name }
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
 /// Version 7: its team (D-43). Version 8: the number of its active subsystems (D-66). Version 9: its planned and actual dates
-/// (D-54, D-55).
+/// (D-54, D-55). Version 10: its latest review (D-57). Version 11: its typed links
+/// (D-47), for the impact page's buttons.
 /// </summary>
 [Endpoint("GET /api/systems")]
-public sealed record Systems(Guid? Team, EnvironmentKind? Environment, DataClassification? DataClassification, DataCategory[]? DataCategories, Guid[]? Regimes, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, RecoveryObjective? RecoveryTime, RecoveryObjective? RecoveryPoint, Guid? Vendor, Guid[]? SupportBy, SoftwareSystemState? State, SystemsSort Sort = SystemsSort.Name) : IQuery<SystemsRow>;
+public sealed record Systems(Guid? Team, EnvironmentKind? Environment, DataClassification? DataClassification, DataCategory[]? DataCategories, Guid[]? Regimes, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, RecoveryObjective? RecoveryTime, RecoveryObjective? RecoveryPoint, Guid? Vendor, Guid[]? SupportBy, SoftwareSystemState? State, Guid? ReviewCampaign, ReviewStatus? ReviewStatus, SystemsSort Sort = SystemsSort.Name) : IQuery<SystemsRow>;

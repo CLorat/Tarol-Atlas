@@ -118,7 +118,7 @@ export function networkGraph(
     const widest = new Map<string, Exposure>();
     const order: readonly Exposure[] = ['Internet', 'Partners'];
     for (const i of s.interfaces) {
-        const p = placed.get(i.component);
+        const p = placed.get(i.offeredBy);
         if (i.state !== 'Active' || !p || !i.exposure || i.exposure === 'Internal') continue;
         const was = widest.get(p.host);
         if (!was || order.indexOf(i.exposure) < order.indexOf(was)) widest.set(p.host, i.exposure);

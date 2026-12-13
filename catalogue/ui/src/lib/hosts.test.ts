@@ -8,6 +8,7 @@ const on = (c: ReturnType<typeof component>, h: string): ReturnType<typeof compo
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [],
     systems: [system('shop', 'Webshop'), system('erp', 'ERP')],
     components: [
@@ -36,6 +37,7 @@ const snapshot: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    notes: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],

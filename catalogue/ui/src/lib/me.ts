@@ -1,6 +1,6 @@
 // My landscape (D-45, ADR-006 E-10): the signed-in person, their teams and what those teams own, computed over the snapshot
 // like the other lists (landscape.ts says why). Who is signed in comes from the host (`/api/me`: the subject; a name and a
-// mail address once Tarol-Net's `/me` gives them, upstream Tarol-Net 11); a person is found by that identity, see `personFor`. Pure
+// mail address once Tarol-Net's `/me` gives them, upstream Tarol-Net 13); a person is found by that identity, see `personFor`. Pure
 // functions, unit-tested in me.test.ts.
 import type { PeopleRow } from './api';
 import type { Snapshot } from './landscape';

@@ -25,6 +25,7 @@ const inside = (h: ReturnType<typeof host>, x: string | null): ReturnType<typeof
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     systems: [system('shop', 'Webshop')],
     components: [
         on(component('web', 'shop', 'Webapp'), 'web-01'),
@@ -64,6 +65,7 @@ const snapshot: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    notes: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],
