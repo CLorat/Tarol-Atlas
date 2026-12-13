@@ -49,7 +49,7 @@ import { hostRows, type HostRow } from './hosts';
 import { core, partLabel, subsystemNames, subsystemRows, type SubsystemRow } from './subsystems';
 import { deviceRows, haGroupRows, type DeviceRow, type HaGroupRow } from './devices';
 import { periodText, retentionRows, type RetentionRow } from './retention';
-import { dueItems, horizons, horizonsOf, type DueItem } from './due';
+import { dueIn, dueItems, horizons, horizonsOf, type DueItem } from './due';
 import { questionRows, questions as questionOrder, type QuestionRow, type RowFix } from './questions';
 import { ownedKinds, personRows, teamRows, type PersonRow, type TeamRow } from './teams';
 import {
@@ -2528,12 +2528,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
     };
 
     // the Due inbox (D-50, D-51): what comes due, by date, with what to do and whose it is; a to-do list, nothing is red
-    const relative = (days: number): string =>
-        days === 0
-            ? t('due.today')
-            : days > 0
-              ? t(days === 1 ? 'due.inDay' : 'due.inDays', { n: String(days) })
-              : t(days === -1 ? 'due.dayAgo' : 'due.daysAgo', { n: String(-days) });
+    const relative = (days: number): string => dueIn(t, days);
     const due: ListDefinition<DueItem> = {
         key: 'due',
         title: t('list.due'),

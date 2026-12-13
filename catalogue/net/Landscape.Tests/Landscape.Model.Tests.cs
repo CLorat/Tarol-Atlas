@@ -172,9 +172,9 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new LinkSystemDocumentation(softwareSystem, "Wiki", new Url("https://wiki.example.org/erp")), Actor.User("erik"));
+        var outcome2 = await test.When(new LinkSystemDocumentation(softwareSystem, LinkTarget.Documentation, "Wiki", new Url("https://wiki.example.org/erp")), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given LinkSystemDocumentation: {outcome2.Result}");
-        var outcome3 = await test.When(new LinkSystemDocumentation(softwareSystem, "Runbook", new Url("https://wiki.example.org/erp")), Actor.User("erik"));
+        var outcome3 = await test.When(new LinkSystemDocumentation(softwareSystem, LinkTarget.Documentation, "Runbook", new Url("https://wiki.example.org/erp")), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error DocumentationLinkExists");
         Assert.Equal(SoftwareSystemErrors.DocumentationLinkExists, Assert.IsType<Error>(violation3).Code);
     }
@@ -229,9 +229,9 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
         var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.ReadsWrites, Option.None, null), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, api, Option.None, dbAt, LinkKind.ReadsWrites, Option.None, null), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
-        var outcome6 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.ReadsWrites, Option.None, null), Actor.User("erik"));
+        var outcome6 = await test.When(new AddLink(Option.None, api, Option.None, dbAt, LinkKind.ReadsWrites, Option.None, null), Actor.User("erik"));
         Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error LinkState.NotAllowed");
         Assert.Equal("LinkState.NotAllowed", Assert.IsType<Error>(violation6).Code);
     }
@@ -253,11 +253,11 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
         var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, api, Option.None, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
-        var outcome6 = await test.When(new RemoveLink(api, dbAt, LinkKind.Reads), Actor.User("erik"));
+        var outcome6 = await test.When(new RemoveLink(api, Option.None, dbAt, LinkKind.Reads), Actor.User("erik"));
         Assert.True(outcome6.Result.IsSuccess, $"given RemoveLink: {outcome6.Result}");
-        var outcome7 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, new Purpose("orders"), null), Actor.User("erik"));
+        var outcome7 = await test.When(new AddLink(Option.None, api, Option.None, dbAt, LinkKind.Reads, new Purpose("orders"), null), Actor.User("erik"));
         var linkAdded7 = Assert.Single(outcome7.Events.OfType<Link.LinkAdded>());
         Assert.Equal("orders", linkAdded7.Purpose.GetValueOrThrow().Value);
     }
@@ -279,11 +279,11 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
         var api = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(Option.None, api, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, api, Option.None, dbAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
-        var outcome6 = await test.When(new RemoveLink(api, dbAt, LinkKind.Reads), Actor.User("erik"));
+        var outcome6 = await test.When(new RemoveLink(api, Option.None, dbAt, LinkKind.Reads), Actor.User("erik"));
         Assert.True(outcome6.Result.IsSuccess, $"given RemoveLink: {outcome6.Result}");
-        var outcome7 = await test.When(new ChangeLink(Option.None, api, dbAt, LinkKind.Reads, new Purpose("orders"), null), Actor.User("erik"));
+        var outcome7 = await test.When(new ChangeLink(Option.None, api, Option.None, dbAt, LinkKind.Reads, new Purpose("orders"), null), Actor.User("erik"));
         Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error LinkRemoved");
         Assert.Equal(LinkErrors.LinkRemoved, Assert.IsType<Error>(violation7).Code);
     }
@@ -302,7 +302,7 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddInterface(api, new InterfaceName("api"), new Protocol("HTTPS"), new Port(443), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
         var apiAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddLink(Option.None, api, apiAt, LinkKind.Calls, Option.None, null), Actor.User("erik"));
+        var outcome4 = await test.When(new AddLink(Option.None, api, Option.None, apiAt, LinkKind.Calls, Option.None, null), Actor.User("erik"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SelfLink");
         Assert.Equal(LinkErrors.SelfLink, Assert.IsType<Error>(violation4).Code);
     }
@@ -354,7 +354,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("CRM"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
+        var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.Normal, Option.None), Actor.User("erik"));
         var classified2 = Assert.Single(outcome2.Events.OfType<SoftwareSystem.Classified>());
         Assert.Equal(ProtectionNeed.VeryHigh, classified2.Confidentiality);
         Assert.Equal(ProtectionNeed.High, classified2.Integrity);
@@ -369,7 +369,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("CRM"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
+        var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"{outcome2.Result}");
         Assert.Empty(outcome2.Events);
     }
@@ -387,7 +387,7 @@ public sealed class LandscapeModelTests
         await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
-        var outcome3 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        var outcome3 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.Normal, ProtectionNeed.Normal, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
         Assert.Equal(SoftwareSystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
     }
@@ -605,9 +605,9 @@ public sealed class LandscapeModelTests
         var outcome5 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddComponent: {outcome5.Result}");
         var api = (Id<Component>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddLink(account, api, dbAt, LinkKind.ReadsWrites, Option.None, Authentication.ServiceAccount), Actor.User("erik"));
+        var outcome6 = await test.When(new AddLink(account, api, Option.None, dbAt, LinkKind.ReadsWrites, Option.None, Authentication.ServiceAccount), Actor.User("erik"));
         var linkAdded6 = Assert.Single(outcome6.Events.OfType<Link.LinkAdded>());
-        Assert.Equal(db, linkAdded6.Target);
+        Assert.Equal(db, linkAdded6.TargetComponent);
         Assert.Equal(Authentication.ServiceAccount, linkAdded6.Authentication);
         Assert.Equal(account, linkAdded6.Account);
     }
@@ -806,9 +806,9 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
         var sql = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(Option.None, web, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, web, Option.None, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
         var linkAdded5 = Assert.Single(outcome5.Events.OfType<Link.LinkAdded>());
-        Assert.Equal(db, linkAdded5.Target);
+        Assert.Equal(db, linkAdded5.TargetComponent);
     }
 
     /// <summary>A removed interface takes no new link (D-18).</summary>
@@ -828,11 +828,11 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new AddInterface(db, new InterfaceName("sql"), new Protocol("PostgreSQL"), new Port(5432), Transport.Tcp, Option.None, null), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddInterface: {outcome4.Result}");
         var sql = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddLink(Option.None, api, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var outcome5 = await test.When(new AddLink(Option.None, api, Option.None, sql, LinkKind.Reads, Option.None, null), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddLink: {outcome5.Result}");
         var outcome6 = await test.When(new RemoveInterface(sql), Actor.User("erik"));
         Assert.True(outcome6.Result.IsSuccess, $"given RemoveInterface: {outcome6.Result}");
-        var outcome7 = await test.When(new AddLink(Option.None, api, sql, LinkKind.Writes, Option.None, null), Actor.User("erik"));
+        var outcome7 = await test.When(new AddLink(Option.None, api, Option.None, sql, LinkKind.Writes, Option.None, null), Actor.User("erik"));
         Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error InterfaceNotActive");
         Assert.Equal(LinkErrors.InterfaceNotActive, Assert.IsType<Error>(violation7).Code);
     }
@@ -1993,6 +1993,29 @@ public sealed class LandscapeModelTests
         Assert.Equal(DataRetentionErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
     }
 
+    /// <summary>A component carries typed links; an address is there once (D-47).</summary>
+    [Fact]
+    public async Task ComponentHasTypedLinks()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(erp, new ComponentName("erp-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new LinkComponentDocumentation(db, LinkTarget.Runbook, "Restore", new Url("https://wiki.example.org/erp-db/restore")), Actor.User("erik"));
+        var documentationLinked3 = Assert.Single(outcome3.Events.OfType<Component.DocumentationLinked>());
+        Assert.Equal("Restore", documentationLinked3.Title);
+        var outcome4 = await test.When(new LinkComponentDocumentation(db, LinkTarget.Monitoring, "Grafana", new Url("https://wiki.example.org/erp-db/restore")), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error DocumentationLinkExists");
+        Assert.Equal(ComponentErrors.DocumentationLinkExists, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new UnlinkComponentDocumentation(db, new Url("https://wiki.example.org/erp-db/restore")), Actor.User("erik"));
+        var documentationUnlinked5 = Assert.Single(outcome5.Events.OfType<Component.DocumentationUnlinked>());
+        var outcome6 = await test.When(new UnlinkComponentDocumentation(db, new Url("https://wiki.example.org/erp-db/restore")), Actor.User("erik"));
+        Assert.Empty(outcome6.Events);
+    }
+
     /// <summary>A system's planned dates follow its lifecycle: go-live, then sunset, then retirement (D-54); each may be empty.</summary>
     [Fact]
     public async Task PlannedDatesFollowTheLifecycle()
@@ -2730,5 +2753,372 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new ChangePerson(paul, Option.None, new PersonName("Paul Richter"), Option.None, new PhoneNumber("+49 69 1234-533"), Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error PersonLeft");
         Assert.Equal(PersonErrors.PersonLeft, Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A campaign reviews at least one system, and once closed it isn't changed (D-56).</summary>
+    [Fact]
+    public async Task CampaignHasSystemsAndClosesForGood()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Security"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var security = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new StartReviewCampaign(security, new CampaignName("Yearly review 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { }), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NoSystems");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == ReviewCampaignErrors.NoSystems);
+        var outcome4 = await test.When(new StartReviewCampaign(security, new CampaignName("Yearly review 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given StartReviewCampaign: {outcome4.Result}");
+        var review = (Id<ReviewCampaign>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new StartReviewCampaign(security, new CampaignName("YEARLY REVIEW 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error NameTaken");
+        Assert.Equal(ReviewCampaignErrors.NameTaken, Assert.IsType<Error>(violation5).Code);
+        var outcome6 = await test.When(new CloseReviewCampaign(review), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given CloseReviewCampaign: {outcome6.Result}");
+        var outcome7 = await test.When(new ChangeReviewCampaignDue(review, new DateOnly(2027, 4, 30)), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error CampaignClosed");
+        Assert.Equal(ReviewCampaignErrors.CampaignClosed, Assert.IsType<Error>(violation7).Code);
+    }
+
+    /// <summary>A system under review is confirmed as still right, once; one not under review can't be (D-57).</summary>
+    [Fact]
+    public async Task ReviewIsConfirmedOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2027, 2, 1, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Security"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var security = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ConfirmSystemReview(shop), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NotUnderReview");
+        Assert.Equal(SoftwareSystemErrors.NotUnderReview, Assert.IsType<Error>(violation3).Code);
+        var outcome4 = await test.When(new StartReviewCampaign(security, new CampaignName("Yearly review 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given StartReviewCampaign: {outcome4.Result}");
+        var review = (Id<ReviewCampaign>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new PutSystemUnderReview(shop, review), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given PutSystemUnderReview: {outcome5.Result}");
+        test.At(new DateTimeOffset(2027, 2, 1, 9, 0, 0, TimeSpan.Zero));
+        var outcome6 = await test.When(new ConfirmSystemReview(shop), Actor.User("anna"));
+        var reviewConfirmed6 = Assert.Single(outcome6.Events.OfType<SoftwareSystem.ReviewConfirmed>());
+        Assert.Equal(new DateOnly(2027, 2, 1), reviewConfirmed6.LastReviewedOn.GetValueOrThrow());
+        var outcome7 = await test.When(new ConfirmSystemReview(shop), Actor.User("anna"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error NotUnderReview");
+        Assert.Equal(SoftwareSystemErrors.NotUnderReview, Assert.IsType<Error>(violation7).Code);
+        var outcome8 = await test.When(new PutSystemUnderReview(shop, review), Actor.User("erik"));
+        Assert.Empty(outcome8.Events);
+    }
+
+    /// <summary>"Not mine" hands the system back with a reason (D-57).</summary>
+    [Fact]
+    public async Task NotMineHandsItBack()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Security"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var security = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DeclineSystemReview(shop, new ReviewReason("Not ours")), Actor.User("anna"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NotUnderReview");
+        Assert.Equal(SoftwareSystemErrors.NotUnderReview, Assert.IsType<Error>(violation3).Code);
+        var outcome4 = await test.When(new StartReviewCampaign(security, new CampaignName("Yearly review 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given StartReviewCampaign: {outcome4.Result}");
+        var review = (Id<ReviewCampaign>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new PutSystemUnderReview(shop, review), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given PutSystemUnderReview: {outcome5.Result}");
+        var outcome6 = await test.When(new DeclineSystemReview(shop, new ReviewReason("Moved to the E-Commerce team")), Actor.User("anna"));
+        var reviewDeclined6 = Assert.Single(outcome6.Events.OfType<SoftwareSystem.ReviewDeclined>());
+        Assert.Equal("Moved to the E-Commerce team", reviewDeclined6.DeclineReason.GetValueOrThrow().Value);
+        var outcome7 = await test.When(new ConfirmSystemReview(shop), Actor.User("anna"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error NotUnderReview");
+        Assert.Equal(SoftwareSystemErrors.NotUnderReview, Assert.IsType<Error>(violation7).Code);
+    }
+
+    /// <summary>During a review, a change of protection needs says why; outside one it may (D-57).</summary>
+    [Fact]
+    public async Task ReclassifyingDuringAReviewNeedsAReason()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Security"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var security = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ClassifySystem(shop, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.VeryHigh, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"{outcome3.Result}");
+        var outcome4 = await test.When(new StartReviewCampaign(security, new CampaignName("Yearly review 2027"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given StartReviewCampaign: {outcome4.Result}");
+        var review = (Id<ReviewCampaign>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new PutSystemUnderReview(shop, review), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given PutSystemUnderReview: {outcome5.Result}");
+        var outcome6 = await test.When(new ClassifySystem(shop, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, Option.None), Actor.User("anna"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error ReasonRequired");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == SoftwareSystemErrors.ReasonRequired);
+        var outcome7 = await test.When(new ClassifySystem(shop, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, new ReviewReason("No card data since the PSP took over")), Actor.User("anna"));
+        var classified7 = Assert.Single(outcome7.Events.OfType<SoftwareSystem.Classified>());
+        Assert.Equal("No card data since the PSP took over", classified7.ClassificationReason.GetValueOrThrow().Value);
+    }
+
+    /// <summary>Closing a campaign ends the reviews still waiting in it, not those of another campaign (D-56).</summary>
+    [Fact]
+    public async Task ClosingACampaignLapsesItsWaitingReviews()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Security"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var security = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new StartReviewCampaign(security, new CampaignName("Q1"), new DateOnly(2027, 3, 31), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given StartReviewCampaign: {outcome3.Result}");
+        var first = (Id<ReviewCampaign>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new StartReviewCampaign(security, new CampaignName("Q2"), new DateOnly(2027, 6, 30), null, Option.None, new Id<SoftwareSystem>[] { shop }), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given StartReviewCampaign: {outcome4.Result}");
+        var second = (Id<ReviewCampaign>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new PutSystemUnderReview(shop, second), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given PutSystemUnderReview: {outcome5.Result}");
+        var outcome6 = await test.When(new LapseSystemReview(shop, first), Actor.User("erik"));
+        Assert.Empty(outcome6.Events);
+        var outcome7 = await test.When(new LapseSystemReview(shop, second), Actor.User("erik"));
+        var reviewLapsed7 = Assert.Single(outcome7.Events.OfType<SoftwareSystem.ReviewLapsed>());
+    }
+
+    /// <summary>A device or device group's name is unique until it is decommissioned; a decommissioned one is frozen (D-62, D-13).</summary>
+    [Fact]
+    public async Task DeviceNameIsUniqueUntilDecommissioned()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<InterfacesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("Temperature loggers, hall 3"), DeviceType.Sensor, Option.None, Option.None, new DeviceQuantity(120), Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterDevice: {outcome1.Result}");
+        var old = (Id<Device>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("temperature loggers, HALL 3"), DeviceType.Sensor, Option.None, Option.None, new DeviceQuantity(1), Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(DeviceErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+        await asked.CatchUp();
+        var outcome3 = await test.When(new DecommissionDevice(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DecommissionDevice: {outcome3.Result}");
+        var outcome4 = await test.When(new RenameDevice(old, new DeviceItemName("Old loggers")), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error DeviceDecommissioned");
+        Assert.Equal(DeviceErrors.DeviceDecommissioned, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("Temperature loggers, hall 3"), DeviceType.Sensor, Option.None, Option.None, new DeviceQuantity(140), Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"{outcome5.Result}");
+    }
+
+    /// <summary>A firmware version needs its firmware, a framework (D-62, D-4).</summary>
+    [Fact]
+    public async Task DeviceFirmwareVersionNeedsFirmware()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("PLC line 3"), DeviceType.Plc, Option.None, new MajorVersion("2"), new DeviceQuantity(6), Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.TryGetValue(out Violation? violation1), "expected the error FirmwareVersionWithoutFirmware");
+        Assert.Contains(Assert.IsType<Invalid>(violation1).Errors, error => error.Code == DeviceErrors.FirmwareVersionWithoutFirmware);
+        var outcome2 = await test.When(new RegisterFramework(new FrameworkName("SIMATIC S7-1500 firmware"), FrameworkCategory.OperatingSystem, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterFramework: {outcome2.Result}");
+        var s7 = (Id<Framework>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterDevice(Option.None, s7, Option.None, new DeviceItemName("PLC line 3"), DeviceType.Plc, Option.None, new MajorVersion("2"), new DeviceQuantity(6), Option.None), Actor.User("erik"));
+        var registered3 = Assert.Single(outcome3.Events.OfType<Device.Registered>());
+        Assert.Equal(6, registered3.Quantity.Value);
+    }
+
+    /// <summary>A group is counted; one device is a single item, more a group; the same count again records nothing (D-62).</summary>
+    [Fact]
+    public async Task DeviceGroupIsCounted()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("Badge readers"), DeviceType.BadgeReader, Option.None, Option.None, new DeviceQuantity(30), Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterDevice: {outcome1.Result}");
+        var readers = (Id<Device>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new CountDevices(readers, new DeviceQuantity(32)), Actor.User("erik"));
+        var counted2 = Assert.Single(outcome2.Events.OfType<Device.Counted>());
+        Assert.Equal(32, counted2.Quantity.Value);
+        var outcome3 = await test.When(new CountDevices(readers, new DeviceQuantity(32)), Actor.User("erik"));
+        Assert.Empty(outcome3.Events);
+    }
+
+    /// <summary>A device is placed at an open site, in an active segment and patch window, and belongs to a system not retired (D-62).</summary>
+    [Fact]
+    public async Task DeviceIsPlaced()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var muc = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Old office"), SiteKind.Office, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var old = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new CloseSite(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given CloseSite: {outcome3.Result}");
+        var outcome4 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("OT line 3"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSegment: {outcome4.Result}");
+        var ot = (Id<Segment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("Old OT"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSegment: {outcome5.Result}");
+        var oldOt = (Id<Segment>)outcome5.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome6 = await test.When(new RetireSegment(oldOt), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RetireSegment: {outcome6.Result}");
+        var outcome7 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("Old window"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome7.Result}");
+        var window = (Id<MaintenanceWindow>)outcome7.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome8 = await test.When(new RetireMaintenanceWindow(window), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"given RetireMaintenanceWindow: {outcome8.Result}");
+        var outcome9 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("Printer MUC 2.14"), DeviceType.Printer, Option.None, Option.None, new DeviceQuantity(1), Option.None), Actor.User("erik"));
+        Assert.True(outcome9.Result.IsSuccess, $"given RegisterDevice: {outcome9.Result}");
+        var printer = (Id<Device>)outcome9.Result.GetValueOrThrow().StreamId;
+        var outcome10 = await test.When(new PlaceDevice(printer, muc, new DeviceLocation("Floor 2")), Actor.User("erik"));
+        var placed10 = Assert.Single(outcome10.Events.OfType<Device.Placed>());
+        Assert.Equal("Floor 2", placed10.Location.GetValueOrThrow().Value);
+        var outcome11 = await test.When(new PlaceDevice(printer, old, Option.None), Actor.User("erik"));
+        Assert.True(outcome11.Result.TryGetValue(out Violation? violation11), "expected the error SiteClosed");
+        Assert.Equal(DeviceErrors.SiteClosed, Assert.IsType<Error>(violation11).Code);
+        var outcome12 = await test.When(new AssignDeviceSegment(printer, oldOt), Actor.User("erik"));
+        Assert.True(outcome12.Result.TryGetValue(out Violation? violation12), "expected the error SegmentRetired");
+        Assert.Equal(DeviceErrors.SegmentRetired, Assert.IsType<Error>(violation12).Code);
+        var outcome13 = await test.When(new AssignDeviceSegment(printer, ot), Actor.User("erik"));
+        Assert.True(outcome13.Result.IsSuccess, $"{outcome13.Result}");
+        var outcome14 = await test.When(new AssignDeviceWindow(printer, window), Actor.User("erik"));
+        Assert.True(outcome14.Result.TryGetValue(out Violation? violation14), "expected the error WindowRetired");
+        Assert.Equal(DeviceErrors.WindowRetired, Assert.IsType<Error>(violation14).Code);
+        var outcome15 = await test.When(new ClearDevicePlace(printer), Actor.User("erik"));
+        var placed15 = Assert.Single(outcome15.Events.OfType<Device.Placed>());
+        Assert.Equal("Floor 2", placed15.Location.GetValueOrThrow().Value);
+        var outcome16 = await test.When(new ClearDevicePlace(printer), Actor.User("erik"));
+        Assert.Empty(outcome16.Events);
+    }
+
+    /// <summary>A device belongs to a system, not a retired one (D-62).</summary>
+    [Fact]
+    public async Task DeviceNotInARetiredSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Printing"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var printing = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(Option.None, new SystemName("Old line"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var line = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireSystem(line), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireSystem: {outcome3.Result}");
+        var outcome4 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("Printer MUC 2.14"), DeviceType.Printer, Option.None, Option.None, new DeviceQuantity(1), Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterDevice: {outcome4.Result}");
+        var printer = (Id<Device>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AssignDeviceSystem(printer, line), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SystemRetired");
+        Assert.Equal(DeviceErrors.SystemRetired, Assert.IsType<Error>(violation5).Code);
+        var outcome6 = await test.When(new AssignDeviceSystem(printer, printing), Actor.User("erik"));
+        var systemAssigned6 = Assert.Single(outcome6.Events.OfType<Device.SystemAssigned>());
+        Assert.Equal(printing, systemAssigned6.System);
+        var outcome7 = await test.When(new ClearDeviceSystem(printer), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"{outcome7.Result}");
+    }
+
+    /// <summary>A device offers interfaces, each name once per device; a decommissioned device offers none, and a device is decommissioned only once its interfaces are removed (D-63).</summary>
+    [Fact]
+    public async Task DeviceOffersInterfaces()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<InterfacesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("PLC line 3"), DeviceType.Plc, Option.None, Option.None, new DeviceQuantity(6), Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterDevice: {outcome1.Result}");
+        var plc = (Id<Device>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("HMI line 3"), DeviceType.Hmi, Option.None, Option.None, new DeviceQuantity(4), Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterDevice: {outcome2.Result}");
+        var hmi = (Id<Device>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddDeviceInterface(plc, new InterfaceName("modbus"), new Protocol("Modbus/TCP"), new Port(502), Transport.Tcp, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddDeviceInterface: {outcome3.Result}");
+        var modbus = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDeviceInterface(hmi, new InterfaceName("modbus"), new Protocol("Modbus/TCP"), new Port(502), Transport.Tcp, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"{outcome4.Result}");
+        var outcome5 = await test.When(new AddDeviceInterface(plc, new InterfaceName("MODBUS"), new Protocol("Modbus/TCP"), new Port(502), Transport.Tcp, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error InterfaceNameTaken");
+        Assert.Equal(InterfaceErrors.InterfaceNameTaken, Assert.IsType<Error>(violation5).Code);
+        await asked.CatchUp();
+        var outcome6 = await test.When(new DecommissionDevice(plc), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error InterfacesOffered");
+        Assert.Equal(DeviceErrors.InterfacesOffered, Assert.IsType<Error>(violation6).Code);
+        var outcome7 = await test.When(new RemoveInterface(modbus), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given RemoveInterface: {outcome7.Result}");
+        await asked.CatchUp();
+        var outcome8 = await test.When(new DecommissionDevice(plc), Actor.User("erik"));
+        Assert.Equal(DeviceState.Decommissioned, test.Load(plc).State);
+        var outcome9 = await test.When(new AddDeviceInterface(plc, new InterfaceName("opcua"), new Protocol("OPC UA"), new Port(4840), Transport.Tcp, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome9.Result.TryGetValue(out Violation? violation9), "expected the error InterfaceOfDecommissionedDevice");
+        Assert.Equal(InterfaceErrors.InterfaceOfDecommissionedDevice, Assert.IsType<Error>(violation9).Code);
+    }
+
+    /// <summary>A component needs a device, and a device a component: a link starts or ends at either (D-63).</summary>
+    [Fact]
+    public async Task LinksStartOrEndAtADevice()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Production line 3"), Option.None, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var line = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(line, new ComponentName("scada-server"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var scada = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddInterface(scada, new InterfaceName("opcua"), new Protocol("OPC UA"), new Port(4840), Transport.Tcp, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddInterface: {outcome3.Result}");
+        var scadaAt = (Id<Interface>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("PLC line 3"), DeviceType.Plc, Option.None, Option.None, new DeviceQuantity(6), Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterDevice: {outcome4.Result}");
+        var plc = (Id<Device>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddDeviceInterface(plc, new InterfaceName("modbus"), new Protocol("Modbus/TCP"), new Port(502), Transport.Tcp, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddDeviceInterface: {outcome5.Result}");
+        var plcAt = (Id<Interface>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddLink(Option.None, scada, Option.None, plcAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        var linkAdded6 = Assert.Single(outcome6.Events.OfType<Link.LinkAdded>());
+        Assert.Equal(plc, linkAdded6.TargetDevice);
+        var outcome7 = await test.When(new AddLink(Option.None, Option.None, plc, scadaAt, LinkKind.Writes, Option.None, null), Actor.User("erik"));
+        var linkAdded7 = Assert.Single(outcome7.Events.OfType<Link.LinkAdded>());
+        Assert.Equal(scada, linkAdded7.TargetComponent);
+        var outcome8 = await test.When(new AddLink(Option.None, Option.None, plc, scadaAt, LinkKind.Writes, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error LinkState.NotAllowed");
+        Assert.Equal("LinkState.NotAllowed", Assert.IsType<Error>(violation8).Code);
+    }
+
+    /// <summary>A link has exactly one source, a component or a device, and no device needs itself (D-63).</summary>
+    [Fact]
+    public async Task LinkHasOneSource()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Production line 3"), Option.None, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var line = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(line, new ComponentName("scada-server"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var scada = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterDevice(Option.None, Option.None, Option.None, new DeviceItemName("PLC line 3"), DeviceType.Plc, Option.None, Option.None, new DeviceQuantity(6), Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterDevice: {outcome3.Result}");
+        var plc = (Id<Device>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDeviceInterface(plc, new InterfaceName("modbus"), new Protocol("Modbus/TCP"), new Port(502), Transport.Tcp, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDeviceInterface: {outcome4.Result}");
+        var plcAt = (Id<Interface>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddLink(Option.None, scada, plc, plcAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error OneSource");
+        Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == LinkErrors.OneSource);
+        var outcome6 = await test.When(new AddLink(Option.None, Option.None, Option.None, plcAt, LinkKind.Reads, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error OneSource");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == LinkErrors.OneSource);
+        var outcome7 = await test.When(new AddLink(Option.None, Option.None, plc, plcAt, LinkKind.Calls, Option.None, null), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error SelfLink");
+        Assert.Equal(LinkErrors.SelfLink, Assert.IsType<Error>(violation7).Code);
     }
 }

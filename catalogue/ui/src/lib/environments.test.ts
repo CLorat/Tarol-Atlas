@@ -12,6 +12,7 @@ const on = (c: ReturnType<typeof component>, h: string): ReturnType<typeof compo
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [],
     systems: [
         system('crm', 'CRM'),
@@ -38,6 +39,7 @@ const snapshot: Snapshot = {
     hosts: [host('db-01', null), host('test-01', null), host('idle-01', null)],
     identityProviders: [],
     maintenanceWindows: [],
+    notes: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],

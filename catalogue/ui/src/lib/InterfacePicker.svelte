@@ -1,7 +1,7 @@
 <!--
   @component
   A link's `interface` in the model's forms (AddLink, ChangeLink, RemoveLink): a choice of the active interfaces, each
-  named with its component and what it offers (`ERP/erp-db:sql · Oracle Net 1521/TCP`). ScreenApp's default picker names
+  named with its component (or device, D-63) and what it offers (`ERP/erp-db:sql · Oracle Net 1521/TCP`). ScreenApp's default picker names
   a row by one column of its list, the bare name (`https`), which a person can't tell apart (Tarol-Svelte 11,
   docs/upstream-suggestions.md). AddLink takes its target from the interface (the model), so there is nothing else to set.
 -->
@@ -27,7 +27,7 @@
             .filter((i) => i.state === 'Active')
             .map((i) => ({
                 value: i.id,
-                label: `${i.systemName ?? ''}/${i.componentName ?? ''}:${i.name} · ${offers(i)}`,
+                label: `${i.device ? (i.deviceName ?? '') : `${i.systemName ?? ''}/${i.componentName ?? ''}`}:${i.name} · ${offers(i)}`,
             }))
             .sort((a, b) => a.label.localeCompare(b.label, 'en')),
     );

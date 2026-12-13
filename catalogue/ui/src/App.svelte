@@ -19,15 +19,23 @@
     import LandscapeList from './lib/LandscapeList.svelte';
     import { roadmapList, type RoadmapRow } from './lib/roadmap';
     import RoadmapTimeline from './lib/RoadmapTimeline.svelte';
+    import ActivityPage from './lib/ActivityPage.svelte';
+    import CampaignDetail from './lib/CampaignDetail.svelte';
+    import { reviewDueList } from './lib/reviews';
+    import ScopeSystems from './lib/ScopeSystems.svelte';
     import NavIcon from './lib/NavIcon.svelte';
     import OpenQuestions from './lib/OpenQuestions.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
+    import MyLandscape from './lib/MyLandscape.svelte';
     import { partLabel } from './lib/subsystems';
     import TeamCard from './lib/TeamCard.svelte';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
+    import ItemAside from './lib/items/ItemAside.svelte';
+    import { pinnedNotes } from './lib/notes';
+    import { may } from './lib/tarol/access';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
@@ -40,15 +48,21 @@
     const lists = definitions(t, today, new Date());
     // the roadmap (E-7, D-54): its own list, the timeline above it shows the same rows
     const roadmap = roadmapList(t, today);
+    // when each system's next review is due (E-11, D-57)
+    const reviewDue = reviewDueList(t, today);
     // values on the generated pages as the catalogue's lists and CSV write them (S-13): English, dates as
     // yyyy-mm-dd (en-CA writes them so, and numbers as en does), times on a 24-hour clock
     const locale = 'en-CA';
     const notation = { dateTime: { dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' } } as const;
     // the caller's roles decide which screens and commands are offered (the server decides what is allowed)
-    const me = query<{ roles: string[] }>(() => requests.tarolMe());
+    // who is signed in (the development sign-in, or the identity provider's claims): roles and, for My landscape, the subject
+    const me = query<{ roles: string[]; subject?: string; name?: string; email?: string }>(() => requests.tarolMe());
     const roles = $derived(me.value?.roles ?? []);
     let route = $state(location.hash);
-    const current = $derived(route === '' || route === '#/' ? '#/map' : route);
+    const current = $derived(route === '' || route === '#/' ? '#/me' : route);
+    const signedIn = $derived(
+        me.value?.subject ? { subject: me.value.subject, name: me.value.name, mail: me.value.email } : undefined,
+    );
 
     // global search (D-54): a hit opens its aggregate's page, as the model's manifest maps its type
     function open(hit: SearchHit): void {
@@ -61,6 +75,8 @@
     let navClosed = $state(false);
 
     let snapshot = $state.raw<Snapshot | null>(null);
+    // the pinned notes by item (D-47), for the details' asides
+    const pinned = $derived(snapshot ? pinnedNotes(snapshot) : new Map<string, never[]>());
     let loading = $state(false);
     let failure = $state<string | null>(null);
 
@@ -234,6 +250,19 @@
         above={roadmapTimeline}
     />{/snippet}
 {#snippet roadmapPage()}{@render list(roadmapList_)}{/snippet}
+{#snippet reviewDueList_(s: Snapshot)}<LandscapeList definition={reviewDue} snapshot={s} file="review-due" />{/snippet}
+{#snippet reviewDuePage()}{@render list(reviewDueList_)}{/snippet}
+<!-- who changed what (E-14, D-58) -->
+{#snippet activityPage_(s: Snapshot)}<ActivityPage snapshot={s} {t} />{/snippet}
+{#snippet activityPage()}{@render ready(activityPage_)}{/snippet}
+{#snippet campaign(params: Readonly<Record<string, string>>)}
+    {#snippet page(s: Snapshot)}<CampaignDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
+    {@render ready(page)}
+{/snippet}
+<!-- a review campaign's systems: the live systems its scope picks (D-56) -->
+{#snippet scopeSystems(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <ScopeSystems {form} {path} {label} {snapshot} {t} />
+{/snippet}
 {#snippet exposedList(s: Snapshot)}<LandscapeList definition={lists.exposed} snapshot={s} file="exposed" />{/snippet}
 {#snippet exposed()}{@render list(exposedList)}{/snippet}
 {#snippet openingList(s: Snapshot)}<LandscapeList
@@ -261,6 +290,17 @@
     />{/snippet}
 {#snippet patchCalendar()}{@render list(patchCalendarList)}{/snippet}
 <!-- the map and the network view in a chunk of their own, loaded when the map opens (the main chunk stays under 500 kB) -->
+<!-- My landscape (D-45): the start page, for the person signed in or the one in the URL -->
+{#snippet mePage(params: Readonly<Record<string, string>>)}
+    {#snippet page(s: Snapshot)}<MyLandscape
+            snapshot={s}
+            {t}
+            me={signedIn}
+            person={params['person']}
+            {today}
+        />{/snippet}
+    {@render ready(page)}
+{/snippet}
 {#snippet mapPage(s: Snapshot)}
     {#await import('./lib/map/MapPage.svelte') then { default: MapPage }}<MapPage snapshot={s} {t} {lists} />{/await}
 {/snippet}
@@ -274,10 +314,22 @@
         />{/await}
 {/snippet}
 {#snippet impact()}{@render ready(impactPage)}{/snippet}
-<!-- "What is affected?" beside the generated details of what can be a start (D-46) -->
-{#snippet affected(kind: string, view: Readonly<Record<string, unknown>>)}
-    <p class="affected-link"><ImpactLink starts={[{ kind, id: String(view['id']) }]} /></p>
+<!-- importing a spreadsheet (D-70): in a chunk of its own, opened rarely -->
+{#snippet importPage(s: Snapshot)}
+    {#await import('./lib/import/ImportPage.svelte') then { default: ImportPage }}<ImportPage
+            snapshot={s}
+            {t}
+            canEdit={roles.includes('editor')}
+        />{/await}
 {/snippet}
+{#snippet importScreen()}{@render ready(importPage)}{/snippet}
+<!-- "What is affected?" beside the generated details of what can be a start (D-46) -->
+{#snippet affected(kind: string | undefined, view: Readonly<Record<string, unknown>>)}
+    <ItemAside {view} {kind} notes={pinned.get(String(view['id'])) ?? []} canEdit={may('pinNote', roles)} />
+{/snippet}
+{#snippet vendorAside(v: Readonly<Record<string, unknown>>)}{@render affected(undefined, v)}{/snippet}
+{#snippet accountAside(v: Readonly<Record<string, unknown>>)}{@render affected(undefined, v)}{/snippet}
+{#snippet certificateAside(v: Readonly<Record<string, unknown>>)}{@render affected(undefined, v)}{/snippet}
 {#snippet hostAside(v: Readonly<Record<string, unknown>>)}{@render affected('host', v)}{/snippet}
 {#snippet componentAside(v: Readonly<Record<string, unknown>>)}{@render affected('component', v)}{/snippet}
 {#snippet siteAside(v: Readonly<Record<string, unknown>>)}{@render affected('site', v)}{/snippet}
@@ -290,7 +342,7 @@
     )}{/snippet}
 {#snippet patchWindowAside(v: Readonly<Record<string, unknown>>)}{@render affected('patchWindow', v)}{/snippet}
 {#snippet networkDeviceAside(v: Readonly<Record<string, unknown>>)}{@render affected('networkDevice', v)}{/snippet}
-<!-- a framework: one link per major -->
+<!-- a framework: one link per major, then its notes -->
 {#snippet frameworkAside(v: Readonly<Record<string, unknown>>)}
     <ul class="affected-link">
         {#each (v['majors'] as { version: string }[] | undefined) ?? [] as m (m.version)}
@@ -302,12 +354,13 @@
             </li>
         {/each}
     </ul>
+    {@render affected(undefined, v)}
 {/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
     <!-- a system's page in a chunk of its own, like the map: the main chunk stays under 500 kB -->
     {#snippet page(s: Snapshot)}
         {#await import('./lib/SystemDetail.svelte') then { default: SystemDetail }}
-            <SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />
+            <SystemDetail id={params['id'] ?? ''} snapshot={s} {t} canEdit={may('pinNote', roles)} />
         {/await}
     {/snippet}
     {@render ready(page)}
@@ -402,6 +455,7 @@
 {#snippet entry(
     to: string,
     icon:
+        | 'me'
         | 'map'
         | 'due'
         | 'questions'
@@ -411,7 +465,10 @@
         | 'impact'
         | 'calendar'
         | 'retention'
-        | 'roadmap',
+        | 'roadmap'
+        | 'reviewDue'
+        | 'import'
+        | 'activity',
     label: string,
 )}
     <li>
@@ -423,7 +480,18 @@
         </a>
     </li>
 {/snippet}
-{#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{/snippet}
+<!-- the roadmap and when reviews are due (E-7, E-11) join the Planning group after the model's reviews -->
+{#snippet planningNav()}{@render entry('/roadmap', 'roadmap', roadmap.title)}{@render entry(
+        '/review-due',
+        'reviewDue',
+        reviewDue.title,
+    )}{/snippet}
+{#snippet reviewsIcon()}<NavIcon name="ReviewsScreen" />{/snippet}
+{#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{@render entry(
+        '/import',
+        'import',
+        t('app.import'),
+    )}{/snippet}
 <!-- the app's exposed interfaces (D-27) join the Network group after the model's screens -->
 {#snippet networkNav()}{@render entry('/exposed', 'exposed', lists.exposed.title)}{@render entry(
         '/openings',
@@ -437,7 +505,11 @@
         lists.patchCalendar.title,
     )}{/snippet}
 <!-- retention per system and category (D-37) joins the Compliance group after the model's regimes -->
-{#snippet complianceNav()}{@render entry('/retention', 'retention', lists.retention.title)}{/snippet}
+{#snippet complianceNav()}{@render entry('/retention', 'retention', lists.retention.title)}{@render entry(
+        '/activity',
+        'activity',
+        t('activity.title'),
+    )}{/snippet}
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
 {#snippet subsystemsIcon()}<NavIcon name="SubsystemsScreen" />{/snippet}
@@ -450,6 +522,7 @@
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
+{#snippet devicesIcon()}<NavIcon name="DevicesScreen" />{/snippet}
 {#snippet networkDevicesIcon()}<NavIcon name="NetworkDevicesScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
 {#snippet wirelessIcon()}<NavIcon name="WirelessNetworksScreen" />{/snippet}
@@ -469,10 +542,15 @@
     bind:navClosed
     title={t('app.title')}
     navLabel={t('app.nav')}
-    home="/map"
+    home="/me"
     routes={{
+        '/me': mePage,
+        '/me/:person': mePage,
         '/map': map,
         '/roadmap': roadmapPage,
+        '/review-due': reviewDuePage,
+        '/reviews/:id': campaign,
+        '/activity': activityPage,
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,
@@ -484,6 +562,7 @@
         '/patch-calendar': patchCalendar,
         '/systems/:id': system,
         '/impact': impact,
+        '/import': importScreen,
     }}
     pages={{
         systems,
@@ -520,6 +599,9 @@
         maintenanceWindowDetails: patchWindowAside,
         networkDeviceDetails: networkDeviceAside,
         frameworkDetails: frameworkAside,
+        vendorDetails: vendorAside,
+        accountDetails: accountAside,
+        certificateDetails: certificateAside,
     }}
     inputs={{
         interface: interfacePicker,
@@ -529,6 +611,7 @@
         segment: segmentPicker,
         managementSegment: segmentPicker,
         patchWindow: patchWindowPicker,
+        systems: scopeSystems,
         subsystem: subsystemPicker,
     }}
     values={{ team: teamValue }}
@@ -538,6 +621,7 @@
         Operations: operationsNav,
         Network: networkNav,
         Compliance: complianceNav,
+        Planning: planningNav,
     }}
     icons={{
         SystemsScreen: systemsIcon,
@@ -552,6 +636,7 @@
         SitesScreen: sitesIcon,
         SiteConnectionsScreen: siteConnectionsIcon,
         SegmentsScreen: segmentsIcon,
+        DevicesScreen: devicesIcon,
         NetworkDevicesScreen: networkDevicesIcon,
         ClientNetworksScreen: clientNetworksIcon,
         WirelessNetworksScreen: wirelessIcon,
@@ -560,15 +645,16 @@
         PeopleScreen: peopleIcon,
         SignInsScreen: signInsIcon,
         RegimesScreen: regimesIcon,
+        ReviewsScreen: reviewsIcon,
     }}
 >
     {#snippet nav()}
+        {@render entry('/me', 'me', t('me.title'))}
         {@render entry('/map', 'map', t('app.map'))}
         <!-- what comes due (D-51), right under the map: the owners' to-do list -->
         {@render entry('/due', 'due', lists.due.title)}
         <!-- what the landscape doesn't say yet (D-52) -->
         {@render entry('/questions', 'questions', lists.questions.title)}
-        {@render entry('/roadmap', 'roadmap', roadmap.title)}
     {/snippet}
     {#snippet actions()}
         <SearchBox

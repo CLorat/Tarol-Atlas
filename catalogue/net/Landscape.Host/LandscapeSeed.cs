@@ -11,8 +11,8 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: people and teams, vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives, sign-ins and subsystems, components with their subsystems, interfaces, hosts and frameworks, certificates and where they
-/// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
+/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives, typed links, sign-ins and subsystems, components with their subsystems, interfaces, typed links, hosts and frameworks, certificates and where they
+/// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, devices with their interfaces (D-62, D-63), then the links, each at an interface of its target (a component's or a device's). Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
 public static class LandscapeSeed
@@ -308,7 +308,7 @@ public static class LandscapeSeed
             if (s.TryGetProperty("documentation", out var docs))
             {
                 foreach (var d in docs.EnumerateArray())
-                    await Change(new LinkSystemDocumentation(system, d.GetProperty("title").GetString()!, V(Url.Create(d.GetProperty("url").GetString()!))), name);
+                    await Change(new LinkSystemDocumentation(system, LinkTargetOf(d), d.GetProperty("title").GetString()!, V(Url.Create(d.GetProperty("url").GetString()!))), name);
             }
             // how its users sign in (D-31), while it is planned: a retired system gets no new sign-ins
             if (s.TryGetProperty("sign-ins", out var signIns))
@@ -339,6 +339,11 @@ public static class LandscapeSeed
                 var component = (Id<Component>)await Create(new AddComponent(system, V(ComponentName.Create(cname)),
                     Enum.Parse<ComponentKind>(c.GetProperty("kind").GetString()!), Text(c, "description", v => V(Description.Create(v)))), where);
                 components[where] = component;
+                if (c.TryGetProperty("documentation", out var links))
+                {
+                    foreach (var d in links.EnumerateArray())
+                        await Change(new LinkComponentDocumentation(component, LinkTargetOf(d), d.GetProperty("title").GetString()!, V(Url.Create(d.GetProperty("url").GetString()!))), where);
+                }
                 if (Day(c, "decommission-on") is { } componentEnds) await Change(new PlanComponentDecommission(component, componentEnds), where);
                 if (c.TryGetProperty("subsystem", out var part))
                 {
@@ -444,6 +449,32 @@ public static class LandscapeSeed
             }
         }
 
+        // review campaigns (D-56) after the lifecycle: a campaign covers the live systems of its scope; the seed puts them under
+        // review itself (the outbox worker runs the same reaction later, and skips a system already in the campaign) and
+        // records the answers the file gives
+        if (root.TryGetProperty("review-campaigns", out var campaigns))
+        {
+            foreach (var x in campaigns.EnumerateArray())
+            {
+                var name = x.GetProperty("name").GetString()!;
+                var environment = x.TryGetProperty("scope-environment", out var env) ? env.GetString() : null;
+                var inScope = lifecycles
+                    .Where(l => l.State == "Live")
+                    .Where(l => environment is not { } e || string.Equals(l.Item.GetProperty("environment").GetString()?.Replace("-", "", StringComparison.Ordinal), e, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                var campaign = (Id<ReviewCampaign>)await Create(new StartReviewCampaign(Name: V(CampaignName.Create(name)),
+                    Team: TeamOf(x.GetProperty("team").GetString()!, name), Due: Day(x, "due")!.Value,
+                    ScopeEnvironment: Enumerated<EnvironmentKind>(x, "scope-environment"), ScopeTeam: Option.None,
+                    Systems: [.. inScope.Select(l => l.System)]), name);
+                foreach (var l in inScope) await Change(new PutSystemUnderReview(l.System, campaign), $"{name}: {l.Name}");
+                foreach (var confirmed in Strings(x, "confirmed", v => v))
+                    await Change(new ConfirmSystemReview(systems[confirmed]), $"{name}: {confirmed}");
+                if (x.TryGetProperty("not-mine", out var declined))
+                    foreach (var d in declined.EnumerateObject())
+                        await Change(new DeclineSystemReview(systems[d.Name], V(ReviewReason.Create(d.Value.GetString()!))), $"{name}: {d.Name}");
+            }
+        }
+
         // client networks (D-26) last: they name the segments and systems they reach
         foreach (var x in root.GetProperty("client-networks").EnumerateArray())
         {
@@ -490,16 +521,75 @@ public static class LandscapeSeed
                 foreach (var projection in projections.All) await projection.CatchUp(cancellationToken);
         }
 
-        foreach (var (source, n, where) in needs)
+        // devices (D-62) after the systems they belong to, with their interfaces (D-63) beside the components'; a device's
+        // interface is named "<device>:<interface>"
+        var deviceNeeds = new List<(Id<Device> Source, JsonElement Need, string Where)>();
+        foreach (var x in root.GetProperty("devices").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var firmware = Text(x, "firmware", v => FrameworkMajor(v, name));
+            var device = (Id<Device>)await Create(new RegisterDevice(Vendor: Text(x, "vendor", v => VendorOf(v, name)), Firmware: firmware.Map(f => f.Framework),
+                Name: V(DeviceItemName.Create(name)), Kind: Enum.Parse<DeviceType>(x.GetProperty("kind").GetString()!), Model: Text(x, "model", v => V(DeviceModel.Create(v))),
+                FirmwareVersion: firmware.Map(f => f.Major), Quantity: V(DeviceQuantity.Create(x.GetProperty("quantity").GetInt32())),
+                Team: Text(x, "team", t => TeamOf(t, name)), Description: Text(x, "description", v => V(Description.Create(v)))), name);
+            if (x.TryGetProperty("system", out var system))
+                await Change(new AssignDeviceSystem(device, systems.TryGetValue(system.GetString()!, out var s) ? s : throw new InvalidOperationException($"{name}: unknown system {system.GetString()}")), name);
+            if (x.TryGetProperty("site", out var site))
+                await Change(new PlaceDevice(device, SiteOf(site.GetString()!, name), Text(x, "location", v => V(DeviceLocation.Create(v)))), name);
+            if (x.TryGetProperty("segment", out var segment)) await Change(new AssignDeviceSegment(device, SegmentNamed(segment.GetString()!, name)), name);
+            if (x.TryGetProperty("patch-window", out var window))
+            {
+                if (!windows.TryGetValue(window.GetString()!, out var w)) throw new InvalidOperationException($"{name}: unknown patch window {window.GetString()}");
+                await Change(new AssignDeviceWindow(device, w), name);
+            }
+            if (x.TryGetProperty("interfaces", out var offered))
+            {
+                foreach (var i in offered.EnumerateArray())
+                {
+                    var iname = i.GetProperty("name").GetString()!;
+                    interfaces[$"{name}:{iname}"] = (Id<Interface>)await Create(new AddDeviceInterface(device, V(InterfaceName.Create(iname)),
+                        V(Protocol.Create(i.GetProperty("protocol").GetString()!)),
+                        i.TryGetProperty("port", out var port) ? V(Port.Create(port.GetInt32())) : Option.None,
+                        Enumerated<Transport>(i, "transport"), Text(i, "description", v => V(Description.Create(v))),
+                        Enumerated<Exposure>(i, "exposure")), $"{name}:{iname}");
+                }
+            }
+            if (x.TryGetProperty("needs", out var list))
+                foreach (var n in list.EnumerateArray()) deviceNeeds.Add((device, n, name));
+        }
+
+        foreach (var (source, n, where) in needs) await AddNeed(source, Option.None, n, where);
+        foreach (var (source, n, where) in deviceNeeds) await AddNeed(Option.None, source, n, where);
+
+        async Task AddNeed(Option<Id<Component>> sourceComponent, Option<Id<Device>> sourceDevice, JsonElement n, string where)
         {
             // the interface names the target: the seed's "target" says whose interface it is
             var target = n.GetProperty("target").GetString()!;
             var at = $"{target}:{n.GetProperty("interface").GetString()}";
             if (!interfaces.TryGetValue(at, out var point)) throw new InvalidOperationException($"{where}: unknown interface {at}");
-            await Change(new AddLink(Source: source, Interface: point, Kind: Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
+            await Change(new AddLink(SourceComponent: sourceComponent, SourceDevice: sourceDevice, Interface: point, Kind: Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
                 Purpose: Text(n, "purpose", v => V(Purpose.Create(v))), Authentication: Enumerated<Authentication>(n, "authentication"),
                 Account: Text(n, "account", v => accounts.TryGetValue(v, out var account) ? account : throw new InvalidOperationException($"{where}: unknown account {v}"))),
                 $"{where} -> {at}");
+        }
+
+        // notes (D-47) last: they name any item, as "system:Webshop", "component:ERP/erp-db", "host:arch-fra1-01"
+        if (root.TryGetProperty("notes", out var notes))
+        {
+            foreach (var n in notes.EnumerateArray())
+            {
+                var about = n.GetProperty("about").GetString()!;
+                var cut = about.IndexOf(':', StringComparison.Ordinal);
+                var (kind, key) = (about[..cut], about[(cut + 1)..]);
+                Guid id = kind switch
+                {
+                    "system" when systems.TryGetValue(key, out var x) => x.Value,
+                    "component" when components.TryGetValue(key, out var x) => x.Value,
+                    "host" when hosts.TryGetValue(key, out var x) => x.Value,
+                    _ => throw new InvalidOperationException($"note: unknown item {about}"),
+                };
+                await Create(new PinNote(id, V(NoteText.Create(n.GetProperty("text").GetString()!))), $"note on {about}");
+            }
         }
     }
 
@@ -542,6 +632,10 @@ public static class LandscapeSeed
             "1w" => RecoveryObjective.Week1,
             var other => throw new InvalidOperationException($"seed: recovery objective '{other}' is not 15min, 1h, 4h, 8h, 1d, 3d or 1w"),
         };
+
+    // a link's target (D-47): Runbook, Monitoring, Logs, Tickets, Repository, Documentation, Other; missing: Documentation
+    private static LinkTarget LinkTargetOf(JsonElement link)
+        => Enumerated<LinkTarget>(link, "kind") ?? LinkTarget.Documentation;
 
     // an enum by its name, case ignored ("tcp", "ServiceAccount")
     private static T? Enumerated<T>(JsonElement e, string name) where T : struct, Enum

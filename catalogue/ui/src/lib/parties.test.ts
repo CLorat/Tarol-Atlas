@@ -7,6 +7,7 @@ const today = '2026-12-05';
 const base: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [],
     systems: [
         { ...system('shop', 'Webshop'), confidentiality: 'High' },
@@ -36,6 +37,7 @@ const base: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    notes: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],

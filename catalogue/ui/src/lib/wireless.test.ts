@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { component, device, host, hostId, identityProvider, segment, site, system, vendor, wireless } from './fixture';
+import {
+    component,
+    device,
+    emptySnapshot,
+    host,
+    hostId,
+    identityProvider,
+    segment,
+    site,
+    system,
+    vendor,
+    wireless,
+} from './fixture';
 import type { Snapshot } from './landscape';
 import { wirelessRows } from './wireless';
 
 const on = (c: ReturnType<typeof component>, h: string): ReturnType<typeof component> => ({ ...c, host: hostId(h) });
 // the ERP is very high on confidentiality; the warehouse is normal
 const s: Snapshot = {
+    ...emptySnapshot,
     systems: [{ ...system('erp', 'ERP'), confidentiality: 'VeryHigh' }, system('wms', 'Warehouse')],
     components: [
         on(component('erp-db', 'erp', 'Database'), 'db-01'),
@@ -53,6 +66,7 @@ const s: Snapshot = {
     retentions: [],
     teams: [],
     people: [],
+    notes: [],
     subsystems: [],
 };
 

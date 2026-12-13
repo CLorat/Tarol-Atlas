@@ -30,6 +30,11 @@
     import SavedViews from './SavedViews.svelte';
     import TeamCard from './TeamCard.svelte';
     import ImpactLink from './impact/ImpactLink.svelte';
+    import { pinnedNotes } from './notes';
+    import type { TableColumn } from './table';
+
+    // the notes column's key; no list has a column of that name
+    const noteKey = 'pinnedNote';
     import { readState, writeState, type ListState } from './url-state';
 
     interface Props {
@@ -45,17 +50,24 @@
     const { definition, snapshot, file, above }: Props = $props();
     const ctx = getScreenContext();
     const t = getMessages();
-    const { title, columns, sort: initialSort, rowKey } = $derived(definition);
+    const { title, sort: initialSort, rowKey } = $derived(definition);
     // a list with bulk commands can select rows (D-53): "Select rows" puts a checkbox in its first column's cells; the
     // columns and the CSV stay as they are, and the list reads as before until someone selects
     let selecting = $state(false);
-    const selectKey = $derived(definition.bulk && selecting ? columns[0]?.key : undefined);
     // every filter takes several values (ADR-005 §4 item 1): OR within a filter, AND across
     const filters = $derived(definition.filters.map((f) => ({ ...f, multiple: true })));
     const tabs = $derived(
         ctx.app.screens.flatMap((s) => s.reads).find((r) => r.request === definition.read)?.tabs ?? [],
     );
     const rows = $derived(definition.rows(snapshot));
+    // the notes pinned to a row's item (D-47): the last column, a pin on screen, the texts in the CSV
+    const notes = $derived(pinnedNotes(snapshot));
+    const noteText = (row: T): string => (notes.get(rowKey(row)) ?? []).map((n) => n.text).join(' · ');
+    const columns = $derived.by((): TableColumn<T>[] =>
+        rows.some((r) => notes.has(rowKey(r)))
+            ? [...definition.columns, { key: noteKey, header: t('notes.column'), text: noteText, sortBy: noteText }]
+            : [...definition.columns],
+    );
     // the query bar's filters: their values are the rows' (by their text), as the chips offer them
     const queryFilters = $derived(filters.map((f) => ({ ...f, choices: filterChoices(rows, f) })));
     // an example of a filter term in the placeholder: the first filter with its first value (`system:erp`)
@@ -72,6 +84,7 @@
     // undefined until a header is clicked: the list starts at its default sort
     let sort = $state<string | undefined>(start.sort);
     let direction = $state<SortDirection | undefined>(start.direction);
+    const selectKey = $derived(definition.bulk && selecting ? columns[0]?.key : undefined);
     const byKey = $derived(new Map(columns.map((c) => [c.key, c])));
     const sortKey = $derived(sort ?? initialSort);
     const sortDirection = $derived(direction ?? byKey.get(initialSort)?.sortFirst ?? 'ascending');
@@ -174,36 +187,41 @@
     {query}
 >
     {#snippet cell(row: T, column: Column)}
-        {@const c = byKey.get(column.key)}
-        {#if selectKey !== undefined && column.key === selectKey}
-            <input
-                type="checkbox"
-                aria-label={t('bulk.selectRow', { item: rowName(row) })}
-                checked={selected.has(rowKey(row))}
-                onchange={(e) => {
-                    toggle(row, e.currentTarget.checked);
-                }}
-            />
-        {/if}
-        {@const fix = definition.fix?.column === column.key ? definition.fix.of(row) : undefined}
-        {#if fix}
-            <RowFix fix={fix.fix} label={fix.label} item={fix.item} />
-        {:else if c}
-            {@const tone = c.tone?.(row)}
-            {#if tone}<span class="tone tone-{tone}" aria-hidden="true"></span>{/if}
-            {@const href = c.href?.(row)}
-            {@const team = c.team?.(row)}
-            {#if team}
-                <TeamCard {team} {snapshot} {t} fallback={c.text(row)} />
-            {:else if href}
-                <a class:wrap={c.wrap} {href}>{c.text(row)}</a>
-            {:else}
-                <span class:wrap={c.wrap}>{c.text(row)}</span>
+        {#if column.key === noteKey}
+            {@const text = noteText(row)}
+            {#if text}<span class="pin" role="img" aria-label={t('notes.pinned', { text })} title={text}>📌</span>{/if}
+        {:else}
+            {@const c = byKey.get(column.key)}
+            {#if selectKey !== undefined && column.key === selectKey}
+                <input
+                    type="checkbox"
+                    aria-label={t('bulk.selectRow', { item: rowName(row) })}
+                    checked={selected.has(rowKey(row))}
+                    onchange={(e) => {
+                        toggle(row, e.currentTarget.checked);
+                    }}
+                />
             {/if}
-            <!-- a change in place (D-53): the command that sets this value, the model's form for this row -->
-            {@const edit = c.edit?.(row)}
-            {#if edit}
-                <RowFix fix={edit} label={commandLabel(edit.command)} item={rowName(row)} compact />
+            {@const fix = definition.fix?.column === column.key ? definition.fix.of(row) : undefined}
+            {#if fix}
+                <RowFix fix={fix.fix} label={fix.label} item={fix.item} />
+            {:else if c}
+                {@const tone = c.tone?.(row)}
+                {#if tone}<span class="tone tone-{tone}" aria-hidden="true"></span>{/if}
+                {@const href = c.href?.(row)}
+                {@const team = c.team?.(row)}
+                {#if team}
+                    <TeamCard {team} {snapshot} {t} fallback={c.text(row)} />
+                {:else if href}
+                    <a class:wrap={c.wrap} {href}>{c.text(row)}</a>
+                {:else}
+                    <span class:wrap={c.wrap}>{c.text(row)}</span>
+                {/if}
+                <!-- a change in place (D-53): the command that sets this value, the model's form for this row -->
+                {@const edit = c.edit?.(row)}
+                {#if edit}
+                    <RowFix fix={edit} label={commandLabel(edit.command)} item={rowName(row)} compact />
+                {/if}
             {/if}
         {/if}
     {/snippet}
@@ -246,6 +264,9 @@
     }
     .wrap {
         white-space: normal;
+    }
+    .pin {
+        margin-inline-end: var(--t-space-1);
     }
     .tone {
         display: inline-block;

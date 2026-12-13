@@ -24,6 +24,7 @@ import type {
     LinksRow,
     MaintenanceWindowsRow,
     NetworkDevicesRow,
+    NotesRow,
     PeopleRow,
     ProtectionNeed,
     RecoveryObjective,
@@ -37,6 +38,7 @@ import type {
     SubsystemsRow,
     SystemsRow,
     TeamsRow,
+    ReviewCampaignsRow,
     VendorsRow,
 } from './api';
 
@@ -66,6 +68,8 @@ export interface Snapshot {
     readonly signIns: readonly SignInsRow[];
     /** The patch windows hosts are patched in (D-32). */
     readonly maintenanceWindows: readonly MaintenanceWindowsRow[];
+    /** Notes pinned to items, pinned and unpinned (D-47). */
+    readonly notes: readonly NotesRow[];
     /** The compliance regimes systems fall under (D-36). */
     readonly regimes: readonly RegimesRow[];
     /** How long each system keeps each category of its data (D-37); cleared ones too, by their state. */
@@ -79,6 +83,8 @@ export interface Snapshot {
     /** Who owns what (D-42, D-43): the teams and their people. */
     readonly teams: readonly TeamsRow[];
     readonly people: readonly PeopleRow[];
+    /** Review campaigns (D-56); a system names its latest. */
+    readonly reviewCampaigns: readonly ReviewCampaignsRow[];
     /** The bounded parts of systems (D-66); a component names at most one (D-67). */
     readonly subsystems: readonly SubsystemsRow[];
 }

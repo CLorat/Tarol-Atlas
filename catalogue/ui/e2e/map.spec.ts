@@ -19,15 +19,15 @@ const pick = (page: Page, name: string) => system(page, name).locator('text.titl
 test('map: every system a container with its active components, laid out by ELK, no findings (D-22)', async ({
     page,
 }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     const map = page.getByRole('figure', { name: 'Landscape map' });
     await expect(map.getByRole('application')).toBeVisible();
-    await expect(map.locator('g.system')).toHaveCount(12);
+    await expect(map.locator('g.system')).toHaveCount(15);
     // Legacy Intranet's components are decommissioned before it is retired (D-21): its box is empty
     await expect(system(page, 'Legacy Intranet')).toHaveAccessibleName('Legacy Intranet Retired · 0 components');
     await expect(system(page, 'Document Archive')).toHaveAccessibleName(/Sunset/);
-    await expect(page.getByText(/^12 systems, \d+ components, \d+ arrows$/)).toBeVisible();
-    const counts = (await page.getByText(/^12 systems,/).textContent()) ?? '';
+    await expect(page.getByText(/^15 systems, \d+ components, \d+ arrows$/)).toBeVisible();
+    const counts = (await page.getByText(/^15 systems,/).textContent()) ?? '';
     const [, components, arrows] = /(\d+) components, (\d+) arrows/.exec(counts) ?? [];
     await expect(map.locator('g.component')).toHaveCount(Number(components));
     await expect(map.locator('path.arrow')).toHaveCount(Number(arrows));
@@ -59,7 +59,7 @@ test('map: isolate, only its system, hide, collapse, search, colour by and SVG (
     expect(isolated).toBeGreaterThan(1);
     expect(isolated).toBeLessThan(10);
     await page.getByRole('button', { name: 'Show everything' }).click();
-    await expect(page.locator('g.system')).toHaveCount(12);
+    await expect(page.locator('g.system')).toHaveCount(15);
 
     // only its system, then hidden, then collapsed into one box
     await box(page, /^archive-share /).click();
@@ -68,10 +68,10 @@ test('map: isolate, only its system, hide, collapse, search, colour by and SVG (
     await page.getByRole('button', { name: 'Show everything' }).click();
     await pick(page, 'ERP');
     await selection.getByRole('button', { name: 'Hide its system' }).click();
-    await expect(page.locator('g.system')).toHaveCount(11);
+    await expect(page.locator('g.system')).toHaveCount(14);
     await page.getByText('Systems shown').click();
     await page.getByRole('checkbox', { name: 'ERP' }).check();
-    await expect(page.locator('g.system')).toHaveCount(12);
+    await expect(page.locator('g.system')).toHaveCount(15);
     await pick(page, 'Webshop');
     await selection.getByRole('button', { name: 'Collapse its system' }).click();
     await expect(system(page, 'Webshop').locator('text.more')).toHaveText(/^\+\d+$/);
@@ -102,9 +102,10 @@ test('map: isolate, only its system, hide, collapse, search, colour by and SVG (
 });
 
 test("the navigation: the overview first, then the model's screens in their groups", async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     // the groups in the model's navigation order (D-53)
     await expect(page.locator('.t-nav-heading')).toHaveText([
+        'Plan and review',
         'Landscape',
         'Operations',
         'Identity',
@@ -113,6 +114,12 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Parties',
         'Compliance',
     ]);
+    // the model's reviews, then the app's roadmap and review due (E-7, E-11)
+    await expect(page.getByRole('list', { name: 'Plan and review' }).getByRole('link')).toHaveText([
+        'Reviews',
+        'Roadmap',
+        'Review due',
+    ]);
     // the app's own databases and shares page joins the Landscape group after the model's screens (navGroups)
     await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([
         'Systems',
@@ -120,9 +127,12 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Components',
         'Frameworks',
         'Databases and shares',
+        // importing a spreadsheet (D-70)
+        'Import',
     ]);
     await expect(page.getByRole('list', { name: 'Operations' }).getByRole('link')).toHaveText([
         'Hosts',
+        'Devices',
         'Patch windows',
         'Accounts',
         'Certificates',
@@ -149,7 +159,7 @@ test("the navigation: the overview first, then the model's screens in their grou
 });
 
 test('detail: protection needs, connections and history of a system, no findings (D-22)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     await pick(page, 'Document Archive');
     await page.getByRole('group', { name: 'Selected box' }).getByRole('link', { name: 'Open its page' }).click();
     await expect(page.getByRole('heading', { name: 'Document Archive', level: 1 })).toBeVisible();
@@ -218,7 +228,7 @@ test('detail: protection needs, connections and history of a system, no findings
 test('what needs a component, and what it needs: from its system to the map, the URL kept (V3, ADR-005 M5)', async ({
     page,
 }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     await pick(page, 'Document Archive');
     await page.getByRole('group', { name: 'Selected box' }).getByRole('link', { name: 'Open its page' }).click();
     await page.getByRole('link', { name: 'What needs archive-share, on the map' }).click();
@@ -247,7 +257,7 @@ test('what needs a component, and what it needs: from its system to the map, the
 
     await page.getByRole('button', { name: 'Show everything' }).click();
     await expect(page).toHaveURL(/\/#\/map$/);
-    await expect(map.locator('g.system')).toHaveCount(12);
+    await expect(map.locator('g.system')).toHaveCount(15);
 });
 
 test('lists link to the detail', async ({ page }) => {
@@ -306,7 +316,7 @@ test('a link is added at an interface of its target, chosen by its component and
     await page.goto('/#/components/links');
     await page.getByRole('button', { name: 'Add link' }).click();
     const form = page.getByRole('dialog', { name: 'Add link' });
-    await form.getByRole('combobox', { name: 'Source' }).fill('shop-search');
+    await form.getByRole('combobox', { name: 'Source component' }).fill('shop-search');
     await form.getByRole('option', { name: 'shop-search', exact: true }).click();
     await form
         .getByRole('combobox', { name: 'Interface' })
@@ -441,7 +451,7 @@ test("a generated detail is headed by its view's title (D-52): a certificate by 
 });
 
 test('global search finds an item by its name and opens its page (D-54)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     const find = page.getByRole('combobox', { name: 'Find' });
     await find.fill('shop-db');
     await page.getByRole('option', { name: /^shop-db · Component/ }).click();
@@ -486,14 +496,18 @@ test('the menu closes to its icons and opens again (S-8)', async ({ page }) => {
 test('show on map: the map dims the systems no row of the list stands on (ADR-005 M2)', async ({ page }) => {
     await page.goto('/#/systems');
     await choose(page, 'Availability', 'Very high');
-    await expect(page.getByText('2 of 12')).toBeVisible();
+    await expect(page.getByText('3 of 15')).toBeVisible();
     await page.getByRole('link', { name: 'Show on map' }).click();
 
     const map = page.getByRole('figure', { name: 'Landscape map' });
-    await expect(highlight(page)).toContainText('Systems shows (2 of 12)');
+    await expect(highlight(page)).toContainText('Systems shows (3 of 15)');
     const lit = map.locator('g.system:not(.dim)');
-    await expect(lit).toHaveCount(2);
-    expect((await lit.locator('.title').allTextContents()).sort()).toEqual(['Integration Platform', 'Webshop']);
+    await expect(lit).toHaveCount(3);
+    // a long name is cut to the box's width ("Production line 3 (SCAD…")
+    const titles = (await lit.locator('.title').allTextContents()).sort();
+    expect(titles[0]).toBe('Integration Platform');
+    expect(titles[1]).toMatch(/^Production line 3/);
+    expect(titles[2]).toBe('Webshop');
 
     // the list: as many systems lit as its rows stand on (keptRows repeats ListScreen's rule)
     await page.goto('/?list=components&kind=Database&show=map#/map');
@@ -502,7 +516,7 @@ test('show on map: the map dims the systems no row of the list stands on (ADR-00
     await page.goto('/?list=components&kind=Database#/components');
     await page.locator('table[role=grid] tbody tr').first().waitFor(); // the rows, not the table before they load
     const systems = new Set(await column(page, 1));
-    expect(status).toContain(`(${systems.size} of 12)`);
+    expect(status).toContain(`(${systems.size} of 15)`);
 
     await page.goto('/?list=components&kind=Database&show=map#/map');
     await page.getByRole('button', { name: 'Show all' }).click();

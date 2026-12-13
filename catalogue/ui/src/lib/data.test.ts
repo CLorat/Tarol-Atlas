@@ -8,6 +8,7 @@ import { componentRows, suggestedConfidentiality, systemRows, type Snapshot } fr
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [],
     systems: [
         system('crm', 'CRM', 'Live', { dataClassification: 'Confidential', dataCategories: ['PersonalData'] }),
@@ -55,6 +56,7 @@ const snapshot: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    notes: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],

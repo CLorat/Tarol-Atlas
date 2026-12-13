@@ -153,6 +153,12 @@ test('the retention page and the retentions list (D-37)', async ({ page }) => {
     await audit(page, 'retentions');
 });
 
+test('the activity feed with its filters', async ({ page }) => {
+    await page.goto('/#/activity');
+    await expect(page.getByRole('list', { name: 'Changes', exact: true }).locator(':scope > li').first()).toBeVisible();
+    await audit(page, 'activity');
+});
+
 test('the roadmap with its timeline', async ({ page }) => {
     await page.goto('/#/roadmap');
     await expect(page.getByRole('region', { name: 'The roadmap by quarter' })).toBeVisible();
@@ -186,11 +192,32 @@ test('the network devices and HA groups', async ({ page }) => {
     await audit(page, 'HA groups');
 });
 
+test('a review campaign, review due and the start form', async ({ page }) => {
+    await page.goto('/#/reviews');
+    await page.getByRole('link', { name: 'Yearly review 2027', exact: true }).click();
+    await expect(page.getByRole('table', { name: 'Progress per team' })).toBeVisible();
+    await audit(page, 'campaign');
+    await page.goto('/#/review-due');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'review due');
+    await page.goto('/#/reviews');
+    await page.getByRole('button', { name: 'Start review campaign' }).click();
+    await expect(page.getByRole('dialog', { name: 'Start review campaign' })).toBeVisible();
+    await audit(page, 'start a campaign');
+});
+
 test("an owner team's contact card", async ({ page }) => {
     await page.goto('/#/systems');
     await page.getByRole('button', { name: 'How to reach Payments' }).first().click();
     await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
     await audit(page, 'contact card');
+});
+
+test('my landscape', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('Show the landscape of').selectOption({ label: 'Anna Berg' });
+    await expect(page.getByRole('heading', { name: 'My landscape: Anna Berg', level: 1 })).toBeVisible();
+    await audit(page, 'my landscape');
 });
 
 test('the Due inbox (D-51)', async ({ page }) => {
@@ -222,4 +249,15 @@ test('edit in place and bulk edit (D-53)', async ({ page }) => {
     await page.getByRole('button', { name: 'Change environment: CRM Test' }).click();
     await expect(page.getByRole('dialog', { name: 'Change environment' })).toBeVisible();
     await audit(page, 'edit in the row');
+});
+
+test('importing a spreadsheet, with its preview (D-70)', async ({ page }) => {
+    await page.goto('/#/import');
+    await page.getByLabel('CSV file').setInputFiles({
+        name: 'systems.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from('name,team,environment\nERP,Platform,\nBilling,Nobody,prod\n'),
+    });
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'import');
 });

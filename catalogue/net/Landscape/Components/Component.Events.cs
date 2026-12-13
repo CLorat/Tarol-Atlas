@@ -40,6 +40,12 @@ public partial class Component
     public sealed record HostAssigned(Option<Id<Host>> Host) : Event;
     private void On(HostAssigned e) => Host = e.Host;
 
+    public sealed record DocumentationLinked(LinkTarget Target, string Title, Url Url) : Event;
+    private void On(DocumentationLinked e) => Documentation = [.. Documentation, new DocLink(e.Target, e.Title, e.Url)];
+
+    public sealed record DocumentationUnlinked(Url Url) : Event;
+    private void On(DocumentationUnlinked e) => Documentation = [.. Documentation.Where(d => !(d.Url == e.Url))];
+
     public sealed record DecommissionPlanned(Option<DateOnly> DecommissionOn) : Event;
     private void On(DecommissionPlanned e) => DecommissionOn = e.DecommissionOn;
 
