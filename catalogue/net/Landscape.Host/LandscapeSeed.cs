@@ -292,6 +292,15 @@ public static class LandscapeSeed
                 await Change(new SetSystemContinuity(system, Text(continuity, "dr-site", v => SiteOf(v, name)),
                     Enumerated<Standby>(continuity, "standby"), Enumerated<Redundancy>(continuity, "redundancy")), name);
             }
+            // how it is operated (D-49)
+            if (s.TryGetProperty("operations", out var ops))
+            {
+                Option<Id<Team>> OpsTeam(string key) => Text(ops, key, v => TeamOf(v, name));
+                bool? Flag(string key) => ops.TryGetProperty(key, out var f) ? f.GetBoolean() : null;
+                await Change(new SetSystemOperations(system, Text(ops, "monitoring", v => V(ToolName.Create(v))),
+                    Text(ops, "monitoring-url", v => V(Url.Create(v))), Flag("logging"), Flag("siem"), OpsTeam("alerts"),
+                    Enumerated<SupportHours>(ops, "support"), OpsTeam("os-by"), OpsTeam("middleware-by"), OpsTeam("application-by")), name);
+            }
             if (s.TryGetProperty("recovery", out var recovery))
             {
                 await Change(new SetSystemRecoveryObjectives(system, Objective(recovery, "rto"), Objective(recovery, "rpo"),

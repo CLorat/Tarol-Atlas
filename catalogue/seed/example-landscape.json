@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). Typed links (`documentation`, a `kind` each) and `notes` (about `system:`, `component:` or `host:` and a name) are example data, as are the backups (`backups`, of `system:` or `component:`) and the DR sites (`continuity`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). Typed links (`documentation`, a `kind` each) and `notes` (about `system:`, `component:` or `host:` and a name) are example data, as are the backups (`backups`, of `system:` or `component:`) and the DR sites (`continuity`), and how systems are operated (`operations`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "people": [
     {"name": "Anna Berg", "mail": "anna.berg@example.com", "phone": "+49 69 1234-511", "identity-provider": "AD corp", "login": "CORP\\aberg"},
     {"name": "Jonas Weber", "mail": "jonas.weber@example.com", "phone": "+49 69 1234-512"},
@@ -148,6 +148,7 @@
   "systems": [
     {
       "name": "Webshop", "team": "Payments", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "operations": { "monitoring": "Grafana", "monitoring-url": "https://grafana.example.org/d/shop", "logging": true, "siem": true, "alerts": "Payments", "support": "AroundTheClock", "os-by": "Platform", "middleware-by": "Platform", "application-by": "Payments" },
       "continuity": { "dr-site": "Offenbach DC", "standby": "Warm", "redundancy": "ActiveActive" },
       "data": { "classification": "Confidential", "categories": ["PersonalData", "PaymentCardData"], "regimes": ["GDPR", "PCI DSS", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "PersonalData", "note": "the customer account is closed, then 30 days for returns", "basis": "GDPR Art. 6(1)(b), contract", "deletion": "Automatic" },
@@ -186,6 +187,7 @@
     },
     {
       "name": "ERP", "team": "Payments", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "environment": "production",
+      "operations": { "monitoring": "Zabbix", "monitoring-url": "https://zabbix.example.org/erp", "logging": true, "siem": true, "alerts": "Payments", "support": "Extended", "os-by": "Platform", "middleware-by": "Platform", "application-by": "Payments" },
       "continuity": { "dr-site": "Offenbach DC", "standby": "Cold", "redundancy": "ActivePassive" },
       "documentation": [
         { "kind": "Runbook", "title": "ERP runbook", "url": "https://wiki.example.org/erp/runbook" },
@@ -215,6 +217,7 @@
     },
     {
       "name": "CRM", "team": "CRM", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
+      "operations": { "logging": true, "siem": false, "alerts": "CRM", "support": "BusinessHours", "os-by": "Platform", "application-by": "CRM" },
       "continuity": { "redundancy": "NoRedundancy" },
       "documentation": [
         { "kind": "Monitoring", "title": "Grafana: CRM", "url": "https://grafana.example.org/d/crm" }
@@ -238,6 +241,7 @@
     },
     {
       "name": "Warehouse", "team": "Platform", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "environment": "production",
+      "operations": { "monitoring": "Grafana", "monitoring-url": "https://grafana.example.org/d/wms", "logging": true, "siem": false, "alerts": "Platform", "support": "Extended", "os-by": "Platform" },
       "continuity": { "redundancy": "NoRedundancy" },
       "data": { "classification": "Internal", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "sign-ins": [
@@ -260,6 +264,7 @@
     },
     {
       "name": "Integration Platform", "team": "Platform", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "operations": { "monitoring": "Grafana", "monitoring-url": "https://grafana.example.org/d/integration", "logging": true, "siem": true, "alerts": "Platform", "support": "AroundTheClock", "os-by": "Platform", "middleware-by": "Platform", "application-by": "Platform" },
       "continuity": { "dr-site": "Offenbach DC", "standby": "Warm", "redundancy": "ActivePassive" },
       "documentation": [
         { "kind": "Runbook", "title": "Broker runbook", "url": "https://wiki.example.org/integration/runbook" },
@@ -282,6 +287,7 @@
     },
     {
       "name": "Reporting", "team": "Data & Analytics", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "production",
+      "operations": { "monitoring": "Zabbix", "logging": false, "siem": false, "alerts": "Data & Analytics", "support": "BusinessHours", "application-by": "Data & Analytics" },
       "data": { "classification": "Confidential", "categories": ["FinancialData"], "regimes": [], "retention": [
         { "category": "FinancialData", "months": 24, "basis": "Two years of figures for comparison; the books stay in the ERP", "deletion": "Automatic" }
       ] },
