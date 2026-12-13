@@ -110,3 +110,37 @@ test AProcessNeedsAnActiveOwner {
   when DefineProcess { area <- area  owner <- old  name <- "Line haul"  sites <- [] } by ada
   then error ProcessOwnerDisbanded
 }
+
+test ARequirementNeedsAnActiveParty {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  given RetireInterestedParty on insurer by ada
+  when RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada
+  then error PartyNotActive
+}
+
+test APartyWithRequirementsInForceStays {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada
+  when RetireInterestedParty on insurer by ada
+  then error HasActiveRequirements
+}
+
+test APartyWithoutRequirementsInForceGoes {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada -> mfa
+  given WithdrawRequirement on mfa by ada
+  when RetireInterestedParty on insurer by ada
+  then state Retired
+}
+
+test AWithdrawnRequirementIsFrozen {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada -> mfa
+  given WithdrawRequirement on mfa by ada
+  when ChangeRequirementOwner { owner <- compliance } on mfa by ada
+  then error RequirementWithdrawn
+}

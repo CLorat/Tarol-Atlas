@@ -188,6 +188,70 @@
         }
       ]
     },
+    "Atlas/interested_party.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "PartyName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "PartyKind",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interested_party.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "PartyKind",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interested_party.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interested_party.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "PartyName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interested_party.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/issue.changed": {
       "version": 1,
       "fields": [
@@ -397,6 +461,110 @@
       ]
     },
     "Atlas/person.left": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/requirement.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "title",
+          "type": "RequirementTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "source",
+          "type": "RequirementSource",
+          "pii": false
+        },
+        {
+          "name": "reference",
+          "type": "RequirementReference?",
+          "pii": false
+        },
+        {
+          "name": "addressed",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/requirement.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/requirement.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "party",
+          "type": "InterestedParty",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "RequirementTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "source",
+          "type": "RequirementSource",
+          "pii": false
+        },
+        {
+          "name": "reference",
+          "type": "RequirementReference?",
+          "pii": false
+        },
+        {
+          "name": "addressed",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/requirement.withdrawn": {
       "version": 1,
       "fields": []
     },
@@ -699,6 +867,43 @@
         }
       ]
     },
+    "Atlas/InterestedParties": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "PartyName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "PartyKind",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "InterestedPartyState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "requirements",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Requirements by party where state != Withdrawn"
+        }
+      ]
+    },
     "Atlas/Issues": {
       "version": 1,
       "columns": [
@@ -779,6 +984,88 @@
           "name": "state",
           "type": "PersonState",
           "pii": false
+        }
+      ]
+    },
+    "Atlas/Requirements": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "title",
+          "type": "RequirementTitle",
+          "pii": false
+        },
+        {
+          "name": "party",
+          "type": "InterestedParty",
+          "pii": false
+        },
+        {
+          "name": "source",
+          "type": "RequirementSource",
+          "pii": false
+        },
+        {
+          "name": "reference",
+          "type": "RequirementReference?",
+          "pii": false
+        },
+        {
+          "name": "addressed",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "RequirementState",
+          "pii": false
+        },
+        {
+          "name": "partyName",
+          "type": "PartyName",
+          "pii": false,
+          "copied": "party.name from InterestedParties"
+        },
+        {
+          "name": "partyKind",
+          "type": "PartyKind",
+          "pii": false,
+          "copied": "party.kind from InterestedParties"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "interestedPartiesRequirementsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Withdrawn"
+        },
+        {
+          "name": "retireInterestedPartyNoActiveRequirementsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Withdrawn"
         }
       ]
     },

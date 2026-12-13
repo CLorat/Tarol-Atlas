@@ -12,6 +12,17 @@ public enum AreaKind { Core, Supporting, Management }
 [JsonConverter(typeof(JsonStringEnumConverter<IssueKind>))]
 public enum IssueKind { Internal, External }
 
+/// <summary>Who an interested party is (ISO/IEC 27001 4.2 a): the groups a logistics company usually answers to.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<PartyKind>))]
+public enum PartyKind { Customer, Authority, Employees, WorksCouncil, Supplier, Insurer, Owner, Public, Other }
+
+/// <summary>
+/// Where a requirement comes from (D-11): a law or regulation, a contract (a works agreement too), a standard or guideline
+/// the organisation follows, or something else (an expectation not written down).
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RequirementSource>))]
+public enum RequirementSource { Law, Contract, Standard, Other }
+
 /// <summary>What a site is for. A site may be several; its main use counts.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<SiteKind>))]
 public enum SiteKind { HeadOffice, Depot, Warehouse, CrossDock, Workshop, Office, DataCentre, Other }

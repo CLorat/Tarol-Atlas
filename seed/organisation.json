@@ -524,5 +524,213 @@
       "review-on": "2027-04-30",
       "description": "Telematics data can show drivers' performance; its use needs an agreement with the works council."
     }
+  ],
+  "interested-parties": [
+    {
+      "name": "Pharma customers",
+      "kind": "Customer",
+      "owner": "Warehousing",
+      "description": "Manufacturers and wholesalers whose medicines Nordwind stores in Hamburg and carries temperature-controlled."
+    },
+    {
+      "name": "Retail customers",
+      "kind": "Customer",
+      "owner": "Transport",
+      "description": "Retail chains supplied by regional distribution from Bremen and Frankfurt."
+    },
+    {
+      "name": "Federal Office for Goods Transport",
+      "kind": "Authority",
+      "owner": "Transport",
+      "description": "Supervises road haulage: licences, driving and rest times, dangerous goods."
+    },
+    {
+      "name": "Data protection authority",
+      "kind": "Authority",
+      "owner": "Compliance",
+      "description": "The supervisory authority for personal data in Hamburg."
+    },
+    {
+      "name": "Federal Office for Information Security",
+      "kind": "Authority",
+      "owner": "Compliance",
+      "description": "Receives the reports of significant incidents once NIS2 applies."
+    },
+    {
+      "name": "Employees",
+      "kind": "Employees",
+      "owner": "HR",
+      "description": "Drivers, warehouse staff, workshop and office staff."
+    },
+    {
+      "name": "Works council",
+      "kind": "WorksCouncil",
+      "owner": "HR",
+      "description": "Co-determines technical systems that can monitor employees."
+    },
+    {
+      "name": "Cyber insurer",
+      "kind": "Insurer",
+      "owner": "Compliance",
+      "description": "Insures against the costs of a cyber attack."
+    },
+    {
+      "name": "Subcontracted carriers",
+      "kind": "Supplier",
+      "owner": "Purchasing",
+      "description": "Carriers that run line-haul tours on Nordwind's orders."
+    },
+    {
+      "name": "Neighbours of the Hamburg warehouse",
+      "kind": "Public",
+      "owner": "Facility",
+      "description": "Residents next to HAM-2: noise and lorry traffic at night."
+    }
+  ],
+  "requirements": [
+    {
+      "title": "Store and carry medicines at 15–25 °C, with records",
+      "party": "Pharma customers",
+      "owner": "Warehousing",
+      "source": "Standard",
+      "reference": "EU GDP guidelines 2013/C 343/01, ch. 9",
+      "addressed": true,
+      "areas": [
+        "Warehousing",
+        "Transport"
+      ],
+      "sites": [
+        "HAM-2"
+      ],
+      "description": "Temperature records must be complete, tamper-proof and available for audits."
+    },
+    {
+      "title": "Report a quality or security incident within 24 hours",
+      "party": "Pharma customers",
+      "owner": "Compliance",
+      "source": "Contract",
+      "reference": "Quality agreement Pharma §11",
+      "addressed": true,
+      "areas": [
+        "Warehousing",
+        "Transport"
+      ]
+    },
+    {
+      "title": "Delivery status in the customer portal within 15 minutes",
+      "party": "Retail customers",
+      "owner": "Transport",
+      "source": "Contract",
+      "reference": "Framework contract Retail, annex 3",
+      "addressed": true,
+      "areas": [
+        "Transport"
+      ],
+      "sites": [
+        "BRE",
+        "FRA"
+      ]
+    },
+    {
+      "title": "Keep driving and rest time records for one year",
+      "party": "Federal Office for Goods Transport",
+      "owner": "Transport",
+      "source": "Law",
+      "reference": "Regulation (EC) 561/2006; Regulation (EU) 165/2014",
+      "addressed": true,
+      "areas": [
+        "Transport"
+      ]
+    },
+    {
+      "title": "Dangerous goods only with trained drivers and documents",
+      "party": "Federal Office for Goods Transport",
+      "owner": "Transport",
+      "source": "Law",
+      "reference": "ADR 8.2, 5.4",
+      "addressed": false,
+      "areas": [
+        "Transport"
+      ],
+      "description": "Handled by the dangerous goods officer, outside the ISMS."
+    },
+    {
+      "title": "Protect personal data by appropriate technical and organisational measures",
+      "party": "Data protection authority",
+      "owner": "Compliance",
+      "source": "Law",
+      "reference": "GDPR Art. 32",
+      "addressed": true,
+      "areas": [
+        "HR",
+        "IT",
+        "Transport",
+        "Warehousing"
+      ]
+    },
+    {
+      "title": "Report significant incidents within 24 hours",
+      "party": "Federal Office for Information Security",
+      "owner": "Compliance",
+      "source": "Law",
+      "reference": "NIS2 Art. 23 (national implementation)",
+      "addressed": true
+    },
+    {
+      "title": "Safe workplaces and risk assessments",
+      "party": "Employees",
+      "owner": "Facility",
+      "source": "Law",
+      "reference": "Arbeitsschutzgesetz §5",
+      "addressed": false,
+      "areas": [
+        "Facility"
+      ],
+      "sites": [
+        "HAM",
+        "HAM-2",
+        "HAM-W",
+        "BRE",
+        "FRA"
+      ]
+    },
+    {
+      "title": "Telematics data not used to monitor performance",
+      "party": "Works council",
+      "owner": "HR",
+      "source": "Contract",
+      "reference": "Works agreement on telematics",
+      "addressed": true,
+      "areas": [
+        "Transport",
+        "Fleet garage"
+      ]
+    },
+    {
+      "title": "Multi-factor authentication for remote access and offline backups",
+      "party": "Cyber insurer",
+      "owner": "IT",
+      "source": "Contract",
+      "reference": "Cyber policy, risk questionnaire",
+      "addressed": true,
+      "areas": [
+        "IT"
+      ],
+      "sites": [
+        "HAM"
+      ]
+    },
+    {
+      "title": "Order and tour data only for the tours given",
+      "party": "Subcontracted carriers",
+      "owner": "Purchasing",
+      "source": "Contract",
+      "reference": "Carrier framework agreement §8",
+      "addressed": true,
+      "areas": [
+        "Purchasing",
+        "Transport"
+      ]
+    }
   ]
 }

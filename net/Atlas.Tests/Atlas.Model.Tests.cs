@@ -286,4 +286,91 @@ public sealed class AtlasModelTests
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ProcessOwnerDisbanded");
         Assert.Equal(BusinessProcessErrors.ProcessOwnerDisbanded, Assert.IsType<Error>(violation5).Code);
     }
+
+    [Fact]
+    public async Task ARequirementNeedsAnActiveParty()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<RequirementsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireInterestedParty(insurer), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireInterestedParty: {outcome3.Result}");
+        var outcome4 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error PartyNotActive");
+        Assert.Equal(RequirementErrors.PartyNotActive, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task APartyWithRequirementsInForceStays()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<RequirementsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
+        var requirement = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome4 = await test.When(new RetireInterestedParty(insurer), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error HasActiveRequirements");
+        Assert.Equal(InterestedPartyErrors.HasActiveRequirements, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task APartyWithoutRequirementsInForceGoes()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<RequirementsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
+        var mfa = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new WithdrawRequirement(mfa), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given WithdrawRequirement: {outcome4.Result}");
+        await asked.CatchUp();
+        var outcome5 = await test.When(new RetireInterestedParty(insurer), Actor.User("ada"));
+        Assert.Equal(InterestedPartyState.Retired, test.Load(insurer).State);
+    }
+
+    [Fact]
+    public async Task AWithdrawnRequirementIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
+        var mfa = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new WithdrawRequirement(mfa), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given WithdrawRequirement: {outcome4.Result}");
+        var outcome5 = await test.When(new ChangeRequirementOwner(mfa, compliance), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error RequirementWithdrawn");
+        Assert.Equal(RequirementErrors.RequirementWithdrawn, Assert.IsType<Error>(violation5).Code);
+    }
 }

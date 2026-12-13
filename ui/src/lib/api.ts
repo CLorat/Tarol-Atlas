@@ -15,18 +15,29 @@ export interface ReadRequest {
 export type BusinessAreaId = Id<'BusinessArea'>;
 /** The id of a BusinessProcess (a UUID string). */
 export type BusinessProcessId = Id<'BusinessProcess'>;
+/** The id of a InterestedParty (a UUID string). */
+export type InterestedPartyId = Id<'InterestedParty'>;
 /** The id of a Issue (a UUID string). */
 export type IssueId = Id<'Issue'>;
 /** The id of a Organisation (a UUID string). */
 export type OrganisationId = Id<'Organisation'>;
 /** The id of a Person (a UUID string). */
 export type PersonId = Id<'Person'>;
+/** The id of a Requirement (a UUID string). */
+export type RequirementId = Id<'Requirement'>;
 /** The id of a Site (a UUID string). */
 export type SiteId = Id<'Site'>;
 /** The id of a Team (a UUID string). */
 export type TeamId = Id<'Team'>;
 
 const enc = encodeURIComponent;
+
+export interface AddInterestedParty {
+  owner: IdOfTeam;
+  name: PartyName;
+  kind: PartyKind;
+  description: Description | null;
+}
 
 export interface AddPerson {
   name: PersonName;
@@ -131,6 +142,15 @@ export interface ChangeBusinessAreaOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeInterestedParty {
+  kind: PartyKind;
+  description: Description | null;
+}
+
+export interface ChangeInterestedPartyOwner {
+  owner: IdOfTeam;
+}
+
 export interface ChangeIssue {
   title: IssueTitle;
   kind: IssueKind;
@@ -153,6 +173,20 @@ export interface ChangePerson {
 }
 
 export interface ChangeProcessOwner {
+  owner: IdOfTeam;
+}
+
+export interface ChangeRequirement {
+  title: RequirementTitle;
+  description: Description | null;
+  source: RequirementSource;
+  reference: RequirementReference | null;
+  addressed: boolean;
+  areas: IdOfBusinessArea[];
+  sites: IdOfSite[];
+}
+
+export interface ChangeRequirementOwner {
   owner: IdOfTeam;
 }
 
@@ -234,11 +268,34 @@ export interface FormTeam {
 
 export type IdOfBusinessArea = BusinessAreaId;
 
+export type IdOfInterestedParty = InterestedPartyId;
+
 export type IdOfPerson = PersonId;
 
 export type IdOfSite = SiteId;
 
 export type IdOfTeam = TeamId;
+
+export interface InterestedPartiesRow {
+  id: string;
+  name: string;
+  kind: PartyKind;
+  owner: string;
+  state: InterestedPartyState;
+  ownerName?: string;
+  requirements?: number;
+}
+
+export interface InterestedPartyDetails {
+  id: string;
+  owner: IdOfTeam;
+  name: PartyName;
+  kind: PartyKind;
+  description: Description | null;
+  state: InterestedPartyState;
+}
+
+export type InterestedPartyState = "Active" | "Retired";
 
 export interface IssueDetails {
   id: string;
@@ -309,6 +366,10 @@ export interface OrganisationDetails {
 
 export type OrganisationName = string;
 
+export type PartyKind = "Customer" | "Authority" | "Employees" | "WorksCouncil" | "Supplier" | "Insurer" | "Owner" | "Public" | "Other";
+
+export type PartyName = string;
+
 export interface PeopleRow {
   id: string;
   name: string;
@@ -356,10 +417,26 @@ export interface RaiseIssue {
   reviewOn: string | null;
 }
 
+export interface RecordRequirement {
+  party: IdOfInterestedParty;
+  owner: IdOfTeam;
+  title: RequirementTitle;
+  description: Description | null;
+  source: RequirementSource;
+  reference: RequirementReference | null;
+  addressed: boolean;
+  areas: IdOfBusinessArea[];
+  sites: IdOfSite[];
+}
+
 export type RegisterEntry = string;
 
 export interface RenameBusinessArea {
   name: BusinessAreaName;
+}
+
+export interface RenameInterestedParty {
+  name: PartyName;
 }
 
 export interface RenameProcess {
@@ -378,7 +455,49 @@ export interface ReopenIssue {
   reviewOn: string | null;
 }
 
+export interface RequirementDetails {
+  id: string;
+  party: IdOfInterestedParty;
+  owner: IdOfTeam;
+  title: RequirementTitle;
+  description: Description | null;
+  source: RequirementSource;
+  reference: RequirementReference | null;
+  addressed: boolean;
+  areas: IdOfBusinessArea[];
+  sites: IdOfSite[];
+  state: RequirementState;
+}
+
+export type RequirementReference = string;
+
+export type RequirementSource = "Law" | "Contract" | "Standard" | "Other";
+
+export type RequirementState = "InForce" | "Withdrawn";
+
+export type RequirementTitle = string;
+
+export interface RequirementsRow {
+  id: string;
+  title: string;
+  party: string;
+  source: RequirementSource;
+  reference: string | null;
+  addressed: boolean;
+  owner: string;
+  areas: string[];
+  sites: string[];
+  state: RequirementState;
+  interestedPartiesRequirementsWhere: boolean;
+  retireInterestedPartyNoActiveRequirementsWhere: boolean;
+  partyName?: string;
+  partyKind?: PartyKind;
+  ownerName?: string;
+}
+
 export type RetireBusinessArea = object;
+
+export type RetireInterestedParty = object;
 
 export type RetireProcess = object;
 
@@ -457,6 +576,14 @@ export interface TeamsRow {
 
 export type Url = string;
 
+export type WithdrawRequirement = object;
+
+/** The codes AddInterestedParty answers with, as the backend declares them (x-tarol-errors). */
+export type AddInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of AddInterestedParty. */
+export type AddInterestedPartyInput = AddInterestedParty;
+
 /** The codes AddPerson answers with, as the backend declares them (x-tarol-errors). */
 export type AddPersonCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -527,6 +654,18 @@ export type ChangeBusinessAreaOwnerCode = "Auth.Forbidden" | "BusinessArea.AreaN
 /** The input of ChangeBusinessAreaOwner. */
 export type ChangeBusinessAreaOwnerInput = { readonly businessArea: BusinessAreaId } & ChangeBusinessAreaOwner;
 
+/** The codes ChangeInterestedParty answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "Stream.VersionConflict";
+
+/** The input of ChangeInterestedParty. */
+export type ChangeInterestedPartyInput = { readonly interestedParty: InterestedPartyId } & ChangeInterestedParty;
+
+/** The codes ChangeInterestedPartyOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeInterestedPartyOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyOwnerDisbanded" | "InterestedParty.PartyRetired" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeInterestedPartyOwner. */
+export type ChangeInterestedPartyOwnerInput = { readonly interestedParty: InterestedPartyId } & ChangeInterestedPartyOwner;
+
 /** The codes ChangeIssue answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Issue.IssueClosed" | "Issue.NotFound" | "Stream.VersionConflict";
 
@@ -550,6 +689,18 @@ export type ChangeProcessOwnerCode = "Auth.Forbidden" | "BusinessProcess.NotFoun
 
 /** The input of ChangeProcessOwner. */
 export type ChangeProcessOwnerInput = { readonly businessProcess: BusinessProcessId } & ChangeProcessOwner;
+
+/** The codes ChangeRequirement answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.NotFound" | "Requirement.RequirementWithdrawn" | "Stream.VersionConflict";
+
+/** The input of ChangeRequirement. */
+export type ChangeRequirementInput = { readonly requirement: RequirementId } & ChangeRequirement;
+
+/** The codes ChangeRequirementOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeRequirementOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.NotFound" | "Requirement.RequirementOwnerDisbanded" | "Requirement.RequirementWithdrawn" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeRequirementOwner. */
+export type ChangeRequirementOwnerInput = { readonly requirement: RequirementId } & ChangeRequirementOwner;
 
 /** The codes ChangeSite answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Site.SiteClosed" | "Site.SiteNameTaken" | "Stream.VersionConflict";
@@ -616,6 +767,30 @@ export type FormTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idem
 
 /** The input of FormTeam. */
 export type FormTeamInput = FormTeam;
+
+/** The codes InterestedParties answers with, as the backend declares them (x-tarol-errors). */
+export type InterestedPartiesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of InterestedParties. */
+export type InterestedPartiesQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Customer" | "Authority" | "Employees" | "WorksCouncil" | "Supplier" | "Insurer" | "Owner" | "Public" | "Other" | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | "Requirements" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes InterestedPartyDetails answers with, as the backend declares them (x-tarol-errors). */
+export type InterestedPartyDetailsCode = "Auth.Forbidden" | "InterestedParty.NotFound";
 
 /** The codes IssueDetails answers with, as the backend declares them (x-tarol-errors). */
 export type IssueDetailsCode = "Auth.Forbidden" | "Issue.NotFound";
@@ -692,11 +867,23 @@ export type RaiseIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 /** The input of RaiseIssue. */
 export type RaiseIssueInput = RaiseIssue;
 
+/** The codes RecordRequirement answers with, as the backend declares them (x-tarol-errors). */
+export type RecordRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "Requirement.PartyNotActive" | "Requirement.RequirementOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of RecordRequirement. */
+export type RecordRequirementInput = RecordRequirement;
+
 /** The codes RenameBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type RenameBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of RenameBusinessArea. */
 export type RenameBusinessAreaInput = { readonly businessArea: BusinessAreaId } & RenameBusinessArea;
+
+/** The codes RenameInterestedParty answers with, as the backend declares them (x-tarol-errors). */
+export type RenameInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "Stream.VersionConflict";
+
+/** The input of RenameInterestedParty. */
+export type RenameInterestedPartyInput = { readonly interestedParty: InterestedPartyId } & RenameInterestedParty;
 
 /** The codes RenameProcess answers with, as the backend declares them (x-tarol-errors). */
 export type RenameProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -722,11 +909,51 @@ export type ReopenIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 /** The input of ReopenIssue. */
 export type ReopenIssueInput = { readonly issue: IssueId } & ReopenIssue;
 
+/** The codes RequirementDetails answers with, as the backend declares them (x-tarol-errors). */
+export type RequirementDetailsCode = "Auth.Forbidden" | "Requirement.NotFound";
+
+/** The codes Requirements answers with, as the backend declares them (x-tarol-errors). */
+export type RequirementsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Requirements. */
+export type RequirementsQuery = {
+  /** Equal to the row's party; absent: any */
+  readonly party?: string | undefined;
+  /** Equal to the row's party_kind; absent: any */
+  readonly partyKind?: "Customer" | "Authority" | "Employees" | "WorksCouncil" | "Supplier" | "Insurer" | "Owner" | "Public" | "Other" | undefined;
+  /** Equal to the row's source; absent: any */
+  readonly source?: "Law" | "Contract" | "Standard" | "Other" | undefined;
+  /** Equal to the row's addressed; absent: any */
+  readonly addressed?: boolean | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** A value (repeat the key for more) in the row's areas; absent: any */
+  readonly areas?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's sites; absent: any */
+  readonly sites?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InForce" | "Withdrawn" | undefined;
+  /** The order (default Title); the id breaks ties */
+  readonly sort?: "Title" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes RetireBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type RetireBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.HasActiveProcesses" | "BusinessArea.NotFound" | "BusinessAreaState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict";
 
 /** The input of RetireBusinessArea. */
 export type RetireBusinessAreaInput = { readonly businessArea: BusinessAreaId } & RetireBusinessArea;
+
+/** The codes RetireInterestedParty answers with, as the backend declares them (x-tarol-errors). */
+export type RetireInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.HasActiveRequirements" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "InterestedPartyState.NotAllowed" | "Projection.Building" | "Stream.VersionConflict";
+
+/** The input of RetireInterestedParty. */
+export type RetireInterestedPartyInput = { readonly interestedParty: InterestedPartyId } & RetireInterestedParty;
 
 /** The codes RetireProcess answers with, as the backend declares them (x-tarol-errors). */
 export type RetireProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "BusinessProcessState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -854,6 +1081,12 @@ export type TeamsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes WithdrawRequirement answers with, as the backend declares them (x-tarol-errors). */
+export type WithdrawRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.NotFound" | "Requirement.RequirementWithdrawn" | "RequirementState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of WithdrawRequirement. */
+export type WithdrawRequirementInput = { readonly requirement: RequirementId } & WithdrawRequirement;
+
 /**
  * The shapes of the inputs and reads as data, for default screens and forms (`ScreenApp`, `CommandForm` of
  * `@clorat/tarol-components`): per change its path values and body fields, per view, row and list its fields, a list's
@@ -865,14 +1098,39 @@ export const shapes = {
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
     BusinessAreaState: ["Active", "Retired"],
     BusinessProcessState: ["Active", "Retired"],
+    InterestedPartyState: ["Active", "Retired"],
     IssueKind: ["Internal", "External"],
     IssueState: ["Open", "Closed"],
+    PartyKind: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
     PersonState: ["Active", "Left"],
+    RequirementSource: ["Law", "Contract", "Standard", "Other"],
+    RequirementState: ["InForce", "Withdrawn"],
     SiteKind: ["HeadOffice", "Depot", "Warehouse", "CrossDock", "Workshop", "Office", "DataCentre", "Other"],
     SiteState: ["Open", "Closed"],
     TeamState: ["Active", "Disbanded"],
   },
   changes: {
+    addInterestedParty: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "PartyKind",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     addPerson: {
       kind: "creation",
       params: {},
@@ -928,6 +1186,40 @@ export const shapes = {
         businessArea: {
           type: "id",
           id: "BusinessArea",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeInterestedParty: {
+      kind: "change",
+      params: {
+        interestedParty: {
+          type: "id",
+          id: "InterestedParty",
+        },
+      },
+      fields: {
+        kind: {
+          type: "enum",
+          enum: "PartyKind",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeInterestedPartyOwner: {
+      kind: "change",
+      params: {
+        interestedParty: {
+          type: "id",
+          id: "InterestedParty",
         },
       },
       fields: {
@@ -1028,6 +1320,64 @@ export const shapes = {
         businessProcess: {
           type: "id",
           id: "BusinessProcess",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeRequirement: {
+      kind: "change",
+      params: {
+        requirement: {
+          type: "id",
+          id: "Requirement",
+        },
+      },
+      fields: {
+        title: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        source: {
+          type: "enum",
+          enum: "RequirementSource",
+        },
+        reference: {
+          type: "text",
+          nullable: true,
+        },
+        addressed: {
+          type: "boolean",
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
+      },
+    },
+    changeRequirementOwner: {
+      kind: "change",
+      params: {
+        requirement: {
+          type: "id",
+          id: "Requirement",
         },
       },
       fields: {
@@ -1401,12 +1751,72 @@ export const shapes = {
         },
       },
     },
+    recordRequirement: {
+      kind: "creation",
+      params: {},
+      fields: {
+        party: {
+          type: "id",
+          id: "InterestedParty",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        title: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        source: {
+          type: "enum",
+          enum: "RequirementSource",
+        },
+        reference: {
+          type: "text",
+          nullable: true,
+        },
+        addressed: {
+          type: "boolean",
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
+      },
+    },
     renameBusinessArea: {
       kind: "change",
       params: {
         businessArea: {
           type: "id",
           id: "BusinessArea",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameInterestedParty: {
+      kind: "change",
+      params: {
+        interestedParty: {
+          type: "id",
+          id: "InterestedParty",
         },
       },
       fields: {
@@ -1482,6 +1892,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireInterestedParty: {
+      kind: "change",
+      params: {
+        interestedParty: {
+          type: "id",
+          id: "InterestedParty",
+        },
+      },
+      fields: {},
+    },
     retireProcess: {
       kind: "change",
       params: {
@@ -1542,6 +1962,16 @@ export const shapes = {
           },
         },
       },
+    },
+    withdrawRequirement: {
+      kind: "change",
+      params: {
+        requirement: {
+          type: "id",
+          id: "Requirement",
+        },
+      },
+      fields: {},
     },
   },
   reads: {
@@ -1765,6 +2195,87 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+    },
+    interestedParties: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "PartyKind",
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "InterestedPartyState",
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+        requirements: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name", "Requirements"],
+    },
+    interestedPartyDetails: {
+      kind: "view",
+      params: {
+        interestedParty: {
+          type: "id",
+          id: "InterestedParty",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "PartyKind",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "InterestedPartyState",
+        },
+      },
     },
     issueDetails: {
       kind: "view",
@@ -1999,6 +2510,172 @@ export const shapes = {
           enum: "PersonState",
         },
       },
+    },
+    requirementDetails: {
+      kind: "view",
+      params: {
+        requirement: {
+          type: "id",
+          id: "Requirement",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        party: {
+          type: "id",
+          id: "InterestedParty",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        title: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        source: {
+          type: "enum",
+          enum: "RequirementSource",
+        },
+        reference: {
+          type: "text",
+          nullable: true,
+        },
+        addressed: {
+          type: "boolean",
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "RequirementState",
+        },
+      },
+    },
+    requirements: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        title: {
+          type: "text",
+        },
+        party: {
+          type: "uuid",
+        },
+        source: {
+          type: "enum",
+          enum: "RequirementSource",
+        },
+        reference: {
+          type: "text",
+          nullable: true,
+        },
+        addressed: {
+          type: "boolean",
+        },
+        owner: {
+          type: "uuid",
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "RequirementState",
+        },
+        interestedPartiesRequirementsWhere: {
+          type: "boolean",
+        },
+        retireInterestedPartyNoActiveRequirementsWhere: {
+          type: "boolean",
+        },
+        partyName: {
+          type: "text",
+          optional: true,
+        },
+        partyKind: {
+          type: "enum",
+          enum: "PartyKind",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        party: {
+          type: "uuid",
+          optional: true,
+        },
+        partyKind: {
+          type: "enum",
+          values: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
+          optional: true,
+        },
+        source: {
+          type: "enum",
+          values: ["Law", "Contract", "Standard", "Other"],
+          optional: true,
+        },
+        addressed: {
+          type: "boolean",
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InForce", "Withdrawn"],
+          optional: true,
+        },
+      },
+      sort: ["Title"],
     },
     siteDetails: {
       kind: "view",
@@ -2341,6 +3018,8 @@ export const shapes = {
 
 /** Request builders: pass them to the runes (`list(() => requests.x(...))`, `changeForm(requests.y, …)`) or to the client. */
 export const requests = {
+  /** POST /api/interested-parties */
+  addInterestedParty: (body: AddInterestedPartyInput): ChangeRequest<Created<InterestedPartyId>> => ({ method: 'POST', path: `/api/interested-parties`, body }),
   /** POST /api/persons */
   addPerson: (body: AddPersonInput): ChangeRequest<Created<PersonId>> => ({ method: 'POST', path: `/api/persons`, body }),
   /** GET /api/business-areas/{businessArea} */
@@ -2355,6 +3034,10 @@ export const requests = {
   changeBusinessArea: ({ businessArea, ...body }: ChangeBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/change-business-area`, body }),
   /** POST /api/business-areas/{businessArea}/change-business-area-owner */
   changeBusinessAreaOwner: ({ businessArea, ...body }: ChangeBusinessAreaOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/change-business-area-owner`, body }),
+  /** POST /api/interested-parties/{interestedParty}/change-interested-party */
+  changeInterestedParty: ({ interestedParty, ...body }: ChangeInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/change-interested-party`, body }),
+  /** POST /api/interested-parties/{interestedParty}/change-interested-party-owner */
+  changeInterestedPartyOwner: ({ interestedParty, ...body }: ChangeInterestedPartyOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/change-interested-party-owner`, body }),
   /** POST /api/issues/{issue}/change-issue */
   changeIssue: ({ issue, ...body }: ChangeIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/change-issue`, body }),
   /** POST /api/issues/{issue}/change-issue-owner */
@@ -2363,6 +3046,10 @@ export const requests = {
   changePerson: ({ person, ...body }: ChangePersonInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/change-person`, body }),
   /** POST /api/business-processes/{businessProcess}/change-process-owner */
   changeProcessOwner: ({ businessProcess, ...body }: ChangeProcessOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/change-process-owner`, body }),
+  /** POST /api/requirements/{requirement}/change-requirement */
+  changeRequirement: ({ requirement, ...body }: ChangeRequirementInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/change-requirement`, body }),
+  /** POST /api/requirements/{requirement}/change-requirement-owner */
+  changeRequirementOwner: ({ requirement, ...body }: ChangeRequirementOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/change-requirement-owner`, body }),
   /** POST /api/sites/{site}/change-site */
   changeSite: ({ site, ...body }: ChangeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site`, body }),
   /** POST /api/sites/{site}/change-site-owner */
@@ -2385,6 +3072,10 @@ export const requests = {
   establishBusinessArea: (body: EstablishBusinessAreaInput): ChangeRequest<Created<BusinessAreaId>> => ({ method: 'POST', path: `/api/business-areas`, body }),
   /** POST /api/teams */
   formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
+  /** GET /api/interested-parties */
+  interestedParties: (query: InterestedPartiesQuery = {}): ReadRequest => ({ path: `/api/interested-parties`, query }),
+  /** GET /api/interested-parties/{interestedParty} */
+  interestedPartyDetails: ({ interestedParty }: { readonly interestedParty: InterestedPartyId }): ReadRequest => ({ path: `/api/interested-parties/${enc(interestedParty)}`, subject: interestedParty, stream: "InterestedParty" }),
   /** GET /api/issues/{issue} */
   issueDetails: ({ issue }: { readonly issue: IssueId }): ReadRequest => ({ path: `/api/issues/${enc(issue)}`, subject: issue, stream: "Issue" }),
   /** GET /api/issues */
@@ -2403,8 +3094,12 @@ export const requests = {
   personLeaves: ({ person, ...body }: PersonLeavesInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/person-leaves`, body }),
   /** POST /api/issues */
   raiseIssue: (body: RaiseIssueInput): ChangeRequest<Created<IssueId>> => ({ method: 'POST', path: `/api/issues`, body }),
+  /** POST /api/requirements */
+  recordRequirement: (body: RecordRequirementInput): ChangeRequest<Created<RequirementId>> => ({ method: 'POST', path: `/api/requirements`, body }),
   /** POST /api/business-areas/{businessArea}/rename-business-area */
   renameBusinessArea: ({ businessArea, ...body }: RenameBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/rename-business-area`, body }),
+  /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
+  renameInterestedParty: ({ interestedParty, ...body }: RenameInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/rename-interested-party`, body }),
   /** POST /api/business-processes/{businessProcess}/rename-process */
   renameProcess: ({ businessProcess, ...body }: RenameProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/rename-process`, body }),
   /** POST /api/sites/{site}/rename-site */
@@ -2413,8 +3108,14 @@ export const requests = {
   renameTeam: ({ team, ...body }: RenameTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/rename-team`, body }),
   /** POST /api/issues/{issue}/reopen-issue */
   reopenIssue: ({ issue, ...body }: ReopenIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/reopen-issue`, body }),
+  /** GET /api/requirements/{requirement} */
+  requirementDetails: ({ requirement }: { readonly requirement: RequirementId }): ReadRequest => ({ path: `/api/requirements/${enc(requirement)}`, subject: requirement, stream: "Requirement" }),
+  /** GET /api/requirements */
+  requirements: (query: RequirementsQuery = {}): ReadRequest => ({ path: `/api/requirements`, query }),
   /** POST /api/business-areas/{businessArea}/retire-business-area */
   retireBusinessArea: ({ businessArea, ...body }: RetireBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/retire-business-area`, body }),
+  /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
+  retireInterestedParty: ({ interestedParty, ...body }: RetireInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/retire-interested-party`, body }),
   /** POST /api/business-processes/{businessProcess}/retire-process */
   retireProcess: ({ businessProcess, ...body }: RetireProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/retire-process`, body }),
   /** POST /api/issues/{issue}/review-issue */
@@ -2437,10 +3138,18 @@ export const requests = {
   teamDetails: ({ team }: { readonly team: TeamId }): ReadRequest => ({ path: `/api/teams/${enc(team)}`, subject: team, stream: "Team" }),
   /** GET /api/teams */
   teams: (query: TeamsQuery = {}): ReadRequest => ({ path: `/api/teams`, query }),
+  /** POST /api/requirements/{requirement}/withdraw-requirement */
+  withdrawRequirement: ({ requirement, ...body }: WithdrawRequirementInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/withdraw-requirement`, body }),
 };
 
 /** Validation rules per change and field path (`lines[].quantity`), with the backend's codes: `changeForm(…, { rules })`. */
 export const rules = {
+  addInterestedParty: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addPerson: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
     "jobTitle": [{"rule":"Length","code":"Length","min":1,"max":200}],
@@ -2453,6 +3162,13 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeBusinessAreaOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeInterestedParty: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeInterestedPartyOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeIssue: {
@@ -2474,6 +3190,18 @@ export const rules = {
     "login": [{"rule":"Length","code":"Length","min":1,"max":200}],
   },
   changeProcessOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeRequirement: {
+    "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "source": [{"rule":"Required","code":"Required"}],
+    "reference": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "addressed": [{"rule":"Required","code":"Required"}],
+    "areas": [{"rule":"Required","code":"Required"}],
+    "sites": [{"rule":"Required","code":"Required"}],
+  },
+  changeRequirementOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeSite: {
@@ -2550,8 +3278,22 @@ export const rules = {
     "areas": [{"rule":"Required","code":"Required"}],
     "sites": [{"rule":"Required","code":"Required"}],
   },
+  recordRequirement: {
+    "party": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "source": [{"rule":"Required","code":"Required"}],
+    "reference": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "addressed": [{"rule":"Required","code":"Required"}],
+    "areas": [{"rule":"Required","code":"Required"}],
+    "sites": [{"rule":"Required","code":"Required"}],
+  },
   renameBusinessArea: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  renameInterestedParty: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
   renameProcess: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
@@ -2577,6 +3319,7 @@ export const limits = {
 
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
 export const errors = {
+  addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addPerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
   businessAreas: ["Auth.Forbidden", "Projection.Building"],
@@ -2584,10 +3327,14 @@ export const errors = {
   businessProcesses: ["Auth.Forbidden", "Projection.Building"],
   changeBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict"],
   changeBusinessAreaOwner: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
+  changeInterestedPartyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "InterestedParty.PartyRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "Stream.VersionConflict"],
   changeIssueOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.IssueOwnerDisbanded", "Issue.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   changePerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Person.PersonLeft", "Stream.VersionConflict"],
   changeProcessOwner: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessOwnerDisbanded", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "Stream.VersionConflict"],
+  changeRequirementOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementOwnerDisbanded", "Requirement.RequirementWithdrawn", "Stream.VersionConflict", "Team.NotFound"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   changeSiteOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.OwnerDisbanded", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
@@ -2599,6 +3346,8 @@ export const errors = {
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSites", "Team.TeamDisbanded", "TeamState.NotAllowed"],
   establishBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict", "Team.NameTaken"],
+  interestedParties: ["Auth.Forbidden", "Projection.Building"],
+  interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
   issueDetails: ["Auth.Forbidden", "Issue.NotFound"],
   issues: ["Auth.Forbidden", "Projection.Building"],
   moveProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -2608,12 +3357,17 @@ export const errors = {
   personDetails: ["Auth.Forbidden", "Person.NotFound"],
   personLeaves: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Person.PersonLeft", "PersonState.NotAllowed", "Stream.VersionConflict"],
   raiseIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   renameBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   renameProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   renameTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   reopenIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.NotFound", "IssueState.NotAllowed", "Stream.VersionConflict"],
+  requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
+  requirements: ["Auth.Forbidden", "Projection.Building"],
   retireBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.HasActiveProcesses", "BusinessArea.NotFound", "BusinessAreaState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
+  retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   reviewIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "Stream.VersionConflict"],
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -2625,12 +3379,16 @@ export const errors = {
   tarolSearch: ["Search.Building", "Auth.Forbidden", "Tenant.NotFound"],
   teamDetails: ["Auth.Forbidden", "Team.NotFound"],
   teams: ["Auth.Forbidden", "Projection.Building"],
+  withdrawRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "RequirementState.NotAllowed", "Stream.VersionConflict"],
 } as const;
 
 /** Typed calls over a client: `const api = tarol(client); await api.changes.createAuction({ reserve: 100 })`. */
 export function tarol(client: TarolClient) {
   return {
     changes: {
+      /** POST /api/interested-parties */
+      addInterestedParty: (input: AddInterestedPartyInput, options?: ChangeOptions): Promise<Result<Created<InterestedPartyId>, AddInterestedPartyCode>> =>
+        client.change<Created<InterestedPartyId>>(requests.addInterestedParty(input), options) as Promise<Result<Created<InterestedPartyId>, AddInterestedPartyCode>>,
       /** POST /api/persons */
       addPerson: (input: AddPersonInput, options?: ChangeOptions): Promise<Result<Created<PersonId>, AddPersonCode>> =>
         client.change<Created<PersonId>>(requests.addPerson(input), options) as Promise<Result<Created<PersonId>, AddPersonCode>>,
@@ -2640,6 +3398,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-areas/{businessArea}/change-business-area-owner */
       changeBusinessAreaOwner: (input: ChangeBusinessAreaOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeBusinessAreaOwnerCode>> =>
         client.change(requests.changeBusinessAreaOwner(input), options) as Promise<Result<undefined, ChangeBusinessAreaOwnerCode>>,
+      /** POST /api/interested-parties/{interestedParty}/change-interested-party */
+      changeInterestedParty: (input: ChangeInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterestedPartyCode>> =>
+        client.change(requests.changeInterestedParty(input), options) as Promise<Result<undefined, ChangeInterestedPartyCode>>,
+      /** POST /api/interested-parties/{interestedParty}/change-interested-party-owner */
+      changeInterestedPartyOwner: (input: ChangeInterestedPartyOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterestedPartyOwnerCode>> =>
+        client.change(requests.changeInterestedPartyOwner(input), options) as Promise<Result<undefined, ChangeInterestedPartyOwnerCode>>,
       /** POST /api/issues/{issue}/change-issue */
       changeIssue: (input: ChangeIssueInput, options?: ChangeOptions): Promise<Result<undefined, ChangeIssueCode>> =>
         client.change(requests.changeIssue(input), options) as Promise<Result<undefined, ChangeIssueCode>>,
@@ -2652,6 +3416,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/change-process-owner */
       changeProcessOwner: (input: ChangeProcessOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeProcessOwnerCode>> =>
         client.change(requests.changeProcessOwner(input), options) as Promise<Result<undefined, ChangeProcessOwnerCode>>,
+      /** POST /api/requirements/{requirement}/change-requirement */
+      changeRequirement: (input: ChangeRequirementInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRequirementCode>> =>
+        client.change(requests.changeRequirement(input), options) as Promise<Result<undefined, ChangeRequirementCode>>,
+      /** POST /api/requirements/{requirement}/change-requirement-owner */
+      changeRequirementOwner: (input: ChangeRequirementOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRequirementOwnerCode>> =>
+        client.change(requests.changeRequirementOwner(input), options) as Promise<Result<undefined, ChangeRequirementOwnerCode>>,
       /** POST /api/sites/{site}/change-site */
       changeSite: (input: ChangeSiteInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteCode>> =>
         client.change(requests.changeSite(input), options) as Promise<Result<undefined, ChangeSiteCode>>,
@@ -2697,9 +3467,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/issues */
       raiseIssue: (input: RaiseIssueInput, options?: ChangeOptions): Promise<Result<Created<IssueId>, RaiseIssueCode>> =>
         client.change<Created<IssueId>>(requests.raiseIssue(input), options) as Promise<Result<Created<IssueId>, RaiseIssueCode>>,
+      /** POST /api/requirements */
+      recordRequirement: (input: RecordRequirementInput, options?: ChangeOptions): Promise<Result<Created<RequirementId>, RecordRequirementCode>> =>
+        client.change<Created<RequirementId>>(requests.recordRequirement(input), options) as Promise<Result<Created<RequirementId>, RecordRequirementCode>>,
       /** POST /api/business-areas/{businessArea}/rename-business-area */
       renameBusinessArea: (input: RenameBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, RenameBusinessAreaCode>> =>
         client.change(requests.renameBusinessArea(input), options) as Promise<Result<undefined, RenameBusinessAreaCode>>,
+      /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
+      renameInterestedParty: (input: RenameInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RenameInterestedPartyCode>> =>
+        client.change(requests.renameInterestedParty(input), options) as Promise<Result<undefined, RenameInterestedPartyCode>>,
       /** POST /api/business-processes/{businessProcess}/rename-process */
       renameProcess: (input: RenameProcessInput, options?: ChangeOptions): Promise<Result<undefined, RenameProcessCode>> =>
         client.change(requests.renameProcess(input), options) as Promise<Result<undefined, RenameProcessCode>>,
@@ -2715,6 +3491,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-areas/{businessArea}/retire-business-area */
       retireBusinessArea: (input: RetireBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, RetireBusinessAreaCode>> =>
         client.change(requests.retireBusinessArea(input), options) as Promise<Result<undefined, RetireBusinessAreaCode>>,
+      /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
+      retireInterestedParty: (input: RetireInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RetireInterestedPartyCode>> =>
+        client.change(requests.retireInterestedParty(input), options) as Promise<Result<undefined, RetireInterestedPartyCode>>,
       /** POST /api/business-processes/{businessProcess}/retire-process */
       retireProcess: (input: RetireProcessInput, options?: ChangeOptions): Promise<Result<undefined, RetireProcessCode>> =>
         client.change(requests.retireProcess(input), options) as Promise<Result<undefined, RetireProcessCode>>,
@@ -2727,6 +3506,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams/{team}/set-team-members */
       setTeamMembers: (input: SetTeamMembersInput, options?: ChangeOptions): Promise<Result<undefined, SetTeamMembersCode>> =>
         client.change(requests.setTeamMembers(input), options) as Promise<Result<undefined, SetTeamMembersCode>>,
+      /** POST /api/requirements/{requirement}/withdraw-requirement */
+      withdrawRequirement: (input: WithdrawRequirementInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawRequirementCode>> =>
+        client.change(requests.withdrawRequirement(input), options) as Promise<Result<undefined, WithdrawRequirementCode>>,
     },
     queries: {
       /** GET /api/business-areas/{businessArea} */
@@ -2748,6 +3530,16 @@ export function tarol(client: TarolClient) {
       businessProcesses: (query?: BusinessProcessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessProcessesRow>, BusinessProcessesCode>> => {
         const r = requests.businessProcesses(query);
         return client.read<Page<BusinessProcessesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessProcessesRow>, BusinessProcessesCode>>;
+      },
+      /** GET /api/interested-parties */
+      interestedParties: (query?: InterestedPartiesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterestedPartiesRow>, InterestedPartiesCode>> => {
+        const r = requests.interestedParties(query);
+        return client.read<Page<InterestedPartiesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<InterestedPartiesRow>, InterestedPartiesCode>>;
+      },
+      /** GET /api/interested-parties/{interestedParty} */
+      interestedPartyDetails: (p: { readonly interestedParty: InterestedPartyId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<InterestedPartyDetails, InterestedPartyDetailsCode>> => {
+        const r = requests.interestedPartyDetails(p);
+        return client.read<InterestedPartyDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<InterestedPartyDetails, InterestedPartyDetailsCode>>;
       },
       /** GET /api/issues/{issue} */
       issueDetails: (p: { readonly issue: IssueId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<IssueDetails, IssueDetailsCode>> => {
@@ -2773,6 +3565,16 @@ export function tarol(client: TarolClient) {
       personDetails: (p: { readonly person: PersonId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<PersonDetails, PersonDetailsCode>> => {
         const r = requests.personDetails(p);
         return client.read<PersonDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<PersonDetails, PersonDetailsCode>>;
+      },
+      /** GET /api/requirements/{requirement} */
+      requirementDetails: (p: { readonly requirement: RequirementId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RequirementDetails, RequirementDetailsCode>> => {
+        const r = requests.requirementDetails(p);
+        return client.read<RequirementDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<RequirementDetails, RequirementDetailsCode>>;
+      },
+      /** GET /api/requirements */
+      requirements: (query?: RequirementsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RequirementsRow>, RequirementsCode>> => {
+        const r = requests.requirements(query);
+        return client.read<Page<RequirementsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RequirementsRow>, RequirementsCode>>;
       },
       /** GET /api/sites/{site} */
       siteDetails: (p: { readonly site: SiteId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SiteDetails, SiteDetailsCode>> => {

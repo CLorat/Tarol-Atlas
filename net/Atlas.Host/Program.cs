@@ -17,7 +17,7 @@ var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new Secu
     .UseInMemoryReadModels()
     .AddProjections(p => p.AddModules())
     // the history of every item, field by field (in memory like the store)
-    .AddAudit(a => a.Add<Organisation>().Add<Person>().Add<Site>().Add<Team>().Add<BusinessArea>().Add<BusinessProcess>().Add<Issue>())
+    .AddAudit(a => a.Add<Organisation>().Add<Person>().Add<Site>().Add<Team>().Add<BusinessArea>().Add<BusinessProcess>().Add<Issue>().Add<InterestedParty>().Add<Requirement>())
     .UseInMemoryAudit()
     // one search box over the organisation: the model's searchable aggregates (AtlasSearch), in memory like the store
     .AddSearch(s => s.AddAtlas())
