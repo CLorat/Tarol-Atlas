@@ -176,6 +176,12 @@ an element holds.
 | an element of kind `firewall`, `switch`, `router`, `vpn`, `gateway` (`network/<id>.atlas`), `redundancy active-passive / active-active / cluster`, `rule … device fw-core` | a network device (firewall, core or access switch) with its HA group (active/passive, active/active, cluster, stack); a firewall separates segments, and the required openings name the firewall or pair a flow passes (catalogue D-38, D-39) | the HA pair is an item of its own because openings and connections name it; no rule base, so a firewall is named by the segments it separates, not by its rules |
 | `runs-on` chains (a VM on a host, a host on a switch?) and the impact walk over connections (`Impact.cs`) | a device connection between network devices and a host's switch; "what loses connectivity if a device fails" walks devices to hosts, components and systems (catalogue D-40) | the catalogue keeps network wiring apart from application links; the walk is a column per device, not a finding |
 
+## "What is affected?" (catalogue D-46, ADR-006 E-1, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| impact on the map: isolate an element with what depends on it | a page of its own from any item (host, site, line, segment, client network, identity provider, framework major, patch window, system, component, a list's rows): every affected system with how, RTO, C/I/A and owner, the most critical first, a sentence, the chain on a small map, copy and share | the owner's "answer in a minute": the question comes from an item, and the answer goes into a ticket or a chat |
+
 ## The catalogue's teams (ADR-006 P-4, 2026-12-13)
 
 | Prototype | Catalogue | Why |
