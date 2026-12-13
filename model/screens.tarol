@@ -1,0 +1,39 @@
+context Atlas
+
+// The menu: the organisation first; later its context, parties, scopes and policies (ISO 27001 clauses 4 and 5).
+navigation order "Organisation"
+
+screen OrganisationScreen {
+  route "/organisation"
+  title en "Organisation" de "Organisation"
+  navigation group "Organisation" en "Organisation" de "Organisation"
+  shows OrganisationDetails
+  actions DescribeOrganisation
+}
+
+screen SitesScreen {
+  route "/sites"
+  title en "Sites" de "Standorte"
+  navigation group "Organisation"
+  shows Sites, SiteDetails
+  tab "open" Sites where state = Open en "Open" de "In Betrieb"
+  actions OpenSite, RenameSite, ChangeSite, ChangeSiteOwner, CloseSite
+}
+
+screen TeamsScreen {
+  route "/teams"
+  title en "Teams" de "Teams"
+  navigation group "Organisation"
+  shows Teams, TeamDetails
+  tab "active" Teams where state = Active en "Active" de "Aktiv"
+  actions FormTeam, RenameTeam, ChangeTeam, SetTeamMembers, DisbandTeam
+}
+
+screen PeopleScreen {
+  route "/people"
+  title en "People" de "Personen"
+  navigation group "Organisation"
+  shows People, PersonDetails
+  tab "active" People where state = Active en "Active" de "Aktiv"
+  actions AddPerson, ChangePerson, PersonLeaves
+}

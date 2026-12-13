@@ -1,0 +1,100 @@
+<!--
+  @component
+  Atlas over the generated client: ScreenApp from the model's screens (navigation, routes, lists, detail pages and command
+  forms of every aggregate), with the app's own overview as the start page and one search box. The route is the URL's hash
+  (#/sites, #/sites/<id>). Taken over from legacy/v1's catalogue shell, without its computed lists.
+-->
+<script lang="ts">
+    import { createClient } from '@clorat/tarol-client';
+    import { detailRoute, ScreenApp, SearchBox, type SearchHit } from '@clorat/tarol-components';
+    import { Button, getMessages } from '@clorat/tarol-design';
+    import { query, setTarol } from '@clorat/tarol-svelte';
+    import { requests, rules, shapes } from './lib/api';
+    import NavIcon from './lib/NavIcon.svelte';
+    import Overview from './lib/Overview.svelte';
+    import { app, search } from './lib/tarol/screens';
+    import { en as texts } from './lib/tarol/messages';
+
+    // Same origin: the generated paths start with /api. Development: Atlas.Host signs every request in.
+    const client = createClient({ baseUrl: '' });
+    setTarol(client);
+    const t = getMessages();
+    // values on the generated pages: English, dates as yyyy-mm-dd (en-CA writes them so), times on a 24-hour clock
+    const locale = 'en-CA';
+    const notation = { dateTime: { dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' } } as const;
+    // the caller's roles decide which screens and commands are offered (the server decides what is allowed)
+    const me = query<{ roles: string[]; subject?: string }>(() => requests.tarolMe());
+    const roles = $derived(me.value?.roles ?? []);
+    let route = $state(location.hash);
+    const current = $derived(route === '' || route === '#/' ? '#/overview' : route);
+
+    // global search: a hit opens its aggregate's page, as the model's manifest maps its type
+    function open(hit: SearchHit): void {
+        const aggregate = search[hit.type];
+        const to = aggregate ? detailRoute(app, [], aggregate, hit.aggregate) : undefined;
+        if (to) location.hash = `#${to}`;
+    }
+
+    // no push yet: another person's change shows after Reload (or one's own change); the client's queries have no
+    // "read all again", so Reload reloads the page
+    function reload(): void {
+        location.reload();
+    }
+
+    $effect(() => {
+        const hash = (): void => {
+            route = location.hash;
+        };
+        addEventListener('hashchange', hash);
+        return () => {
+            removeEventListener('hashchange', hash);
+        };
+    });
+</script>
+
+{#snippet overviewPage()}<Overview />{/snippet}
+{#snippet organisationIcon()}<NavIcon name="OrganisationScreen" />{/snippet}
+{#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
+{#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
+{#snippet peopleIcon()}<NavIcon name="PeopleScreen" />{/snippet}
+
+<ScreenApp
+    {app}
+    api={{ requests, rules, shapes }}
+    {roles}
+    {texts}
+    {locale}
+    {notation}
+    title={t('app.title')}
+    navLabel={t('app.nav')}
+    home="/overview"
+    routes={{ '/overview': overviewPage }}
+    icons={{
+        OrganisationScreen: organisationIcon,
+        SitesScreen: sitesIcon,
+        TeamsScreen: teamsIcon,
+        PeopleScreen: peopleIcon,
+    }}
+>
+    {#snippet nav()}
+        <li>
+            <!-- as ScreenApp marks its entries: closed, the menu keeps the icon and hides the label -->
+            <a href="#/overview" aria-current={current === '#/overview' ? 'page' : undefined}>
+                <span class="t-nav-icon" aria-hidden="true"><NavIcon name="overview" /></span><span class="t-nav-label">
+                    {t('overview.title')}
+                </span>
+            </a>
+        </li>
+    {/snippet}
+    {#snippet actions()}
+        <SearchBox
+            label={t('search.label')}
+            placeholder={t('search.placeholder')}
+            path="/api/search"
+            snippets={false}
+            describe={(hit) => t(`search.type.${hit.type}`)}
+            onselect={open}
+        />
+        <Button variant="ghost" onclick={reload}>{t('app.reload')}</Button>
+    {/snippet}
+</ScreenApp>

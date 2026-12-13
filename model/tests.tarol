@@ -1,0 +1,55 @@
+context Atlas
+
+test DescribeTheOrganisation {
+  when DescribeOrganisation { name <- "Nordwind Logistik"  legalName <- "Nordwind Logistik GmbH" } by ada at 2026-12-13T10:00
+  then emits Described { name <- "Nordwind Logistik"  legalName <- "Nordwind Logistik GmbH" }
+}
+
+test ASiteNeedsAnActiveOwner {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
+  given DisbandTeam on facility by ada
+  when OpenSite { owner <- facility  name <- "HAM"  kind <- Depot } by ada
+  then error OwnerDisbanded
+}
+
+test OpenASite {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
+  when OpenSite { owner <- facility  name <- "HAM"  kind <- Depot } by ada
+  then state Open
+}
+
+test TeamNamesAreUnique {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00
+  when FormTeam { name <- "facility"  members <- [] } by ada
+  then error NameTaken
+}
+
+test AClosedSiteIsFrozen {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
+  given OpenSite { owner <- facility  name <- "HAM"  kind <- Depot } by ada -> ham
+  given CloseSite on ham by ada
+  when RenameSite { name <- "HAM-1" } on ham by ada
+  then error SiteClosed
+}
+
+test APersonWhoLeftIsFrozen {
+  given AddPerson { name <- "Anna Berg" } by ada at 2026-12-13T10:00 -> anna
+  given PersonLeaves on anna by ada
+  when ChangePerson { name <- "Anna Berg-Meier" } on anna by ada
+  then error PersonLeft
+}
+
+test ATeamWithOpenSitesStays {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
+  given OpenSite { owner <- facility  name <- "HAM"  kind <- Depot } by ada
+  when DisbandTeam on facility by ada
+  then error OwnsSites
+}
+
+test ATeamWithoutOpenSitesGoes {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
+  given OpenSite { owner <- facility  name <- "HAM"  kind <- Depot } by ada -> ham
+  given CloseSite on ham by ada
+  when DisbandTeam on facility by ada
+  then state Disbanded
+}
