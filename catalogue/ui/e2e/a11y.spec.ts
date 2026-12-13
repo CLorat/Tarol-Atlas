@@ -153,6 +153,13 @@ test('the retention page and the retentions list (D-37)', async ({ page }) => {
     await audit(page, 'retentions');
 });
 
+test('the roadmap with its timeline', async ({ page }) => {
+    await page.goto('/#/roadmap');
+    await expect(page.getByRole('region', { name: 'The roadmap by quarter' })).toBeVisible();
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'roadmap');
+});
+
 test('what is affected', async ({ page }) => {
     await page.goto('/#/hosts');
     await page.getByRole('link', { name: 'app-fra1-01', exact: true }).click();

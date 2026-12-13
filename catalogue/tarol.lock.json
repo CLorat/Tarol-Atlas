@@ -480,6 +480,16 @@
         }
       ]
     },
+    "Landscape/component.decommission_planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "decommissionOn",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/component.decommissioned": {
       "version": 1,
       "fields": []
@@ -892,6 +902,16 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/host.decommission_planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "decommissionOn",
+          "type": "Date?",
           "pii": false
         }
       ]
@@ -2025,6 +2045,26 @@
         }
       ]
     },
+    "Landscape/software_system.dates_planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "goLiveOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "sunsetOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "retireOn",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/software_system.described": {
       "version": 1,
       "fields": [
@@ -2155,8 +2195,14 @@
       "fields": []
     },
     "Landscape/software_system.retirement_started": {
-      "version": 1,
-      "fields": []
+      "version": 2,
+      "fields": [
+        {
+          "name": "sunsetSince",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
     },
     "Landscape/software_system.vendors_set": {
       "version": 1,
@@ -2174,8 +2220,14 @@
       ]
     },
     "Landscape/software_system.went_live": {
-      "version": 1,
-      "fields": []
+      "version": 2,
+      "fields": [
+        {
+          "name": "liveSince",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
     },
     "Landscape/subsystem.added": {
       "version": 1,
@@ -2876,7 +2928,7 @@
       ]
     },
     "Landscape/Components": {
-      "version": 9,
+      "version": 10,
       "columns": [
         {
           "name": "name",
@@ -2939,6 +2991,11 @@
         {
           "name": "assessmentReason",
           "type": "AssessmentReason?",
+          "pii": false
+        },
+        {
+          "name": "decommissionOn",
+          "type": "Date?",
           "pii": false
         },
         {
@@ -3125,7 +3182,7 @@
       ]
     },
     "Landscape/Hosts": {
-      "version": 6,
+      "version": 7,
       "columns": [
         {
           "name": "name",
@@ -3170,6 +3227,11 @@
         {
           "name": "connectedTo",
           "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
+          "name": "decommissionOn",
+          "type": "Date?",
           "pii": false
         },
         {
@@ -4149,7 +4211,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 8,
+      "version": 9,
       "columns": [
         {
           "name": "name",
@@ -4159,6 +4221,31 @@
         {
           "name": "team",
           "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "goLiveOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "sunsetOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "retireOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "liveSince",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "sunsetSince",
+          "type": "Date?",
           "pii": false
         },
         {

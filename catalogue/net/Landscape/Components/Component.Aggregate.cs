@@ -23,6 +23,8 @@ public partial class Component : AggregateRoot<Component>
     public Option<Id<Vendor>> Vendor { get; private set; }
     /// <summary>The machine or VM it runs on (D-23): at most one; none for an external service, or where it isn't known.</summary>
     public Option<Id<Host>> Host { get; private set; }
+    /// <summary>When it is planned to be decommissioned (D-54); shown on the roadmap, overdue once passed while it is still active.</summary>
+    public Option<DateOnly> DecommissionOn { get; private set; }
     /// <summary>The subsystem of its system it belongs to (D-67): at most one; none is the system's core, "(core)" in the app.</summary>
     public Option<Id<Subsystem>> Subsystem { get; private set; }
     public ComponentState State { get; private set; }
@@ -125,6 +127,13 @@ public partial class Component : AggregateRoot<Component>
         if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (hostAggregate.State != HostState.Active) return Error.Conflict(ComponentErrors.HostDecommissioned);
         return Raise(new HostAssigned(host));
+    }
+
+    /// <summary>When it is planned to be decommissioned (D-54); empty: no date.</summary>
+    public Result PlanComponentDecommission(DateOnly? decommissionOn)
+    {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        return Raise(new DecommissionPlanned(decommissionOn.ToOption()));
     }
 
     /// <summary>It runs on no known host from now on.</summary>
