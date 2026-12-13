@@ -31,7 +31,8 @@ aggregate Site {
   location: SiteLocation?
   /// Who provides it: the colocation, the cloud, the landlord's IT; none for the organisation's own.
   provider: Vendor?
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
 
   /// Global search (D-54): its name finds it.
@@ -44,22 +45,24 @@ aggregate Site {
   /// A name names one site, whatever its case; a closed site gives its name up (D-13).
   unique name ignoring case raises NameTaken released in Closed
 
-  event Opened {
+  event Opened version 2 {
     name: SiteName
     kind: SiteKind
     location: SiteLocation?
     provider: Vendor?
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
     -> Active
   }
   event Renamed { name: SiteName }
-  event Changed {
+  event Changed version 2 {
     kind: SiteKind
     location: SiteLocation?
     provider: Vendor?
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
   }
   event Closed { -> Closed }
 
@@ -75,7 +78,8 @@ command OpenSite creates Site {
   kind: SiteKind
   location: SiteLocation?
   provider: Vendor?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Vendor at input.provider
   emits Opened from input
@@ -92,7 +96,8 @@ command ChangeSite on Site {
   kind: SiteKind
   location: SiteLocation?
   provider: Vendor?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Vendor at input.provider
   emits Changed from input
@@ -117,10 +122,10 @@ view SiteDetails of Site {
 }
 
 /// Every site, with its provider and the number of active hosts at it (a rollup of the Hosts list).
-list Sites of Site version 1 {
-  columns name sort default, kind, location, provider, provider.name, owner, state,
+list Sites of Site version 2 {
+  columns name sort default, kind, location, provider, provider.name, team, team.name, state,
     count Hosts by site where state == Active as hosts en "Hosts" de "Hosts"
-  filter kind, provider, state
+  filter team, kind, provider, state
 }
 
 /// A line or VPN between two sites (D-24): site-to-site VPN, MPLS, leased line or cloud interconnect, with its provider (a
@@ -140,6 +145,9 @@ aggregate SiteConnection {
   contractId: ContractId?
   contractEnds: Date?
   description: Description?
+  /// The firewall (or one of its HA group, D-39) it ends on at each site (D-38); none where it isn't known.
+  siteDevice: NetworkDevice?
+  peerDevice: NetworkDevice?
 
   /// Global search (D-54): its name finds it.
   searchable title name, kind weight D
@@ -175,6 +183,7 @@ aggregate SiteConnection {
     description: Description?
   }
   event Ended { -> Ended }
+  event DevicesSet en "End devices set" de "Endgeräte festgelegt" { siteDevice: NetworkDevice?  peerDevice: NetworkDevice? }
 
   frozen in Ended raises ConnectionEnded
   error NameTaken conflict en "Another site connection has this name." de "Eine andere Standortverbindung hat diesen Namen."
@@ -222,6 +231,15 @@ command ChangeSiteConnection on SiteConnection {
   emits Changed from input
 }
 
+/// The firewalls it ends on at its site and at its peer (D-38); none where not known. The ids are not checked: a command
+/// reads one aggregate of a type by name (Tarol-Language 4).
+command SetSiteConnectionDevices on SiteConnection {
+  label en "Set end devices" de "Endgeräte festlegen"
+  siteDevice: NetworkDevice?
+  peerDevice: NetworkDevice?
+  emits DevicesSet from input
+}
+
 /// The line or VPN is gone (cancelled, replaced). It keeps its sites and provider as history.
 command EndSiteConnection on SiteConnection {
   transitions Active -> Ended
@@ -234,8 +252,9 @@ view SiteConnectionDetails of SiteConnection {
 }
 
 /// Every site connection, with the names of its sites and its provider.
-list SiteConnections of SiteConnection version 1 {
+/// Version 2: the firewalls it ends on and their names (D-38).
+list SiteConnections of SiteConnection version 2 {
   columns name sort default, kind, site, site.name, peer, peer.name, provider, provider.name, bandwidth,
-    redundant, contractId, contractEnds, state
-  filter kind, site, peer, provider, state
+    redundant, contractId, contractEnds, siteDevice, siteDevice.name, peerDevice, peerDevice.name, state
+  filter kind, site, peer, provider, siteDevice, peerDevice, state
 }

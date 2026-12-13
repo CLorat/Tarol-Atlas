@@ -10,6 +10,8 @@ const inside = (h: ReturnType<typeof host>, x: string | null): ReturnType<typeof
 // web (DMZ) → api (internal) → db (restricted); a batch job beside the api; a cache in another internal segment; a scanner
 // in no segment calls the api
 const snapshot: Snapshot = {
+    teams: [],
+    people: [],
     systems: [system('shop', 'Webshop')],
     components: [
         on(component('web', 'shop', 'Webapp'), 'web-01'),
@@ -51,6 +53,8 @@ const snapshot: Snapshot = {
     maintenanceWindows: [],
     notes: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
     segments: [
         segment('data', 'Restricted', { vlan: 130 }),

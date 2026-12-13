@@ -6,6 +6,8 @@ import { componentRows, suggestedConfidentiality, systemRows, type Snapshot } fr
 // with them, each with the systems it comes from; data suggests a confidentiality, and personal data outside production
 // is named. Nothing is reported (D-22).
 const snapshot: Snapshot = {
+    teams: [],
+    people: [],
     interfaces: [],
     systems: [
         system('crm', 'CRM', 'Live', { dataClassification: 'Confidential', dataCategories: ['PersonalData'] }),
@@ -55,6 +57,8 @@ const snapshot: Snapshot = {
     maintenanceWindows: [],
     notes: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
 };
 

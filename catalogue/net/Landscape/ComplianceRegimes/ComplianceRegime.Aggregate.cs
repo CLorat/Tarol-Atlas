@@ -12,13 +12,14 @@ public partial class ComplianceRegime : AggregateRoot<ComplianceRegime>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public RegimeName Name { get; private set; }
     public Option<Description> Description { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public ComplianceRegimeState State { get; private set; }
 
-    public static Result<ComplianceRegime> RegisterRegime(RegimeName name, Option<Description> description, Option<Owner> owner, DateTimeOffset now)
+    public static Result<ComplianceRegime> RegisterRegime(RegimeName name, Option<Description> description, Option<Id<Team>> team, DateTimeOffset now)
     {
         var complianceRegime = new ComplianceRegime(Id<ComplianceRegime>.New(now));
-        complianceRegime.Raise(new Registered(name, description, owner));
+        complianceRegime.Raise(new Registered(name, description, team));
         return complianceRegime;
     }
 
@@ -29,10 +30,10 @@ public partial class ComplianceRegime : AggregateRoot<ComplianceRegime>
         return Raise(new Renamed(name));
     }
 
-    public Result ChangeRegime(Option<Description> description, Option<Owner> owner)
+    public Result ChangeRegime(Option<Description> description, Option<Id<Team>> team)
     {
         if (State is ComplianceRegimeState.Retired) return Error.Conflict(ComplianceRegimeErrors.RegimeRetired);
-        return Raise(new Changed(description, owner));
+        return Raise(new Changed(description, team));
     }
 
     /// <summary>The regime no longer applies. Systems that still name it keep it until someone changes their data (no fan-out, D-55).</summary>

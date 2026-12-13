@@ -2,14 +2,17 @@
 namespace Landscape;
 
 /// <summary>Every patch window, with the number of active hosts in it (a rollup of the Hosts list).</summary>
-[Projection("maintenance-windows", Version = 1)]
-public sealed partial record MaintenanceWindowsRow(Guid Id, [Sort] string Name, WindowFrequency Frequency, Weekday Weekday, MonthWeek? Week, int? OffsetDays, string Start, int Hours, string TimeZone, string? Owner, MaintenanceWindowState State)
+[Projection("maintenance-windows", Version = 2)]
+public sealed partial record MaintenanceWindowsRow(Guid Id, [Sort] string Name, WindowFrequency Frequency, Weekday Weekday, MonthWeek? Week, int? OffsetDays, string Start, int Hours, string TimeZone, Guid? Team, MaintenanceWindowState State)
 {
     public static MaintenanceWindowsRow Empty(RecordedEvent r) => new(r.StreamId, "", WindowFrequency.Weekly, Weekday.Monday, null, null, "", default, "", null, MaintenanceWindowState.Active);
-    public MaintenanceWindowsRow When(MaintenanceWindow.Added e) => this with { Name = e.Name.Value, Frequency = e.Frequency, Weekday = e.Weekday, Week = e.Week.ToNullable(), OffsetDays = e.OffsetDays.Map(static v => v.Value).ToNullable(), Start = e.Start.Value, Hours = e.Hours.Value, TimeZone = e.TimeZone.Value, Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = MaintenanceWindowState.Active };
+    public MaintenanceWindowsRow When(MaintenanceWindow.Added e) => this with { Name = e.Name.Value, Frequency = e.Frequency, Weekday = e.Weekday, Week = e.Week.ToNullable(), OffsetDays = e.OffsetDays.Map(static v => v.Value).ToNullable(), Start = e.Start.Value, Hours = e.Hours.Value, TimeZone = e.TimeZone.Value, Team = e.Team.Map(static v => v.Value).ToNullable(), State = MaintenanceWindowState.Active };
     public MaintenanceWindowsRow When(MaintenanceWindow.Renamed e) => this with { Name = e.Name.Value };
-    public MaintenanceWindowsRow When(MaintenanceWindow.Changed e) => this with { Frequency = e.Frequency, Weekday = e.Weekday, Week = e.Week.ToNullable(), OffsetDays = e.OffsetDays.Map(static v => v.Value).ToNullable(), Start = e.Start.Value, Hours = e.Hours.Value, TimeZone = e.TimeZone.Value, Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public MaintenanceWindowsRow When(MaintenanceWindow.Changed e) => this with { Frequency = e.Frequency, Weekday = e.Weekday, Week = e.Week.ToNullable(), OffsetDays = e.OffsetDays.Map(static v => v.Value).ToNullable(), Start = e.Start.Value, Hours = e.Hours.Value, TimeZone = e.TimeZone.Value, Team = e.Team.Map(static v => v.Value).ToNullable() };
     public MaintenanceWindowsRow When(MaintenanceWindow.Retired e) => this with { State = MaintenanceWindowState.Retired };
+
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 
     [Count<HostsRow>(nameof(HostsRow.PatchWindow), Where = nameof(HostsRow.MaintenanceWindowsHostsWhere))]
     public int Hosts { get; init; }
@@ -19,4 +22,4 @@ public enum MaintenanceWindowsSort { Name }
 
 /// <summary>Every patch window, with the number of active hosts in it (a rollup of the Hosts list).</summary>
 [Endpoint("GET /api/maintenance-windows")]
-public sealed record MaintenanceWindows(WindowFrequency? Frequency, Weekday? Weekday, MaintenanceWindowState? State, MaintenanceWindowsSort Sort = MaintenanceWindowsSort.Name) : IQuery<MaintenanceWindowsRow>;
+public sealed record MaintenanceWindows(Guid? Team, WindowFrequency? Frequency, Weekday? Weekday, MaintenanceWindowState? State, MaintenanceWindowsSort Sort = MaintenanceWindowsSort.Name) : IQuery<MaintenanceWindowsRow>;

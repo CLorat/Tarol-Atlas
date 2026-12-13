@@ -8,7 +8,9 @@ import { choose } from './filters';
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const column = async (page: Page, index: number): Promise<string[]> =>
     (await rows(page).locator(`td:nth-child(${index})`).allTextContents()).map((s) => s.trim());
-const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('gridcell', { name, exact: true }) });
+// a row by the name in its first column (the owner team CRM is a link in other rows too, D-43)
+const row = (page: Page, name: string) =>
+    rows(page).filter({ has: page.locator('td:first-child').getByRole('link', { name, exact: true }) });
 
 test('systems: the environment as a column and a filter', async ({ page }) => {
     await page.goto('/#/systems');

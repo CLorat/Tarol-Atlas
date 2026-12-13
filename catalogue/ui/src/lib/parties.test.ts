@@ -5,6 +5,8 @@ import { accountRows, certificateRows, noticeBy, vendorRows } from './parties';
 
 const today = '2026-12-05';
 const base: Snapshot = {
+    teams: [],
+    people: [],
     interfaces: [],
     systems: [
         { ...system('shop', 'Webshop'), confidentiality: 'High' },
@@ -36,6 +38,8 @@ const base: Snapshot = {
     maintenanceWindows: [],
     notes: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
     segments: [],
     hosts: [],

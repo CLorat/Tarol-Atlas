@@ -14,15 +14,16 @@ public partial class Site : AggregateRoot<Site>
     public Option<SiteLocation> Location { get; private set; }
     /// <summary>Who provides it: the colocation, the cloud, the landlord's IT; none for the organisation's own.</summary>
     public Option<Id<Vendor>> Provider { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     public SiteState State { get; private set; }
 
     /// <summary>A new site. Its provider must exist ([Read]).</summary>
-    public static Result<Site> OpenSite(SiteName name, SiteKind kind, Option<SiteLocation> location, Option<Id<Vendor>> provider, Option<Owner> owner, Option<Description> description, DateTimeOffset now)
+    public static Result<Site> OpenSite(SiteName name, SiteKind kind, Option<SiteLocation> location, Option<Id<Vendor>> provider, Option<Id<Team>> team, Option<Description> description, DateTimeOffset now)
     {
         var site = new Site(Id<Site>.New(now));
-        site.Raise(new Opened(name, kind, location, provider, owner, description));
+        site.Raise(new Opened(name, kind, location, provider, team, description));
         return site;
     }
 
@@ -34,10 +35,10 @@ public partial class Site : AggregateRoot<Site>
     }
 
     /// <summary>Its kind, location, provider, owner and description.</summary>
-    public Result ChangeSite(SiteKind kind, Option<SiteLocation> location, Option<Id<Vendor>> provider, Option<Owner> owner, Option<Description> description)
+    public Result ChangeSite(SiteKind kind, Option<SiteLocation> location, Option<Id<Vendor>> provider, Option<Id<Team>> team, Option<Description> description)
     {
         if (State is SiteState.Closed) return Error.Conflict(SiteErrors.SiteClosed);
-        return Raise(new Changed(kind, location, provider, owner, description));
+        return Raise(new Changed(kind, location, provider, team, description));
     }
 
     /// <summary>

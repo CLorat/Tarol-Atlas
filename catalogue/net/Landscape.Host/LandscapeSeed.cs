@@ -10,7 +10,7 @@ using Tarol.StronglyTypedId;
 namespace Landscape.Hosting;
 
 /// <summary>
-/// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: vendors with their
+/// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: people and teams, vendors with their
 /// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives, typed links and sign-ins, components with their interfaces, typed links, hosts and frameworks, certificates and where they
 /// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
@@ -36,12 +36,31 @@ public static class LandscapeSeed
         async Task Change<T>(IChange<T> change, string what) where T : AggregateRoot<T>, IAggregateRoot<T>
             => Check(await pipeline.Run(change, context, cancellationToken: cancellationToken), what);
 
+        // people and teams first (D-42): every owned item names its team (D-43); a person's account follows its identity provider
+        var people = new Dictionary<string, Id<Person>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("people").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            people[name] = (Id<Person>)await Create(new AddPerson(Option.None, V(PersonName.Create(name)), Text(x, "mail", v => V(MailAddress.Create(v))),
+                Text(x, "phone", v => V(PhoneNumber.Create(v))), Option.None), name);
+        }
+        var teams = new Dictionary<string, Id<Team>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("teams").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            teams[name] = (Id<Team>)await Create(new FormTeam(V(TeamName.Create(name)), Text(x, "description", v => V(Description.Create(v))),
+                Text(x, "mail", v => V(MailAddress.Create(v))), Text(x, "chat", v => V(ChatChannel.Create(v))), Text(x, "phone", v => V(PhoneNumber.Create(v))),
+                Text(x, "on-call", v => V(OnCallNote.Create(v))), Text(x, "on-call-schedule", v => V(Url.Create(v))),
+                Strings(x, "members", v => people.TryGetValue(v, out var id) ? id : throw new InvalidOperationException($"{name}: unknown person {v}"))), name);
+        }
+        Id<Team> TeamOf(string name, string where)
+            => teams.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown team {name}");
+
         var vendors = new Dictionary<string, Id<Vendor>>(StringComparer.Ordinal);
         foreach (var v in root.GetProperty("vendors").EnumerateArray())
         {
             var name = v.GetProperty("name").GetString()!;
-            var id = (Id<Vendor>)await Create(new RegisterVendor(V(VendorName.Create(name)), Strings(v, "roles", r => Enum.Parse<VendorRole>(r)),
-                Text(v, "owner", x => V(Owner.Create(x))), Text(v, "contact", x => V(Contact.Create(x))),
+            var id = (Id<Vendor>)await Create(new RegisterVendor(Text(v, "team", t => TeamOf(t, name)), V(VendorName.Create(name)), Strings(v, "roles", r => Enum.Parse<VendorRole>(r)),  Text(v, "contact", x => V(Contact.Create(x))),
                 Text(v, "support", x => V(SupportTerms.Create(x))), Text(v, "website", x => V(Url.Create(x)))), name);
             vendors[name] = id;
             if (v.TryGetProperty("contract", out var contract))
@@ -83,17 +102,17 @@ public static class LandscapeSeed
         foreach (var x in root.GetProperty("sites").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
-            sites[name] = (Id<Site>)await Create(new OpenSite(Text(x, "provider", v => VendorOf(v, name)), V(SiteName.Create(name)),
-                Enum.Parse<SiteKind>(x.GetProperty("kind").GetString()!), Text(x, "location", v => V(SiteLocation.Create(v))),
-                Text(x, "owner", v => V(Owner.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
+            sites[name] = (Id<Site>)await Create(new OpenSite(Text(x, "team", t => TeamOf(t, name)), Text(x, "provider", v => VendorOf(v, name)), V(SiteName.Create(name)),
+                Enum.Parse<SiteKind>(x.GetProperty("kind").GetString()!), Text(x, "location", v => V(SiteLocation.Create(v))),  Text(x, "description", v => V(Description.Create(v)))), name);
         }
         Id<Site> SiteOf(string name, string where)
             => sites.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown site {name}");
+        var connections = new Dictionary<string, Id<SiteConnection>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("site-connections").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
             var contract = x.TryGetProperty("contract", out var c) ? c : default;
-            await Create(new AddSiteConnection(SiteOf(x.GetProperty("site").GetString()!, name), Text(x, "provider", v => VendorOf(v, name)),
+            connections[name] = (Id<SiteConnection>)await Create(new AddSiteConnection(SiteOf(x.GetProperty("site").GetString()!, name), Text(x, "provider", v => VendorOf(v, name)),
                 V(SiteConnectionName.Create(name)), Enum.Parse<SiteConnectionKind>(x.GetProperty("kind").GetString()!),
                 SiteOf(x.GetProperty("peer").GetString()!, name),
                 x.TryGetProperty("bandwidth", out var bandwidth) ? V(Bandwidth.Create(bandwidth.GetInt32())) : Option.None,
@@ -108,11 +127,10 @@ public static class LandscapeSeed
         foreach (var x in root.GetProperty("identity-providers").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
-            identityProviders[name] = (Id<IdentityProvider>)await Create(new RegisterIdentityProvider(Text(x, "site", v => SiteOf(v, name)),
+            identityProviders[name] = (Id<IdentityProvider>)await Create(new RegisterIdentityProvider(Text(x, "team", t => TeamOf(t, name)), Text(x, "site", v => SiteOf(v, name)),
                 V(IdentityProviderName.Create(name)), Enum.Parse<IdentityProviderKind>(x.GetProperty("kind").GetString()!),
                 Text(x, "product", v => V(IdentityProduct.Create(v))), Text(x, "domain", v => V(IdentityDomain.Create(v))),
-                x.TryGetProperty("cloud", out var cloud) && cloud.GetBoolean(), x.GetProperty("mfa").GetBoolean(), [], [],
-                Text(x, "owner", v => V(Owner.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
+                x.TryGetProperty("cloud", out var cloud) && cloud.GetBoolean(), x.GetProperty("mfa").GetBoolean(), [], [],  Text(x, "description", v => V(Description.Create(v)))), name);
         }
         Id<IdentityProvider> IdentityProviderOf(string name, string where)
             => identityProviders.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown identity provider {name}");
@@ -124,14 +142,24 @@ public static class LandscapeSeed
                 Strings(x, "trusts", v => IdentityProviderOf(v, name))), name);
         }
 
+        // a person's account at an identity provider, once the providers are there
+        foreach (var x in root.GetProperty("people").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            if (!x.TryGetProperty("identity-provider", out _)) continue;
+            await Change(new ChangePerson(people[name], Text(x, "identity-provider", v => IdentityProviderOf(v, name)), V(PersonName.Create(name)),
+                Text(x, "mail", v => V(MailAddress.Create(v))), Text(x, "phone", v => V(PhoneNumber.Create(v))),
+                Text(x, "login", v => V(LoginName.Create(v)))), name);
+        }
+
         var segments = new Dictionary<string, Id<Segment>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("segments").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
-            segments[name] = (Id<Segment>)await Create(new AddSegment(Text(x, "site", v => SiteOf(v, name)), V(SegmentName.Create(name)),
+            segments[name] = (Id<Segment>)await Create(new AddSegment(Text(x, "team", t => TeamOf(t, name)), Text(x, "site", v => SiteOf(v, name)), V(SegmentName.Create(name)),
                 Enum.Parse<TrustLevel>(x.GetProperty("trust").GetString()!),
                 x.TryGetProperty("vlan", out var vlan) ? V(VlanId.Create(vlan.GetInt32())) : Option.None,
-                Strings(x, "cidrs", v => V(Cidr.Create(v))), Text(x, "owner", v => V(Owner.Create(v))),
+                Strings(x, "cidrs", v => V(Cidr.Create(v))), 
                 Text(x, "description", v => V(Description.Create(v)))), name);
         }
 
@@ -140,12 +168,54 @@ public static class LandscapeSeed
         foreach (var x in root.GetProperty("maintenance-windows").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
-            windows[name] = (Id<MaintenanceWindow>)await Create(new AddMaintenanceWindow(V(WindowName.Create(name)),
+            windows[name] = (Id<MaintenanceWindow>)await Create(new AddMaintenanceWindow(Text(x, "team", t => TeamOf(t, name)), V(WindowName.Create(name)),
                 Enum.Parse<WindowFrequency>(x.GetProperty("frequency").GetString()!), Enum.Parse<Weekday>(x.GetProperty("weekday").GetString()!),
                 Enumerated<MonthWeek>(x, "week"), x.TryGetProperty("offset-days", out var offset) ? V(DayOffset.Create(offset.GetInt32())) : Option.None,
                 V(ClockTime.Create(x.GetProperty("start").GetString()!)), V(WindowHours.Create(x.GetProperty("hours").GetInt32())),
-                V(TimeZoneName.Create(x.GetProperty("time-zone").GetString()!)), Text(x, "owner", v => V(Owner.Create(v))),
+                V(TimeZoneName.Create(x.GetProperty("time-zone").GetString()!)), 
                 Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+
+        // network devices (D-38) in their HA groups (D-39), then the firewalls the site connections end on
+        var haGroups = new Dictionary<string, Id<HaGroup>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("ha-groups").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            haGroups[name] = (Id<HaGroup>)await Create(new FormHaGroup(Text(x, "team", t => TeamOf(t, name)), V(HaGroupName.Create(name)), Enum.Parse<HaMode>(x.GetProperty("mode").GetString()!),  Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        var devices = new Dictionary<string, Id<NetworkDevice>>(StringComparer.Ordinal);
+        Id<NetworkDevice> DeviceOf(string name, string where)
+            => devices.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown network device {name}");
+        Id<Segment> SegmentNamed(string name, string where)
+            => segments.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown segment {name}");
+        foreach (var x in root.GetProperty("network-devices").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var os = Text(x, "os", v => FrameworkMajor(v, name));
+            var id = (Id<NetworkDevice>)await Create(new RegisterNetworkDevice(Vendor: Text(x, "vendor", v => VendorOf(v, name)), OperatingSystem: os.Map(o => o.Framework),
+                Name: V(DeviceName.Create(name)), Kind: Enum.Parse<DeviceKind>(x.GetProperty("kind").GetString()!), Product: Text(x, "product", v => V(ProductName.Create(v))),
+                OsVersion: os.Map(o => o.Major), Team: Text(x, "team", t => TeamOf(t, name)), Description: Text(x, "description", v => V(Description.Create(v)))), name);
+            devices[name] = id;
+            if (x.TryGetProperty("site", out var site)) await Change(new AssignDeviceSite(id, SiteOf(site.GetString()!, name)), name);
+            if (x.TryGetProperty("management-segment", out var mgmt)) await Change(new AssignDeviceManagementSegment(id, SegmentNamed(mgmt.GetString()!, name)), name);
+            if (x.TryGetProperty("patch-window", out var window))
+            {
+                if (!windows.TryGetValue(window.GetString()!, out var w)) throw new InvalidOperationException($"{name}: unknown patch window {window.GetString()}");
+                await Change(new AssignDevicePatchWindow(id, w), name);
+            }
+            if (x.TryGetProperty("support-by", out _)) await Change(new SetDeviceSupport(id, Text(x, "support-by", v => VendorOf(v, name))), name);
+            if (x.TryGetProperty("ha-group", out var group))
+            {
+                if (!haGroups.TryGetValue(group.GetString()!, out var g)) throw new InvalidOperationException($"{name}: unknown HA group {group.GetString()}");
+                await Change(new JoinHaGroup(id, g, Enum.Parse<HaRole>(x.GetProperty("ha-role").GetString()!)), name);
+            }
+            if (x.TryGetProperty("separates", out _)) await Change(new SetFirewallSegments(id, Strings(x, "separates", v => SegmentNamed(v, name))), name);
+        }
+        foreach (var x in root.GetProperty("site-connections").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            if (x.TryGetProperty("site-device", out _) || x.TryGetProperty("peer-device", out _))
+                await Change(new SetSiteConnectionDevices(connections[name], Text(x, "site-device", v => DeviceOf(v, name)), Text(x, "peer-device", v => DeviceOf(v, name))), name);
         }
 
         var hosts = new Dictionary<string, Id<Host>>(StringComparer.Ordinal);
@@ -156,7 +226,7 @@ public static class LandscapeSeed
             var os = Text(h, "os", x => FrameworkMajor(x, name));
             var id = (Id<Host>)await Create(new RegisterHost(OperatingSystem: os.Map(o => o.Framework), Name: V(HostName.Create(name)),
                 Kind: Enum.Parse<HostKind>(h.GetProperty("kind").GetString()!), OsVersion: os.Map(o => o.Major),
-                Owner: Text(h, "owner", x => V(Owner.Create(x))), Description: Text(h, "description", x => V(Description.Create(x)))), name);
+                Team: Text(h, "team", t => TeamOf(t, name)), Description: Text(h, "description", x => V(Description.Create(x)))), name);
             hosts[name] = id;
             if (h.TryGetProperty("site", out var site)) await Change(new AssignHostSite(id, SiteOf(site.GetString()!, name)), name);
             if (h.TryGetProperty("segment", out var segment))
@@ -177,8 +247,8 @@ public static class LandscapeSeed
         foreach (var x in root.GetProperty("regimes").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
-            regimes[name] = (Id<ComplianceRegime>)await Create(new RegisterRegime(V(RegimeName.Create(name)),
-                Text(x, "description", v => V(Description.Create(v))), Text(x, "owner", v => V(Owner.Create(v)))), name);
+            regimes[name] = (Id<ComplianceRegime>)await Create(new RegisterRegime(Text(x, "team", t => TeamOf(t, name)), V(RegimeName.Create(name)),
+                Text(x, "description", v => V(Description.Create(v)))), name);
         }
 
         var components = new Dictionary<string, Id<Component>>(StringComparer.Ordinal);
@@ -190,7 +260,7 @@ public static class LandscapeSeed
         foreach (var s in root.GetProperty("systems").EnumerateArray())
         {
             var name = s.GetProperty("name").GetString()!;
-            var system = (Id<SoftwareSystem>)await Create(new PlanSystem(V(SystemName.Create(name)), Text(s, "owner", v => V(Owner.Create(v))),
+            var system = (Id<SoftwareSystem>)await Create(new PlanSystem(Text(s, "team", t => TeamOf(t, name)), V(SystemName.Create(name)), 
                 Text(s, "description", v => V(Description.Create(v))), Need(s, "c"), Need(s, "i"), Need(s, "a"), EnvironmentOf(s, name)), name);
             lifecycles.Add((system, s.GetProperty("state").GetString(), name));
             systems[name] = system;
@@ -293,9 +363,9 @@ public static class LandscapeSeed
         foreach (var c in root.GetProperty("certificates").EnumerateArray())
         {
             var subject = c.GetProperty("subject").GetString()!;
-            var id = (Id<Certificate>)await Create(new RegisterCertificate(V(CertificateSubject.Create(subject)), Enum.Parse<CertificateKind>(c.GetProperty("kind").GetString()!),
+            var id = (Id<Certificate>)await Create(new RegisterCertificate(Text(c, "team", t => TeamOf(t, subject)), V(CertificateSubject.Create(subject)), Enum.Parse<CertificateKind>(c.GetProperty("kind").GetString()!),
                 Text(c, "issuer", x => V(IssuerName.Create(x))), Text(c, "serial", x => V(SerialNumber.Create(x))), Day(c, "expires")!.Value,
-                Enum.Parse<Renewal>(c.GetProperty("renewal").GetString()!), Text(c, "owner", x => V(Owner.Create(x)))), subject);
+                Enum.Parse<Renewal>(c.GetProperty("renewal").GetString()!)), subject);
             certificates[subject] = id;
             if (c.TryGetProperty("installed-on", out _))
             {
@@ -310,7 +380,7 @@ public static class LandscapeSeed
             var name = a.GetProperty("name").GetString()!;
             var id = (Id<Account>)await Create(new CreateAccount(Name: V(AccountName.Create(name)), Kind: Enum.Parse<AccountKind>(a.GetProperty("kind").GetString()!),
                 System: Text(a, "system", x => systems.TryGetValue(x, out var sys) ? sys : throw new InvalidOperationException($"{name}: unknown system {x}")),
-                IdentityProvider: Text(a, "identity-provider", x => IdentityProviderOf(x, name)), Owner: Text(a, "owner", x => V(Owner.Create(x))),
+                IdentityProvider: Text(a, "identity-provider", x => IdentityProviderOf(x, name)), Team: Text(a, "team", t => TeamOf(t, name)),
                 Description: Text(a, "description", x => V(Description.Create(x)))), name);
             accounts[name] = id;
             if (Enumerated<Credential>(a, "credential") is { } credential)
@@ -352,12 +422,14 @@ public static class LandscapeSeed
             var name = x.GetProperty("name").GetString()!;
             Id<Segment> SegmentOf(string n) => segments.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown segment {n}");
             Id<SoftwareSystem> SystemOf(string n) => systems.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown system {n}");
-            await Create(new AddClientNetwork(IdentityProvider: Text(x, "identity-provider", v => IdentityProviderOf(v, name)),
+            var clientNetwork = (Id<ClientNetwork>)await Create(new AddClientNetwork(IdentityProvider: Text(x, "identity-provider", v => IdentityProviderOf(v, name)),
                 Site: SiteOf(x.GetProperty("site").GetString()!, name), Segment: SegmentOf(x.GetProperty("segment").GetString()!),
                 Provider: Text(x, "provider", v => VendorOf(v, name)), Name: V(ClientNetworkName.Create(name)), Trust: Enum.Parse<TrustLevel>(x.GetProperty("trust").GetString()!),
                 Pool: Strings(x, "pool", v => V(Cidr.Create(v))), Mfa: x.GetProperty("mfa").GetBoolean(), ReachesSegments: Strings(x, "reaches-segments", SegmentOf),
                 ReachesSystems: Strings(x, "reaches-systems", SystemOf), Clients: x.TryGetProperty("clients", out var count) ? V(ClientCount.Create(count.GetInt32())) : Option.None,
-                Owner: Text(x, "owner", v => V(Owner.Create(v))), Description: Text(x, "description", v => V(Description.Create(v)))), name);
+                Team: Text(x, "team", t => TeamOf(t, name)), Description: Text(x, "description", v => V(Description.Create(v)))), name);
+            if (x.TryGetProperty("gateway-device", out _))
+                await Change(new SetClientNetworkGatewayDevice(clientNetwork, Text(x, "gateway-device", v => DeviceOf(v, name))), name);
         }
 
         // a host is decommissioned once no active component runs on it (D-23): after its components' systems are retired

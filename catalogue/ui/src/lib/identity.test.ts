@@ -7,6 +7,8 @@ import type { Snapshot } from './landscape';
 // through Entra (which asks for MFA), its customers through the customer IdP; the archive's staff with its own passwords,
 // the warehouse's through AD (no MFA, and a removed way in that asked for it).
 const snapshot: Snapshot = {
+    teams: [],
+    people: [],
     systems: [
         system('shop', 'Webshop'),
         system('archive', 'Document Archive'),
@@ -35,6 +37,8 @@ const snapshot: Snapshot = {
     maintenanceWindows: [],
     notes: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
     identityProviders: [
         identityProvider('ad', 'ActiveDirectory', { name: 'AD corp', site: 'fra' }),

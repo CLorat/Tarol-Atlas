@@ -25,6 +25,8 @@ export type ComponentId = Id<'Component'>;
 export type DataRetentionId = Id<'DataRetention'>;
 /** The id of a Framework (a UUID string). */
 export type FrameworkId = Id<'Framework'>;
+/** The id of a HaGroup (a UUID string). */
+export type HaGroupId = Id<'HaGroup'>;
 /** The id of a Host (a UUID string). */
 export type HostId = Id<'Host'>;
 /** The id of a IdentityProvider (a UUID string). */
@@ -35,8 +37,12 @@ export type InterfaceId = Id<'Interface'>;
 export type LinkId = Id<'Link'>;
 /** The id of a MaintenanceWindow (a UUID string). */
 export type MaintenanceWindowId = Id<'MaintenanceWindow'>;
+/** The id of a NetworkDevice (a UUID string). */
+export type NetworkDeviceId = Id<'NetworkDevice'>;
 /** The id of a Note (a UUID string). */
 export type NoteId = Id<'Note'>;
+/** The id of a Person (a UUID string). */
+export type PersonId = Id<'Person'>;
 /** The id of a Segment (a UUID string). */
 export type SegmentId = Id<'Segment'>;
 /** The id of a SignIn (a UUID string). */
@@ -47,6 +53,8 @@ export type SiteId = Id<'Site'>;
 export type SiteConnectionId = Id<'SiteConnection'>;
 /** The id of a SoftwareSystem (a UUID string). */
 export type SoftwareSystemId = Id<'SoftwareSystem'>;
+/** The id of a Team (a UUID string). */
+export type TeamId = Id<'Team'>;
 /** The id of a Vendor (a UUID string). */
 export type VendorId = Id<'Vendor'>;
 
@@ -58,7 +66,7 @@ export interface AccountDetails {
   kind: AccountKind;
   system: IdOfSoftwareSystem | null;
   identityProvider: IdOfIdentityProvider | null;
-  owner: Owner | null;
+  team: IdOfTeam | null;
   description: Description | null;
   credential: Credential | null;
   certificate: IdOfCertificate | null;
@@ -79,7 +87,7 @@ export interface AccountsRow {
   kind: AccountKind;
   system: string | null;
   identityProvider: string | null;
-  owner: string | null;
+  team: string | null;
   credential: Credential | null;
   certificate: string | null;
   rotationDays: number | null;
@@ -88,9 +96,11 @@ export interface AccountsRow {
   certificatesAccountsWhere: boolean;
   systemName?: string;
   identityProviderName?: string;
+  teamName?: string;
 }
 
 export interface AddClientNetwork {
+  team: IdOfTeam | null;
   identityProvider: IdOfIdentityProvider | null;
   site: IdOfSite;
   segment: IdOfSegment;
@@ -102,7 +112,6 @@ export interface AddClientNetwork {
   reachesSegments: IdOfSegment[];
   reachesSystems: IdOfSoftwareSystem[];
   clients: ClientCount | null;
-  owner: Owner | null;
   description: Description | null;
 }
 
@@ -133,6 +142,7 @@ export interface AddLink {
 }
 
 export interface AddMaintenanceWindow {
+  team: IdOfTeam | null;
   name: WindowName;
   frequency: WindowFrequency;
   weekday: Weekday;
@@ -141,7 +151,6 @@ export interface AddMaintenanceWindow {
   start: ClockTime;
   hours: WindowHours;
   timeZone: TimeZoneName;
-  owner: Owner | null;
   description: Description | null;
 }
 
@@ -150,13 +159,21 @@ export interface AddMajor {
   endOfSupport: string | null;
 }
 
+export interface AddPerson {
+  identityProvider: IdOfIdentityProvider | null;
+  name: PersonName;
+  mail: MailAddress | null;
+  phone: PhoneNumber | null;
+  login: LoginName | null;
+}
+
 export interface AddSegment {
+  team: IdOfTeam | null;
   site: IdOfSite | null;
   name: SegmentName;
   trust: TrustLevel;
   vlan: VlanId | null;
   cidrs: Cidr[];
-  owner: Owner | null;
   description: Description | null;
 }
 
@@ -195,6 +212,18 @@ export type AssessmentReason = string;
 
 export interface AssignComponentHost {
   host: IdOfHost;
+}
+
+export interface AssignDeviceManagementSegment {
+  managementSegment: IdOfSegment;
+}
+
+export interface AssignDevicePatchWindow {
+  patchWindow: IdOfMaintenanceWindow;
+}
+
+export interface AssignDeviceSite {
+  site: IdOfSite;
 }
 
 export interface AssignHostPatchWindow {
@@ -247,7 +276,7 @@ export interface CertificateDetails {
   serial: SerialNumber | null;
   expires: string;
   renewal: Renewal;
-  owner: Owner | null;
+  team: IdOfTeam | null;
   installedOn: IdOfComponent[];
   state: CertificateState;
 }
@@ -265,9 +294,10 @@ export interface CertificatesRow {
   issuer: string | null;
   expires: string;
   renewal: Renewal;
-  owner: string | null;
+  team: string | null;
   installedOn: string[];
   state: CertificateState;
+  teamName?: string;
   accounts?: string[];
 }
 
@@ -276,27 +306,27 @@ export type Certification = string;
 export interface ChangeAccount {
   system: IdOfSoftwareSystem | null;
   identityProvider: IdOfIdentityProvider | null;
+  team: IdOfTeam | null;
   kind: AccountKind;
-  owner: Owner | null;
   description: Description | null;
 }
 
 export interface ChangeCertificate {
+  team: IdOfTeam | null;
   subject: CertificateSubject;
   kind: CertificateKind;
   issuer: IssuerName | null;
   renewal: Renewal;
-  owner: Owner | null;
 }
 
 export interface ChangeClientNetwork {
   identityProvider: IdOfIdentityProvider | null;
+  team: IdOfTeam | null;
   provider: IdOfVendor | null;
   trust: TrustLevel;
   pool: Cidr[];
   mfa: boolean;
   clients: ClientCount | null;
-  owner: Owner | null;
   description: Description | null;
 }
 
@@ -314,21 +344,27 @@ export interface ChangeDataRetention {
   deletion: Deletion;
 }
 
+export interface ChangeHaGroup {
+  team: IdOfTeam | null;
+  mode: HaMode;
+  description: Description | null;
+}
+
 export interface ChangeHost {
+  team: IdOfTeam | null;
   operatingSystem: IdOfFramework | null;
   kind: HostKind;
   osVersion: MajorVersion | null;
-  owner: Owner | null;
   description: Description | null;
 }
 
 export interface ChangeIdentityProvider {
+  team: IdOfTeam | null;
   site: IdOfSite | null;
   product: IdentityProduct | null;
   domain: IdentityDomain | null;
   cloud: boolean;
   mfa: boolean;
-  owner: Owner | null;
   description: Description | null;
 }
 
@@ -350,6 +386,7 @@ export interface ChangeLink {
 }
 
 export interface ChangeMaintenanceWindow {
+  team: IdOfTeam | null;
   frequency: WindowFrequency;
   weekday: Weekday;
   week: MonthWeek | null;
@@ -357,7 +394,15 @@ export interface ChangeMaintenanceWindow {
   start: ClockTime;
   hours: WindowHours;
   timeZone: TimeZoneName;
-  owner: Owner | null;
+  description: Description | null;
+}
+
+export interface ChangeNetworkDevice {
+  team: IdOfTeam | null;
+  vendor: IdOfVendor | null;
+  operatingSystem: IdOfFramework | null;
+  product: ProductName | null;
+  osVersion: MajorVersion | null;
   description: Description | null;
 }
 
@@ -365,17 +410,25 @@ export interface ChangeNote {
   text: NoteText;
 }
 
+export interface ChangePerson {
+  identityProvider: IdOfIdentityProvider | null;
+  name: PersonName;
+  mail: MailAddress | null;
+  phone: PhoneNumber | null;
+  login: LoginName | null;
+}
+
 export interface ChangeRegime {
+  team: IdOfTeam | null;
   description: Description | null;
-  owner: Owner | null;
 }
 
 export interface ChangeSegment {
+  team: IdOfTeam | null;
   site: IdOfSite | null;
   trust: TrustLevel;
   vlan: VlanId | null;
   cidrs: Cidr[];
-  owner: Owner | null;
   description: Description | null;
 }
 
@@ -388,10 +441,10 @@ export interface ChangeSignIn {
 }
 
 export interface ChangeSite {
+  team: IdOfTeam | null;
   provider: IdOfVendor | null;
   kind: SiteKind;
   location: SiteLocation | null;
-  owner: Owner | null;
   description: Description | null;
 }
 
@@ -410,16 +463,27 @@ export interface ChangeSystemEnvironment {
 }
 
 export interface ChangeSystemOwner {
-  owner: Owner | null;
+  team: IdOfTeam | null;
+}
+
+export interface ChangeTeam {
+  description: Description | null;
+  mail: MailAddress | null;
+  chat: ChatChannel | null;
+  phone: PhoneNumber | null;
+  onCall: OnCallNote | null;
+  onCallSchedule: Url | null;
 }
 
 export interface ChangeVendor {
+  team: IdOfTeam | null;
   roles: VendorRole[];
-  owner: Owner | null;
   contact: Contact | null;
   support: SupportTerms | null;
   website: Url | null;
 }
+
+export type ChatChannel = string;
 
 export type Cidr = string;
 
@@ -453,11 +517,12 @@ export interface ClientNetworkDetails {
   segment: IdOfSegment;
   mfa: boolean;
   identityProvider: IdOfIdentityProvider | null;
+  gatewayDevice: IdOfNetworkDevice | null;
   reachesSegments: IdOfSegment[];
   reachesSystems: IdOfSoftwareSystem[];
   provider: IdOfVendor | null;
   clients: ClientCount | null;
-  owner: Owner | null;
+  team: IdOfTeam | null;
   description: Description | null;
   state: ClientNetworkState;
 }
@@ -479,12 +544,15 @@ export interface ClientNetworksRow {
   reachesSystems: string[];
   provider: string | null;
   clients: number | null;
-  owner: string | null;
+  team: string | null;
+  gatewayDevice: string | null;
   state: ClientNetworkState;
   siteName?: string;
   segmentName?: string;
   identityProviderName?: string;
   providerName?: string;
+  teamName?: string;
+  gatewayDeviceName?: string;
 }
 
 export type ClockTime = string;
@@ -548,9 +616,9 @@ export type ContractId = string;
 export interface CreateAccount {
   system: IdOfSoftwareSystem | null;
   identityProvider: IdOfIdentityProvider | null;
+  team: IdOfTeam | null;
   name: AccountName;
   kind: AccountKind;
-  owner: Owner | null;
   description: Description | null;
 }
 
@@ -580,6 +648,8 @@ export type DecommissionComponent = object;
 
 export type DecommissionHost = object;
 
+export type DecommissionNetworkDevice = object;
+
 export type Deletion = "Automatic" | "Manual" | "NotDeleted";
 
 export interface DescribeComponent {
@@ -598,7 +668,15 @@ export interface DescribeSystemData {
 
 export type Description = string;
 
+export type DeviceKind = "Firewall" | "CoreSwitch" | "AccessSwitch";
+
+export type DeviceName = string;
+
 export type DisableAccount = object;
+
+export type DisbandTeam = object;
+
+export type DissolveHaGroup = object;
 
 export interface DocLink {
   target: LinkTarget;
@@ -620,6 +698,24 @@ export type EndVendor = object;
 export type EnvironmentKind = "Production" | "QaTest" | "Development";
 
 export type Exposure = "Internet" | "Partners" | "Internal";
+
+export interface FormHaGroup {
+  team: IdOfTeam | null;
+  name: HaGroupName;
+  mode: HaMode;
+  description: Description | null;
+}
+
+export interface FormTeam {
+  name: TeamName;
+  description: Description | null;
+  mail: MailAddress | null;
+  chat: ChatChannel | null;
+  phone: PhoneNumber | null;
+  onCall: OnCallNote | null;
+  onCallSchedule: Url | null;
+  members: IdOfPerson[];
+}
 
 export type FrameworkCategory = "Runtime" | "Library" | "DatabaseEngine" | "Broker" | "Product" | "OperatingSystem";
 
@@ -645,13 +741,40 @@ export interface FrameworksRow {
   majors: Major[];
 }
 
+export interface HaGroupDetails {
+  id: string;
+  name: HaGroupName;
+  mode: HaMode;
+  team: IdOfTeam | null;
+  description: Description | null;
+  state: HaGroupState;
+}
+
+export type HaGroupName = string;
+
+export type HaGroupState = "Active" | "Dissolved";
+
+export interface HaGroupsRow {
+  id: string;
+  name: string;
+  mode: HaMode;
+  team: string | null;
+  state: HaGroupState;
+  teamName?: string;
+  members?: number;
+}
+
+export type HaMode = "ActivePassive" | "ActiveActive" | "Cluster" | "Stack";
+
+export type HaRole = "Active" | "Passive" | "Member";
+
 export interface HostDetails {
   id: string;
   name: HostName;
   kind: HostKind;
   operatingSystem: IdOfFramework | null;
   osVersion: MajorVersion | null;
-  owner: Owner | null;
+  team: IdOfTeam | null;
   description: Description | null;
   site: IdOfSite | null;
   segment: IdOfSegment | null;
@@ -671,7 +794,7 @@ export interface HostsRow {
   kind: HostKind;
   operatingSystem: string | null;
   osVersion: string | null;
-  owner: string | null;
+  team: string | null;
   site: string | null;
   segment: string | null;
   patchWindow: string | null;
@@ -683,6 +806,7 @@ export interface HostsRow {
   retireSegmentNoActiveHostsWhere: boolean;
   closeSiteNoActiveHostsWhere: boolean;
   operatingSystemName?: string;
+  teamName?: string;
   siteName?: string;
   segmentName?: string;
   patchWindowName?: string;
@@ -699,6 +823,8 @@ export type IdOfComponent = ComponentId;
 
 export type IdOfFramework = FrameworkId;
 
+export type IdOfHaGroup = HaGroupId;
+
 export type IdOfHost = HostId;
 
 export type IdOfIdentityProvider = IdentityProviderId;
@@ -707,11 +833,17 @@ export type IdOfInterface = InterfaceId;
 
 export type IdOfMaintenanceWindow = MaintenanceWindowId;
 
+export type IdOfNetworkDevice = NetworkDeviceId;
+
+export type IdOfPerson = PersonId;
+
 export type IdOfSegment = SegmentId;
 
 export type IdOfSite = SiteId;
 
 export type IdOfSoftwareSystem = SoftwareSystemId;
+
+export type IdOfTeam = TeamId;
 
 export type IdOfVendor = VendorId;
 
@@ -730,7 +862,7 @@ export interface IdentityProviderDetails {
   mfa: boolean;
   syncedFrom: IdOfIdentityProvider[];
   trusts: IdOfIdentityProvider[];
-  owner: Owner | null;
+  team: IdOfTeam | null;
   description: Description | null;
   state: IdentityProviderState;
 }
@@ -752,9 +884,10 @@ export interface IdentityProvidersRow {
   mfa: boolean;
   syncedFrom: string[];
   trusts: string[];
-  owner: string | null;
+  team: string | null;
   state: IdentityProviderState;
   siteName?: string;
+  teamName?: string;
 }
 
 export interface InterfaceDetails {
@@ -788,8 +921,15 @@ export interface InterfacesRow {
 
 export type IssuerName = string;
 
+export interface JoinHaGroup {
+  haGroup: IdOfHaGroup;
+  haRole: HaRole;
+}
+
 /** Any JSON value */
 export type JsonNode = string | number | boolean | object | JsonNode[];
+
+export type LeaveHaGroup = object;
 
 export interface LinkComponentDocumentation {
   target: LinkTarget;
@@ -842,6 +982,10 @@ export interface LinksRow {
   accountName?: string;
 }
 
+export type LoginName = string;
+
+export type MailAddress = string;
+
 export interface MaintenanceWindowDetails {
   id: string;
   name: WindowName;
@@ -852,7 +996,7 @@ export interface MaintenanceWindowDetails {
   start: ClockTime;
   hours: WindowHours;
   timeZone: TimeZoneName;
-  owner: Owner | null;
+  team: IdOfTeam | null;
   description: Description | null;
   state: MaintenanceWindowState;
 }
@@ -869,8 +1013,9 @@ export interface MaintenanceWindowsRow {
   start: string;
   hours: number;
   timeZone: string;
-  owner: string | null;
+  team: string | null;
   state: MaintenanceWindowState;
+  teamName?: string;
   hosts?: number;
 }
 
@@ -890,6 +1035,57 @@ export interface MoveClientNetworkGateway {
 
 export interface MoveComponent {
   newSystem: IdOfSoftwareSystem;
+}
+
+export interface NetworkDeviceDetails {
+  id: string;
+  name: DeviceName;
+  kind: DeviceKind;
+  vendor: IdOfVendor | null;
+  product: ProductName | null;
+  operatingSystem: IdOfFramework | null;
+  osVersion: MajorVersion | null;
+  team: IdOfTeam | null;
+  description: Description | null;
+  site: IdOfSite | null;
+  managementSegment: IdOfSegment | null;
+  patchWindow: IdOfMaintenanceWindow | null;
+  supportBy: IdOfVendor | null;
+  haGroup: IdOfHaGroup | null;
+  haRole: HaRole | null;
+  separates: IdOfSegment[];
+  state: NetworkDeviceState;
+}
+
+export type NetworkDeviceState = "Active" | "Decommissioned";
+
+export interface NetworkDevicesRow {
+  id: string;
+  name: string;
+  kind: DeviceKind;
+  vendor: string | null;
+  product: string | null;
+  operatingSystem: string | null;
+  osVersion: string | null;
+  team: string | null;
+  site: string | null;
+  managementSegment: string | null;
+  patchWindow: string | null;
+  supportBy: string | null;
+  haGroup: string | null;
+  haRole: HaRole | null;
+  separates: string[];
+  state: NetworkDeviceState;
+  haGroupsMembersWhere: boolean;
+  dissolveHaGroupNoActiveMembersWhere: boolean;
+  vendorName?: string;
+  operatingSystemName?: string;
+  teamName?: string;
+  siteName?: string;
+  managementSegmentName?: string;
+  patchWindowName?: string;
+  supportName?: string;
+  haGroupName?: string;
 }
 
 export interface NoteDetails {
@@ -916,16 +1112,45 @@ export interface NotesRow {
 
 export type NoticePeriod = string;
 
+export type OnCallNote = string;
+
 export interface OpenSite {
+  team: IdOfTeam | null;
   provider: IdOfVendor | null;
   name: SiteName;
   kind: SiteKind;
   location: SiteLocation | null;
-  owner: Owner | null;
   description: Description | null;
 }
 
-export type Owner = string;
+export interface PeopleRow {
+  id: string;
+  name: string;
+  mail: string | null;
+  phone: string | null;
+  identityProvider: string | null;
+  login: string | null;
+  state: PersonState;
+  identityProviderName?: string;
+}
+
+export interface PersonDetails {
+  id: string;
+  name: PersonName;
+  mail: MailAddress | null;
+  phone: PhoneNumber | null;
+  identityProvider: IdOfIdentityProvider | null;
+  login: LoginName | null;
+  state: PersonState;
+}
+
+export type PersonLeaves = object;
+
+export type PersonName = string;
+
+export type PersonState = "Active" | "Left";
+
+export type PhoneNumber = string;
 
 export interface PinNote {
   about: string;
@@ -933,8 +1158,8 @@ export interface PinNote {
 }
 
 export interface PlanSystem {
+  team: IdOfTeam | null;
   name: SystemName;
-  owner: Owner | null;
   description: Description | null;
   confidentiality: ProtectionNeed;
   integrity: ProtectionNeed;
@@ -943,6 +1168,8 @@ export interface PlanSystem {
 }
 
 export type Port = number;
+
+export type ProductName = string;
 
 export type ProtectionNeed = "Normal" | "High" | "VeryHigh";
 
@@ -962,7 +1189,7 @@ export interface RegimeDetails {
   id: string;
   name: RegimeName;
   description: Description | null;
-  owner: Owner | null;
+  team: IdOfTeam | null;
   state: ComplianceRegimeState;
 }
 
@@ -971,20 +1198,21 @@ export type RegimeName = string;
 export interface RegimesRow {
   id: string;
   name: string;
-  owner: string | null;
+  team: string | null;
   description: string | null;
   state: ComplianceRegimeState;
+  teamName?: string;
   systems?: string[];
 }
 
 export interface RegisterCertificate {
+  team: IdOfTeam | null;
   subject: CertificateSubject;
   kind: CertificateKind;
   issuer: IssuerName | null;
   serial: SerialNumber | null;
   expires: string;
   renewal: Renewal;
-  owner: Owner | null;
 }
 
 export interface RegisterFramework {
@@ -994,15 +1222,16 @@ export interface RegisterFramework {
 }
 
 export interface RegisterHost {
+  team: IdOfTeam | null;
   operatingSystem: IdOfFramework | null;
   name: HostName;
   kind: HostKind;
   osVersion: MajorVersion | null;
-  owner: Owner | null;
   description: Description | null;
 }
 
 export interface RegisterIdentityProvider {
+  team: IdOfTeam | null;
   site: IdOfSite | null;
   name: IdentityProviderName;
   kind: IdentityProviderKind;
@@ -1012,20 +1241,30 @@ export interface RegisterIdentityProvider {
   mfa: boolean;
   syncedFrom: IdOfIdentityProvider[];
   trusts: IdOfIdentityProvider[];
-  owner: Owner | null;
+  description: Description | null;
+}
+
+export interface RegisterNetworkDevice {
+  team: IdOfTeam | null;
+  vendor: IdOfVendor | null;
+  operatingSystem: IdOfFramework | null;
+  name: DeviceName;
+  kind: DeviceKind;
+  product: ProductName | null;
+  osVersion: MajorVersion | null;
   description: Description | null;
 }
 
 export interface RegisterRegime {
+  team: IdOfTeam | null;
   name: RegimeName;
   description: Description | null;
-  owner: Owner | null;
 }
 
 export interface RegisterVendor {
+  team: IdOfTeam | null;
   name: VendorName;
   roles: VendorRole[];
-  owner: Owner | null;
   contact: Contact | null;
   support: SupportTerms | null;
   website: Url | null;
@@ -1061,6 +1300,10 @@ export interface RenameFramework {
   name: FrameworkName;
 }
 
+export interface RenameHaGroup {
+  name: HaGroupName;
+}
+
 export interface RenameHost {
   name: HostName;
 }
@@ -1071,6 +1314,10 @@ export interface RenameIdentityProvider {
 
 export interface RenameMaintenanceWindow {
   name: WindowName;
+}
+
+export interface RenameNetworkDevice {
+  name: DeviceName;
 }
 
 export interface RenameRegime {
@@ -1091,6 +1338,10 @@ export interface RenameSiteConnection {
 
 export interface RenameSystem {
   name: SystemName;
+}
+
+export interface RenameTeam {
+  name: TeamName;
 }
 
 export interface RenameVendor {
@@ -1152,7 +1403,7 @@ export interface SegmentDetails {
   vlan: VlanId | null;
   cidrs: Cidr[];
   site: IdOfSite | null;
-  owner: Owner | null;
+  team: IdOfTeam | null;
   description: Description | null;
   state: SegmentState;
 }
@@ -1168,9 +1419,10 @@ export interface SegmentsRow {
   vlan: number | null;
   cidrs: string[];
   site: string | null;
-  owner: string | null;
+  team: string | null;
   state: SegmentState;
   siteName?: string;
+  teamName?: string;
   hosts?: number;
 }
 
@@ -1186,6 +1438,10 @@ export interface SetAccountCredential {
 
 export interface SetCertificateInstallations {
   installedOn: IdOfComponent[];
+}
+
+export interface SetClientNetworkGatewayDevice {
+  gatewayDevice: IdOfNetworkDevice | null;
 }
 
 export interface SetClientNetworkReach {
@@ -1211,9 +1467,17 @@ export interface SetDataRetention {
   deletion: Deletion;
 }
 
+export interface SetDeviceSupport {
+  supportBy: IdOfVendor | null;
+}
+
 export interface SetEndOfSupport {
   version: MajorVersion;
   endOfSupport: string | null;
+}
+
+export interface SetFirewallSegments {
+  separates: IdOfSegment[];
 }
 
 export interface SetIdentityProviderFederation {
@@ -1225,6 +1489,11 @@ export interface SetInterfaceExposure {
   exposure: Exposure | null;
 }
 
+export interface SetSiteConnectionDevices {
+  siteDevice: IdOfNetworkDevice | null;
+  peerDevice: IdOfNetworkDevice | null;
+}
+
 export interface SetSystemRecoveryObjectives {
   recoveryTime: RecoveryObjective | null;
   recoveryPoint: RecoveryObjective | null;
@@ -1234,6 +1503,10 @@ export interface SetSystemRecoveryObjectives {
 export interface SetSystemVendors {
   vendor: IdOfVendor | null;
   supportBy: IdOfVendor[];
+}
+
+export interface SetTeamMembers {
+  members: IdOfPerson[];
 }
 
 export interface SetVendorCertifications {
@@ -1293,6 +1566,8 @@ export interface SiteConnectionDetails {
   contractId: ContractId | null;
   contractEnds: string | null;
   description: Description | null;
+  siteDevice: IdOfNetworkDevice | null;
+  peerDevice: IdOfNetworkDevice | null;
   state: SiteConnectionState;
 }
 
@@ -1313,10 +1588,14 @@ export interface SiteConnectionsRow {
   redundant: boolean;
   contractId: string | null;
   contractEnds: string | null;
+  siteDevice: string | null;
+  peerDevice: string | null;
   state: SiteConnectionState;
   siteName?: string;
   peerName?: string;
   providerName?: string;
+  siteDeviceName?: string;
+  peerDeviceName?: string;
 }
 
 export interface SiteDetails {
@@ -1325,7 +1604,7 @@ export interface SiteDetails {
   kind: SiteKind;
   location: SiteLocation | null;
   provider: IdOfVendor | null;
-  owner: Owner | null;
+  team: IdOfTeam | null;
   description: Description | null;
   state: SiteState;
 }
@@ -1344,9 +1623,10 @@ export interface SitesRow {
   kind: SiteKind;
   location: string | null;
   provider: string | null;
-  owner: string | null;
+  team: string | null;
   state: SiteState;
   providerName?: string;
+  teamName?: string;
   hosts?: number;
 }
 
@@ -1359,7 +1639,7 @@ export type SupportTerms = string;
 export interface SystemDetails {
   id: string;
   name: SystemName;
-  owner: Owner | null;
+  team: IdOfTeam | null;
   description: Description | null;
   confidentiality: ProtectionNeed;
   integrity: ProtectionNeed;
@@ -1382,7 +1662,7 @@ export type SystemName = string;
 export interface SystemsRow {
   id: string;
   name: string;
-  owner: string | null;
+  team: string | null;
   documentation: DocLink[];
   environment: EnvironmentKind;
   dataClassification: DataClassification | null;
@@ -1397,10 +1677,43 @@ export interface SystemsRow {
   supportBy: string[];
   state: SoftwareSystemState;
   regimesSystemsWhere: boolean;
+  teamsSystemsWhere: boolean;
   vendorsMakesSystemsWhere: boolean;
   vendorsSupportsWhere: boolean;
+  disbandTeamOwnsNoSystemsWhere: boolean;
+  teamName?: string;
   vendorName?: string;
   components?: number;
+}
+
+export interface TeamDetails {
+  id: string;
+  name: TeamName;
+  description: Description | null;
+  mail: MailAddress | null;
+  chat: ChatChannel | null;
+  phone: PhoneNumber | null;
+  onCall: OnCallNote | null;
+  onCallSchedule: Url | null;
+  members: IdOfPerson[];
+  state: TeamState;
+}
+
+export type TeamName = string;
+
+export type TeamState = "Active" | "Disbanded";
+
+export interface TeamsRow {
+  id: string;
+  name: string;
+  mail: string | null;
+  chat: string | null;
+  phone: string | null;
+  onCall: string | null;
+  onCallSchedule: string | null;
+  members: string[];
+  state: TeamState;
+  systems?: number;
 }
 
 export type TimeZoneName = string;
@@ -1432,7 +1745,7 @@ export interface VendorDetails {
   id: string;
   name: VendorName;
   roles: VendorRole[];
-  owner: Owner | null;
+  team: IdOfTeam | null;
   contact: Contact | null;
   support: SupportTerms | null;
   website: Url | null;
@@ -1455,12 +1768,13 @@ export interface VendorsRow {
   id: string;
   name: string;
   roles: VendorRole[];
-  owner: string | null;
+  team: string | null;
   contractEnds: string | null;
   notice: string | null;
   dpa: boolean;
   certifications: string[];
   state: VendorState;
+  teamName?: string;
   makesSystems?: string[];
   makesComponents?: string[];
   supports?: string[];
@@ -1486,6 +1800,8 @@ export type AccountsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Accounts. */
 export type AccountsQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Service" | "Api" | undefined;
   /** Equal to the row's system; absent: any */
@@ -1509,7 +1825,7 @@ export type AccountsQuery = {
 };
 
 /** The codes AddClientNetwork answers with, as the backend declares them (x-tarol-errors). */
-export type AddClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.NameTaken" | "ClientNetwork.SegmentRetired" | "ClientNetwork.SiteClosed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Segment.NotFound" | "Site.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound";
+export type AddClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.NameTaken" | "ClientNetwork.SegmentRetired" | "ClientNetwork.SiteClosed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Segment.NotFound" | "Site.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
 
 /** The input of AddClientNetwork. */
 export type AddClientNetworkInput = AddClientNetwork;
@@ -1533,7 +1849,7 @@ export type AddLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Component.Not
 export type AddLinkInput = AddLink;
 
 /** The codes AddMaintenanceWindow answers with, as the backend declares them (x-tarol-errors). */
-export type AddMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.NameTaken" | "MaintenanceWindow.WeekNeeded" | "MaintenanceWindow.WeeklyHasNoWeek" | "Stream.VersionConflict";
+export type AddMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.NameTaken" | "MaintenanceWindow.WeekNeeded" | "MaintenanceWindow.WeeklyHasNoWeek" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of AddMaintenanceWindow. */
 export type AddMaintenanceWindowInput = AddMaintenanceWindow;
@@ -1544,8 +1860,14 @@ export type AddMajorCode = "Auth.Forbidden" | "Framework.MajorExists" | "Framewo
 /** The input of AddMajor. */
 export type AddMajorInput = { readonly framework: FrameworkId } & AddMajor;
 
+/** The codes AddPerson answers with, as the backend declares them (x-tarol-errors). */
+export type AddPersonCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Stream.VersionConflict";
+
+/** The input of AddPerson. */
+export type AddPersonInput = AddPerson;
+
 /** The codes AddSegment answers with, as the backend declares them (x-tarol-errors). */
-export type AddSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Site.NotFound" | "Stream.VersionConflict";
+export type AddSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Site.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of AddSegment. */
 export type AddSegmentInput = AddSegment;
@@ -1574,6 +1896,24 @@ export type AssignComponentHostCode = "Auth.Forbidden" | "Component.ComponentDec
 /** The input of AssignComponentHost. */
 export type AssignComponentHostInput = { readonly component: ComponentId } & AssignComponentHost;
 
+/** The codes AssignDeviceManagementSegment answers with, as the backend declares them (x-tarol-errors). */
+export type AssignDeviceManagementSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "NetworkDevice.SegmentRetired" | "Segment.NotFound" | "Stream.VersionConflict";
+
+/** The input of AssignDeviceManagementSegment. */
+export type AssignDeviceManagementSegmentInput = { readonly networkDevice: NetworkDeviceId } & AssignDeviceManagementSegment;
+
+/** The codes AssignDevicePatchWindow answers with, as the backend declares them (x-tarol-errors). */
+export type AssignDevicePatchWindowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.NotFound" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "NetworkDevice.WindowRetired" | "Stream.VersionConflict";
+
+/** The input of AssignDevicePatchWindow. */
+export type AssignDevicePatchWindowInput = { readonly networkDevice: NetworkDeviceId } & AssignDevicePatchWindow;
+
+/** The codes AssignDeviceSite answers with, as the backend declares them (x-tarol-errors). */
+export type AssignDeviceSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "NetworkDevice.SiteClosed" | "Site.NotFound" | "Stream.VersionConflict";
+
+/** The input of AssignDeviceSite. */
+export type AssignDeviceSiteInput = { readonly networkDevice: NetworkDeviceId } & AssignDeviceSite;
+
 /** The codes AssignHostPatchWindow answers with, as the backend declares them (x-tarol-errors). */
 export type AssignHostPatchWindowCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Host.WindowRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.NotFound" | "Stream.VersionConflict";
 
@@ -1600,6 +1940,8 @@ export type CertificatesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Certificates. */
 export type CertificatesQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Server" | "Client" | "Signing" | "Authority" | undefined;
   /** Equal to the row's renewal; absent: any */
@@ -1619,19 +1961,19 @@ export type CertificatesQuery = {
 };
 
 /** The codes ChangeAccount answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+export type ChangeAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "SoftwareSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of ChangeAccount. */
 export type ChangeAccountInput = { readonly account: AccountId } & ChangeAccount;
 
 /** The codes ChangeCertificate answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeCertificateCode = "Auth.Forbidden" | "Certificate.CertificateWithdrawn" | "Certificate.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type ChangeCertificateCode = "Auth.Forbidden" | "Certificate.CertificateWithdrawn" | "Certificate.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of ChangeCertificate. */
 export type ChangeCertificateInput = { readonly certificate: CertificateId } & ChangeCertificate;
 
 /** The codes ChangeClientNetwork answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound";
+export type ChangeClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
 
 /** The input of ChangeClientNetwork. */
 export type ChangeClientNetworkInput = { readonly clientNetwork: ClientNetworkId } & ChangeClientNetwork;
@@ -1648,14 +1990,20 @@ export type ChangeDataRetentionCode = "Auth.Forbidden" | "DataRetention.MonthsNe
 /** The input of ChangeDataRetention. */
 export type ChangeDataRetentionInput = ChangeDataRetention;
 
+/** The codes ChangeHaGroup answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeHaGroupCode = "Auth.Forbidden" | "HaGroup.GroupDissolved" | "HaGroup.NameTaken" | "HaGroup.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeHaGroup. */
+export type ChangeHaGroupInput = { readonly haGroup: HaGroupId } & ChangeHaGroup;
+
 /** The codes ChangeHost answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeHostCode = "Auth.Forbidden" | "Framework.NotFound" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Host.OsVersionWithoutOs" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type ChangeHostCode = "Auth.Forbidden" | "Framework.NotFound" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Host.OsVersionWithoutOs" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of ChangeHost. */
 export type ChangeHostInput = { readonly host: HostId } & ChangeHost;
 
 /** The codes ChangeIdentityProvider answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeIdentityProviderCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.CloudAtSite" | "IdentityProvider.IdentityProviderRetired" | "IdentityProvider.NameTaken" | "IdentityProvider.NotFound" | "Site.NotFound" | "Stream.VersionConflict";
+export type ChangeIdentityProviderCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.CloudAtSite" | "IdentityProvider.IdentityProviderRetired" | "IdentityProvider.NameTaken" | "IdentityProvider.NotFound" | "Site.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of ChangeIdentityProvider. */
 export type ChangeIdentityProviderInput = { readonly identityProvider: IdentityProviderId } & ChangeIdentityProvider;
@@ -1673,10 +2021,16 @@ export type ChangeLinkCode = "Account.NotFound" | "Auth.Forbidden" | "Idempotenc
 export type ChangeLinkInput = ChangeLink;
 
 /** The codes ChangeMaintenanceWindow answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.NameTaken" | "MaintenanceWindow.NotFound" | "MaintenanceWindow.WeekNeeded" | "MaintenanceWindow.WeeklyHasNoWeek" | "MaintenanceWindow.WindowRetired" | "Stream.VersionConflict";
+export type ChangeMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "MaintenanceWindow.NameTaken" | "MaintenanceWindow.NotFound" | "MaintenanceWindow.WeekNeeded" | "MaintenanceWindow.WeeklyHasNoWeek" | "MaintenanceWindow.WindowRetired" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of ChangeMaintenanceWindow. */
 export type ChangeMaintenanceWindowInput = { readonly maintenanceWindow: MaintenanceWindowId } & ChangeMaintenanceWindow;
+
+/** The codes ChangeNetworkDevice answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeNetworkDeviceCode = "Auth.Forbidden" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "NetworkDevice.OsVersionWithoutOs" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
+
+/** The input of ChangeNetworkDevice. */
+export type ChangeNetworkDeviceInput = { readonly networkDevice: NetworkDeviceId } & ChangeNetworkDevice;
 
 /** The codes ChangeNote answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeNoteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Note.NotFound" | "Note.NoteUnpinned" | "Stream.VersionConflict";
@@ -1684,14 +2038,20 @@ export type ChangeNoteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 /** The input of ChangeNote. */
 export type ChangeNoteInput = { readonly note: NoteId } & ChangeNote;
 
+/** The codes ChangePerson answers with, as the backend declares them (x-tarol-errors). */
+export type ChangePersonCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Person.NotFound" | "Person.PersonLeft" | "Stream.VersionConflict";
+
+/** The input of ChangePerson. */
+export type ChangePersonInput = { readonly person: PersonId } & ChangePerson;
+
 /** The codes ChangeRegime answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "ComplianceRegime.NotFound" | "ComplianceRegime.RegimeRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type ChangeRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "ComplianceRegime.NotFound" | "ComplianceRegime.RegimeRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of ChangeRegime. */
 export type ChangeRegimeInput = { readonly complianceRegime: ComplianceRegimeId } & ChangeRegime;
 
 /** The codes ChangeSegment answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "Site.NotFound" | "Stream.VersionConflict";
+export type ChangeSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "Site.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of ChangeSegment. */
 export type ChangeSegmentInput = { readonly segment: SegmentId } & ChangeSegment;
@@ -1703,7 +2063,7 @@ export type ChangeSignInCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 export type ChangeSignInInput = { readonly signIn: SignInId } & ChangeSignIn;
 
 /** The codes ChangeSite answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Site.NotFound" | "Site.SiteClosed" | "Stream.VersionConflict" | "Vendor.NotFound";
+export type ChangeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Site.NotFound" | "Site.SiteClosed" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
 
 /** The input of ChangeSite. */
 export type ChangeSiteInput = { readonly site: SiteId } & ChangeSite;
@@ -1721,13 +2081,19 @@ export type ChangeSystemEnvironmentCode = "Auth.Forbidden" | "Idempotency.Duplic
 export type ChangeSystemEnvironmentInput = { readonly softwareSystem: SoftwareSystemId } & ChangeSystemEnvironment;
 
 /** The codes ChangeSystemOwner answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeSystemOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+export type ChangeSystemOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of ChangeSystemOwner. */
 export type ChangeSystemOwnerInput = { readonly softwareSystem: SoftwareSystemId } & ChangeSystemOwner;
 
+/** The codes ChangeTeam answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.TeamDisbanded";
+
+/** The input of ChangeTeam. */
+export type ChangeTeamInput = { readonly team: TeamId } & ChangeTeam;
+
 /** The codes ChangeVendor answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound" | "Vendor.VendorFormer";
+export type ChangeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NameTaken" | "Vendor.NotFound" | "Vendor.VendorFormer";
 
 /** The input of ChangeVendor. */
 export type ChangeVendorInput = { readonly vendor: VendorId } & ChangeVendor;
@@ -1776,6 +2142,8 @@ export type ClientNetworksCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of ClientNetworks. */
 export type ClientNetworksQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** Equal to the row's trust; absent: any */
   readonly trust?: "Untrusted" | "Dmz" | "Internal" | "Restricted" | undefined;
   /** Equal to the row's site; absent: any */
@@ -1790,6 +2158,8 @@ export type ClientNetworksQuery = {
   readonly reachesSegments?: readonly string[] | undefined;
   /** A value (repeat the key for more) in the row's reaches_systems; absent: any */
   readonly reachesSystems?: readonly string[] | undefined;
+  /** Equal to the row's gateway_device; absent: any */
+  readonly gatewayDevice?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1841,7 +2211,7 @@ export type ComponentsQuery = {
 };
 
 /** The codes CreateAccount answers with, as the backend declares them (x-tarol-errors). */
-export type CreateAccountCode = "Account.NameTaken" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
+export type CreateAccountCode = "Account.NameTaken" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "SoftwareSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of CreateAccount. */
 export type CreateAccountInput = CreateAccount;
@@ -1860,6 +2230,12 @@ export type DecommissionHostCode = "Auth.Forbidden" | "Host.ComponentsOnHost" | 
 
 /** The input of DecommissionHost. */
 export type DecommissionHostInput = { readonly host: HostId } & DecommissionHost;
+
+/** The codes DecommissionNetworkDevice answers with, as the backend declares them (x-tarol-errors). */
+export type DecommissionNetworkDeviceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "NetworkDeviceState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of DecommissionNetworkDevice. */
+export type DecommissionNetworkDeviceInput = { readonly networkDevice: NetworkDeviceId } & DecommissionNetworkDevice;
 
 /** The codes DescribeComponent answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -1885,6 +2261,18 @@ export type DisableAccountCode = "Account.NameTaken" | "Account.NotFound" | "Acc
 /** The input of DisableAccount. */
 export type DisableAccountInput = { readonly account: AccountId } & DisableAccount;
 
+/** The codes DisbandTeam answers with, as the backend declares them (x-tarol-errors). */
+export type DisbandTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.OwnsSystems" | "Team.TeamDisbanded" | "TeamState.NotAllowed";
+
+/** The input of DisbandTeam. */
+export type DisbandTeamInput = { readonly team: TeamId } & DisbandTeam;
+
+/** The codes DissolveHaGroup answers with, as the backend declares them (x-tarol-errors). */
+export type DissolveHaGroupCode = "Auth.Forbidden" | "HaGroup.GroupDissolved" | "HaGroup.MembersInGroup" | "HaGroup.NameTaken" | "HaGroup.NotFound" | "HaGroupState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict";
+
+/** The input of DissolveHaGroup. */
+export type DissolveHaGroupInput = { readonly haGroup: HaGroupId } & DissolveHaGroup;
+
 /** The codes DropFramework answers with, as the backend declares them (x-tarol-errors). */
 export type DropFrameworkCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1909,6 +2297,18 @@ export type EndVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Ide
 /** The input of EndVendor. */
 export type EndVendorInput = { readonly vendor: VendorId } & EndVendor;
 
+/** The codes FormHaGroup answers with, as the backend declares them (x-tarol-errors). */
+export type FormHaGroupCode = "Auth.Forbidden" | "HaGroup.NameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of FormHaGroup. */
+export type FormHaGroupInput = FormHaGroup;
+
+/** The codes FormTeam answers with, as the backend declares them (x-tarol-errors). */
+export type FormTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken";
+
+/** The input of FormTeam. */
+export type FormTeamInput = FormTeam;
+
 /** The codes FrameworkDetails answers with, as the backend declares them (x-tarol-errors). */
 export type FrameworkDetailsCode = "Auth.Forbidden" | "Framework.NotFound";
 
@@ -1929,6 +2329,30 @@ export type FrameworksQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes HaGroupDetails answers with, as the backend declares them (x-tarol-errors). */
+export type HaGroupDetailsCode = "Auth.Forbidden" | "HaGroup.NotFound";
+
+/** The codes HaGroups answers with, as the backend declares them (x-tarol-errors). */
+export type HaGroupsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of HaGroups. */
+export type HaGroupsQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
+  /** Equal to the row's mode; absent: any */
+  readonly mode?: "ActivePassive" | "ActiveActive" | "Cluster" | "Stack" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Dissolved" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes HostDetails answers with, as the backend declares them (x-tarol-errors). */
 export type HostDetailsCode = "Auth.Forbidden" | "Host.NotFound";
 
@@ -1937,6 +2361,8 @@ export type HostsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Hosts. */
 export type HostsQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Physical" | "Virtual" | "Cloud" | "Appliance" | undefined;
   /** Equal to the row's operating_system; absent: any */
@@ -1967,6 +2393,8 @@ export type IdentityProvidersCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of IdentityProviders. */
 export type IdentityProvidersQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "ActiveDirectory" | "EntraId" | "OtherIdp" | "Local" | undefined;
   /** Equal to the row's site; absent: any */
@@ -2018,6 +2446,18 @@ export type InterfacesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
 };
+
+/** The codes JoinHaGroup answers with, as the backend declares them (x-tarol-errors). */
+export type JoinHaGroupCode = "Auth.Forbidden" | "HaGroup.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.GroupDissolved" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "Stream.VersionConflict";
+
+/** The input of JoinHaGroup. */
+export type JoinHaGroupInput = { readonly networkDevice: NetworkDeviceId } & JoinHaGroup;
+
+/** The codes LeaveHaGroup answers with, as the backend declares them (x-tarol-errors). */
+export type LeaveHaGroupCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "Stream.VersionConflict";
+
+/** The input of LeaveHaGroup. */
+export type LeaveHaGroupInput = { readonly networkDevice: NetworkDeviceId } & LeaveHaGroup;
 
 /** The codes LinkComponentDocumentation answers with, as the backend declares them (x-tarol-errors). */
 export type LinkComponentDocumentationCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.DocumentationLinkExists" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2073,6 +2513,8 @@ export type MaintenanceWindowsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of MaintenanceWindows. */
 export type MaintenanceWindowsQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** Equal to the row's frequency; absent: any */
   readonly frequency?: "Weekly" | "Monthly" | "Quarterly" | undefined;
   /** Equal to the row's weekday; absent: any */
@@ -2101,6 +2543,40 @@ export type MoveComponentCode = "Auth.Forbidden" | "Component.ComponentDecommiss
 /** The input of MoveComponent. */
 export type MoveComponentInput = { readonly component: ComponentId } & MoveComponent;
 
+/** The codes NetworkDeviceDetails answers with, as the backend declares them (x-tarol-errors). */
+export type NetworkDeviceDetailsCode = "Auth.Forbidden" | "NetworkDevice.NotFound";
+
+/** The codes NetworkDevices answers with, as the backend declares them (x-tarol-errors). */
+export type NetworkDevicesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of NetworkDevices. */
+export type NetworkDevicesQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Firewall" | "CoreSwitch" | "AccessSwitch" | undefined;
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's ha_group; absent: any */
+  readonly haGroup?: string | undefined;
+  /** Equal to the row's patch_window; absent: any */
+  readonly patchWindow?: string | undefined;
+  /** A value (repeat the key for more) in the row's separates; absent: any */
+  readonly separates?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Decommissioned" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes NoteDetails answers with, as the backend declares them (x-tarol-errors). */
 export type NoteDetailsCode = "Auth.Forbidden" | "Note.NotFound";
 
@@ -2124,10 +2600,38 @@ export type NotesQuery = {
 };
 
 /** The codes OpenSite answers with, as the backend declares them (x-tarol-errors). */
-export type OpenSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Stream.VersionConflict" | "Vendor.NotFound";
+export type OpenSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
 
 /** The input of OpenSite. */
 export type OpenSiteInput = OpenSite;
+
+/** The codes People answers with, as the backend declares them (x-tarol-errors). */
+export type PeopleCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of People. */
+export type PeopleQuery = {
+  /** Equal to the row's identity_provider; absent: any */
+  readonly identityProvider?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Left" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes PersonDetails answers with, as the backend declares them (x-tarol-errors). */
+export type PersonDetailsCode = "Auth.Forbidden" | "Person.NotFound";
+
+/** The codes PersonLeaves answers with, as the backend declares them (x-tarol-errors). */
+export type PersonLeavesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Person.NotFound" | "Person.PersonLeft" | "PersonState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of PersonLeaves. */
+export type PersonLeavesInput = { readonly person: PersonId } & PersonLeaves;
 
 /** The codes PinNote answers with, as the backend declares them (x-tarol-errors). */
 export type PinNoteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2136,7 +2640,7 @@ export type PinNoteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idemp
 export type PinNoteInput = PinNote;
 
 /** The codes PlanSystem answers with, as the backend declares them (x-tarol-errors). */
-export type PlanSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "Stream.VersionConflict";
+export type PlanSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of PlanSystem. */
 export type PlanSystemInput = PlanSystem;
@@ -2155,6 +2659,8 @@ export type RegimesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Regimes. */
 export type RegimesQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -2168,7 +2674,7 @@ export type RegimesQuery = {
 };
 
 /** The codes RegisterCertificate answers with, as the backend declares them (x-tarol-errors). */
-export type RegisterCertificateCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type RegisterCertificateCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of RegisterCertificate. */
 export type RegisterCertificateInput = RegisterCertificate;
@@ -2180,25 +2686,31 @@ export type RegisterFrameworkCode = "Auth.Forbidden" | "Framework.NameTaken" | "
 export type RegisterFrameworkInput = RegisterFramework;
 
 /** The codes RegisterHost answers with, as the backend declares them (x-tarol-errors). */
-export type RegisterHostCode = "Auth.Forbidden" | "Framework.NotFound" | "Host.NameTaken" | "Host.OsVersionWithoutOs" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type RegisterHostCode = "Auth.Forbidden" | "Framework.NotFound" | "Host.NameTaken" | "Host.OsVersionWithoutOs" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of RegisterHost. */
 export type RegisterHostInput = RegisterHost;
 
 /** The codes RegisterIdentityProvider answers with, as the backend declares them (x-tarol-errors). */
-export type RegisterIdentityProviderCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.CloudAtSite" | "IdentityProvider.NameTaken" | "Site.NotFound" | "Stream.VersionConflict";
+export type RegisterIdentityProviderCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.CloudAtSite" | "IdentityProvider.NameTaken" | "Site.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of RegisterIdentityProvider. */
 export type RegisterIdentityProviderInput = RegisterIdentityProvider;
 
+/** The codes RegisterNetworkDevice answers with, as the backend declares them (x-tarol-errors). */
+export type RegisterNetworkDeviceCode = "Auth.Forbidden" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.NameTaken" | "NetworkDevice.OsVersionWithoutOs" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
+
+/** The input of RegisterNetworkDevice. */
+export type RegisterNetworkDeviceInput = RegisterNetworkDevice;
+
 /** The codes RegisterRegime answers with, as the backend declares them (x-tarol-errors). */
-export type RegisterRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type RegisterRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of RegisterRegime. */
 export type RegisterRegimeInput = RegisterRegime;
 
 /** The codes RegisterVendor answers with, as the backend declares them (x-tarol-errors). */
-export type RegisterVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken";
+export type RegisterVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NameTaken";
 
 /** The input of RegisterVendor. */
 export type RegisterVendorInput = RegisterVendor;
@@ -2251,6 +2763,12 @@ export type RenameFrameworkCode = "Auth.Forbidden" | "Framework.NameTaken" | "Fr
 /** The input of RenameFramework. */
 export type RenameFrameworkInput = { readonly framework: FrameworkId } & RenameFramework;
 
+/** The codes RenameHaGroup answers with, as the backend declares them (x-tarol-errors). */
+export type RenameHaGroupCode = "Auth.Forbidden" | "HaGroup.GroupDissolved" | "HaGroup.NameTaken" | "HaGroup.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameHaGroup. */
+export type RenameHaGroupInput = { readonly haGroup: HaGroupId } & RenameHaGroup;
+
 /** The codes RenameHost answers with, as the backend declares them (x-tarol-errors). */
 export type RenameHostCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2268,6 +2786,12 @@ export type RenameMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.Duplic
 
 /** The input of RenameMaintenanceWindow. */
 export type RenameMaintenanceWindowInput = { readonly maintenanceWindow: MaintenanceWindowId } & RenameMaintenanceWindow;
+
+/** The codes RenameNetworkDevice answers with, as the backend declares them (x-tarol-errors). */
+export type RenameNetworkDeviceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "Stream.VersionConflict";
+
+/** The input of RenameNetworkDevice. */
+export type RenameNetworkDeviceInput = { readonly networkDevice: NetworkDeviceId } & RenameNetworkDevice;
 
 /** The codes RenameRegime answers with, as the backend declares them (x-tarol-errors). */
 export type RenameRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "ComplianceRegime.NotFound" | "ComplianceRegime.RegimeRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2298,6 +2822,12 @@ export type RenameSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 
 /** The input of RenameSystem. */
 export type RenameSystemInput = { readonly softwareSystem: SoftwareSystemId } & RenameSystem;
+
+/** The codes RenameTeam answers with, as the backend declares them (x-tarol-errors). */
+export type RenameTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.TeamDisbanded";
+
+/** The input of RenameTeam. */
+export type RenameTeamInput = { readonly team: TeamId } & RenameTeam;
 
 /** The codes RenameVendor answers with, as the backend declares them (x-tarol-errors). */
 export type RenameVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound";
@@ -2392,6 +2922,8 @@ export type SegmentsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Segments. */
 export type SegmentsQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** Equal to the row's trust; absent: any */
   readonly trust?: "Untrusted" | "Dmz" | "Internal" | "Restricted" | undefined;
   /** Equal to the row's site; absent: any */
@@ -2420,6 +2952,12 @@ export type SetCertificateInstallationsCode = "Auth.Forbidden" | "Certificate.Ce
 /** The input of SetCertificateInstallations. */
 export type SetCertificateInstallationsInput = { readonly certificate: CertificateId } & SetCertificateInstallations;
 
+/** The codes SetClientNetworkGatewayDevice answers with, as the backend declares them (x-tarol-errors). */
+export type SetClientNetworkGatewayDeviceCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.NotFound" | "Stream.VersionConflict";
+
+/** The input of SetClientNetworkGatewayDevice. */
+export type SetClientNetworkGatewayDeviceInput = { readonly clientNetwork: ClientNetworkId } & SetClientNetworkGatewayDevice;
+
 /** The codes SetClientNetworkReach answers with, as the backend declares them (x-tarol-errors). */
 export type SetClientNetworkReachCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2444,11 +2982,23 @@ export type SetDataRetentionCode = "Auth.Forbidden" | "DataRetention.MonthsNeede
 /** The input of SetDataRetention. */
 export type SetDataRetentionInput = SetDataRetention;
 
+/** The codes SetDeviceSupport answers with, as the backend declares them (x-tarol-errors). */
+export type SetDeviceSupportCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound";
+
+/** The input of SetDeviceSupport. */
+export type SetDeviceSupportInput = { readonly networkDevice: NetworkDeviceId } & SetDeviceSupport;
+
 /** The codes SetEndOfSupport answers with, as the backend declares them (x-tarol-errors). */
 export type SetEndOfSupportCode = "Auth.Forbidden" | "Framework.NameTaken" | "Framework.NotFound" | "Framework.UnknownMajor" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of SetEndOfSupport. */
 export type SetEndOfSupportInput = { readonly framework: FrameworkId } & SetEndOfSupport;
+
+/** The codes SetFirewallSegments answers with, as the backend declares them (x-tarol-errors). */
+export type SetFirewallSegmentsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotAFirewall" | "NetworkDevice.NotFound" | "Stream.VersionConflict";
+
+/** The input of SetFirewallSegments. */
+export type SetFirewallSegmentsInput = { readonly networkDevice: NetworkDeviceId } & SetFirewallSegments;
 
 /** The codes SetIdentityProviderFederation answers with, as the backend declares them (x-tarol-errors). */
 export type SetIdentityProviderFederationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.IdentityProviderRetired" | "IdentityProvider.NameTaken" | "IdentityProvider.NotFound" | "Stream.VersionConflict";
@@ -2462,6 +3012,12 @@ export type SetInterfaceExposureCode = "Auth.Forbidden" | "Idempotency.Duplicate
 /** The input of SetInterfaceExposure. */
 export type SetInterfaceExposureInput = { readonly interface: InterfaceId } & SetInterfaceExposure;
 
+/** The codes SetSiteConnectionDevices answers with, as the backend declares them (x-tarol-errors). */
+export type SetSiteConnectionDevicesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteConnection.ConnectionEnded" | "SiteConnection.NameTaken" | "SiteConnection.NotFound" | "Stream.VersionConflict";
+
+/** The input of SetSiteConnectionDevices. */
+export type SetSiteConnectionDevicesInput = { readonly siteConnection: SiteConnectionId } & SetSiteConnectionDevices;
+
 /** The codes SetSystemRecoveryObjectives answers with, as the backend declares them (x-tarol-errors). */
 export type SetSystemRecoveryObjectivesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
@@ -2473,6 +3029,12 @@ export type SetSystemVendorsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 
 /** The input of SetSystemVendors. */
 export type SetSystemVendorsInput = { readonly softwareSystem: SoftwareSystemId } & SetSystemVendors;
+
+/** The codes SetTeamMembers answers with, as the backend declares them (x-tarol-errors). */
+export type SetTeamMembersCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.TeamDisbanded";
+
+/** The input of SetTeamMembers. */
+export type SetTeamMembersInput = { readonly team: TeamId } & SetTeamMembers;
 
 /** The codes SetVendorCertifications answers with, as the backend declares them (x-tarol-errors). */
 export type SetVendorCertificationsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NameTaken" | "Vendor.NotFound";
@@ -2538,6 +3100,10 @@ export type SiteConnectionsQuery = {
   readonly peer?: string | undefined;
   /** Equal to the row's provider; absent: any */
   readonly provider?: string | undefined;
+  /** Equal to the row's site_device; absent: any */
+  readonly siteDevice?: string | undefined;
+  /** Equal to the row's peer_device; absent: any */
+  readonly peerDevice?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Ended" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -2558,6 +3124,8 @@ export type SitesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Sites. */
 export type SitesQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "DataCentre" | "Office" | "CloudRegion" | undefined;
   /** Equal to the row's provider; absent: any */
@@ -2588,6 +3156,8 @@ export type SystemsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Systems. */
 export type SystemsQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** Equal to the row's environment; absent: any */
   readonly environment?: "Production" | "QaTest" | "Development" | undefined;
   /** Equal to the row's data_classification; absent: any */
@@ -2676,6 +3246,28 @@ export type TarolSearchQuery = {
   readonly lang?: string | undefined;
 };
 
+/** The codes TeamDetails answers with, as the backend declares them (x-tarol-errors). */
+export type TeamDetailsCode = "Auth.Forbidden" | "Team.NotFound";
+
+/** The codes Teams answers with, as the backend declares them (x-tarol-errors). */
+export type TeamsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Teams. */
+export type TeamsQuery = {
+  /** A value (repeat the key for more) in the row's members; absent: any */
+  readonly members?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Disbanded" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes UnlinkComponentDocumentation answers with, as the backend declares them (x-tarol-errors). */
 export type UnlinkComponentDocumentationCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2708,6 +3300,8 @@ export type VendorsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Vendors. */
 export type VendorsQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
   /** A value (repeat the key for more) in the row's roles; absent: any */
   readonly roles?: readonly ("Maker" | "SaasProvider" | "Hosting" | "Support" | "Supplier" | "Contractor" | "Carrier")[] | undefined;
   /** Equal to the row's dpa; absent: any */
@@ -2752,9 +3346,13 @@ export const shapes = {
     DataClassification: ["Public", "Internal", "Confidential", "StrictlyConfidential"],
     DataRetentionState: ["New", "Recorded", "Cleared"],
     Deletion: ["Automatic", "Manual", "NotDeleted"],
+    DeviceKind: ["Firewall", "CoreSwitch", "AccessSwitch"],
     EnvironmentKind: ["Production", "QaTest", "Development"],
     Exposure: ["Internet", "Partners", "Internal"],
     FrameworkCategory: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
+    HaGroupState: ["Active", "Dissolved"],
+    HaMode: ["ActivePassive", "ActiveActive", "Cluster", "Stack"],
+    HaRole: ["Active", "Passive", "Member"],
     HostKind: ["Physical", "Virtual", "Cloud", "Appliance"],
     HostState: ["Active", "Decommissioned"],
     IdentityProviderKind: ["ActiveDirectory", "EntraId", "OtherIdp", "Local"],
@@ -2765,7 +3363,9 @@ export const shapes = {
     LinkTarget: ["Runbook", "Monitoring", "Logs", "Tickets", "Repository", "Documentation", "Other"],
     MaintenanceWindowState: ["Active", "Retired"],
     MonthWeek: ["First", "Second", "Third", "Fourth", "Last"],
+    NetworkDeviceState: ["Active", "Decommissioned"],
     NoteState: ["Pinned", "Unpinned"],
+    PersonState: ["Active", "Left"],
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
     Provisioning: ["Scim", "DirectoryGroups", "SelfService", "Manual"],
     RecoveryObjective: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
@@ -2779,6 +3379,7 @@ export const shapes = {
     SiteKind: ["DataCentre", "Office", "CloudRegion"],
     SiteState: ["Active", "Closed"],
     SoftwareSystemState: ["Planned", "Live", "Retiring", "Retired"],
+    TeamState: ["Active", "Disbanded"],
     Transport: ["Tcp", "Udp"],
     TrustLevel: ["Untrusted", "Dmz", "Internal", "Restricted"],
     UserGroup: ["Staff", "Customers", "Partners"],
@@ -2792,6 +3393,11 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         identityProvider: {
           type: "id",
           id: "IdentityProvider",
@@ -2842,10 +3448,6 @@ export const shapes = {
         },
         clients: {
           type: "integer",
-          nullable: true,
-        },
-        owner: {
-          type: "text",
           nullable: true,
         },
         description: {
@@ -2945,6 +3547,11 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         name: {
           type: "text",
         },
@@ -2974,10 +3581,6 @@ export const shapes = {
         timeZone: {
           type: "text",
         },
-        owner: {
-          type: "text",
-          nullable: true,
-        },
         description: {
           type: "text",
           nullable: true,
@@ -3002,10 +3605,41 @@ export const shapes = {
         },
       },
     },
+    addPerson: {
+      kind: "creation",
+      params: {},
+      fields: {
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        mail: {
+          type: "text",
+          nullable: true,
+        },
+        phone: {
+          type: "text",
+          nullable: true,
+        },
+        login: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     addSegment: {
       kind: "creation",
       params: {},
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         site: {
           type: "id",
           id: "Site",
@@ -3027,10 +3661,6 @@ export const shapes = {
           of: {
             type: "text",
           },
-        },
-        owner: {
-          type: "text",
-          nullable: true,
         },
         description: {
           type: "text",
@@ -3165,6 +3795,51 @@ export const shapes = {
         },
       },
     },
+    assignDeviceManagementSegment: {
+      kind: "change",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+      },
+      fields: {
+        managementSegment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+    },
+    assignDevicePatchWindow: {
+      kind: "change",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+      },
+      fields: {
+        patchWindow: {
+          type: "id",
+          id: "MaintenanceWindow",
+        },
+      },
+    },
+    assignDeviceSite: {
+      kind: "change",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+      },
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+      },
+    },
     assignHostPatchWindow: {
       kind: "change",
       params: {
@@ -3229,13 +3904,14 @@ export const shapes = {
           id: "IdentityProvider",
           nullable: true,
         },
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         kind: {
           type: "enum",
           enum: "AccountKind",
-        },
-        owner: {
-          type: "text",
-          nullable: true,
         },
         description: {
           type: "text",
@@ -3252,6 +3928,11 @@ export const shapes = {
         },
       },
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         subject: {
           type: "text",
         },
@@ -3267,10 +3948,6 @@ export const shapes = {
           type: "enum",
           enum: "Renewal",
         },
-        owner: {
-          type: "text",
-          nullable: true,
-        },
       },
     },
     changeClientNetwork: {
@@ -3285,6 +3962,11 @@ export const shapes = {
         identityProvider: {
           type: "id",
           id: "IdentityProvider",
+          nullable: true,
+        },
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         provider: {
@@ -3307,10 +3989,6 @@ export const shapes = {
         },
         clients: {
           type: "integer",
-          nullable: true,
-        },
-        owner: {
-          type: "text",
           nullable: true,
         },
         description: {
@@ -3368,6 +4046,30 @@ export const shapes = {
         },
       },
     },
+    changeHaGroup: {
+      kind: "change",
+      params: {
+        haGroup: {
+          type: "id",
+          id: "HaGroup",
+        },
+      },
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        mode: {
+          type: "enum",
+          enum: "HaMode",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeHost: {
       kind: "change",
       params: {
@@ -3377,6 +4079,11 @@ export const shapes = {
         },
       },
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         operatingSystem: {
           type: "id",
           id: "Framework",
@@ -3387,10 +4094,6 @@ export const shapes = {
           enum: "HostKind",
         },
         osVersion: {
-          type: "text",
-          nullable: true,
-        },
-        owner: {
           type: "text",
           nullable: true,
         },
@@ -3409,6 +4112,11 @@ export const shapes = {
         },
       },
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         site: {
           type: "id",
           id: "Site",
@@ -3427,10 +4135,6 @@ export const shapes = {
         },
         mfa: {
           type: "boolean",
-        },
-        owner: {
-          type: "text",
-          nullable: true,
         },
         description: {
           type: "text",
@@ -3509,6 +4213,11 @@ export const shapes = {
         },
       },
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         frequency: {
           type: "enum",
           enum: "WindowFrequency",
@@ -3535,7 +4244,41 @@ export const shapes = {
         timeZone: {
           type: "text",
         },
-        owner: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeNetworkDevice: {
+      kind: "change",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+      },
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        operatingSystem: {
+          type: "id",
+          id: "Framework",
+          nullable: true,
+        },
+        product: {
+          type: "text",
+          nullable: true,
+        },
+        osVersion: {
           type: "text",
           nullable: true,
         },
@@ -3559,6 +4302,37 @@ export const shapes = {
         },
       },
     },
+    changePerson: {
+      kind: "change",
+      params: {
+        person: {
+          type: "id",
+          id: "Person",
+        },
+      },
+      fields: {
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        mail: {
+          type: "text",
+          nullable: true,
+        },
+        phone: {
+          type: "text",
+          nullable: true,
+        },
+        login: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeRegime: {
       kind: "change",
       params: {
@@ -3568,11 +4342,12 @@ export const shapes = {
         },
       },
       fields: {
-        description: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
-        owner: {
+        description: {
           type: "text",
           nullable: true,
         },
@@ -3587,6 +4362,11 @@ export const shapes = {
         },
       },
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         site: {
           type: "id",
           id: "Site",
@@ -3605,10 +4385,6 @@ export const shapes = {
           of: {
             type: "text",
           },
-        },
-        owner: {
-          type: "text",
-          nullable: true,
         },
         description: {
           type: "text",
@@ -3655,6 +4431,11 @@ export const shapes = {
         },
       },
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         provider: {
           type: "id",
           id: "Vendor",
@@ -3665,10 +4446,6 @@ export const shapes = {
           enum: "SiteKind",
         },
         location: {
-          type: "text",
-          nullable: true,
-        },
-        owner: {
           type: "text",
           nullable: true,
         },
@@ -3741,7 +4518,43 @@ export const shapes = {
         },
       },
       fields: {
-        owner: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+      },
+    },
+    changeTeam: {
+      kind: "change",
+      params: {
+        team: {
+          type: "id",
+          id: "Team",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        mail: {
+          type: "text",
+          nullable: true,
+        },
+        chat: {
+          type: "text",
+          nullable: true,
+        },
+        phone: {
+          type: "text",
+          nullable: true,
+        },
+        onCall: {
+          type: "text",
+          nullable: true,
+        },
+        onCallSchedule: {
           type: "text",
           nullable: true,
         },
@@ -3756,16 +4569,17 @@ export const shapes = {
         },
       },
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         roles: {
           type: "list",
           of: {
             type: "enum",
             enum: "VendorRole",
           },
-        },
-        owner: {
-          type: "text",
-          nullable: true,
         },
         contact: {
           type: "text",
@@ -3882,16 +4696,17 @@ export const shapes = {
           id: "IdentityProvider",
           nullable: true,
         },
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         name: {
           type: "text",
         },
         kind: {
           type: "enum",
           enum: "AccountKind",
-        },
-        owner: {
-          type: "text",
-          nullable: true,
         },
         description: {
           type: "text",
@@ -3915,6 +4730,16 @@ export const shapes = {
         host: {
           type: "id",
           id: "Host",
+        },
+      },
+      fields: {},
+    },
+    decommissionNetworkDevice: {
+      kind: "change",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
         },
       },
       fields: {},
@@ -3989,6 +4814,26 @@ export const shapes = {
       },
       fields: {},
     },
+    disbandTeam: {
+      kind: "change",
+      params: {
+        team: {
+          type: "id",
+          id: "Team",
+        },
+      },
+      fields: {},
+    },
+    dissolveHaGroup: {
+      kind: "change",
+      params: {
+        haGroup: {
+          type: "id",
+          id: "HaGroup",
+        },
+      },
+      fields: {},
+    },
     dropFramework: {
       kind: "change",
       params: {
@@ -4033,6 +4878,97 @@ export const shapes = {
         vendor: {
           type: "id",
           id: "Vendor",
+        },
+      },
+      fields: {},
+    },
+    formHaGroup: {
+      kind: "creation",
+      params: {},
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        mode: {
+          type: "enum",
+          enum: "HaMode",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    formTeam: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        mail: {
+          type: "text",
+          nullable: true,
+        },
+        chat: {
+          type: "text",
+          nullable: true,
+        },
+        phone: {
+          type: "text",
+          nullable: true,
+        },
+        onCall: {
+          type: "text",
+          nullable: true,
+        },
+        onCallSchedule: {
+          type: "text",
+          nullable: true,
+        },
+        members: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Person",
+          },
+        },
+      },
+    },
+    joinHaGroup: {
+      kind: "change",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+      },
+      fields: {
+        haGroup: {
+          type: "id",
+          id: "HaGroup",
+        },
+        haRole: {
+          type: "enum",
+          enum: "HaRole",
+        },
+      },
+    },
+    leaveHaGroup: {
+      kind: "change",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
         },
       },
       fields: {},
@@ -4117,6 +5053,11 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         provider: {
           type: "id",
           id: "Vendor",
@@ -4133,15 +5074,21 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
-        owner: {
-          type: "text",
-          nullable: true,
-        },
         description: {
           type: "text",
           nullable: true,
         },
       },
+    },
+    personLeaves: {
+      kind: "change",
+      params: {
+        person: {
+          type: "id",
+          id: "Person",
+        },
+      },
+      fields: {},
     },
     pinNote: {
       kind: "creation",
@@ -4159,12 +5106,13 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         name: {
           type: "text",
-        },
-        owner: {
-          type: "text",
-          nullable: true,
         },
         description: {
           type: "text",
@@ -4202,6 +5150,11 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         subject: {
           type: "text",
         },
@@ -4223,10 +5176,6 @@ export const shapes = {
         renewal: {
           type: "enum",
           enum: "Renewal",
-        },
-        owner: {
-          type: "text",
-          nullable: true,
         },
       },
     },
@@ -4251,6 +5200,11 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         operatingSystem: {
           type: "id",
           id: "Framework",
@@ -4267,10 +5221,6 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
-        owner: {
-          type: "text",
-          nullable: true,
-        },
         description: {
           type: "text",
           nullable: true,
@@ -4281,6 +5231,11 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         site: {
           type: "id",
           id: "Site",
@@ -4321,7 +5276,43 @@ export const shapes = {
             id: "IdentityProvider",
           },
         },
-        owner: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    registerNetworkDevice: {
+      kind: "creation",
+      params: {},
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        operatingSystem: {
+          type: "id",
+          id: "Framework",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceKind",
+        },
+        product: {
+          type: "text",
+          nullable: true,
+        },
+        osVersion: {
           type: "text",
           nullable: true,
         },
@@ -4335,14 +5326,15 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         name: {
           type: "text",
         },
         description: {
-          type: "text",
-          nullable: true,
-        },
-        owner: {
           type: "text",
           nullable: true,
         },
@@ -4352,6 +5344,11 @@ export const shapes = {
       kind: "creation",
       params: {},
       fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         name: {
           type: "text",
         },
@@ -4361,10 +5358,6 @@ export const shapes = {
             type: "enum",
             enum: "VendorRole",
           },
-        },
-        owner: {
-          type: "text",
-          nullable: true,
         },
         contact: {
           type: "text",
@@ -4488,6 +5481,20 @@ export const shapes = {
         },
       },
     },
+    renameHaGroup: {
+      kind: "change",
+      params: {
+        haGroup: {
+          type: "id",
+          id: "HaGroup",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameHost: {
       kind: "change",
       params: {
@@ -4522,6 +5529,20 @@ export const shapes = {
         maintenanceWindow: {
           type: "id",
           id: "MaintenanceWindow",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameNetworkDevice: {
+      kind: "change",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
         },
       },
       fields: {
@@ -4592,6 +5613,20 @@ export const shapes = {
         softwareSystem: {
           type: "id",
           id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameTeam: {
+      kind: "change",
+      params: {
+        team: {
+          type: "id",
+          id: "Team",
         },
       },
       fields: {
@@ -4758,6 +5793,22 @@ export const shapes = {
         },
       },
     },
+    setClientNetworkGatewayDevice: {
+      kind: "change",
+      params: {
+        clientNetwork: {
+          type: "id",
+          id: "ClientNetwork",
+        },
+      },
+      fields: {
+        gatewayDevice: {
+          type: "id",
+          id: "NetworkDevice",
+          nullable: true,
+        },
+      },
+    },
     setClientNetworkReach: {
       kind: "change",
       params: {
@@ -4847,6 +5898,22 @@ export const shapes = {
         },
       },
     },
+    setDeviceSupport: {
+      kind: "change",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+      },
+      fields: {
+        supportBy: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+      },
+    },
     setEndOfSupport: {
       kind: "change",
       params: {
@@ -4862,6 +5929,24 @@ export const shapes = {
         endOfSupport: {
           type: "date",
           nullable: true,
+        },
+      },
+    },
+    setFirewallSegments: {
+      kind: "change",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+      },
+      fields: {
+        separates: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
         },
       },
     },
@@ -4902,6 +5987,27 @@ export const shapes = {
         exposure: {
           type: "enum",
           enum: "Exposure",
+          nullable: true,
+        },
+      },
+    },
+    setSiteConnectionDevices: {
+      kind: "change",
+      params: {
+        siteConnection: {
+          type: "id",
+          id: "SiteConnection",
+        },
+      },
+      fields: {
+        siteDevice: {
+          type: "id",
+          id: "NetworkDevice",
+          nullable: true,
+        },
+        peerDevice: {
+          type: "id",
+          id: "NetworkDevice",
           nullable: true,
         },
       },
@@ -4950,6 +6056,24 @@ export const shapes = {
           of: {
             type: "id",
             id: "Vendor",
+          },
+        },
+      },
+    },
+    setTeamMembers: {
+      kind: "change",
+      params: {
+        team: {
+          type: "id",
+          id: "Team",
+        },
+      },
+      fields: {
+        members: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Person",
           },
         },
       },
@@ -5105,8 +6229,9 @@ export const shapes = {
           id: "IdentityProvider",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         description: {
@@ -5159,8 +6284,8 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
           nullable: true,
         },
         credential: {
@@ -5195,8 +6320,16 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         kind: {
           type: "enum",
           values: ["Service", "Api"],
@@ -5261,8 +6394,9 @@ export const shapes = {
           type: "enum",
           enum: "Renewal",
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         installedOn: {
@@ -5303,8 +6437,8 @@ export const shapes = {
           type: "enum",
           enum: "Renewal",
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
           nullable: true,
         },
         installedOn: {
@@ -5317,6 +6451,10 @@ export const shapes = {
           type: "enum",
           enum: "CertificateState",
         },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
         accounts: {
           type: "list",
           of: {
@@ -5326,6 +6464,10 @@ export const shapes = {
         },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         kind: {
           type: "enum",
           values: ["Server", "Client", "Signing", "Authority"],
@@ -5392,6 +6534,11 @@ export const shapes = {
           id: "IdentityProvider",
           nullable: true,
         },
+        gatewayDevice: {
+          type: "id",
+          id: "NetworkDevice",
+          nullable: true,
+        },
         reachesSegments: {
           type: "list",
           of: {
@@ -5415,8 +6562,9 @@ export const shapes = {
           type: "integer",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         description: {
@@ -5482,8 +6630,12 @@ export const shapes = {
           type: "integer",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
+          nullable: true,
+        },
+        gatewayDevice: {
+          type: "uuid",
           nullable: true,
         },
         state: {
@@ -5506,8 +6658,20 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
+        gatewayDeviceName: {
+          type: "text",
+          optional: true,
+        },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         trust: {
           type: "enum",
           values: ["Untrusted", "Dmz", "Internal", "Restricted"],
@@ -5541,6 +6705,10 @@ export const shapes = {
           of: {
             type: "uuid",
           },
+          optional: true,
+        },
+        gatewayDevice: {
+          type: "uuid",
           optional: true,
         },
         state: {
@@ -5930,6 +7098,89 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    haGroupDetails: {
+      kind: "view",
+      params: {
+        haGroup: {
+          type: "id",
+          id: "HaGroup",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        mode: {
+          type: "enum",
+          enum: "HaMode",
+        },
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "HaGroupState",
+        },
+      },
+    },
+    haGroups: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        mode: {
+          type: "enum",
+          enum: "HaMode",
+        },
+        team: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "HaGroupState",
+        },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
+        members: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
+        mode: {
+          type: "enum",
+          values: ["ActivePassive", "ActiveActive", "Cluster", "Stack"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Dissolved"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     hostDetails: {
       kind: "view",
       params: {
@@ -5958,8 +7209,9 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         description: {
@@ -6009,8 +7261,8 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
           nullable: true,
         },
         site: {
@@ -6051,6 +7303,10 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
         siteName: {
           type: "text",
           optional: true,
@@ -6069,6 +7325,10 @@ export const shapes = {
         },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         kind: {
           type: "enum",
           values: ["Physical", "Virtual", "Cloud", "Appliance"],
@@ -6150,8 +7410,9 @@ export const shapes = {
             id: "IdentityProvider",
           },
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         description: {
@@ -6208,8 +7469,8 @@ export const shapes = {
             type: "uuid",
           },
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
           nullable: true,
         },
         state: {
@@ -6220,8 +7481,16 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         kind: {
           type: "enum",
           values: ["ActiveDirectory", "EntraId", "OtherIdp", "Local"],
@@ -6583,8 +7852,9 @@ export const shapes = {
         timeZone: {
           type: "text",
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         description: {
@@ -6633,13 +7903,17 @@ export const shapes = {
         timeZone: {
           type: "text",
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
           nullable: true,
         },
         state: {
           type: "enum",
           enum: "MaintenanceWindowState",
+        },
+        teamName: {
+          type: "text",
+          optional: true,
         },
         hosts: {
           type: "integer",
@@ -6647,6 +7921,10 @@ export const shapes = {
         },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         frequency: {
           type: "enum",
           values: ["Weekly", "Monthly", "Quarterly"],
@@ -6660,6 +7938,244 @@ export const shapes = {
         state: {
           type: "enum",
           values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    networkDeviceDetails: {
+      kind: "view",
+      params: {
+        networkDevice: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceKind",
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        product: {
+          type: "text",
+          nullable: true,
+        },
+        operatingSystem: {
+          type: "id",
+          id: "Framework",
+          nullable: true,
+        },
+        osVersion: {
+          type: "text",
+          nullable: true,
+        },
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        managementSegment: {
+          type: "id",
+          id: "Segment",
+          nullable: true,
+        },
+        patchWindow: {
+          type: "id",
+          id: "MaintenanceWindow",
+          nullable: true,
+        },
+        supportBy: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        haGroup: {
+          type: "id",
+          id: "HaGroup",
+          nullable: true,
+        },
+        haRole: {
+          type: "enum",
+          enum: "HaRole",
+          nullable: true,
+        },
+        separates: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "NetworkDeviceState",
+        },
+      },
+    },
+    networkDevices: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceKind",
+        },
+        vendor: {
+          type: "uuid",
+          nullable: true,
+        },
+        product: {
+          type: "text",
+          nullable: true,
+        },
+        operatingSystem: {
+          type: "uuid",
+          nullable: true,
+        },
+        osVersion: {
+          type: "text",
+          nullable: true,
+        },
+        team: {
+          type: "uuid",
+          nullable: true,
+        },
+        site: {
+          type: "uuid",
+          nullable: true,
+        },
+        managementSegment: {
+          type: "uuid",
+          nullable: true,
+        },
+        patchWindow: {
+          type: "uuid",
+          nullable: true,
+        },
+        supportBy: {
+          type: "uuid",
+          nullable: true,
+        },
+        haGroup: {
+          type: "uuid",
+          nullable: true,
+        },
+        haRole: {
+          type: "enum",
+          enum: "HaRole",
+          nullable: true,
+        },
+        separates: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "NetworkDeviceState",
+        },
+        haGroupsMembersWhere: {
+          type: "boolean",
+        },
+        dissolveHaGroupNoActiveMembersWhere: {
+          type: "boolean",
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+        operatingSystemName: {
+          type: "text",
+          optional: true,
+        },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
+        siteName: {
+          type: "text",
+          optional: true,
+        },
+        managementSegmentName: {
+          type: "text",
+          optional: true,
+        },
+        patchWindowName: {
+          type: "text",
+          optional: true,
+        },
+        supportName: {
+          type: "text",
+          optional: true,
+        },
+        haGroupName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
+        kind: {
+          type: "enum",
+          values: ["Firewall", "CoreSwitch", "AccessSwitch"],
+          optional: true,
+        },
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        haGroup: {
+          type: "uuid",
+          optional: true,
+        },
+        patchWindow: {
+          type: "uuid",
+          optional: true,
+        },
+        separates: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Decommissioned"],
           optional: true,
         },
       },
@@ -6732,6 +8248,92 @@ export const shapes = {
       },
       sort: ["At"],
     },
+    people: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        mail: {
+          type: "text",
+          nullable: true,
+        },
+        phone: {
+          type: "text",
+          nullable: true,
+        },
+        identityProvider: {
+          type: "uuid",
+          nullable: true,
+        },
+        login: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "PersonState",
+        },
+        identityProviderName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        identityProvider: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Left"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    personDetails: {
+      kind: "view",
+      params: {
+        person: {
+          type: "id",
+          id: "Person",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        mail: {
+          type: "text",
+          nullable: true,
+        },
+        phone: {
+          type: "text",
+          nullable: true,
+        },
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
+        login: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "PersonState",
+        },
+      },
+    },
     regimeDetails: {
       kind: "view",
       params: {
@@ -6751,8 +8353,9 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         state: {
@@ -6771,8 +8374,8 @@ export const shapes = {
         name: {
           type: "text",
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
           nullable: true,
         },
         description: {
@@ -6783,6 +8386,10 @@ export const shapes = {
           type: "enum",
           enum: "ComplianceRegimeState",
         },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
         systems: {
           type: "list",
           of: {
@@ -6792,6 +8399,10 @@ export const shapes = {
         },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["Active", "Retired"],
@@ -6905,8 +8516,9 @@ export const shapes = {
           id: "Site",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         description: {
@@ -6947,8 +8559,8 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
           nullable: true,
         },
         state: {
@@ -6959,12 +8571,20 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
         hosts: {
           type: "integer",
           optional: true,
         },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         trust: {
           type: "enum",
           values: ["Untrusted", "Dmz", "Internal", "Restricted"],
@@ -7180,6 +8800,16 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        siteDevice: {
+          type: "id",
+          id: "NetworkDevice",
+          nullable: true,
+        },
+        peerDevice: {
+          type: "id",
+          id: "NetworkDevice",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "SiteConnectionState",
@@ -7225,6 +8855,14 @@ export const shapes = {
           type: "date",
           nullable: true,
         },
+        siteDevice: {
+          type: "uuid",
+          nullable: true,
+        },
+        peerDevice: {
+          type: "uuid",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "SiteConnectionState",
@@ -7238,6 +8876,14 @@ export const shapes = {
           optional: true,
         },
         providerName: {
+          type: "text",
+          optional: true,
+        },
+        siteDeviceName: {
+          type: "text",
+          optional: true,
+        },
+        peerDeviceName: {
           type: "text",
           optional: true,
         },
@@ -7257,6 +8903,14 @@ export const shapes = {
           optional: true,
         },
         provider: {
+          type: "uuid",
+          optional: true,
+        },
+        siteDevice: {
+          type: "uuid",
+          optional: true,
+        },
+        peerDevice: {
           type: "uuid",
           optional: true,
         },
@@ -7296,8 +8950,9 @@ export const shapes = {
           id: "Vendor",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         description: {
@@ -7332,8 +8987,8 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
           nullable: true,
         },
         state: {
@@ -7344,12 +8999,20 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
         hosts: {
           type: "integer",
           optional: true,
         },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         kind: {
           type: "enum",
           values: ["DataCentre", "Office", "CloudRegion"],
@@ -7382,8 +9045,9 @@ export const shapes = {
         name: {
           type: "text",
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         description: {
@@ -7486,8 +9150,8 @@ export const shapes = {
         name: {
           type: "text",
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
           nullable: true,
         },
         documentation: {
@@ -7570,11 +9234,21 @@ export const shapes = {
         regimesSystemsWhere: {
           type: "boolean",
         },
+        teamsSystemsWhere: {
+          type: "boolean",
+        },
         vendorsMakesSystemsWhere: {
           type: "boolean",
         },
         vendorsSupportsWhere: {
           type: "boolean",
+        },
+        disbandTeamOwnsNoSystemsWhere: {
+          type: "boolean",
+        },
+        teamName: {
+          type: "text",
+          optional: true,
         },
         vendorName: {
           type: "text",
@@ -7586,6 +9260,10 @@ export const shapes = {
         },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         environment: {
           type: "enum",
           values: ["Production", "QaTest", "Development"],
@@ -7770,6 +9448,119 @@ export const shapes = {
       },
       sort: [],
     },
+    teamDetails: {
+      kind: "view",
+      params: {
+        team: {
+          type: "id",
+          id: "Team",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        mail: {
+          type: "text",
+          nullable: true,
+        },
+        chat: {
+          type: "text",
+          nullable: true,
+        },
+        phone: {
+          type: "text",
+          nullable: true,
+        },
+        onCall: {
+          type: "text",
+          nullable: true,
+        },
+        onCallSchedule: {
+          type: "text",
+          nullable: true,
+        },
+        members: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Person",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "TeamState",
+        },
+      },
+    },
+    teams: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        mail: {
+          type: "text",
+          nullable: true,
+        },
+        chat: {
+          type: "text",
+          nullable: true,
+        },
+        phone: {
+          type: "text",
+          nullable: true,
+        },
+        onCall: {
+          type: "text",
+          nullable: true,
+        },
+        onCallSchedule: {
+          type: "text",
+          nullable: true,
+        },
+        members: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "TeamState",
+        },
+        systems: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        members: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Disbanded"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     vendorDetails: {
       kind: "view",
       params: {
@@ -7792,8 +9583,9 @@ export const shapes = {
             enum: "VendorRole",
           },
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
         contact: {
@@ -7856,8 +9648,8 @@ export const shapes = {
             enum: "VendorRole",
           },
         },
-        owner: {
-          type: "text",
+        team: {
+          type: "uuid",
           nullable: true,
         },
         contractEnds: {
@@ -7880,6 +9672,10 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "VendorState",
+        },
+        teamName: {
+          type: "text",
+          optional: true,
         },
         makesSystems: {
           type: "list",
@@ -7904,6 +9700,10 @@ export const shapes = {
         },
       },
       filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
         roles: {
           type: "list",
           of: {
@@ -7945,6 +9745,8 @@ export const requests = {
   addMaintenanceWindow: (body: AddMaintenanceWindowInput): ChangeRequest<Created<MaintenanceWindowId>> => ({ method: 'POST', path: `/api/maintenance-windows`, body }),
   /** POST /api/frameworks/{framework}/add-major */
   addMajor: ({ framework, ...body }: AddMajorInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/add-major`, body }),
+  /** POST /api/persons */
+  addPerson: (body: AddPersonInput): ChangeRequest<Created<PersonId>> => ({ method: 'POST', path: `/api/persons`, body }),
   /** POST /api/segments */
   addSegment: (body: AddSegmentInput): ChangeRequest<Created<SegmentId>> => ({ method: 'POST', path: `/api/segments`, body }),
   /** POST /api/sign-ins */
@@ -7955,6 +9757,12 @@ export const requests = {
   assessComponent: ({ component, ...body }: AssessComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assess-component`, body }),
   /** POST /api/components/{component}/assign-component-host */
   assignComponentHost: ({ component, ...body }: AssignComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assign-component-host`, body }),
+  /** POST /api/network-devices/{networkDevice}/assign-device-management-segment */
+  assignDeviceManagementSegment: ({ networkDevice, ...body }: AssignDeviceManagementSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/assign-device-management-segment`, body }),
+  /** POST /api/network-devices/{networkDevice}/assign-device-patch-window */
+  assignDevicePatchWindow: ({ networkDevice, ...body }: AssignDevicePatchWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/assign-device-patch-window`, body }),
+  /** POST /api/network-devices/{networkDevice}/assign-device-site */
+  assignDeviceSite: ({ networkDevice, ...body }: AssignDeviceSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/assign-device-site`, body }),
   /** POST /api/hosts/{host}/assign-host-patch-window */
   assignHostPatchWindow: ({ host, ...body }: AssignHostPatchWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-patch-window`, body }),
   /** POST /api/hosts/{host}/assign-host-segment */
@@ -7975,6 +9783,8 @@ export const requests = {
   changeComponentKind: ({ component, ...body }: ChangeComponentKindInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/change-component-kind`, body }),
   /** POST /api/data-retentions/change-data-retention */
   changeDataRetention: (body: ChangeDataRetentionInput): ChangeRequest => ({ method: 'POST', path: `/api/data-retentions/change-data-retention`, body }),
+  /** POST /api/ha-groups/{haGroup}/change-ha-group */
+  changeHaGroup: ({ haGroup, ...body }: ChangeHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/ha-groups/${enc(haGroup)}/change-ha-group`, body }),
   /** POST /api/hosts/{host}/change-host */
   changeHost: ({ host, ...body }: ChangeHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/change-host`, body }),
   /** POST /api/identity-providers/{identityProvider}/change-identity-provider */
@@ -7985,8 +9795,12 @@ export const requests = {
   changeLink: (body: ChangeLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/change-link`, body }),
   /** POST /api/maintenance-windows/{maintenanceWindow}/change-maintenance-window */
   changeMaintenanceWindow: ({ maintenanceWindow, ...body }: ChangeMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/change-maintenance-window`, body }),
+  /** POST /api/network-devices/{networkDevice}/change-network-device */
+  changeNetworkDevice: ({ networkDevice, ...body }: ChangeNetworkDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/change-network-device`, body }),
   /** POST /api/notes/{note}/change-note */
   changeNote: ({ note, ...body }: ChangeNoteInput): ChangeRequest => ({ method: 'POST', path: `/api/notes/${enc(note)}/change-note`, body }),
+  /** POST /api/persons/{person}/change-person */
+  changePerson: ({ person, ...body }: ChangePersonInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/change-person`, body }),
   /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
   changeRegime: ({ complianceRegime, ...body }: ChangeRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/change-regime`, body }),
   /** POST /api/segments/{segment}/change-segment */
@@ -8001,6 +9815,8 @@ export const requests = {
   changeSystemEnvironment: ({ softwareSystem, ...body }: ChangeSystemEnvironmentInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/change-system-environment`, body }),
   /** POST /api/software-systems/{softwareSystem}/change-system-owner */
   changeSystemOwner: ({ softwareSystem, ...body }: ChangeSystemOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/change-system-owner`, body }),
+  /** POST /api/teams/{team}/change-team */
+  changeTeam: ({ team, ...body }: ChangeTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/change-team`, body }),
   /** POST /api/vendors/{vendor}/change-vendor */
   changeVendor: ({ vendor, ...body }: ChangeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor`, body }),
   /** POST /api/software-systems/{softwareSystem}/classify-system */
@@ -8033,6 +9849,8 @@ export const requests = {
   decommissionComponent: ({ component, ...body }: DecommissionComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/decommission-component`, body }),
   /** POST /api/hosts/{host}/decommission-host */
   decommissionHost: ({ host, ...body }: DecommissionHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/decommission-host`, body }),
+  /** POST /api/network-devices/{networkDevice}/decommission-network-device */
+  decommissionNetworkDevice: ({ networkDevice, ...body }: DecommissionNetworkDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/decommission-network-device`, body }),
   /** POST /api/components/{component}/describe-component */
   describeComponent: ({ component, ...body }: DescribeComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/describe-component`, body }),
   /** POST /api/software-systems/{softwareSystem}/describe-system */
@@ -8041,6 +9859,10 @@ export const requests = {
   describeSystemData: ({ softwareSystem, ...body }: DescribeSystemDataInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/describe-system-data`, body }),
   /** POST /api/accounts/{account}/disable-account */
   disableAccount: ({ account, ...body }: DisableAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/disable-account`, body }),
+  /** POST /api/teams/{team}/disband-team */
+  disbandTeam: ({ team, ...body }: DisbandTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/disband-team`, body }),
+  /** POST /api/ha-groups/{haGroup}/dissolve-ha-group */
+  dissolveHaGroup: ({ haGroup, ...body }: DissolveHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/ha-groups/${enc(haGroup)}/dissolve-ha-group`, body }),
   /** POST /api/components/{component}/drop-framework */
   dropFramework: ({ component, ...body }: DropFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/drop-framework`, body }),
   /** POST /api/accounts/{account}/enable-account */
@@ -8049,10 +9871,18 @@ export const requests = {
   endSiteConnection: ({ siteConnection, ...body }: EndSiteConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/end-site-connection`, body }),
   /** POST /api/vendors/{vendor}/end-vendor */
   endVendor: ({ vendor, ...body }: EndVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/end-vendor`, body }),
+  /** POST /api/ha-groups */
+  formHaGroup: (body: FormHaGroupInput): ChangeRequest<Created<HaGroupId>> => ({ method: 'POST', path: `/api/ha-groups`, body }),
+  /** POST /api/teams */
+  formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
   /** GET /api/frameworks/{framework} */
   frameworkDetails: ({ framework }: { readonly framework: FrameworkId }): ReadRequest => ({ path: `/api/frameworks/${enc(framework)}`, subject: framework, stream: "Framework" }),
   /** GET /api/frameworks */
   frameworks: (query: FrameworksQuery = {}): ReadRequest => ({ path: `/api/frameworks`, query }),
+  /** GET /api/ha-groups/{haGroup} */
+  haGroupDetails: ({ haGroup }: { readonly haGroup: HaGroupId }): ReadRequest => ({ path: `/api/ha-groups/${enc(haGroup)}`, subject: haGroup, stream: "HaGroup" }),
+  /** GET /api/ha-groups */
+  haGroups: (query: HaGroupsQuery = {}): ReadRequest => ({ path: `/api/ha-groups`, query }),
   /** GET /api/hosts/{host} */
   hostDetails: ({ host }: { readonly host: HostId }): ReadRequest => ({ path: `/api/hosts/${enc(host)}`, subject: host, stream: "Host" }),
   /** GET /api/hosts */
@@ -8065,6 +9895,10 @@ export const requests = {
   interfaceDetails: ({ interface: interface_ }: { readonly interface: InterfaceId }): ReadRequest => ({ path: `/api/interfaces/${enc(interface_)}`, subject: interface_, stream: "Interface" }),
   /** GET /api/interfaces */
   interfaces: (query: InterfacesQuery = {}): ReadRequest => ({ path: `/api/interfaces`, query }),
+  /** POST /api/network-devices/{networkDevice}/join-ha-group */
+  joinHaGroup: ({ networkDevice, ...body }: JoinHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/join-ha-group`, body }),
+  /** POST /api/network-devices/{networkDevice}/leave-ha-group */
+  leaveHaGroup: ({ networkDevice, ...body }: LeaveHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/leave-ha-group`, body }),
   /** POST /api/components/{component}/link-component-documentation */
   linkComponentDocumentation: ({ component, ...body }: LinkComponentDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/link-component-documentation`, body }),
   /** GET /api/links/{link} */
@@ -8081,12 +9915,22 @@ export const requests = {
   moveClientNetworkGateway: ({ clientNetwork, ...body }: MoveClientNetworkGatewayInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/move-client-network-gateway`, body }),
   /** POST /api/components/{component}/move-component */
   moveComponent: ({ component, ...body }: MoveComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/move-component`, body }),
+  /** GET /api/network-devices/{networkDevice} */
+  networkDeviceDetails: ({ networkDevice }: { readonly networkDevice: NetworkDeviceId }): ReadRequest => ({ path: `/api/network-devices/${enc(networkDevice)}`, subject: networkDevice, stream: "NetworkDevice" }),
+  /** GET /api/network-devices */
+  networkDevices: (query: NetworkDevicesQuery = {}): ReadRequest => ({ path: `/api/network-devices`, query }),
   /** GET /api/notes/{note} */
   noteDetails: ({ note }: { readonly note: NoteId }): ReadRequest => ({ path: `/api/notes/${enc(note)}`, subject: note, stream: "Note" }),
   /** GET /api/notes */
   notes: (query: NotesQuery = {}): ReadRequest => ({ path: `/api/notes`, query }),
   /** POST /api/sites */
   openSite: (body: OpenSiteInput): ChangeRequest<Created<SiteId>> => ({ method: 'POST', path: `/api/sites`, body }),
+  /** GET /api/people */
+  people: (query: PeopleQuery = {}): ReadRequest => ({ path: `/api/people`, query }),
+  /** GET /api/persons/{person} */
+  personDetails: ({ person }: { readonly person: PersonId }): ReadRequest => ({ path: `/api/persons/${enc(person)}`, subject: person, stream: "Person" }),
+  /** POST /api/persons/{person}/person-leaves */
+  personLeaves: ({ person, ...body }: PersonLeavesInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/person-leaves`, body }),
   /** POST /api/notes */
   pinNote: (body: PinNoteInput): ChangeRequest<Created<NoteId>> => ({ method: 'POST', path: `/api/notes`, body }),
   /** POST /api/software-systems */
@@ -8105,6 +9949,8 @@ export const requests = {
   registerHost: (body: RegisterHostInput): ChangeRequest<Created<HostId>> => ({ method: 'POST', path: `/api/hosts`, body }),
   /** POST /api/identity-providers */
   registerIdentityProvider: (body: RegisterIdentityProviderInput): ChangeRequest<Created<IdentityProviderId>> => ({ method: 'POST', path: `/api/identity-providers`, body }),
+  /** POST /api/network-devices */
+  registerNetworkDevice: (body: RegisterNetworkDeviceInput): ChangeRequest<Created<NetworkDeviceId>> => ({ method: 'POST', path: `/api/network-devices`, body }),
   /** POST /api/compliance-regimes */
   registerRegime: (body: RegisterRegimeInput): ChangeRequest<Created<ComplianceRegimeId>> => ({ method: 'POST', path: `/api/compliance-regimes`, body }),
   /** POST /api/vendors */
@@ -8125,12 +9971,16 @@ export const requests = {
   renameComponent: ({ component, ...body }: RenameComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/rename-component`, body }),
   /** POST /api/frameworks/{framework}/rename-framework */
   renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
+  /** POST /api/ha-groups/{haGroup}/rename-ha-group */
+  renameHaGroup: ({ haGroup, ...body }: RenameHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/ha-groups/${enc(haGroup)}/rename-ha-group`, body }),
   /** POST /api/hosts/{host}/rename-host */
   renameHost: ({ host, ...body }: RenameHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/rename-host`, body }),
   /** POST /api/identity-providers/{identityProvider}/rename-identity-provider */
   renameIdentityProvider: ({ identityProvider, ...body }: RenameIdentityProviderInput): ChangeRequest => ({ method: 'POST', path: `/api/identity-providers/${enc(identityProvider)}/rename-identity-provider`, body }),
   /** POST /api/maintenance-windows/{maintenanceWindow}/rename-maintenance-window */
   renameMaintenanceWindow: ({ maintenanceWindow, ...body }: RenameMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/rename-maintenance-window`, body }),
+  /** POST /api/network-devices/{networkDevice}/rename-network-device */
+  renameNetworkDevice: ({ networkDevice, ...body }: RenameNetworkDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/rename-network-device`, body }),
   /** POST /api/compliance-regimes/{complianceRegime}/rename-regime */
   renameRegime: ({ complianceRegime, ...body }: RenameRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/rename-regime`, body }),
   /** POST /api/segments/{segment}/rename-segment */
@@ -8141,6 +9991,8 @@ export const requests = {
   renameSiteConnection: ({ siteConnection, ...body }: RenameSiteConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/rename-site-connection`, body }),
   /** POST /api/software-systems/{softwareSystem}/rename-system */
   renameSystem: ({ softwareSystem, ...body }: RenameSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/rename-system`, body }),
+  /** POST /api/teams/{team}/rename-team */
+  renameTeam: ({ team, ...body }: RenameTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/rename-team`, body }),
   /** POST /api/vendors/{vendor}/rename-vendor */
   renameVendor: ({ vendor, ...body }: RenameVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/rename-vendor`, body }),
   /** POST /api/certificates/{certificate}/renew-certificate */
@@ -8171,6 +10023,8 @@ export const requests = {
   setAccountCredential: ({ account, ...body }: SetAccountCredentialInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/set-account-credential`, body }),
   /** POST /api/certificates/{certificate}/set-certificate-installations */
   setCertificateInstallations: ({ certificate, ...body }: SetCertificateInstallationsInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/set-certificate-installations`, body }),
+  /** POST /api/client-networks/{clientNetwork}/set-client-network-gateway-device */
+  setClientNetworkGatewayDevice: ({ clientNetwork, ...body }: SetClientNetworkGatewayDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/set-client-network-gateway-device`, body }),
   /** POST /api/client-networks/{clientNetwork}/set-client-network-reach */
   setClientNetworkReach: ({ clientNetwork, ...body }: SetClientNetworkReachInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/set-client-network-reach`, body }),
   /** POST /api/components/{component}/set-component-vendor */
@@ -8179,16 +10033,24 @@ export const requests = {
   setDataProcessingAgreement: ({ vendor, ...body }: SetDataProcessingAgreementInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-data-processing-agreement`, body }),
   /** POST /api/data-retentions/set-data-retention */
   setDataRetention: (body: SetDataRetentionInput): ChangeRequest<Created<DataRetentionId> | undefined> => ({ method: 'POST', path: `/api/data-retentions/set-data-retention`, body }),
+  /** POST /api/network-devices/{networkDevice}/set-device-support */
+  setDeviceSupport: ({ networkDevice, ...body }: SetDeviceSupportInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/set-device-support`, body }),
   /** POST /api/frameworks/{framework}/set-end-of-support */
   setEndOfSupport: ({ framework, ...body }: SetEndOfSupportInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/set-end-of-support`, body }),
+  /** POST /api/network-devices/{networkDevice}/set-firewall-segments */
+  setFirewallSegments: ({ networkDevice, ...body }: SetFirewallSegmentsInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/set-firewall-segments`, body }),
   /** POST /api/identity-providers/{identityProvider}/set-identity-provider-federation */
   setIdentityProviderFederation: ({ identityProvider, ...body }: SetIdentityProviderFederationInput): ChangeRequest => ({ method: 'POST', path: `/api/identity-providers/${enc(identityProvider)}/set-identity-provider-federation`, body }),
   /** POST /api/interfaces/{interface}/set-interface-exposure */
   setInterfaceExposure: ({ interface: interface_, ...body }: SetInterfaceExposureInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/set-interface-exposure`, body }),
+  /** POST /api/site-connections/{siteConnection}/set-site-connection-devices */
+  setSiteConnectionDevices: ({ siteConnection, ...body }: SetSiteConnectionDevicesInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/set-site-connection-devices`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-recovery-objectives */
   setSystemRecoveryObjectives: ({ softwareSystem, ...body }: SetSystemRecoveryObjectivesInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-recovery-objectives`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
   setSystemVendors: ({ softwareSystem, ...body }: SetSystemVendorsInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-vendors`, body }),
+  /** POST /api/teams/{team}/set-team-members */
+  setTeamMembers: ({ team, ...body }: SetTeamMembersInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/set-team-members`, body }),
   /** POST /api/vendors/{vendor}/set-vendor-certifications */
   setVendorCertifications: ({ vendor, ...body }: SetVendorCertificationsInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-vendor-certifications`, body }),
   /** POST /api/vendors/{vendor}/set-vendor-contract */
@@ -8217,6 +10079,10 @@ export const requests = {
   tarolMe: (): ReadRequest => ({ path: `/api/me` }),
   /** GET /api/search */
   tarolSearch: (query: TarolSearchQuery): ReadRequest => ({ path: `/api/search`, query }),
+  /** GET /api/teams/{team} */
+  teamDetails: ({ team }: { readonly team: TeamId }): ReadRequest => ({ path: `/api/teams/${enc(team)}`, subject: team, stream: "Team" }),
+  /** GET /api/teams */
+  teams: (query: TeamsQuery = {}): ReadRequest => ({ path: `/api/teams`, query }),
   /** POST /api/components/{component}/unlink-component-documentation */
   unlinkComponentDocumentation: ({ component, ...body }: UnlinkComponentDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/unlink-component-documentation`, body }),
   /** POST /api/software-systems/{softwareSystem}/unlink-system-documentation */
@@ -8245,7 +10111,6 @@ export const rules = {
     "reachesSegments": [{"rule":"Required","code":"Required"}],
     "reachesSystems": [{"rule":"Required","code":"Required"}],
     "clients": [{"rule":"Range","code":"Range","min":1,"max":1000000}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   addComponent: {
@@ -8275,18 +10140,22 @@ export const rules = {
     "start": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":5,"max":5}, {"rule":"Pattern","code":"Pattern","pattern":"^([01][0-9]|2[0-3]):[0-5][0-9]$"}],
     "hours": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":72}],
     "timeZone": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":64}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   addMajor: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
+  },
+  addPerson: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "mail": [{"rule":"Length","code":"Length","min":3,"max":254}, {"rule":"Email","code":"Email"}],
+    "phone": [{"rule":"Length","code":"Length","min":3,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[+0-9][0-9 ()/-]*$"}],
+    "login": [{"rule":"Length","code":"Length","min":1,"max":200}],
   },
   addSegment: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "trust": [{"rule":"Required","code":"Required"}],
     "vlan": [{"rule":"Range","code":"Range","min":1,"max":4094}],
     "cidrs": [{"rule":"Required","code":"Required"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   addSignIn: {
@@ -8314,6 +10183,15 @@ export const rules = {
   assignComponentHost: {
     "host": [{"rule":"Required","code":"Required"}],
   },
+  assignDeviceManagementSegment: {
+    "managementSegment": [{"rule":"Required","code":"Required"}],
+  },
+  assignDevicePatchWindow: {
+    "patchWindow": [{"rule":"Required","code":"Required"}],
+  },
+  assignDeviceSite: {
+    "site": [{"rule":"Required","code":"Required"}],
+  },
   assignHostPatchWindow: {
     "patchWindow": [{"rule":"Required","code":"Required"}],
   },
@@ -8325,7 +10203,6 @@ export const rules = {
   },
   changeAccount: {
     "kind": [{"rule":"Required","code":"Required"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeCertificate: {
@@ -8333,14 +10210,12 @@ export const rules = {
     "kind": [{"rule":"Required","code":"Required"}],
     "issuer": [{"rule":"Length","code":"Length","min":1,"max":200}],
     "renewal": [{"rule":"Required","code":"Required"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
   changeClientNetwork: {
     "trust": [{"rule":"Required","code":"Required"}],
     "pool": [{"rule":"Required","code":"Required"}],
     "mfa": [{"rule":"Required","code":"Required"}],
     "clients": [{"rule":"Range","code":"Range","min":1,"max":1000000}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeComponentKind: {
@@ -8355,10 +10230,13 @@ export const rules = {
     "note": [{"rule":"Length","code":"Length","min":1,"max":500}],
     "deletion": [{"rule":"Required","code":"Required"}],
   },
+  changeHaGroup: {
+    "mode": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   changeHost: {
     "kind": [{"rule":"Required","code":"Required"}],
     "osVersion": [{"rule":"Length","code":"Length","min":1,"max":20}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeIdentityProvider: {
@@ -8366,7 +10244,6 @@ export const rules = {
     "domain": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "cloud": [{"rule":"Required","code":"Required"}],
     "mfa": [{"rule":"Required","code":"Required"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeInterface: {
@@ -8388,21 +10265,29 @@ export const rules = {
     "start": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":5,"max":5}, {"rule":"Pattern","code":"Pattern","pattern":"^([01][0-9]|2[0-3]):[0-5][0-9]$"}],
     "hours": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":72}],
     "timeZone": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":64}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeNetworkDevice: {
+    "product": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "osVersion": [{"rule":"Length","code":"Length","min":1,"max":20}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeNote: {
     "text": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":1000}],
   },
+  changePerson: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "mail": [{"rule":"Length","code":"Length","min":3,"max":254}, {"rule":"Email","code":"Email"}],
+    "phone": [{"rule":"Length","code":"Length","min":3,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[+0-9][0-9 ()/-]*$"}],
+    "login": [{"rule":"Length","code":"Length","min":1,"max":200}],
+  },
   changeRegime: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
   changeSegment: {
     "trust": [{"rule":"Required","code":"Required"}],
     "vlan": [{"rule":"Range","code":"Range","min":1,"max":4094}],
     "cidrs": [{"rule":"Required","code":"Required"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeSignIn: {
@@ -8414,7 +10299,6 @@ export const rules = {
   changeSite: {
     "kind": [{"rule":"Required","code":"Required"}],
     "location": [{"rule":"Length","code":"Length","min":1,"max":300}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeSiteConnection: {
@@ -8427,12 +10311,16 @@ export const rules = {
   changeSystemEnvironment: {
     "environment": [{"rule":"Required","code":"Required"}],
   },
-  changeSystemOwner: {
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+  changeTeam: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "mail": [{"rule":"Length","code":"Length","min":3,"max":254}, {"rule":"Email","code":"Email"}],
+    "chat": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "phone": [{"rule":"Length","code":"Length","min":3,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[+0-9][0-9 ()/-]*$"}],
+    "onCall": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+    "onCallSchedule": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
   changeVendor: {
     "roles": [{"rule":"Required","code":"Required"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "contact": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "support": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "website": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
@@ -8449,7 +10337,6 @@ export const rules = {
   createAccount: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
     "kind": [{"rule":"Required","code":"Required"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   describeComponent: {
@@ -8465,6 +10352,25 @@ export const rules = {
   dropFramework: {
     "framework": [{"rule":"Required","code":"Required"}],
     "major": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
+  },
+  formHaGroup: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "mode": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  formTeam: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "mail": [{"rule":"Length","code":"Length","min":3,"max":254}, {"rule":"Email","code":"Email"}],
+    "chat": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "phone": [{"rule":"Length","code":"Length","min":3,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[+0-9][0-9 ()/-]*$"}],
+    "onCall": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+    "onCallSchedule": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+    "members": [{"rule":"Required","code":"Required"}],
+  },
+  joinHaGroup: {
+    "haGroup": [{"rule":"Required","code":"Required"}],
+    "haRole": [{"rule":"Required","code":"Required"}],
   },
   linkComponentDocumentation: {
     "target": [{"rule":"Required","code":"Required"}],
@@ -8487,7 +10393,6 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "kind": [{"rule":"Required","code":"Required"}],
     "location": [{"rule":"Length","code":"Length","min":1,"max":300}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   pinNote: {
@@ -8496,7 +10401,6 @@ export const rules = {
   },
   planSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "confidentiality": [{"rule":"Required","code":"Required"}],
     "integrity": [{"rule":"Required","code":"Required"}],
@@ -8510,7 +10414,6 @@ export const rules = {
     "serial": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "expires": [{"rule":"Required","code":"Required"}],
     "renewal": [{"rule":"Required","code":"Required"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
   registerFramework: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":60}],
@@ -8521,7 +10424,6 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
     "kind": [{"rule":"Required","code":"Required"}],
     "osVersion": [{"rule":"Length","code":"Length","min":1,"max":20}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   registerIdentityProvider: {
@@ -8533,18 +10435,22 @@ export const rules = {
     "mfa": [{"rule":"Required","code":"Required"}],
     "syncedFrom": [{"rule":"Required","code":"Required"}],
     "trusts": [{"rule":"Required","code":"Required"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  registerNetworkDevice: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "product": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "osVersion": [{"rule":"Length","code":"Length","min":1,"max":20}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   registerRegime: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
   registerVendor: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "roles": [{"rule":"Required","code":"Required"}],
-    "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "contact": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "support": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "website": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
@@ -8569,6 +10475,9 @@ export const rules = {
   renameFramework: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":60}],
   },
+  renameHaGroup: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameHost: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
   },
@@ -8577,6 +10486,9 @@ export const rules = {
   },
   renameMaintenanceWindow: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  renameNetworkDevice: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
   },
   renameRegime: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -8591,6 +10503,9 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameSystem: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  renameTeam: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameVendor: {
@@ -8629,6 +10544,9 @@ export const rules = {
   setEndOfSupport: {
     "version": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
   },
+  setFirewallSegments: {
+    "separates": [{"rule":"Required","code":"Required"}],
+  },
   setIdentityProviderFederation: {
     "syncedFrom": [{"rule":"Required","code":"Required"}],
     "trusts": [{"rule":"Required","code":"Required"}],
@@ -8638,6 +10556,9 @@ export const rules = {
   },
   setSystemVendors: {
     "supportBy": [{"rule":"Required","code":"Required"}],
+  },
+  setTeamMembers: {
+    "members": [{"rule":"Required","code":"Required"}],
   },
   setVendorCertifications: {
     "certifications": [{"rule":"Required","code":"Required"}],
@@ -8668,41 +10589,49 @@ export const limits = {
 export const errors = {
   accountDetails: ["Account.NotFound", "Auth.Forbidden"],
   accounts: ["Auth.Forbidden", "Projection.Building"],
-  addClientNetwork: ["Auth.Forbidden", "ClientNetwork.NameTaken", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
+  addClientNetwork: ["Auth.Forbidden", "ClientNetwork.NameTaken", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   addComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addInterface: ["Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOfDecommissioned", "Stream.VersionConflict"],
   addLink: ["Account.NotFound", "Auth.Forbidden", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.NotFound", "Link.InterfaceNotActive", "Link.SelfLink", "LinkState.NotAllowed", "Stream.VersionConflict"],
-  addMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "Stream.VersionConflict"],
+  addMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "Stream.VersionConflict", "Team.NotFound"],
   addMajor: ["Auth.Forbidden", "Framework.MajorExists", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  addSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Site.NotFound", "Stream.VersionConflict"],
+  addPerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict"],
+  addSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SignIn.PasswordNotLocal", "SignIn.ProviderRetired", "SignIn.SignInExists", "SignIn.SystemRetired", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "SiteConnection.NameTaken", "SiteConnection.SameSite", "SiteConnection.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.HostDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignDeviceManagementSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.SegmentRetired", "Segment.NotFound", "Stream.VersionConflict"],
+  assignDevicePatchWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NotFound", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.WindowRetired", "Stream.VersionConflict"],
+  assignDeviceSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.SiteClosed", "Site.NotFound", "Stream.VersionConflict"],
   assignHostPatchWindow: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.WindowRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NotFound", "Stream.VersionConflict"],
   assignHostSegment: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.SegmentRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Stream.VersionConflict"],
   assignHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Stream.VersionConflict"],
   certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],
   certificates: ["Auth.Forbidden", "Projection.Building"],
-  changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
-  changeCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  changeClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
+  changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict", "Team.NotFound"],
+  changeCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeDataRetention: ["Auth.Forbidden", "DataRetention.MonthsNeeded", "DataRetention.NotFound", "DataRetention.NotRecorded", "DataRetention.PurposeNoteNeeded", "DataRetention.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
-  changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  changeIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Site.NotFound", "Stream.VersionConflict"],
+  changeHaGroup: ["Auth.Forbidden", "HaGroup.GroupDissolved", "HaGroup.NameTaken", "HaGroup.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
-  changeMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict"],
+  changeMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict", "Team.NotFound"],
+  changeNetworkDevice: ["Auth.Forbidden", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.OsVersionWithoutOs", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   changeNote: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Note.NotFound", "Note.NoteUnpinned", "Stream.VersionConflict"],
-  changeRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict"],
+  changePerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Person.NotFound", "Person.PersonLeft", "Stream.VersionConflict"],
+  changeRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   changeSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SignIn.NotFound", "SignIn.PasswordNotLocal", "SignIn.SignInExists", "SignIn.SignInRemoved", "Stream.VersionConflict"],
-  changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
+  changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   changeSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   changeSystemEnvironment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
-  changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
-  changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
+  changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Team.NotFound"],
+  changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
+  changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearDataRetention: ["Auth.Forbidden", "DataRetention.NotFound", "DataRetentionState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -8714,26 +10643,35 @@ export const errors = {
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Site.HostsAtSite", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "SiteState.NotAllowed", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
-  createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   dataRetentionDetails: ["Auth.Forbidden", "DataRetention.NotFound"],
   decommissionComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   decommissionHost: ["Auth.Forbidden", "Host.ComponentsOnHost", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
+  decommissionNetworkDevice: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDeviceState.NotAllowed", "Stream.VersionConflict"],
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   describeSystemData: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   disableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSystems", "Team.TeamDisbanded", "TeamState.NotAllowed"],
+  dissolveHaGroup: ["Auth.Forbidden", "HaGroup.GroupDissolved", "HaGroup.MembersInGroup", "HaGroup.NameTaken", "HaGroup.NotFound", "HaGroupState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   dropFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   enableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   endSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "SiteConnectionState.NotAllowed", "Stream.VersionConflict"],
   endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
+  formHaGroup: ["Auth.Forbidden", "HaGroup.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
   frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
   frameworks: ["Auth.Forbidden", "Projection.Building"],
+  haGroupDetails: ["Auth.Forbidden", "HaGroup.NotFound"],
+  haGroups: ["Auth.Forbidden", "Projection.Building"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
   hosts: ["Auth.Forbidden", "Projection.Building"],
   identityProviderDetails: ["Auth.Forbidden", "IdentityProvider.NotFound"],
   identityProviders: ["Auth.Forbidden", "Projection.Building"],
   interfaceDetails: ["Auth.Forbidden", "Interface.NotFound"],
   interfaces: ["Auth.Forbidden", "Projection.Building"],
+  joinHaGroup: ["Auth.Forbidden", "HaGroup.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.GroupDissolved", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "Stream.VersionConflict"],
+  leaveHaGroup: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "Stream.VersionConflict"],
   linkComponentDocumentation: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.DocumentationLinkExists", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   linkDetails: ["Auth.Forbidden", "Link.NotFound"],
   linkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DocumentationLinkExists", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
@@ -8742,20 +10680,26 @@ export const errors = {
   maintenanceWindows: ["Auth.Forbidden", "Projection.Building"],
   moveClientNetworkGateway: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict"],
   moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  networkDeviceDetails: ["Auth.Forbidden", "NetworkDevice.NotFound"],
+  networkDevices: ["Auth.Forbidden", "Projection.Building"],
   noteDetails: ["Auth.Forbidden", "Note.NotFound"],
   notes: ["Auth.Forbidden", "Projection.Building"],
-  openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Stream.VersionConflict", "Vendor.NotFound"],
+  openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
+  people: ["Auth.Forbidden", "Projection.Building"],
+  personDetails: ["Auth.Forbidden", "Person.NotFound"],
+  personLeaves: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Person.PersonLeft", "PersonState.NotAllowed", "Stream.VersionConflict"],
   pinNote: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict"],
+  planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict", "Team.NotFound"],
   putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   regimeDetails: ["Auth.Forbidden", "ComplianceRegime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
-  registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   registerFramework: ["Auth.Forbidden", "Framework.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  registerHost: ["Auth.Forbidden", "Framework.NotFound", "Host.NameTaken", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  registerIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.NameTaken", "Site.NotFound", "Stream.VersionConflict"],
-  registerRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  registerVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken"],
+  registerHost: ["Auth.Forbidden", "Framework.NotFound", "Host.NameTaken", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  registerIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.NameTaken", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
+  registerNetworkDevice: ["Auth.Forbidden", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NameTaken", "NetworkDevice.OsVersionWithoutOs", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
+  registerRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  registerVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NameTaken"],
   removeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
   removeMajor: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -8764,14 +10708,17 @@ export const errors = {
   renameClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameHaGroup: ["Auth.Forbidden", "HaGroup.GroupDissolved", "HaGroup.NameTaken", "HaGroup.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHost: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Stream.VersionConflict"],
   renameMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict"],
+  renameNetworkDevice: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "Stream.VersionConflict"],
   renameRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict"],
   renameSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
   renameSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  renameTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
@@ -8787,15 +10734,20 @@ export const errors = {
   segments: ["Auth.Forbidden", "Projection.Building"],
   setAccountCredential: ["Account.CertificateMissing", "Account.CertificateNotUsed", "Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setCertificateInstallations: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setClientNetworkGatewayDevice: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NotFound", "Stream.VersionConflict"],
   setClientNetworkReach: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setComponentVendor: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   setDataProcessingAgreement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setDataRetention: ["Auth.Forbidden", "DataRetention.MonthsNeeded", "DataRetention.PurposeNoteNeeded", "DataRetention.SystemRetired", "DataRetentionState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  setDeviceSupport: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   setEndOfSupport: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Framework.UnknownMajor", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setFirewallSegments: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotAFirewall", "NetworkDevice.NotFound", "Stream.VersionConflict"],
   setIdentityProviderFederation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Stream.VersionConflict"],
   setInterfaceExposure: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
+  setSiteConnectionDevices: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
   setSystemRecoveryObjectives: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
+  setTeamMembers: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   setVendorCertifications: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setVendorContract: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   signInDetails: ["Auth.Forbidden", "SignIn.NotFound"],
@@ -8810,6 +10762,8 @@ export const errors = {
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
   tarolMe: ["Auth.Tenant", "Auth.Required"],
   tarolSearch: ["Search.Building", "Auth.Forbidden", "Tenant.NotFound"],
+  teamDetails: ["Auth.Forbidden", "Team.NotFound"],
+  teams: ["Auth.Forbidden", "Projection.Building"],
   unlinkComponentDocumentation: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   unpinNote: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Note.NotFound", "Note.NoteUnpinned", "NoteState.NotAllowed", "Stream.VersionConflict"],
@@ -8841,6 +10795,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/frameworks/{framework}/add-major */
       addMajor: (input: AddMajorInput, options?: ChangeOptions): Promise<Result<undefined, AddMajorCode>> =>
         client.change(requests.addMajor(input), options) as Promise<Result<undefined, AddMajorCode>>,
+      /** POST /api/persons */
+      addPerson: (input: AddPersonInput, options?: ChangeOptions): Promise<Result<Created<PersonId>, AddPersonCode>> =>
+        client.change<Created<PersonId>>(requests.addPerson(input), options) as Promise<Result<Created<PersonId>, AddPersonCode>>,
       /** POST /api/segments */
       addSegment: (input: AddSegmentInput, options?: ChangeOptions): Promise<Result<Created<SegmentId>, AddSegmentCode>> =>
         client.change<Created<SegmentId>>(requests.addSegment(input), options) as Promise<Result<Created<SegmentId>, AddSegmentCode>>,
@@ -8856,6 +10813,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/assign-component-host */
       assignComponentHost: (input: AssignComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, AssignComponentHostCode>> =>
         client.change(requests.assignComponentHost(input), options) as Promise<Result<undefined, AssignComponentHostCode>>,
+      /** POST /api/network-devices/{networkDevice}/assign-device-management-segment */
+      assignDeviceManagementSegment: (input: AssignDeviceManagementSegmentInput, options?: ChangeOptions): Promise<Result<undefined, AssignDeviceManagementSegmentCode>> =>
+        client.change(requests.assignDeviceManagementSegment(input), options) as Promise<Result<undefined, AssignDeviceManagementSegmentCode>>,
+      /** POST /api/network-devices/{networkDevice}/assign-device-patch-window */
+      assignDevicePatchWindow: (input: AssignDevicePatchWindowInput, options?: ChangeOptions): Promise<Result<undefined, AssignDevicePatchWindowCode>> =>
+        client.change(requests.assignDevicePatchWindow(input), options) as Promise<Result<undefined, AssignDevicePatchWindowCode>>,
+      /** POST /api/network-devices/{networkDevice}/assign-device-site */
+      assignDeviceSite: (input: AssignDeviceSiteInput, options?: ChangeOptions): Promise<Result<undefined, AssignDeviceSiteCode>> =>
+        client.change(requests.assignDeviceSite(input), options) as Promise<Result<undefined, AssignDeviceSiteCode>>,
       /** POST /api/hosts/{host}/assign-host-patch-window */
       assignHostPatchWindow: (input: AssignHostPatchWindowInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostPatchWindowCode>> =>
         client.change(requests.assignHostPatchWindow(input), options) as Promise<Result<undefined, AssignHostPatchWindowCode>>,
@@ -8880,6 +10846,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-retentions/change-data-retention */
       changeDataRetention: (input: ChangeDataRetentionInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDataRetentionCode>> =>
         client.change(requests.changeDataRetention(input), options) as Promise<Result<undefined, ChangeDataRetentionCode>>,
+      /** POST /api/ha-groups/{haGroup}/change-ha-group */
+      changeHaGroup: (input: ChangeHaGroupInput, options?: ChangeOptions): Promise<Result<undefined, ChangeHaGroupCode>> =>
+        client.change(requests.changeHaGroup(input), options) as Promise<Result<undefined, ChangeHaGroupCode>>,
       /** POST /api/hosts/{host}/change-host */
       changeHost: (input: ChangeHostInput, options?: ChangeOptions): Promise<Result<undefined, ChangeHostCode>> =>
         client.change(requests.changeHost(input), options) as Promise<Result<undefined, ChangeHostCode>>,
@@ -8895,9 +10864,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/maintenance-windows/{maintenanceWindow}/change-maintenance-window */
       changeMaintenanceWindow: (input: ChangeMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<undefined, ChangeMaintenanceWindowCode>> =>
         client.change(requests.changeMaintenanceWindow(input), options) as Promise<Result<undefined, ChangeMaintenanceWindowCode>>,
+      /** POST /api/network-devices/{networkDevice}/change-network-device */
+      changeNetworkDevice: (input: ChangeNetworkDeviceInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNetworkDeviceCode>> =>
+        client.change(requests.changeNetworkDevice(input), options) as Promise<Result<undefined, ChangeNetworkDeviceCode>>,
       /** POST /api/notes/{note}/change-note */
       changeNote: (input: ChangeNoteInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNoteCode>> =>
         client.change(requests.changeNote(input), options) as Promise<Result<undefined, ChangeNoteCode>>,
+      /** POST /api/persons/{person}/change-person */
+      changePerson: (input: ChangePersonInput, options?: ChangeOptions): Promise<Result<undefined, ChangePersonCode>> =>
+        client.change(requests.changePerson(input), options) as Promise<Result<undefined, ChangePersonCode>>,
       /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
       changeRegime: (input: ChangeRegimeInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRegimeCode>> =>
         client.change(requests.changeRegime(input), options) as Promise<Result<undefined, ChangeRegimeCode>>,
@@ -8919,6 +10894,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/change-system-owner */
       changeSystemOwner: (input: ChangeSystemOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSystemOwnerCode>> =>
         client.change(requests.changeSystemOwner(input), options) as Promise<Result<undefined, ChangeSystemOwnerCode>>,
+      /** POST /api/teams/{team}/change-team */
+      changeTeam: (input: ChangeTeamInput, options?: ChangeOptions): Promise<Result<undefined, ChangeTeamCode>> =>
+        client.change(requests.changeTeam(input), options) as Promise<Result<undefined, ChangeTeamCode>>,
       /** POST /api/vendors/{vendor}/change-vendor */
       changeVendor: (input: ChangeVendorInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVendorCode>> =>
         client.change(requests.changeVendor(input), options) as Promise<Result<undefined, ChangeVendorCode>>,
@@ -8952,6 +10930,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/hosts/{host}/decommission-host */
       decommissionHost: (input: DecommissionHostInput, options?: ChangeOptions): Promise<Result<undefined, DecommissionHostCode>> =>
         client.change(requests.decommissionHost(input), options) as Promise<Result<undefined, DecommissionHostCode>>,
+      /** POST /api/network-devices/{networkDevice}/decommission-network-device */
+      decommissionNetworkDevice: (input: DecommissionNetworkDeviceInput, options?: ChangeOptions): Promise<Result<undefined, DecommissionNetworkDeviceCode>> =>
+        client.change(requests.decommissionNetworkDevice(input), options) as Promise<Result<undefined, DecommissionNetworkDeviceCode>>,
       /** POST /api/components/{component}/describe-component */
       describeComponent: (input: DescribeComponentInput, options?: ChangeOptions): Promise<Result<undefined, DescribeComponentCode>> =>
         client.change(requests.describeComponent(input), options) as Promise<Result<undefined, DescribeComponentCode>>,
@@ -8964,6 +10945,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/accounts/{account}/disable-account */
       disableAccount: (input: DisableAccountInput, options?: ChangeOptions): Promise<Result<undefined, DisableAccountCode>> =>
         client.change(requests.disableAccount(input), options) as Promise<Result<undefined, DisableAccountCode>>,
+      /** POST /api/teams/{team}/disband-team */
+      disbandTeam: (input: DisbandTeamInput, options?: ChangeOptions): Promise<Result<undefined, DisbandTeamCode>> =>
+        client.change(requests.disbandTeam(input), options) as Promise<Result<undefined, DisbandTeamCode>>,
+      /** POST /api/ha-groups/{haGroup}/dissolve-ha-group */
+      dissolveHaGroup: (input: DissolveHaGroupInput, options?: ChangeOptions): Promise<Result<undefined, DissolveHaGroupCode>> =>
+        client.change(requests.dissolveHaGroup(input), options) as Promise<Result<undefined, DissolveHaGroupCode>>,
       /** POST /api/components/{component}/drop-framework */
       dropFramework: (input: DropFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, DropFrameworkCode>> =>
         client.change(requests.dropFramework(input), options) as Promise<Result<undefined, DropFrameworkCode>>,
@@ -8976,6 +10963,18 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/end-vendor */
       endVendor: (input: EndVendorInput, options?: ChangeOptions): Promise<Result<undefined, EndVendorCode>> =>
         client.change(requests.endVendor(input), options) as Promise<Result<undefined, EndVendorCode>>,
+      /** POST /api/ha-groups */
+      formHaGroup: (input: FormHaGroupInput, options?: ChangeOptions): Promise<Result<Created<HaGroupId>, FormHaGroupCode>> =>
+        client.change<Created<HaGroupId>>(requests.formHaGroup(input), options) as Promise<Result<Created<HaGroupId>, FormHaGroupCode>>,
+      /** POST /api/teams */
+      formTeam: (input: FormTeamInput, options?: ChangeOptions): Promise<Result<Created<TeamId>, FormTeamCode>> =>
+        client.change<Created<TeamId>>(requests.formTeam(input), options) as Promise<Result<Created<TeamId>, FormTeamCode>>,
+      /** POST /api/network-devices/{networkDevice}/join-ha-group */
+      joinHaGroup: (input: JoinHaGroupInput, options?: ChangeOptions): Promise<Result<undefined, JoinHaGroupCode>> =>
+        client.change(requests.joinHaGroup(input), options) as Promise<Result<undefined, JoinHaGroupCode>>,
+      /** POST /api/network-devices/{networkDevice}/leave-ha-group */
+      leaveHaGroup: (input: LeaveHaGroupInput, options?: ChangeOptions): Promise<Result<undefined, LeaveHaGroupCode>> =>
+        client.change(requests.leaveHaGroup(input), options) as Promise<Result<undefined, LeaveHaGroupCode>>,
       /** POST /api/components/{component}/link-component-documentation */
       linkComponentDocumentation: (input: LinkComponentDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, LinkComponentDocumentationCode>> =>
         client.change(requests.linkComponentDocumentation(input), options) as Promise<Result<undefined, LinkComponentDocumentationCode>>,
@@ -8991,6 +10990,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites */
       openSite: (input: OpenSiteInput, options?: ChangeOptions): Promise<Result<Created<SiteId>, OpenSiteCode>> =>
         client.change<Created<SiteId>>(requests.openSite(input), options) as Promise<Result<Created<SiteId>, OpenSiteCode>>,
+      /** POST /api/persons/{person}/person-leaves */
+      personLeaves: (input: PersonLeavesInput, options?: ChangeOptions): Promise<Result<undefined, PersonLeavesCode>> =>
+        client.change(requests.personLeaves(input), options) as Promise<Result<undefined, PersonLeavesCode>>,
       /** POST /api/notes */
       pinNote: (input: PinNoteInput, options?: ChangeOptions): Promise<Result<Created<NoteId>, PinNoteCode>> =>
         client.change<Created<NoteId>>(requests.pinNote(input), options) as Promise<Result<Created<NoteId>, PinNoteCode>>,
@@ -9012,6 +11014,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/identity-providers */
       registerIdentityProvider: (input: RegisterIdentityProviderInput, options?: ChangeOptions): Promise<Result<Created<IdentityProviderId>, RegisterIdentityProviderCode>> =>
         client.change<Created<IdentityProviderId>>(requests.registerIdentityProvider(input), options) as Promise<Result<Created<IdentityProviderId>, RegisterIdentityProviderCode>>,
+      /** POST /api/network-devices */
+      registerNetworkDevice: (input: RegisterNetworkDeviceInput, options?: ChangeOptions): Promise<Result<Created<NetworkDeviceId>, RegisterNetworkDeviceCode>> =>
+        client.change<Created<NetworkDeviceId>>(requests.registerNetworkDevice(input), options) as Promise<Result<Created<NetworkDeviceId>, RegisterNetworkDeviceCode>>,
       /** POST /api/compliance-regimes */
       registerRegime: (input: RegisterRegimeInput, options?: ChangeOptions): Promise<Result<Created<ComplianceRegimeId>, RegisterRegimeCode>> =>
         client.change<Created<ComplianceRegimeId>>(requests.registerRegime(input), options) as Promise<Result<Created<ComplianceRegimeId>, RegisterRegimeCode>>,
@@ -9042,6 +11047,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/frameworks/{framework}/rename-framework */
       renameFramework: (input: RenameFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, RenameFrameworkCode>> =>
         client.change(requests.renameFramework(input), options) as Promise<Result<undefined, RenameFrameworkCode>>,
+      /** POST /api/ha-groups/{haGroup}/rename-ha-group */
+      renameHaGroup: (input: RenameHaGroupInput, options?: ChangeOptions): Promise<Result<undefined, RenameHaGroupCode>> =>
+        client.change(requests.renameHaGroup(input), options) as Promise<Result<undefined, RenameHaGroupCode>>,
       /** POST /api/hosts/{host}/rename-host */
       renameHost: (input: RenameHostInput, options?: ChangeOptions): Promise<Result<undefined, RenameHostCode>> =>
         client.change(requests.renameHost(input), options) as Promise<Result<undefined, RenameHostCode>>,
@@ -9051,6 +11059,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/maintenance-windows/{maintenanceWindow}/rename-maintenance-window */
       renameMaintenanceWindow: (input: RenameMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<undefined, RenameMaintenanceWindowCode>> =>
         client.change(requests.renameMaintenanceWindow(input), options) as Promise<Result<undefined, RenameMaintenanceWindowCode>>,
+      /** POST /api/network-devices/{networkDevice}/rename-network-device */
+      renameNetworkDevice: (input: RenameNetworkDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RenameNetworkDeviceCode>> =>
+        client.change(requests.renameNetworkDevice(input), options) as Promise<Result<undefined, RenameNetworkDeviceCode>>,
       /** POST /api/compliance-regimes/{complianceRegime}/rename-regime */
       renameRegime: (input: RenameRegimeInput, options?: ChangeOptions): Promise<Result<undefined, RenameRegimeCode>> =>
         client.change(requests.renameRegime(input), options) as Promise<Result<undefined, RenameRegimeCode>>,
@@ -9066,6 +11077,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/rename-system */
       renameSystem: (input: RenameSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameSystemCode>> =>
         client.change(requests.renameSystem(input), options) as Promise<Result<undefined, RenameSystemCode>>,
+      /** POST /api/teams/{team}/rename-team */
+      renameTeam: (input: RenameTeamInput, options?: ChangeOptions): Promise<Result<undefined, RenameTeamCode>> =>
+        client.change(requests.renameTeam(input), options) as Promise<Result<undefined, RenameTeamCode>>,
       /** POST /api/vendors/{vendor}/rename-vendor */
       renameVendor: (input: RenameVendorInput, options?: ChangeOptions): Promise<Result<undefined, RenameVendorCode>> =>
         client.change(requests.renameVendor(input), options) as Promise<Result<undefined, RenameVendorCode>>,
@@ -9102,6 +11116,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/certificates/{certificate}/set-certificate-installations */
       setCertificateInstallations: (input: SetCertificateInstallationsInput, options?: ChangeOptions): Promise<Result<undefined, SetCertificateInstallationsCode>> =>
         client.change(requests.setCertificateInstallations(input), options) as Promise<Result<undefined, SetCertificateInstallationsCode>>,
+      /** POST /api/client-networks/{clientNetwork}/set-client-network-gateway-device */
+      setClientNetworkGatewayDevice: (input: SetClientNetworkGatewayDeviceInput, options?: ChangeOptions): Promise<Result<undefined, SetClientNetworkGatewayDeviceCode>> =>
+        client.change(requests.setClientNetworkGatewayDevice(input), options) as Promise<Result<undefined, SetClientNetworkGatewayDeviceCode>>,
       /** POST /api/client-networks/{clientNetwork}/set-client-network-reach */
       setClientNetworkReach: (input: SetClientNetworkReachInput, options?: ChangeOptions): Promise<Result<undefined, SetClientNetworkReachCode>> =>
         client.change(requests.setClientNetworkReach(input), options) as Promise<Result<undefined, SetClientNetworkReachCode>>,
@@ -9114,21 +11131,33 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-retentions/set-data-retention */
       setDataRetention: (input: SetDataRetentionInput, options?: ChangeOptions): Promise<Result<Created<DataRetentionId> | undefined, SetDataRetentionCode>> =>
         client.change<Created<DataRetentionId> | undefined>(requests.setDataRetention(input), options) as Promise<Result<Created<DataRetentionId> | undefined, SetDataRetentionCode>>,
+      /** POST /api/network-devices/{networkDevice}/set-device-support */
+      setDeviceSupport: (input: SetDeviceSupportInput, options?: ChangeOptions): Promise<Result<undefined, SetDeviceSupportCode>> =>
+        client.change(requests.setDeviceSupport(input), options) as Promise<Result<undefined, SetDeviceSupportCode>>,
       /** POST /api/frameworks/{framework}/set-end-of-support */
       setEndOfSupport: (input: SetEndOfSupportInput, options?: ChangeOptions): Promise<Result<undefined, SetEndOfSupportCode>> =>
         client.change(requests.setEndOfSupport(input), options) as Promise<Result<undefined, SetEndOfSupportCode>>,
+      /** POST /api/network-devices/{networkDevice}/set-firewall-segments */
+      setFirewallSegments: (input: SetFirewallSegmentsInput, options?: ChangeOptions): Promise<Result<undefined, SetFirewallSegmentsCode>> =>
+        client.change(requests.setFirewallSegments(input), options) as Promise<Result<undefined, SetFirewallSegmentsCode>>,
       /** POST /api/identity-providers/{identityProvider}/set-identity-provider-federation */
       setIdentityProviderFederation: (input: SetIdentityProviderFederationInput, options?: ChangeOptions): Promise<Result<undefined, SetIdentityProviderFederationCode>> =>
         client.change(requests.setIdentityProviderFederation(input), options) as Promise<Result<undefined, SetIdentityProviderFederationCode>>,
       /** POST /api/interfaces/{interface}/set-interface-exposure */
       setInterfaceExposure: (input: SetInterfaceExposureInput, options?: ChangeOptions): Promise<Result<undefined, SetInterfaceExposureCode>> =>
         client.change(requests.setInterfaceExposure(input), options) as Promise<Result<undefined, SetInterfaceExposureCode>>,
+      /** POST /api/site-connections/{siteConnection}/set-site-connection-devices */
+      setSiteConnectionDevices: (input: SetSiteConnectionDevicesInput, options?: ChangeOptions): Promise<Result<undefined, SetSiteConnectionDevicesCode>> =>
+        client.change(requests.setSiteConnectionDevices(input), options) as Promise<Result<undefined, SetSiteConnectionDevicesCode>>,
       /** POST /api/software-systems/{softwareSystem}/set-system-recovery-objectives */
       setSystemRecoveryObjectives: (input: SetSystemRecoveryObjectivesInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemRecoveryObjectivesCode>> =>
         client.change(requests.setSystemRecoveryObjectives(input), options) as Promise<Result<undefined, SetSystemRecoveryObjectivesCode>>,
       /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
       setSystemVendors: (input: SetSystemVendorsInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemVendorsCode>> =>
         client.change(requests.setSystemVendors(input), options) as Promise<Result<undefined, SetSystemVendorsCode>>,
+      /** POST /api/teams/{team}/set-team-members */
+      setTeamMembers: (input: SetTeamMembersInput, options?: ChangeOptions): Promise<Result<undefined, SetTeamMembersCode>> =>
+        client.change(requests.setTeamMembers(input), options) as Promise<Result<undefined, SetTeamMembersCode>>,
       /** POST /api/vendors/{vendor}/set-vendor-certifications */
       setVendorCertifications: (input: SetVendorCertificationsInput, options?: ChangeOptions): Promise<Result<undefined, SetVendorCertificationsCode>> =>
         client.change(requests.setVendorCertifications(input), options) as Promise<Result<undefined, SetVendorCertificationsCode>>,
@@ -9210,6 +11239,16 @@ export function tarol(client: TarolClient) {
         const r = requests.frameworks(query);
         return client.read<Page<FrameworksRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<FrameworksRow>, FrameworksCode>>;
       },
+      /** GET /api/ha-groups/{haGroup} */
+      haGroupDetails: (p: { readonly haGroup: HaGroupId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<HaGroupDetails, HaGroupDetailsCode>> => {
+        const r = requests.haGroupDetails(p);
+        return client.read<HaGroupDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<HaGroupDetails, HaGroupDetailsCode>>;
+      },
+      /** GET /api/ha-groups */
+      haGroups: (query?: HaGroupsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HaGroupsRow>, HaGroupsCode>> => {
+        const r = requests.haGroups(query);
+        return client.read<Page<HaGroupsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HaGroupsRow>, HaGroupsCode>>;
+      },
       /** GET /api/hosts/{host} */
       hostDetails: (p: { readonly host: HostId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<HostDetails, HostDetailsCode>> => {
         const r = requests.hostDetails(p);
@@ -9260,6 +11299,16 @@ export function tarol(client: TarolClient) {
         const r = requests.maintenanceWindows(query);
         return client.read<Page<MaintenanceWindowsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<MaintenanceWindowsRow>, MaintenanceWindowsCode>>;
       },
+      /** GET /api/network-devices/{networkDevice} */
+      networkDeviceDetails: (p: { readonly networkDevice: NetworkDeviceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<NetworkDeviceDetails, NetworkDeviceDetailsCode>> => {
+        const r = requests.networkDeviceDetails(p);
+        return client.read<NetworkDeviceDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<NetworkDeviceDetails, NetworkDeviceDetailsCode>>;
+      },
+      /** GET /api/network-devices */
+      networkDevices: (query?: NetworkDevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<NetworkDevicesRow>, NetworkDevicesCode>> => {
+        const r = requests.networkDevices(query);
+        return client.read<Page<NetworkDevicesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NetworkDevicesRow>, NetworkDevicesCode>>;
+      },
       /** GET /api/notes/{note} */
       noteDetails: (p: { readonly note: NoteId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<NoteDetails, NoteDetailsCode>> => {
         const r = requests.noteDetails(p);
@@ -9269,6 +11318,16 @@ export function tarol(client: TarolClient) {
       notes: (query?: NotesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<NotesRow>, NotesCode>> => {
         const r = requests.notes(query);
         return client.read<Page<NotesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NotesRow>, NotesCode>>;
+      },
+      /** GET /api/people */
+      people: (query?: PeopleQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<PeopleRow>, PeopleCode>> => {
+        const r = requests.people(query);
+        return client.read<Page<PeopleRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<PeopleRow>, PeopleCode>>;
+      },
+      /** GET /api/persons/{person} */
+      personDetails: (p: { readonly person: PersonId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<PersonDetails, PersonDetailsCode>> => {
+        const r = requests.personDetails(p);
+        return client.read<PersonDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<PersonDetails, PersonDetailsCode>>;
       },
       /** GET /api/compliance-regimes/{complianceRegime} */
       regimeDetails: (p: { readonly complianceRegime: ComplianceRegimeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RegimeDetails, RegimeDetailsCode>> => {
@@ -9457,6 +11516,16 @@ export function tarol(client: TarolClient) {
   /** The cursor of the next page (after); null on the last */
   next: string | null;
 }, TarolSearchCode>>;
+      },
+      /** GET /api/teams/{team} */
+      teamDetails: (p: { readonly team: TeamId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<TeamDetails, TeamDetailsCode>> => {
+        const r = requests.teamDetails(p);
+        return client.read<TeamDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<TeamDetails, TeamDetailsCode>>;
+      },
+      /** GET /api/teams */
+      teams: (query?: TeamsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TeamsRow>, TeamsCode>> => {
+        const r = requests.teams(query);
+        return client.read<Page<TeamsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TeamsRow>, TeamsCode>>;
       },
       /** GET /api/vendors/{vendor} */
       vendorDetails: (p: { readonly vendor: VendorId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<VendorDetails, VendorDetailsCode>> => {

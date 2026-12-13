@@ -2,17 +2,19 @@
 namespace Landscape;
 
 /// <summary>Every site, with its provider and the number of active hosts at it (a rollup of the Hosts list).</summary>
-[Projection("sites", Version = 1)]
-public sealed partial record SitesRow(Guid Id, [Sort] string Name, SiteKind Kind, string? Location, Guid? Provider, string? Owner, SiteState State)
+[Projection("sites", Version = 2)]
+public sealed partial record SitesRow(Guid Id, [Sort] string Name, SiteKind Kind, string? Location, Guid? Provider, Guid? Team, SiteState State)
 {
     public static SitesRow Empty(RecordedEvent r) => new(r.StreamId, "", SiteKind.DataCentre, null, null, null, SiteState.Active);
-    public SitesRow When(Site.Opened e) => this with { Name = e.Name.Value, Kind = e.Kind, Location = e.Location.Map(static v => v.Value).ToNullable(), Provider = e.Provider.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = SiteState.Active };
+    public SitesRow When(Site.Opened e) => this with { Name = e.Name.Value, Kind = e.Kind, Location = e.Location.Map(static v => v.Value).ToNullable(), Provider = e.Provider.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable(), State = SiteState.Active };
     public SitesRow When(Site.Renamed e) => this with { Name = e.Name.Value };
-    public SitesRow When(Site.Changed e) => this with { Kind = e.Kind, Location = e.Location.Map(static v => v.Value).ToNullable(), Provider = e.Provider.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public SitesRow When(Site.Changed e) => this with { Kind = e.Kind, Location = e.Location.Map(static v => v.Value).ToNullable(), Provider = e.Provider.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable() };
     public SitesRow When(Site.Closed e) => this with { State = SiteState.Closed };
 
     [From<VendorsRow>(nameof(Provider), nameof(VendorsRow.Name))]
     public string ProviderName { get; init; } = "";
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 
     [Count<HostsRow>(nameof(HostsRow.Site), Where = nameof(HostsRow.SitesHostsWhere))]
     public int Hosts { get; init; }
@@ -22,4 +24,4 @@ public enum SitesSort { Name }
 
 /// <summary>Every site, with its provider and the number of active hosts at it (a rollup of the Hosts list).</summary>
 [Endpoint("GET /api/sites")]
-public sealed record Sites(SiteKind? Kind, Guid? Provider, SiteState? State, SitesSort Sort = SitesSort.Name) : IQuery<SitesRow>;
+public sealed record Sites(Guid? Team, SiteKind? Kind, Guid? Provider, SiteState? State, SitesSort Sort = SitesSort.Name) : IQuery<SitesRow>;

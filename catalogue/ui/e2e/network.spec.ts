@@ -50,7 +50,7 @@ test("site connections: what a line or VPN carries, and whether there's another 
         .trimEnd()
         .split('\r\n');
     expect(lines[0]).toBe(
-        'Name,Kind,Sites,Provider,Mbit/s,Redundant,Links carried,Carries,Systems,Other paths,Contract ends,State',
+        'Name,Kind,Sites,Provider,Mbit/s,Redundant,Links carried,Carries,Systems,Other paths,Ends on,Contract ends,State',
     );
     expect(lines).toHaveLength(3);
 });

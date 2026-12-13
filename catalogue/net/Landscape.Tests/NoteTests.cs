@@ -10,7 +10,7 @@ namespace Landscape.Tests;
 
 /// <summary>
 /// A note pinned to any item (D-47). Here and not in the model's tests: a model test can't give a <c>Guid</c> input (its
-/// literal is written as a string, an item's alias as its typed id; upstream suggestion Tarol-Language 14), so the note is
+/// literal is written as a string, an item's alias as its typed id; upstream suggestion Tarol-Language 15), so the note is
 /// pinned in C# through the same pipeline.
 /// </summary>
 public sealed class NoteTests
@@ -21,7 +21,7 @@ public sealed class NoteTests
     public async Task A_note_is_pinned_changed_by_another_and_unpinned()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var planned = await test.When(new PlanSystem(SystemName.Create("ERP").GetValueOrThrow(), Option.None, Option.None, ProtectionNeed.High,
+        var planned = await test.When(new PlanSystem(Option.None, SystemName.Create("ERP").GetValueOrThrow(), Option.None, ProtectionNeed.High,
             ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         var erp = (Id<SoftwareSystem>)planned.Result.GetValueOrThrow().StreamId;
 

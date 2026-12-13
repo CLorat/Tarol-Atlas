@@ -30,6 +30,9 @@ export interface Origin {
     readonly signIn?: readonly string[];
     /** Active components its clients can't reach any more (a client network). */
     readonly remote?: readonly string[];
+    /** Network devices it takes down (D-38): their firewalls' cuts are worked out over every start together, so an HA pair
+     * taken down by two starts is seen as down. */
+    readonly devices?: readonly string[];
 }
 
 /** Resolves a start of one kind; `undefined` for an id the snapshot doesn't know. */
@@ -80,8 +83,40 @@ registerImpactStart('segment', (s, id) => {
         }
     );
 });
+// the firewalls among `down` (D-38) cut the active links between two segments they separate, unless another active member
+// of their HA group (D-39) stays up and takes over
+function firewallCuts(s: Snapshot, down: ReadonlySet<string>): string[] {
+    const devices = s.networkDevices.filter((d) => d.state === 'Active');
+    const out = devices.filter(
+        (d) =>
+            down.has(d.id) &&
+            d.kind === 'Firewall' &&
+            !devices.some((o) => o.id !== d.id && d.haGroup !== null && o.haGroup === d.haGroup && !down.has(o.id)),
+    );
+    if (out.length === 0) return [];
+    const segmentOf = new Map(s.hosts.filter((h) => h.state === 'Active').map((h) => [h.id, h.segment]));
+    const at = new Map(
+        s.components.filter((c) => c.state === 'Active').map((c) => [c.id, segmentOf.get(c.host ?? '')]),
+    );
+    return s.links
+        .filter((l) => {
+            const from = at.get(l.source);
+            const to = at.get(l.target);
+            return (
+                l.state === 'Active' &&
+                !!from &&
+                !!to &&
+                from !== to &&
+                out.some((f) => f.separates.includes(from) && f.separates.includes(to))
+            );
+        })
+        .map((l) => l.id);
+}
+
+// a patch window takes down its hosts' components, and its firewalls cut what they separate
 registerImpactStart('patchWindow', (s, id) => {
     const w = s.maintenanceWindows.find((x) => x.id === id);
+    const devices = new Set(s.networkDevices.filter((d) => d.patchWindow === id).map((d) => d.id));
     return (
         w && {
             name: w.name,
@@ -89,8 +124,15 @@ registerImpactStart('patchWindow', (s, id) => {
                 s,
                 activeHosts(s, (h) => h.patchWindow === id),
             ),
+            devices: [...devices],
         }
     );
+});
+// a network device (D-38): a firewall cuts the links between the segments it separates, unless its HA partner takes over.
+// A switch has nothing recorded behind it yet (what is plugged into it), so it cuts nothing.
+registerImpactStart('networkDevice', (s, id) => {
+    const d = s.networkDevices.find((x) => x.id === id);
+    return d && { name: d.name, down: [], devices: [id] };
 });
 // a line between two sites cuts the links between components at its two sites, unless another active line joins them
 registerImpactStart('siteConnection', (s, id) => {
@@ -232,7 +274,15 @@ export function impactOf(s: Snapshot, starts: readonly Start[]): Impact {
             if (system && n !== from) mark(system, 'needs', what);
         }
     };
-    for (const { origin } of known) {
+    // the firewalls of every start together (an HA pair down only when both are)
+    const devicesDown = new Set(known.flatMap((k) => k.origin.devices ?? []));
+    const deviceCuts = firewallCuts(s, devicesDown);
+    const names = new Map(s.networkDevices.map((d) => [d.id, d.name]));
+    const origins = [
+        ...known.map((k) => k.origin),
+        { name: [...devicesDown].map((d) => names.get(d) ?? d).join(', '), down: [], cut: deviceCuts },
+    ];
+    for (const origin of origins) {
         const down = origin.down.filter((c) => byId.has(c));
         for (const c of down) {
             const system = byId.get(c)?.system;
@@ -261,7 +311,7 @@ export function impactOf(s: Snapshot, starts: readonly Start[]): Impact {
         return {
             id,
             name: x?.name ?? id,
-            owner: x?.owner ?? '',
+            owner: x?.teamName ?? '',
             confidentiality: x?.confidentiality ?? 'Normal',
             integrity: x?.integrity ?? 'Normal',
             availability: x?.availability ?? 'Normal',
