@@ -113,6 +113,9 @@ export const access = {
   changeRegime: {
     editor: "always"
   },
+  changeReviewCampaignDue: {
+    editor: "always"
+  },
   changeSegment: {
     editor: "always"
   },
@@ -163,6 +166,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  closeReviewCampaign: {
+    editor: "always"
+  },
   closeSite: {
     editor: "always"
   },
@@ -174,11 +180,17 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  confirmSystemReview: {
+    editor: "always"
+  },
   createAccount: {
     editor: "always"
   },
   dataRetentionDetails: {
     viewer: "always",
+    editor: "always"
+  },
+  declineSystemReview: {
     editor: "always"
   },
   decommissionComponent: {
@@ -451,6 +463,14 @@ export const access = {
   retireSystem: {
     editor: "always"
   },
+  reviewCampaignDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  reviewCampaigns: {
+    viewer: "always",
+    editor: "always"
+  },
   rotateAccountCredential: {
     editor: "always"
   },
@@ -541,6 +561,9 @@ export const access = {
     editor: "always"
   },
   startRetiringSystem: {
+    editor: "always"
+  },
+  startReviewCampaign: {
     editor: "always"
   },
   systemDetails: {

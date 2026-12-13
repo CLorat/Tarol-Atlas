@@ -418,6 +418,32 @@ public static class LandscapeSeed
             }
         }
 
+        // review campaigns (D-56) after the lifecycle: a campaign covers the live systems of its scope; the seed puts them under
+        // review itself (the outbox worker runs the same reaction later, and skips a system already in the campaign) and
+        // records the answers the file gives
+        if (root.TryGetProperty("review-campaigns", out var campaigns))
+        {
+            foreach (var x in campaigns.EnumerateArray())
+            {
+                var name = x.GetProperty("name").GetString()!;
+                var environment = x.TryGetProperty("scope-environment", out var env) ? env.GetString() : null;
+                var inScope = lifecycles
+                    .Where(l => l.State == "Live")
+                    .Where(l => environment is not { } e || string.Equals(l.Item.GetProperty("environment").GetString()?.Replace("-", "", StringComparison.Ordinal), e, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                var campaign = (Id<ReviewCampaign>)await Create(new StartReviewCampaign(Name: V(CampaignName.Create(name)),
+                    Team: TeamOf(x.GetProperty("team").GetString()!, name), Due: Day(x, "due")!.Value,
+                    ScopeEnvironment: Enumerated<EnvironmentKind>(x, "scope-environment"), ScopeTeam: Option.None,
+                    Systems: [.. inScope.Select(l => l.System)]), name);
+                foreach (var l in inScope) await Change(new PutSystemUnderReview(l.System, campaign), $"{name}: {l.Name}");
+                foreach (var confirmed in Strings(x, "confirmed", v => v))
+                    await Change(new ConfirmSystemReview(systems[confirmed]), $"{name}: {confirmed}");
+                if (x.TryGetProperty("not-mine", out var declined))
+                    foreach (var d in declined.EnumerateObject())
+                        await Change(new DeclineSystemReview(systems[d.Name], V(ReviewReason.Create(d.Value.GetString()!))), $"{name}: {d.Name}");
+            }
+        }
+
         // client networks (D-26) last: they name the segments and systems they reach
         foreach (var x in root.GetProperty("client-networks").EnumerateArray())
         {

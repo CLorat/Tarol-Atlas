@@ -4,6 +4,7 @@ using Tarol.Audit;
 using Tarol.Changes;
 using Tarol.Changes.AspNetCore;
 using Tarol.Queries;
+using Tarol.Sagas;
 using Tarol.Search;
 using Tarol.Security;
 
@@ -13,11 +14,15 @@ using Tarol.Security;
 // configured and refuse every call. The built app, when it is in wwwroot (the container image), is served from the same origin.
 var builder = WebApplication.CreateSlimBuilder(args);
 var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new SecurityModule(LandscapeSecurity.Map)))
+    // reactions (D-56): a review campaign puts its systems under review when it starts and ends their reviews when it closes;
+    // the outbox worker runs them shortly after the commit
+    .WithReactions(Landscape.GeneratedReactions.Set)
     .UseInMemoryStore()
+    .AddReactionWorker()
     .UseInMemoryReadModels()
     .AddProjections(p => p.AddModules())
     // the history of every item: each event of the four aggregates, field by field (in memory like the store)
-    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>())
+    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>().Add<ReviewCampaign>())
     .UseInMemoryAudit()
     // one search box over the landscape: the model's searchable aggregates (LandscapeSearch), in memory like the store
     .AddSearch(s => s.AddLandscape())
