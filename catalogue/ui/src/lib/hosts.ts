@@ -45,6 +45,8 @@ export interface HostRow {
     /** Its patch window (D-32): its name, empty when none is agreed, its id, and the window's next coming at `now`. */
     readonly patchWindow: string;
     readonly patchWindowId: string | null;
+    /** The switch it is connected to (D-40), by name; empty when none is recorded. */
+    readonly connectedTo: string;
     readonly nextPatch: Occurrence | null;
     /** The strictest RTO of its active components (D-30): when the host is down, everything on it is; null without one. */
     readonly rto: HostObjective | null;
@@ -100,6 +102,7 @@ export function hostRows(s: Snapshot, today: string, now: Date = new Date(`${tod
             systemIds: sorted(on.map((c) => c.system)),
             environments: environmentOrder.filter((e) => environments.has(e)),
             patchWindow: h.patchWindow ? (h.patchWindowName ?? windows.get(h.patchWindow)?.name ?? '') : '',
+            connectedTo: h.connectedTo ? (h.connectedToName ?? '') : '',
             patchWindowId: h.patchWindow,
             nextPatch: nextPatch(h.patchWindow ? windows.get(h.patchWindow) : undefined),
             rto:

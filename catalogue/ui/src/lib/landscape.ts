@@ -16,6 +16,7 @@ import type {
     IdentityProvidersRow,
     InterfacesRow,
     LinkKind,
+    DeviceConnectionsRow,
     HaGroupsRow,
     LinksRow,
     NetworkDevicesRow,
@@ -67,6 +68,8 @@ export interface Snapshot {
     /** Firewalls and switches (D-38) and the HA groups they act in (D-39). */
     readonly networkDevices: readonly NetworkDevicesRow[];
     readonly haGroups: readonly HaGroupsRow[];
+    /** The cables between them: uplinks, port channels, stack and HA links (D-40). */
+    readonly deviceConnections: readonly DeviceConnectionsRow[];
     readonly retentions: readonly RetentionsRow[];
 }
 

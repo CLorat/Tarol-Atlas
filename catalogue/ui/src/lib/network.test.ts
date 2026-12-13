@@ -65,6 +65,7 @@ const snapshot: Snapshot = {
     maintenanceWindows: [],
     regimes: [],
     networkDevices: [],
+    deviceConnections: [],
     haGroups: [],
     retentions: [],
     segments: [],

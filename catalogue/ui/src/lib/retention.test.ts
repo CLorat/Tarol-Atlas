@@ -48,6 +48,7 @@ const snapshot: Snapshot = {
         { id: 'pci', name: 'PCI DSS', owner: null, description: null, state: 'Active', systems: [] },
     ],
     networkDevices: [],
+    deviceConnections: [],
     haGroups: [],
     retentions: [
         kept('crm', 'PersonalData'),
