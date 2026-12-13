@@ -23,6 +23,8 @@ export type ComplianceRegimeId = Id<'ComplianceRegime'>;
 export type ComponentId = Id<'Component'>;
 /** The id of a DataRetention (a UUID string). */
 export type DataRetentionId = Id<'DataRetention'>;
+/** The id of a DeviceConnection (a UUID string). */
+export type DeviceConnectionId = Id<'DeviceConnection'>;
 /** The id of a Framework (a UUID string). */
 export type FrameworkId = Id<'Framework'>;
 /** The id of a HaGroup (a UUID string). */
@@ -342,6 +344,14 @@ export interface ChangeDataRetention {
   deletion: Deletion;
 }
 
+export interface ChangeDeviceConnection {
+  kind: DeviceLinkKind;
+  speed: Bandwidth | null;
+  redundant: boolean;
+  ports: PortNote | null;
+  description: Description | null;
+}
+
 export interface ChangeHaGroup {
   team: IdOfTeam | null;
   mode: HaMode;
@@ -603,6 +613,20 @@ export interface ComponentsRow {
   hostName?: string;
 }
 
+export interface ConnectDevices {
+  device: IdOfNetworkDevice;
+  peer: IdOfNetworkDevice;
+  kind: DeviceLinkKind;
+  speed: Bandwidth | null;
+  redundant: boolean;
+  ports: PortNote | null;
+  description: Description | null;
+}
+
+export interface ConnectHostToSwitch {
+  connectedTo: IdOfNetworkDevice;
+}
+
 export type Contact = string;
 
 export type ContractId = string;
@@ -662,13 +686,44 @@ export interface DescribeSystemData {
 
 export type Description = string;
 
+export interface DeviceConnectionDetails {
+  id: string;
+  device: IdOfNetworkDevice;
+  peer: IdOfNetworkDevice;
+  kind: DeviceLinkKind;
+  speed: Bandwidth | null;
+  redundant: boolean;
+  ports: PortNote | null;
+  description: Description | null;
+  state: DeviceConnectionState;
+}
+
+export type DeviceConnectionState = "Active" | "Removed";
+
+export interface DeviceConnectionsRow {
+  id: string;
+  device: string;
+  peer: string;
+  kind: DeviceLinkKind;
+  speed: number | null;
+  redundant: boolean;
+  ports: string | null;
+  state: DeviceConnectionState;
+  deviceName?: string;
+  peerName?: string;
+}
+
 export type DeviceKind = "Firewall" | "CoreSwitch" | "AccessSwitch";
+
+export type DeviceLinkKind = "Uplink" | "PortChannel" | "StackLink" | "HaSync" | "InterSiteTrunk";
 
 export type DeviceName = string;
 
 export type DisableAccount = object;
 
 export type DisbandTeam = object;
+
+export type DisconnectHostFromSwitch = object;
 
 export type DissolveHaGroup = object;
 
@@ -773,6 +828,7 @@ export interface HostDetails {
   segment: IdOfSegment | null;
   patchWindow: IdOfMaintenanceWindow | null;
   decommissionOn: string | null;
+  connectedTo: IdOfNetworkDevice | null;
   state: HostState;
 }
 
@@ -792,6 +848,7 @@ export interface HostsRow {
   site: string | null;
   segment: string | null;
   patchWindow: string | null;
+  connectedTo: string | null;
   decommissionOn: string | null;
   state: HostState;
   maintenanceWindowsHostsWhere: boolean;
@@ -805,6 +862,7 @@ export interface HostsRow {
   siteName?: string;
   segmentName?: string;
   patchWindowName?: string;
+  connectedToName?: string;
   components?: number;
 }
 
@@ -1142,6 +1200,8 @@ export interface PlanSystemDates {
 
 export type Port = number;
 
+export type PortNote = string;
+
 export type ProductName = string;
 
 export type ProtectionNeed = "Normal" | "High" | "VeryHigh";
@@ -1244,6 +1304,8 @@ export interface RegisterVendor {
   support: SupportTerms | null;
   website: Url | null;
 }
+
+export type RemoveDeviceConnection = object;
 
 export type RemoveInterface = object;
 
@@ -1970,6 +2032,12 @@ export type ChangeDataRetentionCode = "Auth.Forbidden" | "DataRetention.MonthsNe
 /** The input of ChangeDataRetention. */
 export type ChangeDataRetentionInput = ChangeDataRetention;
 
+/** The codes ChangeDeviceConnection answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeDeviceConnectionCode = "Auth.Forbidden" | "DeviceConnection.ConnectionRemoved" | "DeviceConnection.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeDeviceConnection. */
+export type ChangeDeviceConnectionInput = { readonly deviceConnection: DeviceConnectionId } & ChangeDeviceConnection;
+
 /** The codes ChangeHaGroup answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeHaGroupCode = "Auth.Forbidden" | "HaGroup.GroupDissolved" | "HaGroup.NameTaken" | "HaGroup.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -2184,6 +2252,18 @@ export type ComponentsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes ConnectDevices answers with, as the backend declares them (x-tarol-errors). */
+export type ConnectDevicesCode = "Auth.Forbidden" | "DeviceConnection.DeviceDecommissioned" | "DeviceConnection.SameDevice" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.NotFound" | "Stream.VersionConflict";
+
+/** The input of ConnectDevices. */
+export type ConnectDevicesInput = ConnectDevices;
+
+/** The codes ConnectHostToSwitch answers with, as the backend declares them (x-tarol-errors). */
+export type ConnectHostToSwitchCode = "Auth.Forbidden" | "Host.DeviceDecommissioned" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotASwitch" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.NotFound" | "Stream.VersionConflict";
+
+/** The input of ConnectHostToSwitch. */
+export type ConnectHostToSwitchInput = { readonly host: HostId } & ConnectHostToSwitch;
+
 /** The codes CreateAccount answers with, as the backend declares them (x-tarol-errors). */
 export type CreateAccountCode = "Account.NameTaken" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "SoftwareSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -2229,6 +2309,32 @@ export type DescribeSystemDataCode = "Auth.Forbidden" | "Idempotency.DuplicateKe
 /** The input of DescribeSystemData. */
 export type DescribeSystemDataInput = { readonly softwareSystem: SoftwareSystemId } & DescribeSystemData;
 
+/** The codes DeviceConnectionDetails answers with, as the backend declares them (x-tarol-errors). */
+export type DeviceConnectionDetailsCode = "Auth.Forbidden" | "DeviceConnection.NotFound";
+
+/** The codes DeviceConnections answers with, as the backend declares them (x-tarol-errors). */
+export type DeviceConnectionsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of DeviceConnections. */
+export type DeviceConnectionsQuery = {
+  /** Equal to the row's device; absent: any */
+  readonly device?: string | undefined;
+  /** Equal to the row's peer; absent: any */
+  readonly peer?: string | undefined;
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Uplink" | "PortChannel" | "StackLink" | "HaSync" | "InterSiteTrunk" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Removed" | undefined;
+  /** The order (default DeviceName); the id breaks ties */
+  readonly sort?: "DeviceName" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes DisableAccount answers with, as the backend declares them (x-tarol-errors). */
 export type DisableAccountCode = "Account.NameTaken" | "Account.NotFound" | "AccountState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2240,6 +2346,12 @@ export type DisbandTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of DisbandTeam. */
 export type DisbandTeamInput = { readonly team: TeamId } & DisbandTeam;
+
+/** The codes DisconnectHostFromSwitch answers with, as the backend declares them (x-tarol-errors). */
+export type DisconnectHostFromSwitchCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DisconnectHostFromSwitch. */
+export type DisconnectHostFromSwitchInput = { readonly host: HostId } & DisconnectHostFromSwitch;
 
 /** The codes DissolveHaGroup answers with, as the backend declares them (x-tarol-errors). */
 export type DissolveHaGroupCode = "Auth.Forbidden" | "HaGroup.GroupDissolved" | "HaGroup.MembersInGroup" | "HaGroup.NameTaken" | "HaGroup.NotFound" | "HaGroupState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict";
@@ -2347,6 +2459,8 @@ export type HostsQuery = {
   readonly segment?: string | undefined;
   /** Equal to the row's patch_window; absent: any */
   readonly patchWindow?: string | undefined;
+  /** Equal to the row's connected_to; absent: any */
+  readonly connectedTo?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Decommissioned" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -2672,6 +2786,12 @@ export type RegisterVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" |
 
 /** The input of RegisterVendor. */
 export type RegisterVendorInput = RegisterVendor;
+
+/** The codes RemoveDeviceConnection answers with, as the backend declares them (x-tarol-errors). */
+export type RemoveDeviceConnectionCode = "Auth.Forbidden" | "DeviceConnection.ConnectionRemoved" | "DeviceConnection.NotFound" | "DeviceConnectionState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RemoveDeviceConnection. */
+export type RemoveDeviceConnectionInput = { readonly deviceConnection: DeviceConnectionId } & RemoveDeviceConnection;
 
 /** The codes RemoveInterface answers with, as the backend declares them (x-tarol-errors). */
 export type RemoveInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRemoved" | "Interface.NotFound" | "InterfaceState.NotAllowed" | "Stream.VersionConflict";
@@ -3292,7 +3412,9 @@ export const shapes = {
     DataClassification: ["Public", "Internal", "Confidential", "StrictlyConfidential"],
     DataRetentionState: ["New", "Recorded", "Cleared"],
     Deletion: ["Automatic", "Manual", "NotDeleted"],
+    DeviceConnectionState: ["Active", "Removed"],
     DeviceKind: ["Firewall", "CoreSwitch", "AccessSwitch"],
+    DeviceLinkKind: ["Uplink", "PortChannel", "StackLink", "HaSync", "InterSiteTrunk"],
     EnvironmentKind: ["Production", "QaTest", "Development"],
     Exposure: ["Internet", "Partners", "Internal"],
     FrameworkCategory: ["Runtime", "Library", "DatabaseEngine", "Broker", "Product", "OperatingSystem"],
@@ -3990,6 +4112,36 @@ export const shapes = {
         },
       },
     },
+    changeDeviceConnection: {
+      kind: "change",
+      params: {
+        deviceConnection: {
+          type: "id",
+          id: "DeviceConnection",
+        },
+      },
+      fields: {
+        kind: {
+          type: "enum",
+          enum: "DeviceLinkKind",
+        },
+        speed: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeHaGroup: {
       kind: "change",
       params: {
@@ -4612,6 +4764,54 @@ export const shapes = {
       },
       fields: {},
     },
+    connectDevices: {
+      kind: "creation",
+      params: {},
+      fields: {
+        device: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+        peer: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceLinkKind",
+        },
+        speed: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    connectHostToSwitch: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        connectedTo: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+      },
+    },
     createAccount: {
       kind: "creation",
       params: {},
@@ -4750,6 +4950,16 @@ export const shapes = {
         team: {
           type: "id",
           id: "Team",
+        },
+      },
+      fields: {},
+    },
+    disconnectHostFromSwitch: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
         },
       },
       fields: {},
@@ -5322,6 +5532,16 @@ export const shapes = {
           nullable: true,
         },
       },
+    },
+    removeDeviceConnection: {
+      kind: "change",
+      params: {
+        deviceConnection: {
+          type: "id",
+          id: "DeviceConnection",
+        },
+      },
+      fields: {},
     },
     removeInterface: {
       kind: "change",
@@ -6917,6 +7137,114 @@ export const shapes = {
         },
       },
     },
+    deviceConnectionDetails: {
+      kind: "view",
+      params: {
+        deviceConnection: {
+          type: "id",
+          id: "DeviceConnection",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        device: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+        peer: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceLinkKind",
+        },
+        speed: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DeviceConnectionState",
+        },
+      },
+    },
+    deviceConnections: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        device: {
+          type: "uuid",
+        },
+        peer: {
+          type: "uuid",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceLinkKind",
+        },
+        speed: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DeviceConnectionState",
+        },
+        deviceName: {
+          type: "text",
+          optional: true,
+        },
+        peerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        device: {
+          type: "uuid",
+          optional: true,
+        },
+        peer: {
+          type: "uuid",
+          optional: true,
+        },
+        kind: {
+          type: "enum",
+          values: ["Uplink", "PortChannel", "StackLink", "HaSync", "InterSiteTrunk"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Removed"],
+          optional: true,
+        },
+      },
+      sort: ["DeviceName"],
+    },
     frameworkDetails: {
       kind: "view",
       params: {
@@ -7137,6 +7465,11 @@ export const shapes = {
           type: "date",
           nullable: true,
         },
+        connectedTo: {
+          type: "id",
+          id: "NetworkDevice",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
@@ -7178,6 +7511,10 @@ export const shapes = {
           nullable: true,
         },
         patchWindow: {
+          type: "uuid",
+          nullable: true,
+        },
+        connectedTo: {
           type: "uuid",
           nullable: true,
         },
@@ -7227,6 +7564,10 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        connectedToName: {
+          type: "text",
+          optional: true,
+        },
         components: {
           type: "integer",
           optional: true,
@@ -7255,6 +7596,10 @@ export const shapes = {
           optional: true,
         },
         patchWindow: {
+          type: "uuid",
+          optional: true,
+        },
+        connectedTo: {
           type: "uuid",
           optional: true,
         },
@@ -9641,6 +9986,8 @@ export const requests = {
   changeComponentKind: ({ component, ...body }: ChangeComponentKindInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/change-component-kind`, body }),
   /** POST /api/data-retentions/change-data-retention */
   changeDataRetention: (body: ChangeDataRetentionInput): ChangeRequest => ({ method: 'POST', path: `/api/data-retentions/change-data-retention`, body }),
+  /** POST /api/device-connections/{deviceConnection}/change-device-connection */
+  changeDeviceConnection: ({ deviceConnection, ...body }: ChangeDeviceConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/device-connections/${enc(deviceConnection)}/change-device-connection`, body }),
   /** POST /api/ha-groups/{haGroup}/change-ha-group */
   changeHaGroup: ({ haGroup, ...body }: ChangeHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/ha-groups/${enc(haGroup)}/change-ha-group`, body }),
   /** POST /api/hosts/{host}/change-host */
@@ -9697,6 +10044,10 @@ export const requests = {
   componentDetails: ({ component }: { readonly component: ComponentId }): ReadRequest => ({ path: `/api/components/${enc(component)}`, subject: component, stream: "Component" }),
   /** GET /api/components */
   components: (query: ComponentsQuery = {}): ReadRequest => ({ path: `/api/components`, query }),
+  /** POST /api/device-connections */
+  connectDevices: (body: ConnectDevicesInput): ChangeRequest<Created<DeviceConnectionId>> => ({ method: 'POST', path: `/api/device-connections`, body }),
+  /** POST /api/hosts/{host}/connect-host-to-switch */
+  connectHostToSwitch: ({ host, ...body }: ConnectHostToSwitchInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/connect-host-to-switch`, body }),
   /** POST /api/accounts */
   createAccount: (body: CreateAccountInput): ChangeRequest<Created<AccountId>> => ({ method: 'POST', path: `/api/accounts`, body }),
   /** GET /api/data-retentions/{dataRetention} */
@@ -9713,10 +10064,16 @@ export const requests = {
   describeSystem: ({ softwareSystem, ...body }: DescribeSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/describe-system`, body }),
   /** POST /api/software-systems/{softwareSystem}/describe-system-data */
   describeSystemData: ({ softwareSystem, ...body }: DescribeSystemDataInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/describe-system-data`, body }),
+  /** GET /api/device-connections/{deviceConnection} */
+  deviceConnectionDetails: ({ deviceConnection }: { readonly deviceConnection: DeviceConnectionId }): ReadRequest => ({ path: `/api/device-connections/${enc(deviceConnection)}`, subject: deviceConnection, stream: "DeviceConnection" }),
+  /** GET /api/device-connections */
+  deviceConnections: (query: DeviceConnectionsQuery = {}): ReadRequest => ({ path: `/api/device-connections`, query }),
   /** POST /api/accounts/{account}/disable-account */
   disableAccount: ({ account, ...body }: DisableAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/disable-account`, body }),
   /** POST /api/teams/{team}/disband-team */
   disbandTeam: ({ team, ...body }: DisbandTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/disband-team`, body }),
+  /** POST /api/hosts/{host}/disconnect-host-from-switch */
+  disconnectHostFromSwitch: ({ host, ...body }: DisconnectHostFromSwitchInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/disconnect-host-from-switch`, body }),
   /** POST /api/ha-groups/{haGroup}/dissolve-ha-group */
   dissolveHaGroup: ({ haGroup, ...body }: DissolveHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/ha-groups/${enc(haGroup)}/dissolve-ha-group`, body }),
   /** POST /api/components/{component}/drop-framework */
@@ -9809,6 +10166,8 @@ export const requests = {
   registerRegime: (body: RegisterRegimeInput): ChangeRequest<Created<ComplianceRegimeId>> => ({ method: 'POST', path: `/api/compliance-regimes`, body }),
   /** POST /api/vendors */
   registerVendor: (body: RegisterVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
+  /** POST /api/device-connections/{deviceConnection}/remove-device-connection */
+  removeDeviceConnection: ({ deviceConnection, ...body }: RemoveDeviceConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/device-connections/${enc(deviceConnection)}/remove-device-connection`, body }),
   /** POST /api/interfaces/{interface}/remove-interface */
   removeInterface: ({ interface: interface_, ...body }: RemoveInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/remove-interface`, body }),
   /** POST /api/links/remove-link */
@@ -10080,6 +10439,13 @@ export const rules = {
     "note": [{"rule":"Length","code":"Length","min":1,"max":500}],
     "deletion": [{"rule":"Required","code":"Required"}],
   },
+  changeDeviceConnection: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "speed": [{"rule":"Range","code":"Range","min":1,"max":10000000}],
+    "redundant": [{"rule":"Required","code":"Required"}],
+    "ports": [{"rule":"Length","code":"Length","min":1,"max":200}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   changeHaGroup: {
     "mode": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -10180,6 +10546,18 @@ export const rules = {
   clearDataRetention: {
     "system": [{"rule":"Required","code":"Required"}],
     "category": [{"rule":"Required","code":"Required"}],
+  },
+  connectDevices: {
+    "device": [{"rule":"Required","code":"Required"}],
+    "peer": [{"rule":"Required","code":"Required"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "speed": [{"rule":"Range","code":"Range","min":1,"max":10000000}],
+    "redundant": [{"rule":"Required","code":"Required"}],
+    "ports": [{"rule":"Length","code":"Length","min":1,"max":200}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  connectHostToSwitch: {
+    "connectedTo": [{"rule":"Required","code":"Required"}],
   },
   createAccount: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
@@ -10454,6 +10832,7 @@ export const errors = {
   changeClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeDataRetention: ["Auth.Forbidden", "DataRetention.MonthsNeeded", "DataRetention.NotFound", "DataRetention.NotRecorded", "DataRetention.PurposeNoteNeeded", "DataRetention.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  changeDeviceConnection: ["Auth.Forbidden", "DeviceConnection.ConnectionRemoved", "DeviceConnection.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeHaGroup: ["Auth.Forbidden", "HaGroup.GroupDissolved", "HaGroup.NameTaken", "HaGroup.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
@@ -10482,6 +10861,8 @@ export const errors = {
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Site.HostsAtSite", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "SiteState.NotAllowed", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
+  connectDevices: ["Auth.Forbidden", "DeviceConnection.DeviceDecommissioned", "DeviceConnection.SameDevice", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NotFound", "Stream.VersionConflict"],
+  connectHostToSwitch: ["Auth.Forbidden", "Host.DeviceDecommissioned", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotASwitch", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NotFound", "Stream.VersionConflict"],
   createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   dataRetentionDetails: ["Auth.Forbidden", "DataRetention.NotFound"],
   decommissionComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -10490,8 +10871,11 @@ export const errors = {
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   describeSystemData: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  deviceConnectionDetails: ["Auth.Forbidden", "DeviceConnection.NotFound"],
+  deviceConnections: ["Auth.Forbidden", "Projection.Building"],
   disableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSystems", "Team.TeamDisbanded", "TeamState.NotAllowed"],
+  disconnectHostFromSwitch: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   dissolveHaGroup: ["Auth.Forbidden", "HaGroup.GroupDissolved", "HaGroup.MembersInGroup", "HaGroup.NameTaken", "HaGroup.NotFound", "HaGroupState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   dropFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   enableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -10538,6 +10922,7 @@ export const errors = {
   registerNetworkDevice: ["Auth.Forbidden", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NameTaken", "NetworkDevice.OsVersionWithoutOs", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   registerRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   registerVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NameTaken"],
+  removeDeviceConnection: ["Auth.Forbidden", "DeviceConnection.ConnectionRemoved", "DeviceConnection.NotFound", "DeviceConnectionState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   removeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
   removeMajor: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -10682,6 +11067,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-retentions/change-data-retention */
       changeDataRetention: (input: ChangeDataRetentionInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDataRetentionCode>> =>
         client.change(requests.changeDataRetention(input), options) as Promise<Result<undefined, ChangeDataRetentionCode>>,
+      /** POST /api/device-connections/{deviceConnection}/change-device-connection */
+      changeDeviceConnection: (input: ChangeDeviceConnectionInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDeviceConnectionCode>> =>
+        client.change(requests.changeDeviceConnection(input), options) as Promise<Result<undefined, ChangeDeviceConnectionCode>>,
       /** POST /api/ha-groups/{haGroup}/change-ha-group */
       changeHaGroup: (input: ChangeHaGroupInput, options?: ChangeOptions): Promise<Result<undefined, ChangeHaGroupCode>> =>
         client.change(requests.changeHaGroup(input), options) as Promise<Result<undefined, ChangeHaGroupCode>>,
@@ -10754,6 +11142,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites/{site}/close-site */
       closeSite: (input: CloseSiteInput, options?: ChangeOptions): Promise<Result<undefined, CloseSiteCode>> =>
         client.change(requests.closeSite(input), options) as Promise<Result<undefined, CloseSiteCode>>,
+      /** POST /api/device-connections */
+      connectDevices: (input: ConnectDevicesInput, options?: ChangeOptions): Promise<Result<Created<DeviceConnectionId>, ConnectDevicesCode>> =>
+        client.change<Created<DeviceConnectionId>>(requests.connectDevices(input), options) as Promise<Result<Created<DeviceConnectionId>, ConnectDevicesCode>>,
+      /** POST /api/hosts/{host}/connect-host-to-switch */
+      connectHostToSwitch: (input: ConnectHostToSwitchInput, options?: ChangeOptions): Promise<Result<undefined, ConnectHostToSwitchCode>> =>
+        client.change(requests.connectHostToSwitch(input), options) as Promise<Result<undefined, ConnectHostToSwitchCode>>,
       /** POST /api/accounts */
       createAccount: (input: CreateAccountInput, options?: ChangeOptions): Promise<Result<Created<AccountId>, CreateAccountCode>> =>
         client.change<Created<AccountId>>(requests.createAccount(input), options) as Promise<Result<Created<AccountId>, CreateAccountCode>>,
@@ -10781,6 +11175,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams/{team}/disband-team */
       disbandTeam: (input: DisbandTeamInput, options?: ChangeOptions): Promise<Result<undefined, DisbandTeamCode>> =>
         client.change(requests.disbandTeam(input), options) as Promise<Result<undefined, DisbandTeamCode>>,
+      /** POST /api/hosts/{host}/disconnect-host-from-switch */
+      disconnectHostFromSwitch: (input: DisconnectHostFromSwitchInput, options?: ChangeOptions): Promise<Result<undefined, DisconnectHostFromSwitchCode>> =>
+        client.change(requests.disconnectHostFromSwitch(input), options) as Promise<Result<undefined, DisconnectHostFromSwitchCode>>,
       /** POST /api/ha-groups/{haGroup}/dissolve-ha-group */
       dissolveHaGroup: (input: DissolveHaGroupInput, options?: ChangeOptions): Promise<Result<undefined, DissolveHaGroupCode>> =>
         client.change(requests.dissolveHaGroup(input), options) as Promise<Result<undefined, DissolveHaGroupCode>>,
@@ -10859,6 +11256,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors */
       registerVendor: (input: RegisterVendorInput, options?: ChangeOptions): Promise<Result<Created<VendorId>, RegisterVendorCode>> =>
         client.change<Created<VendorId>>(requests.registerVendor(input), options) as Promise<Result<Created<VendorId>, RegisterVendorCode>>,
+      /** POST /api/device-connections/{deviceConnection}/remove-device-connection */
+      removeDeviceConnection: (input: RemoveDeviceConnectionInput, options?: ChangeOptions): Promise<Result<undefined, RemoveDeviceConnectionCode>> =>
+        client.change(requests.removeDeviceConnection(input), options) as Promise<Result<undefined, RemoveDeviceConnectionCode>>,
       /** POST /api/interfaces/{interface}/remove-interface */
       removeInterface: (input: RemoveInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RemoveInterfaceCode>> =>
         client.change(requests.removeInterface(input), options) as Promise<Result<undefined, RemoveInterfaceCode>>,
@@ -11058,6 +11458,16 @@ export function tarol(client: TarolClient) {
       dataRetentionDetails: (p: { readonly dataRetention: DataRetentionId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataRetentionDetails, DataRetentionDetailsCode>> => {
         const r = requests.dataRetentionDetails(p);
         return client.read<DataRetentionDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataRetentionDetails, DataRetentionDetailsCode>>;
+      },
+      /** GET /api/device-connections/{deviceConnection} */
+      deviceConnectionDetails: (p: { readonly deviceConnection: DeviceConnectionId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DeviceConnectionDetails, DeviceConnectionDetailsCode>> => {
+        const r = requests.deviceConnectionDetails(p);
+        return client.read<DeviceConnectionDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DeviceConnectionDetails, DeviceConnectionDetailsCode>>;
+      },
+      /** GET /api/device-connections */
+      deviceConnections: (query?: DeviceConnectionsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DeviceConnectionsRow>, DeviceConnectionsCode>> => {
+        const r = requests.deviceConnections(query);
+        return client.read<Page<DeviceConnectionsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DeviceConnectionsRow>, DeviceConnectionsCode>>;
       },
       /** GET /api/frameworks/{framework} */
       frameworkDetails: (p: { readonly framework: FrameworkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<FrameworkDetails, FrameworkDetailsCode>> => {

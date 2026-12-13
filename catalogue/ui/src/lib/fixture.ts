@@ -9,6 +9,7 @@ import type {
     FrameworksRow,
     FrameworkId,
     HostId,
+    DeviceConnectionsRow,
     HaGroupsRow,
     HostsRow,
     NetworkDevicesRow,
@@ -197,6 +198,7 @@ export const host = (
     segment: null,
     patchWindow: null,
     decommissionOn: null,
+    connectedTo: null,
     state,
     // the condition columns the Sites and Segments lists' rollups and CloseSite's and RetireSegment's guards count by
     // (generated, D-50, D-58)
@@ -362,6 +364,7 @@ export const emptySnapshot: Snapshot = {
     regimes: [],
     retentions: [],
     networkDevices: [],
+    deviceConnections: [],
     haGroups: [],
     teams: [],
     people: [],
@@ -404,6 +407,23 @@ export const haGroup = (
     name: id,
     mode,
     team: null,
+    state: 'Active',
+    ...more,
+});
+/** A connection from `device` to `peer` (D-40). */
+export const deviceConnection = (
+    device: string,
+    peer: string,
+    kind: DeviceConnectionsRow['kind'] = 'Uplink',
+    more: Partial<DeviceConnectionsRow> = {},
+): DeviceConnectionsRow => ({
+    id: `${device}>${peer}`,
+    device,
+    peer,
+    kind,
+    speed: null,
+    redundant: false,
+    ports: null,
     state: 'Active',
     ...more,
 });

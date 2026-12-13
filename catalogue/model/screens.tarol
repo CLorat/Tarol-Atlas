@@ -45,7 +45,8 @@ screen HostsScreen {
   shows Hosts, HostDetails
   tab "active" Hosts where state = Active en "In use" de "In Betrieb"
   actions RegisterHost, RenameHost, ChangeHost, PlanHostDecommission, DecommissionHost, AssignHostSite, ClearHostSite,
-    AssignHostSegment, ClearHostSegment, AssignHostPatchWindow, ClearHostPatchWindow
+    AssignHostSegment, ClearHostSegment, AssignHostPatchWindow, ClearHostPatchWindow, ConnectHostToSwitch,
+    DisconnectHostFromSwitch
 }
 
 screen MaintenanceWindowsScreen {
@@ -154,11 +155,11 @@ screen NetworkDevicesScreen {
   route "/network-devices"
   title en "Network devices" de "Netzwerkgeräte"
   navigation group "Network"
-  shows NetworkDevices, NetworkDeviceDetails, HaGroups, HaGroupDetails
+  shows NetworkDevices, NetworkDeviceDetails, HaGroups, HaGroupDetails, DeviceConnections, DeviceConnectionDetails
   tab "firewalls" NetworkDevices where kind = Firewall en "Firewalls" de "Firewalls"
   actions RegisterNetworkDevice, RenameNetworkDevice, ChangeNetworkDevice, AssignDeviceSite, AssignDeviceManagementSegment,
     AssignDevicePatchWindow, SetDeviceSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, DecommissionNetworkDevice,
-    FormHaGroup, RenameHaGroup, ChangeHaGroup, DissolveHaGroup
+    FormHaGroup, RenameHaGroup, ChangeHaGroup, DissolveHaGroup, ConnectDevices, ChangeDeviceConnection, RemoveDeviceConnection
 }
 
 screen VendorsScreen {

@@ -3,9 +3,12 @@
 // on them. An arrow that goes from a segment of lower trust into one of higher trust is marked `up`; it is shown, never
 // reported (D-22). Hosts in no known segment sit in a container of their own. Components on no host (an external service)
 // are not drawn. A client network (D-26) is an area of its own, first, with one box for its clients and an arrow to each
-// segment it may reach and to the hosts of each system it may reach. Pure and deterministic.
+// segment it may reach and to the hosts of each system it may reach. With the network devices (D-38 … D-40), each site's
+// active devices are an area of their own, with an arrow per active device connection (an access switch to its core, a
+// core to its firewall, so the core sits in the middle), one from each firewall to the segments it separates, and one from
+// each host to the switch it is connected to. Pure and deterministic.
 import type { Translate } from '@clorat/tarol-design';
-import type { EnvironmentKind, Exposure, HostKind, LinkKind, TrustLevel } from '../api';
+import type { DeviceKind, DeviceLinkKind, EnvironmentKind, Exposure, HostKind, LinkKind, TrustLevel } from '../api';
 import type { Snapshot } from '../landscape';
 import { trustRank, type Crossing } from '../network';
 import type { CanvasGraph, Look } from './canvas';
@@ -20,6 +23,8 @@ export interface NetHost {
     readonly kind: HostKind | null;
     /** A client network's: whether its clients authenticate with MFA. */
     readonly mfa?: boolean;
+    /** A network device's kind (D-38); its `kind` is then `null`. */
+    readonly device?: DeviceKind;
     /** The widest exposure of an interface of an active component on it (D-27); none: internal only. */
     readonly exposed?: Exposure | undefined;
     /** The active components on it, as `System/component`, sorted. */
@@ -35,6 +40,8 @@ export interface NetSegment {
     readonly cidrs: readonly string[];
     /** A client network's area (point-to-site VPN), not a segment. */
     readonly remote: boolean;
+    /** A site's network devices (D-38), not a segment. */
+    readonly devices?: boolean;
     readonly collapsed: false;
     readonly total: number;
     readonly components: readonly NetHost[];
@@ -55,6 +62,8 @@ export interface NetArrow {
     readonly target: string;
     readonly links: readonly NetLink[];
     readonly crossing: Crossing;
+    /** A device connection's kind, a firewall's separated segment, a host on its switch (D-40); none for links and reach. */
+    readonly wire?: DeviceLinkKind | 'separates' | 'attached' | undefined;
 }
 
 export interface NetworkGraph extends CanvasGraph {
@@ -68,7 +77,11 @@ const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
  * The network view of the landscape; with an environment (D-34), only the hosts that run an active component of a system
  * of it, those components and the links between them.
  */
-export function networkGraph(s: Snapshot, environment?: EnvironmentKind): NetworkGraph {
+export function networkGraph(
+    s: Snapshot,
+    environment?: EnvironmentKind,
+    options: { readonly devices?: boolean } = {},
+): NetworkGraph {
     const systems = new Map(s.systems.map((x) => [x.id, x.name]));
     const environmentOf = new Map(s.systems.map((x) => [x.id, x.environment]));
     const inEnvironment = (system: string): boolean => !environment || environmentOf.get(system) === environment;
@@ -145,7 +158,7 @@ export function networkGraph(s: Snapshot, environment?: EnvironmentKind): Networ
     const trustOf = new Map(segments.map((x) => [x.id, x.trust]));
     const arrows = new Map<
         string,
-        { id: string; source: string; target: string; links: NetLink[]; crossing: Crossing }
+        { id: string; source: string; target: string; links: NetLink[]; crossing: Crossing; wire?: NetArrow['wire'] }
     >();
     for (const l of s.links) {
         const a = placed.get(l.source);
@@ -203,10 +216,54 @@ export function networkGraph(s: Snapshot, environment?: EnvironmentKind): Networ
             names.set(n.id, n.name);
         }
     }
+    // the network devices (D-38 … D-40): an area per site, their connections, firewalls to segments, hosts to switches
+    const deviceAreas: NetSegment[] = [];
+    if (options.devices) {
+        const devices = s.networkDevices.filter((d) => d.state === 'Active');
+        const siteNames = new Map(s.sites.map((x) => [x.id, x.name]));
+        const bySite = new Map<string, typeof devices>();
+        for (const d of devices) bySite.set(d.site ?? '', [...(bySite.get(d.site ?? '') ?? []), d]);
+        for (const [site, list] of [...bySite.entries()].sort((a, b) =>
+            byText(siteNames.get(a[0]) ?? '\uffff', siteNames.get(b[0]) ?? '\uffff'),
+        )) {
+            const boxes: NetHost[] = list
+                .map((d) => ({ id: d.id, name: d.name, kind: null, device: d.kind, components: [] }))
+                .sort((a, b) => byText(a.name, b.name));
+            deviceAreas.push({
+                id: `devices:${site || 'none'}`,
+                name: siteNames.get(site) ?? '',
+                trust: null,
+                vlan: null,
+                cidrs: [],
+                remote: false,
+                devices: true,
+                collapsed: false,
+                total: boxes.length,
+                components: boxes,
+            });
+            for (const d of list) names.set(d.id, d.name);
+        }
+        const kinds = new Map(devices.map((d) => [d.id, d.kind]));
+        const wire = (source: string, target: string, kind: NetArrow['wire']): void => {
+            const id = `${source}>${target}`;
+            if (!arrows.has(id) && !arrows.has(`${target}>${source}`))
+                arrows.set(id, { id, source, target, links: [], crossing: 'level', wire: kind });
+        };
+        for (const c of s.deviceConnections) {
+            if (c.state !== 'Active' || !kinds.has(c.device) || !kinds.has(c.peer)) continue;
+            // a firewall's uplink is drawn from its core to it, so the core sits between the access switches and the firewalls
+            if (kinds.get(c.device) === 'Firewall' && kinds.get(c.peer) !== 'Firewall') wire(c.peer, c.device, c.kind);
+            else wire(c.device, c.peer, c.kind);
+        }
+        for (const d of devices)
+            if (d.kind === 'Firewall') for (const x of d.separates) if (drawn.has(x)) wire(d.id, x, 'separates');
+        for (const h of hosts) if (h.connectedTo && kinds.has(h.connectedTo)) wire(h.id, h.connectedTo, 'attached');
+    }
+
     const segmentNames = new Map(segments.map((x) => [x.id, x.name]));
     const name = (id: string): string => names.get(id) ?? segmentNames.get(id) ?? id;
     return {
-        systems: [...remoteAreas, ...containers],
+        systems: [...remoteAreas, ...deviceAreas, ...containers],
         arrows: [...arrows.values()]
             .map((a) => ({
                 ...a,
@@ -229,6 +286,7 @@ export function networkLook(graph: NetworkGraph, t: Translate): Look {
         containerSub: (id) => {
             const x = segments.get(id);
             if (!x) return '';
+            if (x.devices) return t('network.devicesArea');
             if (x.trust === null) return t('network.noSegment');
             return [
                 x.remote ? t('network.remote') : '',
@@ -243,6 +301,7 @@ export function networkLook(graph: NetworkGraph, t: Translate): Look {
         boxSub: (id) => {
             const m = hosts.get(id);
             if (!m) return '';
+            if (m.h.device) return t(`enum.DeviceKind.${m.h.device}`);
             if (m.h.kind === null) return m.h.mfa ? t('network.mfa') : t('network.noMfa');
             const base = `${t(`enum.HostKind.${m.h.kind}`)} · ${String(m.h.components.length)}`;
             return m.h.exposed
@@ -257,6 +316,11 @@ export function networkLook(graph: NetworkGraph, t: Translate): Look {
         arrowTitle: (id) => {
             const a = arrows.get(id);
             if (!a) return '';
+            const name = (id: string): string => hosts.get(id)?.h.name ?? segments.get(id)?.name ?? id;
+            if (a.wire === 'separates')
+                return t('network.separates', { firewall: name(a.source), segment: name(a.target) });
+            if (a.wire === 'attached') return t('network.attached', { host: name(a.source), device: name(a.target) });
+            if (a.wire) return `${name(a.source)} – ${name(a.target)} (${t(`enum.DeviceLinkKind.${a.wire}`)})`;
             if (a.links.length === 0)
                 return t('network.mayReach', {
                     clients: hosts.get(a.source)?.h.name ?? a.source,
