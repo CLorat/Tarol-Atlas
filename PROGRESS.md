@@ -7,7 +7,7 @@ How the work on Tarol Atlas stands. Updated with every step; if a session is int
 | Step | State |
 |---|---|
 | Reset: the first cycle frozen on `legacy/v1`, `main` started empty with the agent rules, the build setup and CI | done |
-| ADR-007: organisation-driven landscape (business areas, processes, assets, owners, requirements) | in review |
+| ADR-007: organisation-driven landscape (business areas, processes, assets, owners, requirements), the design for this cycle with its first build steps and questions Q-1 … Q-18 ([docs/adr/007-organisation-driven-landscape.md](docs/adr/007-organisation-driven-landscape.md)) | in review: waiting for the owner's answers |
 
 ## Kept from the first cycle
 
