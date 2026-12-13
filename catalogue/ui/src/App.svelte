@@ -263,6 +263,28 @@
 {#snippet roadmapPage()}{@render list(roadmapList_)}{/snippet}
 {#snippet reviewDueList_(s: Snapshot)}<LandscapeList definition={reviewDue} snapshot={s} file="review-due" />{/snippet}
 {#snippet reviewDuePage()}{@render list(reviewDueList_)}{/snippet}
+<!-- reports to print or attach (E-13, D-74), each in a chunk of its own with the report functions (bundle budget) -->
+{#snippet reportsIndex_(s: Snapshot)}
+    {#await import('./lib/ReportsIndex.svelte') then { default: ReportsIndex }}<ReportsIndex snapshot={s} {t} />{/await}
+{/snippet}
+{#snippet reportsIndex()}{@render ready(reportsIndex_)}{/snippet}
+{#snippet reportPage(kind: 'protection' | 'continuity' | 'review', s: Snapshot, id: string)}
+    {#await import('./lib/ReportPage.svelte') then { default: ReportPage }}<ReportPage
+            {kind}
+            {id}
+            snapshot={s}
+            {today}
+            {t}
+        />{/await}
+{/snippet}
+{#snippet protectionReport_(s: Snapshot)}{@render reportPage('protection', s, '')}{/snippet}
+{#snippet protectionReportPage()}{@render ready(protectionReport_)}{/snippet}
+{#snippet continuityReport_(s: Snapshot)}{@render reportPage('continuity', s, '')}{/snippet}
+{#snippet continuityReportPage()}{@render ready(continuityReport_)}{/snippet}
+{#snippet reviewReportPage(params: Readonly<Record<string, string>>)}
+    {#snippet page(s: Snapshot)}{@render reportPage('review', s, params['id'] ?? '')}{/snippet}
+    {@render ready(page)}
+{/snippet}
 <!-- who changed what (E-14, D-58) -->
 {#snippet activityPage_(s: Snapshot)}
     {#await import('./lib/ActivityPage.svelte') then { default: ActivityPage }}<ActivityPage snapshot={s} {t} />{/await}
@@ -493,7 +515,8 @@
         | 'roadmap'
         | 'reviewDue'
         | 'import'
-        | 'activity',
+        | 'activity'
+        | 'reports',
     label: string,
 )}
     <li>
@@ -510,7 +533,7 @@
         '/review-due',
         'reviewDue',
         reviewDue.title,
-    )}{/snippet}
+    )}{@render entry('/reports', 'reports', t('report.title'))}{/snippet}
 {#snippet reviewsIcon()}<NavIcon name="ReviewsScreen" />{/snippet}
 {#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{@render entry(
         '/import',
@@ -577,6 +600,10 @@
         '/review-due': reviewDuePage,
         '/reviews/:id': campaign,
         '/activity': activityPage,
+        '/reports': reportsIndex,
+        '/reports/protection': protectionReportPage,
+        '/reports/continuity': continuityReportPage,
+        '/reports/review/:id': reviewReportPage,
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,

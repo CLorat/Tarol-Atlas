@@ -114,11 +114,12 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Parties',
         'Compliance',
     ]);
-    // the model's reviews, then the app's roadmap and review due (E-7, E-11)
+    // the model's reviews, then the app's roadmap, review due and reports (E-7, E-11, E-13)
     await expect(page.getByRole('list', { name: 'Plan and review' }).getByRole('link')).toHaveText([
         'Reviews',
         'Roadmap',
         'Review due',
+        'Reports',
     ]);
     // the app's own databases and shares page joins the Landscape group after the model's screens (navGroups)
     await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([

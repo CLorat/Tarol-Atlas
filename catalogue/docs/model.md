@@ -1356,6 +1356,28 @@ breaking the device ends, the device endpoint, the device windows, the network v
 devices down failed it once each) and `e2e/ot-devices.spec.ts` (the four questions and the network view; the floor filter
 failed it once when broken) **[verified]**. The seed: the warehouse's scanner gateway reads the SCADA server (finished
 pallets), so the OT segment is reached from the warehouse LAN.
+**D-74 Reports: clean pages to print or attach, built from what the landscape records** (ADR-006 E-13, theme 3). A report
+is facts at the top and tables of text (`reports.ts`), shown by one page (`ReportView.svelte`): the screen, the print and the
+CSV per table show the same. Counted and shown, never rated (D-22). `#/reports` (Plan and review group) lists them:
+* **Protection need and compliance** (`#/reports/protection`): the live systems' highest need per owner team, how many are
+  classified and under a regime; each active regime with its live systems; every live system strictest first with C, I, A,
+  environment, classification, special categories and regimes.
+* **Continuity** (`#/reports/continuity`): the live systems by RTO tier (D-30), and each with its availability, RTO, RPO,
+  the hosts and sites its active components run on, and "one site" as a column. Backups, a DR site and redundancy are not
+  modelled yet; the report says so rather than guessing.
+* **Review result** per campaign (`#/reports/review/<id>`, E-11): the campaign's facts and counts, progress per team, every
+  system's answer with who confirmed and when, and why one was handed back. Who handed it back is on the system's page, not
+  in the Systems list, so the report leaves it out.
+* **Loading**: the reports and their functions load in a chunk of their own (`ReportPage.svelte`, `ReportsIndex.svelte`),
+  so they cost the first load nothing under the 500 kB budget: the main chunk is 485 kB with them **[verified, build]**.
+* **Printing**: the app's header, menu and the buttons are hidden by the report's own print styles (the shell has none,
+  upstream Tarol-Svelte 40); table headers repeat on every page and rows don't break.
+* **Proposed next** (not built here): the roadmap outlook (E-7's rows for the next quarters), the open questions per team
+  (Due, waiting reviews and unclassified systems per owner team), a system sheet (one system on one page) and the inventory;
+  "as of a date" needs E-9's history and waits for it.
+Tests: `reports.test.ts` (the three reports and CSV; counting a decommissioned component's host failed once);
+`e2e/reports.spec.ts` (each report, print emulation, CSV; the print check failed once without the menu's print rule)
+**[verified]**; the reports in the axe audit; screenshots `report-protection.png`, `report-review-print.png`.
 
 ## Upstream requests (`upstream/`)
 

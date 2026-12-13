@@ -346,6 +346,11 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     aggregate) as modules ScreenApp loads when a route first needs them (`api: () => import('./api/accounts')`), with
     the navigation's titles and icons kept in the start chunk; a dead export (`errors`, `limits` of reads never made)
     left to tree-shaking rather than gathered into objects.
+40. **No print styles, no report layout.** A report (catalogue D-74, ADR-006 E-13) is a page to print or attach. `AppShell`
+    prints its header and menu around it [verified, print emulation], and tarol-components has no layout for a printable
+    page of facts and tables. The catalogue hides the shell in its own `@media print` (`ReportView.svelte`, by the shell's
+    class names). Suggestion: `AppShell` prints only its main area, and a `Report` component (title, "as of", facts,
+    tables with CSV, notes) with print styles.
 
 ## Tarol-Language
 
