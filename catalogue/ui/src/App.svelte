@@ -18,11 +18,11 @@
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
     import NavIcon from './lib/NavIcon.svelte';
+    import OpenQuestions from './lib/OpenQuestions.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
-    import SystemDetail from './lib/SystemDetail.svelte';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
@@ -177,6 +177,14 @@
 {#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
 {#snippet signIns()}{@render list(signInList, 'signIns')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
+{#snippet questionsList(s: Snapshot)}<LandscapeList
+        definition={lists.questions}
+        snapshot={s}
+        file="open-questions"
+    />{/snippet}
+{#snippet questionsListPage()}{@render list(questionsList)}{/snippet}
+{#snippet questionsOverview(s: Snapshot)}<OpenQuestions snapshot={s} {t} list={lists.questions} />{/snippet}
+{#snippet questionsPage()}{@render ready(questionsOverview)}{/snippet}
 {#snippet dueList(s: Snapshot)}<LandscapeList definition={lists.due} snapshot={s} file="due" />{/snippet}
 {#snippet due()}{@render list(dueList)}{/snippet}
 {#snippet retentionList(s: Snapshot)}<LandscapeList
@@ -217,7 +225,12 @@
 {/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
-    {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
+    <!-- a system's page in a chunk of its own, like the map: the main chunk stays under 500 kB -->
+    {#snippet page(s: Snapshot)}
+        {#await import('./lib/SystemDetail.svelte') then { default: SystemDetail }}
+            <SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />
+        {/await}
+    {/snippet}
     {@render ready(page)}
 {/snippet}
 <!-- a link's interface, named with its component and what it offers (the default picker shows the bare name) -->
@@ -282,7 +295,7 @@
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
     to: string,
-    icon: 'map' | 'due' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention',
+    icon: 'map' | 'due' | 'questions' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention',
     label: string,
 )}
     <li>
@@ -342,6 +355,8 @@
         '/exposed': exposed,
         '/retention': retention,
         '/due': due,
+        '/questions': questionsPage,
+        '/questions/list': questionsListPage,
         '/openings': openings,
         '/patch-impact': patchImpact,
         '/patch-calendar': patchCalendar,
@@ -400,6 +415,8 @@
         {@render entry('/map', 'map', t('app.map'))}
         <!-- what comes due (D-51), right under the map: the owners' to-do list -->
         {@render entry('/due', 'due', lists.due.title)}
+        <!-- what the landscape doesn't say yet (D-52) -->
+        {@render entry('/questions', 'questions', lists.questions.title)}
     {/snippet}
     {#snippet actions()}
         <SearchBox

@@ -21,6 +21,7 @@
     import { untrack } from 'svelte';
     import type { Snapshot } from './landscape';
     import type { ListDefinition } from './lists';
+    import RowFix from './RowFix.svelte';
     import SavedViews from './SavedViews.svelte';
     import { readState, writeState, type ListState } from './url-state';
 
@@ -114,7 +115,10 @@
 >
     {#snippet cell(row: T, column: Column)}
         {@const c = byKey.get(column.key)}
-        {#if c}
+        {@const fix = definition.fix?.column === column.key ? definition.fix.of(row) : undefined}
+        {#if fix}
+            <RowFix fix={fix.fix} label={fix.label} item={fix.item} />
+        {:else if c}
             {@const tone = c.tone?.(row)}
             {#if tone}<span class="tone tone-{tone}" aria-hidden="true"></span>{/if}
             {@const href = c.href?.(row)}

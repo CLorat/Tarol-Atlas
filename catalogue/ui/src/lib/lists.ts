@@ -1,5 +1,7 @@
 // The lists: columns, filters and default sort over the derived rows (landscape.ts) and the links as the server lists them.
 import type { Translate } from '@clorat/tarol-design';
+import { humanize, text } from '@clorat/tarol-components';
+import { en as modelTexts } from './tarol/messages';
 import {
     componentRows,
     dataOrder,
@@ -40,6 +42,7 @@ import {
 import { hostRows, type HostRow } from './hosts';
 import { periodText, retentionRows, type RetentionRow } from './retention';
 import { dueItems, horizons, horizonsOf, type DueItem } from './due';
+import { questionRows, questions as questionOrder, type QuestionRow, type RowFix } from './questions';
 import {
     identityProviderRows,
     noSignIn,
@@ -93,6 +96,11 @@ export interface ListDefinition<T> {
     readonly read?: string;
     /** The systems a row stands on, for "Show on map"; absent: the list has no place on the system map. */
     readonly systemsOf?: (row: T) => readonly string[];
+    /** A column whose cell runs a command for its row (a fix in place, D-52): the command, its label, the row's item. */
+    readonly fix?: {
+        readonly column: string;
+        readonly of: (row: T) => { readonly fix: RowFix; readonly label: string; readonly item: string } | undefined;
+    };
 }
 
 type Dimension = 'confidentiality' | 'integrity' | 'availability';
@@ -155,6 +163,7 @@ export interface Lists {
     readonly patchImpact: ListDefinition<ImpactRow>;
     readonly retention: ListDefinition<RetentionRow>;
     readonly due: ListDefinition<DueItem>;
+    readonly questions: ListDefinition<QuestionRow>;
     readonly patchCalendar: ListDefinition<UpcomingRow>;
 }
 
@@ -2185,6 +2194,70 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // open questions (D-52): what the landscape doesn't say yet, the most important first, with a fix in the row where one
+    // command answers it; to-do lists, not findings (D-22, D-50)
+    // a command's label as the model's Actions menu names it: its message, else its name in words (tarol-components' rule)
+    const commandLabel = (request: string): string =>
+        text(modelTexts, [`command.${request.charAt(0).toUpperCase()}${request.slice(1)}`], humanize(request));
+    const questionDetail = (r: QuestionRow): string =>
+        r.question === 'hostPlace'
+            ? t(`questions.missing.${r.detail}`)
+            : r.question === 'personalRetention'
+              ? category(r.detail)
+              : r.detail;
+    const questions: ListDefinition<QuestionRow> = {
+        key: 'questions',
+        title: t('list.questions'),
+        rows: (s) => questionRows(s, today),
+        sort: 'question',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'question',
+                header: t('col.question'),
+                text: (r) => t(`questions.${r.question}`),
+                sortBy: (r) => `${String(questionOrder.indexOf(r.question))} ${String(9 - needRank[r.need])} ${r.item}`,
+            },
+            {
+                key: 'item',
+                header: t('col.item'),
+                text: (r) => r.item,
+                sortBy: (r) => r.item,
+                href: (r) => r.href,
+                wrap: true,
+            },
+            { key: 'detail', header: t('col.detail'), text: questionDetail },
+            {
+                key: 'need',
+                header: t('col.questionNeed'),
+                text: (r) => need(r.need),
+                sortBy: (r) => needRank[r.need],
+                sortFirst: 'descending',
+            },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            { key: 'fix', header: t('col.answer'), text: (r) => (r.fix ? commandLabel(r.fix.command) : '') },
+        ],
+        filters: [
+            {
+                key: 'question',
+                label: t('col.question'),
+                values: (r) => [r.question],
+                options: questionOrder.map((value) => ({ value, label: t(`questions.${value}`) })),
+            },
+            {
+                key: 'need',
+                label: t('col.questionNeed'),
+                values: (r) => [r.need],
+                options: (['VeryHigh', 'High', 'Normal'] as const).map((value) => ({ value, label: need(value) })),
+            },
+            { key: 'system', label: t('col.systems'), values: (r) => [...r.systems] },
+        ],
+        fix: {
+            column: 'fix',
+            of: (r) => (r.fix ? { fix: r.fix, label: commandLabel(r.fix.command), item: r.item } : undefined),
+        },
+    };
+
     return {
         systems,
         components,
@@ -2208,5 +2281,6 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         patchCalendar,
         retention,
         due,
+        questions,
     };
 }
