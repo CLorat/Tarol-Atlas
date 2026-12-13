@@ -7,7 +7,7 @@
   its segment's or its components' names); a selected host opens its page.
 -->
 <script lang="ts">
-    import { Button, Select, TextField, type Translate } from '@clorat/tarol-design';
+    import { Button, Checkbox, Select, TextField, type Translate } from '@clorat/tarol-design';
     import { environmentOrder, type Snapshot } from '../landscape';
     import { trustLevels } from '../network';
     import type { CanvasApi } from './elk-layout';
@@ -24,10 +24,13 @@
 
     // only one environment's hosts (D-34): "show me only production"
     let environment = $state<string>('all');
+    // the network devices, their connections, the segments a firewall separates and the switch a host hangs on (D-38 … D-40)
+    let devices = $state(true);
     const graph = $derived(
         networkGraph(
             snapshot,
             environmentOrder.find((e) => e === environment),
+            { devices },
         ),
     );
     const look = $derived(networkLook(graph, t));
@@ -77,6 +80,7 @@
             ]}
             bind:value={environment}
         />
+        <Checkbox label={t('network.showDevices')} bind:checked={devices} />
         <TextField label={t('map.search')} type="search" bind:value={search} />
         <div class="buttons">
             <Button variant="secondary" onclick={() => canvas?.zoom(0.8)}>{t('map.zoomOut')}</Button>
@@ -102,7 +106,7 @@
             {t('map.laying')}
         {:else}
             {t('network.counts', {
-                segments: graph.systems.filter((x) => !x.remote && x.id !== NO_SEGMENT).length,
+                segments: graph.systems.filter((x) => !x.remote && !x.devices && x.id !== NO_SEGMENT).length,
                 hosts: [...hosts.values()].filter((h) => h.kind !== null).length,
                 remote: graph.systems.filter((x) => x.remote).length,
                 arrows: graph.arrows.length,

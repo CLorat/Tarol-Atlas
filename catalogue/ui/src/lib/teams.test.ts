@@ -60,6 +60,7 @@ const snapshot: Snapshot = {
     networkDevices: [],
     haGroups: [],
     subsystems: [],
+    deviceConnections: [],
 };
 
 describe('teams (D-42, D-43)', () => {

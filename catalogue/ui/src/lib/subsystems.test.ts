@@ -52,6 +52,7 @@ const snapshot = (): Snapshot => ({
     people: [],
     networkDevices: [],
     haGroups: [],
+    deviceConnections: [],
 });
 
 describe('subsystems (D-66 … D-68)', () => {
