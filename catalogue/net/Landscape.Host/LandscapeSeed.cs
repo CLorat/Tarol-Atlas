@@ -437,6 +437,22 @@ public static class LandscapeSeed
                 await Change(new SetClientNetworkGatewayDevice(clientNetwork, Text(x, "gateway-device", v => DeviceOf(v, name))), name);
         }
 
+        // wireless networks (D-41) behave like client networks: after the segments and systems they reach
+        foreach (var x in root.GetProperty("wireless-networks").EnumerateArray())
+        {
+            var name = x.GetProperty("ssid").GetString()!;
+            Id<Segment> SegmentOf(string n) => segments.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown segment {n}");
+            Id<SoftwareSystem> SystemOf(string n) => systems.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown system {n}");
+            var wireless = (Id<WirelessNetwork>)await Create(new AddWirelessNetwork(Segment: SegmentOf(x.GetProperty("segment").GetString()!),
+                IdentityProvider: Text(x, "identity-provider", v => IdentityProviderOf(v, name)), Ssid: V(Ssid.Create(name)),
+                Purpose: Enum.Parse<WirelessPurpose>(x.GetProperty("purpose").GetString()!), Security: Enum.Parse<WirelessSecurity>(x.GetProperty("security").GetString()!),
+                Trust: Enum.Parse<TrustLevel>(x.GetProperty("trust").GetString()!), Sites: Strings(x, "sites", v => SiteOf(v, name)),
+                ReachesSegments: Strings(x, "reaches-segments", SegmentOf), ReachesSystems: Strings(x, "reaches-systems", SystemOf),
+                Team: Text(x, "team", t => TeamOf(t, name)), Description: Text(x, "description", v => V(Description.Create(v)))), name);
+            if (x.TryGetProperty("controller", out _) || x.TryGetProperty("cloud-controller", out _))
+                await Change(new SetWirelessController(wireless, Text(x, "controller", v => DeviceOf(v, name)), Text(x, "cloud-controller", v => VendorOf(v, name))), name);
+        }
+
         // a host is decommissioned once no active component runs on it (D-23): after its components' systems are retired
         if (decommissionedHosts.Count > 0) await CatchUpLists();
         foreach (var (host, name) in decommissionedHosts) await Change(new DecommissionHost(host), name);
