@@ -42,6 +42,8 @@
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today, new Date());
+    // the owners' to-do lists (D-50 … D-52) load in a chunk of their own when the Due inbox or the open questions open first
+    const todo = $derived.by(() => import('./lib/todo-lists').then((m) => m.todoLists(t, today)));
     // the roadmap (E-7, D-54): its own list, the timeline above it shows the same rows
     const roadmap = roadmapList(t, today);
     // when each system's next review is due (E-11, D-57)
@@ -224,23 +226,21 @@
 {#snippet people()}{@render list(personList, 'people')}{/snippet}
 {#snippet signIns()}{@render list(signInList, 'signIns')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
-{#snippet questionsList(s: Snapshot)}<LandscapeList
-        definition={lists.questions}
-        snapshot={s}
-        file="open-questions"
-    />{/snippet}
+{#snippet questionsList(s: Snapshot)}
+    {#await todo then { questions }}<LandscapeList definition={questions} snapshot={s} file="open-questions" />{/await}
+{/snippet}
 {#snippet questionsListPage()}{@render list(questionsList)}{/snippet}
 <!-- the pages below each load in a chunk of their own when first opened, as the map and the import do: the main chunk
      keeps under its 500 kB budget (vite.config.ts) -->
 {#snippet questionsOverview(s: Snapshot)}
-    {#await import('./lib/OpenQuestions.svelte') then { default: OpenQuestions }}<OpenQuestions
-            snapshot={s}
-            {t}
-            list={lists.questions}
-        />{/await}
+    {#await Promise.all([import('./lib/OpenQuestions.svelte'), todo]) then [{ default: OpenQuestions }, { questions }]}
+        <OpenQuestions snapshot={s} {t} list={questions} />
+    {/await}
 {/snippet}
 {#snippet questionsPage()}{@render ready(questionsOverview)}{/snippet}
-{#snippet dueList(s: Snapshot)}<LandscapeList definition={lists.due} snapshot={s} file="due" />{/snippet}
+{#snippet dueList(s: Snapshot)}
+    {#await todo then { due }}<LandscapeList definition={due} snapshot={s} file="due" />{/await}
+{/snippet}
 {#snippet due()}{@render list(dueList)}{/snippet}
 {#snippet retentionList(s: Snapshot)}<LandscapeList
         definition={lists.retention}
@@ -721,9 +721,9 @@
         {@render entry('/me', 'me', t('me.title'))}
         {@render entry('/map', 'map', t('app.map'))}
         <!-- what comes due (D-51), right under the map: the owners' to-do list -->
-        {@render entry('/due', 'due', lists.due.title)}
+        {@render entry('/due', 'due', t('list.due'))}
         <!-- what the landscape doesn't say yet (D-52) -->
-        {@render entry('/questions', 'questions', lists.questions.title)}
+        {@render entry('/questions', 'questions', t('list.questions'))}
     {/snippet}
     {#snippet actions()}
         <SearchBox

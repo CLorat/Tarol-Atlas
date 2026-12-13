@@ -24,7 +24,6 @@
     import { SvelteSet } from 'svelte/reactivity';
     import type { Snapshot } from './landscape';
     import type { ListDefinition } from './lists';
-    import BulkEdit from './BulkEdit.svelte';
     import { commandLabel } from './commands';
     import RowFix from './RowFix.svelte';
     import SavedViews from './SavedViews.svelte';
@@ -159,15 +158,18 @@
         {/if}
     </div>
     {#if selecting && selected.size > 0}
-        <BulkEdit
-            selected={selectedRows}
-            actions={definition.bulk}
-            {snapshot}
-            name={rowName}
-            onclear={() => {
-                selected.clear();
-            }}
-        />
+        <!-- the bulk bar loads in a chunk of its own the first time rows are selected (bundle budget, vite.config.ts) -->
+        {#await import('./BulkEdit.svelte') then { default: BulkEdit }}
+            <BulkEdit
+                selected={selectedRows}
+                actions={definition.bulk}
+                {snapshot}
+                name={rowName}
+                onclear={() => {
+                    selected.clear();
+                }}
+            />
+        {/await}
     {/if}
 {/if}
 {#if above}{@render above(shown())}{/if}
