@@ -9,7 +9,8 @@
 -->
 <script lang="ts">
     import { ChangeHistory, DetailLayout, ScreenActions } from '@clorat/tarol-components';
-    import type { Translate } from '@clorat/tarol-design';
+    import { Button, type Translate } from '@clorat/tarol-design';
+    import { lifecycle } from './lifecycle';
     import { changeHistory, query } from '@clorat/tarol-svelte';
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
     import { systemContext, type Connection } from './map/context';
@@ -18,6 +19,7 @@
     import { commandLabel } from './commands';
     import RowFix from './RowFix.svelte';
     import { componentRows, needRank, type HeldData, type Need, type Objective, type Snapshot } from './landscape';
+    import { partsOf } from './subsystems';
     import { accountRows, certificateRows } from './parties';
     import { noSignIn, systemSignIns } from './identity';
     import TeamCard from './TeamCard.svelte';
@@ -36,6 +38,8 @@
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
     const rows = $derived(componentRows(snapshot).filter((r) => r.systemId === id));
+    // its components by subsystem, the core last (D-67): one shape for every system
+    const parts = $derived(partsOf(snapshot, id, rows));
     const today = new Date().toISOString().slice(0, 10);
     const vendorNames = $derived(new Map(snapshot.vendors.map((v) => [v.id, v.name])));
     const row = $derived(snapshot.systems.find((x) => x.id === id));
@@ -46,6 +50,9 @@
     const signIn = $derived(systemSignIns(snapshot).get(id) ?? noSignIn);
     const names = $derived(new Map(snapshot.systems.map((x) => [x.id, x.name])));
     const connections = $derived(systemContext(snapshot, id));
+    // where it stands in its lifecycle and what usually follows (E-8, D-55); the form opens from here
+    const stage = $derived(lifecycle(snapshot, id, today));
+    let screenActions = $state<ReturnType<typeof ScreenActions>>();
 
     // ids in the history by their names: systems, components (System/name), frameworks, accounts, certificates, vendors
     const labels = $derived(
@@ -164,10 +171,70 @@
         {#snippet actions()}
             <ImpactLink starts={[{ kind: 'system', id }]} />
             <!-- the model's changes of a system (SystemsScreen), each with its form -->
-            <ScreenActions read="systemDetails" {id} view={details} />
+            <ScreenActions bind:this={screenActions} read="systemDetails" {id} view={details} />
         {/snippet}
         {#snippet children(d: SystemDetails)}
             {#if d.description}<p>{d.description}</p>{/if}
+
+            <h2>{t('detail.lifecycle')}</h2>
+            <dl class="cia dates">
+                <dt>{t('field.SoftwareSystem.goLiveOn')}</dt>
+                <dd>
+                    {d.goLiveOn ?? '—'}{#if d.liveSince}<span class="since">
+                            ({t('lifecycle.since', { date: d.liveSince })})
+                        </span>{/if}
+                </dd>
+                <dt>{t('field.SoftwareSystem.sunsetOn')}</dt>
+                <dd>
+                    {d.sunsetOn ?? '—'}{#if d.sunsetSince}<span class="since">
+                            ({t('lifecycle.since', { date: d.sunsetSince })})
+                        </span>{/if}
+                </dd>
+                <dt>{t('field.SoftwareSystem.retireOn')}</dt>
+                <dd>{d.retireOn ?? '—'}</dd>
+            </dl>
+            {#if stage.next !== null || (d.state === 'Retiring' && stage.dependants.length > 0)}
+                <div class="next" role="note" aria-label={t('lifecycle.next')}>
+                    {#if stage.next}<p>
+                            {t(`lifecycle.${stage.next}`, {
+                                goLiveOn: d.goLiveOn ?? '',
+                                sunsetOn: d.sunsetOn ?? '',
+                                retireOn: d.retireOn ?? '',
+                                sunsetSince: d.sunsetSince ?? '',
+                            })}
+                        </p>{/if}
+                    {#if (d.state === 'Retiring' || stage.next === 'sunsetOverdue') && stage.dependants.length > 0}
+                        <p>
+                            {t(
+                                stage.dependants.length === 1
+                                    ? 'lifecycle.dependants.one'
+                                    : 'lifecycle.dependants.other',
+                                {
+                                    count: stage.dependants.length,
+                                    systems: stage.dependants.join(', '),
+                                },
+                            )}
+                        </p>
+                    {/if}
+                    {#if stage.next === 'planGoLive' || stage.next === 'planRetirement'}
+                        <Button variant="secondary" onclick={() => screenActions?.start('planSystemDates')}>
+                            {t('lifecycle.planDates')}
+                        </Button>
+                    {:else if stage.next === 'goLiveOverdue'}
+                        <Button variant="secondary" onclick={() => screenActions?.start('putSystemLive')}>
+                            {t('lifecycle.putLive')}
+                        </Button>
+                    {:else if stage.next === 'sunsetOverdue'}
+                        <Button variant="secondary" onclick={() => screenActions?.start('startRetiringSystem')}>
+                            {t('lifecycle.startSunset')}
+                        </Button>
+                    {:else if stage.next === 'retirementOverdue'}
+                        <Button variant="secondary" onclick={() => screenActions?.start('retireSystem')}>
+                            {t('lifecycle.retire')}
+                        </Button>
+                    {/if}
+                </div>
+            {/if}
 
             <h2>{t('detail.protection')}</h2>
             <dl class="cia">
@@ -263,25 +330,44 @@
                         <th scope="col">{t('col.frameworks')}</th>
                     </tr>
                 </thead>
-                <tbody>
-                    {#each rows as r (r.id)}
-                        {@const p = r.protection}
-                        <tr class:muted={r.state !== 'Active'}>
-                            <th scope="row">{r.name}</th>
-                            <td>{t(`enum.ComponentKind.${r.kind}`)}</td>
-                            <td>{t(`state.Component.${r.state}`)}</td>
-                            {#each [p.confidentiality, p.integrity, p.availability] as n, i (i)}
-                                <td class="need-{n.need}" class:lowered={lowered(n)}>{needText(n)}</td>
-                            {/each}
-                            <td>{p.servedSystems.join(', ')}</td>
-                            <td>{p.reason ?? ''}</td>
-                            <td>{objectiveText(r.recovery.rto)}</td>
-                            <td>{objectiveText(r.recovery.rpo)}</td>
-                            <td>{dataText(r.data)}</td>
-                            <td>{r.frameworks.join(', ')}</td>
+                {#each parts as part (part.id ?? '')}
+                    <tbody aria-labelledby="part-{part.id ?? 'core'}">
+                        <tr class="part">
+                            <th scope="rowgroup" colspan="12" id="part-{part.id ?? 'core'}">
+                                {#if part.id}<a href="#/subsystems/{part.id}">{part.name}</a>{:else}{part.name}{/if}
+                                <span class="part-facts small">
+                                    {#if part.owner && part.ownerId}· <a href="#/teams/{part.ownerId}">
+                                            {part.owner}
+                                        </a>{/if}
+                                    · {t('detail.partComponents', { count: String(part.rollup.components) })}
+                                    {#if part.rollup.components > 0}· {t('detail.partStrictest', {
+                                            c: need(part.rollup.confidentiality),
+                                            i: need(part.rollup.integrity),
+                                            a: need(part.rollup.availability),
+                                        })}{/if}
+                                    {#if part.state === 'Retired'}· {t('state.Subsystem.Retired')}{/if}
+                                </span>
+                            </th>
                         </tr>
-                    {/each}
-                </tbody>
+                        {#each part.rows as r (r.id)}
+                            {@const p = r.protection}
+                            <tr class:muted={r.state !== 'Active'}>
+                                <th scope="row">{r.name}</th>
+                                <td>{t(`enum.ComponentKind.${r.kind}`)}</td>
+                                <td>{t(`state.Component.${r.state}`)}</td>
+                                {#each [p.confidentiality, p.integrity, p.availability] as n, i (i)}
+                                    <td class="need-{n.need}" class:lowered={lowered(n)}>{needText(n)}</td>
+                                {/each}
+                                <td>{p.servedSystems.join(', ')}</td>
+                                <td>{p.reason ?? ''}</td>
+                                <td>{objectiveText(r.recovery.rto)}</td>
+                                <td>{objectiveText(r.recovery.rpo)}</td>
+                                <td>{dataText(r.data)}</td>
+                                <td>{r.frameworks.join(', ')}</td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                {/each}
             </table>
 
             <h2 id="connections">{t('detail.connections')}</h2>
@@ -452,6 +538,16 @@
         color: var(--t-color-fg-muted);
         font-weight: var(--t-weight-medium);
     }
+    /* a subsystem's heading row (D-67): its name, then its team, count and strictest needs */
+    .components .part th {
+        padding-block-start: var(--t-space-4);
+        font-weight: var(--t-weight-bold);
+        background: var(--t-color-bg-subtle);
+    }
+    .part-facts {
+        color: var(--t-color-fg-muted);
+        font-weight: normal;
+    }
     .muted {
         color: var(--t-color-fg-muted);
     }
@@ -512,5 +608,11 @@
     }
     .state-Retiring {
         color: var(--t-color-warning);
+    }
+    .next {
+        margin-block-end: var(--t-space-4);
+    }
+    .since {
+        margin-inline-start: 0.35em;
     }
 </style>

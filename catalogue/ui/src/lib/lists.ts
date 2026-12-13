@@ -46,6 +46,7 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
+import { core, partLabel, subsystemNames, subsystemRows, type SubsystemRow } from './subsystems';
 import { deviceRows, haGroupRows, type DeviceRow, type HaGroupRow } from './devices';
 import { periodText, retentionRows, type RetentionRow } from './retention';
 import { dueItems, horizons, horizonsOf, type DueItem } from './due';
@@ -91,6 +92,7 @@ import {
     type UpcomingRow,
     type WindowRow,
 } from './windows';
+import { wirelessRows, type WirelessRow } from './wireless';
 
 /** A list screen: its rows from the snapshot and how they are shown. */
 export interface ListDefinition<T> {
@@ -155,6 +157,9 @@ export interface LinkRow extends LinksRow {
     /** The environments of its ends' systems (D-34); they differ where a link crosses environments. */
     readonly sourceEnvironment: EnvironmentKind;
     readonly targetEnvironment: EnvironmentKind;
+    /** The parts of its ends (D-67): "ERP / Finance", "CRM / (core)". */
+    readonly sourcePart: string;
+    readonly targetPart: string;
 }
 
 /** A system with its patch windows (D-32) and its ways in (D-31). */
@@ -163,6 +168,7 @@ export type SystemListRow = SystemRow & { readonly windows: SystemWindows; reado
 /** The lists. */
 export interface Lists {
     readonly systems: ListDefinition<SystemListRow>;
+    readonly subsystems: ListDefinition<SubsystemRow>;
     readonly components: ListDefinition<ComponentRow>;
     readonly majors: ListDefinition<MajorRow>;
     readonly stores: ListDefinition<RemoteStoreRow>;
@@ -178,6 +184,7 @@ export interface Lists {
     readonly haGroups: ListDefinition<HaGroupRow>;
     readonly deviceConnections: ListDefinition<DeviceConnectionsRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
+    readonly wireless: ListDefinition<WirelessRow>;
     readonly identityProviders: ListDefinition<IdentityProviderRow>;
     readonly teams: ListDefinition<TeamRow>;
     readonly people: ListDefinition<PersonRow>;
@@ -204,12 +211,18 @@ export function linkRows(s: Snapshot): LinkRow[] {
     const environment = (component: string): EnvironmentKind =>
         environmentOf.get(systemOf.get(component) ?? '') ?? 'Production';
     const crossings = linkCrossings(s);
+    const subsystems = subsystemNames(s);
+    const systemNames = new Map(s.systems.map((x) => [x.id, x.name]));
+    const part = (component: string): string =>
+        partLabel(systemNames.get(systemOf.get(component) ?? '') ?? '', subsystems.get(component) ?? '');
     return s.links.map((l) => ({
         ...l,
         sourceSystemId: systemOf.get(l.source) ?? '',
         crossing: crossings.get(l.id),
         sourceEnvironment: environment(l.source),
         targetEnvironment: environment(l.target),
+        sourcePart: part(l.source),
+        targetPart: part(l.target),
     }));
 }
 
@@ -652,6 +665,86 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // a component's subsystem (D-67): its page, or "(core)"
+    const subsystemColumn: TableColumn<ComponentRow> = {
+        key: 'subsystem',
+        header: t('col.subsystem'),
+        text: (r) => r.subsystem || core,
+        // the core after the named parts of its system
+        sortBy: (r) => `${r.system}/${r.subsystem || '\uffff'}/${r.name}`,
+        href: (r) => (r.subsystemId ? `#/subsystems/${r.subsystemId}` : undefined),
+    };
+    // the Subsystems list (D-66): each with its system, team and the strictest needs of its components (D-68)
+    const subsystems: ListDefinition<SubsystemRow> = {
+        key: 'subsystems',
+        title: t('list.subsystems'),
+        read: 'subsystems',
+        systemsOf: (r) => [r.systemId],
+        rows: (s) => subsystemRows(s, componentRows(s)),
+        sort: 'system',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'system',
+                header: t('col.system'),
+                text: (r) => r.system,
+                sortBy: (r) => `${r.system}/${r.name}`,
+                href: (r) => `#/systems/${r.systemId}`,
+            },
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/subsystems/${r.id}`,
+            },
+            ownerColumn<SubsystemRow>(),
+            {
+                key: 'components',
+                header: t('col.components'),
+                text: (r) => String(r.components),
+                sortBy: (r) => r.components,
+                sortFirst: 'descending',
+            },
+            needColumn<SubsystemRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
+            needColumn<SubsystemRow>('integrity', t('col.integrity'), (r) => r.integrity),
+            needColumn<SubsystemRow>('availability', t('col.availability'), (r) => r.availability),
+            objectiveColumn<SubsystemRow>('rto', t('col.rto'), (r) => r.rto),
+            objectiveColumn<SubsystemRow>('rpo', t('col.rpo'), (r) => r.rpo),
+            {
+                key: 'data',
+                header: t('col.data'),
+                text: (r) => list(r.data.map(category)),
+                sortBy: (r) => r.data.length,
+                sortFirst: 'descending',
+                wrap: true,
+            },
+            { key: 'description', header: t('col.description'), text: (r) => r.description, wrap: true },
+            {
+                key: 'state',
+                header: t('field.Subsystem.state'),
+                text: (r) => t(`state.Subsystem.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'system', label: t('col.system'), values: (r) => [r.system] },
+            ownerFilter<SubsystemRow>(),
+            ...(['confidentiality', 'integrity', 'availability'] as const).map((d) =>
+                needFilter<SubsystemRow>(d, t(`col.${d}`), (r) => r[d]),
+            ),
+            objectiveFilter<SubsystemRow>('rto', t('col.rto'), (r) => r.rto),
+            categoryFilter<SubsystemRow>((r) => r.data),
+            {
+                key: 'state',
+                label: t('field.Subsystem.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Subsystem.${v}`),
+            },
+        ],
+    };
+
     const components: ListDefinition<ComponentRow> = {
         key: 'components',
         title: t('list.components'),
@@ -688,6 +781,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortBy: (r) => r.name,
                 href: (r) => `#/components/${r.id}`,
             },
+            subsystemColumn,
             { key: 'kind', header: t('col.kind'), text: (r) => kind(r.kind), sortBy: (r) => kind(r.kind) },
             environmentColumn<ComponentRow>((r) => r.environment),
             // the data it holds (D-35), with the systems it comes from when they are not only its own
@@ -752,6 +846,8 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
         filters: [
             { key: 'system', label: t('col.system'), values: (r) => [r.system] },
+            // "ERP / Finance", "ERP / (core)": a subsystem's name alone repeats across systems (D-67)
+            { key: 'subsystem', label: t('col.subsystem'), values: (r) => [partLabel(r.system, r.subsystem)] },
             environmentFilter<ComponentRow>((r) => [r.environment]),
             categoryFilter<ComponentRow>((r) => r.data.map((d) => d.category)),
             {
@@ -988,6 +1084,12 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 textOf: (v) => t(`crossing.${v}`),
             },
             { key: 'targetSystem', label: t('col.targetSystem'), values: (r) => [r.targetSystem ?? ''] },
+            // either end in the subsystem (D-67): what a part needs and what needs it
+            {
+                key: 'subsystem',
+                label: t('col.subsystem'),
+                values: (r) => sortedUnique([r.sourcePart, r.targetPart]),
+            },
             environmentFilter<LinkRow>((r) => [r.sourceEnvironment, r.targetEnvironment]),
             {
                 key: 'acrossEnvironments',
@@ -1733,6 +1835,113 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // wireless networks (D-41): how an SSID signs its clients in, where they drop in, and what they may reach with the
+    // highest need there; a shared password or an open network is a column and a filter, never a finding (D-22)
+    const accessText = (v: string): string => t(`access.${v}`);
+    const wireless: ListDefinition<WirelessRow> = {
+        key: 'wireless',
+        title: t('list.wireless'),
+        read: 'wirelessNetworks',
+        systemsOf: (r) => r.systemIds,
+        rows: wirelessRows,
+        sort: 'ssid',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'ssid',
+                header: t('col.ssid'),
+                text: (r) => r.ssid,
+                sortBy: (r) => r.ssid,
+                href: (r) => `#/wireless/${r.id}`,
+            },
+            {
+                key: 'purpose',
+                header: t('col.purpose'),
+                text: (r) => t(`enum.WirelessPurpose.${r.purpose}`),
+                sortBy: (r) => r.purpose,
+            },
+            {
+                key: 'security',
+                header: t('col.security'),
+                text: (r) => t(`enum.WirelessSecurity.${r.security}`),
+                sortBy: (r) => r.security,
+            },
+            {
+                key: 'access',
+                header: t('col.access'),
+                text: (r) => accessText(r.access),
+                sortBy: (r) => r.access,
+                tone: (r) => (r.access === 'enterprise' ? undefined : 'warn'),
+            },
+            {
+                key: 'identityProvider',
+                header: t('col.signsInWith'),
+                text: (r) => r.identityProvider,
+                sortBy: (r) => r.identityProvider,
+                href: (r) => (r.identityProviderId ? `#/identity-providers/${r.identityProviderId}` : undefined),
+            },
+            { key: 'segment', header: t('col.dropsInto'), text: (r) => r.segment, sortBy: (r) => r.segment },
+            { key: 'trust', header: t('col.trust'), text: (r) => trust(r.trust), sortBy: (r) => trustRank(r.trust) },
+            { key: 'sites', header: t('col.broadcastAt'), text: (r) => list(r.sites), wrap: true },
+            { key: 'controller', header: t('col.controller'), text: (r) => r.controller, sortBy: (r) => r.controller },
+            {
+                key: 'reaches',
+                header: t('col.mayReach'),
+                text: (r) => list([...r.reachesSegments, ...r.reachesSystems]),
+                wrap: true,
+            },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            {
+                key: 'highest',
+                header: t('col.highestNeed'),
+                text: (r) => (r.highest ? need(r.highest) : ''),
+                sortBy: (r) => (r.highest ? needRank[r.highest] : 0),
+                sortFirst: 'descending',
+            },
+            { key: 'veryHigh', header: t('col.veryHigh'), text: (r) => list(r.veryHigh), wrap: true },
+            ownerColumn(),
+            {
+                key: 'state',
+                header: t('field.WirelessNetwork.state'),
+                text: (r) => t(`state.WirelessNetwork.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            ownerFilter(),
+            {
+                key: 'purpose',
+                label: t('col.purpose'),
+                values: (r) => [r.purpose],
+                textOf: (v) => t(`enum.WirelessPurpose.${v}`),
+            },
+            // the model's tab "WPA2 shared password" fixes this filter (a tab keeps the rows by the filter of its key)
+            {
+                key: 'security',
+                label: t('col.security'),
+                values: (r) => [r.security],
+                textOf: (v) => t(`enum.WirelessSecurity.${v}`),
+            },
+            { key: 'access', label: t('col.access'), values: (r) => [r.access], textOf: accessText },
+            { key: 'trust', label: t('col.trust'), values: (r) => [r.trust], textOf: trust },
+            { key: 'sites', label: t('col.broadcastAt'), values: (r) => r.sites },
+            {
+                key: 'highest',
+                label: t('col.highestNeed'),
+                values: (r) => (r.highest ? [r.highest] : []),
+                textOf: need,
+            },
+            { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            {
+                key: 'state',
+                label: t('field.WirelessNetwork.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.WirelessNetwork.${v}`),
+            },
+        ],
+    };
+
     // exposed interfaces (D-27): what the internet and partners can reach, where it sits and what it holds
     const exposure = (v: string): string => t(`enum.Exposure.${v}`);
     const exposed: ListDefinition<ExposedRow> = {
@@ -1977,6 +2186,8 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortBy: (r) => r.how,
                 tone: (r) => (r.how === 'down' ? 'warn' : undefined),
             },
+            // the subsystems hit: "Finance, HR" of the ERP (D-67)
+            { key: 'subsystems', header: t('col.subsystems'), text: (r) => list(r.subsystems), wrap: true },
             { key: 'through', header: t('col.through'), text: (r) => list(r.through), wrap: true },
             ownerColumn(),
             objectiveColumn<ImpactRow>('rto', t('col.rto'), (r) => r.rto),
@@ -2790,6 +3001,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
 
     return {
         systems,
+        subsystems,
         components,
         majors,
         stores,
@@ -2805,6 +3017,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         haGroups,
         deviceConnections,
         clientNetworks,
+        wireless,
         identityProviders,
         teams,
         people,

@@ -40,6 +40,12 @@ public partial class Component
     public sealed record HostAssigned(Option<Id<Host>> Host) : Event;
     private void On(HostAssigned e) => Host = e.Host;
 
+    public sealed record DecommissionPlanned(Option<DateOnly> DecommissionOn) : Event;
+    private void On(DecommissionPlanned e) => DecommissionOn = e.DecommissionOn;
+
+    public sealed record SubsystemAssigned(Option<Id<Subsystem>> Subsystem) : Event;
+    private void On(SubsystemAssigned e) => Subsystem = e.Subsystem;
+
     public sealed record Assessed(Option<ProtectionNeed> Confidentiality, Option<ProtectionNeed> Integrity, Option<ProtectionNeed> Availability, Option<AssessmentReason> AssessmentReason) : Event;
     private void On(Assessed e)
     {

@@ -39,8 +39,8 @@ test('bulk: one command for every selected row, with what changed and what was r
     await bulk.getByLabel('Host').selectOption({ label: 'dev-fra1-01' });
     await bulk.getByRole('button', { name: 'Apply to 3' }).click();
     await expect(bulk.getByRole('status')).toHaveText('3 changed, 0 refused.');
-    // the list reloads after the summary: wait for the new hosts (allTextContents doesn't wait)
-    await expect(rows(page).locator('td:nth-child(7) a')).toHaveText(['dev-fra1-01', 'dev-fra1-01', 'dev-fra1-01']);
+    // the list reloads after the summary: wait for the new host in every row (allTextContents doesn't wait)
+    await expect(rows(page)).toHaveText([/dev-fra1-01/, /dev-fra1-01/, /dev-fra1-01/]);
     // back to the seed's
     await bulk.getByLabel('Host').selectOption({ label: 'test-fra1-01' });
     await bulk.getByRole('button', { name: 'Apply to 3' }).click();

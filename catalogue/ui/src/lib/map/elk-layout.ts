@@ -3,13 +3,15 @@
 // in Chromium on nested systems (docs/adr/005-one-app.md §3, step M4). Pure: the engine is passed in (a worker in the app,
 // elk.bundled in the tests).
 import type { ElkEdgeSection, ElkExtendedEdge, ElkNode, ElkPoint } from 'elkjs/lib/elk-api';
-import type { CanvasGraph } from './canvas';
+import type { CanvasBox, CanvasGraph } from './canvas';
 
 export const COMPONENT_W = 180;
 export const COMPONENT_H = 52;
 export const SYSTEM_HEADER = 44;
 export const COLLAPSED_W = 200;
 export const COLLAPSED_H = 76;
+/** A subsystem's header inside its system (D-69): its name above its boxes. */
+export const GROUP_HEADER = 30;
 /** A port's row in a component's box: the ports start below the name and kind (the system context, V2). */
 export const PORT_TOP = 52;
 export const PORT_ROW = 18;
@@ -46,6 +48,30 @@ export interface CanvasApi {
     fit(): void;
     zoom(factor: number): void;
     svg(): SVGSVGElement | undefined;
+}
+
+// a box: its ports fixed on its left edge, in the order it lists them (Atlas: FIXED_POS)
+function boxNode(c: CanvasBox): ElkNode {
+    return c.ports
+        ? {
+              id: c.id,
+              width: COMPONENT_W,
+              height: Math.max(COMPONENT_H, PORT_TOP + c.ports.length * PORT_ROW + 4),
+              layoutOptions: { 'elk.portConstraints': 'FIXED_POS' },
+              ports: c.ports.map((p, i) => ({
+                  id: portId(p.id),
+                  x: -PORT_SIZE / 2,
+                  y: PORT_TOP + i * PORT_ROW + (PORT_ROW - PORT_SIZE) / 2,
+                  width: PORT_SIZE,
+                  height: PORT_SIZE,
+                  // half inside the box: ELK puts a west port's right edge on the border, a negative offset moves it in
+                  layoutOptions: {
+                      'elk.port.side': 'WEST',
+                      'elk.port.borderOffset': String(-PORT_SIZE / 2),
+                  },
+              })),
+          }
+        : { id: c.id, width: COMPONENT_W, height: COMPONENT_H };
 }
 
 /** The graph ELK lays out. */
@@ -85,29 +111,20 @@ export function toElk(graph: CanvasGraph): ElkNode {
                           'elk.nodeSize.minimum': `(${String(COLLAPSED_W)}, ${String(COLLAPSED_H)})`,
                           'elk.nodeSize.constraints': 'MINIMUM_SIZE',
                       },
-                      children: x.components.map((c) =>
-                          c.ports
-                              ? {
-                                    id: c.id,
-                                    width: COMPONENT_W,
-                                    height: Math.max(COMPONENT_H, PORT_TOP + c.ports.length * PORT_ROW + 4),
-                                    // fixed on the left edge, in the order the box lists them (Atlas: FIXED_POS)
-                                    layoutOptions: { 'elk.portConstraints': 'FIXED_POS' },
-                                    ports: c.ports.map((p, i) => ({
-                                        id: portId(p.id),
-                                        x: -PORT_SIZE / 2,
-                                        y: PORT_TOP + i * PORT_ROW + (PORT_ROW - PORT_SIZE) / 2,
-                                        width: PORT_SIZE,
-                                        height: PORT_SIZE,
-                                        // half inside the box: ELK puts a west port's right edge on the border, a negative offset moves it in
-                                        layoutOptions: {
-                                            'elk.port.side': 'WEST',
-                                            'elk.port.borderOffset': String(-PORT_SIZE / 2),
-                                        },
-                                    })),
-                                }
-                              : { id: c.id, width: COMPONENT_W, height: COMPONENT_H },
-                      ),
+                      // a split system's subsystems and core, each a container of its own or one box (D-69)
+                      children: x.groups
+                          ? x.groups.map((g) =>
+                                g.collapsed
+                                    ? { id: g.id, width: COLLAPSED_W, height: COLLAPSED_H }
+                                    : {
+                                          id: g.id,
+                                          layoutOptions: {
+                                              'elk.padding': `[top=${String(GROUP_HEADER)},left=10,bottom=10,right=10]`,
+                                          },
+                                          children: g.components.map(boxNode),
+                                      },
+                            )
+                          : x.components.map(boxNode),
                   },
         ),
         edges: graph.arrows.map((a) => ({

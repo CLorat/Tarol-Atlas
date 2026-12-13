@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
     import { endOf, type CanvasGraph, type Look } from './canvas';
-    import { COLLAPSED_H, portId, SYSTEM_HEADER, type Placed } from './elk-layout';
+    import { COLLAPSED_H, GROUP_HEADER, portId, SYSTEM_HEADER, type Placed } from './elk-layout';
 
     interface Props {
         graph: CanvasGraph;
@@ -253,6 +253,40 @@
                     </g>
                 {/if}
             {/each}
+            <!-- a split system's subsystems and core (D-69): a frame with its name, or one box "Finance +3" -->
+            {#each graph.systems as x (x.id)}
+                {#each x.groups ?? [] as g (g.id)}
+                    {@const b = placed.boxes.get(g.id)}
+                    {#if b}
+                        <g
+                            class="group"
+                            class:dim={dimmed(g.id)}
+                            class:selected={selected === g.id}
+                            class:collapsed={g.collapsed}
+                            role="button"
+                            tabindex="0"
+                            aria-pressed={selected === g.id}
+                            aria-label="{x.name} / {g.name}"
+                            data-id={g.id}
+                            onclick={choose(g.id)}
+                            onkeydown={press(g.id)}
+                        >
+                            <rect class="frame" x={b.x} y={b.y} width={b.w} height={b.h} rx="6" />
+                            <text class="title" x={b.x + 10} y={b.y + (g.collapsed ? 24 : GROUP_HEADER - 10)}>
+                                {fit1(g.name, Math.floor(b.w / 8.5))}
+                            </text>
+                            {#if g.collapsed}
+                                <text class="sub" x={b.x + 10} y={b.y + 44}>
+                                    {fit1(look.containerSub(g.id), Math.floor((b.w - 20) / 6.8))}
+                                </text>
+                                <text class="more" x={b.x + b.w - 14} y={b.y + COLLAPSED_H - 14} text-anchor="end">
+                                    +{g.total}
+                                </text>
+                            {/if}
+                        </g>
+                    {/if}
+                {/each}
+            {/each}
             {#each graph.arrows as a (a.id)}
                 {@const d = placed.paths.get(a.id)}
                 {#if d}
@@ -366,12 +400,26 @@
         stroke: var(--t-color-border-strong);
         stroke-width: 1;
     }
+    /* a subsystem inside its system (D-69): a lighter, dashed frame; collapsed, a box like a collapsed system */
+    .group .frame {
+        fill: var(--t-color-bg-subtle);
+        stroke-dasharray: 4 3;
+    }
+    .group.collapsed .frame {
+        fill: var(--t-color-bg-muted);
+        stroke-dasharray: none;
+    }
+    .group .title {
+        font-size: 13px;
+    }
     .system,
+    .group,
     .component {
         cursor: pointer;
         outline: none;
     }
     .system:focus-visible .frame,
+    .group:focus-visible .frame,
     .component:focus-visible .box,
     .selected > .frame,
     .selected > .box {

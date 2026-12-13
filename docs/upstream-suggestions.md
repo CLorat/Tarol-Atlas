@@ -285,18 +285,33 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     team, in list cells, on detail pages and in the map's selection: a native `popover` with the team's contact, on-call
     and members, placed below the button by hand on `toggle` (`TeamCard.svelte`). Suggestion: a `Popover` (trigger, anchored
     placement, light dismiss, focus return) in tarol-design, and a cell or value slot for it in ListScreen and ScreenDetail.
-35. **ListScreen has no row selection or bulk command.** The catalogue's bulk edit (catalogue D-53) adds a "Select rows"
+35. **A tab over `rows` with no filter of its key does nothing, silently.** ListScreen keeps a tab's rows through the filter
+    of the same key [verified, 0.1.0-preview.25, `list-rows.js` `tabRows`]; the Wireless list's tab "WPA2 shared password"
+    (`security = Wpa2Personal`) showed every SSID until the list got a `security` filter (catalogue D-41). Suggestion: a
+    dev-mode warning for a tab key no filter has, or a tab compares the row's field of that name when no filter does.
+
+35. **No timeline.** The roadmap (catalogue D-54, ADR-006 E-7) wants quarters across with dated entries; tarol-components
+    has `Calendar` (days, weeks, a month) but nothing over quarters or years. The catalogue draws its own
+    (`RoadmapTimeline.svelte`, domain UI as the map, ADR-005 O-7) over the rows its Roadmap list shows (`LandscapeList`'s
+    `above`, with `listRows`). Suggestion: a `Timeline` of dated entries over periods (quarters, months), with "earlier" and
+    "later" buckets, a marked current period and the same tone as `Calendar`'s entries.
+36. **No word from ScreenActions after a change.** E-8 wants the step that usually follows right after a system goes into
+    sunset ("3 systems still depend on it. Add a retirement date?"). `CommandForm` has `onsuccess`, `ScreenActions` passes
+    none on, so the catalogue derives the suggestion from the system's state on its page (`lifecycle.ts`) and opens the form
+    with `start(…)`. That works, but a notice right after the change (and `start` chained from it) needs
+    `ScreenActions`' `onsuccess(request, created)`. Suggestion: pass it on.
+37. **ListScreen has no row selection or bulk command.** The catalogue's bulk edit (catalogue D-53) adds a "Select rows"
     mode, a checkbox in each row's first cell, "Select all shown" (over `listRows`, suggestion 25) and a bar that runs one
     command per selected row and sums up what changed and what was refused (`LandscapeList.svelte`, `BulkEdit.svelte`,
     `bulk.ts`). Suggestion: `selectable` on ListScreen (the selection as a bindable set of ids, the checkbox column with
     accessible names from the row's title) and a `bulk` action of a screen's command with one input, run per row with the
     model's checks, the outcomes summed up with the refusals' messages.
-36. **No edit of a cell or a detail's field in place.** A list cell or a generated detail's value can't open the command
+38. **No edit of a cell or a detail's field in place.** A list cell or a generated detail's value can't open the command
     that changes it. The catalogue puts a compact button after the value that opens `CommandForm` in a `Dialog`, with the
     row's id and current value (`from`) filled in (`RowFix.svelte`, catalogue D-52, D-53). Suggestion: in the screen model,
     `edit <field> by <Command>` on a list column or a view field; ListScreen and ScreenDetail then show the button and the
     form.
-37. **A closed Dialog's content counts in its cell's text.** The row's form lives in the cell, so the cell's text includes
+39. **A closed Dialog's content counts in its cell's text.** The row's form lives in the cell, so the cell's text includes
     the dialog's title even while it's closed, and a test reading a cell's text gets it too (the catalogue reads the cell's
     link). Suggestion: `Dialog` renders its content only while open, or the cell slot offers a place outside the cell for
     overlays.
@@ -368,3 +383,12 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     before (`AccountCreatedV1ToV2`) [verified]: a stored version 1 no longer reads. The catalogue's Account, ClientNetwork and
     the system's Planned lost theirs when the owner became a team (catalogue D-43); its store is in memory. Suggestion: keep
     every `upcast from n` and generate the chain (v1 → v2 → v3), and let the lock refuse dropping one.
+15. **A creation can't start a child aggregate in its commit.** A system should arrive with its default subsystem ("(core)",
+    ADR-006 E-34), so that every component can name one from the start. `PlanSystem` creates one aggregate; a reaction to
+    `SoftwareSystem.Planned` runs after the commit through an outbox worker, so a component added right after planning would
+    find none, and a seed run before the host's workers start would have to drive the outbox itself. The catalogue made the
+    subsystem optional instead, the core being "no subsystem" (D-67). Suggestion: `emits Subsystem.Added { system <- this … }`
+    on a creating command, a second stream written in the same commit, or a reaction that runs in the commit (`reactsTo …
+    inline`). Also, a test that names the target as an input (`given AssignComponentSubsystem { component <- batch … }` instead
+    of `on batch`) passes `tarol check` and stops `tarol generate` with a stack trace (`… has no input component`) [verified,
+    0.1.0-preview.25]; a diagnostic at the test line would say so (as 12).

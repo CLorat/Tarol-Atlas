@@ -13,6 +13,12 @@ public static class SoftwareSystemErrors
     /// <summary>Another system has this name.</summary>
     public const string NameTaken = "SoftwareSystem.NameTaken";
 
+    /// <summary>The dates follow the lifecycle: go-live, then sunset, then retirement.</summary>
+    public const string DatesOutOfOrder = "SoftwareSystem.DatesOutOfOrder";
+
+    /// <summary>A step is recorded on the day it happened, not ahead.</summary>
+    public const string DateInFuture = "SoftwareSystem.DateInFuture";
+
     /// <summary>The system already links to this address.</summary>
     public const string DocumentationLinkExists = "SoftwareSystem.DocumentationLinkExists";
 }

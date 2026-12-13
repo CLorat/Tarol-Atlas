@@ -1,4 +1,5 @@
 // Builders for the unit tests' snapshots (test-only; nothing in the app imports it).
+import type { Snapshot } from './landscape';
 import type {
     AccountsRow,
     CertificatesRow,
@@ -20,9 +21,11 @@ import type {
     SiteConnectionsRow,
     SitesRow,
     SoftwareSystemId,
+    SubsystemsRow,
     SystemsRow,
     VendorId,
     VendorsRow,
+    WirelessNetworksRow,
     TeamsRow,
 } from './api';
 
@@ -47,10 +50,14 @@ export const component = (
     assessmentReason: null,
     vendor: null,
     host: null,
+    decommissionOn: null,
+    subsystem: null,
     state,
-    // the condition columns the rollups of the Systems, Vendors and Hosts lists count by (generated, Tarol-Language D-50), and
-    // the ones RetireSystem's and DecommissionHost's guards count by (D-58)
+    // the condition columns the rollups of the Systems, Vendors, Hosts and Subsystems lists count by (generated, Tarol-Language
+    // D-50), and the ones RetireSystem's, DecommissionHost's and RetireSubsystem's guards count by (D-58)
     systemsComponentsWhere: state === 'Active',
+    subsystemsComponentsWhere: state === 'Active',
+    retireSubsystemNoActiveComponentsWhere: state === 'Active',
     vendorsMakesComponentsWhere: state === 'Active',
     hostsComponentsWhere: state === 'Active',
     retireSystemComponentsDecommissionedWhere: state === 'Active',
@@ -105,6 +112,11 @@ export const system = (
     id,
     name,
     team: null,
+    goLiveOn: null,
+    sunsetOn: null,
+    retireOn: null,
+    liveSince: null,
+    sunsetSince: null,
     environment: 'Production',
     dataClassification: null,
     dataCategories: [],
@@ -124,6 +136,25 @@ export const system = (
     vendorsSupportsWhere: state !== 'Retired',
     ...more,
 });
+/** A subsystem of a system (D-66); its team's name rides along as the list's copy. */
+export const subsystem = (
+    id: string,
+    system: string,
+    name: string,
+    state: SubsystemsRow['state'] = 'Active',
+    more: Partial<SubsystemsRow> = {},
+): SubsystemsRow => ({
+    id,
+    name,
+    system,
+    team: null,
+    description: null,
+    state,
+    systemsSubsystemsWhere: state === 'Active',
+    ...more,
+});
+/** The component placed in a subsystem (D-67). */
+export const inPart = (c: ComponentsRow, part: string): ComponentsRow => ({ ...c, subsystem: part });
 export const account = (
     id: string,
     system: string | null,
@@ -190,6 +221,7 @@ export const host = (
     site: null,
     segment: null,
     patchWindow: null,
+    decommissionOn: null,
     connectedTo: null,
     state,
     // the condition columns the Sites and Segments lists' rollups and CloseSite's and RetireSegment's guards count by
@@ -323,6 +355,35 @@ export const maintenanceWindow = (id: string, more: Partial<MaintenanceWindowsRo
     state: 'Active',
     ...more,
 });
+/** A snapshot with no rows; a test spreads it and sets the lists it needs. */
+export const emptySnapshot: Snapshot = {
+    systems: [],
+    components: [],
+    frameworks: [],
+    interfaces: [],
+    links: [],
+    accounts: [],
+    certificates: [],
+    vendors: [],
+    hosts: [],
+    sites: [],
+    siteConnections: [],
+    segments: [],
+    clientNetworks: [],
+    identityProviders: [],
+    signIns: [],
+    maintenanceWindows: [],
+    regimes: [],
+    retentions: [],
+    networkDevices: [],
+    deviceConnections: [],
+    wirelessNetworks: [],
+    haGroups: [],
+    subsystems: [],
+    teams: [],
+    people: [],
+};
+
 /** A network device (D-38) of a kind. */
 export const device = (
     id: string,
@@ -363,20 +424,6 @@ export const haGroup = (
     state: 'Active',
     ...more,
 });
-/** A team with no members (D-42). */
-export const team = (id: string, name: string = id, more: Partial<TeamsRow> = {}): TeamsRow => ({
-    id,
-    name,
-    mail: null,
-    chat: null,
-    phone: null,
-    onCall: null,
-    onCallSchedule: null,
-    members: [],
-    state: 'Active',
-    ...more,
-});
-
 /** A connection from `device` to `peer` (D-40). */
 export const deviceConnection = (
     device: string,
@@ -391,6 +438,45 @@ export const deviceConnection = (
     speed: null,
     redundant: false,
     ports: null,
+    state: 'Active',
+    ...more,
+});
+
+/** A wireless network (D-41): its SSID is its id. */
+export const wireless = (
+    id: string,
+    security: WirelessNetworksRow['security'],
+    segment: string,
+    reaches: { segments?: string[]; systems?: string[] } = {},
+    more: Partial<WirelessNetworksRow> = {},
+): WirelessNetworksRow => ({
+    id,
+    ssid: id,
+    purpose: 'Corporate',
+    security,
+    identityProvider: null,
+    segment,
+    trust: 'Internal',
+    sites: [],
+    controller: null,
+    cloudController: null,
+    reachesSegments: reaches.segments ?? [],
+    reachesSystems: reaches.systems ?? [],
+    team: null,
+    state: 'Active',
+    ...more,
+});
+
+/** A team with no members (D-42). */
+export const team = (id: string, name: string = id, more: Partial<TeamsRow> = {}): TeamsRow => ({
+    id,
+    name,
+    mail: null,
+    chat: null,
+    phone: null,
+    onCall: null,
+    onCallSchedule: null,
+    members: [],
     state: 'Active',
     ...more,
 });

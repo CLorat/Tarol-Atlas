@@ -1,9 +1,9 @@
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { describe, expect, it } from 'vitest';
-import { component, link, system } from '../fixture';
+import { component, inPart, link, subsystem, system } from '../fixture';
 import type { Snapshot } from '../landscape';
 import { layOut, LARGE_ARROWS, toElk } from './elk-layout';
-import { emptyView, landscapeGraph, neighbourhood, type MapView } from './landscape-graph';
+import { coreGroup, emptyView, landscapeGraph, neighbourhood, type MapView } from './landscape-graph';
 
 // shop: web -> api -> db, api -> core (erp); erp: core -> files; old: retired, nothing active
 const snapshot: Snapshot = {
@@ -40,7 +40,9 @@ const snapshot: Snapshot = {
     regimes: [],
     networkDevices: [],
     deviceConnections: [],
+    wirelessNetworks: [],
     haGroups: [],
+    subsystems: [],
     retentions: [],
     segments: [],
     hosts: [],
@@ -127,5 +129,66 @@ describe('its layout', () => {
             arrows: Array.from({ length: LARGE_ARROWS + 1 }, (_, i) => ({ ...g.arrows[0]!, id: `a${String(i)}` })),
         };
         expect(toElk(many).layoutOptions?.['elk.layered.nodePlacement.strategy']).toBe('BRANDES_KOEPF');
+    });
+});
+
+// the Webshop split (D-69): web and api in Checkout, db in the core; the ERP isn't split
+describe('subsystems on the map', () => {
+    const split: Snapshot = {
+        ...snapshot,
+        subsystems: [subsystem('checkout', 'shop', 'Checkout'), subsystem('empty', 'shop', 'Accounts')],
+        components: snapshot.components.map((c) => (c.id === 'web' || c.id === 'api' ? inPart(c, 'checkout') : c)),
+    };
+    const graph = (v: Partial<MapView> = {}) => landscapeGraph(split, view(v));
+    const parts = (v: Partial<MapView> = {}) =>
+        (graph(v).systems.find((x) => x.id === 'shop')?.groups ?? []).map(
+            (g) => `${g.name}:${g.collapsed ? `+${String(g.total)}` : g.components.map((c) => c.id).join(',')}`,
+        );
+
+    it("draws a split system's subsystems as boxes inside it, the core last, an empty subsystem left out", () => {
+        expect(parts()).toEqual(['Checkout:api,web', '(core):db']);
+        expect(graph().systems.find((x) => x.id === 'erp')?.groups).toBeUndefined();
+        // a link between two parts of one system is drawn: api (Checkout) reads and writes db (core)
+        expect(graph().arrows.map((a) => a.id)).toContain('api>db');
+    });
+
+    it('collapses a subsystem into one box: its arrows merge, the links inside it are not drawn', () => {
+        expect(parts({ collapsed: new Set(['checkout']) })).toEqual(['Checkout:+2', '(core):db']);
+        const arrows = graph({ collapsed: new Set(['checkout']) }).arrows.map((a) => a.id);
+        // web>api is inside Checkout; api>db and api>core leave it
+        expect(arrows).toEqual(['checkout>core', 'checkout>db', 'core>files']);
+        // the core collapses the same way
+        expect(parts({ collapsed: new Set([coreGroup('shop')]) })).toEqual(['Checkout:api,web', '(core):+1']);
+        // a collapsed system wins over its subsystems
+        expect(
+            graph({ collapsed: new Set(['shop', 'checkout']) }).systems.find((x) => x.id === 'shop')?.groups,
+        ).toBeUndefined();
+    });
+
+    it('isolates a subsystem and what is within n links of it', () => {
+        expect(parts({ isolate: { id: 'checkout', hops: 0 } })).toEqual(['Checkout:api,web']);
+        // one hop: what Checkout needs and what needs it, the core's db and the ERP's core
+        expect(graph({ isolate: { id: 'checkout', hops: 1 } }).systems.map((x) => x.name)).toEqual(['ERP', 'Webshop']);
+        expect(parts({ isolate: { id: 'checkout', hops: 1 } })).toEqual(['Checkout:api,web', '(core):db']);
+    });
+
+    it('lays a subsystem out as a container inside its system, a collapsed one as a box', async () => {
+        const elk = toElk(graph({ collapsed: new Set([coreGroup('shop')]) }));
+        const shop = elk.children?.find((n) => n.id === 'shop');
+        expect(shop?.children?.map((n) => n.id)).toEqual(['checkout', coreGroup('shop')]);
+        expect(shop?.children?.[0]?.children?.map((n) => n.id)).toEqual(['api', 'web']);
+        expect(shop?.children?.[1]?.children).toBeUndefined();
+        const placed = await layOut(graph(), new ELK());
+        const outer = placed.boxes.get('shop');
+        const inner = placed.boxes.get('checkout');
+        const box = placed.boxes.get('api');
+        // nested: the component inside its subsystem, the subsystem inside its system
+        expect(outer && inner && box).toBeTruthy();
+        if (outer && inner && box) {
+            expect(inner.x).toBeGreaterThanOrEqual(outer.x);
+            expect(inner.y + inner.h).toBeLessThanOrEqual(outer.y + outer.h);
+            expect(box.x).toBeGreaterThanOrEqual(inner.x);
+            expect(box.y + box.h).toBeLessThanOrEqual(inner.y + inner.h);
+        }
     });
 });
