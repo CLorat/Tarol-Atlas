@@ -67,7 +67,7 @@ export function systemContext(s: Snapshot, id: string): SystemContext {
     });
     const portsOf = (component: string, all: boolean): MapPort[] =>
         s.interfaces
-            .filter((i) => i.component === component && i.state === 'Active' && (all || reached.has(i.id)))
+            .filter((i) => i.offeredBy === component && i.state === 'Active' && (all || reached.has(i.id)))
             .sort((a, b) => byText(a.name, b.name))
             .map(port);
     const label = (c: string): string => {

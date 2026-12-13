@@ -202,7 +202,7 @@ export function openingRows(s: Snapshot): OpeningRow[] {
         if (!reached) continue;
         const gateway = segments.get(n.segment);
         for (const i of s.interfaces)
-            if (i.state === 'Active' && reached.has(i.component))
+            if (i.state === 'Active' && reached.has(i.offeredBy))
                 add(
                     {
                         key: `clients:${n.id}`,
@@ -213,10 +213,10 @@ export function openingRows(s: Snapshot): OpeningRow[] {
                         // its own network: every opening it needs passes the VPN gateway's firewall
                         segmentId: `clients:${n.id}`,
                     },
-                    endOf(i.component),
+                    endOf(i.offeredBy),
                     i,
                     `remote access: ${n.name}`,
-                    [components.get(i.component)?.system ?? ''],
+                    [components.get(i.offeredBy)?.system ?? ''],
                     n.name,
                     n.gatewayDevice ? [n.gatewayDevice] : [],
                     n.segment,

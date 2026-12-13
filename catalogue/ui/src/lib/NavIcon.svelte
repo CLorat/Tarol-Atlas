@@ -24,6 +24,8 @@
             'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11ZM9.5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
         SiteConnectionsScreen:
             'M3 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 6h5a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3',
+        // a device: a box with a small screen and a sensor's waves (D-62)
+        DevicesScreen: 'M5 9h10v11H5ZM7.5 12h5v3h-5ZM18 7a4 4 0 0 1 0 6M20.5 4.5a7.5 7.5 0 0 1 0 11',
         NetworkDevicesScreen: 'M3 7h18v6H3ZM7 10h.01M11 10h.01M15 10h2M6 13v4M18 13v4M4 17h16',
         SegmentsScreen: 'M3 4h7v7H3ZM14 4h7v7h-7ZM3 15h7v5H3ZM14 15h7v5h-7ZM10 7.5h4M6.5 11v4M17.5 11v4',
         ClientNetworksScreen: 'M4 5h16v10H4ZM9 19h6M12 15v4M9.5 10a2.5 2.5 0 1 1 5 0v0M8.5 10h7',

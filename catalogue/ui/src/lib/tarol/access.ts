@@ -15,6 +15,9 @@ export const access = {
   addComponent: {
     editor: "always"
   },
+  addDeviceInterface: {
+    editor: "always"
+  },
   addInterface: {
     editor: "always"
   },
@@ -48,7 +51,16 @@ export const access = {
   assignDevicePatchWindow: {
     editor: "always"
   },
+  assignDeviceSegment: {
+    editor: "always"
+  },
   assignDeviceSite: {
+    editor: "always"
+  },
+  assignDeviceSystem: {
+    editor: "always"
+  },
+  assignDeviceWindow: {
     editor: "always"
   },
   assignHostPatchWindow: {
@@ -81,6 +93,9 @@ export const access = {
     editor: "always"
   },
   changeDataRetention: {
+    editor: "always"
+  },
+  changeDevice: {
     editor: "always"
   },
   changeHaGroup: {
@@ -137,6 +152,18 @@ export const access = {
   clearDataRetention: {
     editor: "always"
   },
+  clearDevicePlace: {
+    editor: "always"
+  },
+  clearDeviceSegment: {
+    editor: "always"
+  },
+  clearDeviceSystem: {
+    editor: "always"
+  },
+  clearDeviceWindow: {
+    editor: "always"
+  },
   clearHostPatchWindow: {
     editor: "always"
   },
@@ -165,6 +192,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  countDevices: {
+    editor: "always"
+  },
   createAccount: {
     editor: "always"
   },
@@ -173,6 +203,9 @@ export const access = {
     editor: "always"
   },
   decommissionComponent: {
+    editor: "always"
+  },
+  decommissionDevice: {
     editor: "always"
   },
   decommissionHost: {
@@ -188,6 +221,14 @@ export const access = {
     editor: "always"
   },
   describeSystemData: {
+    editor: "always"
+  },
+  deviceDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  devices: {
+    viewer: "always",
     editor: "always"
   },
   disableAccount: {
@@ -293,6 +334,9 @@ export const access = {
   openSite: {
     editor: "always"
   },
+  placeDevice: {
+    editor: "always"
+  },
   planSystem: {
     editor: "always"
   },
@@ -308,6 +352,9 @@ export const access = {
     editor: "always"
   },
   registerCertificate: {
+    editor: "always"
+  },
+  registerDevice: {
     editor: "always"
   },
   registerFramework: {
@@ -347,6 +394,9 @@ export const access = {
     editor: "always"
   },
   renameComponent: {
+    editor: "always"
+  },
+  renameDevice: {
     editor: "always"
   },
   renameFramework: {
