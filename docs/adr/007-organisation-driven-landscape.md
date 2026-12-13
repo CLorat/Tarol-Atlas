@@ -1,8 +1,8 @@
 # ADR-007: An organisation-driven landscape: processes, assets and their owners
 
 * Status: **proposed** (2026-12-13). This is the design for the **second product cycle**, built step by step from an empty
-  `main`. Step 1 (skeleton: organisation, sites, teams, people) is built (#84), following the recommendations of Q-2, Q-20
-  and §3.3 until the owner answers ([decisions](../decisions.md) D-3 … D-5); business areas are typed core, supporting or
+  `main`. Steps 1 (skeleton: organisation, sites, teams, people, #84) and 2 (business areas, processes, issues, #85) are built, following the recommendations of Q-2, Q-20
+  and §3.3 until the owner answers ([decisions](../decisions.md) D-3 … D-5, D-9, D-10); business areas are typed core, supporting or
   management, following the owner's direction and the DQS whitepaper on process orientation in ISO/IEC 27001:2022 (D-6). Nothing is built until the owner answers Q-1 … Q-25 (§9). The first build steps (§10) can start once Q-1 … Q-4
   and Q-19 are answered.
 * Asked by the owner (2026-12-13): "I want to rethink what systems is and how to incorporate process and make this tool not
@@ -452,11 +452,11 @@ this cycle, with screenshots. Every check has a test that fails once on purpose 
 | Step | What | Usable result | Needs |
 |---|---|---|---|
 | 1 | **Skeleton**: the model context, the generator back, a Tarol-Net host and a Tarol-Svelte app shell (menu, sign-in for development), CI jobs for .NET, the web app and Playwright; **Organisation, Site, Team and Person** with contact cards | the organisation, its sites, its teams and people can be entered and found; every later item has an owner to name (built, #84) | Q-4, Q-20 |
-| 2 | **Business areas and context issues** (4.1): BusinessArea (core, supporting, owner team required), Issue (internal, external, effect, areas); the organisation page with areas and issues | O-1: the organisation and its context | Q-7, Q-22 |
+| 2 | **Business areas and context issues** (4.1): BusinessArea (core, supporting, owner team required), Issue (internal, external, effect, areas); the organisation page with areas and issues | O-1: the organisation and its context; built (#85) with one level of processes and the process landscape already (D-9, D-10) | Q-7, Q-22 |
 | 3 | **Interested parties and their requirements** (4.2): InterestedParty, PartyRequirement with source and reference | O-2: who asks what of us, and on what grounds | — |
 | 4 | **Scopes** (4.3): Scope per management system with areas, sites, exclusions with reasons, interfaces, issues and parties considered, version and approval; the printable scope statement | O-3: "what does our ISMS cover, and why not FRA?" | Q-19, Q-24 |
 | 5 | **Policies and roles** (5.2, 5.3): Policy with approval and review interval, Role with kind, responsibilities, holder and deputy; the first Due inbox (policies past review) and open questions (governance role without holder) | O-4, O-5: clauses 4 and 5 recorded, with what is due | Q-21, Q-23 |
-| 6 | **Processes**: two levels, owner team required, the area page's process tree, the landscape page (core / supporting); processes may join scopes | O-6 | Q-12, Q-25 |
+| 6 | **Processes, the rest**: step 2 built one level with owner, inputs, outputs, boundary, sites and the process landscape (D-9); this step adds sub-processes (Q-12) and lets processes join scopes | O-6 | Q-12, Q-25 |
 | 7 | **Applications and needs**: Application (core fields), operational roles (head count per site), Need with needed/helpful, quantity and site; the process page; "who owns each piece" | O-7, O-10 for roles and applications; O-11 if processes carry C/I/A | Q-1, Q-2, Q-5, Q-8, Q-9, Q-10 |
 | 8 | **Rooms**: Room with building, floor and purpose at a site; rooms as needed assets | O-14 | — |
 | 9 | **Physical assets and devices, fitted in**: fleets with counts by status, device groups, fitted in a physical asset or room, counts that don't match | O-13, O-15 | Q-3 |

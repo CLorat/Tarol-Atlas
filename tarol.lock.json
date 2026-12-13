@@ -1,5 +1,307 @@
 {
   "events": {
+    "Atlas/business_area.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "AreaKind",
+          "pii": false
+        },
+        {
+          "name": "head",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_area.established": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "BusinessAreaName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "AreaKind",
+          "pii": false
+        },
+        {
+          "name": "head",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_area.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_area.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "BusinessAreaName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_area.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/business_process.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "area",
+          "type": "BusinessArea",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ProcessName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "inputs",
+          "type": "ProcessInputs?",
+          "pii": false
+        },
+        {
+          "name": "outputs",
+          "type": "ProcessOutputs?",
+          "pii": false
+        },
+        {
+          "name": "boundary",
+          "type": "ProcessBoundary?",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_process.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "inputs",
+          "type": "ProcessInputs?",
+          "pii": false
+        },
+        {
+          "name": "outputs",
+          "type": "ProcessOutputs?",
+          "pii": false
+        },
+        {
+          "name": "boundary",
+          "type": "ProcessBoundary?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_process.moved": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "area",
+          "type": "BusinessArea",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_process.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_process.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ProcessName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_process.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/business_process.sites_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/issue.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "title",
+          "type": "IssueTitle",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "IssueKind",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "source",
+          "type": "IssueSource?",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/issue.closed": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/issue.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/issue.raised": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "IssueTitle",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "IssueKind",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "source",
+          "type": "IssueSource?",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        },
+        {
+          "name": "reviewOn",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/issue.reopened": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reviewOn",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/issue.reviewed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reviewOn",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/organisation.described": {
       "version": 1,
       "fields": [
@@ -288,6 +590,163 @@
     }
   },
   "lists": {
+    "Atlas/BusinessAreas": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "BusinessAreaName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "AreaKind",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "head",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "BusinessAreaState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "headName",
+          "type": "PersonName",
+          "pii": false,
+          "copied": "head.name from People"
+        },
+        {
+          "name": "processes",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count BusinessProcesses by area where state != Retired"
+        }
+      ]
+    },
+    "Atlas/BusinessProcesses": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ProcessName",
+          "pii": false
+        },
+        {
+          "name": "area",
+          "type": "BusinessArea",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "BusinessProcessState",
+          "pii": false
+        },
+        {
+          "name": "areaName",
+          "type": "BusinessAreaName",
+          "pii": false,
+          "copied": "area.name from BusinessAreas"
+        },
+        {
+          "name": "areaKind",
+          "type": "AreaKind",
+          "pii": false,
+          "copied": "area.kind from BusinessAreas"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "businessAreasProcessesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        },
+        {
+          "name": "retireBusinessAreaNoActiveProcessesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        }
+      ]
+    },
+    "Atlas/Issues": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "title",
+          "type": "IssueTitle",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "IssueKind",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "reviewOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "IssueState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        }
+      ]
+    },
     "Atlas/People": {
       "version": 1,
       "columns": [

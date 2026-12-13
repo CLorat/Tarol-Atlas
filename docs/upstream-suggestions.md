@@ -44,3 +44,12 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   to count them by state and kind.
 * **Suggestion:** a list's facet counts (`?facets=state,kind` → counts per value), so a start page needs no rows.
 * **Meanwhile:** one page of 200 rows each; enough for an organisation's sites, teams and contacts.
+
+### 48. A link to a list's tab
+
+* **Met in:** step 2 (the overview's "Value-creating processes" figure).
+* **What happens:** a screen's tabs (`tab "core" BusinessProcesses where …`) are chosen inside the list; the route
+  (`#/processes`) has no way to name one, so a link opens the first tab **[verified by reading]** (`ListScreen` keeps the tab
+  in its own state).
+* **Suggestion:** the tab in the route (`#/processes?tab=core`, or `/processes/core`), so a figure or a to-do can open it.
+* **Meanwhile:** the figure links to the list, whose tab the reader picks.
