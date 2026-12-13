@@ -243,13 +243,16 @@ view SystemDetails of SoftwareSystem {
   shows all
   title name
   related SignIns by system en "Sign-in" de "Anmeldung"
+  related Subsystems by system en "Subsystems" de "Teilsysteme"
 }
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
-/// Version 7: its team (D-43). Version 8: its planned and actual dates (D-54, D-55).
-list Systems of SoftwareSystem version 8 {
+/// Version 7: its team (D-43). Version 8: the number of its active subsystems (D-66). Version 9: its planned and actual dates
+/// (D-54, D-55).
+list Systems of SoftwareSystem version 9 {
   columns name sort default, team, team.name, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
-    count Components by system where state == Active as components en "Components" de "Komponenten"
+    count Components by system where state == Active as components en "Components" de "Komponenten",
+    count Subsystems by system where state == Active as subsystems en "Subsystems" de "Teilsysteme"
   filter team, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
 }

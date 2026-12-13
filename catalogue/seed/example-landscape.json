@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. A larger system is split into `subsystems` (D-66), and a component names its `subsystem`; one without is part of its system's core (D-67). Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "people": [
     {"name": "Anna Berg", "mail": "anna.berg@example.com", "phone": "+49 69 1234-511", "identity-provider": "AD corp", "login": "CORP\\aberg"},
     {"name": "Jonas Weber", "mail": "jonas.weber@example.com", "phone": "+49 69 1234-512"},
@@ -214,10 +214,16 @@
       "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders stop; an hour down costs a day's margin of the online shop." },
       "description": "The online shop: catalogue, basket, checkout.",
       "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
+      "subsystems": [
+        { "name": "Catalogue", "team": "Payments", "description": "Products, search and images." },
+        { "name": "Checkout", "team": "Payments", "description": "Basket, order and payment." },
+        { "name": "Accounts", "team": "Payments", "description": "Customer accounts and addresses." }
+      ],
       "components": [
-        { "name": "shop-web", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
-          "needs": [{ "target": "Webshop/shop-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
-        { "name": "shop-api", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "frameworks": [".NET 10"],
+        { "name": "shop-web", "subsystem": "Catalogue", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
+          "needs": [{ "target": "Webshop/shop-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" },
+                    { "target": "Webshop/shop-accounts", "interface": "https", "kind": "Calls", "purpose": "sign-in and addresses", "authentication": "UserDelegation" }] },
+        { "name": "shop-api", "subsystem": "Checkout", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "frameworks": [".NET 10"],
           "needs": [
             { "target": "Webshop/shop-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-shop-api" },
             { "target": "Webshop/shop-search", "interface": "https", "kind": "Calls", "authentication": "ApiAccount", "account": "shop-api" },
@@ -226,10 +232,12 @@
             { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Publishes", "purpose": "orders placed", "authentication": "ServiceAccount", "account": "svc-shop-api" },
             { "target": "CRM/crm-api", "interface": "https", "kind": "Calls", "purpose": "customer accounts", "authentication": "ApiAccount", "account": "svc-webshop" }
           ] },
-        { "name": "shop-search", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": ["Elasticsearch 8"] },
+        { "name": "shop-accounts", "subsystem": "Accounts", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "description": "Customer accounts and addresses.", "frameworks": [".NET 10"],
+          "needs": [{ "target": "Webshop/shop-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-shop-api" }] },
+        { "name": "shop-search", "subsystem": "Catalogue", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": ["Elasticsearch 8"] },
         { "name": "shop-db", "kind": "Database", "host": "db-fra1-01", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 16"] },
-        { "name": "shop-images", "kind": "Share", "host": "nas-fra1-01", "interfaces": [{ "name": "nfs", "protocol": "NFS", "port": 2049, "transport": "tcp" }], "description": "Product images, NFS." },
-        { "name": "payflow", "kind": "External", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "description": "PayFlow payment API (SaaS).", "vendor": "Payflow" }
+        { "name": "shop-images", "subsystem": "Catalogue", "kind": "Share", "host": "nas-fra1-01", "interfaces": [{ "name": "nfs", "protocol": "NFS", "port": 2049, "transport": "tcp" }], "description": "Product images, NFS." },
+        { "name": "payflow", "subsystem": "Checkout", "kind": "External", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "description": "PayFlow payment API (SaaS).", "vendor": "Payflow" }
       ]
     },
     {
@@ -244,15 +252,24 @@
       ],
       "recovery": { "rto": "4h", "rpo": "15min", "reason": "Invoices and postings can wait a morning; booked data must not be lost." },
       "vendor": "Nordwerk Software", "support-by": ["Rhein IT Services"],
+      "subsystems": [
+        { "name": "Finance", "team": "Payments", "description": "Ledger, invoicing and the invoice export." },
+        { "name": "Logistics", "team": "Platform", "description": "Stock and goods receipt." },
+        { "name": "HR", "team": "Platform", "description": "Payroll." }
+      ],
       "components": [
-        { "name": "erp-core", "kind": "Service", "host": "erp-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Partners" }], "frameworks": ["Java 17", "Spring Boot 3"],
+        { "name": "erp-core", "subsystem": "Finance", "kind": "Service", "host": "erp-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Partners" }], "frameworks": ["Java 17", "Spring Boot 3"],
           "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-core" },
                     { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Consumes", "purpose": "orders to invoice", "authentication": "ServiceAccount", "account": "svc-erp-core" }] },
-        { "name": "erp-batch", "kind": "Service", "host": "erp-fra1-01", "description": "Nightly invoicing and the invoice export.", "frameworks": ["Java 17"],
+        { "name": "erp-batch", "subsystem": "Finance", "kind": "Service", "host": "erp-fra1-01", "description": "Nightly invoicing and the invoice export.", "frameworks": ["Java 17"],
           "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-batch" },
                     { "target": "Document Archive/archive-share", "interface": "smb", "kind": "Mounts", "purpose": "invoice PDFs", "authentication": "ServiceAccount", "account": "svc-erp-batch" }] },
-        { "name": "erp-ui", "kind": "Webapp", "host": "erp-fra1-01", "frameworks": ["Angular 18"],
+        { "name": "erp-ui", "subsystem": "Finance", "kind": "Webapp", "host": "erp-fra1-01", "frameworks": ["Angular 18"],
           "needs": [{ "target": "ERP/erp-core", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
+        { "name": "erp-stock", "subsystem": "Logistics", "kind": "Service", "host": "erp-fra1-01", "description": "Stock and goods receipt.", "frameworks": ["Java 17", "Spring Boot 3"],
+          "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-core" }] },
+        { "name": "erp-payroll", "subsystem": "HR", "kind": "Service", "host": "erp-fra1-01", "description": "The monthly payroll run.", "frameworks": ["Java 17"],
+          "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-batch" }] },
         { "name": "erp-db", "kind": "Database", "host": "ora-fra1-01", "interfaces": [{ "name": "sql", "protocol": "Oracle Net", "port": 1521, "transport": "tcp" }], "description": "Shared: read by reporting too.", "frameworks": ["Oracle Database 19"] }
       ]
     },
@@ -266,13 +283,19 @@
       ],
       "recovery": { "rto": "1h", "rpo": "1h", "reason": "The call centre answers customers from it." },
       "vendor": "Kundenwerk", "support-by": ["Rhein IT Services"],
+      "subsystems": [
+        { "name": "Sales", "team": "CRM", "description": "Customers, offers and orders." },
+        { "name": "Service", "team": "CRM", "description": "The call centre's tickets and callbacks." }
+      ],
       "components": [
-        { "name": "crm-web", "decommission-on": "2027-08-31", "kind": "Webapp", "host": "win-fra1-01", "frameworks": [".NET 6"],
+        { "name": "crm-web", "decommission-on": "2027-08-31", "subsystem": "Sales", "kind": "Webapp", "host": "win-fra1-01", "frameworks": [".NET 6"],
           "needs": [{ "target": "CRM/crm-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" },
                     { "target": "Legacy Intranet/legacy-sso", "interface": "https", "kind": "Calls", "purpose": "staff login", "authentication": "UserDelegation" }] },
-        { "name": "crm-api", "decommission-on": "2027-08-31", "kind": "Service", "host": "win-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"],
+        { "name": "crm-api", "decommission-on": "2027-08-31", "subsystem": "Sales", "kind": "Service", "host": "win-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"],
           "needs": [{ "target": "CRM/crm-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-crm-api" }] },
-        { "name": "crm-db", "kind": "Database", "host": "sql-fra1-01", "interfaces": [{ "name": "sql", "protocol": "TDS", "port": 1433, "transport": "tcp" }], "frameworks": ["SQL Server 2019"] }
+        { "name": "crm-db", "kind": "Database", "host": "sql-fra1-01", "interfaces": [{ "name": "sql", "protocol": "TDS", "port": 1433, "transport": "tcp" }], "frameworks": ["SQL Server 2019"] },
+        { "name": "crm-service-desk", "subsystem": "Service", "kind": "Webapp", "host": "win-fra1-01", "description": "Tickets and callbacks of the call centre.", "frameworks": [".NET 6"],
+          "needs": [{ "target": "CRM/crm-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] }
       ]
     },
     {
@@ -305,11 +328,15 @@
         {"provider": "AD corp", "users": "Staff", "protocol": "LdapBind", "sso": false, "mfa": false, "provisioning": "DirectoryGroups", "description": "The broker's admin console, for the platform team."}
       ],
       "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders flow from the shop to the ERP and the warehouse through it." },
+      "subsystems": [
+        { "name": "Broker", "team": "Platform", "description": "The message broker and its exchanges." },
+        { "name": "Adapters", "team": "Platform", "description": "Services that connect systems to the broker." }
+      ],
       "components": [
-        { "name": "broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP" }], "frameworks": ["RabbitMQ 3"] },
-        { "name": "order-events", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP", "port": 5672, "transport": "tcp" }], "description": "Exchange order.events on the broker.",
+        { "name": "broker", "subsystem": "Broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP" }], "frameworks": ["RabbitMQ 3"] },
+        { "name": "order-events", "subsystem": "Broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP", "port": 5672, "transport": "tcp" }], "description": "Exchange order.events on the broker.",
           "needs": [{ "target": "Integration Platform/broker", "interface": "amqp", "kind": "Calls", "purpose": "hosted on" }] },
-        { "name": "integration-hub", "kind": "Service", "host": "int-fra1-01", "frameworks": ["Java 21", "Spring Boot 3"],
+        { "name": "integration-hub", "subsystem": "Adapters", "kind": "Service", "host": "int-fra1-01", "frameworks": ["Java 21", "Spring Boot 3"],
           "needs": [{ "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Publishes", "authentication": "ServiceAccount", "account": "svc-integration-hub" }] }
       ]
     },

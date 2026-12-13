@@ -15,6 +15,15 @@ screen SystemsScreen {
     SetSystemRecoveryObjectives, ChangeSystemEnvironment, DescribeSystemData
 }
 
+screen SubsystemsScreen {
+  route "/subsystems"
+  title en "Subsystems" de "Teilsysteme"
+  navigation group "Landscape"
+  shows Subsystems, SubsystemDetails
+  tab "active" Subsystems where state = Active en "Active" de "Aktiv"
+  actions AddSubsystem, RenameSubsystem, ChangeSubsystem, RetireSubsystem
+}
+
 screen ComponentsScreen {
   route "/components"
   title en "Components" de "Komponenten"
@@ -25,7 +34,7 @@ screen ComponentsScreen {
   // Reachable from the internet (D-27); the app's Exposed page adds partners and what each exposed interface sits in.
   tab "internet" Interfaces where exposure = Internet en "From the internet" de "Aus dem Internet"
   actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, AssessComponent, UseFramework, DropFramework,
-    SetComponentVendor, AssignComponentHost, ClearComponentHost, AddInterface, ChangeInterface, SetInterfaceExposure,
+    SetComponentVendor, AssignComponentHost, ClearComponentHost, AssignComponentSubsystem, ClearComponentSubsystem, AddInterface, ChangeInterface, SetInterfaceExposure,
     RemoveInterface,
     AddLink, ChangeLink, RemoveLink, PlanComponentDecommission, DecommissionComponent
 }

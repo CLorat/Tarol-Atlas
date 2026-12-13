@@ -53,6 +53,8 @@ export type SiteId = Id<'Site'>;
 export type SiteConnectionId = Id<'SiteConnection'>;
 /** The id of a SoftwareSystem (a UUID string). */
 export type SoftwareSystemId = Id<'SoftwareSystem'>;
+/** The id of a Subsystem (a UUID string). */
+export type SubsystemId = Id<'Subsystem'>;
 /** The id of a Team (a UUID string). */
 export type TeamId = Id<'Team'>;
 /** The id of a Vendor (a UUID string). */
@@ -203,6 +205,13 @@ export interface AddSiteConnection {
   description: Description | null;
 }
 
+export interface AddSubsystem {
+  system: IdOfSoftwareSystem;
+  team: IdOfTeam | null;
+  name: SubsystemName;
+  description: Description | null;
+}
+
 export interface AddWirelessNetwork {
   team: IdOfTeam | null;
   segment: IdOfSegment;
@@ -228,6 +237,10 @@ export type AssessmentReason = string;
 
 export interface AssignComponentHost {
   host: IdOfHost;
+}
+
+export interface AssignComponentSubsystem {
+  subsystem: IdOfSubsystem;
 }
 
 export interface AssignDeviceManagementSegment {
@@ -478,6 +491,11 @@ export interface ChangeSiteConnection {
   description: Description | null;
 }
 
+export interface ChangeSubsystem {
+  team: IdOfTeam | null;
+  description: Description | null;
+}
+
 export interface ChangeSystemEnvironment {
   environment: EnvironmentKind;
 }
@@ -523,6 +541,8 @@ export interface ClassifySystem {
 }
 
 export type ClearComponentHost = object;
+
+export type ClearComponentSubsystem = object;
 
 export interface ClearDataRetention {
   system: IdOfSoftwareSystem;
@@ -604,6 +624,7 @@ export interface ComponentDetails {
   vendor: IdOfVendor | null;
   host: IdOfHost | null;
   decommissionOn: string | null;
+  subsystem: IdOfSubsystem | null;
   state: ComponentState;
 }
 
@@ -617,6 +638,7 @@ export interface ComponentsRow {
   id: string;
   name: string;
   system: string;
+  subsystem: string | null;
   kind: ComponentKind;
   vendor: string | null;
   host: string | null;
@@ -629,12 +651,15 @@ export interface ComponentsRow {
   state: ComponentState;
   usesFrameworks: string[];
   hostsComponentsWhere: boolean;
+  subsystemsComponentsWhere: boolean;
   systemsComponentsWhere: boolean;
   vendorsMakesComponentsWhere: boolean;
   decommissionHostNoActiveComponentsWhere: boolean;
+  retireSubsystemNoActiveComponentsWhere: boolean;
   retireSystemComponentsDecommissionedWhere: boolean;
   systemName?: string;
   systemState?: SoftwareSystemState;
+  subsystemName?: string;
   hostName?: string;
 }
 
@@ -920,6 +945,8 @@ export type IdOfSegment = SegmentId;
 export type IdOfSite = SiteId;
 
 export type IdOfSoftwareSystem = SoftwareSystemId;
+
+export type IdOfSubsystem = SubsystemId;
 
 export type IdOfTeam = TeamId;
 
@@ -1402,6 +1429,10 @@ export interface RenameSiteConnection {
   name: SiteConnectionName;
 }
 
+export interface RenameSubsystem {
+  name: SubsystemName;
+}
+
 export interface RenameSystem {
   name: SystemName;
 }
@@ -1457,6 +1488,8 @@ export type RetireMaintenanceWindow = object;
 export type RetireRegime = object;
 
 export type RetireSegment = object;
+
+export type RetireSubsystem = object;
 
 export type RetireSystem = object;
 
@@ -1724,6 +1757,32 @@ export interface StartRetiringSystem {
   startedOn: string;
 }
 
+export interface SubsystemDetails {
+  id: string;
+  system: IdOfSoftwareSystem;
+  name: SubsystemName;
+  team: IdOfTeam | null;
+  description: Description | null;
+  state: SubsystemState;
+}
+
+export type SubsystemName = string;
+
+export type SubsystemState = "Active" | "Retired";
+
+export interface SubsystemsRow {
+  id: string;
+  name: string;
+  system: string;
+  team: string | null;
+  description: string | null;
+  state: SubsystemState;
+  systemsSubsystemsWhere: boolean;
+  systemName?: string;
+  teamName?: string;
+  components?: number;
+}
+
 export type SupportTerms = string;
 
 export interface SystemDetails {
@@ -1783,6 +1842,7 @@ export interface SystemsRow {
   teamName?: string;
   vendorName?: string;
   components?: number;
+  subsystems?: number;
 }
 
 export interface TeamDetails {
@@ -2023,6 +2083,12 @@ export type AddSiteConnectionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 /** The input of AddSiteConnection. */
 export type AddSiteConnectionInput = AddSiteConnection;
 
+/** The codes AddSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type AddSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict" | "Subsystem.NameTakenInSystem" | "Subsystem.SystemRetired" | "Team.NotFound";
+
+/** The input of AddSubsystem. */
+export type AddSubsystemInput = AddSubsystem;
+
 /** The codes AddWirelessNetwork answers with, as the backend declares them (x-tarol-errors). */
 export type AddWirelessNetworkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Segment.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "WirelessNetwork.EnterpriseNeedsIdentityProvider" | "WirelessNetwork.SegmentRetired" | "WirelessNetwork.SsidTaken";
 
@@ -2040,6 +2106,12 @@ export type AssignComponentHostCode = "Auth.Forbidden" | "Component.ComponentDec
 
 /** The input of AssignComponentHost. */
 export type AssignComponentHostInput = { readonly component: ComponentId } & AssignComponentHost;
+
+/** The codes AssignComponentSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type AssignComponentSubsystemCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Component.SubsystemNotActive" | "Component.SubsystemOfOtherSystem" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Subsystem.NotFound";
+
+/** The input of AssignComponentSubsystem. */
+export type AssignComponentSubsystemInput = { readonly component: ComponentId } & AssignComponentSubsystem;
 
 /** The codes AssignDeviceManagementSegment answers with, as the backend declares them (x-tarol-errors). */
 export type AssignDeviceManagementSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "NetworkDevice.SegmentRetired" | "Segment.NotFound" | "Stream.VersionConflict";
@@ -2219,6 +2291,12 @@ export type ChangeSiteConnectionCode = "Auth.Forbidden" | "Idempotency.Duplicate
 /** The input of ChangeSiteConnection. */
 export type ChangeSiteConnectionInput = { readonly siteConnection: SiteConnectionId } & ChangeSiteConnection;
 
+/** The codes ChangeSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Subsystem.NameTakenInSystem" | "Subsystem.NotFound" | "Subsystem.SubsystemRetired" | "Team.NotFound";
+
+/** The input of ChangeSubsystem. */
+export type ChangeSubsystemInput = { readonly subsystem: SubsystemId } & ChangeSubsystem;
+
 /** The codes ChangeSystemEnvironment answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSystemEnvironmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
@@ -2260,6 +2338,12 @@ export type ClearComponentHostCode = "Auth.Forbidden" | "Component.ComponentDeco
 
 /** The input of ClearComponentHost. */
 export type ClearComponentHostInput = { readonly component: ComponentId } & ClearComponentHost;
+
+/** The codes ClearComponentSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type ClearComponentSubsystemCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClearComponentSubsystem. */
+export type ClearComponentSubsystemInput = { readonly component: ComponentId } & ClearComponentSubsystem;
 
 /** The codes ClearDataRetention answers with, as the backend declares them (x-tarol-errors). */
 export type ClearDataRetentionCode = "Auth.Forbidden" | "DataRetention.NotFound" | "DataRetentionState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2341,6 +2425,10 @@ export type ComponentsQuery = {
   readonly system?: string | undefined;
   /** Equal to the row's system_name; absent: any */
   readonly systemName?: string | undefined;
+  /** Equal to the row's subsystem; absent: any */
+  readonly subsystem?: string | undefined;
+  /** Equal to the row's subsystem_name; absent: any */
+  readonly subsystemName?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Webapp" | "Service" | "Database" | "Share" | "Queue" | "External" | undefined;
   /** Equal to the row's vendor; absent: any */
@@ -3010,6 +3098,12 @@ export type RenameSiteConnectionCode = "Auth.Forbidden" | "Idempotency.Duplicate
 /** The input of RenameSiteConnection. */
 export type RenameSiteConnectionInput = { readonly siteConnection: SiteConnectionId } & RenameSiteConnection;
 
+/** The codes RenameSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type RenameSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Subsystem.NameTakenInSystem" | "Subsystem.NotFound" | "Subsystem.SubsystemRetired";
+
+/** The input of RenameSubsystem. */
+export type RenameSubsystemInput = { readonly subsystem: SubsystemId } & RenameSubsystem;
+
 /** The codes RenameSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RenameSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
@@ -3100,6 +3194,12 @@ export type RetireSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 
 /** The input of RetireSegment. */
 export type RetireSegmentInput = { readonly segment: SegmentId } & RetireSegment;
+
+/** The codes RetireSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type RetireSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict" | "Subsystem.ComponentsInSubsystem" | "Subsystem.NameTakenInSystem" | "Subsystem.NotFound" | "Subsystem.SubsystemRetired" | "SubsystemState.NotAllowed";
+
+/** The input of RetireSubsystem. */
+export type RetireSubsystemInput = { readonly subsystem: SubsystemId } & RetireSubsystem;
 
 /** The codes RetireSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RetireSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "SoftwareSystem.ComponentsActive" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
@@ -3371,6 +3471,32 @@ export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 /** The input of StartRetiringSystem. */
 export type StartRetiringSystemInput = { readonly softwareSystem: SoftwareSystemId } & StartRetiringSystem;
 
+/** The codes SubsystemDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SubsystemDetailsCode = "Auth.Forbidden" | "Subsystem.NotFound";
+
+/** The codes Subsystems answers with, as the backend declares them (x-tarol-errors). */
+export type SubsystemsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Subsystems. */
+export type SubsystemsQuery = {
+  /** Equal to the row's system; absent: any */
+  readonly system?: string | undefined;
+  /** Equal to the row's system_name; absent: any */
+  readonly systemName?: string | undefined;
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes SystemDetails answers with, as the backend declares them (x-tarol-errors). */
 export type SystemDetailsCode = "Auth.Forbidden" | "SoftwareSystem.NotFound";
 
@@ -3626,6 +3752,7 @@ export const shapes = {
     SiteKind: ["DataCentre", "Office", "CloudRegion"],
     SiteState: ["Active", "Closed"],
     SoftwareSystemState: ["Planned", "Live", "Retiring", "Retired"],
+    SubsystemState: ["Active", "Retired"],
     TeamState: ["Active", "Disbanded"],
     Transport: ["Tcp", "Udp"],
     TrustLevel: ["Untrusted", "Dmz", "Internal", "Restricted"],
@@ -4000,6 +4127,28 @@ export const shapes = {
         },
       },
     },
+    addSubsystem: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     addWirelessNetwork: {
       kind: "creation",
       params: {},
@@ -4102,6 +4251,21 @@ export const shapes = {
         host: {
           type: "id",
           id: "Host",
+        },
+      },
+    },
+    assignComponentSubsystem: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
         },
       },
     },
@@ -4820,6 +4984,26 @@ export const shapes = {
         },
       },
     },
+    changeSubsystem: {
+      kind: "change",
+      params: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+        },
+      },
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeSystemEnvironment: {
       kind: "change",
       params: {
@@ -4982,6 +5166,16 @@ export const shapes = {
       },
     },
     clearComponentHost: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {},
+    },
+    clearComponentSubsystem: {
       kind: "change",
       params: {
         component: {
@@ -6073,6 +6267,20 @@ export const shapes = {
         },
       },
     },
+    renameSubsystem: {
+      kind: "change",
+      params: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameSystem: {
       kind: "change",
       params: {
@@ -6203,6 +6411,16 @@ export const shapes = {
         segment: {
           type: "id",
           id: "Segment",
+        },
+      },
+      fields: {},
+    },
+    retireSubsystem: {
+      kind: "change",
+      params: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
         },
       },
       fields: {},
@@ -7329,6 +7547,11 @@ export const shapes = {
           type: "date",
           nullable: true,
         },
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ComponentState",
@@ -7347,6 +7570,10 @@ export const shapes = {
         },
         system: {
           type: "uuid",
+        },
+        subsystem: {
+          type: "uuid",
+          nullable: true,
         },
         kind: {
           type: "enum",
@@ -7412,6 +7639,9 @@ export const shapes = {
         hostsComponentsWhere: {
           type: "boolean",
         },
+        subsystemsComponentsWhere: {
+          type: "boolean",
+        },
         systemsComponentsWhere: {
           type: "boolean",
         },
@@ -7419,6 +7649,9 @@ export const shapes = {
           type: "boolean",
         },
         decommissionHostNoActiveComponentsWhere: {
+          type: "boolean",
+        },
+        retireSubsystemNoActiveComponentsWhere: {
           type: "boolean",
         },
         retireSystemComponentsDecommissionedWhere: {
@@ -7433,6 +7666,10 @@ export const shapes = {
           enum: "SoftwareSystemState",
           optional: true,
         },
+        subsystemName: {
+          type: "text",
+          optional: true,
+        },
         hostName: {
           type: "text",
           optional: true,
@@ -7444,6 +7681,14 @@ export const shapes = {
           optional: true,
         },
         systemName: {
+          type: "text",
+          optional: true,
+        },
+        subsystem: {
+          type: "uuid",
+          optional: true,
+        },
+        subsystemName: {
           type: "text",
           optional: true,
         },
@@ -9600,6 +9845,102 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    subsystemDetails: {
+      kind: "view",
+      params: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        name: {
+          type: "text",
+        },
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SubsystemState",
+        },
+      },
+    },
+    subsystems: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        system: {
+          type: "uuid",
+        },
+        team: {
+          type: "uuid",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SubsystemState",
+        },
+        systemsSubsystemsWhere: {
+          type: "boolean",
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
+        components: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        system: {
+          type: "uuid",
+          optional: true,
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+        team: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     systemDetails: {
       kind: "view",
       params: {
@@ -9842,6 +10183,10 @@ export const shapes = {
           optional: true,
         },
         components: {
+          type: "integer",
+          optional: true,
+        },
+        subsystems: {
           type: "integer",
           optional: true,
         },
@@ -10553,12 +10898,16 @@ export const requests = {
   addSignIn: (body: AddSignInInput): ChangeRequest<Created<SignInId>> => ({ method: 'POST', path: `/api/sign-ins`, body }),
   /** POST /api/site-connections */
   addSiteConnection: (body: AddSiteConnectionInput): ChangeRequest<Created<SiteConnectionId>> => ({ method: 'POST', path: `/api/site-connections`, body }),
+  /** POST /api/subsystems */
+  addSubsystem: (body: AddSubsystemInput): ChangeRequest<Created<SubsystemId>> => ({ method: 'POST', path: `/api/subsystems`, body }),
   /** POST /api/wireless-networks */
   addWirelessNetwork: (body: AddWirelessNetworkInput): ChangeRequest<Created<WirelessNetworkId>> => ({ method: 'POST', path: `/api/wireless-networks`, body }),
   /** POST /api/components/{component}/assess-component */
   assessComponent: ({ component, ...body }: AssessComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assess-component`, body }),
   /** POST /api/components/{component}/assign-component-host */
   assignComponentHost: ({ component, ...body }: AssignComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assign-component-host`, body }),
+  /** POST /api/components/{component}/assign-component-subsystem */
+  assignComponentSubsystem: ({ component, ...body }: AssignComponentSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assign-component-subsystem`, body }),
   /** POST /api/network-devices/{networkDevice}/assign-device-management-segment */
   assignDeviceManagementSegment: ({ networkDevice, ...body }: AssignDeviceManagementSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/assign-device-management-segment`, body }),
   /** POST /api/network-devices/{networkDevice}/assign-device-patch-window */
@@ -10613,6 +10962,8 @@ export const requests = {
   changeSite: ({ site, ...body }: ChangeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site`, body }),
   /** POST /api/site-connections/{siteConnection}/change-site-connection */
   changeSiteConnection: ({ siteConnection, ...body }: ChangeSiteConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/change-site-connection`, body }),
+  /** POST /api/subsystems/{subsystem}/change-subsystem */
+  changeSubsystem: ({ subsystem, ...body }: ChangeSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/subsystems/${enc(subsystem)}/change-subsystem`, body }),
   /** POST /api/software-systems/{softwareSystem}/change-system-environment */
   changeSystemEnvironment: ({ softwareSystem, ...body }: ChangeSystemEnvironmentInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/change-system-environment`, body }),
   /** POST /api/software-systems/{softwareSystem}/change-system-owner */
@@ -10627,6 +10978,8 @@ export const requests = {
   classifySystem: ({ softwareSystem, ...body }: ClassifySystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/classify-system`, body }),
   /** POST /api/components/{component}/clear-component-host */
   clearComponentHost: ({ component, ...body }: ClearComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/clear-component-host`, body }),
+  /** POST /api/components/{component}/clear-component-subsystem */
+  clearComponentSubsystem: ({ component, ...body }: ClearComponentSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/clear-component-subsystem`, body }),
   /** POST /api/data-retentions/clear-data-retention */
   clearDataRetention: (body: ClearDataRetentionInput): ChangeRequest => ({ method: 'POST', path: `/api/data-retentions/clear-data-retention`, body }),
   /** POST /api/hosts/{host}/clear-host-patch-window */
@@ -10805,6 +11158,8 @@ export const requests = {
   renameSite: ({ site, ...body }: RenameSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/rename-site`, body }),
   /** POST /api/site-connections/{siteConnection}/rename-site-connection */
   renameSiteConnection: ({ siteConnection, ...body }: RenameSiteConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/rename-site-connection`, body }),
+  /** POST /api/subsystems/{subsystem}/rename-subsystem */
+  renameSubsystem: ({ subsystem, ...body }: RenameSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/subsystems/${enc(subsystem)}/rename-subsystem`, body }),
   /** POST /api/software-systems/{softwareSystem}/rename-system */
   renameSystem: ({ softwareSystem, ...body }: RenameSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/rename-system`, body }),
   /** POST /api/teams/{team}/rename-team */
@@ -10829,6 +11184,8 @@ export const requests = {
   retireRegime: ({ complianceRegime, ...body }: RetireRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/retire-regime`, body }),
   /** POST /api/segments/{segment}/retire-segment */
   retireSegment: ({ segment, ...body }: RetireSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/retire-segment`, body }),
+  /** POST /api/subsystems/{subsystem}/retire-subsystem */
+  retireSubsystem: ({ subsystem, ...body }: RetireSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/subsystems/${enc(subsystem)}/retire-subsystem`, body }),
   /** POST /api/software-systems/{softwareSystem}/retire-system */
   retireSystem: ({ softwareSystem, ...body }: RetireSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/retire-system`, body }),
   /** POST /api/wireless-networks/{wirelessNetwork}/retire-wireless-network */
@@ -10895,6 +11252,10 @@ export const requests = {
   sites: (query: SitesQuery = {}): ReadRequest => ({ path: `/api/sites`, query }),
   /** POST /api/software-systems/{softwareSystem}/start-retiring-system */
   startRetiringSystem: ({ softwareSystem, ...body }: StartRetiringSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/start-retiring-system`, body }),
+  /** GET /api/subsystems/{subsystem} */
+  subsystemDetails: ({ subsystem }: { readonly subsystem: SubsystemId }): ReadRequest => ({ path: `/api/subsystems/${enc(subsystem)}`, subject: subsystem, stream: "Subsystem" }),
+  /** GET /api/subsystems */
+  subsystems: (query: SubsystemsQuery = {}): ReadRequest => ({ path: `/api/subsystems`, query }),
   /** GET /api/software-systems/{softwareSystem} */
   systemDetails: ({ softwareSystem }: { readonly softwareSystem: SoftwareSystemId }): ReadRequest => ({ path: `/api/software-systems/${enc(softwareSystem)}`, subject: softwareSystem, stream: "SoftwareSystem" }),
   /** GET /api/systems */
@@ -11003,6 +11364,11 @@ export const rules = {
     "contractId": [{"rule":"Length","code":"Length","min":1,"max":60}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  addSubsystem: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}, {"rule":"Pattern","code":"Pattern","pattern":"^[^(]"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addWirelessNetwork: {
     "segment": [{"rule":"Required","code":"Required"}],
     "ssid": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":32}],
@@ -11019,6 +11385,9 @@ export const rules = {
   },
   assignComponentHost: {
     "host": [{"rule":"Required","code":"Required"}],
+  },
+  assignComponentSubsystem: {
+    "subsystem": [{"rule":"Required","code":"Required"}],
   },
   assignDeviceManagementSegment: {
     "managementSegment": [{"rule":"Required","code":"Required"}],
@@ -11147,6 +11516,9 @@ export const rules = {
     "bandwidth": [{"rule":"Range","code":"Range","min":1,"max":10000000}],
     "redundant": [{"rule":"Required","code":"Required"}],
     "contractId": [{"rule":"Length","code":"Length","min":1,"max":60}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeSubsystem: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeSystemEnvironment: {
@@ -11357,6 +11729,9 @@ export const rules = {
   renameSiteConnection: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  renameSubsystem: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}, {"rule":"Pattern","code":"Pattern","pattern":"^[^(]"}],
+  },
   renameSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -11464,9 +11839,11 @@ export const errors = {
   addSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SignIn.PasswordNotLocal", "SignIn.ProviderRetired", "SignIn.SignInExists", "SignIn.SystemRetired", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "SiteConnection.NameTaken", "SiteConnection.SameSite", "SiteConnection.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
+  addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict", "Subsystem.NameTakenInSystem", "Subsystem.SystemRetired", "Team.NotFound"],
   addWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Segment.NotFound", "Stream.VersionConflict", "Team.NotFound", "WirelessNetwork.EnterpriseNeedsIdentityProvider", "WirelessNetwork.SegmentRetired", "WirelessNetwork.SsidTaken"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.HostDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignComponentSubsystem: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SubsystemNotActive", "Component.SubsystemOfOtherSystem", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Subsystem.NotFound"],
   assignDeviceManagementSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.SegmentRetired", "Segment.NotFound", "Stream.VersionConflict"],
   assignDevicePatchWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NotFound", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.WindowRetired", "Stream.VersionConflict"],
   assignDeviceSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.SiteClosed", "Site.NotFound", "Stream.VersionConflict"],
@@ -11494,6 +11871,7 @@ export const errors = {
   changeSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SignIn.NotFound", "SignIn.PasswordNotLocal", "SignIn.SignInExists", "SignIn.SignInRemoved", "Stream.VersionConflict"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   changeSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
+  changeSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Subsystem.NameTakenInSystem", "Subsystem.NotFound", "Subsystem.SubsystemRetired", "Team.NotFound"],
   changeSystemEnvironment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
@@ -11501,6 +11879,7 @@ export const errors = {
   changeWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict", "Team.NotFound", "WirelessNetwork.EnterpriseNeedsIdentityProvider", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  clearComponentSubsystem: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearDataRetention: ["Auth.Forbidden", "DataRetention.NotFound", "DataRetentionState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostPatchWindow: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostSegment: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -11590,6 +11969,7 @@ export const errors = {
   renameSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict"],
   renameSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
+  renameSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Subsystem.NameTakenInSystem", "Subsystem.NotFound", "Subsystem.SubsystemRetired"],
   renameSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   renameTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
@@ -11602,6 +11982,7 @@ export const errors = {
   retireMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.HostsInWindow", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "MaintenanceWindowState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "ComplianceRegimeState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Segment.HostsInSegment", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "SegmentState.NotAllowed", "Stream.VersionConflict"],
+  retireSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Subsystem.ComponentsInSubsystem", "Subsystem.NameTakenInSystem", "Subsystem.NotFound", "Subsystem.SubsystemRetired", "SubsystemState.NotAllowed"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "SoftwareSystem.ComponentsActive", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   retireWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired", "WirelessNetworkState.NotAllowed"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -11635,6 +12016,8 @@ export const errors = {
   siteDetails: ["Auth.Forbidden", "Site.NotFound"],
   sites: ["Auth.Forbidden", "Projection.Building"],
   startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DateInFuture", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  subsystemDetails: ["Auth.Forbidden", "Subsystem.NotFound"],
+  subsystems: ["Auth.Forbidden", "Projection.Building"],
   systemDetails: ["Auth.Forbidden", "SoftwareSystem.NotFound"],
   systems: ["Auth.Forbidden", "Projection.Building"],
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
@@ -11685,6 +12068,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/site-connections */
       addSiteConnection: (input: AddSiteConnectionInput, options?: ChangeOptions): Promise<Result<Created<SiteConnectionId>, AddSiteConnectionCode>> =>
         client.change<Created<SiteConnectionId>>(requests.addSiteConnection(input), options) as Promise<Result<Created<SiteConnectionId>, AddSiteConnectionCode>>,
+      /** POST /api/subsystems */
+      addSubsystem: (input: AddSubsystemInput, options?: ChangeOptions): Promise<Result<Created<SubsystemId>, AddSubsystemCode>> =>
+        client.change<Created<SubsystemId>>(requests.addSubsystem(input), options) as Promise<Result<Created<SubsystemId>, AddSubsystemCode>>,
       /** POST /api/wireless-networks */
       addWirelessNetwork: (input: AddWirelessNetworkInput, options?: ChangeOptions): Promise<Result<Created<WirelessNetworkId>, AddWirelessNetworkCode>> =>
         client.change<Created<WirelessNetworkId>>(requests.addWirelessNetwork(input), options) as Promise<Result<Created<WirelessNetworkId>, AddWirelessNetworkCode>>,
@@ -11694,6 +12080,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/assign-component-host */
       assignComponentHost: (input: AssignComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, AssignComponentHostCode>> =>
         client.change(requests.assignComponentHost(input), options) as Promise<Result<undefined, AssignComponentHostCode>>,
+      /** POST /api/components/{component}/assign-component-subsystem */
+      assignComponentSubsystem: (input: AssignComponentSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, AssignComponentSubsystemCode>> =>
+        client.change(requests.assignComponentSubsystem(input), options) as Promise<Result<undefined, AssignComponentSubsystemCode>>,
       /** POST /api/network-devices/{networkDevice}/assign-device-management-segment */
       assignDeviceManagementSegment: (input: AssignDeviceManagementSegmentInput, options?: ChangeOptions): Promise<Result<undefined, AssignDeviceManagementSegmentCode>> =>
         client.change(requests.assignDeviceManagementSegment(input), options) as Promise<Result<undefined, AssignDeviceManagementSegmentCode>>,
@@ -11769,6 +12158,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/site-connections/{siteConnection}/change-site-connection */
       changeSiteConnection: (input: ChangeSiteConnectionInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteConnectionCode>> =>
         client.change(requests.changeSiteConnection(input), options) as Promise<Result<undefined, ChangeSiteConnectionCode>>,
+      /** POST /api/subsystems/{subsystem}/change-subsystem */
+      changeSubsystem: (input: ChangeSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSubsystemCode>> =>
+        client.change(requests.changeSubsystem(input), options) as Promise<Result<undefined, ChangeSubsystemCode>>,
       /** POST /api/software-systems/{softwareSystem}/change-system-environment */
       changeSystemEnvironment: (input: ChangeSystemEnvironmentInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSystemEnvironmentCode>> =>
         client.change(requests.changeSystemEnvironment(input), options) as Promise<Result<undefined, ChangeSystemEnvironmentCode>>,
@@ -11790,6 +12182,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/clear-component-host */
       clearComponentHost: (input: ClearComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, ClearComponentHostCode>> =>
         client.change(requests.clearComponentHost(input), options) as Promise<Result<undefined, ClearComponentHostCode>>,
+      /** POST /api/components/{component}/clear-component-subsystem */
+      clearComponentSubsystem: (input: ClearComponentSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, ClearComponentSubsystemCode>> =>
+        client.change(requests.clearComponentSubsystem(input), options) as Promise<Result<undefined, ClearComponentSubsystemCode>>,
       /** POST /api/data-retentions/clear-data-retention */
       clearDataRetention: (input: ClearDataRetentionInput, options?: ChangeOptions): Promise<Result<undefined, ClearDataRetentionCode>> =>
         client.change(requests.clearDataRetention(input), options) as Promise<Result<undefined, ClearDataRetentionCode>>,
@@ -11976,6 +12371,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/site-connections/{siteConnection}/rename-site-connection */
       renameSiteConnection: (input: RenameSiteConnectionInput, options?: ChangeOptions): Promise<Result<undefined, RenameSiteConnectionCode>> =>
         client.change(requests.renameSiteConnection(input), options) as Promise<Result<undefined, RenameSiteConnectionCode>>,
+      /** POST /api/subsystems/{subsystem}/rename-subsystem */
+      renameSubsystem: (input: RenameSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameSubsystemCode>> =>
+        client.change(requests.renameSubsystem(input), options) as Promise<Result<undefined, RenameSubsystemCode>>,
       /** POST /api/software-systems/{softwareSystem}/rename-system */
       renameSystem: (input: RenameSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameSystemCode>> =>
         client.change(requests.renameSystem(input), options) as Promise<Result<undefined, RenameSystemCode>>,
@@ -12009,6 +12407,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/segments/{segment}/retire-segment */
       retireSegment: (input: RetireSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RetireSegmentCode>> =>
         client.change(requests.retireSegment(input), options) as Promise<Result<undefined, RetireSegmentCode>>,
+      /** POST /api/subsystems/{subsystem}/retire-subsystem */
+      retireSubsystem: (input: RetireSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireSubsystemCode>> =>
+        client.change(requests.retireSubsystem(input), options) as Promise<Result<undefined, RetireSubsystemCode>>,
       /** POST /api/software-systems/{softwareSystem}/retire-system */
       retireSystem: (input: RetireSystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireSystemCode>> =>
         client.change(requests.retireSystem(input), options) as Promise<Result<undefined, RetireSystemCode>>,
@@ -12294,6 +12695,16 @@ export function tarol(client: TarolClient) {
       sites: (query?: SitesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SitesRow>, SitesCode>> => {
         const r = requests.sites(query);
         return client.read<Page<SitesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SitesRow>, SitesCode>>;
+      },
+      /** GET /api/subsystems/{subsystem} */
+      subsystemDetails: (p: { readonly subsystem: SubsystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SubsystemDetails, SubsystemDetailsCode>> => {
+        const r = requests.subsystemDetails(p);
+        return client.read<SubsystemDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SubsystemDetails, SubsystemDetailsCode>>;
+      },
+      /** GET /api/subsystems */
+      subsystems: (query?: SubsystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SubsystemsRow>, SubsystemsCode>> => {
+        const r = requests.subsystems(query);
+        return client.read<Page<SubsystemsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SubsystemsRow>, SubsystemsCode>>;
       },
       /** GET /api/software-systems/{softwareSystem} */
       systemDetails: (p: { readonly softwareSystem: SoftwareSystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SystemDetails, SystemDetailsCode>> => {
