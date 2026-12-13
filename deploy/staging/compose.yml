@@ -1,11 +1,11 @@
-# The test site (docs/adr/004-test-deployment.md): Caddy with automatic TLS and basic auth in front of the catalogue (image
-# tarol-atlas:sha-…, the one app since ADR-005 M7) and the Atlas server as legacy (tarol-atlas:legacy-sha-…). Only Caddy publishes ports; the apps are reachable on the compose network only.
+# The test site (5c, D-16): Caddy with automatic TLS and one password in front of the new product at atlas.<domain> and
+# the first cycle's catalogue at legacy.<domain>. Atlas keeps its data in PostgreSQL (D-15) on the named volume atlas-db.
+# Only Caddy publishes ports. The legacy catalogue is legacy/v1's own stack (/opt/atlas/legacy, compose project
+# atlas-legacy); Caddy reaches it on the shared network "edge" as legacy-catalogue.
 #
-# .env next to this file (written by the deploy job, never committed; see .env.example): ATLAS_TAG, ATLAS_DOMAIN,
-# BASIC_AUTH_USER, BASIC_AUTH_HASH.
-#
-# The catalogue keeps everything in memory: every restart, every deploy and every reboot starts again from the example
-# landscape, and whatever was entered on the test site is lost.
+# On the VM in /opt/atlas, written by the deploy job; .env (never committed; see .env.example): ATLAS_IMAGE_TAG,
+# ATLAS_DOMAIN, BASIC_AUTH_USER, BASIC_AUTH_HASH, and ATLAS_DB_PASSWORD, which deploy.sh adds from a file it generated on
+# the first deploy. The project name stays atlas-staging, the first cycle's: its volume caddy-data holds the certificates.
 name: atlas-staging
 services:
   caddy:
@@ -23,29 +23,44 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data # certificates: kept across deploys, or Let's Encrypt's rate limits are reached
       - caddy-config:/config
+    networks: [default, edge]
     depends_on:
       - atlas
-      - catalogue
 
   atlas:
-    image: ${REGISTRY:-ghcr.io/clorat}/tarol-atlas:legacy-${ATLAS_TAG:?set ATLAS_TAG}
+    image: ${REGISTRY:-ghcr.io/clorat}/tarol-atlas:${ATLAS_IMAGE_TAG:?set ATLAS_IMAGE_TAG}
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
-      # the bundled example, read-only for everyone who passes the lock (no identity provider: nobody edits)
-      Atlas__Source__Path: /app/example
-    volumes:
-      - atlas-data:/data
-
-  catalogue:
-    image: ${REGISTRY:-ghcr.io/clorat}/tarol-atlas:${ATLAS_TAG:?set ATLAS_TAG}
-    restart: unless-stopped
-    environment:
-      # one fixed test user for everyone who passes the lock; X-Dev-Roles is ignored (CatalogueSignIn)
+      # one fixed test user for everyone who passes the lock; X-Dev-Roles is ignored (AtlasSignIn)
       ASPNETCORE_ENVIRONMENT: Staging
-      Catalogue__TestUser__User: test
-      Catalogue__TestUser__Roles: viewer,editor
+      Atlas__TestUser__User: test
+      Atlas__TestUser__Roles: viewer,editor
+      ConnectionStrings__Atlas: Host=postgres;Username=atlas;Password=${ATLAS_DB_PASSWORD:?set ATLAS_DB_PASSWORD};Database=atlas
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: ${ATLAS_DB_PASSWORD:?set ATLAS_DB_PASSWORD}
+      POSTGRES_DB: atlas
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'atlas', '-d', 'atlas']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - atlas-db:/var/lib/postgresql/data
+
+networks:
+  # shared with legacy/v1's stack; deploy.sh creates it when it is missing
+  edge:
+    external: true
 
 volumes:
   caddy-data:
   caddy-config:
-  atlas-data:
+  atlas-db:

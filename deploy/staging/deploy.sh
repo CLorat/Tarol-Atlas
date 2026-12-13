@@ -1,29 +1,71 @@
 #!/usr/bin/env bash
 # Runs on the VM in /opt/atlas, called by .github/workflows/deploy.yml over SSH after it copied compose.yml, Caddyfile and
-# this script and wrote .env (ATLAS_TAG and the rest). Reads the GitHub user and the job's GITHUB_TOKEN (packages: read, valid
-# only while the job runs) from stdin, one per line, and logs docker in to GHCR only for the pull.
+# this script and wrote .env (ATLAS_IMAGE_TAG and the rest). Reads the GitHub user and the job's GITHUB_TOKEN (packages: read,
+# valid only while the job runs) from stdin, one per line, and logs docker in to GHCR only for the pull (D-16).
 #
 #   printf '%s\n%s\n' "$GITHUB_ACTOR" "$GITHUB_TOKEN" | deploy.sh
+#
+# Before an upgrade it dumps the database to backups/ (the last 10 are kept); afterwards it waits until Atlas is healthy and
+# checks that the store holds at least the events it held before.
 set -euo pipefail
 cd "$(dirname "$0")"
+umask 077
 IFS= read -r user
 IFS= read -r token
 trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
 printf '%s' "$token" | docker login ghcr.io --username "$user" --password-stdin >/dev/null
 unset token
 
+# The database password: generated on the first deploy, kept in .db-password (0600) and added to .env for compose. Lost with
+# a database that exists, it can't be made up again: stop rather than start Atlas with a password the database refuses.
+if [[ ! -s .db-password ]]; then
+  if docker volume inspect atlas-staging_atlas-db >/dev/null 2>&1; then
+    echo "the database volume exists but /opt/atlas/.db-password is missing; restore it (deploy/README.md)" >&2
+    exit 1
+  fi
+  od -An -N24 -tx1 /dev/urandom | tr -d ' \n' > .db-password
+fi
+sed -i '/^ATLAS_DB_PASSWORD=/d' .env
+printf 'ATLAS_DB_PASSWORD=%s\n' "$(cat .db-password)" >> .env
+
+# the network Caddy reaches legacy/v1's catalogue on; whichever stack deploys first creates it
+docker network inspect edge >/dev/null 2>&1 || docker network create edge >/dev/null
+
+events() {
+  docker compose exec -T postgres psql -U atlas -d atlas -tAc 'SELECT count(*) FROM tarol.events' 2>/dev/null || echo 0
+}
+before=0
+if [[ -n "$(docker compose ps -q --status running postgres 2>/dev/null)" ]]; then
+  mkdir -p backups
+  dump="backups/atlas-$(date -u +%Y%m%dT%H%M%SZ).dump"
+  docker compose exec -T postgres pg_dump -U atlas -d atlas -Fc > "$dump"
+  echo "backup: $dump ($(du -h "$dump" | cut -f1))"
+  ls -1t backups/*.dump | tail -n +11 | xargs -r rm --
+  before=$(events)
+fi
+
 docker compose pull --quiet
 docker compose up -d --remove-orphans
 # Caddy reads its Caddyfile only when it starts, and compose doesn't see a changed bind-mounted file: recreate it when the
-# Caddyfile changed since the last deploy (a fresh container also sees a file scp replaced). Its certificates stay in the
-# volume caddy-data.
+# Caddyfile changed since the last deploy. Its certificates stay in the volume caddy-data.
 caddyfile=$(sha256sum Caddyfile)
 if [[ "$caddyfile" != "$(cat .caddyfile.sha256 2>/dev/null || true)" ]]; then
   docker compose up -d --force-recreate --no-deps caddy
   printf '%s\n' "$caddyfile" > .caddyfile.sha256
 fi
-# The catalogue is in memory: recreate it even when its image did not change, so every deploy starts from the seed.
-docker compose up -d --force-recreate --no-deps catalogue
+
+container=$(docker compose ps -q atlas)
+status=starting
+for _ in $(seq 90); do
+  status=$(docker inspect --format '{{.State.Health.Status}}' "$container")
+  [[ "$status" == healthy ]] && break
+  sleep 2
+done
+docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
+[[ "$status" == healthy ]] || { echo "atlas is $status after three minutes" >&2; docker compose logs --tail 80 atlas >&2; exit 1; }
+after=$(events)
+echo "events in the store: $before before, $after after"
+(( after >= before )) || { echo "the store lost events: $before before, $after after" >&2; exit 1; }
+
 # Unused images built more than a week ago go (until = creation time); a rollback to an older tag pulls it again.
 docker image prune --all --force --filter "until=168h" >/dev/null
-docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'

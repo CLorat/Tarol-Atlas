@@ -1,52 +1,65 @@
 # Deploying Tarol Atlas
 
-> Cycle 2 (2026-12-13): the test site shows the first cycle, deployed from the branch `legacy/v1` (see `docs/legacy.md`).
-> This stack moves to the new product when it has something to show. The new product's image and its PostgreSQL are in
-> [atlas/](atlas/compose.yml) (D-15); the files below are the first cycle's.
+> Cycle 2: the test site runs the new product from `main` (D-16), and the first cycle beside it from the branch `legacy/v1`
+> (`docs/legacy.md`). The new product's image with its PostgreSQL for your own machine is [atlas/](atlas/compose.yml)
+> (D-15).
 
 | Folder / file | For |
 |---|---|
-| `docker-compose.yml` | Running the Atlas server on your own host, following a landscape repository ([docs/operating.md](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/operating.md)) |
-| `atlas.service`, `atlas.env.example` | the same as a systemd service |
-| `install-windows-service.ps1` | the same as a Windows service |
-| `staging/` | **the test site**: both apps after every merge to `main` (below; design in [ADR-004](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/adr/004-test-deployment.md)) |
+| `atlas/` | running the image with PostgreSQL on your own machine (D-15) |
+| `staging/` | **the test site**: Atlas after every merge to `main` (below) |
+| `docker-compose.yml`, `atlas.service`, `atlas.env.example`, `install-windows-service.ps1` | the first cycle's Atlas server on your own host ([docs/operating.md](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/operating.md) on `legacy/v1`) |
 
 ## The test site
 
-After every merge to `main` that passes CI, the Atlas server and the catalogue run on one Hetzner VM:
+One Hetzner VM runs both cycles:
 
-* <https://atlas.lorat.eu>: the catalogue, the one app (ADR-005), signed in as one fixed test user (`test`, roles `viewer`
-  and `editor`).
-* <https://legacy.atlas.lorat.eu>: the Atlas server on its bundled example, kept as legacy (ADR-005 O-1; read-only, no
-  login of its own).
-* <https://catalogue.atlas.lorat.eu>: the catalogue's old name, a permanent redirect (308) to <https://atlas.lorat.eu>
-  with the path and query.
+* <https://atlas.lorat.eu>: **Atlas**, this branch's product, after every merge to `main` that passes CI. Signed in as one
+  fixed test user (`test`, roles `viewer` and `editor`; `Atlas__TestUser__…`).
+* <https://legacy.atlas.lorat.eu>: the first cycle's catalogue, after every merge to `legacy/v1` (its own stack and
+  deploy, `deploy/README.md` there).
+* <https://catalogue.atlas.lorat.eu>: the catalogue's old name, a permanent redirect (308) to
+  <https://legacy.atlas.lorat.eu> with the path and query.
 
 Both apps ask for one shared user name and password first (basic auth at the proxy).
 
-> **The catalogue keeps nothing.** Its store, read models, history and search are in memory. Every deploy, every restart
-> and every reboot starts again from the example landscape (`catalogue/seed/example-landscape.json`); whatever was entered
-> on the test site is lost. It is a place to try things, not to keep them.
+> **Atlas keeps its data** in PostgreSQL on the VM (D-15): a deploy, a restart or a reboot keeps what was entered. The
+> organisation file (`seed/organisation.json`) is loaded only into an empty database, so a changed seed reaches the test
+> site only after a reset (below). The first cycle's catalogue keeps nothing, as before.
 
 ### How it works
 
 ```
-merge to main ─▶ CI: ui, catalogue, .NET, e2e, container image, catalogue image   (any failure: nothing is published)
-                  └▶ publish: the tested images → ghcr.io/clorat/tarol-atlas: the catalogue as :sha-<commit> and :main,
-                      Atlas (legacy) as :legacy-sha-<commit> and :legacy-main
+merge to main ─▶ CI: repository, model and backend, web app, container image (with PostgreSQL)  (any failure: nothing is published)
+                  └▶ publish: the tested image → ghcr.io/clorat/tarol-atlas:sha-<commit> and :main
                       └▶ deploy (deploy.yml, environment "staging"):
                            scp compose.yml, Caddyfile, deploy.sh → /opt/atlas;  .env from the secrets
-                           ssh: docker login with the job's token → compose pull → up → recreate caddy if the Caddyfile
-                                changed → recreate catalogue → logout
-                           health check: https://atlas.lorat.eu/api/me and https://legacy.atlas.lorat.eu/health/ready
-                           with the password = 200, without = 401; catalogue.atlas.lorat.eu = 308 to atlas.lorat.eu;
+                           ssh deploy.sh: the database password (made on the first deploy) → docker login with the job's
+                                token → pg_dump to backups/ → compose pull → up --remove-orphans → recreate caddy if the
+                                Caddyfile changed → wait until atlas is healthy → as many events as before or more → logout
+                           check.sh: https://atlas.lorat.eu/api/me and https://legacy.atlas.lorat.eu/api/me with the
+                           password = 200, without = 401; catalogue.atlas.lorat.eu = 308 to legacy.atlas.lorat.eu;
                            otherwise the job fails
 ```
 
-On the VM (`/opt/atlas`), `compose.yml` runs three containers: `caddy` (ports 80 and 443, certificates from Let's Encrypt
-kept in the volume `caddy-data`, basic auth on both apps), `atlas` and `catalogue` (no published ports; reachable only
-through Caddy). The catalogue runs as the environment `Staging`: every request is the fixed user `Catalogue:TestUser`, the
-header `X-Dev-Roles` is ignored, and the host refuses to start without that user. Development's sign-in never runs there.
+On the VM:
+
+| Where | What |
+|---|---|
+| `/opt/atlas` | compose project `atlas-staging` (`staging/compose.yml`): `caddy` (ports 80 and 443, Let's Encrypt certificates in the volume `caddy-data`, basic auth), `atlas` and `postgres` (17, data in the volume `atlas-staging_atlas-db`); no other published ports |
+| `/opt/atlas/.env` | written by every deploy: image tag, domain, basic auth user and hash, and the database password |
+| `/opt/atlas/.db-password` | the database password (0600), made on the first deploy; **keep a copy**: without it the next deploy stops (below) |
+| `/opt/atlas/backups/` | `atlas-<UTC time>.dump`, one per deploy (`pg_dump -Fc`, taken before the upgrade), the last 10 kept |
+| `/opt/atlas/legacy` | compose project `atlas-legacy`: the first cycle's catalogue, deployed from `legacy/v1` |
+| network `edge` | shared by both projects: Caddy reaches the catalogue there as `legacy-catalogue:8080` |
+
+Atlas runs as the environment `Staging`: every request is the fixed user `Atlas:TestUser`, the header `X-Dev-Roles` is
+ignored, and the host refuses to start without that user.
+
+**Order on the first deploy**: `legacy/v1`'s deploy has to have run once with its own stack (the catalogue on `edge`)
+before `main`'s, or Caddy has nothing behind `legacy.<domain>` and the health check fails. `--remove-orphans` then takes
+the first cycle's containers out of `atlas-staging`; their volume `atlas-staging_atlas-data` stays and can go
+(`docker volume rm atlas-staging_atlas-data`).
 
 ### Setting it up once
 
@@ -94,8 +107,8 @@ the GitHub repository.
    docker run --rm caddy:2.10 caddy hash-password --plaintext '<password>'
    ```
 
-6. **GitHub**: *Settings → Environments → New environment* `staging` (optional: *Deployment branches* = `main` only, or a
-   required reviewer). Add these **environment secrets**:
+6. **GitHub**: *Settings → Environments → New environment* `staging` (optional: a required reviewer; if *Deployment
+   branches* is restricted, allow both `main` and `legacy/v1`). Add these **environment secrets**:
 
    | Secret | Value |
    |---|---|
@@ -112,16 +125,19 @@ the GitHub repository.
    `GITHUB_TOKEN` (`packages: write` only in the `publish` job), and the VM pulls with the deploy job's token, which expires
    when the job ends.
 
-7. **First deploy**: merge to `main`, or *Actions → CI → Run workflow* on `main`.
+7. **First deploy**: merge to `legacy/v1` first, then to `main` (or *Actions → CI → Run workflow* on each, in that order).
 
 ### Rollback
 
-*Actions → Deploy → Run workflow*, tag `sha-<full commit>` of an earlier `main` commit (the commits of `main`, or the
-tags listed under the repository's *Packages*). Only that job runs; it deploys both images of that commit and checks them.
-The next merge to `main` deploys the newest again.
+*Actions → Deploy → Run workflow* on `main`, tag `sha-<full commit>` of an earlier `main` commit (the commits of `main`, or
+the tags listed under the repository's *Packages*). Only that job runs; it backs up, deploys that image and checks it. The
+next merge to `main` deploys the newest again.
 
-A rollback reaches back only to the image rename (ADR-005 M7, O-10): before it, `tarol-atlas:sha-…` was the Atlas server
-and there is no `legacy-sha-…` tag, so `docker compose pull` fails and the running containers stay as they are.
+The database stays as it is: events are upcast, never rewritten, so an older image reads it only if no event version
+changed since. If it doesn't start, restore the backup taken before the newer deploy (below).
+
+The first cycle's tags are `v1-sha-<commit>` (deploy from `legacy/v1`). `sha-…` tags from before 2026-12-13 are the first
+cycle's catalogue: don't deploy them here.
 
 ### Looking at the VM
 
@@ -130,11 +146,31 @@ ssh root@<ipv4>
 ```
 
 ```bash
-cd /opt/atlas && docker compose ps && docker compose logs --tail 100 catalogue
+cd /opt/atlas && docker compose ps && docker compose logs --tail 100 atlas
 ```
 
-Restart the catalogue from the seed by hand: `docker compose up -d --force-recreate catalogue`. Security updates install
-themselves (unattended-upgrades); reboot now and then (`reboot`; the containers come back, the catalogue from the seed).
+Security updates install themselves (unattended-upgrades); reboot now and then (`reboot`; the containers come back with
+their data).
+
+### Backups and the database
+
+Restore a backup (Atlas stopped, so nothing writes meanwhile):
+
+```bash
+cd /opt/atlas && docker compose stop atlas
+```
+
+```bash
+docker compose exec -T postgres pg_restore -U atlas -d atlas --clean --if-exists < backups/atlas-<time>.dump && docker compose start atlas
+```
+
+**Start again from the seed**: `docker compose down && docker volume rm atlas-staging_atlas-db`, then run *Deploy* with the
+current tag; the empty database gets the seed. Take a dump first if anything entered should be kept.
+
+**`.db-password` lost**: the deploy stops with "the database volume exists but … .db-password is missing". The running
+database container still has it: `docker exec atlas-staging-postgres-1 printenv POSTGRES_PASSWORD > .db-password && chmod
+600 .db-password` (PostgreSQL keeps the password it was created with, whatever the environment says later). Otherwise reset
+the database as above and restore a dump. The backups are on the same VM: copy one off it when it matters (`scp root@<ipv4>:/opt/atlas/backups/…`).
 
 ### Changing the password
 
@@ -147,20 +183,22 @@ Update `STAGING_BASIC_AUTH_PASSWORD` and `STAGING_BASIC_AUTH_HASH`, then run *De
 cd deploy/staging/tofu && tofu destroy
 ```
 
-Then delete the two DNS records, the GitHub environment `staging`, and, if you like, the packages `tarol-atlas` and
-`tarol-atlas-catalogue` (the catalogue's images before ADR-005 M7) under the organisation's *Packages*. Remove the CI jobs `publish` and `deploy` if it is not coming
-back.
+That deletes the database with the VM. Then delete the DNS records, the GitHub environment `staging`, and, if you like, the
+packages `tarol-atlas` and `tarol-atlas-catalogue` (the catalogue's images before legacy/v1's ADR-005 M7) under the
+organisation's *Packages*. Remove the CI jobs `publish` and `deploy` if it is not coming back.
 
 ### Run the stack locally
 
-With images built locally (`docker build … -t ghcr.io/clorat/tarol-atlas:local catalogue` and
-`docker build … -t ghcr.io/clorat/tarol-atlas:legacy-local .`), a `.env`
-from `.env.example` with `ATLAS_TAG=local` and `ATLAS_DOMAIN=atlas.localhost`, then `docker compose up -d` in
+With the image built locally (`docker build --secret id=packages_token,env=NODE_AUTH_TOKEN -t
+ghcr.io/clorat/tarol-atlas:local .`), a `.env` from `staging/.env.example` with `ATLAS_IMAGE_TAG=local`,
+`ATLAS_DOMAIN=atlas.localhost` and a database password, `docker network create edge`, then `docker compose up -d` in
 `deploy/staging`: Caddy signs `*.localhost` with its own local CA
-(`docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .` to trust it).
+(`docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .` to trust it). `legacy.atlas.localhost` answers
+502 unless legacy/v1's stack runs on `edge` too. For Atlas alone, `deploy/atlas/compose.yml` is simpler.
 
 ### What it does not do
 
-* No preview per pull request (ADR-004 §2).
-* No real login: one shared password and one test user. A real identity provider is its own step (ADR-003, ADR-004 §4).
-* No backups and no high availability: there is nothing to keep, and a broken VM is replaced by `tofu apply`.
+* No preview per pull request (legacy/v1 ADR-004 §2).
+* No real login: one shared password and one test user. A real identity provider is its own step.
+* No backups off the VM and no high availability: the dumps sit next to the database; a broken VM is replaced by
+  `tofu apply` and starts again from the seed.

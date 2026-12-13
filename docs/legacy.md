@@ -4,7 +4,8 @@ On 2026-12-13 the owner started a new product cycle. `main` at 8d7308a, the IT l
 continuity, data, devices, subsystems, teams, owners' to-dos, roadmap, reviews, activity, reports and spreadsheet import, was
 moved to the branch `legacy/v1`, and `main` was started again with fresh history.
 
-* The test site deploys from `legacy/v1`: its CI publishes the images and calls `deploy.yml` on a push to that branch.
+* The test site shows both (D-16): `main` at atlas.<domain>, and `legacy/v1`'s catalogue at legacy.<domain>, which its CI
+  publishes as `v1-sha-<commit>` and deploys on a push to that branch.
 * `legacy/v1` takes fixes only. New work goes to `main`.
 * What this cycle takes over from `legacy/v1`, and why, is listed here as it happens.
 
@@ -20,6 +21,4 @@ moved to the branch `legacy/v1`, and `main` was started again with fresh history
 | `site.tarol` (Site; legacy/v1 D-24) | 1 | owner required (D-4), kinds of a logistics company, no provider or site connections |
 | the UI shell: `Root.svelte`, ScreenApp with search and Reload, `NavIcon`, `atlas-theme.css`, the ESLint, Prettier, TypeScript and Vite settings, the 500 kB chunk budget, Playwright on the seeded host, the axe checks, the screenshot spec | 1 | without the computed lists, the map and the snapshot; the overview replaces My landscape (D-7) |
 | the CI jobs `catalogue` and `catalogue end-to-end` | 1 | as `model and backend` and `web app`; no images, no publish, no deploy (D-8) |
-
-The deploy stack (`deploy/`) still names the catalogue's settings (`Catalogue__TestUser__…`); the step that moves the test
-site to this cycle renames them to `Atlas__TestUser__…`.
+| the test site's stack: `deploy/staging` (Caddy, the compose project `atlas-staging`, `deploy.sh`, the tofu files), `deploy.yml`, the `publish` job | 5c | Atlas with PostgreSQL instead of the catalogue and the Atlas server, a backup and an event count around each deploy, `check.sh` instead of the inline health check; the first cycle runs beside it from its own stack (D-16) |
