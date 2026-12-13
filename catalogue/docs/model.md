@@ -567,6 +567,32 @@ the horizon rule and the teams' names each failed it once), `e2e/due.spec.ts` (t
 map, and the framework packages build into a chunk of their own (Vite's code-splitting groups), so the app's chunk stays
 well below Vite's 500 kB warning.
 
+**D-52 Open questions: what the landscape doesn't say yet, answered in place** (ADR-006 E-12, theme 2; owner 2026-12-13, P-3
+as D-50). Named to-do lists that help complete the landscape, never "health" or "findings". The overview (`#/questions`,
+in the menu under Due) names each question with the number of its lines ("3 open", or "Answered everywhere") and links to
+them; the list (`#/questions/list`) has one line per item and question, the question's detail, the systems it serves and
+its highest protection need (C, I or A of what it serves; a component's effective needs, D-11), the most important first.
+The questions, of what is in use (nothing retired or decommissioned):
+* Which team owns this system? (a system not retired without an owner team, D-43) — answered by ChangeSystemOwner;
+* Where does this component run? (an active component on no host) — AssignComponentHost, with the host picker;
+* Where is this host? (an active host without a site, else without a segment) — AssignHostSite or AssignHostSegment;
+* How does this link authenticate? (an active link between active components without authentication) — ChangeLink, which
+  starts from the link's purpose and account so they are kept;
+* How fast must this system be back? (no RTO or no RPO, D-30) — SetSystemRecoveryObjectives;
+* How long is this personal data kept? (personal data held without a retention, D-37) — SetDataRetention for that category;
+* How do people sign in to this system? (no active sign-in, D-31) — AddSignIn for the system;
+* When does this move off an unsupported version? (an active component on a major past its end of support) — no single
+  command: a migration to plan; its line links to the component.
+"Answered in place": the line's Answer column has a button that opens the model's form of that command for the row
+(`RowFix.svelte`: tarol-components' `CommandForm` with the row's id or inputs filled in and its current values), so the
+validation and the server's errors are those of the Actions menu; a change reloads the landscape and the line goes away.
+The button is named like the Actions menu (the command's message, else its name in words). The computation is
+`questionRows` in `ui/src/lib/questions.ts`. No severity or colour (D-50): the need orders the lines and is shown as text.
+Tests: `questions.test.ts` (what is asked of what, the order by need, the fix per question, the counts; asking retired
+systems and dropping the order each failed it once), `e2e/questions.spec.ts` (the overview's counts and links, the order,
+an answer in the row; it failed once without the row's button), an axe check of both pages and the row's form
+**[verified]**. The system page and the map now load in chunks of their own, so the main chunk stays below Vite's 500 kB.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
