@@ -1156,6 +1156,7 @@ CSV per table show the same. Counted and shown, never rated (D-22). `#/reports` 
 * **Review result** per campaign (`#/reports/review/<id>`, E-11): the campaign's facts and counts, progress per team, every
   system's answer with who confirmed and when, and why one was handed back. Who handed it back is on the system's page, not
   in the Systems list, so the report leaves it out.
+* **Loading**: the reports and their functions load in a chunk of their own (`ReportPage.svelte`, `ReportsIndex.svelte`), so they cost the first load nothing (the bundle budget): main chunk 485 → 468 kB **[verified]**.
 * **Printing**: the app's header, menu and the buttons are hidden by the report's own print styles (the shell has none,
   upstream Tarol-Svelte 39); table headers repeat on every page and rows don't break.
 * **Next** (D-75, D-76): the roadmap outlook, the open questions per team and the system sheet. The inventory as a file is
