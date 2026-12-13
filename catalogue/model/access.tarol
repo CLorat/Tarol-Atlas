@@ -2,7 +2,7 @@ context Landscape
 
 /// Reads the whole landscape and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, Team, Person
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, Team, Person
 }
 
 /// Changes the landscape. Every change is an event with its actor and time.
@@ -30,5 +30,8 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute FormTeam, RenameTeam, ChangeTeam, SetTeamMembers, DisbandTeam, AddPerson, ChangePerson, PersonLeaves
   can execute AddMaintenanceWindow, RenameMaintenanceWindow, ChangeMaintenanceWindow, RetireMaintenanceWindow
   can execute AssignHostPatchWindow, ClearHostPatchWindow
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, Team, Person
+  can execute RegisterNetworkDevice, RenameNetworkDevice, ChangeNetworkDevice, AssignDeviceSite, AssignDeviceManagementSegment
+  can execute AssignDevicePatchWindow, SetDeviceSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, DecommissionNetworkDevice
+  can execute FormHaGroup, RenameHaGroup, ChangeHaGroup, DissolveHaGroup, SetSiteConnectionDevices, SetClientNetworkGatewayDevice
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, Team, Person
 }

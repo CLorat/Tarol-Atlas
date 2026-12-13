@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clientNetwork, component, host, hostId, link, offered, segment, system } from './fixture';
+import { clientNetwork, component, device, haGroup, host, hostId, link, offered, segment, system } from './fixture';
 import type { Snapshot } from './landscape';
 import { openingRows } from './openings';
 
@@ -65,6 +65,8 @@ const snapshot: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
 };
 
@@ -114,5 +116,50 @@ describe('required openings', () => {
             reasons: ['remote access: Admins'],
         });
         expect(rows.some((r) => r.remote === 'gone')).toBe(false);
+    });
+});
+
+describe('the firewalls an opening passes (D-38, D-39)', () => {
+    // a pair separates the DMZ and the application segment; a single firewall guards the database; a switch separates nothing
+    const s: Snapshot = {
+        ...snapshot,
+        haGroups: [haGroup('fw-pair', 'ActivePassive')],
+        networkDevices: [
+            device('fw-1', 'Firewall', { separates: ['dmz', 'app'], haGroup: 'fw-pair', haRole: 'Active' }),
+            device('fw-2', 'Firewall', { separates: ['dmz', 'app'], haGroup: 'fw-pair', haRole: 'Passive' }),
+            device('fw-db', 'Firewall', { separates: ['data'] }),
+            device('fw-old', 'Firewall', { separates: ['dmz'], state: 'Decommissioned' }),
+            device('sw-1', 'CoreSwitch', { separates: ['dmz'] }),
+            device('vpn-gw', 'Firewall'),
+        ],
+        clientNetworks: [
+            clientNetwork(
+                'admins',
+                'Internal',
+                true,
+                { segments: ['data'] },
+                { name: 'Admins', gatewayDevice: 'vpn-gw' },
+            ),
+        ],
+    };
+    const rows = openingRows(s);
+    const through = (from: string, to: string, protocol = 'HTTPS') =>
+        rows.find((r) => r.from === from && r.to === to && r.protocol === protocol)?.through;
+
+    it('names the HA group once for its members, and a firewall in no group by itself', () => {
+        expect(through('web-01', 'app-01')).toEqual([
+            { id: 'fw-pair', name: 'fw-pair', mode: 'ActivePassive', devices: ['fw-1', 'fw-2'] },
+        ]);
+        // from the application segment into the database: the pair on one side, the database's own firewall on the other
+        expect(through('app-01', 'db-01', 'PostgreSQL')?.map((p) => p.name)).toEqual(['fw-db', 'fw-pair']);
+    });
+
+    it("passes a client network through the device it arrives at, and the target segment's firewall", () => {
+        expect(through('Admins', 'db-01', 'PostgreSQL')?.map((p) => p.name)).toEqual(['fw-db', 'vpn-gw']);
+    });
+
+    it('names none inside one segment, nor a decommissioned firewall or a switch', () => {
+        expect(rows.filter((r) => r.firewall === 'no').every((r) => r.through.length === 0)).toBe(true);
+        expect(rows.some((r) => r.through.some((p) => p.id === 'fw-old' || p.id === 'sw-1'))).toBe(false);
     });
 });

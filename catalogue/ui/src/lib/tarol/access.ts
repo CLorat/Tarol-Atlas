@@ -45,6 +45,15 @@ export const access = {
   assignComponentHost: {
     editor: "always"
   },
+  assignDeviceManagementSegment: {
+    editor: "always"
+  },
+  assignDevicePatchWindow: {
+    editor: "always"
+  },
+  assignDeviceSite: {
+    editor: "always"
+  },
   assignHostPatchWindow: {
     editor: "always"
   },
@@ -77,6 +86,9 @@ export const access = {
   changeDataRetention: {
     editor: "always"
   },
+  changeHaGroup: {
+    editor: "always"
+  },
   changeHost: {
     editor: "always"
   },
@@ -90,6 +102,9 @@ export const access = {
     editor: "always"
   },
   changeMaintenanceWindow: {
+    editor: "always"
+  },
+  changeNetworkDevice: {
     editor: "always"
   },
   changePerson: {
@@ -172,6 +187,9 @@ export const access = {
   decommissionHost: {
     editor: "always"
   },
+  decommissionNetworkDevice: {
+    editor: "always"
+  },
   describeComponent: {
     editor: "always"
   },
@@ -187,6 +205,9 @@ export const access = {
   disbandTeam: {
     editor: "always"
   },
+  dissolveHaGroup: {
+    editor: "always"
+  },
   dropFramework: {
     editor: "always"
   },
@@ -199,6 +220,9 @@ export const access = {
   endVendor: {
     editor: "always"
   },
+  formHaGroup: {
+    editor: "always"
+  },
   formTeam: {
     editor: "always"
   },
@@ -207,6 +231,14 @@ export const access = {
     editor: "always"
   },
   frameworks: {
+    viewer: "always",
+    editor: "always"
+  },
+  haGroupDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  haGroups: {
     viewer: "always",
     editor: "always"
   },
@@ -234,6 +266,12 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  joinHaGroup: {
+    editor: "always"
+  },
+  leaveHaGroup: {
+    editor: "always"
+  },
   linkDetails: {
     viewer: "always",
     editor: "always"
@@ -257,6 +295,14 @@ export const access = {
     editor: "always"
   },
   moveComponent: {
+    editor: "always"
+  },
+  networkDeviceDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  networkDevices: {
+    viewer: "always",
     editor: "always"
   },
   openSite: {
@@ -299,6 +345,9 @@ export const access = {
   registerIdentityProvider: {
     editor: "always"
   },
+  registerNetworkDevice: {
+    editor: "always"
+  },
   registerRegime: {
     editor: "always"
   },
@@ -329,6 +378,9 @@ export const access = {
   renameFramework: {
     editor: "always"
   },
+  renameHaGroup: {
+    editor: "always"
+  },
   renameHost: {
     editor: "always"
   },
@@ -336,6 +388,9 @@ export const access = {
     editor: "always"
   },
   renameMaintenanceWindow: {
+    editor: "always"
+  },
+  renameNetworkDevice: {
     editor: "always"
   },
   renameRegime: {
@@ -404,6 +459,9 @@ export const access = {
   setCertificateInstallations: {
     editor: "always"
   },
+  setClientNetworkGatewayDevice: {
+    editor: "always"
+  },
   setClientNetworkReach: {
     editor: "always"
   },
@@ -416,13 +474,22 @@ export const access = {
   setDataRetention: {
     editor: "always"
   },
+  setDeviceSupport: {
+    editor: "always"
+  },
   setEndOfSupport: {
+    editor: "always"
+  },
+  setFirewallSegments: {
     editor: "always"
   },
   setIdentityProviderFederation: {
     editor: "always"
   },
   setInterfaceExposure: {
+    editor: "always"
+  },
+  setSiteConnectionDevices: {
     editor: "always"
   },
   setSystemRecoveryObjectives: {

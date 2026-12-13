@@ -4,7 +4,8 @@ namespace Landscape;
 /// <summary>
 /// A team that owns part of the landscape (D-42; the owner's P-4: "teams, with people as members"): how to reach it (mail,
 /// chat, phone), how it is on call (a note and a link to the rota), and its members. Systems, hosts, accounts, certificates,
-/// vendors, sites, segments, client networks, patch windows, identity providers and regimes name it as their owner (D-43).
+/// vendors, sites, segments, client networks, network devices, HA groups, patch windows, identity providers and regimes name it
+/// as their owner (D-43).
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = TeamErrors.NameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(TeamState.Disbanded)])]

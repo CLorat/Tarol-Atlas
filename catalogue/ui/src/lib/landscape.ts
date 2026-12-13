@@ -16,7 +16,9 @@ import type {
     IdentityProvidersRow,
     InterfacesRow,
     LinkKind,
+    HaGroupsRow,
     LinksRow,
+    NetworkDevicesRow,
     MaintenanceWindowsRow,
     ProtectionNeed,
     RecoveryObjective,
@@ -64,6 +66,9 @@ export interface Snapshot {
     /** The compliance regimes systems fall under (D-36). */
     readonly regimes: readonly RegimesRow[];
     /** How long each system keeps each category of its data (D-37); cleared ones too, by their state. */
+    /** Firewalls and switches (D-38) and the HA groups they act in (D-39). */
+    readonly networkDevices: readonly NetworkDevicesRow[];
+    readonly haGroups: readonly HaGroupsRow[];
     readonly retentions: readonly RetentionsRow[];
     /** Who owns what (D-42, D-43): the teams and their people. */
     readonly teams: readonly TeamsRow[];

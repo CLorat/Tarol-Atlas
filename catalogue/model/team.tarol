@@ -94,7 +94,8 @@ list People of Person version 1 {
 
 /// A team that owns part of the landscape (D-42; the owner's P-4: "teams, with people as members"): how to reach it (mail,
 /// chat, phone), how it is on call (a note and a link to the rota), and its members. Systems, hosts, accounts, certificates,
-/// vendors, sites, segments, client networks, patch windows, identity providers and regimes name it as their owner (D-43).
+/// vendors, sites, segments, client networks, network devices, HA groups, patch windows, identity providers and regimes name it
+/// as their owner (D-43).
 aggregate Team {
   name: TeamName
   description: Description?
@@ -200,6 +201,8 @@ view TeamDetails of Team {
   related Sites by team en "Sites" de "Standorte"
   related Segments by team en "Segments" de "Segmente"
   related ClientNetworks by team en "Remote access" de "Fernzugriff"
+  related NetworkDevices by team en "Network devices" de "Netzwerkgeräte"
+  related HaGroups by team en "HA groups" de "HA-Gruppen"
   related MaintenanceWindows by team en "Patch windows" de "Patchfenster"
   related IdentityProviders by team en "Identity providers" de "Identitätsanbieter"
   related Regimes by team en "Regimes" de "Regelwerke"

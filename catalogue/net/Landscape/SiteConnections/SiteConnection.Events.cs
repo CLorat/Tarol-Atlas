@@ -36,4 +36,11 @@ public partial class SiteConnection
 
     public sealed record Ended : Event;
     private void On(Ended e) => State = SiteConnectionState.Ended;
+
+    public sealed record DevicesSet(Option<Id<NetworkDevice>> SiteDevice, Option<Id<NetworkDevice>> PeerDevice) : Event;
+    private void On(DevicesSet e)
+    {
+        SiteDevice = e.SiteDevice;
+        PeerDevice = e.PeerDevice;
+    }
 }

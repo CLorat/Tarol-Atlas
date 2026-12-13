@@ -22,6 +22,8 @@ public partial class ClientNetwork : AggregateRoot<ClientNetwork>
     public bool Mfa { get; private set; }
     /// <summary>The identity provider the clients sign in with, and so the one that asks for their second factor (D-33).</summary>
     public Option<Id<IdentityProvider>> IdentityProvider { get; private set; }
+    /// <summary>The firewall (or VPN gateway) its clients arrive at (D-38); none where not known.</summary>
+    public Option<Id<NetworkDevice>> GatewayDevice { get; private set; }
     /// <summary>The segments and systems the clients may reach.</summary>
     public IReadOnlyList<Id<Segment>> ReachesSegments { get; private set; } = [];
     public IReadOnlyList<Id<SoftwareSystem>> ReachesSystems { get; private set; } = [];
@@ -74,6 +76,16 @@ public partial class ClientNetwork : AggregateRoot<ClientNetwork>
     {
         if (State is ClientNetworkState.Retired) return Error.Conflict(ClientNetworkErrors.ClientNetworkRetired);
         return Raise(new ReachSet(reachesSegments, reachesSystems));
+    }
+
+    /// <summary>
+    /// The firewall or VPN gateway its clients arrive at (D-38); none: not known. It must exist; that it is active is not
+    /// checked (a guard can't read an optional reference, Tarol-Language 1).
+    /// </summary>
+    public Result SetClientNetworkGatewayDevice(Option<Id<NetworkDevice>> gatewayDevice)
+    {
+        if (State is ClientNetworkState.Retired) return Error.Conflict(ClientNetworkErrors.ClientNetworkRetired);
+        return Raise(new GatewayDeviceSet(gatewayDevice));
     }
 
     /// <summary>The VPN profile is gone; the client network is history.</summary>

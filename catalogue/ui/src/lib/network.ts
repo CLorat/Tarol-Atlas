@@ -67,6 +67,9 @@ export interface SiteConnectionRow {
     readonly systemIds: readonly string[];
     /** The other active connections between the same two sites, sorted: what is left when this one is down. */
     readonly otherPaths: readonly string[];
+    /** The firewalls it ends on at its site and at its peer (D-38), by name; empty when not recorded. */
+    readonly siteDevice: string;
+    readonly peerDevice: string;
 }
 
 /** Where each active component runs: its system and its host's site (none when either is unknown or gone). */
@@ -148,6 +151,8 @@ export function siteConnectionRows(s: Snapshot): SiteConnectionRow[] {
             systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
             systemIds,
             otherPaths: sorted(active.filter((o) => o.id !== c.id && pair(o.site, o.peer) === own).map((o) => o.name)),
+            siteDevice: c.siteDeviceName ?? '',
+            peerDevice: c.peerDeviceName ?? '',
         };
     });
 }
@@ -322,6 +327,8 @@ export interface ClientNetworkRow {
     readonly systemIds: readonly string[];
     /** The highest protection need among what it may reach (any of C, I, A); `null` when it reaches nothing. */
     readonly highest: ProtectionNeed | null;
+    /** The firewall or VPN gateway its clients arrive at (D-38), by name; empty when not recorded. */
+    readonly gatewayDevice: string;
     /** The components of very high need it may reach (C, I or A), as `System/component`, sorted. */
     readonly veryHigh: readonly string[];
 }
@@ -360,6 +367,7 @@ export function clientNetworkRows(s: Snapshot): ClientNetworkRow[] {
             identityProviderId: n.identityProvider,
             clients: n.clients,
             provider: n.providerName ?? '',
+            gatewayDevice: n.gatewayDeviceName ?? '',
             owner: n.teamName ?? '',
             ownerId: n.team,
             state: n.state,

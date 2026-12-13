@@ -57,6 +57,8 @@ const snapshot: Snapshot = {
     maintenanceWindows: [],
     regimes: [],
     retentions: [],
+    networkDevices: [],
+    haGroups: [],
 };
 
 describe('teams (D-42, D-43)', () => {

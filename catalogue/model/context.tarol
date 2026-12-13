@@ -18,6 +18,8 @@ context Landscape {
   term SignIn "One way in to a system: who signs in through which identity provider, with which protocol, SSO and MFA"
   term Team "A team that owns part of the landscape: how to reach it, how it is on call, and its members"
   term Person "Someone in a team: name, mail, phone and the account they sign in with"
+  term NetworkDevice "A firewall, core switch or access switch: maker, product, operating system, site, management segment, patch window, support"
+  term HaGroup "Network devices that act as one: an active/passive or active/active pair, a cluster, a switch stack"
   term Vendor "Everyone outside the organisation the landscape depends on: who makes, provides, hosts, supports or delivers"
 }
 

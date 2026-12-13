@@ -52,6 +52,8 @@ const snapshot: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
     segments: [
         segment('data', 'Restricted', { vlan: 130 }),

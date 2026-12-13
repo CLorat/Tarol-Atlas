@@ -49,6 +49,8 @@ const snapshot: Snapshot = {
         { id: 'gdpr', name: 'GDPR', team: null, description: null, state: 'Active', systems: [] },
         { id: 'pci', name: 'PCI DSS', team: null, description: null, state: 'Active', systems: [] },
     ],
+    networkDevices: [],
+    haGroups: [],
     retentions: [
         kept('crm', 'PersonalData'),
         kept('shop', 'PaymentCardData', { kind: 'UntilPurposeEnds', months: null, note: 'Until the order ships' }),

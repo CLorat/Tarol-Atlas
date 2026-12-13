@@ -7,7 +7,9 @@ import type {
     FrameworksRow,
     FrameworkId,
     HostId,
+    HaGroupsRow,
     HostsRow,
+    NetworkDevicesRow,
     IdentityProvidersRow,
     MaintenanceWindowsRow,
     InterfacesRow,
@@ -226,6 +228,8 @@ export const siteConnection = (
     redundant: false,
     contractId: null,
     contractEnds: null,
+    siteDevice: null,
+    peerDevice: null,
     state: 'Active',
     ...more,
 });
@@ -262,6 +266,7 @@ export const clientNetwork = (
     provider: null,
     clients: null,
     team: null,
+    gatewayDevice: null,
     state: 'Active',
     ...more,
 });
@@ -311,6 +316,46 @@ export const maintenanceWindow = (id: string, more: Partial<MaintenanceWindowsRo
     start: '22:00',
     hours: 4,
     timeZone: 'Europe/Berlin',
+    team: null,
+    state: 'Active',
+    ...more,
+});
+/** A network device (D-38) of a kind. */
+export const device = (
+    id: string,
+    kind: NetworkDevicesRow['kind'] = 'Firewall',
+    more: Partial<NetworkDevicesRow> = {},
+): NetworkDevicesRow => ({
+    id,
+    name: id,
+    kind,
+    vendor: null,
+    product: null,
+    operatingSystem: null,
+    osVersion: null,
+    team: null,
+    site: null,
+    managementSegment: null,
+    patchWindow: null,
+    supportBy: null,
+    haGroup: null,
+    haRole: null,
+    separates: [],
+    state: 'Active',
+    // the condition columns the HA groups list's rollup and DissolveHaGroup's guard count by (generated, D-50, D-58)
+    haGroupsMembersWhere: (more.state ?? 'Active') === 'Active',
+    dissolveHaGroupNoActiveMembersWhere: (more.state ?? 'Active') === 'Active',
+    ...more,
+});
+/** An HA group (D-39). */
+export const haGroup = (
+    id: string,
+    mode: HaGroupsRow['mode'] = 'ActivePassive',
+    more: Partial<HaGroupsRow> = {},
+): HaGroupsRow => ({
+    id,
+    name: id,
+    mode,
     team: null,
     state: 'Active',
     ...more,
