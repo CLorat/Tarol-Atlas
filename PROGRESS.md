@@ -127,6 +127,11 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   fails.
 * Caddy's own routing with real certificates, and the VM, are [unverified] until the first deploy; the order is legacy/v1's
   deploy first (deploy/README.md).
+* Later, for the owner's "reset it" after step 6′: *Deploy* run by hand with **reset** dumps the database, removes its volume
+  and starts on the seed. `deploy/staging/deploy.test.sh` (fake docker, in CI) checks that only `--reset` removes the volume,
+  only after the dump, never when the dump fails or the database isn't running, and that `.db-password` stays; it fails when
+  the guard is removed or the reset is always on [verified]. That a push deploy logs "reset: false" is [unverified] until the
+  next merge.
 
 ### Step 6′, regimes (D-17) [verified]
 
