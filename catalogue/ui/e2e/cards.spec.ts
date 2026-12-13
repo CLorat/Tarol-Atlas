@@ -64,3 +64,11 @@ test('what goes down in a patch window: each system with whom to tell', async ({
     const card = await openCard(page, 'Payments');
     await expect(card).toContainText('Tobias Lang');
 });
+
+test('what is affected: each affected system with its owner team and card', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'app-fra1-01', exact: true }).click();
+    await page.getByRole('link', { name: 'What is affected?' }).click();
+    const card = await openCard(page, 'Payments');
+    await expect(card).toContainText('payments@example.com');
+});

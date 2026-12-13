@@ -3,7 +3,7 @@
   An owner team where it appears (D-44, ADR-006 E-2: "whom do I call?" is never a search): the team's name, linked to its
   page, and a button that opens its contact card: how to reach the team (mail, chat, phone), how it is on call (the note and
   the rota's address), and its members with their mail and phone. The card is a native popover (Escape and a click outside
-  close it, it sits above the table's overflow); tarol-design has none (Tarol-Svelte suggestion 33). It is placed below the
+  close it, it sits above the table's overflow); tarol-design has none (Tarol-Svelte suggestion 34). It is placed below the
   button when it opens.
 -->
 <script lang="ts">

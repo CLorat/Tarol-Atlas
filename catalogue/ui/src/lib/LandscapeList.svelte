@@ -23,6 +23,7 @@
     import type { ListDefinition } from './lists';
     import SavedViews from './SavedViews.svelte';
     import TeamCard from './TeamCard.svelte';
+    import ImpactLink from './impact/ImpactLink.svelte';
     import { readState, writeState, type ListState } from './url-state';
 
     interface Props {
@@ -92,6 +93,9 @@
 
 <div class="list-tools">
     <SavedViews list={definition.key} query={writeState(definition, current)} onapply={apply} />
+    {#if definition.startsOf}
+        <span class="to-impact"><ImpactLink query={writeState(definition, current, 'impact')} /></span>
+    {/if}
     {#if definition.systemsOf}
         <a class="to-map" href="{writeState(definition, current, true)}#/map" onclick={showOnMap}>
             {t('list.showOnMap')}
@@ -142,6 +146,12 @@
         align-items: end;
         justify-content: space-between;
         gap: var(--t-space-3);
+    }
+    .to-impact {
+        margin-inline-start: auto;
+    }
+    .to-impact + .to-map {
+        margin-inline-start: 0;
     }
     .to-map {
         margin-inline-start: auto;

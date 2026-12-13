@@ -178,3 +178,13 @@ test("an owner team's contact card on the systems list", async ({ page }) => {
     await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
     await page.screenshot({ path: join(out, 'contact-card.png') });
 });
+
+test('what is affected: patching host app-fra1-01', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'app-fra1-01', exact: true }).click();
+    await page.getByRole('link', { name: 'What is affected?' }).click();
+    await expect(page.locator('figure.context svg g').first()).toBeVisible();
+    // the chain's layout settles
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(out, 'impact-app-fra1-01.png'), fullPage: true });
+});
