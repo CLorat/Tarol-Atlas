@@ -24,6 +24,7 @@
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
+    import MyLandscape from './lib/MyLandscape.svelte';
     import { partLabel } from './lib/subsystems';
     import TeamCard from './lib/TeamCard.svelte';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
@@ -44,10 +45,14 @@
     const locale = 'en-CA';
     const notation = { dateTime: { dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' } } as const;
     // the caller's roles decide which screens and commands are offered (the server decides what is allowed)
-    const me = query<{ roles: string[] }>(() => requests.tarolMe());
+    // who is signed in (the development sign-in, or the identity provider's claims): roles and, for My landscape, the subject
+    const me = query<{ roles: string[]; subject?: string; name?: string; email?: string }>(() => requests.tarolMe());
     const roles = $derived(me.value?.roles ?? []);
     let route = $state(location.hash);
-    const current = $derived(route === '' || route === '#/' ? '#/map' : route);
+    const current = $derived(route === '' || route === '#/' ? '#/me' : route);
+    const signedIn = $derived(
+        me.value?.subject ? { subject: me.value.subject, name: me.value.name, mail: me.value.email } : undefined,
+    );
 
     // global search (D-54): a hit opens its aggregate's page, as the model's manifest maps its type
     function open(hit: SearchHit): void {
@@ -252,6 +257,17 @@
     />{/snippet}
 {#snippet patchCalendar()}{@render list(patchCalendarList)}{/snippet}
 <!-- the map and the network view in a chunk of their own, loaded when the map opens (the main chunk stays under 500 kB) -->
+<!-- My landscape (D-45): the start page, for the person signed in or the one in the URL -->
+{#snippet mePage(params: Readonly<Record<string, string>>)}
+    {#snippet page(s: Snapshot)}<MyLandscape
+            snapshot={s}
+            {t}
+            me={signedIn}
+            person={params['person']}
+            {today}
+        />{/snippet}
+    {@render ready(page)}
+{/snippet}
 {#snippet mapPage(s: Snapshot)}
     {#await import('./lib/map/MapPage.svelte') then { default: MapPage }}<MapPage snapshot={s} {t} {lists} />{/await}
 {/snippet}
@@ -392,7 +408,7 @@
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
     to: string,
-    icon: 'map' | 'due' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention' | 'roadmap',
+    icon: 'me' | 'map' | 'due' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention' | 'roadmap',
     label: string,
 )}
     <li>
@@ -451,8 +467,10 @@
     bind:navClosed
     title={t('app.title')}
     navLabel={t('app.nav')}
-    home="/map"
+    home="/me"
     routes={{
+        '/me': mePage,
+        '/me/:person': mePage,
         '/map': map,
         '/roadmap': roadmapPage,
         '/stores': stores,
@@ -544,6 +562,7 @@
     }}
 >
     {#snippet nav()}
+        {@render entry('/me', 'me', t('me.title'))}
         {@render entry('/map', 'map', t('app.map'))}
         <!-- what comes due (D-51), right under the map: the owners' to-do list -->
         {@render entry('/due', 'due', lists.due.title)}
