@@ -2224,6 +2224,156 @@ public sealed class LandscapeModelTests
         var gatewayDeviceSet9 = Assert.Single(outcome9.Events.OfType<ClientNetwork.GatewayDeviceSet>());
     }
 
+    /// <summary>An access switch uplinks to a core switch; a connection joins two different devices, from an active one (D-40).</summary>
+    [Fact]
+    public async Task AccessSwitchUplinksToCore()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("core-sw-fra-1"), DeviceKind.CoreSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome1.Result}");
+        var core = (Id<NetworkDevice>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("acc-sw-fra-1"), DeviceKind.AccessSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome2.Result}");
+        var acc = (Id<NetworkDevice>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ConnectDevices(acc, core, DeviceLinkKind.PortChannel, new Bandwidth(20000), true, Option.None, Option.None), Actor.User("erik"));
+        var connected3 = Assert.Single(outcome3.Events.OfType<DeviceConnection.Connected>());
+        Assert.Equal(20000, connected3.Speed.GetValueOrThrow().Value);
+        var outcome4 = await test.When(new ConnectDevices(acc, acc, DeviceLinkKind.Uplink, Option.None, false, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SameDevice");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == DeviceConnectionErrors.SameDevice);
+        var outcome5 = await test.When(new DecommissionNetworkDevice(acc), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DecommissionNetworkDevice: {outcome5.Result}");
+        var outcome6 = await test.When(new ConnectDevices(acc, core, DeviceLinkKind.Uplink, Option.None, false, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error DeviceDecommissioned");
+        Assert.Equal(DeviceConnectionErrors.DeviceDecommissioned, Assert.IsType<Error>(violation6).Code);
+    }
+
+    /// <summary>A removed connection is history: it is frozen (D-40).</summary>
+    [Fact]
+    public async Task RemovedDeviceConnectionIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("core-sw-fra-1"), DeviceKind.CoreSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome1.Result}");
+        var core = (Id<NetworkDevice>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("acc-sw-fra-1"), DeviceKind.AccessSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome2.Result}");
+        var acc = (Id<NetworkDevice>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ConnectDevices(acc, core, DeviceLinkKind.Uplink, Option.None, false, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given ConnectDevices: {outcome3.Result}");
+        var cable = (Id<DeviceConnection>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RemoveDeviceConnection(cable), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RemoveDeviceConnection: {outcome4.Result}");
+        var outcome5 = await test.When(new ChangeDeviceConnection(cable, DeviceLinkKind.PortChannel, Option.None, true, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ConnectionRemoved");
+        Assert.Equal(DeviceConnectionErrors.ConnectionRemoved, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A host is connected to an active switch, never to a firewall (D-40).</summary>
+    [Fact]
+    public async Task HostIsConnectedToASwitch()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("acc-sw-fra-1"), DeviceKind.AccessSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome1.Result}");
+        var acc = (Id<NetworkDevice>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome2.Result}");
+        var fw = (Id<NetworkDevice>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("acc-sw-old"), DeviceKind.AccessSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome3.Result}");
+        var old = (Id<NetworkDevice>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DecommissionNetworkDevice(old), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DecommissionNetworkDevice: {outcome4.Result}");
+        var outcome5 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RegisterHost: {outcome5.Result}");
+        var vm = (Id<Host>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new ConnectHostToSwitch(vm, acc), Actor.User("erik"));
+        var switchAssigned6 = Assert.Single(outcome6.Events.OfType<Host.SwitchAssigned>());
+        var outcome7 = await test.When(new ConnectHostToSwitch(vm, fw), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error NotASwitch");
+        Assert.Equal(HostErrors.NotASwitch, Assert.IsType<Error>(violation7).Code);
+        var outcome8 = await test.When(new ConnectHostToSwitch(vm, old), Actor.User("erik"));
+        Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error DeviceDecommissioned");
+        Assert.Equal(HostErrors.DeviceDecommissioned, Assert.IsType<Error>(violation8).Code);
+        var outcome9 = await test.When(new DisconnectHostFromSwitch(vm), Actor.User("erik"));
+        var switchAssigned9 = Assert.Single(outcome9.Events.OfType<Host.SwitchAssigned>());
+        var outcome10 = await test.When(new DisconnectHostFromSwitch(vm), Actor.User("erik"));
+        Assert.Empty(outcome10.Events);
+    }
+
+    /// <summary>A corporate SSID drops into a segment and signs its clients in through an identity provider (D-41).</summary>
+    [Fact]
+    public async Task CorporateSsidSignsInThroughAnIdentityProvider()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("Corporate WLAN"), TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
+        var wlan = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
+        var entra = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddWirelessNetwork(Option.None, wlan, Option.None, new Ssid("Corp"), WirelessPurpose.Corporate, WirelessSecurity.Wpa3Enterprise, TrustLevel.Internal, new Id<Site>[] { }, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error EnterpriseNeedsIdentityProvider");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == WirelessNetworkErrors.EnterpriseNeedsIdentityProvider);
+        var outcome4 = await test.When(new AddWirelessNetwork(Option.None, wlan, entra, new Ssid("Corp"), WirelessPurpose.Corporate, WirelessSecurity.Wpa3Enterprise, TrustLevel.Internal, new Id<Site>[] { }, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None), Actor.User("erik"));
+        var added4 = Assert.Single(outcome4.Events.OfType<WirelessNetwork.Added>());
+        Assert.Equal(WirelessSecurity.Wpa3Enterprise, added4.Security);
+    }
+
+    /// <summary>A guest SSID with a captive portal needs no identity provider; an SSID is unique until retired, then frozen (D-41).</summary>
+    [Fact]
+    public async Task GuestSsidIsUniqueUntilRetired()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("Guest WLAN"), TrustLevel.Untrusted, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
+        var guest = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddWirelessNetwork(Option.None, guest, Option.None, new Ssid("Guest"), WirelessPurpose.Guest, WirelessSecurity.OpenCaptivePortal, TrustLevel.Untrusted, new Id<Site>[] { }, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddWirelessNetwork: {outcome2.Result}");
+        var old = (Id<WirelessNetwork>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddWirelessNetwork(Option.None, guest, Option.None, new Ssid("GUEST"), WirelessPurpose.Guest, WirelessSecurity.Wpa2Personal, TrustLevel.Untrusted, new Id<Site>[] { }, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SsidTaken");
+        Assert.Equal(WirelessNetworkErrors.SsidTaken, Assert.IsType<Error>(violation3).Code);
+        var outcome4 = await test.When(new RetireWirelessNetwork(old), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RetireWirelessNetwork: {outcome4.Result}");
+        var outcome5 = await test.When(new SetWirelessReach(old, new Id<Segment>[] { guest }, new Id<SoftwareSystem>[] { }), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error WirelessRetired");
+        Assert.Equal(WirelessNetworkErrors.WirelessRetired, Assert.IsType<Error>(violation5).Code);
+        var outcome6 = await test.When(new AddWirelessNetwork(Option.None, guest, Option.None, new Ssid("Guest"), WirelessPurpose.Guest, WirelessSecurity.OpenCaptivePortal, TrustLevel.Untrusted, new Id<Site>[] { }, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"{outcome6.Result}");
+    }
+
+    /// <summary>An SSID drops into an active segment, also when it moves; a change to enterprise security names the provider (D-41).</summary>
+    [Fact]
+    public async Task SsidDropsIntoAnActiveSegment()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("IoT WLAN"), TrustLevel.Untrusted, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
+        var iot = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("Old WLAN"), TrustLevel.Untrusted, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
+        var old = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireSegment(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireSegment: {outcome3.Result}");
+        var outcome4 = await test.When(new AddWirelessNetwork(Option.None, old, Option.None, new Ssid("IoT"), WirelessPurpose.Iot, WirelessSecurity.Wpa2Personal, TrustLevel.Untrusted, new Id<Site>[] { }, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SegmentRetired");
+        Assert.Equal(WirelessNetworkErrors.SegmentRetired, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new AddWirelessNetwork(Option.None, iot, Option.None, new Ssid("IoT"), WirelessPurpose.Iot, WirelessSecurity.Wpa2Personal, TrustLevel.Untrusted, new Id<Site>[] { }, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddWirelessNetwork: {outcome5.Result}");
+        var wifi = (Id<WirelessNetwork>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new MoveWirelessNetwork(wifi, old), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error SegmentRetired");
+        Assert.Equal(WirelessNetworkErrors.SegmentRetired, Assert.IsType<Error>(violation6).Code);
+        var outcome7 = await test.When(new ChangeWirelessNetwork(wifi, Option.None, Option.None, WirelessPurpose.Iot, WirelessSecurity.Wpa2Enterprise, TrustLevel.Untrusted, Option.None), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error EnterpriseNeedsIdentityProvider");
+        Assert.Contains(Assert.IsType<Invalid>(violation7).Errors, error => error.Code == WirelessNetworkErrors.EnterpriseNeedsIdentityProvider);
+    }
+
     /// <summary>A team is formed with its members, who are people of their own (D-42).</summary>
     [Fact]
     public async Task TeamFormedWithMembers()

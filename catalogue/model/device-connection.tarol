@@ -1,0 +1,100 @@
+context Landscape
+
+/// Which ports a connection uses, or a note: `Te1/1/1-2 ↔ Te1/0/47-48`.
+value PortNote: String (length 1..200) en "Ports" de "Ports"
+
+/// How two network devices are connected (D-40).
+enum DeviceLinkKind:
+  Uplink en "Uplink" de "Uplink",
+  PortChannel en "LAG / port channel" de "LAG / Port-Channel",
+  StackLink en "Stack link" de "Stack-Verbindung",
+  HaSync en "HA sync link" de "HA-Sync-Verbindung",
+  InterSiteTrunk en "Inter-site trunk" de "Standortübergreifender Trunk"
+
+/// A cable or bundle between two network devices (D-40): an access switch's uplink to a core switch, a port channel, a stack
+/// link, an HA pair's sync link, a trunk between sites. It joins `device` (the one that uplinks: the access switch, the
+/// firewall) and `peer`; its ends don't change, another pair is another connection. "What loses connectivity if core-sw-1
+/// fails?" walks these connections.
+aggregate DeviceConnection {
+  device: NetworkDevice
+  peer: NetworkDevice
+  kind: DeviceLinkKind
+  /// Mbit/s.
+  speed: Bandwidth?
+  /// It is two or more cables of its own (a port channel over two links): one broken cable doesn't cut it.
+  redundant: Bool
+  ports: PortNote?
+  description: Description?
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Removed en "Removed" de "Entfernt"
+
+  event Connected en "Connected" de "Verbunden" {
+    device: NetworkDevice
+    peer: NetworkDevice
+    kind: DeviceLinkKind
+    speed: Bandwidth?
+    redundant: Bool
+    ports: PortNote?
+    description: Description?
+    -> Active
+  }
+  event Changed en "Changed" de "Geändert" {
+    kind: DeviceLinkKind
+    speed: Bandwidth?
+    redundant: Bool
+    ports: PortNote?
+    description: Description?
+  }
+  event Removed en "Removed" de "Entfernt" { -> Removed }
+
+  frozen in Removed raises ConnectionRemoved
+  error ConnectionRemoved conflict en "The connection is removed; it can't be changed." de "Die Verbindung ist entfernt und kann nicht mehr geändert werden."
+  error SameDevice invalid en "A connection joins two different devices." de "Eine Verbindung verbindet zwei verschiedene Geräte."
+  error DeviceDecommissioned conflict en "The device is decommissioned; it gets no new connection." de "Das Gerät ist stillgelegt und bekommt keine neue Verbindung."
+}
+
+/// Two devices are connected. Both must exist; the first must be active (a command reads one device's fields, D-40).
+command ConnectDevices creates DeviceConnection {
+  label en "Connect devices" de "Geräte verbinden"
+  device: NetworkDevice
+  peer: NetworkDevice
+  kind: DeviceLinkKind
+  speed: Bandwidth?
+  redundant: Bool
+  ports: PortNote?
+  description: Description?
+  reads NetworkDevice at input.device
+  guard twoDevices: input.device != input.peer raises SameDevice at peer
+  guard deviceActive: NetworkDevice.state == NetworkDevice.Active raises DeviceDecommissioned
+  emits Connected from input
+}
+
+/// Its kind, speed, redundancy, ports and description; its ends stay.
+command ChangeDeviceConnection on DeviceConnection {
+  label en "Change device connection" de "Geräteverbindung ändern"
+  kind: DeviceLinkKind
+  speed: Bandwidth?
+  redundant: Bool
+  ports: PortNote?
+  description: Description?
+  emits Changed from input
+}
+
+/// The cable is gone; the connection is history.
+command RemoveDeviceConnection on DeviceConnection {
+  label en "Remove device connection" de "Geräteverbindung entfernen"
+  transitions Active -> Removed
+  emits Removed { }
+}
+
+view DeviceConnectionDetails of DeviceConnection {
+  shows all
+}
+
+/// Every device connection, with its ends' names.
+list DeviceConnections of DeviceConnection version 1 {
+  columns device, device.name sort default, peer, peer.name, kind, speed, redundant, ports, state
+  filter device, peer, kind, state
+}

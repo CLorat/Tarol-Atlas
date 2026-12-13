@@ -28,6 +28,7 @@ for (const [path, name] of [
     ['#/site-connections', 'site-connections'],
     ['#/segments', 'segments'],
     ['#/client-networks', 'remote-access'],
+    ['#/wireless', 'wireless'],
     ['#/identity-providers', 'identity-providers'],
     ['#/teams', 'teams'],
     ['#/people', 'people'],
@@ -42,6 +43,7 @@ for (const [path, name] of [
     ['#/patch-calendar', 'upcoming-windows'],
     ['#/regimes', 'regimes'],
     ['#/retention', 'retention'],
+    ['#/due', 'due'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);

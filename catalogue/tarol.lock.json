@@ -777,6 +777,80 @@
         }
       ]
     },
+    "Landscape/device_connection.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "DeviceLinkKind",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "redundant",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "PortNote?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device_connection.connected": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "device",
+          "type": "NetworkDevice",
+          "pii": false
+        },
+        {
+          "name": "peer",
+          "type": "NetworkDevice",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceLinkKind",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "redundant",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "PortNote?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device_connection.removed": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/framework.major_added": {
       "version": 1,
       "fields": [
@@ -1011,6 +1085,16 @@
         {
           "name": "site",
           "type": "Site?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/host.switch_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "connectedTo",
+          "type": "NetworkDevice?",
           "pii": false
         }
       ]
@@ -2562,6 +2646,165 @@
     "Landscape/vendor.resumed": {
       "version": 1,
       "fields": []
+    },
+    "Landscape/wireless_network.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "ssid",
+          "type": "Ssid",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "WirelessPurpose",
+          "pii": false
+        },
+        {
+          "name": "security",
+          "type": "WirelessSecurity",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
+          "pii": false
+        },
+        {
+          "name": "segment",
+          "type": "Segment",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        },
+        {
+          "name": "reachesSegments",
+          "type": "List<Segment>",
+          "pii": false
+        },
+        {
+          "name": "reachesSystems",
+          "type": "List<SoftwareSystem>",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "purpose",
+          "type": "WirelessPurpose",
+          "pii": false
+        },
+        {
+          "name": "security",
+          "type": "WirelessSecurity",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.controller_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "controller",
+          "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
+          "name": "cloudController",
+          "type": "Vendor?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.reach_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reachesSegments",
+          "type": "List<Segment>",
+          "pii": false
+        },
+        {
+          "name": "reachesSystems",
+          "type": "List<SoftwareSystem>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "ssid",
+          "type": "Ssid",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/wireless_network.segment_moved": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "segment",
+          "type": "Segment",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.sites_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
     }
   },
   "lists": {
@@ -3012,6 +3255,58 @@
         }
       ]
     },
+    "Landscape/DeviceConnections": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "device",
+          "type": "NetworkDevice",
+          "pii": false
+        },
+        {
+          "name": "peer",
+          "type": "NetworkDevice",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceLinkKind",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "redundant",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "PortNote?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DeviceConnectionState",
+          "pii": false
+        },
+        {
+          "name": "deviceName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "device.name from NetworkDevices"
+        },
+        {
+          "name": "peerName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "peer.name from NetworkDevices"
+        }
+      ]
+    },
     "Landscape/Frameworks": {
       "version": 2,
       "columns": [
@@ -3071,7 +3366,7 @@
       ]
     },
     "Landscape/Hosts": {
-      "version": 5,
+      "version": 6,
       "columns": [
         {
           "name": "name",
@@ -3114,6 +3409,11 @@
           "pii": false
         },
         {
+          "name": "connectedTo",
+          "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
           "name": "state",
           "type": "HostState",
           "pii": false
@@ -3147,6 +3447,12 @@
           "type": "WindowName",
           "pii": false,
           "copied": "patchWindow.name from MaintenanceWindows"
+        },
+        {
+          "name": "connectedToName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "connectedTo.name from NetworkDevices"
         },
         {
           "name": "components",
@@ -4377,6 +4683,109 @@
           "type": "List<SystemName>",
           "pii": false,
           "rollup": "collect Systems.name by supportBy where state != Retired"
+        }
+      ]
+    },
+    "Landscape/WirelessNetworks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "ssid",
+          "type": "Ssid",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "WirelessPurpose",
+          "pii": false
+        },
+        {
+          "name": "security",
+          "type": "WirelessSecurity",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
+          "pii": false
+        },
+        {
+          "name": "segment",
+          "type": "Segment",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "controller",
+          "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
+          "name": "cloudController",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "reachesSegments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "reachesSystems",
+          "type": "List<SoftwareSystem>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "WirelessNetworkState",
+          "pii": false
+        },
+        {
+          "name": "identityProviderName",
+          "type": "IdentityProviderName",
+          "pii": false,
+          "copied": "identityProvider.name from IdentityProviders"
+        },
+        {
+          "name": "segmentName",
+          "type": "SegmentName",
+          "pii": false,
+          "copied": "segment.name from Segments"
+        },
+        {
+          "name": "controllerName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "controller.name from NetworkDevices"
+        },
+        {
+          "name": "cloudControllerName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "cloudController.name from Vendors"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
         }
       ]
     }

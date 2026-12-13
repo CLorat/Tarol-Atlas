@@ -211,6 +211,15 @@ public static class LandscapeSeed
             }
             if (x.TryGetProperty("separates", out _)) await Change(new SetFirewallSegments(id, Strings(x, "separates", v => SegmentNamed(v, name))), name);
         }
+        foreach (var x in root.GetProperty("device-connections").EnumerateArray())
+        {
+            var device = x.GetProperty("device").GetString()!;
+            var peer = x.GetProperty("peer").GetString()!;
+            var what = $"{device} – {peer}";
+            await Create(new ConnectDevices(DeviceOf(device, what), DeviceOf(peer, what), Enum.Parse<DeviceLinkKind>(x.GetProperty("kind").GetString()!),
+                x.TryGetProperty("speed", out var speed) ? V(Bandwidth.Create(speed.GetInt32())) : Option.None, x.GetProperty("redundant").GetBoolean(),
+                Text(x, "ports", v => V(PortNote.Create(v))), Text(x, "description", v => V(Description.Create(v)))), what);
+        }
         foreach (var x in root.GetProperty("site-connections").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
@@ -229,6 +238,7 @@ public static class LandscapeSeed
                 Team: Text(h, "team", t => TeamOf(t, name)), Description: Text(h, "description", x => V(Description.Create(x)))), name);
             hosts[name] = id;
             if (h.TryGetProperty("site", out var site)) await Change(new AssignHostSite(id, SiteOf(site.GetString()!, name)), name);
+            if (h.TryGetProperty("switch", out var connected)) await Change(new ConnectHostToSwitch(id, DeviceOf(connected.GetString()!, name)), name);
             if (h.TryGetProperty("segment", out var segment))
             {
                 if (!segments.TryGetValue(segment.GetString()!, out var inSegment)) throw new InvalidOperationException($"{name}: unknown segment {segment.GetString()}");
@@ -445,6 +455,22 @@ public static class LandscapeSeed
                 Team: Text(x, "team", t => TeamOf(t, name)), Description: Text(x, "description", v => V(Description.Create(v)))), name);
             if (x.TryGetProperty("gateway-device", out _))
                 await Change(new SetClientNetworkGatewayDevice(clientNetwork, Text(x, "gateway-device", v => DeviceOf(v, name))), name);
+        }
+
+        // wireless networks (D-41) behave like client networks: after the segments and systems they reach
+        foreach (var x in root.GetProperty("wireless-networks").EnumerateArray())
+        {
+            var name = x.GetProperty("ssid").GetString()!;
+            Id<Segment> SegmentOf(string n) => segments.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown segment {n}");
+            Id<SoftwareSystem> SystemOf(string n) => systems.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown system {n}");
+            var wireless = (Id<WirelessNetwork>)await Create(new AddWirelessNetwork(Segment: SegmentOf(x.GetProperty("segment").GetString()!),
+                IdentityProvider: Text(x, "identity-provider", v => IdentityProviderOf(v, name)), Ssid: V(Ssid.Create(name)),
+                Purpose: Enum.Parse<WirelessPurpose>(x.GetProperty("purpose").GetString()!), Security: Enum.Parse<WirelessSecurity>(x.GetProperty("security").GetString()!),
+                Trust: Enum.Parse<TrustLevel>(x.GetProperty("trust").GetString()!), Sites: Strings(x, "sites", v => SiteOf(v, name)),
+                ReachesSegments: Strings(x, "reaches-segments", SegmentOf), ReachesSystems: Strings(x, "reaches-systems", SystemOf),
+                Team: Text(x, "team", t => TeamOf(t, name)), Description: Text(x, "description", v => V(Description.Create(v)))), name);
+            if (x.TryGetProperty("controller", out _) || x.TryGetProperty("cloud-controller", out _))
+                await Change(new SetWirelessController(wireless, Text(x, "controller", v => DeviceOf(v, name)), Text(x, "cloud-controller", v => VendorOf(v, name))), name);
         }
 
         // a host is decommissioned once no active component runs on it (D-23): after its components' systems are retired

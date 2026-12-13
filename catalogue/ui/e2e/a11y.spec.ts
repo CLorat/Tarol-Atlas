@@ -86,6 +86,12 @@ test('the remote access list', async ({ page }) => {
     await audit(page, 'remote access');
 });
 
+test('the wireless list (D-41)', async ({ page }) => {
+    await page.goto('/#/wireless');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'wireless');
+});
+
 test('the exposed interfaces', async ({ page }) => {
     await page.goto('/#/exposed');
     await expect(page.locator('tbody tr').first()).toBeVisible();
@@ -178,4 +184,10 @@ test("an owner team's contact card", async ({ page }) => {
     await page.getByRole('button', { name: 'How to reach Payments' }).first().click();
     await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
     await audit(page, 'contact card');
+});
+
+test('the Due inbox (D-51)', async ({ page }) => {
+    await page.goto('/#/due');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'due');
 });

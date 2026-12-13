@@ -7,11 +7,13 @@ value ProductName: String (length 1..100) en "Product" de "Produkt"
 /// A high-availability group's name: `fw-fra`, `core-fra`.
 value HaGroupName: String (length 1..100) en "Name" de "Name"
 
-/// What a network device is (D-38). More kinds come with their steps: a wireless controller, a VPN gateway, a router.
+/// What a network device is (D-38). A wireless controller came with the wireless networks (D-41); a VPN gateway and a router
+/// can follow.
 enum DeviceKind:
   Firewall en "Firewall" de "Firewall",
   CoreSwitch en "Core switch" de "Core-Switch",
-  AccessSwitch en "Access switch" de "Access-Switch"
+  AccessSwitch en "Access switch" de "Access-Switch",
+  WirelessController en "Wireless controller" de "WLAN-Controller"
 
 /// How the members of a high-availability group share the work (D-39).
 enum HaMode:
@@ -297,6 +299,9 @@ view NetworkDeviceDetails of NetworkDevice {
   related SiteConnections by siteDevice en "Site connections ending here" de "Hier endende Standortverbindungen"
   related SiteConnections by peerDevice en "Site connections ending here (peer)" de "Hier endende Standortverbindungen (Gegenstelle)"
   related ClientNetworks by gatewayDevice en "Client networks arriving here" de "Hier ankommende Client-Netze"
+  related DeviceConnections by device en "Uplinks and connections" de "Uplinks und Verbindungen"
+  related DeviceConnections by peer en "Connected from" de "Verbunden von"
+  related Hosts by connectedTo en "Hosts connected" de "Verbundene Hosts"
 }
 
 /// Every network device, with its operating system, site, HA group and patch window and their names.

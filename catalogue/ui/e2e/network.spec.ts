@@ -115,7 +115,8 @@ test('a site connection joins two open sites; a site with active hosts is not cl
 
 test('segments: trust, VLAN and ranges, the hosts in each, and the links from lower trust', async ({ page }) => {
     await page.goto('/#/segments');
-    await expect(rows(page)).toHaveCount(6);
+    // six wired, three wireless (D-41)
+    await expect(rows(page)).toHaveCount(9);
     const db = row(page, 'FRA Database');
     await expect(db).toContainText('Restricted');
     await expect(db).toContainText('130');
@@ -154,7 +155,9 @@ test('the network view: segments as areas, hosts in them, arrows into higher tru
             hasText: 'web-fra1-01 (FRA DMZ) → app-fra1-01 (FRA Application)',
         }),
     ).toHaveCount(1);
-    await expect(page.locator('p.status')).toContainText('6 segments, 13 hosts, 3 client networks');
+    await expect(page.locator('p.status')).toContainText(
+        '9 segments, 13 hosts, 3 client networks, 3 wireless networks',
+    );
 
     // a reload keeps the view; Systems goes back to the landscape map
     await page.reload();

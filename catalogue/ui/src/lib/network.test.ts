@@ -69,6 +69,8 @@ const snapshot: Snapshot = {
     backups: [],
     regimes: [],
     networkDevices: [],
+    deviceConnections: [],
+    wirelessNetworks: [],
     haGroups: [],
     retentions: [],
     segments: [],

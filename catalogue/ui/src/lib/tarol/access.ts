@@ -42,6 +42,9 @@ export const access = {
   addSiteConnection: {
     editor: "always"
   },
+  addWirelessNetwork: {
+    editor: "always"
+  },
   assessComponent: {
     editor: "always"
   },
@@ -100,6 +103,9 @@ export const access = {
   changeDataRetention: {
     editor: "always"
   },
+  changeDeviceConnection: {
+    editor: "always"
+  },
   changeHaGroup: {
     editor: "always"
   },
@@ -154,6 +160,9 @@ export const access = {
   changeVendor: {
     editor: "always"
   },
+  changeWirelessNetwork: {
+    editor: "always"
+  },
   classifySystem: {
     editor: "always"
   },
@@ -191,6 +200,12 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  connectDevices: {
+    editor: "always"
+  },
+  connectHostToSwitch: {
+    editor: "always"
+  },
   createAccount: {
     editor: "always"
   },
@@ -216,10 +231,21 @@ export const access = {
   describeSystemData: {
     editor: "always"
   },
+  deviceConnectionDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  deviceConnections: {
+    viewer: "always",
+    editor: "always"
+  },
   disableAccount: {
     editor: "always"
   },
   disbandTeam: {
+    editor: "always"
+  },
+  disconnectHostFromSwitch: {
     editor: "always"
   },
   dissolveHaGroup: {
@@ -317,6 +343,9 @@ export const access = {
   moveComponent: {
     editor: "always"
   },
+  moveWirelessNetwork: {
+    editor: "always"
+  },
   networkDeviceDetails: {
     viewer: "always",
     editor: "always"
@@ -388,6 +417,9 @@ export const access = {
   registerVendor: {
     editor: "always"
   },
+  removeDeviceConnection: {
+    editor: "always"
+  },
   removeInterface: {
     editor: "always"
   },
@@ -448,6 +480,9 @@ export const access = {
   renameVendor: {
     editor: "always"
   },
+  renameWirelessNetwork: {
+    editor: "always"
+  },
   renewCertificate: {
     editor: "always"
   },
@@ -477,6 +512,9 @@ export const access = {
     editor: "always"
   },
   retireSystem: {
+    editor: "always"
+  },
+  retireWirelessNetwork: {
     editor: "always"
   },
   rotateAccountCredential: {
@@ -550,6 +588,15 @@ export const access = {
   setVendorContract: {
     editor: "always"
   },
+  setWirelessController: {
+    editor: "always"
+  },
+  setWirelessReach: {
+    editor: "always"
+  },
+  setWirelessSites: {
+    editor: "always"
+  },
   signInDetails: {
     viewer: "always",
     editor: "always"
@@ -610,6 +657,14 @@ export const access = {
     editor: "always"
   },
   vendors: {
+    viewer: "always",
+    editor: "always"
+  },
+  wirelessNetworkDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  wirelessNetworks: {
     viewer: "always",
     editor: "always"
   },

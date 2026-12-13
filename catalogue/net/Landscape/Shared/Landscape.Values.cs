@@ -74,6 +74,10 @@ public enum DataClassification { Public, Internal, Confidential, StrictlyConfide
 [JsonConverter(typeof(JsonStringEnumConverter<DataCategory>))]
 public enum DataCategory { PersonalData, SpecialPersonalData, MinorsData, FinancialData, PaymentCardData, Credentials, TradeSecrets }
 
+/// <summary>How two network devices are connected (D-40).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DeviceLinkKind>))]
+public enum DeviceLinkKind { Uplink, PortChannel, StackLink, HaSync, InterSiteTrunk }
+
 /// <summary>
 /// Which copy of the landscape a system is (D-34): the one the business runs on, one to test changes in, or one to build them
 /// in. A label per system, not a copy of its components and hosts (ADR-006 E-28, reduced by the owner 2026-12-12).
@@ -100,9 +104,12 @@ public enum Weekday { Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Su
 [JsonConverter(typeof(JsonStringEnumConverter<MonthWeek>))]
 public enum MonthWeek { First, Second, Third, Fourth, Last }
 
-/// <summary>What a network device is (D-38). More kinds come with their steps: a wireless controller, a VPN gateway, a router.</summary>
+/// <summary>
+/// What a network device is (D-38). A wireless controller came with the wireless networks (D-41); a VPN gateway and a router
+/// can follow.
+/// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<DeviceKind>))]
-public enum DeviceKind { Firewall, CoreSwitch, AccessSwitch }
+public enum DeviceKind { Firewall, CoreSwitch, AccessSwitch, WirelessController }
 
 /// <summary>How the members of a high-availability group share the work (D-39).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<HaMode>))]
@@ -154,6 +161,14 @@ public enum SiteKind { DataCentre, Office, CloudRegion }
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<SiteConnectionKind>))]
 public enum SiteConnectionKind { SiteToSiteVpn, Mpls, LeasedLine, CloudInterconnect }
+
+/// <summary>What a wireless network is for (D-41).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<WirelessPurpose>))]
+public enum WirelessPurpose { Corporate, Guest, Iot, Production }
+
+/// <summary>How its clients authenticate (D-41): through an identity provider (802.1X), with a shared password, or not at all.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<WirelessSecurity>))]
+public enum WirelessSecurity { Wpa3Enterprise, Wpa2Enterprise, Wpa3Personal, Wpa2Personal, OpenCaptivePortal }
 
 /// <summary>A component relies on one major of a framework.</summary>
 public sealed partial record FrameworkUse(Id<Framework> Framework, MajorVersion Major) : IValidatable;
