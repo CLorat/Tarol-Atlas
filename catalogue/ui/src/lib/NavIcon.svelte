@@ -17,6 +17,8 @@
         calendar: 'M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2',
         SystemsScreen: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.01M7 17h.01',
         ComponentsScreen: 'M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9',
+        // a system's box with its parts inside
+        SubsystemsScreen: 'M3 3h18v18H3ZM6 6h5v5H6ZM13 6h5v5h-5ZM6 13h12v5H6Z',
         FrameworksScreen: 'M12 3 21 8l-9 5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5',
         AccountsScreen: 'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21c0-4 3.6-7 8-7s8 3 8 7',
         CertificatesScreen: 'M8 9a4 4 0 1 0 8 0 4 4 0 1 0-8 0M9.5 12.2 8 21l4-2 4 2-1.5-8.8',

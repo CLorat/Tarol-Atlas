@@ -12,13 +12,26 @@ export interface CanvasBox {
     readonly ports?: readonly MapPort[];
 }
 
-export interface CanvasContainer {
+/** A container inside a container: a subsystem or a system's core (D-69), a box of its own when collapsed. */
+export interface CanvasGroup {
     readonly id: string;
     readonly name: string;
     readonly collapsed: boolean;
     /** Its boxes, drawn or not (shown as `+n` when collapsed). */
     readonly total: number;
     readonly components: readonly CanvasBox[];
+}
+
+export interface CanvasContainer {
+    readonly id: string;
+    readonly name: string;
+    readonly collapsed: boolean;
+    /** Its boxes, drawn or not (shown as `+n` when collapsed). */
+    readonly total: number;
+    /** Every box drawn in it, in its groups too. */
+    readonly components: readonly CanvasBox[];
+    /** When set, its boxes are laid out in these groups, each a container of its own. */
+    readonly groups?: readonly CanvasGroup[];
 }
 
 export interface CanvasArrow {
@@ -60,12 +73,15 @@ export function systemLook(
     noted: ReadonlySet<string> = new Set(),
 ): Look {
     const systems = new Map(graph.systems.map((x) => [x.id, x]));
+    const groups = new Map(graph.systems.flatMap((x) => (x.groups ?? []).map((g) => [g.id, g] as const)));
     const components = new Map<string, { c: MapComponent; x: MapSystem }>(
         graph.systems.flatMap((x) => x.components.map((c) => [c.id, { c, x }] as const)),
     );
     const arrows = new Map(graph.arrows.map((a) => [a.id, a]));
     return {
         containerSub: (id) => {
+            const g = groups.get(id);
+            if (g) return g.collapsed ? t('map.components', { count: g.total }) : '';
             const x = systems.get(id);
             if (!x) return '';
             // a pinned note (D-47) is marked after the state
