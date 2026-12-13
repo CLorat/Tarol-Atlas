@@ -589,6 +589,31 @@ systems and dropping the order each failed it once), `e2e/questions.spec.ts` (th
 an answer in the row; it failed once without the row's button), an axe check of both pages and the row's form
 **[verified]**. The system page and the map now load in chunks of their own, so the main chunk stays below Vite's 500 kB.
 
+**D-53 Edit in place and bulk edit** (ADR-006 E-15, theme 2; owner 2026-12-13). A field is changed where it is read, by the
+command the model already has for it, so the validation and the server's errors are the Actions menu's; the catalogue adds
+no command and no rule.
+* In a list row: a small pencil button after the value opens that command's form for the row, with the row's id and its
+  current value filled in (`TableColumn.edit`, the `RowFix` of D-52, compact): Systems' owner team (ChangeSystemOwner) and
+  environment (ChangeSystemEnvironment), not on a retired system; Components' host (AssignComponentHost) and Hosts' patch
+  window (AssignHostPatchWindow), on active ones. The button is named "<command>: <item>".
+* On a system's page: the environment, the owner team and the recovery objectives (SetSystemRecoveryObjectives), not on
+  a retired system.
+* Bulk: Systems, Components and Hosts have "Select rows". It shows a checkbox in each row's first cell and "Select all
+  shown" (the rows the list shows after its filters and search). With rows selected, a bar offers the list's commands
+  (systems: set the owner team or the environment; components: assign a host, offered only active hosts; hosts: set
+  the patch window, offered active windows or none) and one value. "Apply to N" runs the command once per row, one after
+  the other, each its own change through the generated client, so a row the model refuses doesn't stop the others. It
+  then sums up "N changed, M refused" and lists each refused row with the model's message (a decommissioned component, a
+  frozen host). The landscape reloads once at the end. `bulk.ts` (pure: options, outcome, summary, the run),
+  `BulkEdit.svelte`, the selection in `LandscapeList.svelte`.
+Selection is opt-in so that a list's cells keep their accessible names and columns when not selecting.
+Tests: `bulk.test.ts` (outcomes from a success, a refusal and a field error; the summary; the run in order; the summary
+taking every outcome as a success failed it once), `e2e/edit.spec.ts` (a value changed in its row; three components moved
+to another host and back in bulk; two systems set to Development in bulk, the retired one refused with the model's
+message; a system's page starting the recovery objectives' form from its values; without the row's current value and
+with every outcome counted as a success all three failed once), axe checks of the bulk bar and the row's form
+**[verified]**.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of

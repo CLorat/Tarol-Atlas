@@ -55,6 +55,18 @@ test('open questions', async ({ page }) => {
     await page.screenshot({ path: join(out, 'open-questions.png') });
 });
 
+test('bulk edit', async ({ page }) => {
+    await page.goto('/#/components');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Select rows' }).click();
+    for (const i of [0, 1, 2]) await page.locator('tbody tr').getByRole('checkbox').nth(i).check();
+    const bulk = page.getByRole('region', { name: 'Change the selected rows' });
+    await bulk.getByLabel('Change').selectOption({ label: 'Assign component host' });
+    await bulk.getByLabel('Host').selectOption({ label: 'dev-fra1-01' });
+    // not applied: the screenshot leaves the landscape as it was
+    await page.screenshot({ path: join(out, 'bulk-edit.png') });
+});
+
 test('network view', async ({ page }) => {
     await page.goto('/?view=network#/map');
     await expect(page.locator('g.component').first()).toBeVisible();

@@ -285,6 +285,21 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     team, in list cells, on detail pages and in the map's selection: a native `popover` with the team's contact, on-call
     and members, placed below the button by hand on `toggle` (`TeamCard.svelte`). Suggestion: a `Popover` (trigger, anchored
     placement, light dismiss, focus return) in tarol-design, and a cell or value slot for it in ListScreen and ScreenDetail.
+35. **ListScreen has no row selection or bulk command.** The catalogue's bulk edit (catalogue D-53) adds a "Select rows"
+    mode, a checkbox in each row's first cell, "Select all shown" (over `listRows`, suggestion 25) and a bar that runs one
+    command per selected row and sums up what changed and what was refused (`LandscapeList.svelte`, `BulkEdit.svelte`,
+    `bulk.ts`). Suggestion: `selectable` on ListScreen (the selection as a bindable set of ids, the checkbox column with
+    accessible names from the row's title) and a `bulk` action of a screen's command with one input, run per row with the
+    model's checks, the outcomes summed up with the refusals' messages.
+36. **No edit of a cell or a detail's field in place.** A list cell or a generated detail's value can't open the command
+    that changes it. The catalogue puts a compact button after the value that opens `CommandForm` in a `Dialog`, with the
+    row's id and current value (`from`) filled in (`RowFix.svelte`, catalogue D-52, D-53). Suggestion: in the screen model,
+    `edit <field> by <Command>` on a list column or a view field; ListScreen and ScreenDetail then show the button and the
+    form.
+37. **A closed Dialog's content counts in its cell's text.** The row's form lives in the cell, so the cell's text includes
+    the dialog's title even while it's closed, and a test reading a cell's text gets it too (the catalogue reads the cell's
+    link). Suggestion: `Dialog` renders its content only while open, or the cell slot offers a place outside the cell for
+    overlays.
 
 ## Tarol-Language
 
