@@ -3,7 +3,8 @@ namespace Landscape;
 
 public partial class IdentityProvider
 {
-    public sealed record Registered(IdentityProviderName Name, IdentityProviderKind Kind, Option<IdentityProduct> Product, Option<IdentityDomain> Domain, Option<Id<Site>> Site, bool Cloud, bool Mfa, IReadOnlyList<Id<IdentityProvider>> SyncedFrom, IReadOnlyList<Id<IdentityProvider>> Trusts, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("identity_provider.registered", 2)]
+    public sealed record Registered(IdentityProviderName Name, IdentityProviderKind Kind, Option<IdentityProduct> Product, Option<IdentityDomain> Domain, Option<Id<Site>> Site, bool Cloud, bool Mfa, IReadOnlyList<Id<IdentityProvider>> SyncedFrom, IReadOnlyList<Id<IdentityProvider>> Trusts, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Registered e)
     {
         Name = e.Name;
@@ -15,7 +16,7 @@ public partial class IdentityProvider
         Mfa = e.Mfa;
         SyncedFrom = e.SyncedFrom;
         Trusts = e.Trusts;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         State = IdentityProviderState.Active;
     }
@@ -23,7 +24,8 @@ public partial class IdentityProvider
     public sealed record Renamed(IdentityProviderName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(Option<IdentityProduct> Product, Option<IdentityDomain> Domain, Option<Id<Site>> Site, bool Cloud, bool Mfa, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("identity_provider.changed", 2)]
+    public sealed record Changed(Option<IdentityProduct> Product, Option<IdentityDomain> Domain, Option<Id<Site>> Site, bool Cloud, bool Mfa, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Product = e.Product;
@@ -31,7 +33,7 @@ public partial class IdentityProvider
         Site = e.Site;
         Cloud = e.Cloud;
         Mfa = e.Mfa;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
     }
 

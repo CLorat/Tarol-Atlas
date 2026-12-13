@@ -7,7 +7,7 @@ namespace Landscape;
 /// that it is open is not checked (an optional reference's fields can't be read).
 /// </summary>
 [Endpoint("POST /api/identity-providers")]
-public sealed partial record RegisterIdentityProvider([Read] Option<Id<Site>> Site, IdentityProviderName Name, IdentityProviderKind Kind, Option<IdentityProduct> Product, Option<IdentityDomain> Domain, bool Cloud, bool Mfa, IReadOnlyList<Id<IdentityProvider>> SyncedFrom, IReadOnlyList<Id<IdentityProvider>> Trusts, Option<Owner> Owner, Option<Description> Description) : ICreation<IdentityProvider>, IValidatable
+public sealed partial record RegisterIdentityProvider([Read] Option<Id<Team>> Team, [Read] Option<Id<Site>> Site, IdentityProviderName Name, IdentityProviderKind Kind, Option<IdentityProduct> Product, Option<IdentityDomain> Domain, bool Cloud, bool Mfa, IReadOnlyList<Id<IdentityProvider>> SyncedFrom, IReadOnlyList<Id<IdentityProvider>> Trusts, Option<Description> Description) : ICreation<IdentityProvider>, IValidatable
 {
-    public Result<IdentityProvider> Execute(ChangeContext context) => IdentityProvider.RegisterIdentityProvider(Name, Kind, Product, Domain, Site, Cloud, Mfa, SyncedFrom, Trusts, Owner, Description, context.Now);
+    public Result<IdentityProvider> Execute(ChangeContext context) => IdentityProvider.RegisterIdentityProvider(Name, Kind, Product, Domain, Site, Cloud, Mfa, SyncedFrom, Trusts, Team, Description, context.Now);
 }

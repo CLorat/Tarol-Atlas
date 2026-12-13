@@ -3,6 +3,8 @@ import { component, framework, link, system } from './fixture';
 import { componentRows, majorRows, storeRows, support, systemRows, type Snapshot } from './landscape';
 
 const snapshot: Snapshot = {
+    teams: [],
+    people: [],
     interfaces: [],
     accounts: [],
     certificates: [],
@@ -20,7 +22,8 @@ const snapshot: Snapshot = {
     systems: [
         {
             ...system('shop', 'Webshop'),
-            owner: 'Team Shop',
+            team: 'payments',
+            teamName: 'Payments',
             confidentiality: 'High',
             integrity: 'High',
             availability: 'VeryHigh',
@@ -62,7 +65,8 @@ describe('systems', () => {
             {
                 id: 'shop',
                 name: 'Webshop',
-                owner: 'Team Shop',
+                owner: 'Payments',
+                ownerId: 'payments',
                 confidentiality: 'High',
                 environment: 'Production',
                 classification: null,
@@ -82,6 +86,7 @@ describe('systems', () => {
                 id: 'erp',
                 name: 'ERP',
                 owner: '',
+                ownerId: null,
                 confidentiality: 'Normal',
                 environment: 'Production',
                 classification: null,
@@ -208,6 +213,8 @@ describe('protection needs of any component (D-10)', () => {
 describe('protection needs along chains of links (D-11)', () => {
     // A (availability very high) -> B's service -> B's database; B itself needs little
     const chain: Snapshot = {
+        teams: [],
+        people: [],
         interfaces: [],
         accounts: [],
         certificates: [],
@@ -260,6 +267,8 @@ describe('protection needs along chains of links (D-11)', () => {
 describe('recovery objectives along chains of links (D-30)', () => {
     // Shop (RTO 1 h, RPO 4 h) -> Backend's service -> Backend's database; Backend itself: RTO 1 day, RPO 15 min
     const chain: Snapshot = {
+        teams: [],
+        people: [],
         interfaces: [],
         accounts: [],
         certificates: [],

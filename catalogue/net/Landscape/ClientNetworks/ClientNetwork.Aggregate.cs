@@ -28,7 +28,8 @@ public partial class ClientNetwork : AggregateRoot<ClientNetwork>
     /// <summary>Who runs the VPN: the firewall's or the cloud VPN's vendor.</summary>
     public Option<Id<Vendor>> Provider { get; private set; }
     public Option<ClientCount> Clients { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     public ClientNetworkState State { get; private set; }
 
@@ -36,12 +37,12 @@ public partial class ClientNetwork : AggregateRoot<ClientNetwork>
     /// A new client network at its gateway, an open site and an active segment there (that the segment is at the site is not
     /// checked), with what it may reach.
     /// </summary>
-    public static Result<ClientNetwork> AddClientNetwork(ClientNetworkName name, TrustLevel trust, IReadOnlyList<Cidr> pool, Id<Site> site, Id<Segment> segment, bool mfa, Option<Id<IdentityProvider>> identityProvider, IReadOnlyList<Id<Segment>> reachesSegments, IReadOnlyList<Id<SoftwareSystem>> reachesSystems, Option<Id<Vendor>> provider, Option<ClientCount> clients, Option<Owner> owner, Option<Description> description, Site siteAggregate, Segment segmentAggregate, DateTimeOffset now)
+    public static Result<ClientNetwork> AddClientNetwork(ClientNetworkName name, TrustLevel trust, IReadOnlyList<Cidr> pool, Id<Site> site, Id<Segment> segment, bool mfa, Option<Id<IdentityProvider>> identityProvider, IReadOnlyList<Id<Segment>> reachesSegments, IReadOnlyList<Id<SoftwareSystem>> reachesSystems, Option<Id<Vendor>> provider, Option<ClientCount> clients, Option<Id<Team>> team, Option<Description> description, Site siteAggregate, Segment segmentAggregate, DateTimeOffset now)
     {
         if (siteAggregate.State != SiteState.Active) return Error.Conflict(ClientNetworkErrors.SiteClosed);
         if (segmentAggregate.State != SegmentState.Active) return Error.Conflict(ClientNetworkErrors.SegmentRetired);
         var clientNetwork = new ClientNetwork(Id<ClientNetwork>.New(now));
-        clientNetwork.Raise(new Added(name, trust, pool, site, segment, mfa, identityProvider, reachesSegments, reachesSystems, provider, clients, owner, description));
+        clientNetwork.Raise(new Added(name, trust, pool, site, segment, mfa, identityProvider, reachesSegments, reachesSystems, provider, clients, team, description));
         return clientNetwork;
     }
 
@@ -53,10 +54,10 @@ public partial class ClientNetwork : AggregateRoot<ClientNetwork>
     }
 
     /// <summary>Its trust level, pool, authentication (MFA and the identity provider), provider, size, owner and description.</summary>
-    public Result ChangeClientNetwork(TrustLevel trust, IReadOnlyList<Cidr> pool, bool mfa, Option<Id<IdentityProvider>> identityProvider, Option<Id<Vendor>> provider, Option<ClientCount> clients, Option<Owner> owner, Option<Description> description)
+    public Result ChangeClientNetwork(TrustLevel trust, IReadOnlyList<Cidr> pool, bool mfa, Option<Id<IdentityProvider>> identityProvider, Option<Id<Vendor>> provider, Option<ClientCount> clients, Option<Id<Team>> team, Option<Description> description)
     {
         if (State is ClientNetworkState.Retired) return Error.Conflict(ClientNetworkErrors.ClientNetworkRetired);
-        return Raise(new Changed(trust, pool, mfa, identityProvider, provider, clients, owner, description));
+        return Raise(new Changed(trust, pool, mfa, identityProvider, provider, clients, team, description));
     }
 
     /// <summary>The gateway it arrives at from now on: an open site and an active segment.</summary>

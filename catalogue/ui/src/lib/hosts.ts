@@ -27,7 +27,9 @@ export interface HostRow {
     readonly endOfSupport: string | null;
     /** The support of the operating system's major on `today`; `null` without an operating system. */
     readonly support: Support | null;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     /** The site it is at (D-24): its name, empty when none is recorded, and its id. */
     readonly site: string;
     readonly siteId: string | null;
@@ -89,7 +91,8 @@ export function hostRows(s: Snapshot, today: string, now: Date = new Date(`${tod
             osVersion: h.osVersion ?? '',
             endOfSupport,
             support: h.operatingSystem ? support(endOfSupport, today) : null,
-            owner: h.owner ?? '',
+            owner: h.teamName ?? '',
+            ownerId: h.team,
             site: h.site ? (h.siteName ?? sites.get(h.site) ?? '') : '',
             siteId: h.site,
             segment: h.segment ? (h.segmentName ?? segments.get(h.segment) ?? '') : '',

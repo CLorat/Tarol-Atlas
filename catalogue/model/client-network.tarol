@@ -27,7 +27,8 @@ aggregate ClientNetwork {
   /// Who runs the VPN: the firewall's or the cloud VPN's vendor.
   provider: Vendor?
   clients: ClientCount?
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
 
   /// Global search (D-54): its name finds it.
@@ -41,7 +42,7 @@ aggregate ClientNetwork {
   unique name ignoring case raises NameTaken released in Retired
 
   /// Version 2 (D-33): the identity provider its clients sign in with.
-  event Added version 2 {
+  event Added version 3 {
     name: ClientNetworkName
     trust: TrustLevel
     pool: List<Cidr>
@@ -53,22 +54,22 @@ aggregate ClientNetwork {
     reachesSystems: List<SoftwareSystem>
     provider: Vendor?
     clients: ClientCount?
-    owner: Owner?
+    team: Team?
     description: Description?
-    upcast from 1 { identityProvider <- null }
+    upcast from 2 { team <- null }
     -> Active
   }
   event Renamed { name: ClientNetworkName }
-  event Changed version 2 {
+  event Changed version 3 {
     trust: TrustLevel
     pool: List<Cidr>
     mfa: Bool
     identityProvider: IdentityProvider?
     provider: Vendor?
     clients: ClientCount?
-    owner: Owner?
+    team: Team?
     description: Description?
-    upcast from 1 { identityProvider <- null }
+    upcast from 2 { team <- null }
   }
   event GatewayMoved { site: Site  segment: Segment }
   event ReachSet { reachesSegments: List<Segment>  reachesSystems: List<SoftwareSystem> }
@@ -95,7 +96,8 @@ command AddClientNetwork creates ClientNetwork {
   reachesSystems: List<SoftwareSystem>
   provider: Vendor?
   clients: ClientCount?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads IdentityProvider at input.identityProvider
   reads Site at input.site
@@ -121,7 +123,8 @@ command ChangeClientNetwork on ClientNetwork {
   reads IdentityProvider at input.identityProvider
   provider: Vendor?
   clients: ClientCount?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Vendor at input.provider
   emits Changed from input
@@ -157,8 +160,8 @@ view ClientNetworkDetails of ClientNetwork {
 }
 
 /// Every client network, with its gateway's names and what it may reach.
-list ClientNetworks of ClientNetwork version 2 {
+list ClientNetworks of ClientNetwork version 3 {
   columns name sort default, trust, pool, site, site.name, segment, segment.name, mfa, identityProvider, identityProvider.name, reachesSegments, reachesSystems,
-    provider, provider.name, clients, owner, state
-  filter trust, site, segment, mfa, identityProvider, reachesSegments, reachesSystems, state
+    provider, provider.name, clients, team, team.name, state
+  filter team, trust, site, segment, mfa, identityProvider, reachesSegments, reachesSystems, state
 }

@@ -5,13 +5,13 @@ namespace Landscape;
 /// Every account, with the name of the system it belongs to. The links that use it are no rollup: a link counts while both
 /// its components are active, and a rollup's condition can't read a copy (`source.state`, D-50).
 /// </summary>
-[Projection("accounts", Version = 3)]
-public sealed partial record AccountsRow(Guid Id, [Sort] string Name, AccountKind Kind, Guid? System, Guid? IdentityProvider, string? Owner, Credential? Credential, Guid? Certificate, int? RotationDays, DateOnly? RotatedOn, AccountState State)
+[Projection("accounts", Version = 4)]
+public sealed partial record AccountsRow(Guid Id, [Sort] string Name, AccountKind Kind, Guid? System, Guid? IdentityProvider, Guid? Team, Credential? Credential, Guid? Certificate, int? RotationDays, DateOnly? RotatedOn, AccountState State)
 {
     public static AccountsRow Empty(RecordedEvent r) => new(r.StreamId, "", AccountKind.Service, null, null, null, null, null, null, null, AccountState.Active);
-    public AccountsRow When(Account.Created e) => this with { Name = e.Name.Value, Kind = e.Kind, System = e.System.Map(static v => v.Value).ToNullable(), IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = AccountState.Active };
+    public AccountsRow When(Account.Created e) => this with { Name = e.Name.Value, Kind = e.Kind, System = e.System.Map(static v => v.Value).ToNullable(), IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable(), State = AccountState.Active };
     public AccountsRow When(Account.Renamed e) => this with { Name = e.Name.Value };
-    public AccountsRow When(Account.Changed e) => this with { Kind = e.Kind, System = e.System.Map(static v => v.Value).ToNullable(), IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public AccountsRow When(Account.Changed e) => this with { Kind = e.Kind, System = e.System.Map(static v => v.Value).ToNullable(), IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable() };
     public AccountsRow When(Account.CredentialSet e) => this with { Credential = e.Credential.ToNullable(), Certificate = e.Certificate.Map(static v => v.Value).ToNullable(), RotationDays = e.RotationDays.Map(static v => v.Value).ToNullable() };
     public AccountsRow When(Account.CredentialRotated e) => this with { RotatedOn = e.RotatedOn };
     public AccountsRow When(Account.Disabled e) => this with { State = AccountState.Disabled };
@@ -24,6 +24,8 @@ public sealed partial record AccountsRow(Guid Id, [Sort] string Name, AccountKin
     public string SystemName { get; init; } = "";
     [From<IdentityProvidersRow>(nameof(IdentityProvider), nameof(IdentityProvidersRow.Name))]
     public string IdentityProviderName { get; init; } = "";
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 }
 
 public enum AccountsSort { Name }
@@ -33,4 +35,4 @@ public enum AccountsSort { Name }
 /// its components are active, and a rollup's condition can't read a copy (`source.state`, D-50).
 /// </summary>
 [Endpoint("GET /api/accounts")]
-public sealed record Accounts(AccountKind? Kind, Guid? System, Guid? IdentityProvider, Credential? Credential, Guid? Certificate, AccountState? State, AccountsSort Sort = AccountsSort.Name) : IQuery<AccountsRow>;
+public sealed record Accounts(Guid? Team, AccountKind? Kind, Guid? System, Guid? IdentityProvider, Credential? Credential, Guid? Certificate, AccountState? State, AccountsSort Sort = AccountsSort.Name) : IQuery<AccountsRow>;

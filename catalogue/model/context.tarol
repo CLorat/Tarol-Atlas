@@ -16,6 +16,8 @@ context Landscape {
   term ClientNetwork "A group of clients reaching the landscape over a point-to-site VPN: its pool, gateway, MFA, trust and reach"
   term IdentityProvider "Where people and accounts sign in: an Active Directory, an Entra ID tenant, another IdP or an application's own user store"
   term SignIn "One way in to a system: who signs in through which identity provider, with which protocol, SSO and MFA"
+  term Team "A team that owns part of the landscape: how to reach it, how it is on call, and its members"
+  term Person "Someone in a team: name, mail, phone and the account they sign in with"
   term Vendor "Everyone outside the organisation the landscape depends on: who makes, provides, hosts, supports or delivers"
 }
 
@@ -26,8 +28,6 @@ value InterfaceName: String (length 1..40, pattern "^[A-Za-z0-9][A-Za-z0-9_.-]*$
 value FrameworkName: String (length 1..60) en "Name" de "Name"
 /// The version that support is given for: "8" for .NET, "21" for Java, "2019" for SQL Server, "3.12" for Python.
 value MajorVersion: String (length 1..20) en "Major" de "Hauptversion"
-/// A team or a person, as the organisation names them; not necessarily a user of this application.
-value Owner: String (length 1..100) en "Owner" de "Verantwortlich"
 value Description: Text (length 1..4000) en "Description" de "Beschreibung"
 value Url: String (length 1..500, pattern "^https?://") en "Address" de "Adresse"
 value Purpose: String (length 1..300) en "Purpose" de "Zweck"

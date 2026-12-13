@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/compliance-regimes/{complianceRegime}/change-regime")]
-public sealed partial record ChangeRegime(Id<ComplianceRegime> ComplianceRegime, Option<Description> Description, Option<Owner> Owner) : IChange<ComplianceRegime>, IValidatable
+public sealed partial record ChangeRegime(Id<ComplianceRegime> ComplianceRegime, [Read] Option<Id<Team>> Team, Option<Description> Description) : IChange<ComplianceRegime>, IValidatable
 {
-    public Result Execute(ComplianceRegime complianceRegime, ChangeContext context) => complianceRegime.ChangeRegime(Description, Owner);
+    public Result Execute(ComplianceRegime complianceRegime, ChangeContext context) => complianceRegime.ChangeRegime(Description, Team);
 }

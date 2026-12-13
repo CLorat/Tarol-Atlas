@@ -32,7 +32,9 @@ export interface SiteRow {
     readonly location: string;
     /** The provider's name (a vendor); empty for the organisation's own. */
     readonly provider: string;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: SiteState;
     /** Active hosts at it, sorted. */
     readonly hosts: readonly string[];
@@ -94,7 +96,8 @@ export function siteRows(s: Snapshot): SiteRow[] {
             kind: site.kind,
             location: site.location ?? '',
             provider: site.providerName ?? '',
-            owner: site.owner ?? '',
+            owner: site.teamName ?? '',
+            ownerId: site.team,
             state: site.state,
             hosts: sorted(s.hosts.filter((h) => h.site === site.id && h.state === 'Active').map((h) => h.name)),
             systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
@@ -209,7 +212,9 @@ export interface SegmentRow {
     readonly cidrs: readonly string[];
     readonly site: string;
     readonly siteId: string | null;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: SegmentState;
     /** Active hosts in it, sorted. */
     readonly hosts: readonly string[];
@@ -242,7 +247,8 @@ export function segmentRows(s: Snapshot): SegmentRow[] {
             cidrs: x.cidrs,
             site: x.site ? (x.siteName ?? siteNames.get(x.site) ?? '') : '',
             siteId: x.site,
-            owner: x.owner ?? '',
+            owner: x.teamName ?? '',
+            ownerId: x.team,
             state: x.state,
             hosts: sorted(s.hosts.filter((h) => h.segment === x.id && h.state === 'Active').map((h) => h.name)),
             systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
@@ -304,7 +310,9 @@ export interface ClientNetworkRow {
     readonly identityProviderId: string | null;
     readonly clients: number | null;
     readonly provider: string;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: ClientNetworkState;
     /** What it names: segments and systems, by name. */
     readonly reachesSegments: readonly string[];
@@ -352,7 +360,8 @@ export function clientNetworkRows(s: Snapshot): ClientNetworkRow[] {
             identityProviderId: n.identityProvider,
             clients: n.clients,
             provider: n.providerName ?? '',
-            owner: n.owner ?? '',
+            owner: n.teamName ?? '',
+            ownerId: n.team,
             state: n.state,
             reachesSegments: sorted(n.reachesSegments.map((x) => segmentNames.get(x) ?? x)),
             reachesSystems: sorted(n.reachesSystems.map((x) => systemNames.get(x) ?? x)),

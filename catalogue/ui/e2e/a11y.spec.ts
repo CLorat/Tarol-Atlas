@@ -146,3 +146,12 @@ test('the retention page and the retentions list (D-37)', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'retentions');
 });
+
+test("the teams list and a team's page", async ({ page }) => {
+    await page.goto('/#/teams');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'teams');
+    await page.getByRole('link', { name: 'Payments', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Payments', level: 1 })).toBeVisible();
+    await audit(page, 'team');
+});

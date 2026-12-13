@@ -4,8 +4,8 @@ namespace Landscape;
 public partial class ClientNetwork
 {
     /// <summary>Version 2 (D-33): the identity provider its clients sign in with.</summary>
-    [EventType("client_network.added", 2)]
-    public sealed record Added(ClientNetworkName Name, TrustLevel Trust, IReadOnlyList<Cidr> Pool, Id<Site> Site, Id<Segment> Segment, bool Mfa, Option<Id<IdentityProvider>> IdentityProvider, IReadOnlyList<Id<Segment>> ReachesSegments, IReadOnlyList<Id<SoftwareSystem>> ReachesSystems, Option<Id<Vendor>> Provider, Option<ClientCount> Clients, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("client_network.added", 3)]
+    public sealed record Added(ClientNetworkName Name, TrustLevel Trust, IReadOnlyList<Cidr> Pool, Id<Site> Site, Id<Segment> Segment, bool Mfa, Option<Id<IdentityProvider>> IdentityProvider, IReadOnlyList<Id<Segment>> ReachesSegments, IReadOnlyList<Id<SoftwareSystem>> ReachesSystems, Option<Id<Vendor>> Provider, Option<ClientCount> Clients, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Added e)
     {
         Name = e.Name;
@@ -19,7 +19,7 @@ public partial class ClientNetwork
         ReachesSystems = e.ReachesSystems;
         Provider = e.Provider;
         Clients = e.Clients;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         State = ClientNetworkState.Active;
     }
@@ -27,8 +27,8 @@ public partial class ClientNetwork
     public sealed record Renamed(ClientNetworkName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    [EventType("client_network.changed", 2)]
-    public sealed record Changed(TrustLevel Trust, IReadOnlyList<Cidr> Pool, bool Mfa, Option<Id<IdentityProvider>> IdentityProvider, Option<Id<Vendor>> Provider, Option<ClientCount> Clients, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("client_network.changed", 3)]
+    public sealed record Changed(TrustLevel Trust, IReadOnlyList<Cidr> Pool, bool Mfa, Option<Id<IdentityProvider>> IdentityProvider, Option<Id<Vendor>> Provider, Option<ClientCount> Clients, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Trust = e.Trust;
@@ -37,7 +37,7 @@ public partial class ClientNetwork
         IdentityProvider = e.IdentityProvider;
         Provider = e.Provider;
         Clients = e.Clients;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
     }
 
