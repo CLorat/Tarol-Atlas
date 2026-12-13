@@ -5,13 +5,14 @@ context Landscape
 value SubsystemName: String (length 1..100, pattern "^[^(]") en "Name" de "Name"
 
 /// A bounded part of a system, like a bounded context (D-66, ADR-006 E-34): the ERP's Finance, Logistics and HR, the
-/// Webshop's Catalogue, Checkout and Accounts. It stays in its system. A component belongs to at most one subsystem of its
+/// Webshop's Catalogue, Checkout and Accounts. A team owns it (D-43). It stays in its system. A component belongs to at most one subsystem of its
 /// system; one in none is part of the system's core (D-67). It has no protection needs of its own: the app shows the
 /// strictest of its components (D-68).
 aggregate Subsystem {
   system: SoftwareSystem
   name: SubsystemName
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
 
   /// Global search (D-54): its name finds it.
@@ -27,13 +28,13 @@ aggregate Subsystem {
   event Added {
     system: SoftwareSystem
     name: SubsystemName
-    owner: Owner?
+    team: Team?
     description: Description?
     -> Active
   }
   event Renamed { name: SubsystemName }
   event Changed {
-    owner: Owner?
+    team: Team?
     description: Description?
   }
   event Retired { -> Retired }
@@ -49,9 +50,10 @@ aggregate Subsystem {
 command AddSubsystem creates Subsystem {
   system: SoftwareSystem
   name: SubsystemName
-  owner: Owner?
+  team: Team?
   description: Description?
   reads SoftwareSystem at input.system
+  reads Team at input.team
   guard systemNotRetired: SoftwareSystem.state != SoftwareSystem.Retired raises SystemRetired
   emits Added from input
 }
@@ -62,10 +64,11 @@ command RenameSubsystem on Subsystem {
   emits Renamed from input
 }
 
-/// Its owner and description.
+/// Its team and description.
 command ChangeSubsystem on Subsystem {
-  owner: Owner?
+  team: Team?
   description: Description?
+  reads Team at input.team
   emits Changed from input
 }
 
@@ -86,7 +89,7 @@ view SubsystemDetails of Subsystem {
 
 /// Every subsystem, with its system and the number of its active components (a rollup of the Components list).
 list Subsystems of Subsystem version 1 {
-  columns name sort default, system, system.name, owner, description, state,
+  columns name sort default, system, system.name, team, team.name, description, state,
     count Components by subsystem where state == Active as components en "Components" de "Komponenten"
-  filter system, systemName, state
+  filter system, systemName, team, state
 }

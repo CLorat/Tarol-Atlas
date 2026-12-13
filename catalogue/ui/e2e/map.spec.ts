@@ -109,6 +109,7 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Operations',
         'Identity',
         'Network',
+        'Teams',
         'Parties',
         'Compliance',
     ]);
@@ -142,6 +143,7 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Exposed',
         'Required openings',
     ]);
+    await expect(page.getByRole('list', { name: 'Teams' }).getByRole('link')).toHaveText(['Teams', 'People']);
     await expect(page.getByRole('list', { name: 'Parties' }).getByRole('link')).toHaveText(['Vendors']);
 });
 

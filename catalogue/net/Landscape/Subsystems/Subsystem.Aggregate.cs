@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>
 /// A bounded part of a system, like a bounded context (D-66, ADR-006 E-34): the ERP's Finance, Logistics and HR, the
-/// Webshop's Catalogue, Checkout and Accounts. It stays in its system. A component belongs to at most one subsystem of its
+/// Webshop's Catalogue, Checkout and Accounts. A team owns it (D-43). It stays in its system. A component belongs to at most one subsystem of its
 /// system; one in none is part of the system's core (D-67). It has no protection needs of its own: the app shows the
 /// strictest of its components (D-68).
 /// </summary>
@@ -13,16 +13,17 @@ public partial class Subsystem : AggregateRoot<Subsystem>
 {
     public Id<SoftwareSystem> System { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public SubsystemName Name { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     public SubsystemState State { get; private set; }
 
     /// <summary>A new subsystem of a system, not a retired one (D-12's rule for components).</summary>
-    public static Result<Subsystem> AddSubsystem(Id<SoftwareSystem> system, SubsystemName name, Option<Owner> owner, Option<Description> description, SoftwareSystem softwareSystem, DateTimeOffset now)
+    public static Result<Subsystem> AddSubsystem(Id<SoftwareSystem> system, SubsystemName name, Option<Id<Team>> team, Option<Description> description, SoftwareSystem softwareSystem, DateTimeOffset now)
     {
         if (softwareSystem.State == SoftwareSystemState.Retired) return Error.Conflict(SubsystemErrors.SystemRetired);
         var subsystem = new Subsystem(Id<Subsystem>.New(now));
-        subsystem.Raise(new Added(system, name, owner, description));
+        subsystem.Raise(new Added(system, name, team, description));
         return subsystem;
     }
 
@@ -33,11 +34,11 @@ public partial class Subsystem : AggregateRoot<Subsystem>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its owner and description.</summary>
-    public Result ChangeSubsystem(Option<Owner> owner, Option<Description> description)
+    /// <summary>Its team and description.</summary>
+    public Result ChangeSubsystem(Option<Id<Team>> team, Option<Description> description)
     {
         if (State is SubsystemState.Retired) return Error.Conflict(SubsystemErrors.SubsystemRetired);
-        return Raise(new Changed(owner, description));
+        return Raise(new Changed(team, description));
     }
 
     /// <summary>

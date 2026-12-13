@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/ha-groups")]
-public sealed partial record FormHaGroup(HaGroupName Name, HaMode Mode, Option<Owner> Owner, Option<Description> Description) : ICreation<HaGroup>, IValidatable
+public sealed partial record FormHaGroup([Read] Option<Id<Team>> Team, HaGroupName Name, HaMode Mode, Option<Description> Description) : ICreation<HaGroup>, IValidatable
 {
-    public Result<HaGroup> Execute(ChangeContext context) => HaGroup.FormHaGroup(Name, Mode, Owner, Description, context.Now);
+    public Result<HaGroup> Execute(ChangeContext context) => HaGroup.FormHaGroup(Name, Mode, Team, Description, context.Now);
 }

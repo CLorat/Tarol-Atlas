@@ -3,12 +3,12 @@ namespace Landscape;
 
 public partial class Subsystem
 {
-    public sealed record Added(Id<SoftwareSystem> System, SubsystemName Name, Option<Owner> Owner, Option<Description> Description) : Event;
+    public sealed record Added(Id<SoftwareSystem> System, SubsystemName Name, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Added e)
     {
         System = e.System;
         Name = e.Name;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         State = SubsystemState.Active;
     }
@@ -16,10 +16,10 @@ public partial class Subsystem
     public sealed record Renamed(SubsystemName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(Option<Owner> Owner, Option<Description> Description) : Event;
+    public sealed record Changed(Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Changed e)
     {
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
     }
 

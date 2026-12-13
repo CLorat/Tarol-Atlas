@@ -17,7 +17,8 @@ public partial class Account : AggregateRoot<Account>
     public Option<Id<SoftwareSystem>> System { get; private set; }
     /// <summary>The identity provider it is in (D-33); it was a directory's name as text before.</summary>
     public Option<Id<IdentityProvider>> IdentityProvider { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     public Option<Credential> Credential { get; private set; }
     /// <summary>The client certificate, when the credential is a certificate.</summary>
@@ -26,10 +27,10 @@ public partial class Account : AggregateRoot<Account>
     public Option<DateOnly> RotatedOn { get; private set; }
     public AccountState State { get; private set; }
 
-    public static Result<Account> CreateAccount(AccountName name, AccountKind kind, Option<Id<SoftwareSystem>> system, Option<Id<IdentityProvider>> identityProvider, Option<Owner> owner, Option<Description> description, DateTimeOffset now)
+    public static Result<Account> CreateAccount(AccountName name, AccountKind kind, Option<Id<SoftwareSystem>> system, Option<Id<IdentityProvider>> identityProvider, Option<Id<Team>> team, Option<Description> description, DateTimeOffset now)
     {
         var account = new Account(Id<Account>.New(now));
-        account.Raise(new Created(name, kind, system, identityProvider, owner, description));
+        account.Raise(new Created(name, kind, system, identityProvider, team, description));
         return account;
     }
 
@@ -39,9 +40,9 @@ public partial class Account : AggregateRoot<Account>
         return Raise(new Renamed(name));
     }
 
-    public Result ChangeAccount(AccountKind kind, Option<Id<SoftwareSystem>> system, Option<Id<IdentityProvider>> identityProvider, Option<Owner> owner, Option<Description> description)
+    public Result ChangeAccount(AccountKind kind, Option<Id<SoftwareSystem>> system, Option<Id<IdentityProvider>> identityProvider, Option<Id<Team>> team, Option<Description> description)
     {
-        return Raise(new Changed(kind, system, identityProvider, owner, description));
+        return Raise(new Changed(kind, system, identityProvider, team, description));
     }
 
     /// <summary>How the account proves itself. A certificate credential names its certificate, no other does.</summary>

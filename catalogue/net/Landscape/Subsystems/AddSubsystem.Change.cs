@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A new subsystem of a system, not a retired one (D-12's rule for components).</summary>
 [Endpoint("POST /api/subsystems")]
-public sealed partial record AddSubsystem([Read] Id<SoftwareSystem> System, SubsystemName Name, Option<Owner> Owner, Option<Description> Description) : ICreation<Subsystem>, IValidatable
+public sealed partial record AddSubsystem([Read] Id<SoftwareSystem> System, [Read] Option<Id<Team>> Team, SubsystemName Name, Option<Description> Description) : ICreation<Subsystem>, IValidatable
 {
-    public Result<Subsystem> Execute(ChangeContext context) => Subsystem.AddSubsystem(System, Name, Owner, Description, context.Read<SoftwareSystem>(), context.Now);
+    public Result<Subsystem> Execute(ChangeContext context) => Subsystem.AddSubsystem(System, Name, Team, Description, context.Read<SoftwareSystem>(), context.Now);
 }

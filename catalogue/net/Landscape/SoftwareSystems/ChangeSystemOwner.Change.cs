@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/software-systems/{softwareSystem}/change-system-owner")]
-public sealed partial record ChangeSystemOwner(Id<SoftwareSystem> SoftwareSystem, Option<Owner> Owner) : IChange<SoftwareSystem>, IValidatable
+public sealed partial record ChangeSystemOwner(Id<SoftwareSystem> SoftwareSystem, [Read] Option<Id<Team>> Team) : IChange<SoftwareSystem>, IValidatable
 {
-    public Result Execute(SoftwareSystem softwareSystem, ChangeContext context) => softwareSystem.ChangeSystemOwner(Owner);
+    public Result Execute(SoftwareSystem softwareSystem, ChangeContext context) => softwareSystem.ChangeSystemOwner(Team);
 }

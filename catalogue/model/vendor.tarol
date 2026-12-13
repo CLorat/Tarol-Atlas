@@ -6,7 +6,8 @@ context Landscape
 aggregate Vendor {
   name: VendorName
   roles: List<VendorRole>
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   contact: Contact?
   support: SupportTerms?
   website: Url?
@@ -28,22 +29,24 @@ aggregate Vendor {
   /// A name names one vendor, whatever its case; a former vendor keeps it (D-13).
   unique name ignoring case raises NameTaken
 
-  event Registered {
+  event Registered version 2 {
     name: VendorName
     roles: List<VendorRole>
-    owner: Owner?
+    team: Team?
     contact: Contact?
     support: SupportTerms?
     website: Url?
+    upcast from 1 { team <- null }
     -> Active
   }
   event Renamed { name: VendorName }
-  event Changed {
+  event Changed version 2 {
     roles: List<VendorRole>
-    owner: Owner?
+    team: Team?
     contact: Contact?
     support: SupportTerms?
     website: Url?
+    upcast from 1 { team <- null }
   }
   event ContractSet {
     contractId: ContractId?
@@ -63,7 +66,8 @@ aggregate Vendor {
 command RegisterVendor creates Vendor {
   name: VendorName
   roles: List<VendorRole>
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   contact: Contact?
   support: SupportTerms?
   website: Url?
@@ -78,7 +82,8 @@ command RenameVendor on Vendor {
 
 command ChangeVendor on Vendor {
   roles: List<VendorRole>
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   contact: Contact?
   support: SupportTerms?
   website: Url?
@@ -131,10 +136,10 @@ view VendorDetails of Vendor {
 }
 
 /// Every vendor, with what it makes or provides (systems not retired, active components) and the systems it supports.
-list Vendors of Vendor version 2 {
-  columns name sort default, roles, owner, contractEnds, notice, dpa, certifications, state,
+list Vendors of Vendor version 3 {
+  columns name sort default, roles, team, team.name, contractEnds, notice, dpa, certifications, state,
     collect Systems.name by vendor where state != Retired as makesSystems en "Makes or provides" de "Stellt her oder bereit",
     collect Components.id by vendor where state == Active as makesComponents en "Components" de "Komponenten",
     collect Systems.name by supportBy where state != Retired as supports en "Supports" de "Unterstützt"
-  filter roles, dpa, state
+  filter team, roles, dpa, state
 }

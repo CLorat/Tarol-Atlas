@@ -14,15 +14,16 @@ public partial class Segment : AggregateRoot<Segment>
     public Option<VlanId> Vlan { get; private set; }
     public IReadOnlyList<Cidr> Cidrs { get; private set; } = [];
     public Option<Id<Site>> Site { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     public SegmentState State { get; private set; }
 
     /// <summary>A new segment. Its site must exist ([Read]).</summary>
-    public static Result<Segment> AddSegment(SegmentName name, TrustLevel trust, Option<VlanId> vlan, IReadOnlyList<Cidr> cidrs, Option<Id<Site>> site, Option<Owner> owner, Option<Description> description, DateTimeOffset now)
+    public static Result<Segment> AddSegment(SegmentName name, TrustLevel trust, Option<VlanId> vlan, IReadOnlyList<Cidr> cidrs, Option<Id<Site>> site, Option<Id<Team>> team, Option<Description> description, DateTimeOffset now)
     {
         var segment = new Segment(Id<Segment>.New(now));
-        segment.Raise(new Added(name, trust, vlan, cidrs, site, owner, description));
+        segment.Raise(new Added(name, trust, vlan, cidrs, site, team, description));
         return segment;
     }
 
@@ -34,10 +35,10 @@ public partial class Segment : AggregateRoot<Segment>
     }
 
     /// <summary>Its trust level, VLAN, address ranges, site, owner and description.</summary>
-    public Result ChangeSegment(TrustLevel trust, Option<VlanId> vlan, IReadOnlyList<Cidr> cidrs, Option<Id<Site>> site, Option<Owner> owner, Option<Description> description)
+    public Result ChangeSegment(TrustLevel trust, Option<VlanId> vlan, IReadOnlyList<Cidr> cidrs, Option<Id<Site>> site, Option<Id<Team>> team, Option<Description> description)
     {
         if (State is SegmentState.Retired) return Error.Conflict(SegmentErrors.SegmentRetired);
-        return Raise(new Changed(trust, vlan, cidrs, site, owner, description));
+        return Raise(new Changed(trust, vlan, cidrs, site, team, description));
     }
 
     /// <summary>The segment is given up, once no active host is in it (D-25; counted in the Hosts list, like CloseSite's count).</summary>

@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A subsystem with its components.</summary>
 [Endpoint("GET /api/subsystems/{subsystem}")]
-public sealed record SubsystemDetails(Guid Id, Id<SoftwareSystem> System, SubsystemName Name, Option<Owner> Owner, Option<Description> Description, SubsystemState State) : IView<Subsystem, SubsystemDetails>
+public sealed record SubsystemDetails(Guid Id, Id<SoftwareSystem> System, SubsystemName Name, Option<Id<Team>> Team, Option<Description> Description, SubsystemState State) : IView<Subsystem, SubsystemDetails>
 {
-    public static SubsystemDetails From(Subsystem subsystem) => new(subsystem.Id.Value, subsystem.System, subsystem.Name, subsystem.Owner, subsystem.Description, subsystem.State);
+    public static SubsystemDetails From(Subsystem subsystem) => new(subsystem.Id.Value, subsystem.System, subsystem.Name, subsystem.Team, subsystem.Description, subsystem.State);
 }

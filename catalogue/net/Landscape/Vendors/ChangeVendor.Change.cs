@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/vendors/{vendor}/change-vendor")]
-public sealed partial record ChangeVendor(Id<Vendor> Vendor, IReadOnlyList<VendorRole> Roles, Option<Owner> Owner, Option<Contact> Contact, Option<SupportTerms> Support, Option<Url> Website) : IChange<Vendor>, IValidatable
+public sealed partial record ChangeVendor(Id<Vendor> Vendor, [Read] Option<Id<Team>> Team, IReadOnlyList<VendorRole> Roles, Option<Contact> Contact, Option<SupportTerms> Support, Option<Url> Website) : IChange<Vendor>, IValidatable
 {
-    public Result Execute(Vendor vendor, ChangeContext context) => vendor.ChangeVendor(Roles, Owner, Contact, Support, Website);
+    public Result Execute(Vendor vendor, ChangeContext context) => vendor.ChangeVendor(Roles, Team, Contact, Support, Website);
 }

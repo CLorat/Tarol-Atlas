@@ -3,12 +3,12 @@ namespace Landscape;
 
 /// <summary>Every subsystem, with its system and the number of its active components (a rollup of the Components list).</summary>
 [Projection("subsystems", Version = 1)]
-public sealed partial record SubsystemsRow(Guid Id, [Sort] string Name, Guid System, string? Owner, string? Description, SubsystemState State)
+public sealed partial record SubsystemsRow(Guid Id, [Sort] string Name, Guid System, Guid? Team, string? Description, SubsystemState State)
 {
     public static SubsystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, SubsystemState.Active);
-    public SubsystemsRow When(Subsystem.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Owner = e.Owner.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable(), State = SubsystemState.Active };
+    public SubsystemsRow When(Subsystem.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Team = e.Team.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable(), State = SubsystemState.Active };
     public SubsystemsRow When(Subsystem.Renamed e) => this with { Name = e.Name.Value };
-    public SubsystemsRow When(Subsystem.Changed e) => this with { Owner = e.Owner.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };
+    public SubsystemsRow When(Subsystem.Changed e) => this with { Team = e.Team.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };
     public SubsystemsRow When(Subsystem.Retired e) => this with { State = SubsystemState.Retired };
 
     /// <summary>Whether the row counts in Systems.subsystems (a rollup over Subsystems): state == Active.</summary>
@@ -16,6 +16,8 @@ public sealed partial record SubsystemsRow(Guid Id, [Sort] string Name, Guid Sys
 
     [From<SystemsRow>(nameof(System), nameof(SystemsRow.Name))]
     public string SystemName { get; init; } = "";
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 
     [Count<ComponentsRow>(nameof(ComponentsRow.Subsystem), Where = nameof(ComponentsRow.SubsystemsComponentsWhere))]
     public int Components { get; init; }
@@ -25,4 +27,4 @@ public enum SubsystemsSort { Name }
 
 /// <summary>Every subsystem, with its system and the number of its active components (a rollup of the Components list).</summary>
 [Endpoint("GET /api/subsystems")]
-public sealed record Subsystems(Guid? System, string? SystemName, SubsystemState? State, SubsystemsSort Sort = SubsystemsSort.Name) : IQuery<SubsystemsRow>;
+public sealed record Subsystems(Guid? System, string? SystemName, Guid? Team, SubsystemState? State, SubsystemsSort Sort = SubsystemsSort.Name) : IQuery<SubsystemsRow>;

@@ -21,17 +21,18 @@ public partial class MaintenanceWindow : AggregateRoot<MaintenanceWindow>
     public ClockTime Start { get; private set; }
     public WindowHours Hours { get; private set; }
     public TimeZoneName TimeZone { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     public MaintenanceWindowState State { get; private set; }
 
     /// <summary>A new patch window. A monthly or quarterly one names its week of the month; a weekly one names none, and no days after.</summary>
-    public static Result<MaintenanceWindow> AddMaintenanceWindow(WindowName name, WindowFrequency frequency, Weekday weekday, MonthWeek? week, Option<DayOffset> offsetDays, ClockTime start, WindowHours hours, TimeZoneName timeZone, Option<Owner> owner, Option<Description> description, DateTimeOffset now)
+    public static Result<MaintenanceWindow> AddMaintenanceWindow(WindowName name, WindowFrequency frequency, Weekday weekday, MonthWeek? week, Option<DayOffset> offsetDays, ClockTime start, WindowHours hours, TimeZoneName timeZone, Option<Id<Team>> team, Option<Description> description, DateTimeOffset now)
     {
         if (!(frequency == WindowFrequency.Weekly || week is not null)) return Invalid.Field("week", MaintenanceWindowErrors.WeekNeeded);
         if (!(frequency != WindowFrequency.Weekly || week is null && offsetDays.IsNone)) return Invalid.Field("week", MaintenanceWindowErrors.WeeklyHasNoWeek);
         var maintenanceWindow = new MaintenanceWindow(Id<MaintenanceWindow>.New(now));
-        maintenanceWindow.Raise(new Added(name, frequency, weekday, week.ToOption(), offsetDays, start, hours, timeZone, owner, description));
+        maintenanceWindow.Raise(new Added(name, frequency, weekday, week.ToOption(), offsetDays, start, hours, timeZone, team, description));
         return maintenanceWindow;
     }
 
@@ -43,12 +44,12 @@ public partial class MaintenanceWindow : AggregateRoot<MaintenanceWindow>
     }
 
     /// <summary>Its schedule, time zone, owner and description; the hosts in it keep it.</summary>
-    public Result ChangeMaintenanceWindow(WindowFrequency frequency, Weekday weekday, MonthWeek? week, Option<DayOffset> offsetDays, ClockTime start, WindowHours hours, TimeZoneName timeZone, Option<Owner> owner, Option<Description> description)
+    public Result ChangeMaintenanceWindow(WindowFrequency frequency, Weekday weekday, MonthWeek? week, Option<DayOffset> offsetDays, ClockTime start, WindowHours hours, TimeZoneName timeZone, Option<Id<Team>> team, Option<Description> description)
     {
         if (State is MaintenanceWindowState.Retired) return Error.Conflict(MaintenanceWindowErrors.WindowRetired);
         if (!(frequency == WindowFrequency.Weekly || week is not null)) return Invalid.Field("week", MaintenanceWindowErrors.WeekNeeded);
         if (!(frequency != WindowFrequency.Weekly || week is null && offsetDays.IsNone)) return Invalid.Field("week", MaintenanceWindowErrors.WeeklyHasNoWeek);
-        return Raise(new Changed(frequency, weekday, week.ToOption(), offsetDays, start, hours, timeZone, owner, description));
+        return Raise(new Changed(frequency, weekday, week.ToOption(), offsetDays, start, hours, timeZone, team, description));
     }
 
     /// <summary>The window is given up, once no active host is patched in it (D-32; counted in the Hosts list, like RetireSegment's).</summary>
