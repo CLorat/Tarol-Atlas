@@ -277,6 +277,10 @@ small and documented until they are released; 26–29 wait for a release (M3) an
 32. **A custom input gets a field error as its code.** In an `inputs` snippet, `form.error(path)` is the code
     (`SiteConnection.SameSite`), where the generated fields show its text [verified]. `SitePicker.svelte` translates it with
     `getMessages()`. Suggestion: `form.error` gives the text, or the snippet gets the translated error.
+33. **No popover in tarol-design.** The catalogue's contact cards (catalogue D-44) open from a small button next to an owner
+    team, in list cells, on detail pages and in the map's selection: a native `popover` with the team's contact, on-call
+    and members, placed below the button by hand on `toggle` (`TeamCard.svelte`). Suggestion: a `Popover` (trigger, anchored
+    placement, light dismiss, focus return) in tarol-design, and a cell or value slot for it in ListScreen and ScreenDetail.
 
 ## Tarol-Language
 

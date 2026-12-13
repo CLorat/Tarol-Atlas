@@ -171,3 +171,10 @@ test("a host and the choice of a component's host", async ({ page }) => {
     await form.getByLabel('Host').selectOption({ label: 'nas-fra1-01 · Appliance' });
     await form.screenshot({ path: join(out, 'form-assign-host.png') });
 });
+
+test("an owner team's contact card on the systems list", async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('button', { name: 'How to reach Payments' }).first().click();
+    await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'contact-card.png') });
+});
