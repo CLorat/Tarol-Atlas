@@ -23,6 +23,9 @@ public partial class SiteConnection : AggregateRoot<SiteConnection>
     public Option<ContractId> ContractId { get; private set; }
     public Option<DateOnly> ContractEnds { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>The firewall (or one of its HA group, D-39) it ends on at each site (D-38); none where it isn't known.</summary>
+    public Option<Id<NetworkDevice>> SiteDevice { get; private set; }
+    public Option<Id<NetworkDevice>> PeerDevice { get; private set; }
     public SiteConnectionState State { get; private set; }
 
     /// <summary>
@@ -50,6 +53,16 @@ public partial class SiteConnection : AggregateRoot<SiteConnection>
     {
         if (State is SiteConnectionState.Ended) return Error.Conflict(SiteConnectionErrors.ConnectionEnded);
         return Raise(new Changed(kind, provider, bandwidth, redundant, contractId, contractEnds.ToOption(), description));
+    }
+
+    /// <summary>
+    /// The firewalls it ends on at its site and at its peer (D-38); none where not known. The ids are not checked: a command
+    /// reads one aggregate of a type by name (Tarol-Language 4).
+    /// </summary>
+    public Result SetSiteConnectionDevices(Option<Id<NetworkDevice>> siteDevice, Option<Id<NetworkDevice>> peerDevice)
+    {
+        if (State is SiteConnectionState.Ended) return Error.Conflict(SiteConnectionErrors.ConnectionEnded);
+        return Raise(new DevicesSet(siteDevice, peerDevice));
     }
 
     /// <summary>The line or VPN is gone (cancelled, replaced). It keeps its sites and provider as history.</summary>

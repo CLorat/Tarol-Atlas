@@ -25,6 +25,8 @@ const s: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
     segments: [],
     hosts: [],

@@ -409,7 +409,7 @@ test HostNameIsUniqueUntilDecommissioned {
 /// An operating system's version needs the operating system it belongs to.
 test HostOsVersionNeedsOs {
   when RegisterHost { name <- "db-fra1-01" kind <- Physical osVersion <- "2022" } by erik
-  then error OsVersionWithoutOs
+  then error Host.OsVersionWithoutOs
 }
 
 /// A host runs an operating system: a framework and one of its majors (D-4).
@@ -1014,4 +1014,106 @@ test DecommissionDatesArePlanned {
   given DecommissionHost on vm by erik
   when PlanHostDecommission { decommissionOn <- 2027-06-30 } on vm by erik
   then error Host.HostDecommissioned
+}
+
+/// A network device's name is unique until it is decommissioned; a decommissioned device is frozen (D-38, D-13).
+test NetworkDeviceNameIsUniqueUntilDecommissioned {
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> old
+  when RegisterNetworkDevice { name <- "FW-FRA-1" kind <- Firewall } by erik
+  then error NetworkDevice.NameTaken
+  given DecommissionNetworkDevice on old by erik
+  when RenameNetworkDevice { name <- "fw-fra-9" } on old by erik
+  then error DeviceDecommissioned
+  when RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik
+  then ok
+}
+
+/// A device's OS version needs its operating system (D-38, D-4).
+test NetworkDeviceOsVersionNeedsOs {
+  when RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall osVersion <- "7" } by erik
+  then error NetworkDevice.OsVersionWithoutOs
+}
+
+/// A device is placed at an open site, managed from an active segment and patched in an active window (D-38).
+test NetworkDeviceIsPlaced {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given OpenSite { name <- "Old DC" kind <- DataCentre } by erik -> old
+  given CloseSite on old by erik
+  given AddSegment { name <- "FRA Management" trust <- Restricted cidrs <- [] } by erik -> mgmt
+  given AddSegment { name <- "Old Management" trust <- Restricted cidrs <- [] } by erik -> gone
+  given RetireSegment on gone by erik
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> fw
+  when AssignDeviceSite { site <- old } on fw by erik
+  then error NetworkDevice.SiteClosed
+  when AssignDeviceSite { site <- fra } on fw by erik
+  then emits SiteAssigned
+  when AssignDeviceManagementSegment { managementSegment <- gone } on fw by erik
+  then error NetworkDevice.SegmentRetired
+  when AssignDeviceManagementSegment { managementSegment <- mgmt } on fw by erik
+  then emits ManagementSegmentAssigned
+}
+
+/// A device in a retired patch window is refused (D-38, D-32).
+test NetworkDeviceNotInARetiredWindow {
+  given AddMaintenanceWindow { name <- "Old window" frequency <- Weekly weekday <- Tuesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik -> old
+  given RetireMaintenanceWindow on old by erik
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> fw
+  when AssignDevicePatchWindow { patchWindow <- old } on fw by erik
+  then error NetworkDevice.WindowRetired
+}
+
+/// Two firewalls form an active/passive pair; a dissolved group gets no member (D-39).
+test FirewallsFormAnHaPair {
+  given FormHaGroup { name <- "fw-fra" mode <- ActivePassive } by erik -> pair
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> one
+  given RegisterNetworkDevice { name <- "fw-fra-2" kind <- Firewall } by erik -> two
+  when JoinHaGroup { haGroup <- pair haRole <- Active } on one by erik
+  then emits HaGroupJoined { haRole <- Active }
+  when JoinHaGroup { haGroup <- pair haRole <- Passive } on two by erik
+  then emits HaGroupJoined { haRole <- Passive }
+  when LeaveHaGroup on two by erik
+  then emits HaGroupJoined
+  given FormHaGroup { name <- "fw-old" mode <- Cluster } by erik -> old
+  given DissolveHaGroup on old by erik
+  when JoinHaGroup { haGroup <- old haRole <- Member } on two by erik
+  then error NetworkDevice.GroupDissolved
+}
+
+/// An HA group is not dissolved while an active device is a member: refused, not reported (D-39, D-22).
+test ActiveMemberKeepsHaGroup {
+  given FormHaGroup { name <- "fw-fra" mode <- ActivePassive } by erik -> pair
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> one
+  given JoinHaGroup { haGroup <- pair haRole <- Active } on one by erik
+  when DissolveHaGroup on pair by erik
+  then error MembersInGroup
+  given LeaveHaGroup on one by erik
+  when DissolveHaGroup on pair by erik
+  then state Dissolved of pair
+}
+
+/// Only a firewall separates segments (D-38).
+test OnlyAFirewallSeparatesSegments {
+  given AddSegment { name <- "DMZ" trust <- Dmz cidrs <- [] } by erik -> dmz
+  given AddSegment { name <- "App" trust <- Internal cidrs <- [] } by erik -> app
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> fw
+  given RegisterNetworkDevice { name <- "core-sw-fra-1" kind <- CoreSwitch } by erik -> sw
+  when SetFirewallSegments { separates <- [dmz, app] } on fw by erik
+  then emits SegmentsSeparated
+  when SetFirewallSegments { separates <- [dmz, app] } on sw by erik
+  then error NotAFirewall
+}
+
+/// A site connection ends on a firewall at each site; a client network arrives at one (D-38).
+test ConnectionsEndOnFirewalls {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given OpenSite { name <- "Hamburg warehouse" kind <- Office } by erik -> ham
+  given AddSegment { name <- "DMZ" trust <- Dmz cidrs <- [] } by erik -> dmz
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> fwf
+  given RegisterNetworkDevice { name <- "fw-ham-1" kind <- Firewall } by erik -> fwh
+  given AddSiteConnection { name <- "VPN Hamburg" kind <- SiteToSiteVpn site <- ham peer <- fra redundant <- false } by erik -> vpn
+  when SetSiteConnectionDevices { siteDevice <- fwh peerDevice <- fwf } on vpn by erik
+  then emits DevicesSet
+  given AddClientNetwork { name <- "Admins" trust <- Internal pool <- [] site <- fra segment <- dmz mfa <- true reachesSegments <- [] reachesSystems <- [] } by erik -> admins
+  when SetClientNetworkGatewayDevice { gatewayDevice <- fwf } on admins by erik
+  then emits GatewayDeviceSet
 }

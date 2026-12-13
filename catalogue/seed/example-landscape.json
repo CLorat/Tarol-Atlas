@@ -13,12 +13,28 @@
     { "name": "Elasticsearch", "category": "Product", "majors": { "8": null } },
     { "name": "Ubuntu", "category": "OperatingSystem", "majors": { "20.04": "2025-05-31", "24.04": "2029-05-31" } },
     { "name": "Red Hat Enterprise Linux", "category": "OperatingSystem", "majors": { "8": "2029-05-31", "9": "2032-05-31" } },
-    { "name": "Windows Server", "category": "OperatingSystem", "majors": { "2012": "2023-10-10", "2019": "2029-01-09", "2022": "2031-10-14" } }
+    { "name": "Windows Server", "category": "OperatingSystem", "majors": { "2012": "2023-10-10", "2019": "2029-01-09", "2022": "2031-10-14" } },
+    { "name": "FortiOS", "category": "OperatingSystem", "majors": { "7.0": "2024-09-30", "7.2": "2027-09-30", "7.4": "2028-03-31" } }
   ],
   "maintenance-windows": [
     { "name": "Tuesday night", "frequency": "Weekly", "weekday": "Tuesday", "start": "22:00", "hours": 4, "time-zone": "Europe/Berlin", "owner": "Platform Team", "description": "Linux front ends and services: rolling restarts behind the load balancer." },
     { "name": "After Patch Tuesday", "frequency": "Monthly", "weekday": "Tuesday", "week": "Second", "offset-days": 4, "start": "06:00", "hours": 4, "time-zone": "Europe/Berlin", "owner": "IT Operations", "description": "The Saturday after Microsoft's Patch Tuesday: databases, Windows servers and the file shares." },
-    { "name": "Quarterly Saturday", "frequency": "Quarterly", "weekday": "Saturday", "week": "First", "start": "06:00", "hours": 8, "time-zone": "Europe/Berlin", "owner": "Finance IT", "description": "Major updates of the ERP and the archive, agreed with Finance." }
+    { "name": "Quarterly Saturday", "frequency": "Quarterly", "weekday": "Saturday", "week": "First", "start": "06:00", "hours": 8, "time-zone": "Europe/Berlin", "owner": "Finance IT", "description": "Major updates of the ERP and the archive, agreed with Finance." },
+    { "name": "Firewall A", "frequency": "Monthly", "weekday": "Wednesday", "week": "Second", "start": "05:00", "hours": 2, "time-zone": "Europe/Berlin", "owner": "Network Team", "description": "The first member of each firewall pair; its partner carries the traffic meanwhile." },
+    { "name": "Firewall B", "frequency": "Monthly", "weekday": "Thursday", "week": "Second", "start": "05:00", "hours": 2, "time-zone": "Europe/Berlin", "owner": "Network Team", "description": "The second member of each firewall pair, a day later." }
+  ],
+  "ha-groups": [
+    { "name": "fw-fra", "mode": "ActivePassive", "owner": "Network Team", "description": "The data centre's perimeter and internal firewall." },
+    { "name": "fw-ham", "mode": "ActivePassive", "owner": "Network Team" },
+    { "name": "fw-muc", "mode": "ActivePassive", "owner": "Network Team" }
+  ],
+  "network-devices": [
+    { "name": "fw-fra-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 600F", "os": "FortiOS 7.4", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-fra", "ha-role": "Active", "separates": ["FRA DMZ", "FRA Application", "FRA Database", "FRA Management"], "owner": "Network Team" },
+    { "name": "fw-fra-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 600F", "os": "FortiOS 7.4", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Firewall B", "support-by": "Rhein IT Services", "ha-group": "fw-fra", "ha-role": "Passive", "separates": ["FRA DMZ", "FRA Application", "FRA Database", "FRA Management"], "owner": "Network Team" },
+    { "name": "fw-ham-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.2", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-ham", "ha-role": "Active", "separates": ["HAM Warehouse LAN"], "owner": "Network Team", "description": "Both members are patched in the same window." },
+    { "name": "fw-ham-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.2", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-ham", "ha-role": "Passive", "separates": ["HAM Warehouse LAN"], "owner": "Network Team" },
+    { "name": "fw-muc-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.0", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall A", "ha-group": "fw-muc", "ha-role": "Active", "separates": ["MUC Office LAN"], "owner": "Network Team" },
+    { "name": "fw-muc-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.0", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall B", "ha-group": "fw-muc", "ha-role": "Passive", "separates": ["MUC Office LAN"], "owner": "Network Team" }
   ],
   "hosts": [
     { "name": "web-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Web front ends, behind the load balancer.", "site": "Frankfurt DC", "segment": "FRA DMZ", "patch-window": "Tuesday night" },
@@ -51,6 +67,7 @@
     { "name": "Klartext Consulting", "roles": ["Contractor"], "owner": "BI Team", "dpa": true, "state": "Former" },
     { "name": "Mainhaus Colocation", "roles": ["Hosting"], "owner": "IT Operations", "contact": "NOC, noc@mainhaus.example", "website": "https://mainhaus.example",
       "contract": { "id": "MH-COLO-2021", "ends": "2027-09-30", "notice": "6m", "sla": "99.99 % power and cooling" } },
+    { "name": "Fortinet", "roles": ["Maker"], "owner": "Network Team", "website": "https://www.fortinet.com" },
     { "name": "Telekabel", "roles": ["Carrier"], "owner": "IT Operations", "contact": "Business service, business@telekabel.example", "support": "24/7 hotline, fault cleared in 4 h", "website": "https://telekabel.example",
       "contract": { "id": "TK-NET-88213", "ends": "2028-03-31", "notice": "3m", "sla": "99.9 %, 4 h" } }
   ],
@@ -82,17 +99,17 @@
     { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "owner": "Workplace IT" }
   ],
   "client-networks": [
-    { "name": "Admins", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.40.0.0/24"], "site": "Frankfurt DC", "segment": "FRA Management", "mfa": true,
+    { "name": "Admins", "gateway-device": "fw-fra-1", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.40.0.0/24"], "site": "Frankfurt DC", "segment": "FRA Management", "mfa": true,
       "reaches-segments": ["FRA Management", "FRA Application", "FRA Database"], "clients": 14, "owner": "IT Operations",
       "description": "Operations and database administrators working from home or on call; certificate and second factor." },
-    { "name": "Field staff", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.41.0.0/22"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": true,
+    { "name": "Field staff", "gateway-device": "fw-fra-1", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.41.0.0/22"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": true,
       "reaches-systems": ["CRM", "Warehouse"], "clients": 180, "owner": "Sales IT", "description": "Sales and logistics on the road." },
-    { "name": "Partner Nordwerk", "identity-provider": "AD corp", "trust": "Untrusted", "pool": ["10.50.0.0/27"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": false,
+    { "name": "Partner Nordwerk", "gateway-device": "fw-fra-1", "identity-provider": "AD corp", "trust": "Untrusted", "pool": ["10.50.0.0/27"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": false,
       "reaches-systems": ["ERP"], "provider": "Nordwerk Software", "clients": 4, "owner": "Finance IT",
       "description": "The ERP maker's support staff; user name and password only." }
   ],
   "site-connections": [
-    { "name": "VPN Hamburg – Frankfurt", "kind": "SiteToSiteVpn", "site": "Hamburg warehouse", "peer": "Frankfurt DC", "provider": "Telekabel", "bandwidth": 200, "redundant": false,
+    { "name": "VPN Hamburg – Frankfurt", "site-device": "fw-ham-1", "peer-device": "fw-fra-1", "kind": "SiteToSiteVpn", "site": "Hamburg warehouse", "peer": "Frankfurt DC", "provider": "Telekabel", "bandwidth": 200, "redundant": false,
       "description": "IPsec over the warehouse's internet line; the scanner gateway reaches the WMS through it." },
     { "name": "MPLS Munich – Frankfurt", "kind": "Mpls", "site": "Munich office", "peer": "Frankfurt DC", "provider": "Telekabel", "bandwidth": 1000, "redundant": true,
       "contract": { "id": "TK-MPLS-4471", "ends": "2028-03-31" }, "description": "Two lines on separate paths." }

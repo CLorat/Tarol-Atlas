@@ -2073,4 +2073,212 @@ public sealed class LandscapeModelTests
         Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error HostDecommissioned");
         Assert.Equal(HostErrors.HostDecommissioned, Assert.IsType<Error>(violation7).Code);
     }
+
+    /// <summary>A network device's name is unique until it is decommissioned; a decommissioned device is frozen (D-38, D-13).</summary>
+    [Fact]
+    public async Task NetworkDeviceNameIsUniqueUntilDecommissioned()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome1.Result}");
+        var old = (Id<NetworkDevice>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("FW-FRA-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(NetworkDeviceErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+        var outcome3 = await test.When(new DecommissionNetworkDevice(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DecommissionNetworkDevice: {outcome3.Result}");
+        var outcome4 = await test.When(new RenameNetworkDevice(old, new DeviceName("fw-fra-9")), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error DeviceDecommissioned");
+        Assert.Equal(NetworkDeviceErrors.DeviceDecommissioned, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"{outcome5.Result}");
+    }
+
+    /// <summary>A device's OS version needs its operating system (D-38, D-4).</summary>
+    [Fact]
+    public async Task NetworkDeviceOsVersionNeedsOs()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, new MajorVersion("7"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.TryGetValue(out Violation? violation1), "expected the error OsVersionWithoutOs");
+        Assert.Contains(Assert.IsType<Invalid>(violation1).Errors, error => error.Code == NetworkDeviceErrors.OsVersionWithoutOs);
+    }
+
+    /// <summary>A device is placed at an open site, managed from an active segment and patched in an active window (D-38).</summary>
+    [Fact]
+    public async Task NetworkDeviceIsPlaced()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Old DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var old = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new CloseSite(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given CloseSite: {outcome3.Result}");
+        var outcome4 = await test.When(new AddSegment(Option.None, new SegmentName("FRA Management"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSegment: {outcome4.Result}");
+        var mgmt = (Id<Segment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSegment(Option.None, new SegmentName("Old Management"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSegment: {outcome5.Result}");
+        var gone = (Id<Segment>)outcome5.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome6 = await test.When(new RetireSegment(gone), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RetireSegment: {outcome6.Result}");
+        var outcome7 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome7.Result}");
+        var fw = (Id<NetworkDevice>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new AssignDeviceSite(fw, old), Actor.User("erik"));
+        Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error SiteClosed");
+        Assert.Equal(NetworkDeviceErrors.SiteClosed, Assert.IsType<Error>(violation8).Code);
+        var outcome9 = await test.When(new AssignDeviceSite(fw, fra), Actor.User("erik"));
+        var siteAssigned9 = Assert.Single(outcome9.Events.OfType<NetworkDevice.SiteAssigned>());
+        var outcome10 = await test.When(new AssignDeviceManagementSegment(fw, gone), Actor.User("erik"));
+        Assert.True(outcome10.Result.TryGetValue(out Violation? violation10), "expected the error SegmentRetired");
+        Assert.Equal(NetworkDeviceErrors.SegmentRetired, Assert.IsType<Error>(violation10).Code);
+        var outcome11 = await test.When(new AssignDeviceManagementSegment(fw, mgmt), Actor.User("erik"));
+        var managementSegmentAssigned11 = Assert.Single(outcome11.Events.OfType<NetworkDevice.ManagementSegmentAssigned>());
+    }
+
+    /// <summary>A device in a retired patch window is refused (D-38, D-32).</summary>
+    [Fact]
+    public async Task NetworkDeviceNotInARetiredWindow()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new AddMaintenanceWindow(new WindowName("Old window"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome1.Result}");
+        var old = (Id<MaintenanceWindow>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new RetireMaintenanceWindow(old), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireMaintenanceWindow: {outcome2.Result}");
+        var outcome3 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome3.Result}");
+        var fw = (Id<NetworkDevice>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignDevicePatchWindow(fw, old), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error WindowRetired");
+        Assert.Equal(NetworkDeviceErrors.WindowRetired, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>Two firewalls form an active/passive pair; a dissolved group gets no member (D-39).</summary>
+    [Fact]
+    public async Task FirewallsFormAnHaPair()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<NetworkDevicesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new FormHaGroup(new HaGroupName("fw-fra"), HaMode.ActivePassive, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormHaGroup: {outcome1.Result}");
+        var pair = (Id<HaGroup>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome2.Result}");
+        var one = (Id<NetworkDevice>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-fra-2"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome3.Result}");
+        var two = (Id<NetworkDevice>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new JoinHaGroup(one, pair, HaRole.Active), Actor.User("erik"));
+        var haGroupJoined4 = Assert.Single(outcome4.Events.OfType<NetworkDevice.HaGroupJoined>());
+        Assert.Equal(HaRole.Active, haGroupJoined4.HaRole);
+        var outcome5 = await test.When(new JoinHaGroup(two, pair, HaRole.Passive), Actor.User("erik"));
+        var haGroupJoined5 = Assert.Single(outcome5.Events.OfType<NetworkDevice.HaGroupJoined>());
+        Assert.Equal(HaRole.Passive, haGroupJoined5.HaRole);
+        var outcome6 = await test.When(new LeaveHaGroup(two), Actor.User("erik"));
+        var haGroupJoined6 = Assert.Single(outcome6.Events.OfType<NetworkDevice.HaGroupJoined>());
+        var outcome7 = await test.When(new FormHaGroup(new HaGroupName("fw-old"), HaMode.Cluster, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given FormHaGroup: {outcome7.Result}");
+        var old = (Id<HaGroup>)outcome7.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome8 = await test.When(new DissolveHaGroup(old), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"given DissolveHaGroup: {outcome8.Result}");
+        var outcome9 = await test.When(new JoinHaGroup(two, old, HaRole.Member), Actor.User("erik"));
+        Assert.True(outcome9.Result.TryGetValue(out Violation? violation9), "expected the error GroupDissolved");
+        Assert.Equal(NetworkDeviceErrors.GroupDissolved, Assert.IsType<Error>(violation9).Code);
+    }
+
+    /// <summary>An HA group is not dissolved while an active device is a member: refused, not reported (D-39, D-22).</summary>
+    [Fact]
+    public async Task ActiveMemberKeepsHaGroup()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<NetworkDevicesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new FormHaGroup(new HaGroupName("fw-fra"), HaMode.ActivePassive, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormHaGroup: {outcome1.Result}");
+        var pair = (Id<HaGroup>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome2.Result}");
+        var one = (Id<NetworkDevice>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new JoinHaGroup(one, pair, HaRole.Active), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given JoinHaGroup: {outcome3.Result}");
+        await asked.CatchUp();
+        var outcome4 = await test.When(new DissolveHaGroup(pair), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error MembersInGroup");
+        Assert.Equal(HaGroupErrors.MembersInGroup, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new LeaveHaGroup(one), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given LeaveHaGroup: {outcome5.Result}");
+        await asked.CatchUp();
+        var outcome6 = await test.When(new DissolveHaGroup(pair), Actor.User("erik"));
+        Assert.Equal(HaGroupState.Dissolved, test.Load(pair).State);
+    }
+
+    /// <summary>Only a firewall separates segments (D-38).</summary>
+    [Fact]
+    public async Task OnlyAFirewallSeparatesSegments()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new AddSegment(Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
+        var dmz = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("App"), TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
+        var app = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome3.Result}");
+        var fw = (Id<NetworkDevice>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("core-sw-fra-1"), DeviceKind.CoreSwitch, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome4.Result}");
+        var sw = (Id<NetworkDevice>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new SetFirewallSegments(fw, new Id<Segment>[] { dmz, app }), Actor.User("erik"));
+        var segmentsSeparated5 = Assert.Single(outcome5.Events.OfType<NetworkDevice.SegmentsSeparated>());
+        var outcome6 = await test.When(new SetFirewallSegments(sw, new Id<Segment>[] { dmz, app }), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error NotAFirewall");
+        Assert.Equal(NetworkDeviceErrors.NotAFirewall, Assert.IsType<Error>(violation6).Code);
+    }
+
+    /// <summary>A site connection ends on a firewall at each site; a client network arrives at one (D-38).</summary>
+    [Fact]
+    public async Task ConnectionsEndOnFirewalls()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Hamburg warehouse"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSegment(Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
+        var dmz = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome4.Result}");
+        var fwf = (Id<NetworkDevice>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, new DeviceName("fw-ham-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome5.Result}");
+        var fwh = (Id<NetworkDevice>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSiteConnection(ham, Option.None, new SiteConnectionName("VPN Hamburg"), SiteConnectionKind.SiteToSiteVpn, fra, Option.None, false, Option.None, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddSiteConnection: {outcome6.Result}");
+        var vpn = (Id<SiteConnection>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new SetSiteConnectionDevices(vpn, fwh, fwf), Actor.User("erik"));
+        var devicesSet7 = Assert.Single(outcome7.Events.OfType<SiteConnection.DevicesSet>());
+        var outcome8 = await test.When(new AddClientNetwork(Option.None, fra, dmz, Option.None, new ClientNetworkName("Admins"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"given AddClientNetwork: {outcome8.Result}");
+        var admins = (Id<ClientNetwork>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new SetClientNetworkGatewayDevice(admins, fwf), Actor.User("erik"));
+        var gatewayDeviceSet9 = Assert.Single(outcome9.Events.OfType<ClientNetwork.GatewayDeviceSet>());
+    }
 }

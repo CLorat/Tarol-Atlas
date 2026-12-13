@@ -88,6 +88,18 @@ public enum Weekday { Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Su
 [JsonConverter(typeof(JsonStringEnumConverter<MonthWeek>))]
 public enum MonthWeek { First, Second, Third, Fourth, Last }
 
+/// <summary>What a network device is (D-38). More kinds come with their steps: a wireless controller, a VPN gateway, a router.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DeviceKind>))]
+public enum DeviceKind { Firewall, CoreSwitch, AccessSwitch }
+
+/// <summary>How the members of a high-availability group share the work (D-39).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<HaMode>))]
+public enum HaMode { ActivePassive, ActiveActive, Cluster, Stack }
+
+/// <summary>A device's role in its high-availability group (D-39).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<HaRole>))]
+public enum HaRole { Active, Passive, Member }
+
 /// <summary>How long a system keeps one category of its data (D-37): a number of months, or until the purpose ends.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<RetentionKind>))]
 public enum RetentionKind { Fixed, UntilPurposeEnds }
