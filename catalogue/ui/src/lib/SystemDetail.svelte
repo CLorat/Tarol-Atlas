@@ -24,6 +24,9 @@
     import TeamCard from './TeamCard.svelte';
     import { fieldEnums } from './tarol/messages';
     import ImpactLink from './impact/ImpactLink.svelte';
+    import LinkButtons from './items/LinkButtons.svelte';
+    import NotesPanel from './items/NotesPanel.svelte';
+    import { pinnedNotes } from './notes';
     import { isolationQuery } from './url-state';
     import type { Direction } from './map/landscape-graph';
 
@@ -31,8 +34,11 @@
         id: string;
         snapshot: Snapshot;
         t: Translate;
+        /** May pin and unpin notes (D-47). */
+        canEdit: boolean;
     }
-    const { id, snapshot, t }: Props = $props();
+    const { id, snapshot, t, canEdit }: Props = $props();
+    const notes = $derived(pinnedNotes(snapshot).get(id) ?? []);
 
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
@@ -83,7 +89,7 @@
     // the history of the system, its components, their interfaces and links, in one list (Tarol.Audit, the generated read)
     const targets = $derived.by(() => {
         const mine = new Set(snapshot.components.filter((c) => c.system === id).map((c) => c.id));
-        const offered = snapshot.interfaces.filter((i) => mine.has(i.component)).map((i) => i.id);
+        const offered = snapshot.interfaces.filter((i) => mine.has(i.offeredBy)).map((i) => i.id);
         const links = snapshot.links.filter((l) => mine.has(l.source) || mine.has(l.target)).map((l) => l.id);
         return [id, ...mine, ...offered, ...links];
     });
@@ -157,7 +163,10 @@
             <ScreenActions bind:this={screenActions} read="systemDetails" {id} view={details} />
         {/snippet}
         {#snippet children(d: SystemDetails)}
+            <!-- its runbook, dashboard, logs … first (D-47) -->
+            <LinkButtons links={d.documentation} />
             {#if d.description}<p>{d.description}</p>{/if}
+            <NotesPanel about={id} {notes} {canEdit} />
 
             <h2>{t('detail.lifecycle')}</h2>
             <dl class="cia dates">
@@ -473,15 +482,6 @@
                     {/each}
                 </section>
             </div>
-
-            {#if d.documentation.length > 0}
-                <h2>{t('detail.documentation')}</h2>
-                <ul>
-                    {#each d.documentation as doc (doc.url)}
-                        <li><a href={doc.url} rel="noopener noreferrer" target="_blank">{doc.title}</a></li>
-                    {/each}
-                </ul>
-            {/if}
         {/snippet}
         {#snippet aside()}
             <section aria-labelledby="history">

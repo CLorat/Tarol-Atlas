@@ -426,6 +426,20 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "LinkComponentDocumentation",
+        request: "linkComponentDocumentation",
+        label: "command.LinkComponentDocumentation",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
+        operation: "UnlinkComponentDocumentation",
+        request: "unlinkComponentDocumentation",
+        label: "command.UnlinkComponentDocumentation",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
         operation: "AssignComponentHost",
         request: "assignComponentHost",
         label: "command.AssignComponentHost",
@@ -713,6 +727,159 @@ export const screens = [
         request: "disconnectHostFromSwitch",
         label: "command.DisconnectHostFromSwitch",
         aggregate: "Host",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Operations"
+    }
+  },
+  {
+    name: "DevicesScreen",
+    context: "Landscape",
+    route: "/devices",
+    title: "screen.DevicesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Devices",
+        request: "devices",
+        aggregate: "Device",
+        route: "/devices",
+        tabs: [
+          {
+            key: "ot",
+            label: "tab.DevicesScreen.ot",
+            query: {
+              area: "Ot"
+            }
+          },
+          {
+            key: "printers",
+            label: "tab.DevicesScreen.printers",
+            query: {
+              area: "Printing"
+            }
+          },
+          {
+            key: "iot",
+            label: "tab.DevicesScreen.iot",
+            query: {
+              area: "Iot"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DeviceDetails",
+        request: "deviceDetails",
+        aggregate: "Device",
+        route: "/devices/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RegisterDevice",
+        request: "registerDevice",
+        label: "command.RegisterDevice",
+        aggregate: "Device",
+        kind: "create"
+      },
+      {
+        operation: "RenameDevice",
+        request: "renameDevice",
+        label: "command.RenameDevice",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "ChangeDevice",
+        request: "changeDevice",
+        label: "command.ChangeDevice",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "CountDevices",
+        request: "countDevices",
+        label: "command.CountDevices",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "AssignDeviceSystem",
+        request: "assignDeviceSystem",
+        label: "command.AssignDeviceSystem",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "ClearDeviceSystem",
+        request: "clearDeviceSystem",
+        label: "command.ClearDeviceSystem",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "PlaceDevice",
+        request: "placeDevice",
+        label: "command.PlaceDevice",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "ClearDevicePlace",
+        request: "clearDevicePlace",
+        label: "command.ClearDevicePlace",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "AssignDeviceSegment",
+        request: "assignDeviceSegment",
+        label: "command.AssignDeviceSegment",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "ClearDeviceSegment",
+        request: "clearDeviceSegment",
+        label: "command.ClearDeviceSegment",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "AssignDeviceWindow",
+        request: "assignDeviceWindow",
+        label: "command.AssignDeviceWindow",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "ClearDeviceWindow",
+        request: "clearDeviceWindow",
+        label: "command.ClearDeviceWindow",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "AddDeviceInterface",
+        request: "addDeviceInterface",
+        label: "command.AddDeviceInterface",
+        aggregate: "Interface",
+        kind: "create"
+      },
+      {
+        operation: "DecommissionDevice",
+        request: "decommissionDevice",
+        label: "command.DecommissionDevice",
+        aggregate: "Device",
         kind: "change"
       }
     ],
@@ -2202,13 +2369,13 @@ export const reads = {
       },
       {
         request: "links",
-        column: "source",
-        label: "related.ComponentDetails.Links.source"
+        column: "sourceComponent",
+        label: "related.ComponentDetails.Links.sourceComponent"
       },
       {
         request: "links",
-        column: "target",
-        label: "related.ComponentDetails.Links.target"
+        column: "targetComponent",
+        label: "related.ComponentDetails.Links.targetComponent"
       },
       {
         request: "certificates",
@@ -2233,6 +2400,7 @@ export const reads = {
       "hostName",
       "frameworks",
       "usesFrameworks",
+      "documentation",
       "confidentiality",
       "integrity",
       "availability",
@@ -2290,6 +2458,84 @@ export const reads = {
     copies: {
       deviceName: "device",
       peerName: "peer"
+    }
+  },
+  deviceDetails: {
+    kind: "view",
+    aggregate: "Device",
+    title: "name",
+    references: {
+      firmware: "Framework",
+      patchWindow: "MaintenanceWindow",
+      segment: "Segment",
+      site: "Site",
+      system: "SoftwareSystem",
+      team: "Team",
+      vendor: "Vendor"
+    },
+    related: [
+      {
+        request: "interfaces",
+        column: "device",
+        label: "related.DeviceDetails.Interfaces"
+      },
+      {
+        request: "links",
+        column: "sourceDevice",
+        label: "related.DeviceDetails.Links.sourceDevice"
+      },
+      {
+        request: "links",
+        column: "targetDevice",
+        label: "related.DeviceDetails.Links.targetDevice"
+      }
+    ]
+  },
+  devices: {
+    kind: "list",
+    aggregate: "Device",
+    columns: [
+      "name",
+      "kind",
+      "area",
+      "quantity",
+      "vendor",
+      "vendorName",
+      "model",
+      "firmware",
+      "firmwareName",
+      "firmwareVersion",
+      "team",
+      "teamName",
+      "system",
+      "systemName",
+      "site",
+      "siteName",
+      "location",
+      "segment",
+      "segmentName",
+      "patchWindow",
+      "patchWindowName",
+      "state",
+      "interfaces"
+    ],
+    references: {
+      firmware: "Framework",
+      patchWindow: "MaintenanceWindow",
+      segment: "Segment",
+      site: "Site",
+      system: "SoftwareSystem",
+      team: "Team",
+      vendor: "Vendor"
+    },
+    copies: {
+      firmwareName: "firmware",
+      patchWindowName: "patchWindow",
+      segmentName: "segment",
+      siteName: "site",
+      systemName: "system",
+      teamName: "team",
+      vendorName: "vendor"
     }
   },
   frameworkDetails: {
@@ -2499,7 +2745,8 @@ export const reads = {
     aggregate: "Interface",
     title: "name",
     references: {
-      component: "Component"
+      component: "Component",
+      device: "Device"
     },
     related: [
       {
@@ -2514,9 +2761,12 @@ export const reads = {
     aggregate: "Interface",
     columns: [
       "name",
+      "offeredBy",
       "component",
       "componentName",
       "systemName",
+      "device",
+      "deviceName",
       "protocol",
       "port",
       "transport",
@@ -2524,10 +2774,12 @@ export const reads = {
       "state"
     ],
     references: {
-      component: "Component"
+      component: "Component",
+      device: "Device"
     },
     copies: {
       componentName: "component",
+      deviceName: "device",
       systemName: "component"
     }
   },
@@ -2537,8 +2789,10 @@ export const reads = {
     references: {
       account: "Account",
       interface: "Interface",
-      source: "Component",
-      target: "Component"
+      sourceComponent: "Component",
+      sourceDevice: "Device",
+      targetComponent: "Component",
+      targetDevice: "Device"
     }
   },
   links: {
@@ -2546,11 +2800,17 @@ export const reads = {
     aggregate: "Link",
     columns: [
       "source",
+      "sourceComponent",
       "sourceName",
       "sourceSystem",
+      "sourceDevice",
+      "sourceDeviceName",
       "target",
+      "targetComponent",
       "targetName",
       "targetSystem",
+      "targetDevice",
+      "targetDeviceName",
       "interface",
       "interfaceName",
       "protocol",
@@ -2566,18 +2826,22 @@ export const reads = {
     references: {
       account: "Account",
       interface: "Interface",
-      source: "Component",
-      target: "Component"
+      sourceComponent: "Component",
+      sourceDevice: "Device",
+      targetComponent: "Component",
+      targetDevice: "Device"
     },
     copies: {
       accountName: "account",
       interfaceName: "interface",
       port: "interface",
       protocol: "interface",
-      sourceName: "source",
-      sourceSystem: "source",
-      targetName: "target",
-      targetSystem: "target",
+      sourceDeviceName: "sourceDevice",
+      sourceName: "sourceComponent",
+      sourceSystem: "sourceComponent",
+      targetDeviceName: "targetDevice",
+      targetName: "targetComponent",
+      targetSystem: "targetComponent",
       transport: "interface"
     }
   },
@@ -2717,6 +2981,28 @@ export const reads = {
       teamName: "team",
       vendorName: "vendor"
     }
+  },
+  noteDetails: {
+    kind: "view",
+    aggregate: "Note",
+    title: "text",
+    users: [
+      "author"
+    ]
+  },
+  notes: {
+    kind: "list",
+    aggregate: "Note",
+    columns: [
+      "about",
+      "text",
+      "author",
+      "at",
+      "state"
+    ],
+    users: [
+      "author"
+    ]
   },
   people: {
     kind: "list",
@@ -3113,6 +3399,7 @@ export const reads = {
       "name",
       "team",
       "teamName",
+      "documentation",
       "goLiveOn",
       "sunsetOn",
       "retireOn",
@@ -3219,6 +3506,11 @@ export const reads = {
         request: "networkDevices",
         column: "team",
         label: "related.TeamDetails.NetworkDevices"
+      },
+      {
+        request: "devices",
+        column: "team",
+        label: "related.TeamDetails.Devices"
       },
       {
         request: "haGroups",
@@ -3404,6 +3696,10 @@ export const pickers = {
     list: "retentions",
     label: "systemName"
   },
+  Device: {
+    list: "devices",
+    label: "name"
+  },
   DeviceConnection: {
     list: "deviceConnections",
     label: "deviceName"
@@ -3439,6 +3735,10 @@ export const pickers = {
   NetworkDevice: {
     list: "networkDevices",
     label: "name"
+  },
+  Note: {
+    list: "notes",
+    label: "text"
   },
   Person: {
     list: "people",
@@ -3494,6 +3794,9 @@ export const hints = {
   addComponent: {
     description: "multiline"
   },
+  addDeviceInterface: {
+    description: "multiline"
+  },
   addInterface: {
     description: "multiline"
   },
@@ -3521,6 +3824,9 @@ export const hints = {
   changeClientNetwork: {
     description: "multiline"
   },
+  changeDevice: {
+    description: "multiline"
+  },
   changeDeviceConnection: {
     description: "multiline"
   },
@@ -3541,6 +3847,9 @@ export const hints = {
   },
   changeNetworkDevice: {
     description: "multiline"
+  },
+  changeNote: {
+    text: "multiline"
   },
   changeRegime: {
     description: "multiline"
@@ -3589,7 +3898,13 @@ export const hints = {
   openSite: {
     description: "multiline"
   },
+  pinNote: {
+    text: "multiline"
+  },
   planSystem: {
+    description: "multiline"
+  },
+  registerDevice: {
     description: "multiline"
   },
   registerHost: {
@@ -3638,6 +3953,9 @@ export const errorFields = {
   planSystem: {
     "SoftwareSystem.NameTaken": "name"
   },
+  registerDevice: {
+    "Device.NameTaken": "name"
+  },
   registerFramework: {
     "Framework.NameTaken": "name"
   },
@@ -3661,6 +3979,9 @@ export const errorFields = {
   },
   renameClientNetwork: {
     "ClientNetwork.NameTaken": "name"
+  },
+  renameDevice: {
+    "Device.NameTaken": "name"
   },
   renameFramework: {
     "Framework.NameTaken": "name"
@@ -3719,6 +4040,7 @@ export const search: Readonly<Record<string, string>> = {
   client_network: "ClientNetwork",
   compliance_regime: "ComplianceRegime",
   component: "Component",
+  device: "Device",
   framework: "Framework",
   ha_group: "HaGroup",
   host: "Host",

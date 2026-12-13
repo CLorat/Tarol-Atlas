@@ -34,7 +34,7 @@ screen ComponentsScreen {
   // Reachable from the internet (D-27); the app's Exposed page adds partners and what each exposed interface sits in.
   tab "internet" Interfaces where exposure = Internet en "From the internet" de "Aus dem Internet"
   actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, AssessComponent, UseFramework, DropFramework,
-    SetComponentVendor, AssignComponentHost, ClearComponentHost, AssignComponentSubsystem, ClearComponentSubsystem, AddInterface, ChangeInterface, SetInterfaceExposure,
+    SetComponentVendor, LinkComponentDocumentation, UnlinkComponentDocumentation, AssignComponentHost, ClearComponentHost, AssignComponentSubsystem, ClearComponentSubsystem, AddInterface, ChangeInterface, SetInterfaceExposure,
     RemoveInterface,
     AddLink, ChangeLink, RemoveLink, PlanComponentDecommission, DecommissionComponent
 }
@@ -56,6 +56,20 @@ screen HostsScreen {
   actions RegisterHost, RenameHost, ChangeHost, PlanHostDecommission, DecommissionHost, AssignHostSite, ClearHostSite,
     AssignHostSegment, ClearHostSegment, AssignHostPatchWindow, ClearHostPatchWindow, ConnectHostToSwitch,
     DisconnectHostFromSwitch
+}
+
+screen DevicesScreen {
+  route "/devices"
+  title en "Devices" de "Geräte"
+  navigation group "Operations"
+  shows Devices, DeviceDetails
+  // OT and IoT devices are counted in groups, printers listed one by one (D-62)
+  tab "ot" Devices where area = Ot en "OT" de "OT"
+  tab "printers" Devices where area = Printing en "Printers" de "Drucker"
+  tab "iot" Devices where area = Iot en "IoT" de "IoT"
+  actions RegisterDevice, RenameDevice, ChangeDevice, CountDevices, AssignDeviceSystem, ClearDeviceSystem, PlaceDevice,
+    ClearDevicePlace, AssignDeviceSegment, ClearDeviceSegment, AssignDeviceWindow, ClearDeviceWindow, AddDeviceInterface,
+    DecommissionDevice
 }
 
 screen MaintenanceWindowsScreen {

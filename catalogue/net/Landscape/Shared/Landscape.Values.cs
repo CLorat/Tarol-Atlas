@@ -67,6 +67,17 @@ public enum DataCategory { PersonalData, SpecialPersonalData, MinorsData, Financ
 public enum DeviceLinkKind { Uplink, PortChannel, StackLink, HaSync, InterSiteTrunk }
 
 /// <summary>
+/// What a device is (D-62). The kind decides its area (OT, IoT, printers), and with it whether the catalogue lists it as a
+/// group by default: OT and IoT devices are counted in groups, printers one by one.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DeviceType>))]
+public enum DeviceType { Plc, Hmi, Sensor, Drive, Camera, BadgeReader, Printer, Iot, Other }
+
+/// <summary>The area a kind belongs to (D-62): the Devices list's tabs.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DeviceArea>))]
+public enum DeviceArea { Ot, Iot, Printing, Other }
+
+/// <summary>
 /// Which copy of the landscape a system is (D-34): the one the business runs on, one to test changes in, or one to build them
 /// in. A label per system, not a copy of its components and hosts (ADR-006 E-28, reduced by the owner 2026-12-12).
 /// </summary>
@@ -106,6 +117,10 @@ public enum HaMode { ActivePassive, ActiveActive, Cluster, Stack }
 /// <summary>A device's role in its high-availability group (D-39).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<HaRole>))]
 public enum HaRole { Active, Passive, Member }
+
+/// <summary>What a link of a system or a component leads to (D-47).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<LinkTarget>))]
+public enum LinkTarget { Runbook, Monitoring, Logs, Tickets, Repository, Documentation, Other }
 
 /// <summary>How long a system keeps one category of its data (D-37): a number of months, or until the purpose ends.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<RetentionKind>))]
@@ -160,5 +175,8 @@ public sealed partial record FrameworkUse(Id<Framework> Framework, MajorVersion 
 /// <summary>A major of a framework, the unit that support is given for.</summary>
 public sealed partial record Major(MajorVersion Version, Option<DateOnly> EndOfSupport) : IValidatable;
 
-/// <summary>A documentation link of a system: wiki, repository, runbook, ticket queue.</summary>
-public sealed partial record DocLink(string Title, Url Url) : IValidatable;
+/// <summary>
+/// A typed link of a system or a component (D-47): its runbook, monitoring dashboard, logs, ticket queue, repository,
+/// documentation or anything else, shown as buttons at the top of its page and on the impact page.
+/// </summary>
+public sealed partial record DocLink(LinkTarget Target, string Title, Url Url) : IValidatable;

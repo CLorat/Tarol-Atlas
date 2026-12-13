@@ -183,6 +183,13 @@ an element holds.
 |---|---|---|
 | impact on the map: isolate an element with what depends on it | a page of its own from any item (host, site, line, segment, client network, identity provider, framework major, patch window, system, component, a list's rows): every affected system with how, RTO, C/I/A and owner, the most critical first, a sentence, the chain on a small map, copy and share | the owner's "answer in a minute": the question comes from an item, and the answer goes into a ticket or a chat |
 
+## Typed links and notes (catalogue D-47, ADR-006 E-3, E-5, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| `meta` with free keys on any element (`runbook: …`, `docs: …`) | typed links (runbook, monitoring dashboard, logs, ticket queue, repository, documentation, other) on systems and components, as buttons | a type puts the runbook first and lets the impact page offer it |
+| comments in the source file | notes pinned to any item, with author and date, on its page, in lists and on the map | the catalogue has no source file; a note is for the next person who looks |
+
 ## The catalogue's teams (ADR-006 P-4, 2026-12-13)
 
 | Prototype | Catalogue | Why |
@@ -197,3 +204,19 @@ The prototype has no layer between a system and its elements.
 | Prototype | Catalogue | Why |
 |---|---|---|
 | none: a system's elements are one flat set | a subsystem is its own item in a system (catalogue D-66); a component belongs to at most one, or to the system's core, "(core)" (D-67) | the owner's "a bit like a bounded context, basically a layer down" |
+
+## The catalogue's devices (ADR-006 E-33, P-13, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| an element of kind `printer`, `scanner` or `device` (`devices/<id>.atlas`), a group written into its name ("Label printers (Zebra ×12)"); client device profiles with a `count` | a device (catalogue D-62): kind (PLC, HMI, sensor or logger, drive, camera, badge reader, printer, IoT, other), a quantity (1 or a group), firmware as a framework major, system, site with floor or room, segment, patch window, owner team | the owner's "devices: a hybrid of components and hosts"; OT and IoT grouped, printers one by one |
+| a connection between any two elements | a link starts or ends at a component or a device; an interface is offered by either (catalogue D-63) | the language has no reference to one of two aggregates: the ends' ids beside typed references (upstream Tarol-Language 16) |
+| client device profiles (laptops, desktops, phones) with controls and baselines (`access.atlas`) | not ported: a device here is a talking machine, not a user's client | not asked for |
+
+## The catalogue's spreadsheet import (ADR-006 E-17, 2026-12-13)
+
+The prototype reads its landscape from YAML files and has no import.
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| none: items are written in YAML | a CSV file of one kind (people, teams, systems, components, hosts) is mapped, matched by name and previewed line by line (catalogue D-70, D-72) | the owner's "spreadsheet import early" (ADR-006 P-7): real landscapes start in Excel |

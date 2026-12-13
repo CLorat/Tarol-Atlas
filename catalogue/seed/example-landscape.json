@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. A larger system is split into `subsystems` (D-66), and a component names its `subsystem`; one without is part of its system's core (D-67). Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). Typed links (`documentation`, a `kind` each) and `notes` (about `system:`, `component:` or `host:` and a name) are example data. An interface is internal only unless its `exposure` says otherwise. A larger system is split into `subsystems` (D-66), and a component names its `subsystem`; one without is part of its system's core (D-67). Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05. Devices (`devices`, D-62) are a single device (quantity 1) or a group of identical ones, each with its interfaces and the links it starts (`needs`); a link to a device names it as its `target` (\"PLCs line 3\"), D-63.",
   "people": [
     {"name": "Anna Berg", "mail": "anna.berg@example.com", "phone": "+49 69 1234-511", "identity-provider": "AD corp", "login": "CORP\\aberg"},
     {"name": "Jonas Weber", "mail": "jonas.weber@example.com", "phone": "+49 69 1234-512"},
@@ -14,7 +14,9 @@
     {"name": "Lea Hoffmann", "mail": "lea.hoffmann@example.com", "phone": "+49 69 1234-551"},
     {"name": "Noah Becker", "mail": "noah.becker@example.com"},
     {"name": "Clara Wolf", "mail": "clara.wolf@example.com", "phone": "+49 69 1234-561", "identity-provider": "Entra ID", "login": "clara.wolf@example.com"},
-    {"name": "Felix Krüger", "mail": "felix.krueger@example.com", "phone": "+49 69 1234-562"}
+    {"name": "Felix Krüger", "mail": "felix.krueger@example.com", "phone": "+49 69 1234-562"},
+    { "name": "Lena Hoffmann", "mail": "lena.hoffmann@example.com", "phone": "+49 40 5678-210" },
+    { "name": "Tobias Kühn", "mail": "tobias.kuehn@example.com", "phone": "+49 89 2345-330" }
   ],
   "teams": [
     {"name": "Platform", "members": ["Anna Berg", "Jonas Weber", "Mira Kovač"], "mail": "platform@example.com", "chat": "#team-platform", "phone": "+49 69 1234-500", "on-call": "24×7 duty phone +49 171 5550-100; weekdays 7–19 the platform desk first.", "on-call-schedule": "https://oncall.example.com/schedules/platform", "description": "Hosts, operating systems, databases, the integration platform and the workplace basics."},
@@ -22,7 +24,9 @@
     {"name": "Payments", "members": ["Tobias Lang", "Elif Yılmaz", "Paul Richter"], "mail": "payments@example.com", "chat": "#team-payments", "phone": "+49 69 1234-530", "on-call": "The shop is 24×7: duty phone +49 171 5550-130.", "on-call-schedule": "https://oncall.example.com/schedules/payments", "description": "The webshop, checkout and payment, and the ERP's finance side."},
     {"name": "CRM", "members": ["Hannah Fischer", "David Schulz"], "mail": "crm@example.com", "chat": "#team-crm", "on-call": "Business hours only (Mon–Fri 8–18).", "description": "The CRM and the sales tools."},
     {"name": "Data & Analytics", "members": ["Lea Hoffmann", "Noah Becker"], "mail": "data@example.com", "chat": "#team-data", "on-call": "Business hours; the nightly loads are checked at 7:00.", "description": "The data warehouse, reporting and its sources."},
-    {"name": "Security", "members": ["Clara Wolf", "Felix Krüger", "Anna Berg"], "mail": "security@example.com", "chat": "#team-security", "phone": "+49 69 1234-560", "on-call": "Incidents: security@example.com or the duty phone +49 171 5550-160, 24×7.", "on-call-schedule": "https://oncall.example.com/schedules/security", "description": "Information security, data protection and the compliance regimes."}
+    {"name": "Security", "members": ["Clara Wolf", "Felix Krüger", "Anna Berg"], "mail": "security@example.com", "chat": "#team-security", "phone": "+49 69 1234-560", "on-call": "Incidents: security@example.com or the duty phone +49 171 5550-160, 24×7.", "on-call-schedule": "https://oncall.example.com/schedules/security", "description": "Information security, data protection and the compliance regimes."},
+    { "name": "Production IT", "members": ["Lena Hoffmann"], "mail": "production-it@example.com", "phone": "+49 40 5678-200", "on-call": "The hall's shift lead calls the duty engineer, around the clock while the line runs.", "description": "The machines' IT in the Hamburg hall: SCADA, PLCs, HMIs, loggers and cameras." },
+    { "name": "Facilities", "members": ["Tobias Kühn"], "mail": "facilities@example.com", "phone": "+49 89 2345-300", "description": "The buildings: doors, badge readers, heating and the other things that talk." }
   ],
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
@@ -39,7 +43,12 @@
     { "name": "Red Hat Enterprise Linux", "category": "OperatingSystem", "majors": { "8": "2029-05-31", "9": "2032-05-31" } },
     { "name": "Windows Server", "category": "OperatingSystem", "majors": { "2012": "2023-10-10", "2019": "2029-01-09", "2022": "2031-10-14" } },
     { "name": "FortiOS", "category": "OperatingSystem", "majors": { "7.0": "2024-09-30", "7.2": "2027-09-30", "7.4": "2028-03-31" } },
-    { "name": "IOS XE", "category": "OperatingSystem", "majors": { "16": "2025-10-31", "17": "2030-07-31" } }
+    { "name": "IOS XE", "category": "OperatingSystem", "majors": { "16": "2025-10-31", "17": "2030-07-31" } },
+    { "name": "Steuerwerk OS", "category": "OperatingSystem", "majors": { "2": "2025-12-31", "3": "2030-12-31" } },
+    { "name": "Messwerk LX", "category": "OperatingSystem", "majors": { "1": "2024-06-30", "4": "2029-12-31" } },
+    { "name": "Optikon OS", "category": "OperatingSystem", "majors": { "11": "2028-12-31" } },
+    { "name": "Druckhaus FW", "category": "OperatingSystem", "majors": { "5": "2029-06-30" } },
+    { "name": "Portalis FW", "category": "OperatingSystem", "majors": { "2": "2027-03-31" } }
   ],
   "maintenance-windows": [
     { "name": "Tuesday night", "frequency": "Weekly", "weekday": "Tuesday", "start": "22:00", "hours": 4, "time-zone": "Europe/Berlin", "team": "Platform", "description": "Linux front ends and services: rolling restarts behind the load balancer." },
@@ -92,7 +101,10 @@
     { "name": "wms-ham-01", "switch": "acc-ham-1", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night" },
     { "name": "test-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "Test systems, refreshed from production copies.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
     { "name": "dev-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "Development sandboxes.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
-    { "name": "intranet-01", "switch": "acc-muc-2", "kind": "Virtual", "os": "Windows Server 2012", "team": "Platform", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned", "patch-window": "Quarterly Saturday" }
+    { "name": "intranet-01", "switch": "acc-muc-2", "kind": "Virtual", "os": "Windows Server 2012", "team": "Platform", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned", "patch-window": "Quarterly Saturday" },
+    { "name": "scada-ham-01", "kind": "Physical", "os": "Windows Server 2019", "description": "The SCADA server of line 3, in the hall's control room.", "site": "Hamburg warehouse", "segment": "HAM OT line 3", "patch-window": "Quarterly Saturday", "team": "Production IT" },
+    { "name": "print-muc-01", "kind": "Virtual", "os": "Windows Server 2022", "description": "The print server for all offices.", "site": "Munich office", "segment": "MUC Office LAN", "patch-window": "After Patch Tuesday", "team": "Platform" },
+    { "name": "access-muc-01", "kind": "Virtual", "os": "Ubuntu 24.04", "description": "Badge access control.", "site": "Munich office", "segment": "MUC Office LAN", "patch-window": "Tuesday night", "team": "Facilities" }
   ],
   "vendors": [
     { "name": "Payflow", "roles": ["SaasProvider"], "team": "Payments", "contact": "Merchant support, merchants@payflow.example",
@@ -112,7 +124,12 @@
     { "name": "Cisco", "roles": ["Maker"], "team": "Network", "website": "https://www.cisco.com" },
     { "name": "Fortinet", "roles": ["Maker"], "team": "Network", "website": "https://www.fortinet.com" },
     { "name": "Telekabel", "roles": ["Carrier"], "team": "Platform", "contact": "Business service, business@telekabel.example", "support": "24/7 hotline, fault cleared in 4 h", "website": "https://telekabel.example",
-      "contract": { "id": "TK-NET-88213", "ends": "2028-03-31", "notice": "3m", "sla": "99.9 %, 4 h" } }
+      "contract": { "id": "TK-NET-88213", "ends": "2028-03-31", "notice": "3m", "sla": "99.9 %, 4 h" } },
+    { "name": "Steuerwerk", "roles": ["Maker"] },
+    { "name": "Messwerk", "roles": ["Maker"] },
+    { "name": "Optikon", "roles": ["Maker"] },
+    { "name": "Druckhaus Systems", "roles": ["Maker"] },
+    { "name": "Portalis", "roles": ["Maker"] }
   ],
   "sites": [
     { "name": "Frankfurt DC", "kind": "DataCentre", "location": "Frankfurt am Main, Hanauer Landstraße (colocation, row F)", "provider": "Mainhaus Colocation", "team": "Platform", "description": "The data centre: every production system runs here." },
@@ -171,7 +188,9 @@
     { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "team": "Platform" },
     { "name": "Corporate WLAN", "trust": "Internal", "vlan": 40, "cidrs": ["10.60.0.0/20"], "team": "Network", "description": "The corporate SSID at every site, routed through the core." },
     { "name": "Guest WLAN", "trust": "Untrusted", "vlan": 300, "cidrs": ["172.31.0.0/20"], "team": "Network", "description": "Internet only, behind the captive portal." },
-    { "name": "IoT WLAN", "trust": "Untrusted", "vlan": 50, "cidrs": ["10.70.0.0/22"], "site": "Hamburg warehouse", "team": "Platform", "description": "Handheld scanners and printers." }
+    { "name": "IoT WLAN", "trust": "Untrusted", "vlan": 50, "cidrs": ["10.70.0.0/22"], "site": "Hamburg warehouse", "team": "Platform", "description": "Handheld scanners and printers." },
+    { "name": "HAM OT line 3", "site": "Hamburg warehouse", "trust": "Restricted", "vlan": 41, "cidrs": ["10.20.40.0/24"], "description": "Production line 3: PLCs, HMIs, loggers, cameras and the SCADA server.", "team": "Production IT" },
+    { "name": "MUC IoT", "site": "Munich office", "trust": "Untrusted", "vlan": 35, "cidrs": ["10.30.35.0/24"], "description": "Badge readers and other IoT devices.", "team": "Facilities" }
   ],
   "client-networks": [
     { "name": "Admins", "gateway-device": "fw-fra-1", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.40.0.0/24"], "site": "Frankfurt DC", "segment": "FRA Management", "mfa": true,
@@ -213,7 +232,13 @@
       ],
       "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders stop; an hour down costs a day's margin of the online shop." },
       "description": "The online shop: catalogue, basket, checkout.",
-      "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
+      "documentation": [
+        { "kind": "Documentation", "title": "Wiki", "url": "https://wiki.example.org/webshop" },
+        { "kind": "Runbook", "title": "Runbook", "url": "https://wiki.example.org/webshop/runbook" },
+        { "kind": "Monitoring", "title": "Grafana: shop", "url": "https://grafana.example.org/d/shop" },
+        { "kind": "Tickets", "title": "Jira SHOP", "url": "https://jira.example.org/projects/SHOP" },
+        { "kind": "Repository", "title": "git: webshop", "url": "https://git.example.org/ecommerce/webshop" }
+      ],
       "subsystems": [
         { "name": "Catalogue", "team": "Payments", "description": "Products, search and images." },
         { "name": "Checkout", "team": "Payments", "description": "Basket, order and payment." },
@@ -223,7 +248,7 @@
         { "name": "shop-web", "subsystem": "Catalogue", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
           "needs": [{ "target": "Webshop/shop-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" },
                     { "target": "Webshop/shop-accounts", "interface": "https", "kind": "Calls", "purpose": "sign-in and addresses", "authentication": "UserDelegation" }] },
-        { "name": "shop-api", "subsystem": "Checkout", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "frameworks": [".NET 10"],
+        { "name": "shop-api", "documentation": [{ "kind": "Logs", "title": "Kibana: shop-api", "url": "https://kibana.example.org/app/shop-api" }, { "kind": "Repository", "title": "git: shop-api", "url": "https://git.example.org/ecommerce/shop-api" }], "subsystem": "Checkout", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "frameworks": [".NET 10"],
           "needs": [
             { "target": "Webshop/shop-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-shop-api" },
             { "target": "Webshop/shop-search", "interface": "https", "kind": "Calls", "authentication": "ApiAccount", "account": "shop-api" },
@@ -242,6 +267,10 @@
     },
     {
       "name": "ERP", "team": "Payments", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "live-since": "2016-01-15", "environment": "production",
+      "documentation": [
+        { "kind": "Runbook", "title": "ERP runbook", "url": "https://wiki.example.org/erp/runbook" },
+        { "kind": "Tickets", "title": "ServiceNow: Finance IT", "url": "https://servicenow.example.org/queue/finance-it" }
+      ],
       "data": { "classification": "Confidential", "categories": ["FinancialData", "PersonalData"], "regimes": ["GDPR", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "FinancialData", "months": 120, "basis": "HGB §257, AO §147: books and vouchers ten years", "deletion": "Manual" },
         { "category": "PersonalData", "months": 120, "basis": "HGB §257: invoices name the customer", "deletion": "Manual" }
@@ -270,11 +299,14 @@
           "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-core" }] },
         { "name": "erp-payroll", "subsystem": "HR", "kind": "Service", "host": "erp-fra1-01", "description": "The monthly payroll run.", "frameworks": ["Java 17"],
           "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-batch" }] },
-        { "name": "erp-db", "kind": "Database", "host": "ora-fra1-01", "interfaces": [{ "name": "sql", "protocol": "Oracle Net", "port": 1521, "transport": "tcp" }], "description": "Shared: read by reporting too.", "frameworks": ["Oracle Database 19"] }
+        { "name": "erp-db", "documentation": [{ "kind": "Runbook", "title": "Restore erp-db", "url": "https://wiki.example.org/erp/erp-db/restore" }], "kind": "Database", "host": "ora-fra1-01", "interfaces": [{ "name": "sql", "protocol": "Oracle Net", "port": 1521, "transport": "tcp" }], "description": "Shared: read by reporting too.", "frameworks": ["Oracle Database 19"] }
       ]
     },
     {
       "name": "CRM", "team": "CRM", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "live-since": "2018-09-03", "plan": { "sunset": "2027-09-01", "retire": "2028-03-31" }, "environment": "production",
+      "documentation": [
+        { "kind": "Monitoring", "title": "Grafana: CRM", "url": "https://grafana.example.org/d/crm" }
+      ],
       "data": { "classification": "Confidential", "categories": ["PersonalData"], "regimes": ["GDPR"], "retention": [
         { "category": "PersonalData", "months": 36, "basis": "BGB §195: the limitation period after the last order", "deletion": "Manual" }
       ] },
@@ -321,6 +353,10 @@
     },
     {
       "name": "Integration Platform", "team": "Platform", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "live-since": "2021-05-17", "environment": "production",
+      "documentation": [
+        { "kind": "Runbook", "title": "Broker runbook", "url": "https://wiki.example.org/integration/runbook" },
+        { "kind": "Logs", "title": "Kibana: integration", "url": "https://kibana.example.org/app/integration" }
+      ],
       "data": { "classification": "Confidential", "categories": ["PersonalData", "Credentials"], "regimes": ["GDPR", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "Credentials", "months": 3, "basis": "Rotated every quarter", "deletion": "Automatic" }
       ] },
@@ -437,6 +473,45 @@
         { "name": "intranet-web", "kind": "Webapp", "host": "intranet-01", "frameworks": [".NET 6"] },
         { "name": "legacy-sso", "kind": "Service", "host": "intranet-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"] }
       ]
+    },
+    {
+      "name": "Production line 3 (SCADA)", "team": "Production IT", "cia": { "c": "normal", "i": "very-high", "a": "very-high" }, "state": "Live", "live-since": "2021-03-01", "environment": "production",
+      "data": { "classification": "Internal", "categories": [], "regimes": [] },
+      "recovery": { "rto": "1h", "rpo": "15min" },
+      "description": "Supervises and controls production line 3 in the Hamburg hall.",
+      "components": [
+        { "name": "scada-server", "kind": "Service", "host": "scada-ham-01", "interfaces": [{ "name": "opcua", "protocol": "OPC UA", "port": 4840, "transport": "tcp" }],
+          "needs": [
+            { "target": "PLCs line 3", "interface": "modbus", "kind": "ReadsWrites", "purpose": "set points and states" },
+            { "target": "Cameras line 3", "interface": "rtsp", "kind": "Reads", "purpose": "quality inspection images" }
+          ] }
+      ]
+    },
+    {
+      "name": "Printing", "team": "Platform", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2017-06-12", "environment": "production",
+      "data": { "classification": "Internal", "categories": [], "regimes": [] },
+      "recovery": { "rto": "1d", "rpo": "1w" },
+      "description": "Printing in the offices: one print server, the printers on the floors.",
+      "components": [
+        { "name": "print-server", "kind": "Service", "host": "print-muc-01", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }],
+          "needs": [
+            { "target": "Printer MUC 1.02", "interface": "ipp", "kind": "Calls" },
+            { "target": "Printer MUC 2.07", "interface": "ipp", "kind": "Calls" },
+            { "target": "Printer MUC 2.14", "interface": "ipp", "kind": "Calls" },
+            { "target": "Printer MUC 3.01", "interface": "ipp", "kind": "Calls" },
+            { "target": "Printer HAM 0.10", "interface": "ipp", "kind": "Calls" },
+            { "target": "Printer HAM 1.05", "interface": "ipp", "kind": "Calls" }
+          ] }
+      ]
+    },
+    {
+      "name": "Building access", "team": "Facilities", "cia": { "c": "high", "i": "high", "a": "high" }, "state": "Live", "live-since": "2020-10-05", "environment": "production",
+      "data": { "classification": "Confidential", "categories": [], "regimes": [] },
+      "recovery": { "rto": "4h", "rpo": "1h" },
+      "description": "Badge readers at the doors and the access control that decides.",
+      "components": [
+        { "name": "access-control", "kind": "Service", "host": "access-muc-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }] }
+      ]
     }
   ],
   "certificates": [
@@ -468,6 +543,34 @@
     { "name": "svc-reporting-portal", "team": "Data & Analytics", "kind": "Service", "system": "Reporting", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-08-01" },
     { "name": "svc-archive-web", "team": "Payments", "kind": "Service", "system": "Document Archive", "identity-provider": "AD corp", "credential": "Password" },
     { "name": "svc-legacy-sso", "team": "Platform", "kind": "Service", "system": "Legacy Intranet", "identity-provider": "AD corp", "credential": "Password", "state": "Disabled" }
+  ],
+  "notes": [
+    { "about": "system:ERP", "text": "Migration to the new ERP release in Q2: don't change its interfaces until then." },
+    { "about": "component:CRM/crm-db", "text": "Disk at 85 %; the extension is ordered (ticket INFRA-4711)." },
+    { "about": "host:arch-fra1-01", "text": "Ubuntu 20.04 is out of support; the archive is retired before a rebuild." }
+  ],
+  "devices": [
+    { "name": "PLCs line 3", "kind": "Plc", "quantity": 6, "vendor": "Steuerwerk", "model": "SW-1500", "firmware": "Steuerwerk OS 3", "system": "Production line 3 (SCADA)", "site": "Hamburg warehouse", "location": "Hall 3", "segment": "HAM OT line 3", "interfaces": [{ "name": "modbus", "protocol": "Modbus/TCP", "port": 502, "transport": "tcp" }, { "name": "profinet", "protocol": "Profinet", "port": 34964, "transport": "udp" }], "team": "Production IT" },
+    { "name": "HMIs line 3", "kind": "Hmi", "quantity": 4, "vendor": "Steuerwerk", "model": "SW-Panel 15", "firmware": "Steuerwerk OS 3", "system": "Production line 3 (SCADA)", "site": "Hamburg warehouse", "location": "Hall 3", "segment": "HAM OT line 3", "team": "Production IT",
+      "needs": [
+        { "target": "PLCs line 3", "interface": "modbus", "kind": "ReadsWrites", "purpose": "operators' commands" },
+        { "target": "Production line 3 (SCADA)/scada-server", "interface": "opcua", "kind": "Reads", "purpose": "alarms and trends" }
+      ] },
+    { "name": "Temperature loggers, hall 3", "kind": "Sensor", "quantity": 120, "vendor": "Messwerk", "model": "LX-20", "firmware": "Messwerk LX 1", "system": "Production line 3 (SCADA)", "site": "Hamburg warehouse", "location": "Hall 3", "segment": "HAM OT line 3", "description": "Old firmware; the replacement is planned with the line's next stop.", "team": "Production IT",
+      "needs": [
+        { "target": "Production line 3 (SCADA)/scada-server", "interface": "opcua", "kind": "Writes", "purpose": "temperatures every minute" }
+      ] },
+    { "name": "Cameras line 3", "kind": "Camera", "quantity": 12, "vendor": "Optikon", "model": "Q-1800", "firmware": "Optikon OS 11", "system": "Production line 3 (SCADA)", "site": "Hamburg warehouse", "location": "Hall 3", "segment": "HAM OT line 3", "interfaces": [{ "name": "rtsp", "protocol": "RTSP", "port": 554, "transport": "tcp" }], "team": "Production IT" },
+    { "name": "Printer MUC 1.02", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Munich office", "location": "Floor 1", "segment": "MUC Office LAN", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }], "team": "Platform" },
+    { "name": "Printer MUC 2.07", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Munich office", "location": "Floor 2", "segment": "MUC Office LAN", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }], "team": "Platform" },
+    { "name": "Printer MUC 2.14", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Munich office", "location": "Floor 2", "segment": "MUC Office LAN", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }], "team": "Platform" },
+    { "name": "Printer MUC 3.01", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Munich office", "location": "Floor 3", "segment": "MUC Office LAN", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }], "team": "Platform" },
+    { "name": "Printer HAM 0.10", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Hamburg warehouse", "location": "Ground floor", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }], "team": "Platform" },
+    { "name": "Printer HAM 1.05", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Hamburg warehouse", "location": "Floor 1", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }], "team": "Platform" },
+    { "name": "Badge readers", "kind": "BadgeReader", "quantity": 30, "vendor": "Portalis", "model": "PR-40", "firmware": "Portalis FW 2", "system": "Building access", "site": "Munich office", "segment": "MUC IoT", "team": "Facilities",
+      "needs": [
+        { "target": "Building access/access-control", "interface": "https", "kind": "Calls", "purpose": "may this badge open this door?" }
+      ] }
   ],
   "review-campaigns": [
     { "name": "Yearly review 2027", "team": "Security", "due": "2027-03-31", "scope-environment": "Production",

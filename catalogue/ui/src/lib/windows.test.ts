@@ -84,6 +84,7 @@ describe('what goes down in a window (D-32)', () => {
         identityProviders: [],
         signIns: [],
         maintenanceWindows: [weekly, patchTuesday, quarterly, maintenanceWindow('old', { state: 'Retired' })],
+        notes: [],
         regimes: [],
         networkDevices: [],
         deviceConnections: [],
