@@ -57,6 +57,7 @@ const snapshot: Snapshot = {
     retentions: [],
     networkDevices: [],
     haGroups: [],
+    deviceConnections: [],
 };
 
 describe('who is signed in (D-45)', () => {
