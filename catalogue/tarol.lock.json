@@ -480,6 +480,16 @@
         }
       ]
     },
+    "Landscape/component.decommission_planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "decommissionOn",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/component.decommissioned": {
       "version": 1,
       "fields": []
@@ -590,6 +600,16 @@
         {
           "name": "name",
           "type": "ComponentName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/component.subsystem_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "subsystem",
+          "type": "Subsystem?",
           "pii": false
         }
       ]
@@ -912,6 +932,16 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/host.decommission_planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "decommissionOn",
+          "type": "Date?",
           "pii": false
         }
       ]
@@ -2094,6 +2124,26 @@
         }
       ]
     },
+    "Landscape/software_system.dates_planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "goLiveOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "sunsetOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "retireOn",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/software_system.described": {
       "version": 1,
       "fields": [
@@ -2229,8 +2279,14 @@
       "fields": []
     },
     "Landscape/software_system.retirement_started": {
-      "version": 1,
-      "fields": []
+      "version": 2,
+      "fields": [
+        {
+          "name": "sunsetSince",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
     },
     "Landscape/software_system.vendors_set": {
       "version": 1,
@@ -2248,6 +2304,66 @@
       ]
     },
     "Landscape/software_system.went_live": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "liveSince",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/subsystem.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "SubsystemName",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/subsystem.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/subsystem.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SubsystemName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/subsystem.retired": {
       "version": 1,
       "fields": []
     },
@@ -2896,7 +3012,7 @@
       ]
     },
     "Landscape/Components": {
-      "version": 9,
+      "version": 11,
       "columns": [
         {
           "name": "name",
@@ -2906,6 +3022,11 @@
         {
           "name": "system",
           "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "subsystem",
+          "type": "Subsystem?",
           "pii": false
         },
         {
@@ -2963,6 +3084,11 @@
           "pii": false
         },
         {
+          "name": "decommissionOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
           "name": "state",
           "type": "ComponentState",
           "pii": false
@@ -2980,6 +3106,12 @@
           "copied": "system.state from Systems"
         },
         {
+          "name": "subsystemName",
+          "type": "SubsystemName",
+          "pii": false,
+          "copied": "subsystem.name from Subsystems"
+        },
+        {
           "name": "hostName",
           "type": "HostName",
           "pii": false,
@@ -2987,6 +3119,12 @@
         },
         {
           "name": "hostsComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "subsystemsComponentsWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -3005,6 +3143,12 @@
         },
         {
           "name": "decommissionHostNoActiveComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "retireSubsystemNoActiveComponentsWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -3128,7 +3272,7 @@
       ]
     },
     "Landscape/Hosts": {
-      "version": 6,
+      "version": 7,
       "columns": [
         {
           "name": "name",
@@ -3173,6 +3317,11 @@
         {
           "name": "connectedTo",
           "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
+          "name": "decommissionOn",
+          "type": "Date?",
           "pii": false
         },
         {
@@ -4127,8 +4276,62 @@
         }
       ]
     },
+    "Landscape/Subsystems": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SubsystemName",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SubsystemState",
+          "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from Systems"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "components",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Components by subsystem where state == Active"
+        },
+        {
+          "name": "systemsSubsystemsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        }
+      ]
+    },
     "Landscape/Systems": {
-      "version": 8,
+      "version": 10,
       "columns": [
         {
           "name": "name",
@@ -4145,6 +4348,31 @@
           "type": "List<DocLink>",
           "pii": false,
           "column": "json"
+        },
+        {
+          "name": "goLiveOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "sunsetOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "retireOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "liveSince",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "sunsetSince",
+          "type": "Date?",
+          "pii": false
         },
         {
           "name": "environment",
@@ -4226,6 +4454,12 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Components by system where state == Active"
+        },
+        {
+          "name": "subsystems",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Subsystems by system where state == Active"
         },
         {
           "name": "regimesSystemsWhere",

@@ -195,3 +195,11 @@ an element holds.
 | Prototype | Catalogue | Why |
 |---|---|---|
 | `owner` as text on elements, systems and vendors | an owner team on every owned item, teams with their contact and on-call, people as members (catalogue D-42, D-43) | the owner's P-4 ("teams, with people as members"); "whom do I call?" needs the team's contact, not a name |
+
+## The catalogue's subsystems (ADR-006 E-34, 2026-12-13)
+
+The prototype has no layer between a system and its elements.
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| none: a system's elements are one flat set | a subsystem is its own item in a system (catalogue D-66); a component belongs to at most one, or to the system's core, "(core)" (D-67) | the owner's "a bit like a bounded context, basically a layer down" |

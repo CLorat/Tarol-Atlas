@@ -1,4 +1,5 @@
 // Builders for the unit tests' snapshots (test-only; nothing in the app imports it).
+import type { Snapshot } from './landscape';
 import type {
     AccountsRow,
     CertificatesRow,
@@ -49,10 +50,14 @@ export const component = (
     assessmentReason: null,
     vendor: null,
     host: null,
+    decommissionOn: null,
+    subsystem: null,
     state,
-    // the condition columns the rollups of the Systems, Vendors and Hosts lists count by (generated, Tarol-Language D-50), and
-    // the ones RetireSystem's and DecommissionHost's guards count by (D-58)
+    // the condition columns the rollups of the Systems, Vendors, Hosts and Subsystems lists count by (generated, Tarol-Language
+    // D-50), and the ones RetireSystem's, DecommissionHost's and RetireSubsystem's guards count by (D-58)
     systemsComponentsWhere: state === 'Active',
+    subsystemsComponentsWhere: state === 'Active',
+    retireSubsystemNoActiveComponentsWhere: state === 'Active',
     vendorsMakesComponentsWhere: state === 'Active',
     hostsComponentsWhere: state === 'Active',
     retireSystemComponentsDecommissionedWhere: state === 'Active',
@@ -108,6 +113,11 @@ export const system = (
     name,
     team: null,
     documentation: [],
+    goLiveOn: null,
+    sunsetOn: null,
+    retireOn: null,
+    liveSince: null,
+    sunsetSince: null,
     environment: 'Production',
     dataClassification: null,
     dataCategories: [],
@@ -193,6 +203,7 @@ export const host = (
     site: null,
     segment: null,
     patchWindow: null,
+    decommissionOn: null,
     connectedTo: null,
     state,
     // the condition columns the Sites and Segments lists' rollups and CloseSite's and RetireSegment's guards count by
@@ -326,6 +337,35 @@ export const maintenanceWindow = (id: string, more: Partial<MaintenanceWindowsRo
     state: 'Active',
     ...more,
 });
+/** A snapshot with no rows; a test spreads it and sets the lists it needs. */
+export const emptySnapshot: Snapshot = {
+    systems: [],
+    components: [],
+    frameworks: [],
+    interfaces: [],
+    links: [],
+    accounts: [],
+    certificates: [],
+    vendors: [],
+    hosts: [],
+    sites: [],
+    siteConnections: [],
+    segments: [],
+    clientNetworks: [],
+    identityProviders: [],
+    signIns: [],
+    maintenanceWindows: [],
+    regimes: [],
+    retentions: [],
+    networkDevices: [],
+    deviceConnections: [],
+    wirelessNetworks: [],
+    haGroups: [],
+    teams: [],
+    people: [],
+    notes: [],
+};
+
 /** A network device (D-38) of a kind. */
 export const device = (
     id: string,

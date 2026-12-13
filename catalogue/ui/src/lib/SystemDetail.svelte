@@ -9,7 +9,8 @@
 -->
 <script lang="ts">
     import { ChangeHistory, DetailLayout, ScreenActions } from '@clorat/tarol-components';
-    import type { Translate } from '@clorat/tarol-design';
+    import { Button, type Translate } from '@clorat/tarol-design';
+    import { lifecycle } from './lifecycle';
     import { changeHistory, query } from '@clorat/tarol-svelte';
     import { limits, requests, type SoftwareSystemId, type SystemDetails } from './api';
     import { systemContext, type Connection } from './map/context';
@@ -50,6 +51,9 @@
     const signIn = $derived(systemSignIns(snapshot).get(id) ?? noSignIn);
     const names = $derived(new Map(snapshot.systems.map((x) => [x.id, x.name])));
     const connections = $derived(systemContext(snapshot, id));
+    // where it stands in its lifecycle and what usually follows (E-8, D-55); the form opens from here
+    const stage = $derived(lifecycle(snapshot, id, today));
+    let screenActions = $state<ReturnType<typeof ScreenActions>>();
 
     // ids in the history by their names: systems, components (System/name), frameworks, accounts, certificates, vendors
     const labels = $derived(
@@ -149,13 +153,73 @@
         {#snippet actions()}
             <ImpactLink starts={[{ kind: 'system', id }]} />
             <!-- the model's changes of a system (SystemsScreen), each with its form -->
-            <ScreenActions read="systemDetails" {id} view={details} />
+            <ScreenActions bind:this={screenActions} read="systemDetails" {id} view={details} />
         {/snippet}
         {#snippet children(d: SystemDetails)}
             <!-- its runbook, dashboard, logs … first (D-47) -->
             <LinkButtons links={d.documentation} />
             {#if d.description}<p>{d.description}</p>{/if}
             <NotesPanel about={id} {notes} {canEdit} />
+
+            <h2>{t('detail.lifecycle')}</h2>
+            <dl class="cia dates">
+                <dt>{t('field.SoftwareSystem.goLiveOn')}</dt>
+                <dd>
+                    {d.goLiveOn ?? '—'}{#if d.liveSince}<span class="since">
+                            ({t('lifecycle.since', { date: d.liveSince })})
+                        </span>{/if}
+                </dd>
+                <dt>{t('field.SoftwareSystem.sunsetOn')}</dt>
+                <dd>
+                    {d.sunsetOn ?? '—'}{#if d.sunsetSince}<span class="since">
+                            ({t('lifecycle.since', { date: d.sunsetSince })})
+                        </span>{/if}
+                </dd>
+                <dt>{t('field.SoftwareSystem.retireOn')}</dt>
+                <dd>{d.retireOn ?? '—'}</dd>
+            </dl>
+            {#if stage.next !== null || (d.state === 'Retiring' && stage.dependants.length > 0)}
+                <div class="next" role="note" aria-label={t('lifecycle.next')}>
+                    {#if stage.next}<p>
+                            {t(`lifecycle.${stage.next}`, {
+                                goLiveOn: d.goLiveOn ?? '',
+                                sunsetOn: d.sunsetOn ?? '',
+                                retireOn: d.retireOn ?? '',
+                                sunsetSince: d.sunsetSince ?? '',
+                            })}
+                        </p>{/if}
+                    {#if (d.state === 'Retiring' || stage.next === 'sunsetOverdue') && stage.dependants.length > 0}
+                        <p>
+                            {t(
+                                stage.dependants.length === 1
+                                    ? 'lifecycle.dependants.one'
+                                    : 'lifecycle.dependants.other',
+                                {
+                                    count: stage.dependants.length,
+                                    systems: stage.dependants.join(', '),
+                                },
+                            )}
+                        </p>
+                    {/if}
+                    {#if stage.next === 'planGoLive' || stage.next === 'planRetirement'}
+                        <Button variant="secondary" onclick={() => screenActions?.start('planSystemDates')}>
+                            {t('lifecycle.planDates')}
+                        </Button>
+                    {:else if stage.next === 'goLiveOverdue'}
+                        <Button variant="secondary" onclick={() => screenActions?.start('putSystemLive')}>
+                            {t('lifecycle.putLive')}
+                        </Button>
+                    {:else if stage.next === 'sunsetOverdue'}
+                        <Button variant="secondary" onclick={() => screenActions?.start('startRetiringSystem')}>
+                            {t('lifecycle.startSunset')}
+                        </Button>
+                    {:else if stage.next === 'retirementOverdue'}
+                        <Button variant="secondary" onclick={() => screenActions?.start('retireSystem')}>
+                            {t('lifecycle.retire')}
+                        </Button>
+                    {/if}
+                </div>
+            {/if}
 
             <h2>{t('detail.protection')}</h2>
             <dl class="cia">
@@ -474,5 +538,11 @@
     }
     .state-Retiring {
         color: var(--t-color-warning);
+    }
+    .next {
+        margin-block-end: var(--t-space-4);
+    }
+    .since {
+        margin-inline-start: 0.35em;
     }
 </style>

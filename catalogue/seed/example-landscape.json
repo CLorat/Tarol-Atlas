@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). Typed links (`documentation`, a `kind` each) and `notes` (about `system:`, `component:` or `host:` and a name) are example data. An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). Typed links (`documentation`, a `kind` each) and `notes` (about `system:`, `component:` or `host:` and a name) are example data. An interface is internal only unless its `exposure` says otherwise. A larger system is split into `subsystems` (D-66), and a component names its `subsystem`; one without is part of its system's core (D-67). Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "people": [
     {"name": "Anna Berg", "mail": "anna.berg@example.com", "phone": "+49 69 1234-511", "identity-provider": "AD corp", "login": "CORP\\aberg"},
     {"name": "Jonas Weber", "mail": "jonas.weber@example.com", "phone": "+49 69 1234-512"},
@@ -84,11 +84,11 @@
     { "name": "db-fra1-01", "switch": "acc-fra-3", "kind": "Physical", "os": "Ubuntu 24.04", "team": "Platform", "description": "PostgreSQL and the search index's storage.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
     { "name": "erp-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "team": "Payments", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
     { "name": "ora-fra1-01", "switch": "acc-fra-3", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "team": "Platform", "description": "Oracle, licensed per core.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "win-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Windows Server 2019", "team": "CRM", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "After Patch Tuesday" },
+    { "name": "win-fra1-01", "decommission-on": "2027-09-30", "switch": "acc-fra-2", "kind": "Virtual", "os": "Windows Server 2019", "team": "CRM", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "After Patch Tuesday" },
     { "name": "sql-fra1-01", "switch": "acc-fra-3", "kind": "Virtual", "os": "Windows Server 2019", "team": "Platform", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
     { "name": "int-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "team": "Platform", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
     { "name": "nas-fra1-01", "switch": "acc-fra-3", "kind": "Appliance", "team": "Platform", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "arch-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Ubuntu 20.04", "team": "Payments", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
+    { "name": "arch-fra1-01", "decommission-on": "2026-12-31", "switch": "acc-fra-2", "kind": "Virtual", "os": "Ubuntu 20.04", "team": "Payments", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
     { "name": "wms-ham-01", "switch": "acc-ham-1", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night" },
     { "name": "test-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "Test systems, refreshed from production copies.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
     { "name": "dev-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "Development sandboxes.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
@@ -202,7 +202,7 @@
   ],
   "systems": [
     {
-      "name": "Webshop", "team": "Payments", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "name": "Webshop", "team": "Payments", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "live-since": "2019-04-01", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["PersonalData", "PaymentCardData"], "regimes": ["GDPR", "PCI DSS", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "PersonalData", "note": "the customer account is closed, then 30 days for returns", "basis": "GDPR Art. 6(1)(b), contract", "deletion": "Automatic" },
         { "category": "PaymentCardData", "months": 1, "basis": "PCI DSS 3.2: tokens only, the card number stays with Payflow", "deletion": "Automatic" }
@@ -220,10 +220,16 @@
         { "kind": "Tickets", "title": "Jira SHOP", "url": "https://jira.example.org/projects/SHOP" },
         { "kind": "Repository", "title": "git: webshop", "url": "https://git.example.org/ecommerce/webshop" }
       ],
+      "subsystems": [
+        { "name": "Catalogue", "team": "Payments", "description": "Products, search and images." },
+        { "name": "Checkout", "team": "Payments", "description": "Basket, order and payment." },
+        { "name": "Accounts", "team": "Payments", "description": "Customer accounts and addresses." }
+      ],
       "components": [
-        { "name": "shop-web", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
-          "needs": [{ "target": "Webshop/shop-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
-        { "name": "shop-api", "documentation": [{ "kind": "Logs", "title": "Kibana: shop-api", "url": "https://kibana.example.org/app/shop-api" }, { "kind": "Repository", "title": "git: shop-api", "url": "https://git.example.org/ecommerce/shop-api" }], "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "frameworks": [".NET 10"],
+        { "name": "shop-web", "subsystem": "Catalogue", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
+          "needs": [{ "target": "Webshop/shop-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" },
+                    { "target": "Webshop/shop-accounts", "interface": "https", "kind": "Calls", "purpose": "sign-in and addresses", "authentication": "UserDelegation" }] },
+        { "name": "shop-api", "documentation": [{ "kind": "Logs", "title": "Kibana: shop-api", "url": "https://kibana.example.org/app/shop-api" }, { "kind": "Repository", "title": "git: shop-api", "url": "https://git.example.org/ecommerce/shop-api" }], "subsystem": "Checkout", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "frameworks": [".NET 10"],
           "needs": [
             { "target": "Webshop/shop-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-shop-api" },
             { "target": "Webshop/shop-search", "interface": "https", "kind": "Calls", "authentication": "ApiAccount", "account": "shop-api" },
@@ -232,14 +238,16 @@
             { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Publishes", "purpose": "orders placed", "authentication": "ServiceAccount", "account": "svc-shop-api" },
             { "target": "CRM/crm-api", "interface": "https", "kind": "Calls", "purpose": "customer accounts", "authentication": "ApiAccount", "account": "svc-webshop" }
           ] },
-        { "name": "shop-search", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": ["Elasticsearch 8"] },
+        { "name": "shop-accounts", "subsystem": "Accounts", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "description": "Customer accounts and addresses.", "frameworks": [".NET 10"],
+          "needs": [{ "target": "Webshop/shop-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-shop-api" }] },
+        { "name": "shop-search", "subsystem": "Catalogue", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": ["Elasticsearch 8"] },
         { "name": "shop-db", "kind": "Database", "host": "db-fra1-01", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 16"] },
-        { "name": "shop-images", "kind": "Share", "host": "nas-fra1-01", "interfaces": [{ "name": "nfs", "protocol": "NFS", "port": 2049, "transport": "tcp" }], "description": "Product images, NFS." },
-        { "name": "payflow", "kind": "External", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "description": "PayFlow payment API (SaaS).", "vendor": "Payflow" }
+        { "name": "shop-images", "subsystem": "Catalogue", "kind": "Share", "host": "nas-fra1-01", "interfaces": [{ "name": "nfs", "protocol": "NFS", "port": 2049, "transport": "tcp" }], "description": "Product images, NFS." },
+        { "name": "payflow", "subsystem": "Checkout", "kind": "External", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "description": "PayFlow payment API (SaaS).", "vendor": "Payflow" }
       ]
     },
     {
-      "name": "ERP", "team": "Payments", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "environment": "production",
+      "name": "ERP", "team": "Payments", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "live-since": "2016-01-15", "environment": "production",
       "documentation": [
         { "kind": "Runbook", "title": "ERP runbook", "url": "https://wiki.example.org/erp/runbook" },
         { "kind": "Tickets", "title": "ServiceNow: Finance IT", "url": "https://servicenow.example.org/queue/finance-it" }
@@ -254,20 +262,29 @@
       ],
       "recovery": { "rto": "4h", "rpo": "15min", "reason": "Invoices and postings can wait a morning; booked data must not be lost." },
       "vendor": "Nordwerk Software", "support-by": ["Rhein IT Services"],
+      "subsystems": [
+        { "name": "Finance", "team": "Payments", "description": "Ledger, invoicing and the invoice export." },
+        { "name": "Logistics", "team": "Platform", "description": "Stock and goods receipt." },
+        { "name": "HR", "team": "Platform", "description": "Payroll." }
+      ],
       "components": [
-        { "name": "erp-core", "kind": "Service", "host": "erp-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Partners" }], "frameworks": ["Java 17", "Spring Boot 3"],
+        { "name": "erp-core", "subsystem": "Finance", "kind": "Service", "host": "erp-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Partners" }], "frameworks": ["Java 17", "Spring Boot 3"],
           "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-core" },
                     { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Consumes", "purpose": "orders to invoice", "authentication": "ServiceAccount", "account": "svc-erp-core" }] },
-        { "name": "erp-batch", "kind": "Service", "host": "erp-fra1-01", "description": "Nightly invoicing and the invoice export.", "frameworks": ["Java 17"],
+        { "name": "erp-batch", "subsystem": "Finance", "kind": "Service", "host": "erp-fra1-01", "description": "Nightly invoicing and the invoice export.", "frameworks": ["Java 17"],
           "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-batch" },
                     { "target": "Document Archive/archive-share", "interface": "smb", "kind": "Mounts", "purpose": "invoice PDFs", "authentication": "ServiceAccount", "account": "svc-erp-batch" }] },
-        { "name": "erp-ui", "kind": "Webapp", "host": "erp-fra1-01", "frameworks": ["Angular 18"],
+        { "name": "erp-ui", "subsystem": "Finance", "kind": "Webapp", "host": "erp-fra1-01", "frameworks": ["Angular 18"],
           "needs": [{ "target": "ERP/erp-core", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
+        { "name": "erp-stock", "subsystem": "Logistics", "kind": "Service", "host": "erp-fra1-01", "description": "Stock and goods receipt.", "frameworks": ["Java 17", "Spring Boot 3"],
+          "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-core" }] },
+        { "name": "erp-payroll", "subsystem": "HR", "kind": "Service", "host": "erp-fra1-01", "description": "The monthly payroll run.", "frameworks": ["Java 17"],
+          "needs": [{ "target": "ERP/erp-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-erp-batch" }] },
         { "name": "erp-db", "documentation": [{ "kind": "Runbook", "title": "Restore erp-db", "url": "https://wiki.example.org/erp/erp-db/restore" }], "kind": "Database", "host": "ora-fra1-01", "interfaces": [{ "name": "sql", "protocol": "Oracle Net", "port": 1521, "transport": "tcp" }], "description": "Shared: read by reporting too.", "frameworks": ["Oracle Database 19"] }
       ]
     },
     {
-      "name": "CRM", "team": "CRM", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
+      "name": "CRM", "team": "CRM", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "live-since": "2018-09-03", "plan": { "sunset": "2027-09-01", "retire": "2028-03-31" }, "environment": "production",
       "documentation": [
         { "kind": "Monitoring", "title": "Grafana: CRM", "url": "https://grafana.example.org/d/crm" }
       ],
@@ -279,17 +296,23 @@
       ],
       "recovery": { "rto": "1h", "rpo": "1h", "reason": "The call centre answers customers from it." },
       "vendor": "Kundenwerk", "support-by": ["Rhein IT Services"],
+      "subsystems": [
+        { "name": "Sales", "team": "CRM", "description": "Customers, offers and orders." },
+        { "name": "Service", "team": "CRM", "description": "The call centre's tickets and callbacks." }
+      ],
       "components": [
-        { "name": "crm-web", "kind": "Webapp", "host": "win-fra1-01", "frameworks": [".NET 6"],
+        { "name": "crm-web", "decommission-on": "2027-08-31", "subsystem": "Sales", "kind": "Webapp", "host": "win-fra1-01", "frameworks": [".NET 6"],
           "needs": [{ "target": "CRM/crm-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" },
                     { "target": "Legacy Intranet/legacy-sso", "interface": "https", "kind": "Calls", "purpose": "staff login", "authentication": "UserDelegation" }] },
-        { "name": "crm-api", "kind": "Service", "host": "win-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"],
+        { "name": "crm-api", "decommission-on": "2027-08-31", "subsystem": "Sales", "kind": "Service", "host": "win-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"],
           "needs": [{ "target": "CRM/crm-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-crm-api" }] },
-        { "name": "crm-db", "kind": "Database", "host": "sql-fra1-01", "interfaces": [{ "name": "sql", "protocol": "TDS", "port": 1433, "transport": "tcp" }], "frameworks": ["SQL Server 2019"] }
+        { "name": "crm-db", "kind": "Database", "host": "sql-fra1-01", "interfaces": [{ "name": "sql", "protocol": "TDS", "port": 1433, "transport": "tcp" }], "frameworks": ["SQL Server 2019"] },
+        { "name": "crm-service-desk", "subsystem": "Service", "kind": "Webapp", "host": "win-fra1-01", "description": "Tickets and callbacks of the call centre.", "frameworks": [".NET 6"],
+          "needs": [{ "target": "CRM/crm-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] }
       ]
     },
     {
-      "name": "Warehouse", "team": "Platform", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "environment": "production",
+      "name": "Warehouse", "team": "Platform", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "live-since": "2020-02-10", "environment": "production",
       "data": { "classification": "Internal", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The warehouse PCs and scanners, signed in to the domain."}
@@ -310,7 +333,7 @@
       ]
     },
     {
-      "name": "Integration Platform", "team": "Platform", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "name": "Integration Platform", "team": "Platform", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "live-since": "2021-05-17", "environment": "production",
       "documentation": [
         { "kind": "Runbook", "title": "Broker runbook", "url": "https://wiki.example.org/integration/runbook" },
         { "kind": "Logs", "title": "Kibana: integration", "url": "https://kibana.example.org/app/integration" }
@@ -322,16 +345,20 @@
         {"provider": "AD corp", "users": "Staff", "protocol": "LdapBind", "sso": false, "mfa": false, "provisioning": "DirectoryGroups", "description": "The broker's admin console, for the platform team."}
       ],
       "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders flow from the shop to the ERP and the warehouse through it." },
+      "subsystems": [
+        { "name": "Broker", "team": "Platform", "description": "The message broker and its exchanges." },
+        { "name": "Adapters", "team": "Platform", "description": "Services that connect systems to the broker." }
+      ],
       "components": [
-        { "name": "broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP" }], "frameworks": ["RabbitMQ 3"] },
-        { "name": "order-events", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP", "port": 5672, "transport": "tcp" }], "description": "Exchange order.events on the broker.",
+        { "name": "broker", "subsystem": "Broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP" }], "frameworks": ["RabbitMQ 3"] },
+        { "name": "order-events", "subsystem": "Broker", "kind": "Queue", "host": "int-fra1-01", "interfaces": [{ "name": "amqp", "protocol": "AMQP", "port": 5672, "transport": "tcp" }], "description": "Exchange order.events on the broker.",
           "needs": [{ "target": "Integration Platform/broker", "interface": "amqp", "kind": "Calls", "purpose": "hosted on" }] },
-        { "name": "integration-hub", "kind": "Service", "host": "int-fra1-01", "frameworks": ["Java 21", "Spring Boot 3"],
+        { "name": "integration-hub", "subsystem": "Adapters", "kind": "Service", "host": "int-fra1-01", "frameworks": ["Java 21", "Spring Boot 3"],
           "needs": [{ "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Publishes", "authentication": "ServiceAccount", "account": "svc-integration-hub" }] }
       ]
     },
     {
-      "name": "Reporting", "team": "Data & Analytics", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "production",
+      "name": "Reporting", "team": "Data & Analytics", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2017-11-06", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["FinancialData"], "regimes": [], "retention": [
         { "category": "FinancialData", "months": 24, "basis": "Two years of figures for comparison; the books stay in the ERP", "deletion": "Automatic" }
       ] },
@@ -351,7 +378,7 @@
       ]
     },
     {
-      "name": "HR", "team": "Platform", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
+      "name": "HR", "team": "Platform", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "live-since": "2022-01-03", "environment": "production",
       "data": { "classification": "StrictlyConfidential", "categories": ["PersonalData", "SpecialPersonalData"], "regimes": ["GDPR"], "retention": [
         { "category": "PersonalData", "months": 36, "basis": "BGB §195 after the employment ends", "deletion": "Manual" },
         { "category": "SpecialPersonalData", "months": 12, "basis": "Sick notes: until the year's payroll is closed", "deletion": "Manual" }
@@ -365,7 +392,7 @@
       ]
     },
     {
-      "name": "CRM Test", "team": "CRM", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "name": "CRM Test", "team": "CRM", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2018-08-01", "plan": { "sunset": "2027-09-01", "retire": "2028-03-31" }, "environment": "qa-test",
       "data": { "classification": "Confidential", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "description": "Acceptance tests of CRM releases, loaded each quarter from a copy of the production database.",
       "components": [
@@ -375,7 +402,7 @@
       ]
     },
     {
-      "name": "Webshop Test", "team": "Payments", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "name": "Webshop Test", "team": "Payments", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2019-03-01", "environment": "qa-test",
       "data": { "classification": "Internal", "categories": [], "regimes": [] },
       "description": "Release tests of the shop with generated orders.",
       "components": [
@@ -388,7 +415,7 @@
       ]
     },
     {
-      "name": "Reporting Dev", "team": "Data & Analytics", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "development",
+      "name": "Reporting Dev", "team": "Data & Analytics", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2024-02-05", "plan": { "retire": "2027-02-26" }, "environment": "development",
       "data": { "classification": "Internal", "categories": [], "regimes": [] },
       "description": "Where new reports are built.",
       "components": [
@@ -397,7 +424,7 @@
       ]
     },
     {
-      "name": "Document Archive", "team": "Payments", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring", "environment": "production",
+      "name": "Document Archive", "team": "Payments", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring", "live-since": "2012-07-02", "sunset-since": "2026-03-02", "plan": { "retire": "2026-11-30" }, "environment": "production",
       "data": { "classification": "StrictlyConfidential", "categories": ["FinancialData", "PersonalData", "TradeSecrets"], "regimes": ["GDPR"], "retention": [
         { "category": "FinancialData", "months": 120, "basis": "HGB §257, AO §147", "deletion": "Manual" },
         { "category": "PersonalData", "months": 120, "basis": "HGB §257", "deletion": "Manual" },
@@ -410,7 +437,7 @@
       "vendor": "Archivium", "support-by": ["Archivium"],
       "description": "Replaced by the ERP's own archive in 2027.",
       "components": [
-        { "name": "archive-web", "kind": "Webapp", "host": "arch-fra1-01", "frameworks": ["Java 8"],
+        { "name": "archive-web", "decommission-on": "2026-10-30", "kind": "Webapp", "host": "arch-fra1-01", "frameworks": ["Java 8"],
           "needs": [{ "target": "Document Archive/archive-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-archive-web" },
                     { "target": "Document Archive/archive-share", "interface": "smb", "kind": "Reads", "authentication": "ServiceAccount", "account": "svc-archive-web" }] },
         { "name": "archive-share", "kind": "Share", "host": "nas-fra1-01", "interfaces": [{ "name": "smb", "protocol": "SMB", "port": 445, "transport": "tcp" }], "cia": { "a": "normal" }, "cia-reason": "ERP mounts it for the nightly import only; a day without it delays the import, nothing else." },
@@ -418,7 +445,7 @@
       ]
     },
     {
-      "name": "Legacy Intranet", "team": "Platform", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired", "environment": "production",
+      "name": "Legacy Intranet", "team": "Platform", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired", "live-since": "2009-10-01", "sunset-since": "2025-06-02", "environment": "production",
       "data": { "classification": "Internal", "categories": ["Credentials"], "regimes": [] },
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"}
