@@ -18,6 +18,8 @@ export interface MapView {
      * either way, only to what it needs, or only to what needs it (V3, "what breaks if it is down").
      */
     readonly isolate?: { readonly id: string; readonly hops: number; readonly direction?: Direction } | undefined;
+    /** When set: only these components and their systems (the impact page's chain, D-46); wins over `isolate`. */
+    readonly focus?: ReadonlySet<string> | undefined;
     /** When set: only the systems of this environment (D-34), before everything else. */
     readonly environment?: EnvironmentKind | undefined;
 }
@@ -131,15 +133,17 @@ export function landscapeGraph(s: Snapshot, view: MapView = emptyView): Landscap
     const links = s.links.filter((l) => l.state === 'Active' && active.has(l.source) && active.has(l.target));
     const names = new Map(rows.map((c) => [c.id, c.name]));
 
-    const isolated = view.isolate
-        ? neighbourhood(
-              rows.map((c) => ({ id: c.id, system: c.systemId })),
-              links,
-              view.isolate.id,
-              view.isolate.hops,
-              view.isolate.direction,
-          )
-        : undefined;
+    const isolated = view.focus
+        ? new Set(view.focus)
+        : view.isolate
+          ? neighbourhood(
+                rows.map((c) => ({ id: c.id, system: c.systemId })),
+                links,
+                view.isolate.id,
+                view.isolate.hops,
+                view.isolate.direction,
+            )
+          : undefined;
     const environmentOf = new Map(s.systems.map((x) => [x.id, x.environment]));
     const systemShown = (id: string): boolean => {
         if (view.environment && environmentOf.get(id) !== view.environment) return false;

@@ -23,6 +23,7 @@
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
+    import ImpactLink from './lib/impact/ImpactLink.svelte';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
@@ -236,6 +237,44 @@
     {#await import('./lib/map/MapPage.svelte') then { default: MapPage }}<MapPage snapshot={s} {t} {lists} />{/await}
 {/snippet}
 {#snippet map()}{@render ready(mapPage)}{/snippet}
+<!-- what is affected (D-46): in a chunk of its own as the map, whose layout it uses for the chain -->
+{#snippet impactPage(s: Snapshot)}
+    {#await import('./lib/impact/ImpactPage.svelte') then { default: ImpactPage }}<ImpactPage
+            snapshot={s}
+            {t}
+            {lists}
+        />{/await}
+{/snippet}
+{#snippet impact()}{@render ready(impactPage)}{/snippet}
+<!-- "What is affected?" beside the generated details of what can be a start (D-46) -->
+{#snippet affected(kind: string, view: Readonly<Record<string, unknown>>)}
+    <p class="affected-link"><ImpactLink starts={[{ kind, id: String(view['id']) }]} /></p>
+{/snippet}
+{#snippet hostAside(v: Readonly<Record<string, unknown>>)}{@render affected('host', v)}{/snippet}
+{#snippet componentAside(v: Readonly<Record<string, unknown>>)}{@render affected('component', v)}{/snippet}
+{#snippet siteAside(v: Readonly<Record<string, unknown>>)}{@render affected('site', v)}{/snippet}
+{#snippet siteConnectionAside(v: Readonly<Record<string, unknown>>)}{@render affected('siteConnection', v)}{/snippet}
+{#snippet segmentAside(v: Readonly<Record<string, unknown>>)}{@render affected('segment', v)}{/snippet}
+{#snippet clientNetworkAside(v: Readonly<Record<string, unknown>>)}{@render affected('clientNetwork', v)}{/snippet}
+{#snippet identityProviderAside(v: Readonly<Record<string, unknown>>)}{@render affected(
+        'identityProvider',
+        v,
+    )}{/snippet}
+{#snippet patchWindowAside(v: Readonly<Record<string, unknown>>)}{@render affected('patchWindow', v)}{/snippet}
+{#snippet networkDeviceAside(v: Readonly<Record<string, unknown>>)}{@render affected('networkDevice', v)}{/snippet}
+<!-- a framework: one link per major -->
+{#snippet frameworkAside(v: Readonly<Record<string, unknown>>)}
+    <ul class="affected-link">
+        {#each (v['majors'] as { version: string }[] | undefined) ?? [] as m (m.version)}
+            <li>
+                <ImpactLink
+                    starts={[{ kind: 'major', id: `${String(v['id'])}/${m.version}` }]}
+                    label={t('impact.openFor', { name: `${String(v['name'])} ${m.version}` })}
+                />
+            </li>
+        {/each}
+    </ul>
+{/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
     <!-- a system's page in a chunk of its own, like the map: the main chunk stays under 500 kB -->
     {#snippet page(s: Snapshot)}
@@ -376,6 +415,7 @@
         '/patch-impact': patchImpact,
         '/patch-calendar': patchCalendar,
         '/systems/:id': system,
+        '/impact': impact,
     }}
     pages={{
         systems,
@@ -397,6 +437,18 @@
         maintenanceWindows: patchWindows,
         networkDevices,
         haGroups,
+    }}
+    asides={{
+        hostDetails: hostAside,
+        componentDetails: componentAside,
+        siteDetails: siteAside,
+        siteConnectionDetails: siteConnectionAside,
+        segmentDetails: segmentAside,
+        clientNetworkDetails: clientNetworkAside,
+        identityProviderDetails: identityProviderAside,
+        maintenanceWindowDetails: patchWindowAside,
+        networkDeviceDetails: networkDeviceAside,
+        frameworkDetails: frameworkAside,
     }}
     inputs={{
         interface: interfacePicker,
