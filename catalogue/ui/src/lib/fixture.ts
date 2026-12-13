@@ -123,6 +123,9 @@ export const system = (
     name,
     team: null,
     documentation: [],
+    drSite: null,
+    standby: null,
+    redundancy: null,
     goLiveOn: null,
     sunsetOn: null,
     retireOn: null,
@@ -403,6 +406,7 @@ export const emptySnapshot: Snapshot = {
     teams: [],
     people: [],
     notes: [],
+    backups: [],
     reviewCampaigns: [],
 };
 

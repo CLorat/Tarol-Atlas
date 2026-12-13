@@ -68,6 +68,7 @@ const s: Snapshot = {
     teams: [],
     people: [],
     notes: [],
+    backups: [],
     subsystems: [],
 };
 

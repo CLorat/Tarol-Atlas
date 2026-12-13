@@ -113,6 +113,100 @@
         }
       ]
     },
+    "Landscape/backup.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem?",
+          "pii": false
+        },
+        {
+          "name": "component",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "scope",
+          "type": "BackupScope",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "frequency",
+          "type": "BackupFrequency",
+          "pii": false
+        },
+        {
+          "name": "retentionDays",
+          "type": "RetentionDays?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/backup.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "scope",
+          "type": "BackupScope",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "frequency",
+          "type": "BackupFrequency",
+          "pii": false
+        },
+        {
+          "name": "retentionDays",
+          "type": "RetentionDays?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/backup.restore_tested": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "lastRestoreTest",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/backup.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/certificate.changed": {
       "version": 2,
       "fields": [
@@ -2363,6 +2457,26 @@
         }
       ]
     },
+    "Landscape/software_system.continuity_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "drSite",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "standby",
+          "type": "Standby?",
+          "pii": false
+        },
+        {
+          "name": "redundancy",
+          "type": "Redundancy?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/software_system.data_described": {
       "version": 1,
       "fields": [
@@ -3200,6 +3314,80 @@
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
+        }
+      ]
+    },
+    "Landscape/Backups": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "scope",
+          "type": "BackupScope",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "SoftwareSystem?",
+          "pii": false
+        },
+        {
+          "name": "component",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "frequency",
+          "type": "BackupFrequency",
+          "pii": false
+        },
+        {
+          "name": "retentionDays",
+          "type": "RetentionDays?",
+          "pii": false
+        },
+        {
+          "name": "lastRestoreTest",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "BackupState",
+          "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from Systems"
+        },
+        {
+          "name": "componentName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "component.name from Components"
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
         }
       ]
     },
@@ -4965,7 +5153,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 11,
+      "version": 12,
       "columns": [
         {
           "name": "name",
@@ -4982,6 +5170,21 @@
           "type": "List<DocLink>",
           "pii": false,
           "column": "json"
+        },
+        {
+          "name": "drSite",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "standby",
+          "type": "Standby?",
+          "pii": false
+        },
+        {
+          "name": "redundancy",
+          "type": "Redundancy?",
+          "pii": false
         },
         {
           "name": "goLiveOn",
@@ -5116,6 +5319,12 @@
           "type": "TeamName",
           "pii": false,
           "copied": "team.name from Teams"
+        },
+        {
+          "name": "drSiteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "drSite.name from Sites"
         },
         {
           "name": "vendorName",
