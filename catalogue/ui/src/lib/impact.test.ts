@@ -34,6 +34,7 @@ const snapshot: Snapshot = {
         device('sw', 'CoreSwitch'),
     ],
     haGroups: [],
+    devices: [],
     interfaces: [],
     certificates: [],
     vendors: [],

@@ -74,7 +74,16 @@ export function systemLook(graph: LandscapeGraph, colourBy: ColourBy, t: Transla
         },
         boxSub: (id) => {
             const m = components.get(id);
-            return m ? t(`enum.ComponentKind.${m.c.kind}`) : '';
+            if (m?.c.device)
+                return m.c.device.quantity > 1
+                    ? `${t(`enum.DeviceType.${m.c.device.type}`)} · ×${String(m.c.device.quantity)}`
+                    : t(`enum.DeviceType.${m.c.device.type}`);
+            return m?.c.kind ? t(`enum.ComponentKind.${m.c.kind}`) : '';
+        },
+        // a group of devices: its count on the box (D-62)
+        boxTag: (id) => {
+            const d = components.get(id)?.c.device;
+            return d && d.quantity > 1 ? `×${String(d.quantity)}` : undefined;
         },
         boxColour: (id) => {
             const m = components.get(id);

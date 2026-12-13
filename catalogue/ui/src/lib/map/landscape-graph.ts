@@ -1,8 +1,10 @@
 // The landscape map's content (ADR-005 §3 V1): every system a container with its active components inside, an arrow per
 // pair of drawn boxes for the active links between active components. What is drawn follows the view: systems shown only,
 // hidden or collapsed (a collapsed system is one box with its count, its arrows merged), and an isolated box with the
-// boxes within n links of it. Pure and deterministic: systems and components by name, arrows by their ends' names.
-import type { ComponentKind, EnvironmentKind, LinkKind, ProtectionNeed, SoftwareSystemState } from '../api';
+// boxes within n links of it. A system's devices (D-62) are boxes in it like its components, a group one box with its count.
+// Pure and deterministic: systems and components by name, arrows by their ends' names.
+import type { ComponentKind, DeviceType, EnvironmentKind, LinkKind, ProtectionNeed, SoftwareSystemState } from '../api';
+import { deviceItemRows } from '../device-items';
 import { componentRows, type Snapshot } from '../landscape';
 
 /** What a person chose to see. Isolate wins over only, only over hidden. */
@@ -49,7 +51,10 @@ export interface MapPort {
 export interface MapComponent extends Needs {
     readonly id: string;
     readonly name: string;
-    readonly kind: ComponentKind;
+    /** A component's kind; `null` for a device. */
+    readonly kind: ComponentKind | null;
+    /** A device of the system (D-62): its kind and how many it stands for; a group is one box ("×120"). */
+    readonly device?: { readonly type: DeviceType; readonly quantity: number };
     readonly system: string;
     /** Its interfaces as ports; absent on the landscape map. */
     readonly ports?: readonly MapPort[];
@@ -128,7 +133,22 @@ export function neighbourhood(
 
 /** The map of the landscape for a view. */
 export function landscapeGraph(s: Snapshot, view: MapView = emptyView): LandscapeGraph {
-    const rows = componentRows(s).filter((c) => c.state === 'Active');
+    // the active components, and the active devices of a system (D-62): ends of links alike (D-63)
+    const rows = [
+        ...componentRows(s)
+            .filter((c) => c.state === 'Active')
+            .map((c) => ({ ...c, device: undefined as MapComponent['device'] })),
+        ...deviceItemRows(s, '')
+            .filter((d) => d.state === 'Active' && d.systemId !== null)
+            .map((d) => ({
+                id: d.id,
+                name: d.name,
+                kind: null,
+                systemId: d.systemId ?? '',
+                protection: d.protection,
+                device: { type: d.kind, quantity: d.quantity },
+            })),
+    ];
     const active = new Map(rows.map((c) => [c.id, c]));
     const links = s.links.filter((l) => l.state === 'Active' && active.has(l.source) && active.has(l.target));
     const names = new Map(rows.map((c) => [c.id, c.name]));
@@ -176,6 +196,7 @@ export function landscapeGraph(s: Snapshot, view: MapView = emptyView): Landscap
                               id: c.id,
                               name: c.name,
                               kind: c.kind,
+                              ...(c.device ? { device: c.device } : {}),
                               system: x.id,
                               confidentiality: c.protection.confidentiality.need,
                               integrity: c.protection.integrity.need,

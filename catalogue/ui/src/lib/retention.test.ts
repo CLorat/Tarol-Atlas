@@ -51,6 +51,7 @@ const snapshot: Snapshot = {
     ],
     networkDevices: [],
     haGroups: [],
+    devices: [],
     retentions: [
         kept('crm', 'PersonalData'),
         kept('shop', 'PaymentCardData', { kind: 'UntilPurposeEnds', months: null, note: 'Until the order ships' }),

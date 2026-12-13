@@ -59,6 +59,7 @@ const snapshot: Snapshot = {
     retentions: [],
     networkDevices: [],
     haGroups: [],
+    devices: [],
 };
 
 describe('teams (D-42, D-43)', () => {

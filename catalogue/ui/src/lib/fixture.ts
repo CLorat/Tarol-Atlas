@@ -4,6 +4,7 @@ import type {
     CertificatesRow,
     ClientNetworksRow,
     ComponentsRow,
+    DevicesRow,
     FrameworksRow,
     FrameworkId,
     HostId,
@@ -367,4 +368,60 @@ export const haGroup = (
     team: null,
     state: 'Active',
     ...more,
+});
+/** A device or device group (D-62): `quantity` 1 is a single device. */
+export const thing = (
+    id: string,
+    kind: DevicesRow['kind'],
+    quantity = 1,
+    more: Partial<DevicesRow> = {},
+): DevicesRow => ({
+    id,
+    name: id,
+    kind,
+    quantity,
+    vendor: null,
+    model: null,
+    firmware: null,
+    firmwareVersion: null,
+    team: null,
+    system: null,
+    site: null,
+    location: null,
+    segment: null,
+    patchWindow: null,
+    state: 'Active',
+    area:
+        kind === 'Printer'
+            ? 'Printing'
+            : kind === 'BadgeReader' || kind === 'Iot'
+              ? 'Iot'
+              : kind === 'Other'
+                ? 'Other'
+                : 'Ot',
+    ...more,
+});
+/** A device's interface `<device>:<name>` (D-63). */
+export const deviceOffered = (device: string, name = 'modbus', port = 502): InterfacesRow => ({
+    ...offered(device, name),
+    component: null,
+    device,
+    protocol: 'Modbus/TCP',
+    port,
+});
+/** A link whose ends may be devices (D-63): `devices` names the ends that are. */
+export const deviceLink = (
+    source: string,
+    target: string,
+    kind: LinksRow['kind'],
+    devices: readonly string[],
+    at = 'modbus',
+): LinksRow => ({
+    ...link(source, target, kind, 'Active', at),
+    sourceComponent: devices.includes(source) ? null : source,
+    sourceDevice: devices.includes(source) ? source : null,
+    targetComponent: devices.includes(target) ? null : target,
+    targetDevice: devices.includes(target) ? target : null,
+    protocol: 'Modbus/TCP',
+    port: 502,
 });

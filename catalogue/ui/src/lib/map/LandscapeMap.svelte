@@ -85,7 +85,13 @@
         if (needle === '') return true;
         const x = systemOf.get(id);
         const c = components.get(id);
-        const texts = c ? [c.name, t(`enum.ComponentKind.${c.kind}`), x?.name ?? ''] : [x?.name ?? ''];
+        const texts = c
+            ? [
+                  c.name,
+                  c.device ? t(`enum.DeviceType.${c.device.type}`) : t(`enum.ComponentKind.${c.kind ?? ''}`),
+                  x?.name ?? '',
+              ]
+            : [x?.name ?? ''];
         if (!c && x) texts.push(...x.components.map((m) => m.name));
         return texts.some((s) => s.toLocaleLowerCase().includes(needle));
     };
