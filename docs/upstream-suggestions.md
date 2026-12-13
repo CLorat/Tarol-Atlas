@@ -316,6 +316,11 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     request and an empty history [verified by reading, 0.1.0-preview.25, `history.svelte.js` `chunkTargets`]. The catalogue
     passes one placeholder target its read leaves out (`ActivityFeed.svelte`). Suggestion: `targets` returning `'all'` (or
     `[]` with an `all: true` option) reads once without `target`; live messages then match every subject.
+39. **No print styles, no report layout.** A report (catalogue D-74, ADR-006 E-13) is a page to print or attach. `AppShell`
+    prints its header and menu around it [verified, print emulation], and tarol-components has no layout for a printable
+    page of facts and tables. The catalogue hides the shell in its own `@media print` (`ReportView.svelte`, by the shell's
+    class names). Suggestion: `AppShell` prints only its main area, and a `Report` component (title, "as of", facts,
+    tables with CSV, notes) with print styles.
 
 ## Tarol-Language
 

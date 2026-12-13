@@ -1,0 +1,318 @@
+// Reports (ADR-006 E-13, D-74): clean pages for reviewers and management, made to print or attach, built from what the
+// landscape already records. A report is facts (a label and a value) and tables of text, so the page, the print and the
+// CSV show exactly the same. Lists and columns, never findings (D-22): nothing here is rated, only counted and shown.
+// Pure functions over the snapshot, unit-tested in reports.test.ts.
+import type { Column } from '@clorat/tarol-components';
+import { toCsv } from '@clorat/tarol-components';
+import type { Translate } from '@clorat/tarol-design';
+import type { ProtectionNeed, RecoveryObjective, SystemsRow } from './api';
+import { needRank, recoveryOrder, systemRows, type Snapshot, type SystemRow } from './landscape';
+import { campaignProgress } from './reviews';
+
+/** One fact at the top of a report. */
+export interface ReportFact {
+    readonly label: string;
+    readonly value: string;
+}
+
+/** One table of a report, as text. */
+export interface ReportTable {
+    /** The CSV file's name (without `.csv`) and the table's id on the page. */
+    readonly key: string;
+    readonly title: string;
+    readonly headers: readonly string[];
+    readonly rows: readonly (readonly string[])[];
+    /** Right-aligned columns (counts), by index. */
+    readonly numeric?: readonly number[];
+}
+
+export interface Report {
+    readonly key: string;
+    readonly title: string;
+    /** What it answers, in one sentence. */
+    readonly lead: string;
+    readonly facts: readonly ReportFact[];
+    readonly tables: readonly ReportTable[];
+    /** What it can't say yet, plainly. */
+    readonly notes: readonly string[];
+}
+
+/** A table as CSV, with the same rules as the lists' CSV (a formula-like cell is quoted as text). */
+export function tableCsv(table: ReportTable): string {
+    const columns: Column<readonly string[]>[] = table.headers.map((header, i) => ({
+        key: `c${String(i)}`,
+        header,
+        text: (r) => r[i] ?? '',
+    }));
+    return toCsv(columns, table.rows);
+}
+
+const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
+const yes = (t: Translate, v: boolean): string => (v ? t('report.yes') : '');
+const of = (t: Translate, n: number, total: number): string =>
+    t('report.of', { count: String(n), total: String(total) });
+
+const highestNeed = (x: Pick<SystemRow, 'confidentiality' | 'integrity' | 'availability'>): ProtectionNeed =>
+    [x.confidentiality, x.integrity, x.availability].reduce<ProtectionNeed>(
+        (a, b) => (needRank[b] > needRank[a] ? b : a),
+        'Normal',
+    );
+
+const live = (s: Snapshot): SystemRow[] =>
+    systemRows(s)
+        .filter((x) => x.state === 'Live')
+        .sort((a, b) => byText(a.name, b.name));
+
+/**
+ * Protection need and compliance: the live systems' needs per owner team, the regimes and the systems under each, and every
+ * live system with its needs, data and regimes.
+ */
+export function protectionReport(s: Snapshot, t: Translate): Report {
+    const systems = live(s);
+    const need = (n: ProtectionNeed): string => t(`enum.ProtectionNeed.${n}`);
+    const noTeam = t('report.noTeam');
+    const teams = [...new Set(systems.map((x) => x.owner || noTeam))].sort(byText);
+    const regimeIds = new Map(s.regimes.map((r) => [r.name, r]));
+    const regimes = s.regimes.filter((r) => r.state === 'Active').sort((a, b) => byText(a.name, b.name));
+    const countNeed = (xs: readonly SystemRow[], n: ProtectionNeed): number =>
+        xs.filter((x) => highestNeed(x) === n).length;
+    const classified = (xs: readonly SystemRow[]): number => xs.filter((x) => x.classification !== null).length;
+    const regulated = (xs: readonly SystemRow[]): number => xs.filter((x) => x.regimes.length > 0).length;
+    const ordered = [...systems].sort(
+        (a, b) => needRank[highestNeed(b)] - needRank[highestNeed(a)] || byText(a.name, b.name),
+    );
+    return {
+        key: 'protection',
+        title: t('report.protection.title'),
+        lead: t('report.protection.lead'),
+        facts: [
+            { label: t('report.liveSystems'), value: String(systems.length) },
+            { label: t('report.protection.veryHigh'), value: of(t, countNeed(systems, 'VeryHigh'), systems.length) },
+            { label: t('report.protection.classified'), value: of(t, classified(systems), systems.length) },
+            { label: t('report.protection.regulated'), value: of(t, regulated(systems), systems.length) },
+        ],
+        tables: [
+            {
+                key: 'protection-by-team',
+                title: t('report.protection.byTeam'),
+                headers: [
+                    t('col.team'),
+                    need('VeryHigh'),
+                    need('High'),
+                    need('Normal'),
+                    t('report.protection.classifiedCol'),
+                    t('report.protection.regulatedCol'),
+                ],
+                numeric: [1, 2, 3, 4, 5],
+                rows: teams.map((team) => {
+                    const xs = systems.filter((x) => (x.owner || noTeam) === team);
+                    return [
+                        team,
+                        String(countNeed(xs, 'VeryHigh')),
+                        String(countNeed(xs, 'High')),
+                        String(countNeed(xs, 'Normal')),
+                        of(t, classified(xs), xs.length),
+                        of(t, regulated(xs), xs.length),
+                    ];
+                }),
+            },
+            {
+                key: 'protection-regimes',
+                title: t('report.protection.regimes'),
+                headers: [t('report.regime'), t('col.team'), t('report.liveSystems'), t('col.systems')],
+                numeric: [2],
+                rows: regimes.map((r) => {
+                    const xs = systems.filter((x) => x.regimes.some((name) => regimeIds.get(name)?.id === r.id));
+                    return [r.name, r.teamName ?? '', String(xs.length), xs.map((x) => x.name).join(', ')];
+                }),
+            },
+            {
+                key: 'protection-systems',
+                title: t('report.protection.systems'),
+                headers: [
+                    t('col.system'),
+                    t('col.team'),
+                    t('col.environment'),
+                    t('col.confidentiality'),
+                    t('report.i'),
+                    t('report.a'),
+                    t('col.classification'),
+                    t('col.dataCategories'),
+                    t('col.regimes'),
+                ],
+                rows: ordered.map((x) => [
+                    x.name,
+                    x.owner,
+                    t(`enum.EnvironmentKind.${x.environment}`),
+                    need(x.confidentiality),
+                    need(x.integrity),
+                    need(x.availability),
+                    x.classification ? t(`enum.DataClassification.${x.classification}`) : t('report.notClassified'),
+                    x.categories.map((c) => t(`enum.DataCategory.${c}`)).join(', '),
+                    x.regimes.join(', '),
+                ]),
+            },
+        ],
+        notes: [],
+    };
+}
+
+/** The hosts and sites a system's active components run on, by name. */
+function placement(s: Snapshot, system: string): { hosts: string[]; sites: string[] } {
+    const hosts = new Map(s.hosts.map((h) => [h.id, h]));
+    const on = s.components.flatMap((c) => {
+        const h = c.system === system && c.state === 'Active' && c.host !== null ? hosts.get(c.host) : undefined;
+        return h !== undefined && h.state !== 'Decommissioned' ? [h] : [];
+    });
+    return {
+        hosts: [...new Set(on.map((h) => h.name))].sort(byText),
+        sites: [...new Set(on.flatMap((h) => (h.siteName ? [h.siteName] : [])))].sort(byText),
+    };
+}
+
+/**
+ * Continuity: the live systems' recovery objectives (D-30) by tier, and each with its availability need and where it runs.
+ * "One site" is a column, not a warning: everything it runs on is in one site.
+ */
+export function continuityReport(s: Snapshot, t: Translate): Report {
+    const systems = live(s);
+    const objective = (o: RecoveryObjective | null): string =>
+        o ? t(`enum.RecoveryObjective.${o}`) : t('report.continuity.none');
+    const rank = (o: RecoveryObjective | null): number => (o ? recoveryOrder.indexOf(o) : recoveryOrder.length);
+    const rows = systems
+        .map((x) => ({ x, where: placement(s, x.id) }))
+        .sort((a, b) => rank(a.x.rto) - rank(b.x.rto) || byText(a.x.name, b.x.name));
+    const oneSite = rows.filter((r) => r.where.sites.length === 1).length;
+    const tiers = [...recoveryOrder, null].map((o) => ({ o, xs: systems.filter((x) => x.rto === o) }));
+    return {
+        key: 'continuity',
+        title: t('report.continuity.title'),
+        lead: t('report.continuity.lead'),
+        facts: [
+            { label: t('report.liveSystems'), value: String(systems.length) },
+            {
+                label: t('report.continuity.withRto'),
+                value: of(t, systems.filter((x) => x.rto !== null).length, systems.length),
+            },
+            {
+                label: t('report.continuity.withRpo'),
+                value: of(t, systems.filter((x) => x.rpo !== null).length, systems.length),
+            },
+            { label: t('report.continuity.oneSite'), value: of(t, oneSite, systems.length) },
+        ],
+        tables: [
+            {
+                key: 'continuity-tiers',
+                title: t('report.continuity.tiers'),
+                headers: [t('col.rto'), t('report.liveSystems'), t('col.systems')],
+                numeric: [1],
+                rows: tiers
+                    .filter((x) => x.xs.length > 0)
+                    .map(({ o, xs }) => [objective(o), String(xs.length), xs.map((x) => x.name).join(', ')]),
+            },
+            {
+                key: 'continuity-systems',
+                title: t('report.continuity.systems'),
+                headers: [
+                    t('col.system'),
+                    t('col.team'),
+                    t('report.a'),
+                    t('col.rto'),
+                    t('col.rpo'),
+                    t('col.hosts'),
+                    t('col.sites'),
+                    t('report.continuity.oneSiteCol'),
+                ],
+                rows: rows.map(({ x, where }) => [
+                    x.name,
+                    x.owner,
+                    t(`enum.ProtectionNeed.${x.availability}`),
+                    objective(x.rto),
+                    objective(x.rpo),
+                    where.hosts.join(', '),
+                    where.sites.join(', '),
+                    yes(t, where.sites.length === 1),
+                ]),
+            },
+        ],
+        notes: [t('report.continuity.notYet')],
+    };
+}
+
+/** A review campaign's result (E-11): its progress per team and every system's answer, with who and why. */
+export function campaignReport(s: Snapshot, t: Translate, campaignId: string, today: string): Report | null {
+    const campaign = s.reviewCampaigns.find((c) => c.id === campaignId);
+    if (!campaign) return null;
+    const teams = new Map(s.teams.map((x) => [x.id, x.name]));
+    const people = new Map(s.people.flatMap((p) => (p.login === null ? [] : [[p.login, p.name] as const])));
+    const systems = s.systems.filter((x) => x.reviewCampaign === campaignId).sort((a, b) => byText(a.name, b.name));
+    const count = (status: SystemsRow['reviewStatus']): number =>
+        systems.filter((x) => x.reviewStatus === status).length;
+    const answer = (x: SystemsRow): string => (x.reviewStatus ? t(`enum.ReviewStatus.${x.reviewStatus}`) : '');
+    const who = (x: SystemsRow): string => {
+        // the Systems list carries who confirmed, not who handed it back (`declinedBy` is on the system's page)
+        const id = x.reviewStatus === 'Confirmed' ? x.lastReviewedBy : null;
+        return id ? (people.get(id) ?? id) : '';
+    };
+    return {
+        key: 'review',
+        title: t('report.review.title', { name: campaign.name }),
+        lead: t('report.review.lead'),
+        facts: [
+            { label: t('col.team'), value: campaign.teamName ?? teams.get(campaign.team) ?? '' },
+            { label: t('report.review.started'), value: campaign.startedOn },
+            { label: t('report.review.due'), value: campaign.due },
+            { label: t('report.review.state'), value: t(`state.ReviewCampaign.${campaign.state}`) },
+            { label: t('enum.ReviewStatus.Confirmed'), value: of(t, count('Confirmed'), systems.length) },
+            { label: t('enum.ReviewStatus.NotMine'), value: of(t, count('NotMine'), systems.length) },
+            { label: t('enum.ReviewStatus.Pending'), value: of(t, count('Pending'), systems.length) },
+            { label: t('enum.ReviewStatus.Lapsed'), value: of(t, count('Lapsed'), systems.length) },
+        ],
+        tables: [
+            {
+                key: 'review-teams',
+                title: t('report.review.byTeam'),
+                headers: [
+                    t('col.team'),
+                    t('col.systems'),
+                    t('enum.ReviewStatus.Confirmed'),
+                    t('enum.ReviewStatus.NotMine'),
+                    t('enum.ReviewStatus.Pending'),
+                    t('enum.ReviewStatus.Lapsed'),
+                    t('report.review.late'),
+                ],
+                numeric: [1, 2, 3, 4, 5],
+                rows: campaignProgress(s, campaignId, today).map((p) => [
+                    p.team || t('report.noTeam'),
+                    String(p.systems),
+                    String(p.confirmed),
+                    String(p.notMine),
+                    String(p.waiting),
+                    String(p.notReviewed),
+                    yes(t, p.late),
+                ]),
+            },
+            {
+                key: 'review-systems',
+                title: t('report.review.systems'),
+                headers: [
+                    t('col.system'),
+                    t('col.team'),
+                    t('report.review.answer'),
+                    t('report.review.by'),
+                    t('report.review.on'),
+                    t('report.review.reason'),
+                ],
+                rows: systems.map((x) => [
+                    x.name,
+                    x.team ? (teams.get(x.team) ?? '') : '',
+                    answer(x),
+                    who(x),
+                    x.reviewStatus === 'Confirmed' ? (x.lastReviewedOn ?? '') : '',
+                    x.reviewStatus === 'NotMine' ? (x.declineReason ?? '') : '',
+                ]),
+            },
+        ],
+        notes: [],
+    };
+}

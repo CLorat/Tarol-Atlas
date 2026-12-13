@@ -175,6 +175,18 @@ test("a host and the choice of a component's host", async ({ page }) => {
     await form.screenshot({ path: join(out, 'form-assign-host.png') });
 });
 
+test('reports: protection need and compliance, and a review result printed (E-13)', async ({ page }) => {
+    await page.goto('/#/reports/protection');
+    await expect(page.locator('table').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'report-protection.png'), fullPage: true });
+    await page.goto('/#/reports');
+    await page.getByRole('link', { name: 'Review result: Yearly review 2027' }).click();
+    await expect(page.locator('table').first()).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+    await page.screenshot({ path: join(out, 'report-review-print.png'), fullPage: true });
+    await page.emulateMedia({ media: 'screen' });
+});
+
 test('activity: who changed what, narrowed to a system (E-14)', async ({ page }) => {
     await page.goto('/#/activity');
     await page.getByRole('combobox', { name: 'System', exact: true }).selectOption({ label: 'Webshop' });
