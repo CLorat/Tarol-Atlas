@@ -3,8 +3,8 @@ context Landscape
 /// A system goes through its lifecycle in order.
 test SystemLifecycle {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik at 2026-12-01T09:00 -> shop
-  given PutSystemLive on shop by erik
-  given StartRetiringSystem on shop by erik
+  given PutSystemLive { wentLiveOn <- 2020-01-06 } on shop by erik
+  given StartRetiringSystem { startedOn <- 2020-02-03 } on shop by erik
   when RetireSystem on shop by erik
   then state Retired of shop
 }
@@ -12,14 +12,14 @@ test SystemLifecycle {
 /// A planned system can't start retiring: it never went live.
 test NoRetiringBeforeLive {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik
-  when StartRetiringSystem by erik
+  when StartRetiringSystem { startedOn <- 2020-02-03 } by erik
   then error "SoftwareSystemState.NotAllowed"
 }
 
 /// A live system is retired through sunset, not directly (D-20).
 test LiveSystemRetiresThroughSunset {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik
-  given PutSystemLive by erik
+  given PutSystemLive { wentLiveOn <- 2020-01-06 } by erik
   when RetireSystem by erik
   then error "SoftwareSystemState.NotAllowed"
 }
@@ -27,8 +27,8 @@ test LiveSystemRetiresThroughSunset {
 /// A system in sunset is not retired while one of its components is active (D-21).
 test ActiveComponentKeepsSystemInSunset {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
-  given PutSystemLive on shop by erik
-  given StartRetiringSystem on shop by erik
+  given PutSystemLive { wentLiveOn <- 2020-01-06 } on shop by erik
+  given StartRetiringSystem { startedOn <- 2020-02-03 } on shop by erik
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   when RetireSystem on shop by erik
   then error SoftwareSystem.ComponentsActive
@@ -37,8 +37,8 @@ test ActiveComponentKeepsSystemInSunset {
 /// Once its components are decommissioned, the system is retired (D-21).
 test SystemRetiresOnceComponentsDecommissioned {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
-  given PutSystemLive on shop by erik
-  given StartRetiringSystem on shop by erik
+  given PutSystemLive { wentLiveOn <- 2020-01-06 } on shop by erik
+  given StartRetiringSystem { startedOn <- 2020-02-03 } on shop by erik
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given DecommissionComponent on db by erik
   when RetireSystem on shop by erik
@@ -228,8 +228,8 @@ test NoMoveIntoRetiredSystem {
 /// A retiring system still gets components: only retired is closed.
 test ComponentInRetiringSystem {
   given PlanSystem { name <- "Archive" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> archive
-  given PutSystemLive on archive by erik
-  given StartRetiringSystem on archive by erik
+  given PutSystemLive { wentLiveOn <- 2020-01-06 } on archive by erik
+  given StartRetiringSystem { startedOn <- 2020-02-03 } on archive by erik
   when AddComponent { system <- archive name <- "archive-web" kind <- Webapp } by erik
   then ok
 }
@@ -988,6 +988,48 @@ test ComponentHasTypedLinks {
   then emits nothing
 }
 
+/// A system's planned dates follow its lifecycle: go-live, then sunset, then retirement (D-54); each may be empty.
+test PlannedDatesFollowTheLifecycle {
+  given PlanSystem { name <- "New CRM" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> crm
+  when PlanSystemDates { goLiveOn <- 2027-06-01 sunsetOn <- 2027-03-01 } on crm by erik
+  then error DatesOutOfOrder
+  when PlanSystemDates { goLiveOn <- 2027-06-01 retireOn <- 2027-01-01 } on crm by erik
+  then error DatesOutOfOrder
+  when PlanSystemDates { sunsetOn <- 2030-01-01 retireOn <- 2029-12-31 } on crm by erik
+  then error DatesOutOfOrder
+  when PlanSystemDates { goLiveOn <- 2027-06-01 sunsetOn <- 2031-01-01 retireOn <- 2031-12-31 } on crm by erik
+  then emits DatesPlanned { goLiveOn <- 2027-06-01 }
+  when PlanSystemDates { retireOn <- 2031-12-31 } on crm by erik
+  then ok
+}
+
+/// Going live and starting the sunset record the day they happened, never a day ahead (D-55).
+test LifecycleStepsRecordTheirDay {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik at 2026-12-01T09:00 -> shop
+  when PutSystemLive { wentLiveOn <- 2026-12-02 } on shop by erik at 2026-12-01T10:00
+  then error DateInFuture
+  when PutSystemLive { wentLiveOn <- 2026-11-30 } on shop by erik at 2026-12-01T10:00
+  then emits WentLive { liveSince <- 2026-11-30 }
+  when StartRetiringSystem { startedOn <- 2026-12-05 } on shop by erik at 2026-12-01T11:00
+  then error DateInFuture
+  when StartRetiringSystem { startedOn <- 2026-12-01 } on shop by erik at 2026-12-01T11:00
+  then emits RetirementStarted { sunsetSince <- 2026-12-01 }
+}
+
+/// A component and a host get a planned decommission date; a decommissioned host takes none (frozen).
+test DecommissionDatesArePlanned {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
+  given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
+  when PlanComponentDecommission { decommissionOn <- 2027-09-30 } on api by erik
+  then emits Component.DecommissionPlanned { decommissionOn <- 2027-09-30 }
+  given RegisterHost { name <- "app-fra1-09" kind <- Virtual } by erik -> vm
+  when PlanHostDecommission { decommissionOn <- 2027-03-31 } on vm by erik
+  then emits Host.DecommissionPlanned { decommissionOn <- 2027-03-31 }
+  given DecommissionHost on vm by erik
+  when PlanHostDecommission { decommissionOn <- 2027-06-30 } on vm by erik
+  then error Host.HostDecommissioned
+}
+
 /// A network device's name is unique until it is decommissioned; a decommissioned device is frozen (D-38, D-13).
 test NetworkDeviceNameIsUniqueUntilDecommissioned {
   given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> old
@@ -1088,6 +1130,96 @@ test ConnectionsEndOnFirewalls {
   given AddClientNetwork { name <- "Admins" trust <- Internal pool <- [] site <- fra segment <- dmz mfa <- true reachesSegments <- [] reachesSystems <- [] } by erik -> admins
   when SetClientNetworkGatewayDevice { gatewayDevice <- fwf } on admins by erik
   then emits GatewayDeviceSet
+}
+
+/// A system is split into subsystems; a name names one subsystem of its system, whatever its case (D-66).
+test SubsystemNameIsUniqueInItsSystem {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> crm
+  given FormTeam { name <- "Finance IT" members <- [] } by erik -> financeIt
+  given AddSubsystem { system <- erp name <- "Finance" team <- financeIt } by erik -> finance
+  given AddSubsystem { system <- crm name <- "Finance" } by erik
+  when AddSubsystem { system <- erp name <- "finance" } by erik
+  then error Subsystem.NameTakenInSystem
+}
+
+/// A retired system gets no new subsystems (D-66, as D-12 for components).
+test RetiredSystemGetsNoSubsystem {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> intranet
+  given RetireSystem on intranet by erik
+  when AddSubsystem { system <- intranet name <- "Portal" } by erik
+  then error Subsystem.SystemRetired
+}
+
+/// A component is placed in a subsystem of its own system, and back in the core (D-67).
+test ComponentIsPlacedInASubsystem {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "Finance" } by erik -> finance
+  given AddComponent { system <- erp name <- "erp-batch" kind <- Service } by erik -> batch
+  when AssignComponentSubsystem { subsystem <- finance } on batch by erik
+  then emits SubsystemAssigned { subsystem <- finance }
+}
+
+/// Back in the core: the component belongs to no subsystem; again is no change (D-67).
+test ComponentReturnsToTheCore {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "Finance" } by erik -> finance
+  given AddComponent { system <- erp name <- "erp-batch" kind <- Service } by erik -> batch
+  given AssignComponentSubsystem { subsystem <- finance } on batch by erik
+  given ClearComponentSubsystem on batch by erik
+  when ClearComponentSubsystem on batch by erik
+  then emits nothing
+}
+
+/// A subsystem of another system is refused: moving to another system is MoveComponent (D-68).
+test SubsystemOfAnotherSystemIsRefused {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> crm
+  given AddSubsystem { system <- crm name <- "Sales" } by erik -> sales
+  given AddComponent { system <- erp name <- "erp-batch" kind <- Service } by erik -> batch
+  when AssignComponentSubsystem { subsystem <- sales } on batch by erik
+  then error Component.SubsystemOfOtherSystem
+}
+
+/// A retired subsystem gets no new components (D-66).
+test RetiredSubsystemGetsNoComponent {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "HR" } by erik -> hr
+  given RetireSubsystem on hr by erik
+  given AddComponent { system <- erp name <- "erp-payroll" kind <- Service } by erik -> payroll
+  when AssignComponentSubsystem { subsystem <- hr } on payroll by erik
+  then error Component.SubsystemNotActive
+}
+
+/// A component moved to another system arrives in its core and leaves its subsystem (D-68).
+test MovedComponentLeavesItsSubsystem {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given PlanSystem { name <- "Warehouse" confidentiality <- Normal integrity <- High availability <- High environment <- Production } by erik -> wms
+  given AddSubsystem { system <- erp name <- "Logistics" } by erik -> logistics
+  given AddComponent { system <- erp name <- "erp-stock" kind <- Service } by erik -> stock
+  given AssignComponentSubsystem { subsystem <- logistics } on stock by erik
+  when MoveComponent { newSystem <- wms } on stock by erik
+  then emits SubsystemAssigned { }
+}
+
+/// A subsystem is retired once no active component belongs to it (D-66).
+test ActiveComponentKeepsSubsystem {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "Finance" } by erik -> finance
+  given AddComponent { system <- erp name <- "erp-batch" kind <- Service } by erik -> batch
+  given AssignComponentSubsystem { subsystem <- finance } on batch by erik
+  when RetireSubsystem on finance by erik
+  then error Subsystem.ComponentsInSubsystem
+}
+
+/// A retired subsystem is frozen and gives its name up (D-66, D-13).
+test RetiredSubsystemIsFrozen {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "HR" } by erik -> hr
+  given RetireSubsystem on hr by erik
+  given AddSubsystem { system <- erp name <- "HR" } by erik
+  when RenameSubsystem { name <- "People" } on hr by erik
+  then error Subsystem.SubsystemRetired
 }
 
 /// An access switch uplinks to a core switch; a connection joins two different devices, from an active one (D-40).

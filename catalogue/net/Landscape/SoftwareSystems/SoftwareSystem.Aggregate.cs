@@ -53,6 +53,19 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     public Option<DataClassification> DataClassification { get; private set; }
     public IReadOnlyList<DataCategory> DataCategories { get; private set; } = [];
     public IReadOnlyList<Id<ComplianceRegime>> Regimes { get; private set; } = [];
+    /// <summary>
+    /// Its planned dates (D-54): when it goes live, when its sunset starts and when it is retired. A date that passes without
+    /// the step is shown as overdue on the roadmap, never reported (D-22).
+    /// </summary>
+    public Option<DateOnly> GoLiveOn { get; private set; }
+    public Option<DateOnly> SunsetOn { get; private set; }
+    public Option<DateOnly> RetireOn { get; private set; }
+    /// <summary>
+    /// When it went live and when its sunset started, as the person who made the step said (D-55); empty for a step recorded
+    /// before the date was asked.
+    /// </summary>
+    public Option<DateOnly> LiveSince { get; private set; }
+    public Option<DateOnly> SunsetSince { get; private set; }
     public SoftwareSystemState State { get; private set; }
 
     /// <summary>
@@ -102,22 +115,38 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
         return Raise(new Classified(confidentiality, integrity, availability));
     }
 
-    public Result PutSystemLive()
+    /// <summary>The system went live on the day given (D-55): today or earlier, never ahead.</summary>
+    public Result PutSystemLive(DateOnly wentLiveOn, DateTimeOffset now)
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(SoftwareSystemState.Live).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        return Raise(new WentLive());
+        if (wentLiveOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("wentLiveOn", SoftwareSystemErrors.DateInFuture);
+        return Raise(new WentLive(wentLiveOn));
     }
 
     /// <summary>
     /// Sunset (owner, 2026-12-10): the system keeps running and keeps everything, but nothing new should depend on it; it is
     /// retired once its components are decommissioned.
+    /// Its sunset started on the day given (D-55); the app then offers a retirement date and names the systems that still depend on it.
     /// </summary>
-    public Result StartRetiringSystem()
+    public Result StartRetiringSystem(DateOnly startedOn, DateTimeOffset now)
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(SoftwareSystemState.Retiring).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        return Raise(new RetirementStarted());
+        if (startedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("startedOn", SoftwareSystemErrors.DateInFuture);
+        return Raise(new RetirementStarted(startedOn));
+    }
+
+    /// <summary>
+    /// The dates the system is planned to go live, start its sunset and be retired (D-54), set together; each may be empty.
+    /// They follow the lifecycle where two are given. A date already passed is allowed: the roadmap shows it as overdue.
+    /// </summary>
+    public Result PlanSystemDates(DateOnly? goLiveOn, DateOnly? sunsetOn, DateOnly? retireOn)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        if (!(goLiveOn is null || sunsetOn is null || goLiveOn <= sunsetOn)) return Invalid.Field("sunsetOn", SoftwareSystemErrors.DatesOutOfOrder);
+        if (!((sunsetOn is null || retireOn is null || sunsetOn <= retireOn) && (goLiveOn is null || retireOn is null || goLiveOn <= retireOn))) return Invalid.Field("retireOn", SoftwareSystemErrors.DatesOutOfOrder);
+        return Raise(new DatesPlanned(goLiveOn.ToOption(), sunsetOn.ToOption(), retireOn.ToOption()));
     }
 
     /// <summary>

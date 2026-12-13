@@ -91,6 +91,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "PlanSystemDates",
+        request: "planSystemDates",
+        label: "command.PlanSystemDates",
+        aggregate: "SoftwareSystem",
+        kind: "change"
+      },
+      {
         operation: "LinkSystemDocumentation",
         request: "linkSystemDocumentation",
         label: "command.LinkSystemDocumentation",
@@ -144,6 +151,75 @@ export const screens = [
         request: "describeSystemData",
         label: "command.DescribeSystemData",
         aggregate: "SoftwareSystem",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Landscape"
+    }
+  },
+  {
+    name: "SubsystemsScreen",
+    context: "Landscape",
+    route: "/subsystems",
+    title: "screen.SubsystemsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Subsystems",
+        request: "subsystems",
+        aggregate: "Subsystem",
+        route: "/subsystems",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SubsystemsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SubsystemDetails",
+        request: "subsystemDetails",
+        aggregate: "Subsystem",
+        route: "/subsystems/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddSubsystem",
+        request: "addSubsystem",
+        label: "command.AddSubsystem",
+        aggregate: "Subsystem",
+        kind: "create"
+      },
+      {
+        operation: "RenameSubsystem",
+        request: "renameSubsystem",
+        label: "command.RenameSubsystem",
+        aggregate: "Subsystem",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSubsystem",
+        request: "changeSubsystem",
+        label: "command.ChangeSubsystem",
+        aggregate: "Subsystem",
+        kind: "change"
+      },
+      {
+        operation: "RetireSubsystem",
+        request: "retireSubsystem",
+        label: "command.RetireSubsystem",
+        aggregate: "Subsystem",
         kind: "change"
       }
     ],
@@ -316,6 +392,20 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "AssignComponentSubsystem",
+        request: "assignComponentSubsystem",
+        label: "command.AssignComponentSubsystem",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
+        operation: "ClearComponentSubsystem",
+        request: "clearComponentSubsystem",
+        label: "command.ClearComponentSubsystem",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
         operation: "AddInterface",
         request: "addInterface",
         label: "command.AddInterface",
@@ -363,6 +453,13 @@ export const screens = [
         label: "command.RemoveLink",
         aggregate: "Link",
         kind: "create"
+      },
+      {
+        operation: "PlanComponentDecommission",
+        request: "planComponentDecommission",
+        label: "command.PlanComponentDecommission",
+        aggregate: "Component",
+        kind: "change"
       },
       {
         operation: "DecommissionComponent",
@@ -497,6 +594,13 @@ export const screens = [
         operation: "ChangeHost",
         request: "changeHost",
         label: "command.ChangeHost",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "PlanHostDecommission",
+        request: "planHostDecommission",
+        label: "command.PlanHostDecommission",
         aggregate: "Host",
         kind: "change"
       },
@@ -2139,6 +2243,7 @@ export const reads = {
     title: "name",
     references: {
       host: "Host",
+      subsystem: "Subsystem",
       system: "SoftwareSystem",
       vendor: "Vendor"
     },
@@ -2183,6 +2288,8 @@ export const reads = {
       "system",
       "systemName",
       "systemState",
+      "subsystem",
+      "subsystemName",
       "kind",
       "vendor",
       "host",
@@ -2194,16 +2301,19 @@ export const reads = {
       "integrity",
       "availability",
       "assessmentReason",
+      "decommissionOn",
       "state"
     ],
     references: {
       host: "Host",
+      subsystem: "Subsystem",
       system: "SoftwareSystem",
       usesFrameworks: "Framework",
       vendor: "Vendor"
     },
     copies: {
       hostName: "host",
+      subsystemName: "subsystem",
       systemName: "system",
       systemState: "system"
     }
@@ -2360,6 +2470,7 @@ export const reads = {
       "patchWindowName",
       "connectedTo",
       "connectedToName",
+      "decommissionOn",
       "state",
       "components"
     ],
@@ -2972,6 +3083,44 @@ export const reads = {
       teamName: "team"
     }
   },
+  subsystemDetails: {
+    kind: "view",
+    aggregate: "Subsystem",
+    title: "name",
+    references: {
+      system: "SoftwareSystem",
+      team: "Team"
+    },
+    related: [
+      {
+        request: "components",
+        column: "subsystem",
+        label: "related.SubsystemDetails.Components"
+      }
+    ]
+  },
+  subsystems: {
+    kind: "list",
+    aggregate: "Subsystem",
+    columns: [
+      "name",
+      "system",
+      "systemName",
+      "team",
+      "teamName",
+      "description",
+      "state",
+      "components"
+    ],
+    references: {
+      system: "SoftwareSystem",
+      team: "Team"
+    },
+    copies: {
+      systemName: "system",
+      teamName: "team"
+    }
+  },
   systemDetails: {
     kind: "view",
     aggregate: "SoftwareSystem",
@@ -2992,6 +3141,11 @@ export const reads = {
         request: "signIns",
         column: "system",
         label: "related.SystemDetails.SignIns"
+      },
+      {
+        request: "subsystems",
+        column: "system",
+        label: "related.SystemDetails.Subsystems"
       }
     ]
   },
@@ -3016,6 +3170,11 @@ export const reads = {
       "osPatchedBy",
       "middlewarePatchedBy",
       "applicationPatchedBy",
+      "goLiveOn",
+      "sunsetOn",
+      "retireOn",
+      "liveSince",
+      "sunsetSince",
       "environment",
       "dataClassification",
       "dataCategories",
@@ -3029,7 +3188,8 @@ export const reads = {
       "vendorName",
       "supportBy",
       "state",
-      "components"
+      "components",
+      "subsystems"
     ],
     references: {
       alertTeam: "Team",
@@ -3358,6 +3518,10 @@ export const pickers = {
     list: "systems",
     label: "name"
   },
+  Subsystem: {
+    list: "subsystems",
+    label: "name"
+  },
   Team: {
     list: "teams",
     label: "name"
@@ -3396,6 +3560,9 @@ export const hints = {
     description: "multiline"
   },
   addSiteConnection: {
+    description: "multiline"
+  },
+  addSubsystem: {
     description: "multiline"
   },
   addWirelessNetwork: {
@@ -3447,6 +3614,9 @@ export const hints = {
     description: "multiline"
   },
   changeSiteConnection: {
+    description: "multiline"
+  },
+  changeSubsystem: {
     description: "multiline"
   },
   changeTeam: {
@@ -3620,6 +3790,7 @@ export const search: Readonly<Record<string, string>> = {
   site: "Site",
   site_connection: "SiteConnection",
   software_system: "SoftwareSystem",
+  subsystem: "Subsystem",
   team: "Team",
   vendor: "Vendor",
   wireless_network: "WirelessNetwork"

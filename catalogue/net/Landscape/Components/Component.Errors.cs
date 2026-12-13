@@ -19,6 +19,12 @@ public static class ComponentErrors
     /// <summary>The host is decommissioned; nothing new runs on it.</summary>
     public const string HostDecommissioned = "Component.HostDecommissioned";
 
+    /// <summary>The subsystem belongs to another system; move the component to that system first.</summary>
+    public const string SubsystemOfOtherSystem = "Component.SubsystemOfOtherSystem";
+
+    /// <summary>The subsystem is retired; nothing new belongs to it.</summary>
+    public const string SubsystemNotActive = "Component.SubsystemNotActive";
+
     /// <summary>The component is decommissioned; it can't be changed.</summary>
     public const string ComponentDecommissioned = "Component.ComponentDecommissioned";
 }
