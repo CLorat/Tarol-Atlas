@@ -111,6 +111,35 @@ screen RolesScreen {
   actions EstablishRole, ChangeRole, FillRole, RetireRole
 }
 
+// D-18, the DQS whitepaper's K2: objectives, the management review and the communication matrix beside policies and roles
+screen ObjectivesScreen {
+  route "/objectives"
+  title en "Objectives" de "Ziele"
+  navigation group "Leadership"
+  shows Objectives, ObjectiveDetails
+  tab "open" Objectives where state = Open en "Open" de "Offen"
+  actions SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
+}
+
+screen ManagementReviewsScreen {
+  route "/management-reviews"
+  title en "Management reviews" de "Managementbewertungen"
+  navigation group "Leadership"
+  shows ManagementReviews, ManagementReviewDetails
+  tab "planned" ManagementReviews where state = Planned en "Planned" de "Geplant"
+  tab "held" ManagementReviews where state = Held en "Held" de "Durchgeführt"
+  actions PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
+}
+
+screen CommunicationScreen {
+  route "/communication"
+  title en "Communication" de "Kommunikation"
+  navigation group "Leadership"
+  shows Communications, CommunicationDetails
+  tab "active" Communications where state = Active en "Active" de "Aktiv"
+  actions AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
+}
+
 screen OrganisationScreen {
   route "/organisation"
   title en "Organisation" de "Organisation"

@@ -25,9 +25,19 @@ describe('due', () => {
     it("opens each item's page and keeps the server's order and values", () => {
         const rows: TarolFindingsRow[] = [
             { code: 'policy-review-due', severity: 'Warning', aggregate: 'Policy', id: 'p1', values: { title: 'ISP' } },
+            { code: 'objective-due', severity: 'Warning', aggregate: 'Objective', id: 'o1', values: { title: 'OTD' } },
+            {
+                code: 'management-review-due',
+                severity: 'Warning',
+                aggregate: 'ManagementReview',
+                id: 'r1',
+                values: { title: 'MR 2027' },
+            },
         ];
         expect(due(rows)).toEqual([
             { code: 'policy-review-due', id: 'p1', href: '#/policies/p1', values: { title: 'ISP' } },
+            { code: 'objective-due', id: 'o1', href: '#/objectives/o1', values: { title: 'OTD' } },
+            { code: 'management-review-due', id: 'r1', href: '#/management-reviews/r1', values: { title: 'MR 2027' } },
         ]);
     });
 });

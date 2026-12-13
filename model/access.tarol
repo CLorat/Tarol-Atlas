@@ -2,7 +2,7 @@ context Atlas
 
 /// Reads the whole organisation and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read Organisation, Site, Team, Person, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole
+  can read Organisation, Site, Team, Person, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication
 }
 
 /// Changes the organisation. Every change is an event with its actor and time.
@@ -21,5 +21,8 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute AddScopeInterface, RemoveScopeInterface, ChangeScopeOwner, WithdrawScope
   can execute DraftPolicy, ChangePolicy, ApprovePolicy, ReviewPolicy, ChangePolicyOwner, RetirePolicy
   can execute EstablishRole, ChangeRole, FillRole, RetireRole
-  can read Organisation, Site, Team, Person, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole
+  can execute SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
+  can execute PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
+  can execute AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
+  can read Organisation, Site, Team, Person, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication
 }

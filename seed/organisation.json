@@ -1,5 +1,5 @@
 {
-  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name. Business areas name their owner team and head; processes their area, owner team and sites; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for.",
+  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name. Business areas name their owner team and head; processes their area, owner team and sites; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for. Objectives, management reviews and the communication matrix (D-18) name their teams, people, regimes and processes; one objective is past its day, so it is due.",
   "organisation": {
     "name": "Nordwind Logistik",
     "legal-name": "Nordwind Logistik GmbH",
@@ -1550,6 +1550,178 @@
       "responsibilities": "Advises on and monitors the processing of personal data (GDPR Art. 39).",
       "requirements": [
         "Protect personal data by appropriate technical and organisational measures"
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "title": "On-time delivery of at least 97 %",
+      "owner": "Transport",
+      "description": "Customers get their goods in the agreed slot.",
+      "measure": "Deliveries within the agreed slot, from the TMS, per month",
+      "target": "≥ 97 % in each month of the second quarter",
+      "plan": "Tour planning with live traffic data (Dispatch, by March); weekly review of late tours by the head of transport.",
+      "due-on": "2027-06-30",
+      "regimes": [
+        "ISO 9001:2015"
+      ],
+      "processes": [
+        "Line haul",
+        "Regional distribution",
+        "Dispatch"
+      ]
+    },
+    {
+      "title": "Phishing reports instead of clicks",
+      "owner": "IT",
+      "description": "Staff recognise phishing and report it.",
+      "measure": "Simulated phishing mails: share reported and share clicked, per quarter",
+      "target": "Reported ≥ 60 %, clicked ≤ 5 %",
+      "plan": "Quarterly simulations and a 20-minute awareness module for all staff with a PC (IT with HR).",
+      "due-on": "2027-03-31",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "NIS2"
+      ],
+      "processes": [
+        "IT operations",
+        "Hiring and qualification"
+      ]
+    },
+    {
+      "title": "Every temperature excursion recorded and assessed",
+      "owner": "Warehousing",
+      "description": "No pharma excursion goes unassessed.",
+      "measure": "Excursions from the logger system against assessed deviation reports",
+      "target": "100 % assessed within 2 working days",
+      "plan": "Logger alarms into the deviation workflow; quality and GDP manager checks weekly.",
+      "due-on": "2026-11-30",
+      "regimes": [
+        "EU GDP guidelines 2013/C 343/01"
+      ],
+      "processes": [
+        "Storage and cold chain",
+        "Line haul"
+      ]
+    }
+  ],
+  "management-reviews": [
+    {
+      "title": "Management review 2026",
+      "chair": "Henrike Albers",
+      "planned-on": "2026-03-20",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015",
+        "EU GDP guidelines 2013/C 343/01"
+      ],
+      "held-on": "2026-03-20",
+      "attendees": [
+        "Henrike Albers",
+        "Ben Kraus",
+        "Aylin Demir",
+        "Jonas Petersen",
+        "Deniz Yilmaz",
+        "Sanne de Vries"
+      ],
+      "inputs": "Audit results, customer feedback, objectives 2025, incidents, changes in context and interested parties, risks and opportunities.",
+      "decisions": "Integrated scope confirmed; TAPA FSR certification of the Hamburg warehouse for 2027; objectives 2026/27 set.",
+      "actions": "Tour planning tool (Transport); phishing simulations (IT); logger alarms into deviations (Warehousing)."
+    },
+    {
+      "title": "Management review 2027",
+      "chair": "Henrike Albers",
+      "planned-on": "2027-03-19",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015",
+        "EU GDP guidelines 2013/C 343/01",
+        "TAPA FSR 2023",
+        "TAPA TSR 2023"
+      ]
+    }
+  ],
+  "communication": [
+    {
+      "subject": "The information security policy and its changes",
+      "owner": "Compliance",
+      "audience": "All employees",
+      "timing": "On every change; yearly reminder",
+      "channel": "Intranet and team briefing",
+      "regimes": [
+        "ISO/IEC 27001:2022"
+      ],
+      "processes": [
+        "Management system"
+      ]
+    },
+    {
+      "subject": "Significant security incidents",
+      "owner": "IT",
+      "audience": "Federal Office for Information Security",
+      "timing": "Early warning within 24 hours",
+      "channel": "Reporting portal",
+      "regimes": [
+        "NIS2"
+      ],
+      "processes": [
+        "IT operations"
+      ]
+    },
+    {
+      "subject": "Personal data breaches",
+      "owner": "Compliance",
+      "audience": "Data protection authority",
+      "timing": "Within 72 hours",
+      "channel": "Online form",
+      "regimes": [
+        "GDPR"
+      ],
+      "processes": [
+        "Management system"
+      ]
+    },
+    {
+      "subject": "Quality and GDP deviations",
+      "owner": "Compliance",
+      "audience": "Pharma customers' quality contacts",
+      "timing": "Within 24 hours",
+      "channel": "Mail and phone",
+      "regimes": [
+        "EU GDP guidelines 2013/C 343/01",
+        "ISO 9001:2015"
+      ],
+      "processes": [
+        "Storage and cold chain",
+        "Line haul"
+      ]
+    },
+    {
+      "subject": "Objectives and how they stand",
+      "owner": "Management",
+      "audience": "Heads of the business areas",
+      "timing": "Quarterly",
+      "channel": "Management meeting",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015"
+      ],
+      "processes": [
+        "Strategy and planning"
+      ]
+    },
+    {
+      "subject": "Security rules for high-value goods",
+      "owner": "Facility",
+      "audience": "Warehouse staff and visitors",
+      "timing": "At induction and yearly",
+      "channel": "Briefing and signs at the gates",
+      "regimes": [
+        "TAPA FSR 2023"
+      ],
+      "processes": [
+        "Inbound goods",
+        "Picking and outbound"
       ]
     }
   ]

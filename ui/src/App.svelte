@@ -61,6 +61,9 @@
 {#snippet duePage()}<Due />{/snippet}
 {#snippet policiesIcon()}<NavIcon name="PoliciesScreen" />{/snippet}
 {#snippet rolesIcon()}<NavIcon name="RolesScreen" />{/snippet}
+{#snippet objectivesIcon()}<NavIcon name="ObjectivesScreen" />{/snippet}
+{#snippet reviewsIcon()}<NavIcon name="ManagementReviewsScreen" />{/snippet}
+{#snippet communicationIcon()}<NavIcon name="CommunicationScreen" />{/snippet}
 {#snippet statementsPage()}<ScopeStatements />{/snippet}
 {#snippet statementPage(params: Readonly<Record<string, string>>)}<ScopeStatement id={params['id'] ?? ''} />{/snippet}
 {#snippet contextNav()}
@@ -114,6 +117,9 @@
         ScopesScreen: scopesIcon,
         PoliciesScreen: policiesIcon,
         RolesScreen: rolesIcon,
+        ObjectivesScreen: objectivesIcon,
+        ManagementReviewsScreen: reviewsIcon,
+        CommunicationScreen: communicationIcon,
         OrganisationScreen: organisationIcon,
         SitesScreen: sitesIcon,
         TeamsScreen: teamsIcon,

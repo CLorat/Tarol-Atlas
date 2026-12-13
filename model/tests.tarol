@@ -285,3 +285,67 @@ test AProcessFallsUnderRegimes {
   when SetProcessRegimes { regimes <- [tapa] } on storage by ada
   then emits RegimesSet { regimes <- [tapa] }
 }
+
+test AnObjectiveNeedsAnActiveOwner {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given DisbandTeam on compliance by ada
+  when SetObjective { owner <- compliance  title <- "On-time delivery"  dueOn <- 2027-06-30  regimes <- []  processes <- [] } by ada
+  then error ObjectiveOwnerDisbanded
+}
+
+test AnOpenObjectiveIsDueAfterItsDay {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given SetObjective { owner <- compliance  title <- "On-time delivery"  dueOn <- 2027-06-30  regimes <- []  processes <- [] } by ada -> objective
+  then no finding objective-due on objective at 2027-06-30
+  then finding objective-due on objective at 2027-07-01
+}
+
+test AnEvaluatedObjectiveIsNotDueAndStays {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given SetObjective { owner <- compliance  title <- "On-time delivery"  dueOn <- 2027-06-30  regimes <- []  processes <- [] } by ada -> objective
+  given AchieveObjective { outcome <- "97.4 % in the second quarter" } on objective by ada at 2027-07-02T09:00
+  then no finding objective-due on objective at 2027-07-03
+}
+
+test AnEvaluatedObjectiveIsFrozen {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given SetObjective { owner <- compliance  title <- "On-time delivery"  dueOn <- 2027-06-30  regimes <- []  processes <- [] } by ada -> objective
+  given MissObjective on objective by ada
+  when ChangeObjective { title <- "On-time delivery"  dueOn <- 2027-12-31  regimes <- []  processes <- [] } on objective by ada
+  then error ObjectiveClosed
+}
+
+test AReviewIsNotHeldAhead {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- henrike  regimes <- [] } by ada -> review
+  when HoldManagementReview { heldOn <- 2026-12-14  attendees <- [] } on review by ada at 2026-12-13T12:00
+  then error HeldInTheFuture
+}
+
+test APlannedReviewIsDueAfterItsDay {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- henrike  regimes <- [] } by ada -> review
+  then no finding management-review-due on review at 2027-03-19
+  then finding management-review-due on review at 2027-03-20
+}
+
+test AHeldReviewIsNotDue {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- henrike  regimes <- [] } by ada -> review
+  given HoldManagementReview { heldOn <- 2027-03-19  attendees <- [henrike]  decisions <- "Objectives for 2027 confirmed." } on review by ada at 2027-03-19T16:00
+  then no finding management-review-due on review at 2027-03-25
+}
+
+test AReviewNeedsAnActiveChair {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given PersonLeaves on henrike by ada
+  when PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- henrike  regimes <- [] } by ada
+  then error ChairLeft
+}
+
+test ACommunicationNeedsAnActiveOwner {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given DisbandTeam on compliance by ada
+  when AddCommunication { owner <- compliance  subject <- "Policy changes"  audience <- "All employees"  timing <- "On every change"  channel <- "Intranet"  regimes <- []  processes <- [] } by ada
+  then error CommunicationOwnerDisbanded
+}

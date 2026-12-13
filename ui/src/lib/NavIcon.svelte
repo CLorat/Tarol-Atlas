@@ -21,6 +21,11 @@
         statement: 'M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 14h7M9 17h4',
         due: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2',
         PoliciesScreen: 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12l2 2 4-4',
+        // a target, a calendar with a check, two speech bubbles
+        ObjectivesScreen:
+            'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2',
+        ManagementReviewsScreen: 'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4M9 15l2 2 4-4',
+        CommunicationScreen: 'M3 5h12v8H8l-3 3v-3H3zM15 9h6v8h-2v3l-3-3h-4v-2',
         RolesScreen: 'M4 6h16v13H4zM9 6V4h6v2M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8 17c.5-1.7 2.1-2.5 4-2.5s3.5.8 4 2.5',
         OrganisationScreen: 'M4 21V5l8-2v18M12 9h8v12M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1',
         SitesScreen:

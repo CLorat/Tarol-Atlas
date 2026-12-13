@@ -17,12 +17,18 @@ export type BusinessAreaId = Id<'BusinessArea'>;
 export type BusinessProcessId = Id<'BusinessProcess'>;
 /** The id of a Clause (a UUID string). */
 export type ClauseId = Id<'Clause'>;
+/** The id of a Communication (a UUID string). */
+export type CommunicationId = Id<'Communication'>;
 /** The id of a InterestedParty (a UUID string). */
 export type InterestedPartyId = Id<'InterestedParty'>;
 /** The id of a Issue (a UUID string). */
 export type IssueId = Id<'Issue'>;
+/** The id of a ManagementReview (a UUID string). */
+export type ManagementReviewId = Id<'ManagementReview'>;
 /** The id of a ManagementRole (a UUID string). */
 export type ManagementRoleId = Id<'ManagementRole'>;
+/** The id of a Objective (a UUID string). */
+export type ObjectiveId = Id<'Objective'>;
 /** The id of a Organisation (a UUID string). */
 export type OrganisationId = Id<'Organisation'>;
 /** The id of a Person (a UUID string). */
@@ -41,6 +47,20 @@ export type SiteId = Id<'Site'>;
 export type TeamId = Id<'Team'>;
 
 const enc = encodeURIComponent;
+
+export interface AchieveObjective {
+  outcome: Description | null;
+}
+
+export interface AddCommunication {
+  owner: IdOfTeam;
+  subject: CommunicationSubject;
+  audience: CommunicationAudience;
+  timing: CommunicationTiming;
+  channel: CommunicationChannel;
+  regimes: IdOfRegime[];
+  processes: IdOfBusinessProcess[];
+}
 
 export interface AddInterestedParty {
   owner: IdOfTeam;
@@ -164,6 +184,8 @@ export interface BusinessProcessesRow {
   ownerName?: string;
 }
 
+export type CancelManagementReview = object;
+
 export interface ChangeBusinessArea {
   head: IdOfPerson | null;
   kind: AreaKind;
@@ -179,6 +201,19 @@ export interface ChangeClause {
   title: ClauseTitle;
   group: ClauseGroup | null;
   description: Description | null;
+}
+
+export interface ChangeCommunication {
+  subject: CommunicationSubject;
+  audience: CommunicationAudience;
+  timing: CommunicationTiming;
+  channel: CommunicationChannel;
+  regimes: IdOfRegime[];
+  processes: IdOfBusinessProcess[];
+}
+
+export interface ChangeCommunicationOwner {
+  owner: IdOfTeam;
 }
 
 export interface ChangeInterestedParty {
@@ -200,6 +235,21 @@ export interface ChangeIssue {
 }
 
 export interface ChangeIssueOwner {
+  owner: IdOfTeam;
+}
+
+export interface ChangeObjective {
+  title: ObjectiveTitle;
+  description: Description | null;
+  measure: ObjectiveMeasure | null;
+  target: ObjectiveTarget | null;
+  plan: RoleText | null;
+  dueOn: string;
+  regimes: IdOfRegime[];
+  processes: IdOfBusinessProcess[];
+}
+
+export interface ChangeObjectiveOwner {
   owner: IdOfTeam;
 }
 
@@ -324,6 +374,41 @@ export type CloseIssue = object;
 
 export type CloseSite = object;
 
+export type CommunicationAudience = string;
+
+export type CommunicationChannel = string;
+
+export interface CommunicationDetails {
+  id: string;
+  owner: IdOfTeam;
+  subject: CommunicationSubject;
+  audience: CommunicationAudience;
+  timing: CommunicationTiming;
+  channel: CommunicationChannel;
+  regimes: IdOfRegime[];
+  processes: IdOfBusinessProcess[];
+  state: CommunicationState;
+}
+
+export type CommunicationState = "Active" | "Retired";
+
+export type CommunicationSubject = string;
+
+export type CommunicationTiming = string;
+
+export interface CommunicationsRow {
+  id: string;
+  subject: string;
+  audience: string;
+  timing: string;
+  owner: string;
+  channel: string;
+  regimes: string[];
+  processes: string[];
+  state: CommunicationState;
+  ownerName?: string;
+}
+
 export type Counterpart = string;
 
 export interface DefineProcess {
@@ -422,7 +507,17 @@ export interface FormTeam {
   members: IdOfPerson[];
 }
 
+export interface HoldManagementReview {
+  heldOn: string;
+  attendees: IdOfPerson[];
+  inputs: Description | null;
+  decisions: Description | null;
+  actions: Description | null;
+}
+
 export type IdOfBusinessArea = BusinessAreaId;
+
+export type IdOfBusinessProcess = BusinessProcessId;
 
 export type IdOfInterestedParty = InterestedPartyId;
 
@@ -503,6 +598,33 @@ export type LoginName = string;
 
 export type MailAddress = string;
 
+export interface ManagementReviewDetails {
+  id: string;
+  title: ReviewTitle;
+  plannedOn: string;
+  chair: IdOfPerson;
+  regimes: IdOfRegime[];
+  heldOn: string | null;
+  attendees: IdOfPerson[];
+  inputs: Description | null;
+  decisions: Description | null;
+  actions: Description | null;
+  state: ManagementReviewState;
+}
+
+export type ManagementReviewState = "Planned" | "Held" | "Cancelled";
+
+export interface ManagementReviewsRow {
+  id: string;
+  title: string;
+  plannedOn: string;
+  heldOn: string | null;
+  chair: string;
+  regimes: string[];
+  state: ManagementReviewState;
+  chairName?: string;
+}
+
 export interface ManagementRoleDetails {
   id: string;
   name: RoleName;
@@ -530,8 +652,47 @@ export interface ManagementRolesRow {
   deputyName?: string;
 }
 
+export interface MissObjective {
+  outcome: Description | null;
+}
+
 export interface MoveProcess {
   area: IdOfBusinessArea;
+}
+
+export interface ObjectiveDetails {
+  id: string;
+  owner: IdOfTeam;
+  title: ObjectiveTitle;
+  description: Description | null;
+  measure: ObjectiveMeasure | null;
+  target: ObjectiveTarget | null;
+  plan: RoleText | null;
+  dueOn: string;
+  regimes: IdOfRegime[];
+  processes: IdOfBusinessProcess[];
+  outcome: Description | null;
+  state: ObjectiveState;
+}
+
+export type ObjectiveMeasure = string;
+
+export type ObjectiveState = "Open" | "Achieved" | "Missed";
+
+export type ObjectiveTarget = string;
+
+export type ObjectiveTitle = string;
+
+export interface ObjectivesRow {
+  id: string;
+  title: string;
+  owner: string;
+  target: string | null;
+  dueOn: string;
+  regimes: string[];
+  processes: string[];
+  state: ObjectiveState;
+  ownerName?: string;
 }
 
 export type OnCallNote = string;
@@ -586,6 +747,13 @@ export type PersonName = string;
 export type PersonState = "Active" | "Left";
 
 export type PhoneNumber = string;
+
+export interface PlanManagementReview {
+  chair: IdOfPerson;
+  title: ReviewTitle;
+  plannedOn: string;
+  regimes: IdOfRegime[];
+}
 
 export interface PoliciesRow {
   id: string;
@@ -731,6 +899,12 @@ export interface ReopenIssue {
   reviewOn: string | null;
 }
 
+export interface ReplanManagementReview {
+  chair: IdOfPerson;
+  plannedOn: string;
+  regimes: IdOfRegime[];
+}
+
 export interface RequirementDetails {
   id: string;
   party: IdOfInterestedParty;
@@ -776,6 +950,8 @@ export interface RequirementsRow {
 
 export type RetireBusinessArea = object;
 
+export type RetireCommunication = object;
+
 export type RetireInterestedParty = object;
 
 export type RetirePolicy = object;
@@ -796,6 +972,8 @@ export interface ReviewPolicy {
   approvedVersion: PolicyVersion;
   approvedOn: string;
 }
+
+export type ReviewTitle = string;
 
 export type RoleName = string;
 
@@ -834,6 +1012,18 @@ export interface ScopesRow {
   excludedSites: ExcludedSite[];
   state: ScopeState;
   ownerName?: string;
+}
+
+export interface SetObjective {
+  owner: IdOfTeam;
+  title: ObjectiveTitle;
+  description: Description | null;
+  measure: ObjectiveMeasure | null;
+  target: ObjectiveTarget | null;
+  plan: RoleText | null;
+  dueOn: string;
+  regimes: IdOfRegime[];
+  processes: IdOfBusinessProcess[];
 }
 
 export interface SetProcessRegimes {
@@ -928,6 +1118,18 @@ export type WithdrawRequirement = object;
 
 export type WithdrawScope = object;
 
+/** The codes AchieveObjective answers with, as the backend declares them (x-tarol-errors). */
+export type AchieveObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.NotFound" | "Objective.ObjectiveClosed" | "ObjectiveState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of AchieveObjective. */
+export type AchieveObjectiveInput = { readonly objective: ObjectiveId } & AchieveObjective;
+
+/** The codes AddCommunication answers with, as the backend declares them (x-tarol-errors). */
+export type AddCommunicationCode = "Auth.Forbidden" | "Communication.CommunicationOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of AddCommunication. */
+export type AddCommunicationInput = AddCommunication;
+
 /** The codes AddInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type AddInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -1012,6 +1214,12 @@ export type BusinessProcessesQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes CancelManagementReview answers with, as the backend declares them (x-tarol-errors). */
+export type CancelManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.NotFound" | "ManagementReview.ReviewClosed" | "ManagementReview.ReviewTitleTaken" | "ManagementReviewState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of CancelManagementReview. */
+export type CancelManagementReviewInput = { readonly managementReview: ManagementReviewId } & CancelManagementReview;
+
 /** The codes ChangeBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Person.NotFound" | "Stream.VersionConflict";
 
@@ -1029,6 +1237,18 @@ export type ChangeClauseCode = "Auth.Forbidden" | "Clause.ClauseWithdrawn" | "Cl
 
 /** The input of ChangeClause. */
 export type ChangeClauseInput = { readonly clause: ClauseId } & ChangeClause;
+
+/** The codes ChangeCommunication answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeCommunicationCode = "Auth.Forbidden" | "Communication.CommunicationRetired" | "Communication.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeCommunication. */
+export type ChangeCommunicationInput = { readonly communication: CommunicationId } & ChangeCommunication;
+
+/** The codes ChangeCommunicationOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeCommunicationOwnerCode = "Auth.Forbidden" | "Communication.CommunicationOwnerDisbanded" | "Communication.CommunicationRetired" | "Communication.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeCommunicationOwner. */
+export type ChangeCommunicationOwnerInput = { readonly communication: CommunicationId } & ChangeCommunicationOwner;
 
 /** The codes ChangeInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "Stream.VersionConflict";
@@ -1053,6 +1273,18 @@ export type ChangeIssueOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 
 /** The input of ChangeIssueOwner. */
 export type ChangeIssueOwnerInput = { readonly issue: IssueId } & ChangeIssueOwner;
+
+/** The codes ChangeObjective answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.NotFound" | "Objective.ObjectiveClosed" | "Stream.VersionConflict";
+
+/** The input of ChangeObjective. */
+export type ChangeObjectiveInput = { readonly objective: ObjectiveId } & ChangeObjective;
+
+/** The codes ChangeObjectiveOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeObjectiveOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.NotFound" | "Objective.ObjectiveClosed" | "Objective.ObjectiveOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeObjectiveOwner. */
+export type ChangeObjectiveOwnerInput = { readonly objective: ObjectiveId } & ChangeObjectiveOwner;
 
 /** The codes ChangePerson answers with, as the backend declares them (x-tarol-errors). */
 export type ChangePersonCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Person.NotFound" | "Person.PersonLeft" | "Stream.VersionConflict";
@@ -1174,6 +1406,32 @@ export type CloseSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Ide
 /** The input of CloseSite. */
 export type CloseSiteInput = { readonly site: SiteId } & CloseSite;
 
+/** The codes CommunicationDetails answers with, as the backend declares them (x-tarol-errors). */
+export type CommunicationDetailsCode = "Auth.Forbidden" | "Communication.NotFound";
+
+/** The codes Communications answers with, as the backend declares them (x-tarol-errors). */
+export type CommunicationsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Communications. */
+export type CommunicationsQuery = {
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** A value (repeat the key for more) in the row's regimes; absent: any */
+  readonly regimes?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's processes; absent: any */
+  readonly processes?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes DefineProcess answers with, as the backend declares them (x-tarol-errors). */
 export type DefineProcessCode = "Auth.Forbidden" | "BusinessArea.NotFound" | "BusinessProcess.AreaNotActive" | "BusinessProcess.ProcessOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -1240,6 +1498,12 @@ export type FormTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idem
 /** The input of FormTeam. */
 export type FormTeamInput = FormTeam;
 
+/** The codes HoldManagementReview answers with, as the backend declares them (x-tarol-errors). */
+export type HoldManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.HeldInTheFuture" | "ManagementReview.NotFound" | "ManagementReview.ReviewClosed" | "ManagementReview.ReviewTitleTaken" | "ManagementReviewState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of HoldManagementReview. */
+export type HoldManagementReviewInput = { readonly managementReview: ManagementReviewId } & HoldManagementReview;
+
 /** The codes InterestedParties answers with, as the backend declares them (x-tarol-errors). */
 export type InterestedPartiesCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -1292,6 +1556,30 @@ export type IssuesQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes ManagementReviewDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ManagementReviewDetailsCode = "Auth.Forbidden" | "ManagementReview.NotFound";
+
+/** The codes ManagementReviews answers with, as the backend declares them (x-tarol-errors). */
+export type ManagementReviewsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of ManagementReviews. */
+export type ManagementReviewsQuery = {
+  /** Equal to the row's chair; absent: any */
+  readonly chair?: string | undefined;
+  /** A value (repeat the key for more) in the row's regimes; absent: any */
+  readonly regimes?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Planned" | "Held" | "Cancelled" | undefined;
+  /** The order (default Title); the id breaks ties */
+  readonly sort?: "Title" | "PlannedOn" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes ManagementRoleDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ManagementRoleDetailsCode = "Auth.Forbidden" | "ManagementRole.NotFound";
 
@@ -1318,11 +1606,43 @@ export type ManagementRolesQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes MissObjective answers with, as the backend declares them (x-tarol-errors). */
+export type MissObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.NotFound" | "Objective.ObjectiveClosed" | "ObjectiveState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of MissObjective. */
+export type MissObjectiveInput = { readonly objective: ObjectiveId } & MissObjective;
+
 /** The codes MoveProcess answers with, as the backend declares them (x-tarol-errors). */
 export type MoveProcessCode = "Auth.Forbidden" | "BusinessArea.NotFound" | "BusinessProcess.AreaNotActive" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of MoveProcess. */
 export type MoveProcessInput = { readonly businessProcess: BusinessProcessId } & MoveProcess;
+
+/** The codes ObjectiveDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ObjectiveDetailsCode = "Auth.Forbidden" | "Objective.NotFound";
+
+/** The codes Objectives answers with, as the backend declares them (x-tarol-errors). */
+export type ObjectivesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Objectives. */
+export type ObjectivesQuery = {
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** A value (repeat the key for more) in the row's regimes; absent: any */
+  readonly regimes?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's processes; absent: any */
+  readonly processes?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Open" | "Achieved" | "Missed" | undefined;
+  /** The order (default Title); the id breaks ties */
+  readonly sort?: "Title" | "DueOn" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes OpenSite answers with, as the backend declares them (x-tarol-errors). */
 export type OpenSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.OwnerDisbanded" | "Site.SiteNameTaken" | "Stream.VersionConflict" | "Team.NotFound";
@@ -1358,6 +1678,12 @@ export type PersonLeavesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 
 /** The input of PersonLeaves. */
 export type PersonLeavesInput = { readonly person: PersonId } & PersonLeaves;
+
+/** The codes PlanManagementReview answers with, as the backend declares them (x-tarol-errors). */
+export type PlanManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.ChairLeft" | "ManagementReview.ReviewTitleTaken" | "Person.NotFound" | "Stream.VersionConflict";
+
+/** The input of PlanManagementReview. */
+export type PlanManagementReviewInput = PlanManagementReview;
 
 /** The codes Policies answers with, as the backend declares them (x-tarol-errors). */
 export type PoliciesCode = "Auth.Forbidden" | "Projection.Building";
@@ -1487,6 +1813,12 @@ export type ReopenIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 /** The input of ReopenIssue. */
 export type ReopenIssueInput = { readonly issue: IssueId } & ReopenIssue;
 
+/** The codes ReplanManagementReview answers with, as the backend declares them (x-tarol-errors). */
+export type ReplanManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.ChairLeft" | "ManagementReview.NotFound" | "ManagementReview.ReviewClosed" | "ManagementReview.ReviewTitleTaken" | "Person.NotFound" | "Stream.VersionConflict";
+
+/** The input of ReplanManagementReview. */
+export type ReplanManagementReviewInput = { readonly managementReview: ManagementReviewId } & ReplanManagementReview;
+
 /** The codes RequirementDetails answers with, as the backend declares them (x-tarol-errors). */
 export type RequirementDetailsCode = "Auth.Forbidden" | "Requirement.NotFound";
 
@@ -1528,6 +1860,12 @@ export type RetireBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTa
 
 /** The input of RetireBusinessArea. */
 export type RetireBusinessAreaInput = { readonly businessArea: BusinessAreaId } & RetireBusinessArea;
+
+/** The codes RetireCommunication answers with, as the backend declares them (x-tarol-errors). */
+export type RetireCommunicationCode = "Auth.Forbidden" | "Communication.CommunicationRetired" | "Communication.NotFound" | "CommunicationState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireCommunication. */
+export type RetireCommunicationInput = { readonly communication: CommunicationId } & RetireCommunication;
 
 /** The codes RetireInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type RetireInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.HasActiveRequirements" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "InterestedPartyState.NotAllowed" | "Projection.Building" | "Stream.VersionConflict";
@@ -1596,6 +1934,12 @@ export type ScopesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
 };
+
+/** The codes SetObjective answers with, as the backend declares them (x-tarol-errors). */
+export type SetObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.ObjectiveOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of SetObjective. */
+export type SetObjectiveInput = SetObjective;
 
 /** The codes SetProcessRegimes answers with, as the backend declares them (x-tarol-errors). */
 export type SetProcessRegimesCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -1685,11 +2029,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly "policy-review-due"[] | undefined;
+  readonly code?: readonly ("management-review-due" | "objective-due" | "policy-review-due")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly "Policy"[] | undefined;
+  readonly aggregate?: readonly ("ManagementReview" | "Objective" | "Policy")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -1703,11 +2047,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "policy-review-due";
+  code: "management-review-due" | "objective-due" | "policy-review-due";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Policy";
+  aggregate: "ManagementReview" | "Objective" | "Policy";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -1794,11 +2138,14 @@ export const shapes = {
     BusinessAreaState: ["Active", "Retired"],
     BusinessProcessState: ["Active", "Retired"],
     ClauseState: ["InForce", "Withdrawn"],
+    CommunicationState: ["Active", "Retired"],
     InterestedPartyState: ["Active", "Retired"],
     InterfaceKind: ["Interface", "Dependency"],
     IssueKind: ["Internal", "External"],
     IssueState: ["Open", "Closed"],
+    ManagementReviewState: ["Planned", "Held", "Cancelled"],
     ManagementRoleState: ["Active", "Retired"],
+    ObjectiveState: ["Open", "Achieved", "Missed"],
     PartyKind: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
     PersonState: ["Active", "Left"],
     PolicyState: ["Draft", "InForce", "Retired"],
@@ -1812,6 +2159,57 @@ export const shapes = {
     TeamState: ["Active", "Disbanded"],
   },
   changes: {
+    achieveObjective: {
+      kind: "change",
+      params: {
+        objective: {
+          type: "id",
+          id: "Objective",
+        },
+      },
+      fields: {
+        outcome: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addCommunication: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        subject: {
+          type: "text",
+        },
+        audience: {
+          type: "text",
+        },
+        timing: {
+          type: "text",
+        },
+        channel: {
+          type: "text",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+        processes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessProcess",
+          },
+        },
+      },
+    },
     addInterestedParty: {
       kind: "creation",
       params: {},
@@ -1922,6 +2320,16 @@ export const shapes = {
         },
       },
     },
+    cancelManagementReview: {
+      kind: "change",
+      params: {
+        managementReview: {
+          type: "id",
+          id: "ManagementReview",
+        },
+      },
+      fields: {},
+    },
     changeBusinessArea: {
       kind: "change",
       params: {
@@ -1983,6 +2391,58 @@ export const shapes = {
         description: {
           type: "text",
           nullable: true,
+        },
+      },
+    },
+    changeCommunication: {
+      kind: "change",
+      params: {
+        communication: {
+          type: "id",
+          id: "Communication",
+        },
+      },
+      fields: {
+        subject: {
+          type: "text",
+        },
+        audience: {
+          type: "text",
+        },
+        timing: {
+          type: "text",
+        },
+        channel: {
+          type: "text",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+        processes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessProcess",
+          },
+        },
+      },
+    },
+    changeCommunicationOwner: {
+      kind: "change",
+      params: {
+        communication: {
+          type: "id",
+          id: "Communication",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
         },
       },
     },
@@ -2066,6 +2526,68 @@ export const shapes = {
         issue: {
           type: "id",
           id: "Issue",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeObjective: {
+      kind: "change",
+      params: {
+        objective: {
+          type: "id",
+          id: "Objective",
+        },
+      },
+      fields: {
+        title: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        measure: {
+          type: "text",
+          nullable: true,
+        },
+        target: {
+          type: "text",
+          nullable: true,
+        },
+        plan: {
+          type: "text",
+          nullable: true,
+        },
+        dueOn: {
+          type: "date",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+        processes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessProcess",
+          },
+        },
+      },
+    },
+    changeObjectiveOwner: {
+      kind: "change",
+      params: {
+        objective: {
+          type: "id",
+          id: "Objective",
         },
       },
       fields: {
@@ -2731,6 +3253,54 @@ export const shapes = {
         },
       },
     },
+    holdManagementReview: {
+      kind: "change",
+      params: {
+        managementReview: {
+          type: "id",
+          id: "ManagementReview",
+        },
+      },
+      fields: {
+        heldOn: {
+          type: "date",
+        },
+        attendees: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Person",
+          },
+        },
+        inputs: {
+          type: "text",
+          nullable: true,
+        },
+        decisions: {
+          type: "text",
+          nullable: true,
+        },
+        actions: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    missObjective: {
+      kind: "change",
+      params: {
+        objective: {
+          type: "id",
+          id: "Objective",
+        },
+      },
+      fields: {
+        outcome: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     moveProcess: {
       kind: "change",
       params: {
@@ -2780,6 +3350,29 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    planManagementReview: {
+      kind: "creation",
+      params: {},
+      fields: {
+        chair: {
+          type: "id",
+          id: "Person",
+        },
+        title: {
+          type: "text",
+        },
+        plannedOn: {
+          type: "date",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+      },
     },
     raiseIssue: {
       kind: "creation",
@@ -3042,12 +3635,47 @@ export const shapes = {
         },
       },
     },
+    replanManagementReview: {
+      kind: "change",
+      params: {
+        managementReview: {
+          type: "id",
+          id: "ManagementReview",
+        },
+      },
+      fields: {
+        chair: {
+          type: "id",
+          id: "Person",
+        },
+        plannedOn: {
+          type: "date",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+      },
+    },
     retireBusinessArea: {
       kind: "change",
       params: {
         businessArea: {
           type: "id",
           id: "BusinessArea",
+        },
+      },
+      fields: {},
+    },
+    retireCommunication: {
+      kind: "change",
+      params: {
+        communication: {
+          type: "id",
+          id: "Communication",
         },
       },
       fields: {},
@@ -3131,6 +3759,52 @@ export const shapes = {
         },
         approvedOn: {
           type: "date",
+        },
+      },
+    },
+    setObjective: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        title: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        measure: {
+          type: "text",
+          nullable: true,
+        },
+        target: {
+          type: "text",
+          nullable: true,
+        },
+        plan: {
+          type: "text",
+          nullable: true,
+        },
+        dueOn: {
+          type: "date",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+        processes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessProcess",
+          },
         },
       },
     },
@@ -3591,6 +4265,124 @@ export const shapes = {
       },
       sort: ["Code"],
     },
+    communicationDetails: {
+      kind: "view",
+      params: {
+        communication: {
+          type: "id",
+          id: "Communication",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        subject: {
+          type: "text",
+        },
+        audience: {
+          type: "text",
+        },
+        timing: {
+          type: "text",
+        },
+        channel: {
+          type: "text",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+        processes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessProcess",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "CommunicationState",
+        },
+      },
+    },
+    communications: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        audience: {
+          type: "text",
+        },
+        timing: {
+          type: "text",
+        },
+        owner: {
+          type: "uuid",
+        },
+        channel: {
+          type: "text",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        processes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "CommunicationState",
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        processes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Subject"],
+    },
     interestedParties: {
       kind: "list",
       params: {},
@@ -3801,6 +4593,119 @@ export const shapes = {
       },
       sort: ["Title"],
     },
+    managementReviewDetails: {
+      kind: "view",
+      params: {
+        managementReview: {
+          type: "id",
+          id: "ManagementReview",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        title: {
+          type: "text",
+        },
+        plannedOn: {
+          type: "date",
+        },
+        chair: {
+          type: "id",
+          id: "Person",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+        heldOn: {
+          type: "date",
+          nullable: true,
+        },
+        attendees: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Person",
+          },
+        },
+        inputs: {
+          type: "text",
+          nullable: true,
+        },
+        decisions: {
+          type: "text",
+          nullable: true,
+        },
+        actions: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ManagementReviewState",
+        },
+      },
+    },
+    managementReviews: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        title: {
+          type: "text",
+        },
+        plannedOn: {
+          type: "date",
+        },
+        heldOn: {
+          type: "date",
+          nullable: true,
+        },
+        chair: {
+          type: "uuid",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ManagementReviewState",
+        },
+        chairName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        chair: {
+          type: "uuid",
+          optional: true,
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Planned", "Held", "Cancelled"],
+          optional: true,
+        },
+      },
+      sort: ["Title", "PlannedOn"],
+    },
     managementRoleDetails: {
       kind: "view",
       params: {
@@ -3919,6 +4824,136 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+    },
+    objectiveDetails: {
+      kind: "view",
+      params: {
+        objective: {
+          type: "id",
+          id: "Objective",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        title: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        measure: {
+          type: "text",
+          nullable: true,
+        },
+        target: {
+          type: "text",
+          nullable: true,
+        },
+        plan: {
+          type: "text",
+          nullable: true,
+        },
+        dueOn: {
+          type: "date",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+        processes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessProcess",
+          },
+        },
+        outcome: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ObjectiveState",
+        },
+      },
+    },
+    objectives: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        title: {
+          type: "text",
+        },
+        owner: {
+          type: "uuid",
+        },
+        target: {
+          type: "text",
+          nullable: true,
+        },
+        dueOn: {
+          type: "date",
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        processes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ObjectiveState",
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        processes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Open", "Achieved", "Missed"],
+          optional: true,
+        },
+      },
+      sort: ["Title", "DueOn"],
     },
     organisationDetails: {
       kind: "view",
@@ -4826,7 +5861,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["policy-review-due"],
+          values: ["management-review-due", "objective-due", "policy-review-due"],
         },
         severity: {
           type: "enum",
@@ -4834,7 +5869,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Policy"],
+          values: ["ManagementReview", "Objective", "Policy"],
         },
         id: {
           type: "uuid",
@@ -4848,7 +5883,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["policy-review-due"],
+            values: ["management-review-due", "objective-due", "policy-review-due"],
           },
           optional: true,
         },
@@ -4864,7 +5899,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Policy"],
+            values: ["ManagementReview", "Objective", "Policy"],
           },
           optional: true,
         },
@@ -5010,6 +6045,10 @@ export const shapes = {
 
 /** Request builders: pass them to the runes (`list(() => requests.x(...))`, `changeForm(requests.y, …)`) or to the client. */
 export const requests = {
+  /** POST /api/objectives/{objective}/achieve-objective */
+  achieveObjective: ({ objective, ...body }: AchieveObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/achieve-objective`, body }),
+  /** POST /api/communications */
+  addCommunication: (body: AddCommunicationInput): ChangeRequest<Created<CommunicationId>> => ({ method: 'POST', path: `/api/communications`, body }),
   /** POST /api/interested-parties */
   addInterestedParty: (body: AddInterestedPartyInput): ChangeRequest<Created<InterestedPartyId>> => ({ method: 'POST', path: `/api/interested-parties`, body }),
   /** POST /api/persons */
@@ -5028,12 +6067,18 @@ export const requests = {
   businessProcessDetails: ({ businessProcess }: { readonly businessProcess: BusinessProcessId }): ReadRequest => ({ path: `/api/business-processes/${enc(businessProcess)}`, subject: businessProcess, stream: "BusinessProcess" }),
   /** GET /api/business-processes */
   businessProcesses: (query: BusinessProcessesQuery = {}): ReadRequest => ({ path: `/api/business-processes`, query }),
+  /** POST /api/management-reviews/{managementReview}/cancel-management-review */
+  cancelManagementReview: ({ managementReview, ...body }: CancelManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/cancel-management-review`, body }),
   /** POST /api/business-areas/{businessArea}/change-business-area */
   changeBusinessArea: ({ businessArea, ...body }: ChangeBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/change-business-area`, body }),
   /** POST /api/business-areas/{businessArea}/change-business-area-owner */
   changeBusinessAreaOwner: ({ businessArea, ...body }: ChangeBusinessAreaOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/change-business-area-owner`, body }),
   /** POST /api/clauses/{clause}/change-clause */
   changeClause: ({ clause, ...body }: ChangeClauseInput): ChangeRequest => ({ method: 'POST', path: `/api/clauses/${enc(clause)}/change-clause`, body }),
+  /** POST /api/communications/{communication}/change-communication */
+  changeCommunication: ({ communication, ...body }: ChangeCommunicationInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/change-communication`, body }),
+  /** POST /api/communications/{communication}/change-communication-owner */
+  changeCommunicationOwner: ({ communication, ...body }: ChangeCommunicationOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/change-communication-owner`, body }),
   /** POST /api/interested-parties/{interestedParty}/change-interested-party */
   changeInterestedParty: ({ interestedParty, ...body }: ChangeInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/change-interested-party`, body }),
   /** POST /api/interested-parties/{interestedParty}/change-interested-party-owner */
@@ -5042,6 +6087,10 @@ export const requests = {
   changeIssue: ({ issue, ...body }: ChangeIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/change-issue`, body }),
   /** POST /api/issues/{issue}/change-issue-owner */
   changeIssueOwner: ({ issue, ...body }: ChangeIssueOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/change-issue-owner`, body }),
+  /** POST /api/objectives/{objective}/change-objective */
+  changeObjective: ({ objective, ...body }: ChangeObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/change-objective`, body }),
+  /** POST /api/objectives/{objective}/change-objective-owner */
+  changeObjectiveOwner: ({ objective, ...body }: ChangeObjectiveOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/change-objective-owner`, body }),
   /** POST /api/persons/{person}/change-person */
   changePerson: ({ person, ...body }: ChangePersonInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/change-person`, body }),
   /** POST /api/policies/{policy}/change-policy */
@@ -5078,6 +6127,10 @@ export const requests = {
   closeIssue: ({ issue, ...body }: CloseIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/close-issue`, body }),
   /** POST /api/sites/{site}/close-site */
   closeSite: ({ site, ...body }: CloseSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/close-site`, body }),
+  /** GET /api/communications/{communication} */
+  communicationDetails: ({ communication }: { readonly communication: CommunicationId }): ReadRequest => ({ path: `/api/communications/${enc(communication)}`, subject: communication, stream: "Communication" }),
+  /** GET /api/communications */
+  communications: (query: CommunicationsQuery = {}): ReadRequest => ({ path: `/api/communications`, query }),
   /** POST /api/business-processes */
   defineProcess: (body: DefineProcessInput): ChangeRequest<Created<BusinessProcessId>> => ({ method: 'POST', path: `/api/business-processes`, body }),
   /** PUT /api/organisation */
@@ -5100,6 +6153,8 @@ export const requests = {
   fillRole: ({ managementRole, ...body }: FillRoleInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/fill-role`, body }),
   /** POST /api/teams */
   formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
+  /** POST /api/management-reviews/{managementReview}/hold-management-review */
+  holdManagementReview: ({ managementReview, ...body }: HoldManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/hold-management-review`, body }),
   /** GET /api/interested-parties */
   interestedParties: (query: InterestedPartiesQuery = {}): ReadRequest => ({ path: `/api/interested-parties`, query }),
   /** GET /api/interested-parties/{interestedParty} */
@@ -5108,12 +6163,22 @@ export const requests = {
   issueDetails: ({ issue }: { readonly issue: IssueId }): ReadRequest => ({ path: `/api/issues/${enc(issue)}`, subject: issue, stream: "Issue" }),
   /** GET /api/issues */
   issues: (query: IssuesQuery = {}): ReadRequest => ({ path: `/api/issues`, query }),
+  /** GET /api/management-reviews/{managementReview} */
+  managementReviewDetails: ({ managementReview }: { readonly managementReview: ManagementReviewId }): ReadRequest => ({ path: `/api/management-reviews/${enc(managementReview)}`, subject: managementReview, stream: "ManagementReview" }),
+  /** GET /api/management-reviews */
+  managementReviews: (query: ManagementReviewsQuery = {}): ReadRequest => ({ path: `/api/management-reviews`, query }),
   /** GET /api/management-roles/{managementRole} */
   managementRoleDetails: ({ managementRole }: { readonly managementRole: ManagementRoleId }): ReadRequest => ({ path: `/api/management-roles/${enc(managementRole)}`, subject: managementRole, stream: "ManagementRole" }),
   /** GET /api/management-roles */
   managementRoles: (query: ManagementRolesQuery = {}): ReadRequest => ({ path: `/api/management-roles`, query }),
+  /** POST /api/objectives/{objective}/miss-objective */
+  missObjective: ({ objective, ...body }: MissObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/miss-objective`, body }),
   /** POST /api/business-processes/{businessProcess}/move-process */
   moveProcess: ({ businessProcess, ...body }: MoveProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/move-process`, body }),
+  /** GET /api/objectives/{objective} */
+  objectiveDetails: ({ objective }: { readonly objective: ObjectiveId }): ReadRequest => ({ path: `/api/objectives/${enc(objective)}`, subject: objective, stream: "Objective" }),
+  /** GET /api/objectives */
+  objectives: (query: ObjectivesQuery = {}): ReadRequest => ({ path: `/api/objectives`, query }),
   /** POST /api/sites */
   openSite: (body: OpenSiteInput): ChangeRequest<Created<SiteId>> => ({ method: 'POST', path: `/api/sites`, body }),
   /** GET /api/organisation */
@@ -5124,6 +6189,8 @@ export const requests = {
   personDetails: ({ person }: { readonly person: PersonId }): ReadRequest => ({ path: `/api/persons/${enc(person)}`, subject: person, stream: "Person" }),
   /** POST /api/persons/{person}/person-leaves */
   personLeaves: ({ person, ...body }: PersonLeavesInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/person-leaves`, body }),
+  /** POST /api/management-reviews */
+  planManagementReview: (body: PlanManagementReviewInput): ChangeRequest<Created<ManagementReviewId>> => ({ method: 'POST', path: `/api/management-reviews`, body }),
   /** GET /api/policies */
   policies: (query: PoliciesQuery = {}): ReadRequest => ({ path: `/api/policies`, query }),
   /** GET /api/policies/{policy} */
@@ -5158,12 +6225,16 @@ export const requests = {
   renameTeam: ({ team, ...body }: RenameTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/rename-team`, body }),
   /** POST /api/issues/{issue}/reopen-issue */
   reopenIssue: ({ issue, ...body }: ReopenIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/reopen-issue`, body }),
+  /** POST /api/management-reviews/{managementReview}/replan-management-review */
+  replanManagementReview: ({ managementReview, ...body }: ReplanManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/replan-management-review`, body }),
   /** GET /api/requirements/{requirement} */
   requirementDetails: ({ requirement }: { readonly requirement: RequirementId }): ReadRequest => ({ path: `/api/requirements/${enc(requirement)}`, subject: requirement, stream: "Requirement" }),
   /** GET /api/requirements */
   requirements: (query: RequirementsQuery = {}): ReadRequest => ({ path: `/api/requirements`, query }),
   /** POST /api/business-areas/{businessArea}/retire-business-area */
   retireBusinessArea: ({ businessArea, ...body }: RetireBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/retire-business-area`, body }),
+  /** POST /api/communications/{communication}/retire-communication */
+  retireCommunication: ({ communication, ...body }: RetireCommunicationInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/retire-communication`, body }),
   /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
   retireInterestedParty: ({ interestedParty, ...body }: RetireInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/retire-interested-party`, body }),
   /** POST /api/policies/{policy}/retire-policy */
@@ -5182,6 +6253,8 @@ export const requests = {
   scopeDetails: ({ scope }: { readonly scope: ScopeId }): ReadRequest => ({ path: `/api/scopes/${enc(scope)}`, subject: scope, stream: "Scope" }),
   /** GET /api/scopes */
   scopes: (query: ScopesQuery = {}): ReadRequest => ({ path: `/api/scopes`, query }),
+  /** POST /api/objectives */
+  setObjective: (body: SetObjectiveInput): ChangeRequest<Created<ObjectiveId>> => ({ method: 'POST', path: `/api/objectives`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-regimes */
   setProcessRegimes: ({ businessProcess, ...body }: SetProcessRegimesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-regimes`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-sites */
@@ -5218,6 +6291,18 @@ export const requests = {
 
 /** Validation rules per change and field path (`lines[].quantity`), with the backend's codes: `changeForm(…, { rules })`. */
 export const rules = {
+  achieveObjective: {
+    "outcome": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addCommunication: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "audience": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "timing": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "channel": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "regimes": [{"rule":"Required","code":"Required"}],
+    "processes": [{"rule":"Required","code":"Required"}],
+  },
   addInterestedParty: {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
@@ -5260,6 +6345,17 @@ export const rules = {
     "group": [{"rule":"Length","code":"Length","min":1,"max":30}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  changeCommunication: {
+    "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "audience": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "timing": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "channel": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "regimes": [{"rule":"Required","code":"Required"}],
+    "processes": [{"rule":"Required","code":"Required"}],
+  },
+  changeCommunicationOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
   changeInterestedParty: {
     "kind": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -5276,6 +6372,19 @@ export const rules = {
     "sites": [{"rule":"Required","code":"Required"}],
   },
   changeIssueOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeObjective: {
+    "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "measure": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "target": [{"rule":"Length","code":"Length","min":1,"max":200}],
+    "plan": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "dueOn": [{"rule":"Required","code":"Required"}],
+    "regimes": [{"rule":"Required","code":"Required"}],
+    "processes": [{"rule":"Required","code":"Required"}],
+  },
+  changeObjectiveOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changePerson: {
@@ -5411,6 +6520,16 @@ export const rules = {
     "onCallSchedule": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
     "members": [{"rule":"Required","code":"Required"}],
   },
+  holdManagementReview: {
+    "heldOn": [{"rule":"Required","code":"Required"}],
+    "attendees": [{"rule":"Required","code":"Required"}],
+    "inputs": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "decisions": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "actions": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  missObjective: {
+    "outcome": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   moveProcess: {
     "area": [{"rule":"Required","code":"Required"}],
   },
@@ -5420,6 +6539,12 @@ export const rules = {
     "kind": [{"rule":"Required","code":"Required"}],
     "address": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  planManagementReview: {
+    "chair": [{"rule":"Required","code":"Required"}],
+    "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "plannedOn": [{"rule":"Required","code":"Required"}],
+    "regimes": [{"rule":"Required","code":"Required"}],
   },
   raiseIssue: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -5475,9 +6600,25 @@ export const rules = {
   renameTeam: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  replanManagementReview: {
+    "chair": [{"rule":"Required","code":"Required"}],
+    "plannedOn": [{"rule":"Required","code":"Required"}],
+    "regimes": [{"rule":"Required","code":"Required"}],
+  },
   reviewPolicy: {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
+  },
+  setObjective: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "measure": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "target": [{"rule":"Length","code":"Length","min":1,"max":200}],
+    "plan": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "dueOn": [{"rule":"Required","code":"Required"}],
+    "regimes": [{"rule":"Required","code":"Required"}],
+    "processes": [{"rule":"Required","code":"Required"}],
   },
   setProcessRegimes: {
     "regimes": [{"rule":"Required","code":"Required"}],
@@ -5506,6 +6647,8 @@ export const limits = {
 
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
 export const errors = {
+  achieveObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
+  addCommunication: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addPerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -5515,13 +6658,18 @@ export const errors = {
   businessAreas: ["Auth.Forbidden", "Projection.Building"],
   businessProcessDetails: ["Auth.Forbidden", "BusinessProcess.NotFound"],
   businessProcesses: ["Auth.Forbidden", "Projection.Building"],
+  cancelManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
   changeBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict"],
   changeBusinessAreaOwner: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeCommunication: ["Auth.Forbidden", "Communication.CommunicationRetired", "Communication.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeCommunicationOwner: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Communication.CommunicationRetired", "Communication.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   changeInterestedPartyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "InterestedParty.PartyRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "Stream.VersionConflict"],
   changeIssueOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.IssueOwnerDisbanded", "Issue.NotFound", "Stream.VersionConflict", "Team.NotFound"],
+  changeObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Stream.VersionConflict"],
+  changeObjectiveOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   changePerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Person.PersonLeft", "Stream.VersionConflict"],
   changePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Policy.ApproverLeft", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   changePolicyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyOwnerDisbanded", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
@@ -5540,6 +6688,8 @@ export const errors = {
   clauses: ["Auth.Forbidden", "Projection.Building"],
   closeIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "IssueState.NotAllowed", "Stream.VersionConflict"],
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "SiteState.NotAllowed", "Stream.VersionConflict"],
+  communicationDetails: ["Auth.Forbidden", "Communication.NotFound"],
+  communications: ["Auth.Forbidden", "Projection.Building"],
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
   describeProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -5551,18 +6701,25 @@ export const errors = {
   excludeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   fillRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.DeputyIsHolder", "ManagementRole.NotFound", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "Stream.VersionConflict"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict", "Team.NameTaken"],
+  holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
   interestedParties: ["Auth.Forbidden", "Projection.Building"],
   interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
   issueDetails: ["Auth.Forbidden", "Issue.NotFound"],
   issues: ["Auth.Forbidden", "Projection.Building"],
+  managementReviewDetails: ["Auth.Forbidden", "ManagementReview.NotFound"],
+  managementReviews: ["Auth.Forbidden", "Projection.Building"],
   managementRoleDetails: ["Auth.Forbidden", "ManagementRole.NotFound"],
   managementRoles: ["Auth.Forbidden", "Projection.Building"],
+  missObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
   moveProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  objectiveDetails: ["Auth.Forbidden", "Objective.NotFound"],
+  objectives: ["Auth.Forbidden", "Projection.Building"],
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.OwnerDisbanded", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
   organisationDetails: ["Auth.Forbidden", "Organisation.NotFound", "Tenant.Required"],
   people: ["Auth.Forbidden", "Projection.Building"],
   personDetails: ["Auth.Forbidden", "Person.NotFound"],
   personLeaves: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Person.PersonLeft", "PersonState.NotAllowed", "Stream.VersionConflict"],
+  planManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairLeft", "ManagementReview.ReviewTitleTaken", "Person.NotFound", "Stream.VersionConflict"],
   policies: ["Auth.Forbidden", "Projection.Building"],
   policyDetails: ["Auth.Forbidden", "Policy.NotFound"],
   raiseIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
@@ -5580,9 +6737,11 @@ export const errors = {
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   renameTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   reopenIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.NotFound", "IssueState.NotAllowed", "Stream.VersionConflict"],
+  replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairLeft", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "Person.NotFound", "Stream.VersionConflict"],
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
   requirements: ["Auth.Forbidden", "Projection.Building"],
   retireBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.HasActiveProcesses", "BusinessArea.NotFound", "BusinessAreaState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
+  retireCommunication: ["Auth.Forbidden", "Communication.CommunicationRetired", "Communication.NotFound", "CommunicationState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retirePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   retireProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -5592,6 +6751,7 @@ export const errors = {
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
+  setObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setProcessRegimes: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
@@ -5614,6 +6774,12 @@ export const errors = {
 export function tarol(client: TarolClient) {
   return {
     changes: {
+      /** POST /api/objectives/{objective}/achieve-objective */
+      achieveObjective: (input: AchieveObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, AchieveObjectiveCode>> =>
+        client.change(requests.achieveObjective(input), options) as Promise<Result<undefined, AchieveObjectiveCode>>,
+      /** POST /api/communications */
+      addCommunication: (input: AddCommunicationInput, options?: ChangeOptions): Promise<Result<Created<CommunicationId>, AddCommunicationCode>> =>
+        client.change<Created<CommunicationId>>(requests.addCommunication(input), options) as Promise<Result<Created<CommunicationId>, AddCommunicationCode>>,
       /** POST /api/interested-parties */
       addInterestedParty: (input: AddInterestedPartyInput, options?: ChangeOptions): Promise<Result<Created<InterestedPartyId>, AddInterestedPartyCode>> =>
         client.change<Created<InterestedPartyId>>(requests.addInterestedParty(input), options) as Promise<Result<Created<InterestedPartyId>, AddInterestedPartyCode>>,
@@ -5629,6 +6795,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/policies/{policy}/approve-policy */
       approvePolicy: (input: ApprovePolicyInput, options?: ChangeOptions): Promise<Result<undefined, ApprovePolicyCode>> =>
         client.change(requests.approvePolicy(input), options) as Promise<Result<undefined, ApprovePolicyCode>>,
+      /** POST /api/management-reviews/{managementReview}/cancel-management-review */
+      cancelManagementReview: (input: CancelManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, CancelManagementReviewCode>> =>
+        client.change(requests.cancelManagementReview(input), options) as Promise<Result<undefined, CancelManagementReviewCode>>,
       /** POST /api/business-areas/{businessArea}/change-business-area */
       changeBusinessArea: (input: ChangeBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, ChangeBusinessAreaCode>> =>
         client.change(requests.changeBusinessArea(input), options) as Promise<Result<undefined, ChangeBusinessAreaCode>>,
@@ -5638,6 +6807,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/clauses/{clause}/change-clause */
       changeClause: (input: ChangeClauseInput, options?: ChangeOptions): Promise<Result<undefined, ChangeClauseCode>> =>
         client.change(requests.changeClause(input), options) as Promise<Result<undefined, ChangeClauseCode>>,
+      /** POST /api/communications/{communication}/change-communication */
+      changeCommunication: (input: ChangeCommunicationInput, options?: ChangeOptions): Promise<Result<undefined, ChangeCommunicationCode>> =>
+        client.change(requests.changeCommunication(input), options) as Promise<Result<undefined, ChangeCommunicationCode>>,
+      /** POST /api/communications/{communication}/change-communication-owner */
+      changeCommunicationOwner: (input: ChangeCommunicationOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeCommunicationOwnerCode>> =>
+        client.change(requests.changeCommunicationOwner(input), options) as Promise<Result<undefined, ChangeCommunicationOwnerCode>>,
       /** POST /api/interested-parties/{interestedParty}/change-interested-party */
       changeInterestedParty: (input: ChangeInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterestedPartyCode>> =>
         client.change(requests.changeInterestedParty(input), options) as Promise<Result<undefined, ChangeInterestedPartyCode>>,
@@ -5650,6 +6825,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/issues/{issue}/change-issue-owner */
       changeIssueOwner: (input: ChangeIssueOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeIssueOwnerCode>> =>
         client.change(requests.changeIssueOwner(input), options) as Promise<Result<undefined, ChangeIssueOwnerCode>>,
+      /** POST /api/objectives/{objective}/change-objective */
+      changeObjective: (input: ChangeObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, ChangeObjectiveCode>> =>
+        client.change(requests.changeObjective(input), options) as Promise<Result<undefined, ChangeObjectiveCode>>,
+      /** POST /api/objectives/{objective}/change-objective-owner */
+      changeObjectiveOwner: (input: ChangeObjectiveOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeObjectiveOwnerCode>> =>
+        client.change(requests.changeObjectiveOwner(input), options) as Promise<Result<undefined, ChangeObjectiveOwnerCode>>,
       /** POST /api/persons/{person}/change-person */
       changePerson: (input: ChangePersonInput, options?: ChangeOptions): Promise<Result<undefined, ChangePersonCode>> =>
         client.change(requests.changePerson(input), options) as Promise<Result<undefined, ChangePersonCode>>,
@@ -5731,6 +6912,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams */
       formTeam: (input: FormTeamInput, options?: ChangeOptions): Promise<Result<Created<TeamId>, FormTeamCode>> =>
         client.change<Created<TeamId>>(requests.formTeam(input), options) as Promise<Result<Created<TeamId>, FormTeamCode>>,
+      /** POST /api/management-reviews/{managementReview}/hold-management-review */
+      holdManagementReview: (input: HoldManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, HoldManagementReviewCode>> =>
+        client.change(requests.holdManagementReview(input), options) as Promise<Result<undefined, HoldManagementReviewCode>>,
+      /** POST /api/objectives/{objective}/miss-objective */
+      missObjective: (input: MissObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, MissObjectiveCode>> =>
+        client.change(requests.missObjective(input), options) as Promise<Result<undefined, MissObjectiveCode>>,
       /** POST /api/business-processes/{businessProcess}/move-process */
       moveProcess: (input: MoveProcessInput, options?: ChangeOptions): Promise<Result<undefined, MoveProcessCode>> =>
         client.change(requests.moveProcess(input), options) as Promise<Result<undefined, MoveProcessCode>>,
@@ -5740,6 +6927,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/persons/{person}/person-leaves */
       personLeaves: (input: PersonLeavesInput, options?: ChangeOptions): Promise<Result<undefined, PersonLeavesCode>> =>
         client.change(requests.personLeaves(input), options) as Promise<Result<undefined, PersonLeavesCode>>,
+      /** POST /api/management-reviews */
+      planManagementReview: (input: PlanManagementReviewInput, options?: ChangeOptions): Promise<Result<Created<ManagementReviewId>, PlanManagementReviewCode>> =>
+        client.change<Created<ManagementReviewId>>(requests.planManagementReview(input), options) as Promise<Result<Created<ManagementReviewId>, PlanManagementReviewCode>>,
       /** POST /api/issues */
       raiseIssue: (input: RaiseIssueInput, options?: ChangeOptions): Promise<Result<Created<IssueId>, RaiseIssueCode>> =>
         client.change<Created<IssueId>>(requests.raiseIssue(input), options) as Promise<Result<Created<IssueId>, RaiseIssueCode>>,
@@ -5779,9 +6969,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/issues/{issue}/reopen-issue */
       reopenIssue: (input: ReopenIssueInput, options?: ChangeOptions): Promise<Result<undefined, ReopenIssueCode>> =>
         client.change(requests.reopenIssue(input), options) as Promise<Result<undefined, ReopenIssueCode>>,
+      /** POST /api/management-reviews/{managementReview}/replan-management-review */
+      replanManagementReview: (input: ReplanManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, ReplanManagementReviewCode>> =>
+        client.change(requests.replanManagementReview(input), options) as Promise<Result<undefined, ReplanManagementReviewCode>>,
       /** POST /api/business-areas/{businessArea}/retire-business-area */
       retireBusinessArea: (input: RetireBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, RetireBusinessAreaCode>> =>
         client.change(requests.retireBusinessArea(input), options) as Promise<Result<undefined, RetireBusinessAreaCode>>,
+      /** POST /api/communications/{communication}/retire-communication */
+      retireCommunication: (input: RetireCommunicationInput, options?: ChangeOptions): Promise<Result<undefined, RetireCommunicationCode>> =>
+        client.change(requests.retireCommunication(input), options) as Promise<Result<undefined, RetireCommunicationCode>>,
       /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
       retireInterestedParty: (input: RetireInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RetireInterestedPartyCode>> =>
         client.change(requests.retireInterestedParty(input), options) as Promise<Result<undefined, RetireInterestedPartyCode>>,
@@ -5803,6 +6999,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/policies/{policy}/review-policy */
       reviewPolicy: (input: ReviewPolicyInput, options?: ChangeOptions): Promise<Result<undefined, ReviewPolicyCode>> =>
         client.change(requests.reviewPolicy(input), options) as Promise<Result<undefined, ReviewPolicyCode>>,
+      /** POST /api/objectives */
+      setObjective: (input: SetObjectiveInput, options?: ChangeOptions): Promise<Result<Created<ObjectiveId>, SetObjectiveCode>> =>
+        client.change<Created<ObjectiveId>>(requests.setObjective(input), options) as Promise<Result<Created<ObjectiveId>, SetObjectiveCode>>,
       /** POST /api/business-processes/{businessProcess}/set-process-regimes */
       setProcessRegimes: (input: SetProcessRegimesInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessRegimesCode>> =>
         client.change(requests.setProcessRegimes(input), options) as Promise<Result<undefined, SetProcessRegimesCode>>,
@@ -5859,6 +7058,16 @@ export function tarol(client: TarolClient) {
         const r = requests.clauses(query);
         return client.read<Page<ClausesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ClausesRow>, ClausesCode>>;
       },
+      /** GET /api/communications/{communication} */
+      communicationDetails: (p: { readonly communication: CommunicationId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<CommunicationDetails, CommunicationDetailsCode>> => {
+        const r = requests.communicationDetails(p);
+        return client.read<CommunicationDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<CommunicationDetails, CommunicationDetailsCode>>;
+      },
+      /** GET /api/communications */
+      communications: (query?: CommunicationsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<CommunicationsRow>, CommunicationsCode>> => {
+        const r = requests.communications(query);
+        return client.read<Page<CommunicationsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<CommunicationsRow>, CommunicationsCode>>;
+      },
       /** GET /api/interested-parties */
       interestedParties: (query?: InterestedPartiesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterestedPartiesRow>, InterestedPartiesCode>> => {
         const r = requests.interestedParties(query);
@@ -5879,6 +7088,16 @@ export function tarol(client: TarolClient) {
         const r = requests.issues(query);
         return client.read<Page<IssuesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<IssuesRow>, IssuesCode>>;
       },
+      /** GET /api/management-reviews/{managementReview} */
+      managementReviewDetails: (p: { readonly managementReview: ManagementReviewId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ManagementReviewDetails, ManagementReviewDetailsCode>> => {
+        const r = requests.managementReviewDetails(p);
+        return client.read<ManagementReviewDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ManagementReviewDetails, ManagementReviewDetailsCode>>;
+      },
+      /** GET /api/management-reviews */
+      managementReviews: (query?: ManagementReviewsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ManagementReviewsRow>, ManagementReviewsCode>> => {
+        const r = requests.managementReviews(query);
+        return client.read<Page<ManagementReviewsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ManagementReviewsRow>, ManagementReviewsCode>>;
+      },
       /** GET /api/management-roles/{managementRole} */
       managementRoleDetails: (p: { readonly managementRole: ManagementRoleId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ManagementRoleDetails, ManagementRoleDetailsCode>> => {
         const r = requests.managementRoleDetails(p);
@@ -5888,6 +7107,16 @@ export function tarol(client: TarolClient) {
       managementRoles: (query?: ManagementRolesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ManagementRolesRow>, ManagementRolesCode>> => {
         const r = requests.managementRoles(query);
         return client.read<Page<ManagementRolesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ManagementRolesRow>, ManagementRolesCode>>;
+      },
+      /** GET /api/objectives/{objective} */
+      objectiveDetails: (p: { readonly objective: ObjectiveId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ObjectiveDetails, ObjectiveDetailsCode>> => {
+        const r = requests.objectiveDetails(p);
+        return client.read<ObjectiveDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ObjectiveDetails, ObjectiveDetailsCode>>;
+      },
+      /** GET /api/objectives */
+      objectives: (query?: ObjectivesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ObjectivesRow>, ObjectivesCode>> => {
+        const r = requests.objectives(query);
+        return client.read<Page<ObjectivesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ObjectivesRow>, ObjectivesCode>>;
       },
       /** GET /api/organisation */
       organisationDetails: (options: Omit<ReadOptions, 'query'> = {}): Promise<Result<OrganisationDetails, OrganisationDetailsCode>> => {

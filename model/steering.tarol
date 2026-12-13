@@ -1,0 +1,347 @@
+context Atlas
+
+/// An objective in a few words: `On-time delivery of at least 97 %`.
+value ObjectiveTitle: String (length 1..200) en "Title" de "Titel"
+/// How an objective is measured: `Deliveries within the agreed slot, from the TMS, per month`.
+value ObjectiveMeasure: String (length 1..300) en "Measured by" de "Gemessen an"
+/// What counts as reached: `≥ 97 % in each month of the second quarter`.
+value ObjectiveTarget: String (length 1..200) en "Target" de "Zielwert"
+/// A management review's name: `Management review 2027`.
+value ReviewTitle: String (length 1..150) en "Title" de "Titel"
+/// What is communicated: `Changes to the information security policy`.
+value CommunicationSubject: String (length 1..200) en "What" de "Was"
+/// To whom: `All employees`, `Pharma customers' quality contacts`.
+value CommunicationAudience: String (length 1..200) en "To whom" de "An wen"
+/// When or how often: `On every change`, `Monthly`, `Within 24 hours`.
+value CommunicationTiming: String (length 1..100) en "When" de "Wann"
+/// How: `Intranet and team briefing`, `Mail`, `Reporting portal`.
+value CommunicationChannel: String (length 1..100) en "How" de "Wie"
+
+/// An objective of the management system (D-18, ISO/IEC 27001 6.2, ISO 9001 6.2; the DQS whitepaper's K2): what is to be
+/// reached, how it is measured, the target, what will be done and with what (the plan), by when, the regimes and processes
+/// it serves, and the team that answers for it. Open until it is achieved or missed; an open objective past its day is due.
+aggregate Objective {
+  owner: Team
+  title: ObjectiveTitle
+  description: Description?
+  measure: ObjectiveMeasure?
+  target: ObjectiveTarget?
+  plan: RoleText? en "Plan: what will be done, with what, by whom" de "Plan: was, womit, durch wen"
+  dueOn: Date en "Due on" de "Fällig am"
+  regimes: List<Regime> en "Regimes" de "Regelwerke"
+  processes: List<BusinessProcess> en "Processes" de "Prozesse"
+  outcome: Description? en "Outcome" de "Ergebnis"
+
+  searchable title title
+
+  states en "State" de "Status"
+    Open initial en "Open" de "Offen",
+    Achieved en "Achieved" de "Erreicht",
+    Missed en "Missed" de "Verfehlt"
+
+  event Set en "Set" de "Festgelegt" {
+    owner: Team
+    title: ObjectiveTitle
+    description: Description?
+    measure: ObjectiveMeasure?
+    target: ObjectiveTarget?
+    plan: RoleText?
+    dueOn: Date
+    regimes: List<Regime>
+    processes: List<BusinessProcess>
+    -> Open
+  }
+  event Changed en "Changed" de "Geändert" {
+    title: ObjectiveTitle
+    description: Description?
+    measure: ObjectiveMeasure?
+    target: ObjectiveTarget?
+    plan: RoleText?
+    dueOn: Date
+    regimes: List<Regime>
+    processes: List<BusinessProcess>
+  }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Achieved en "Achieved" de "Erreicht" { outcome: Description?  -> Achieved }
+  event Missed en "Missed" de "Verfehlt" { outcome: Description?  -> Missed }
+
+  frozen in Achieved, Missed raises ObjectiveClosed
+  error ObjectiveClosed conflict en "The objective is evaluated; it can't be changed." de "Das Ziel ist bewertet und kann nicht mehr geändert werden."
+  error ObjectiveOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command SetObjective creates Objective {
+  label en "Set an objective" de "Ziel festlegen"
+  owner: Team
+  title: ObjectiveTitle
+  description: Description?
+  measure: ObjectiveMeasure?
+  target: ObjectiveTarget?
+  plan: RoleText?
+  dueOn: Date
+  regimes: List<Regime>
+  processes: List<BusinessProcess>
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises ObjectiveOwnerDisbanded
+  emits Set from input
+}
+
+/// Its title, measure, target, plan, day, regimes and processes, while it is open.
+command ChangeObjective on Objective {
+  label en "Change" de "Ändern"
+  title: ObjectiveTitle
+  description: Description?
+  measure: ObjectiveMeasure?
+  target: ObjectiveTarget?
+  plan: RoleText?
+  dueOn: Date
+  regimes: List<Regime>
+  processes: List<BusinessProcess>
+  emits Changed from input
+}
+
+command ChangeObjectiveOwner on Objective {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises ObjectiveOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command AchieveObjective on Objective {
+  label en "Achieved" de "Erreicht"
+  outcome: Description?
+  transitions Open -> Achieved
+  emits Achieved from input
+}
+
+command MissObjective on Objective {
+  label en "Missed" de "Verfehlt"
+  outcome: Description?
+  transitions Open -> Missed
+  emits Missed from input
+}
+
+view ObjectiveDetails of Objective {
+  shows all
+  title title
+}
+
+/// Every objective with its owner, day, regimes, processes and state.
+list Objectives of Objective version 1 {
+  columns title sort default, owner, owner.name, target, dueOn sort, regimes, processes, state
+  filter owner, regimes, processes, state
+  picker
+}
+
+/// An open objective past its day: its owner team records whether it was achieved or missed, or sets a new day. Shown as
+/// due, never as a finding (D-18).
+finding objective-due warning about Objective o
+  when o.state == Open and o.dueOn < today
+  names o.title, o.dueOn as due
+  en "Evaluate {title}: it was due on {due}." de "{title} bewerten: es war fällig am {due}."
+
+/// A management review (D-18, ISO/IEC 27001 9.3, ISO 9001 9.3; the DQS whitepaper's K2): planned for a day and chaired by top
+/// management, for the regimes of the integrated management system; held on a day with its attendees, the inputs considered,
+/// the decisions and the actions. A planned review past its day is due; the next one is planned as a review of its own.
+aggregate ManagementReview {
+  title: ReviewTitle
+  plannedOn: Date en "Planned for" de "Geplant für"
+  chair: Person en "Chair" de "Vorsitz"
+  regimes: List<Regime> en "Regimes" de "Regelwerke"
+  heldOn: Date? en "Held on" de "Durchgeführt am"
+  attendees: List<Person> en "Attendees" de "Teilnehmende"
+  inputs: Description? en "Inputs considered" de "Betrachtete Eingaben"
+  decisions: Description? en "Decisions" de "Entscheidungen"
+  actions: Description? en "Actions" de "Maßnahmen"
+
+  searchable title title
+
+  states en "State" de "Status"
+    Planned initial en "Planned" de "Geplant",
+    Held en "Held" de "Durchgeführt",
+    Cancelled en "Cancelled" de "Abgesagt"
+
+  unique title ignoring case raises ReviewTitleTaken released in Cancelled
+
+  event Planned en "Planned" de "Geplant" {
+    title: ReviewTitle
+    plannedOn: Date
+    chair: Person
+    regimes: List<Regime>
+    -> Planned
+  }
+  event Replanned en "Replanned" de "Neu geplant" {
+    plannedOn: Date
+    chair: Person
+    regimes: List<Regime>
+  }
+  event Held en "Held" de "Durchgeführt" {
+    heldOn: Date
+    attendees: List<Person>
+    inputs: Description?
+    decisions: Description?
+    actions: Description?
+    -> Held
+  }
+  event Cancelled en "Cancelled" de "Abgesagt" { -> Cancelled }
+
+  frozen in Held, Cancelled raises ReviewClosed
+  error ReviewClosed conflict en "The review is held or cancelled; it can't be changed." de "Die Bewertung ist durchgeführt oder abgesagt und kann nicht mehr geändert werden."
+  error ReviewTitleTaken conflict en "Another management review has this title." de "Eine andere Managementbewertung hat diesen Titel."
+  error ChairLeft conflict en "That person has left; choose an active chair." de "Diese Person ist ausgeschieden; bitte eine aktive Person wählen."
+  error HeldInTheFuture conflict en "A review is recorded as held today or earlier, not ahead." de "Eine Bewertung wird heute oder früher als durchgeführt festgehalten, nicht im Voraus."
+}
+
+command PlanManagementReview creates ManagementReview {
+  label en "Plan a management review" de "Managementbewertung planen"
+  title: ReviewTitle
+  plannedOn: Date
+  chair: Person
+  regimes: List<Regime>
+  reads Person at input.chair
+  guard activeChair: Person.state == Person.Active raises ChairLeft
+  emits Planned from input
+}
+
+/// Another day, chair or regimes, while it is planned.
+command ReplanManagementReview on ManagementReview {
+  label en "Replan" de "Neu planen"
+  plannedOn: Date
+  chair: Person
+  regimes: List<Regime>
+  reads Person at input.chair
+  guard activeChair: Person.state == Person.Active raises ChairLeft
+  emits Replanned from input
+}
+
+/// What was considered, decided and set in motion, on the day it was held (today or earlier).
+command HoldManagementReview on ManagementReview {
+  label en "Record the review" de "Bewertung festhalten"
+  heldOn: Date
+  attendees: List<Person>
+  inputs: Description?
+  decisions: Description?
+  actions: Description?
+  transitions Planned -> Held
+  guard notAhead: input.heldOn <= today raises HeldInTheFuture
+  emits Held from input
+}
+
+command CancelManagementReview on ManagementReview {
+  label en "Cancel" de "Absagen"
+  transitions Planned -> Cancelled
+  emits Cancelled { }
+}
+
+view ManagementReviewDetails of ManagementReview {
+  shows all
+  title title
+}
+
+/// Every management review with its days, chair and state.
+list ManagementReviews of ManagementReview version 1 {
+  columns title sort default, plannedOn sort, heldOn, chair, chair.name, regimes, state
+  filter chair, regimes, state
+}
+
+/// A planned management review past its day: top management holds it and records it, or plans a new day (D-18).
+finding management-review-due warning about ManagementReview r
+  when r.state == Planned and r.plannedOn < today
+  names r.title, r.plannedOn as planned
+  en "Hold {title}: it was planned for {planned}." de "{title} durchführen: sie war geplant für {planned}."
+
+/// One row of the communication matrix (D-18, ISO/IEC 27001 7.4, ISO 9001 7.4; the DQS whitepaper's K2): what is
+/// communicated, to whom, when, by which team and how, for which regimes and processes.
+aggregate Communication {
+  owner: Team en "By" de "Durch"
+  subject: CommunicationSubject
+  audience: CommunicationAudience
+  timing: CommunicationTiming
+  channel: CommunicationChannel
+  regimes: List<Regime> en "Regimes" de "Regelwerke"
+  processes: List<BusinessProcess> en "Processes" de "Prozesse"
+
+  searchable title subject
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Eingestellt"
+
+  event Added en "Added" de "Aufgenommen" {
+    owner: Team
+    subject: CommunicationSubject
+    audience: CommunicationAudience
+    timing: CommunicationTiming
+    channel: CommunicationChannel
+    regimes: List<Regime>
+    processes: List<BusinessProcess>
+    -> Active
+  }
+  event Changed en "Changed" de "Geändert" {
+    subject: CommunicationSubject
+    audience: CommunicationAudience
+    timing: CommunicationTiming
+    channel: CommunicationChannel
+    regimes: List<Regime>
+    processes: List<BusinessProcess>
+  }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Eingestellt" { -> Retired }
+
+  frozen in Retired raises CommunicationRetired
+  error CommunicationRetired conflict en "The communication is retired; it can't be changed." de "Die Kommunikation ist eingestellt und kann nicht mehr geändert werden."
+  error CommunicationOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command AddCommunication creates Communication {
+  label en "Add a communication" de "Kommunikation aufnehmen"
+  owner: Team
+  subject: CommunicationSubject
+  audience: CommunicationAudience
+  timing: CommunicationTiming
+  channel: CommunicationChannel
+  regimes: List<Regime>
+  processes: List<BusinessProcess>
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises CommunicationOwnerDisbanded
+  emits Added from input
+}
+
+command ChangeCommunication on Communication {
+  label en "Change" de "Ändern"
+  subject: CommunicationSubject
+  audience: CommunicationAudience
+  timing: CommunicationTiming
+  channel: CommunicationChannel
+  regimes: List<Regime>
+  processes: List<BusinessProcess>
+  emits Changed from input
+}
+
+command ChangeCommunicationOwner on Communication {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises CommunicationOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command RetireCommunication on Communication {
+  label en "Retire" de "Einstellen"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view CommunicationDetails of Communication {
+  shows all
+  title subject
+}
+
+/// The communication matrix: what, to whom, when, by whom, how.
+list Communications of Communication version 1 {
+  columns subject sort default, audience, timing, owner, owner.name, channel, regimes, processes, state
+  filter owner, regimes, processes, state
+}

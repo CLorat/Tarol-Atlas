@@ -16,6 +16,7 @@
         type BusinessProcessesRow,
         type InterestedPartiesRow,
         type ManagementRolesRow,
+        type ObjectivesRow,
         type PoliciesRow,
         type TarolFindingsRow,
         type IssuesRow,
@@ -46,6 +47,7 @@
     const scopes = query<Page<ScopesRow>>(() => requests.scopes({ limit: 200 }));
     const policies = query<Page<PoliciesRow>>(() => requests.policies({ limit: 200 }));
     const roles = query<Page<ManagementRolesRow>>(() => requests.managementRoles({ limit: 200 }));
+    const objectives = query<Page<ObjectivesRow>>(() => requests.objectives({ limit: 200 }));
     const dueRows = query<Page<TarolFindingsRow>>(() => requests.tarolFindings({ limit: 200 }));
     const lists = [
         sites,
@@ -59,6 +61,7 @@
         scopes,
         policies,
         roles,
+        objectives,
         dueRows,
     ];
     const ready = $derived(lists.every((l) => l.value !== undefined));
@@ -146,6 +149,10 @@
                 <div>
                     <dt><a href="#/roles">{t('overview.roles')}</a></dt>
                     <dd>{l.roles}</dd>
+                </div>
+                <div>
+                    <dt><a href="#/objectives">{t('overview.objectives')}</a></dt>
+                    <dd>{(objectives.value?.items ?? []).filter((x) => x.state === 'Open').length}</dd>
                 </div>
                 <div>
                     <dt><a href="#/sites">{t('overview.sites')}</a></dt>
