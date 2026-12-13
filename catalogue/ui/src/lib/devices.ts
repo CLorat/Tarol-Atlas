@@ -93,26 +93,34 @@ const uplinkKinds = new Set(['Uplink', 'PortChannel']);
 export function whenDown(s: Snapshot, failed: string): Outage {
     const active = new Map(s.networkDevices.filter((d) => d.state === 'Active').map((d) => [d.id, d]));
     const up = [...active.values()].filter((d) => d.id !== failed);
-    const edges = s.deviceConnections.filter(
-        (c) =>
-            c.state === 'Active' &&
-            c.device !== failed &&
-            c.peer !== failed &&
-            active.has(c.device) &&
-            active.has(c.peer),
-    );
-    const nodes = up.map((d) => ({ id: d.id, system: d.id }));
-    const reached = new Set<string>();
-    for (const root of up.filter((d) => d.kind === 'Firewall' || d.kind === 'CoreSwitch'))
-        if (!reached.has(root.id))
-            for (const id of neighbourhood(
-                nodes,
-                edges.map((c) => ({ source: c.device, target: c.peer })),
-                root.id,
-                Infinity,
-            ))
-                reached.add(id);
-    const cut = up.filter((d) => !reached.has(d.id));
+    // the devices reached from a firewall or core switch over the active connections, with `without` gone
+    const reachable = (without: string | null): Set<string> => {
+        const there = [...active.values()].filter((d) => d.id !== without);
+        const edges = s.deviceConnections.filter(
+            (c) =>
+                c.state === 'Active' &&
+                c.device !== without &&
+                c.peer !== without &&
+                active.has(c.device) &&
+                active.has(c.peer),
+        );
+        const nodes = there.map((d) => ({ id: d.id, system: d.id }));
+        const out = new Set<string>();
+        for (const root of there.filter((d) => d.kind === 'Firewall' || d.kind === 'CoreSwitch'))
+            if (!out.has(root.id))
+                for (const id of neighbourhood(
+                    nodes,
+                    edges.map((c) => ({ source: c.device, target: c.peer })),
+                    root.id,
+                    Infinity,
+                ))
+                    out.add(id);
+        return out;
+    };
+    // a device that was cut off already (connected to nothing) is not lost through this one
+    const before = reachable(null);
+    const reached = reachable(failed);
+    const cut = up.filter((d) => before.has(d.id) && !reached.has(d.id));
     const gone = new Set([failed, ...cut.map((d) => d.id)]);
     const hosts = s.hosts.filter((h) => h.state === 'Active' && h.connectedTo !== null && gone.has(h.connectedTo));
     const hostIds = new Set(hosts.map((h) => h.id));
