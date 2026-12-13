@@ -105,7 +105,7 @@ public sealed class EventJsonTests
     public void An_interface_stored_before_devices_keeps_its_component_as_what_offers_it()
     {
         // stored before D-63 as version 1: offered by a component; the upcast renames it, the typed reference reads as none
-        // (an upcast copies no field, upstream suggestion Tarol-Language 17)
+        // (an upcast copies no field, upstream suggestion Tarol-Language 16)
         var stored = System.Text.Json.Nodes.JsonNode.Parse("""{"component":"0193c1a0-0000-7000-8000-000000000002","name":"https","protocol":"HTTPS","port":443,"transport":"Tcp","description":null,"exposure":null}""")!.AsObject();
 
         new InterfaceInterfaceAddedV1ToV2().Upcast(stored);

@@ -5,7 +5,7 @@ public partial class Interface
 {
     /// <summary>
     /// Version 2: offered by a component or a device (D-63). A stored version 1 keeps its component as `offeredBy`; the typed
-    /// `component` reads as none, because an upcast copies no field (upstream suggestion Tarol-Language 17).
+    /// `component` reads as none, because an upcast copies no field (upstream suggestion Tarol-Language 16).
     /// </summary>
     [EventType("interface.interface_added", 2)]
     public sealed record InterfaceAdded(Guid OfferedBy, Option<Id<Component>> Component, Option<Id<Device>> Device, InterfaceName Name, Protocol Protocol, Option<Port> Port, Option<Transport> Transport, Option<Description> Description, Option<Exposure> Exposure) : Event;

@@ -186,3 +186,11 @@ an element holds.
 | Prototype | Catalogue | Why |
 |---|---|---|
 | `owner` as text on elements, systems and vendors | an owner team on every owned item, teams with their contact and on-call, people as members (catalogue D-42, D-43) | the owner's P-4 ("teams, with people as members"); "whom do I call?" needs the team's contact, not a name |
+
+## The catalogue's devices (ADR-006 E-33, P-13, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| an element of kind `printer`, `scanner` or `device` (`devices/<id>.atlas`), a group written into its name ("Label printers (Zebra ×12)"); client device profiles with a `count` | a device (catalogue D-62): kind (PLC, HMI, sensor or logger, drive, camera, badge reader, printer, IoT, other), a quantity (1 or a group), firmware as a framework major, system, site with floor or room, segment, patch window, owner team | the owner's "devices: a hybrid of components and hosts"; OT and IoT grouped, printers one by one |
+| a connection between any two elements | a link starts or ends at a component or a device; an interface is offered by either (catalogue D-63) | the language has no reference to one of two aggregates: the ends' ids beside typed references (upstream Tarol-Language 15) |
+| client device profiles (laptops, desktops, phones) with controls and baselines (`access.atlas`) | not ported: a device here is a talking machine, not a user's client | not asked for |

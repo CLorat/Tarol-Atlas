@@ -6,7 +6,7 @@ namespace Landscape;
 /// <summary>
 /// The rules the model leaves to code (D-63): the id a component or a device stands under as an end of a link or as the
 /// holder of an interface. The model can't turn a reference into its id, and has no reference to one of two aggregates
-/// (upstream suggestion Tarol-Language 16), so a link's key and an interface's unique name read the end's id from here.
+/// (upstream suggestion Tarol-Language 15), so a link's key and an interface's unique name read the end's id from here.
 /// </summary>
 public static partial class LandscapeRules
 {

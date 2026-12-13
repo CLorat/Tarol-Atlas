@@ -349,3 +349,32 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     before (`AccountCreatedV1ToV2`) [verified]: a stored version 1 no longer reads. The catalogue's Account, ClientNetwork and
     the system's Planned lost theirs when the owner became a team (catalogue D-43); its store is in memory. Suggestion: keep
     every `upcast from n` and generate the chain (v1 → v2 → v3), and let the lock refuse dropping one.
+15. **No reference to one of several aggregates.** A link starts or ends at a component or a device, and an interface is
+    offered by either (catalogue D-63). `source: Component | Device` can't be said, and neither "two optional ends" nor a
+    record end can be a key or a unique name (a key's fields are required; a derived id takes Guid, string, number and date
+    parts). The catalogue keys by the end's id (`source: Guid`, `offeredBy: Guid`) beside the typed optional references, and
+    derives the id from them with three hand-written rules (`componentEnd`, `deviceEnd`, `endOf`), so clients pass only the
+    typed reference. Suggestion: a union reference `source: Component | Device`, stored as the id with its kind, usable in a
+    key and a unique name, with `reads` on whichever it is, a list column that filters by either and copies from either
+    (`source.name`), and `related Links by source` on both aggregates' views.
+16. **An upcast copies no field.** `upcast from 1 { offeredBy <- component }` is a parse error: an upcast takes literals and
+    `rename` [verified]. When a field becomes optional and a new one takes its value (D-63: `component` →
+    `offeredBy` + `component?`), the old value can go to one of them only, and the other reads as none. Suggestion: `x <- y`
+    for a field of the stored version (of a compatible type), and `x <- y` across a type that is stored alike (an id and a
+    `Guid`).
+17. **`x <- null` on an optional value generates code that doesn't compile.** In ClearDevicePlace,
+    `emits Placed { site <- null  location <- null }` with `location: DeviceLocation?` passes `tarol check`; the generated
+    behaviour calls `DeviceLocation.Create(default)` and fails the build with CS8625 [verified, 0.1.0-preview.25]. A reference
+    (`site <- null`) works. The catalogue keeps the floor or room when a device's place is cleared (D-62). Suggestion: generate
+    `Option.None` for `null` on any optional field.
+18. **A record as a key part passes `tarol check` and fails the build.** `key source, kind` with `source: Endpoint` (a record)
+    is clean in `tarol check` and generates `Id<Link>.Derive("link", source, kind)`, which doesn't compile: an `IdPart` is a
+    Guid, string, int, long or date [verified in a scratch model]. Suggestion: a diagnostic at the key (or derive from a
+    record's parts). (Also, `Endpoint` as a record name clashes with Tarol-Net's `[Endpoint]` attribute in the generated
+    code; the skill's mistakes could name it.)
+19. **No setting per enum member, and a form's default can't follow another input.** OT and IoT devices are entered as groups,
+    printers one by one (catalogue D-62): a default per kind. A context `setting` takes a scalar only (a list of enum members
+    is a parse error [verified]), it doesn't reach the browser, and a generated form can't prefill the quantity from the chosen
+    kind. The catalogue derives the area from the kind and asks the quantity every time. Suggestion: settings of a map type
+    (`setting groupedByDefault: Map<DeviceType, Bool> = { … }`), readable in rules and exported to the client, and a form
+    default that is an expression over the other inputs (`quantity = if groupedByDefault(kind) then … else 1`).

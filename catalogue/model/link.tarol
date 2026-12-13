@@ -36,7 +36,7 @@ aggregate Link {
     upcast from 1 { }
   }
   /// Version 2: the ends by kind (D-63). A stored version 1 keeps its target's id; the ends' references read as none,
-  /// because an upcast copies no field (upstream suggestion Tarol-Language 17).
+  /// because an upcast copies no field (upstream suggestion Tarol-Language 16).
   event LinkAdded version 2 {
     target: Guid
     sourceComponent: Component?

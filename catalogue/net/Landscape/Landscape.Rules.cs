@@ -8,7 +8,7 @@ public static partial class LandscapeRules
     /// The id a component stands under as an end of a link or the holder of an interface (D-63): its own. Hand-written
     /// (`Landscape.Ends.cs`), because the model can't turn a reference into its id: a link's key and an interface's unique name
     /// need one required id for "a component or a device", and the language has no reference to one of two aggregates
-    /// (upstream suggestion Tarol-Language 16).
+    /// (upstream suggestion Tarol-Language 15).
     /// </summary>
     public static partial Guid ComponentEnd(Id<Component> c);
 
