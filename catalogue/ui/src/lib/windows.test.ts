@@ -90,6 +90,7 @@ describe('what goes down in a window (D-32)', () => {
         deviceConnections: [],
         wirelessNetworks: [],
         haGroups: [],
+        devices: [],
         subsystems: [],
         retentions: [],
         systems: [

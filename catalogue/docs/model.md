@@ -969,8 +969,7 @@ name can't hold an optional, so neither "two optional ends" nor "a common endpoi
   none: an upcast copies no field (upstream suggestion Tarol-Language 17). The store is in memory and the seed runs on every
   start, so nothing stored is lost here; with a durable store this would need a hand-written upcaster. Links list version 5,
   Interfaces list version 3. Since the key's parts keep their values, a component's link keeps its id.
-* **The app** keys interfaces by `offeredBy`, so every walk over interfaces and links takes a device's in its stride; it shows
-  devices as ends from the second step (Devices list, inheritance, map, network view, openings).
+* **The app** keys interfaces by `offeredBy`, so every walk over interfaces and links takes a device's in its stride (D-64).
 Tests: `LinksStartOrEndAtADevice`, `LinkHasOneSource`, `DeviceOffersInterfaces` (a name once per device), the old link tests
 (their source is now `sourceComponent`), and `EventJsonTests` for the stored version 1 of the three events; the one-source
 guard failed `LinkHasOneSource` once when removed **[verified]**. On the seed, 12 of the 46 links start or end at a device
@@ -1265,6 +1264,36 @@ Tests: `activity.test.ts` (query, targets, team logins, person menu, CSV, names)
 person and team filters; CSV); the team filter failed once when it ignored "on behalf of", the system filter when it read
 every object, the CSV's enum labels before they were looked up **[verified]**. The team filter against the running host
 signed in as a Security member: their "Still right" shows under Security, not under Platform **[verified]**.
+
+**D-64 A device takes part in everything that travels along links, and is placed like a host** (same decision: "everything
+that works for components works for devices, adapted where it makes sense"). Computed in the browser over the snapshot,
+like D-11 and D-30, with a device as an end of its own (`activeEnds`, `nodes` in `ui/src/lib/landscape.ts`):
+* **Inherited along the links:** protection needs (D-11), recovery objectives (D-30) and data categories (D-35) reach a
+  device as they reach a component; a device has its system's, if it belongs to one, and no own assessment. The PLCs of
+  line 3 are very highly available because the SCADA server that polls them is.
+* **Where it is:** a device stands in for a host. Its site and segment place it for site connections (what a line carries),
+  segments (their devices, "Temperature loggers, hall 3 ×120"; links from lower trust), remote access and wireless reach,
+  required openings (D-28: a device is an endpoint of its own, in its own segment), exposure (D-27) and the firewalls'
+  cuts on the impact page.
+* **Going down:** a device goes down with its site, segment, system or patch window (its firmware is updated there), or as a
+  start of its own ("What is affected?", D-46, `device`); what needs it along the links needs what goes down. The patch
+  windows' "What goes down" lists a system down through its devices (Printing on Tuesday night, through its printers).
+* **Drawn:** on the network view a device is a box in its segment, a group one box with its count (`×120`), its links arrows
+  like a host's; on the map a system's devices are boxes in its container (in their subsystem's box when it is split, D-68,
+  else its core), coloured as devices when coloured by kind.
+* **The Devices list** (Operations): kind, quantity (`×120` or 1), site, floor or room, segment and trust, firmware and its
+  end of support, system and subsystem (D-68; a facet "System / Subsystem"), owner team, interfaces, what reaches it (and from which segment), what it needs, inherited needs
+  and objectives, patch window, vendor, model; filters for all of them and "Single or group"; the model's tabs OT,
+  Printers, IoT. The four questions: "Which printers are on floor 2 in Munich?" (Printers, Site, Floor or room), "Which
+  device groups run firmware past end of support?" (Firmware support: Ended, Group), "What can reach the OT segment?"
+  (Segments: reached from HAM Warehouse LAN, into higher trust; the devices' "Reached by"; the openings into it), "What
+  stops if the SCADA server fails?" (its "What is affected?": line 3 down, the Warehouse needing it).
+* Shown, never reported (D-22): out-of-support firmware is a column and a filter.
+Tests: `device-items.test.ts` (the rows, inheritance, data, openings, impact, patch windows, network view, map, segments;
+breaking the device ends, the device endpoint, the device windows, the network view's devices or a segment taking its
+devices down failed it once each) and `e2e/ot-devices.spec.ts` (the four questions and the network view; the floor filter
+failed it once when broken) **[verified]**. The seed: the warehouse's scanner gateway reads the SCADA server (finished
+pallets), so the OT segment is reached from the warehouse LAN.
 
 ## Upstream requests (`upstream/`)
 

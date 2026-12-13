@@ -346,7 +346,8 @@
                     { "target": "Integration Platform/order-events", "interface": "amqp", "kind": "Consumes", "purpose": "orders to pick", "authentication": "ServiceAccount", "account": "svc-wms-api" },
                     { "target": "ERP/erp-core", "interface": "https", "kind": "Calls", "purpose": "stock bookings", "authentication": "ApiAccount", "account": "svc-wms" }] },
         { "name": "wms-scanner-gateway", "kind": "Service", "host": "wms-ham-01", "frameworks": [".NET 8"],
-          "needs": [{ "target": "Warehouse/wms-api", "interface": "https", "kind": "Calls", "authentication": "ApiAccount", "account": "scanner-gateway" }] },
+          "needs": [{ "target": "Warehouse/wms-api", "interface": "https", "kind": "Calls", "authentication": "ApiAccount", "account": "scanner-gateway" },
+                    { "target": "Production line 3 (SCADA)/scada-server", "interface": "opcua", "kind": "Reads", "purpose": "finished pallets from line 3" }] },
         { "name": "wms-db", "kind": "Database", "host": "db-fra1-01", "interfaces": [{ "name": "sql", "protocol": "PostgreSQL", "port": 5432, "transport": "tcp" }], "frameworks": ["PostgreSQL 16"] },
         { "name": "scan-inbox", "kind": "Share", "host": "nas-fra1-01", "description": "Scanned delivery notes. Nothing reads it any more." }
       ]

@@ -123,8 +123,12 @@ export interface WindowImpact {
     readonly hosts: readonly string[];
     /** Active components on them, as `System/component`. */
     readonly components: readonly string[];
+    /** Active devices patched in it (D-62), by name, sorted. */
+    readonly devices: readonly string[];
     /** Their systems' ids: down while the window runs. */
     readonly down: ReadonlySet<string>;
+    /** Per system down: its components on the window's hosts and its devices in the window, sorted. */
+    readonly downThrough: ReadonlyMap<string, readonly string[]>;
     /** Other systems that need one of those components, directly or along a chain of links, by id, with what they need. */
     readonly needing: ReadonlyMap<string, readonly string[]>;
     /** The subsystems hit, by system id: those down, or those that need what is down (D-67); none for an unsplit system. */
@@ -134,27 +138,50 @@ export interface WindowImpact {
 /** Every window's impact, by window id. */
 export function windowImpacts(s: Snapshot): Map<string, WindowImpact> {
     const systems = new Map(s.systems.map((x) => [x.id, x.name]));
-    const active = s.components.filter((c) => c.state === 'Active');
+    // the ends of links (D-63): active components and devices; a device of no system takes no system down
+    const active = [
+        ...s.components
+            .filter((c) => c.state === 'Active')
+            .map((c) => ({
+                id: c.id,
+                system: c.system,
+                host: c.host,
+                window: null as string | null,
+                label: `${systems.get(c.system) ?? c.system}/${c.name}`,
+                device: false,
+            })),
+        ...s.devices
+            .filter((d) => d.state === 'Active')
+            .map((d) => ({
+                id: d.id,
+                system: d.system ?? '',
+                host: null as string | null,
+                window: d.patchWindow,
+                label: d.name,
+                device: true,
+            })),
+    ];
     const activeIds = new Set(active.map((c) => c.id));
     const links = s.links.filter((l) => l.state === 'Active' && activeIds.has(l.source) && activeIds.has(l.target));
     const byId = new Map(active.map((c) => [c.id, c]));
-    const label = (id: string): string => {
-        const c = byId.get(id);
-        return c ? `${systems.get(c.system) ?? c.system}/${c.name}` : id;
-    };
+    const label = (id: string): string => byId.get(id)?.label ?? id;
     return new Map(
         s.maintenanceWindows.map((w): [string, WindowImpact] => {
             const hosts = s.hosts.filter((h) => h.state === 'Active' && h.patchWindow === w.id);
             const hostIds = new Set(hosts.map((h) => h.id));
-            const on = active.filter((c) => c.host !== null && hostIds.has(c.host));
-            const down = new Set(on.map((c) => c.system));
+            // what runs on its hosts, and the devices whose firmware is updated in it (D-62)
+            const on = active.filter((c) => (c.host !== null && hostIds.has(c.host)) || c.window === w.id);
+            const down = new Set(on.map((c) => c.system).filter((x) => x !== ''));
+            const downThrough = new Map<string, string[]>();
+            for (const c of on)
+                if (c.system !== '') downThrough.set(c.system, [...(downThrough.get(c.system) ?? []), c.label]);
             // the map's "what needs it" (V3), from every component that goes down
             const needing = new Map<string, Set<string>>();
             const needers = new Set<string>();
             for (const c of on)
                 for (const n of neighbourhood(active, links, c.id, Infinity, 'neededBy')) {
                     const system = byId.get(n)?.system;
-                    if (system === undefined || down.has(system)) continue;
+                    if (system === undefined || system === '' || down.has(system)) continue;
                     needing.set(system, (needing.get(system) ?? new Set()).add(label(c.id)));
                     needers.add(n);
                 }
@@ -162,8 +189,10 @@ export function windowImpacts(s: Snapshot): Map<string, WindowImpact> {
                 w.id,
                 {
                     hosts: sorted(hosts.map((h) => h.name)),
-                    components: sorted(on.map((c) => label(c.id))),
+                    components: sorted(on.filter((c) => !c.device).map((c) => label(c.id))),
+                    devices: sorted(on.filter((c) => c.device).map((c) => c.label)),
                     down,
+                    downThrough: new Map([...downThrough].map(([k, v]) => [k, sorted(v)])),
                     needing: new Map([...needing].map(([k, v]) => [k, sorted(v)])),
                     parts: partsTouched(s, [...on.map((c) => c.id), ...needers]),
                 },
@@ -198,7 +227,9 @@ export function windowRows(s: Snapshot, now: Date): WindowRow[] {
         const impact = impacts.get(w.id) ?? {
             hosts: [],
             components: [],
+            devices: [],
             down: new Set(),
+            downThrough: new Map(),
             needing: new Map(),
             parts: new Map(),
         };
@@ -222,7 +253,8 @@ export interface ImpactRow {
     readonly windowId: string;
     readonly system: string;
     readonly systemId: string;
-    /** `down`: components of it run on a host in the window; `needs`: it needs one of those along the links. */
+    /** `down`: components of it run on a host in the window, or devices of it are patched in it (D-62); `needs`: it needs
+     * one of those along the links. */
     readonly how: 'down' | 'needs';
     /** Its components on the window's hosts, or the components it needs that go down. */
     readonly through: readonly string[];
@@ -255,15 +287,8 @@ export function impactRows(s: Snapshot, now: Date): ImpactRow[] {
                 owner: systems.get(systemId)?.teamName ?? '',
                 ownerId: systems.get(systemId)?.team ?? null,
             });
-            const name = (id: string): string => systems.get(id)?.name ?? id;
             return [
-                ...[...w.impact.down].map((id) =>
-                    row(
-                        id,
-                        'down',
-                        w.impact.components.filter((c) => c.startsWith(`${name(id)}/`)),
-                    ),
-                ),
+                ...[...w.impact.down].map((id) => row(id, 'down', w.impact.downThrough.get(id) ?? [])),
                 ...[...w.impact.needing].map(([id, through]) => row(id, 'needs', through)),
             ];
         });
