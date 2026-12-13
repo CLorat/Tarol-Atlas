@@ -10,7 +10,7 @@ PR usable on its own. **It waits for the parent's go**, and for the owner's answ
 | # | What | Why now | Questions |
 |---|---|---|---|
 | 5a | **Scope approval**: a scope has a version, an approver and an approval day like a policy; changing what is in or out starts a new draft; the statement shows the version | ADR-007 Q-24, left out of step 4: "since when is FRA excluded, and who decided?" | Q-24 |
-| 5b | **Persistence**: the Npgsql event store and read models instead of memory, a container image, the seed only into an empty store | everything is lost on a restart today (D-8); the test site can't move to this cycle without it | — |
+| 5b | **Persistence** (done, D-15): the Npgsql event store and read models instead of memory, a container image, the seed only into an empty store | everything is lost on a restart today (D-8); the test site can't move to this cycle without it | — |
 | 5c | **Move the test site** to this cycle (the parent's decision): the staging compose file with `Atlas__…` settings (docs/legacy.md notes the old `Catalogue__TestUser__…`) | the owner sees steps 1 … 5 | the parent |
 
 ## Then: from processes to assets (ADR-007 steps 6 … 10)

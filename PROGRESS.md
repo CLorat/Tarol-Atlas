@@ -5,7 +5,7 @@ How the work on Tarol Atlas stands. Updated with every step; if a session is int
 ## Cycle 2: organisation-driven (since 2026-12-13)
 
 Built like an ISMS starts (ISO/IEC 27001 clauses 4 and 5), with the business domain first (D-6), one small PR per step,
-deployed nowhere yet (D-8).
+deployed nowhere yet (D-8; the image exists since D-15, unpublished).
 
 | Step | What | State |
 |---|---|---|
@@ -15,7 +15,9 @@ deployed nowhere yet (D-8).
 | 2 | **Business domain (4.1)**: business areas (core / supporting / management, owner team, description), core first with their value-creating processes (D-6, D-9); internal and external issues (D-10); the process landscape | done (#85) |
 | 3 | **Interested parties (4.2)** and their requirements: source, reference, addressed by the ISMS, where they apply (D-11) | done (#86) |
 | 4 | **Scopes (4.3)** per management system, chosen from business areas and sites, with exclusions, interfaces and dependencies; the printable scope statement (D-12) | done (#87) |
-| 5 | **Policies and roles (5.2, 5.3)**; policies past review in the Due list (D-13); the plan for what comes next ([docs/plan.md](docs/plan.md)) | in review |
+| 5 | **Policies and roles (5.2, 5.3)**; policies past review in the Due list (D-13); the plan for what comes next ([docs/plan.md](docs/plan.md)) | done (#88) |
+| 5′ | **The owner's correction**: integrated scopes, standards as requirements, policies and roles linked to requirements (D-14) | done (#89) |
+| 5b | **Persistence**: PostgreSQL when configured, the container image, the seed into an empty store only (D-15) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -96,6 +98,18 @@ deployed nowhere yet (D-8).
 * `pnpm verify`: 16 unit tests; the statement rule fails once on purpose when it takes in requirements the management system
   doesn't address. `pnpm e2e`: 34 tests; new: the standards at the top of the statement and grouped by source, the Standards
   tab, a requirement's policies and roles. Screenshots updated.
+
+### Step 5b, persistence and the image (D-15) [verified]
+
+* `ConnectionStrings:Atlas` keeps the data in PostgreSQL (store, read models, history, search; `AtlasStorage`); without it
+  the host stays in memory. The seed goes into an empty store only, before the host listens.
+* `dotnet test`: 41 tests; `StorageTests` (PostgreSQL in a container) seed an empty store, then a second start on the same
+  database finds data and loads nothing. With the emptiness check broken on purpose the second start loads the seed again,
+  and the test fails; restored, it passes.
+* By hand on PostgreSQL 17: 107 events after the seed, the same 107 after a restart, the log "The store holds data; the seed
+  … is not loaded". The image's runtime stage with `deploy/atlas/compose.yml`: healthy, the app at `/`, an issue entered
+  before `docker compose down` is there after `up`. The full image (with GitHub Packages) is built in CI only.
+* A first start on an empty database logs one retried `fail` from the audit host (Tarol-Net 15).
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

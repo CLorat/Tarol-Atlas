@@ -1,7 +1,8 @@
 # Deploying Tarol Atlas
 
 > Cycle 2 (2026-12-13): the test site shows the first cycle, deployed from the branch `legacy/v1` (see `docs/legacy.md`).
-> This stack moves to the new product when it has something to show.
+> This stack moves to the new product when it has something to show. The new product's image and its PostgreSQL are in
+> [atlas/](atlas/compose.yml) (D-15); the files below are the first cycle's.
 
 | Folder / file | For |
 |---|---|

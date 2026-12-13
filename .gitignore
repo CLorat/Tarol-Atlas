@@ -416,3 +416,5 @@ ui/test-results/
 ui/playwright-report/
 .atlas-data/
 ui/.e2e/
+# never commit secrets: a compose file's .env holds the database password
+.env

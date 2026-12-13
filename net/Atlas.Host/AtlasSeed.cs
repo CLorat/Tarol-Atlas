@@ -17,6 +17,20 @@ namespace Atlas.Hosting;
 /// </summary>
 public static class AtlasSeed
 {
+    /// <summary>Runs the file's commands if the store is still empty (<see cref="AtlasStorage.IsEmpty"/>), never into data in use.</summary>
+    /// <param name="services">The host's services.</param>
+    /// <param name="path">The organisation file.</param>
+    /// <param name="tenant">The tenant to fill.</param>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns><see langword="true"/> when the seed was loaded, <see langword="false"/> when the store held data.</returns>
+    public static async Task<bool> RunIfEmpty(IServiceProvider services, string path, Guid tenant, CancellationToken cancellationToken)
+    {
+        if (!await AtlasStorage.IsEmpty(services, cancellationToken))
+            return false;
+        await Run(services, path, tenant, cancellationToken);
+        return true;
+    }
+
     /// <summary>Runs the file's commands in the tenant.</summary>
     /// <param name="services">The host's services.</param>
     /// <param name="path">The organisation file.</param>

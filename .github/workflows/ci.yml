@@ -2,8 +2,9 @@ name: CI
 
 # The model, the .NET backend and the web app on every push and pull request: the generated code is what the model gives,
 # the backend builds with warnings as errors and its tests pass, the web app passes format, lint, typecheck, unit tests and
-# the build (with the 500 kB chunk budget), and the end-to-end and accessibility tests pass on the seeded host. Nothing is
-# published or deployed: the test site deploys from legacy/v1 until this cycle has something to show (docs/legacy.md).
+# the build (with the 500 kB chunk budget), and the end-to-end and accessibility tests pass on the seeded host. The backend
+# tests include PostgreSQL in a container (StorageTests); the container image is built and run with PostgreSQL (D-15). Nothing
+# is published or deployed: the test site deploys from legacy/v1 until this cycle has something to show (docs/legacy.md).
 # Actions are pinned to full SHAs, as on legacy/v1.
 on:
   push:
@@ -127,3 +128,49 @@ jobs:
             ui/playwright-report
             ui/test-results
           retention-days: 14
+
+  image:
+    name: container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read # the @clorat npm packages and the Tarol NuGet packages, as a build secret
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: docker build --secret id=packages_token,env=NODE_AUTH_TOKEN -t tarol-atlas .
+      - name: With PostgreSQL, the seed goes in once and what is entered outlives a new container
+        working-directory: deploy/atlas
+        env:
+          ATLAS_DB_PASSWORD: ci-only
+          ATLAS_PORT: '8080'
+        run: |
+          set -euo pipefail
+          wait_for() { for _ in $(seq 120); do curl -sf "$1" -o /tmp/answer.json && return 0; sleep 1; done; return 1; }
+          docker compose up -d
+          wait_for http://127.0.0.1:8080/api/me
+          wait_for "http://127.0.0.1:8080/api/scopes?limit=10"
+          grep -q 'Nordwind Logistik' /tmp/answer.json
+          team=$(curl -sf "http://127.0.0.1:8080/api/teams?limit=1" | jq -r '.items[0].id')
+          curl -sf -X POST -H 'content-type: application/json' http://127.0.0.1:8080/api/issues \
+            -d "{\"owner\":\"$team\",\"title\":\"Kept across a new container\",\"kind\":\"Internal\",\"description\":null,\"source\":null,\"areas\":[],\"sites\":[]}"
+          docker compose down
+          docker compose up -d
+          wait_for http://127.0.0.1:8080/api/me
+          for _ in $(seq 60); do
+            curl -sf "http://127.0.0.1:8080/api/issues?limit=200" | grep -q 'Kept across a new container' && break
+            sleep 1
+          done
+          curl -sf "http://127.0.0.1:8080/api/issues?limit=200" | grep -q 'Kept across a new container'
+          docker compose logs atlas | grep -q 'The store holds data; the seed /app/seed/organisation.json is not loaded'
+          test "$(curl -sf "http://127.0.0.1:8080/api/scopes?limit=10" | jq '.items | length')" = 1
+      - if: always()
+        working-directory: deploy/atlas
+        env:
+          ATLAS_DB_PASSWORD: ci-only
+        run: docker compose logs --no-color | tail -200
