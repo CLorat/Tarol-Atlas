@@ -24,6 +24,8 @@
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
+    import MyLandscape from './lib/MyLandscape.svelte';
+    import { partLabel } from './lib/subsystems';
     import TeamCard from './lib/TeamCard.svelte';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
     import ItemAside from './lib/items/ItemAside.svelte';
@@ -46,10 +48,14 @@
     const locale = 'en-CA';
     const notation = { dateTime: { dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' } } as const;
     // the caller's roles decide which screens and commands are offered (the server decides what is allowed)
-    const me = query<{ roles: string[] }>(() => requests.tarolMe());
+    // who is signed in (the development sign-in, or the identity provider's claims): roles and, for My landscape, the subject
+    const me = query<{ roles: string[]; subject?: string; name?: string; email?: string }>(() => requests.tarolMe());
     const roles = $derived(me.value?.roles ?? []);
     let route = $state(location.hash);
-    const current = $derived(route === '' || route === '#/' ? '#/map' : route);
+    const current = $derived(route === '' || route === '#/' ? '#/me' : route);
+    const signedIn = $derived(
+        me.value?.subject ? { subject: me.value.subject, name: me.value.name, mail: me.value.email } : undefined,
+    );
 
     // global search (D-54): a hit opens its aggregate's page, as the model's manifest maps its type
     function open(hit: SearchHit): void {
@@ -130,6 +136,11 @@
 {/snippet}
 
 {#snippet systemList(s: Snapshot)}<LandscapeList definition={lists.systems} snapshot={s} file="systems" />{/snippet}
+{#snippet subsystemList(s: Snapshot)}<LandscapeList
+        definition={lists.subsystems}
+        snapshot={s}
+        file="subsystems"
+    />{/snippet}
 {#snippet componentList(s: Snapshot)}<LandscapeList
         definition={lists.components}
         snapshot={s}
@@ -175,6 +186,7 @@
         file="databases-and-shares"
     />{/snippet}
 {#snippet systems()}{@render list(systemList, 'systems')}{/snippet}
+{#snippet subsystems()}{@render list(subsystemList, 'subsystems')}{/snippet}
 {#snippet components()}{@render list(componentList, 'components')}{/snippet}
 {#snippet links()}{@render list(linkList, 'links')}{/snippet}
 {#snippet majors()}{@render list(majorList, 'frameworks')}{/snippet}
@@ -252,6 +264,17 @@
     />{/snippet}
 {#snippet patchCalendar()}{@render list(patchCalendarList)}{/snippet}
 <!-- the map and the network view in a chunk of their own, loaded when the map opens (the main chunk stays under 500 kB) -->
+<!-- My landscape (D-45): the start page, for the person signed in or the one in the URL -->
+{#snippet mePage(params: Readonly<Record<string, string>>)}
+    {#snippet page(s: Snapshot)}<MyLandscape
+            snapshot={s}
+            {t}
+            me={signedIn}
+            person={params['person']}
+            {today}
+        />{/snippet}
+    {@render ready(page)}
+{/snippet}
 {#snippet mapPage(s: Snapshot)}
     {#await import('./lib/map/MapPage.svelte') then { default: MapPage }}<MapPage snapshot={s} {t} {lists} />{/await}
 {/snippet}
@@ -365,6 +388,21 @@
             }))}
     />
 {/snippet}
+<!-- a component's subsystem, named with its system ("ERP / Finance"); only active subsystems (D-68) -->
+{#snippet subsystemPicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <ChoicePicker
+        {form}
+        {path}
+        {label}
+        options={(snapshot?.subsystems ?? [])
+            .filter((x) => x.state === 'Active')
+            .map((x) => ({
+                value: x.id,
+                label: partLabel(snapshot?.systems.find((y) => y.id === x.system)?.name ?? x.systemName ?? '', x.name),
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label, 'en'))}
+    />
+{/snippet}
 <!-- an owner team on the generated pages, with its contact card (D-44): a detail's field and a related list's cell -->
 {#snippet teamValue(value: unknown)}
     {#if typeof value === 'string' && snapshot}<TeamCard team={value} {snapshot} {t} />{/if}
@@ -381,7 +419,7 @@
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
     to: string,
-    icon: 'map' | 'due' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention' | 'roadmap',
+    icon: 'me' | 'map' | 'due' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention' | 'roadmap',
     label: string,
 )}
     <li>
@@ -410,6 +448,7 @@
 {#snippet complianceNav()}{@render entry('/retention', 'retention', lists.retention.title)}{/snippet}
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
+{#snippet subsystemsIcon()}<NavIcon name="SubsystemsScreen" />{/snippet}
 {#snippet frameworksIcon()}<NavIcon name="FrameworksScreen" />{/snippet}
 {#snippet accountsIcon()}<NavIcon name="AccountsScreen" />{/snippet}
 {#snippet certificatesIcon()}<NavIcon name="CertificatesScreen" />{/snippet}
@@ -439,8 +478,10 @@
     bind:navClosed
     title={t('app.title')}
     navLabel={t('app.nav')}
-    home="/map"
+    home="/me"
     routes={{
+        '/me': mePage,
+        '/me/:person': mePage,
         '/map': map,
         '/roadmap': roadmapPage,
         '/stores': stores,
@@ -455,6 +496,7 @@
     }}
     pages={{
         systems,
+        subsystems,
         components,
         links,
         frameworks: majors,
@@ -500,6 +542,7 @@
         segment: segmentPicker,
         managementSegment: segmentPicker,
         patchWindow: patchWindowPicker,
+        subsystem: subsystemPicker,
     }}
     values={{ team: teamValue }}
     cells={{ team: teamCell }}
@@ -512,6 +555,7 @@
     icons={{
         SystemsScreen: systemsIcon,
         ComponentsScreen: componentsIcon,
+        SubsystemsScreen: subsystemsIcon,
         FrameworksScreen: frameworksIcon,
         AccountsScreen: accountsIcon,
         CertificatesScreen: certificatesIcon,
@@ -533,6 +577,7 @@
     }}
 >
     {#snippet nav()}
+        {@render entry('/me', 'me', t('me.title'))}
         {@render entry('/map', 'map', t('app.map'))}
         <!-- what comes due (D-51), right under the map: the owners' to-do list -->
         {@render entry('/due', 'due', lists.due.title)}

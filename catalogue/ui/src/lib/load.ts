@@ -64,6 +64,7 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         people,
         networkDevices,
         haGroups,
+        subsystems,
         deviceConnections,
         wirelessNetworks,
     ] = await Promise.all([
@@ -91,6 +92,7 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         all((after) => q.people({ limit, after })),
         all((after) => q.networkDevices({ limit, after })),
         all((after) => q.haGroups({ limit, after })),
+        all((after) => q.subsystems({ limit, after })),
         all((after) => q.deviceConnections({ limit, after })),
         all((after) => q.wirelessNetworks({ limit, after })),
     ]);
@@ -119,6 +121,7 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         people,
         networkDevices,
         haGroups,
+        subsystems,
         deviceConnections,
         wirelessNetworks,
     };

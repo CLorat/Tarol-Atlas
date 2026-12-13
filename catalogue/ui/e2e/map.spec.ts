@@ -19,7 +19,7 @@ const pick = (page: Page, name: string) => system(page, name).locator('text.titl
 test('map: every system a container with its active components, laid out by ELK, no findings (D-22)', async ({
     page,
 }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     const map = page.getByRole('figure', { name: 'Landscape map' });
     await expect(map.getByRole('application')).toBeVisible();
     await expect(map.locator('g.system')).toHaveCount(12);
@@ -102,7 +102,7 @@ test('map: isolate, only its system, hide, collapse, search, colour by and SVG (
 });
 
 test("the navigation: the overview first, then the model's screens in their groups", async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     // the groups in the model's navigation order (D-53)
     await expect(page.locator('.t-nav-heading')).toHaveText([
         'Landscape',
@@ -150,7 +150,7 @@ test("the navigation: the overview first, then the model's screens in their grou
 });
 
 test('detail: protection needs, connections and history of a system, no findings (D-22)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     await pick(page, 'Document Archive');
     await page.getByRole('group', { name: 'Selected box' }).getByRole('link', { name: 'Open its page' }).click();
     await expect(page.getByRole('heading', { name: 'Document Archive', level: 1 })).toBeVisible();
@@ -219,7 +219,7 @@ test('detail: protection needs, connections and history of a system, no findings
 test('what needs a component, and what it needs: from its system to the map, the URL kept (V3, ADR-005 M5)', async ({
     page,
 }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     await pick(page, 'Document Archive');
     await page.getByRole('group', { name: 'Selected box' }).getByRole('link', { name: 'Open its page' }).click();
     await page.getByRole('link', { name: 'What needs archive-share, on the map' }).click();
@@ -442,7 +442,7 @@ test("a generated detail is headed by its view's title (D-52): a certificate by 
 });
 
 test('global search finds an item by its name and opens its page (D-54)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     const find = page.getByRole('combobox', { name: 'Find' });
     await find.fill('shop-db');
     await page.getByRole('option', { name: /^shop-db · Component/ }).click();
