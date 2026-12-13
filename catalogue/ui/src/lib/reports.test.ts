@@ -4,7 +4,16 @@ import type { RegimesRow, ReviewCampaignsRow } from './api';
 import { component, emptySnapshot, host, hostId, system, team } from './fixture';
 import type { Snapshot } from './landscape';
 import { appEn } from './messages';
-import { campaignReport, continuityReport, protectionReport, tableCsv, type Report } from './reports';
+import {
+    campaignReport,
+    continuityReport,
+    protectionReport,
+    quarterPlus,
+    questionsReport,
+    roadmapReport,
+    tableCsv,
+    type Report,
+} from './reports';
 import { en } from './tarol/messages';
 
 const t = translator(appEn, en);
@@ -164,5 +173,52 @@ describe('CSV', () => {
         const csv = tableCsv({ key: 'x', title: 'X', headers: ['Name', 'Count'], rows: [['=1+1', '2']] });
         expect(csv.split('\r\n')[0]).toBe('Name,Count');
         expect(csv.split('\r\n')[1]).toBe("'=1+1,2");
+    });
+});
+
+// the wiki retires next quarter, the ERP's sunset date has passed, a go-live two years out is past the outlook
+const dated: Snapshot = {
+    ...s,
+    systems: s.systems.map((x) =>
+        x.id === 'wiki'
+            ? { ...x, retireOn: '2027-02-26' }
+            : x.id === 'erp'
+              ? { ...x, sunsetOn: '2026-11-30' }
+              : x.id === 'shop'
+                ? { ...x, state: 'Live', goLiveOn: null, retireOn: '2029-06-30' }
+                : x,
+    ),
+};
+
+describe('roadmap outlook', () => {
+    const r = roadmapReport(dated, t, '2026-12-13');
+
+    it('shows this quarter and the three after it, and what is overdue', () => {
+        expect(r.lead).toContain('2026 Q4 to 2027 Q3');
+        expect(table(r, 'roadmap-coming').rows).toEqual([['2027 Q1', '2027-02-26', 'Retirement', 'Wiki', 'Platform']]);
+        expect(table(r, 'roadmap-overdue').rows).toEqual([['2026-11-30', 'Sunset starts', 'ERP', 'Payments']]);
+    });
+
+    it('counts quarters across a year', () => {
+        expect(quarterPlus('2026 Q4', 3)).toBe('2027 Q3');
+        expect(quarterPlus('2026 Q1', 0)).toBe('2026 Q1');
+    });
+});
+
+describe('open questions per team', () => {
+    const r = questionsReport(dated, t, '2026-12-13');
+
+    it('lists what each owner team has to look at, as to-dos', () => {
+        const all = table(r, 'questions-all').rows;
+        expect(all).toContainEqual(['Platform', 'Classify data', 'Wiki', '']);
+        expect(all).toContainEqual(['Platform', 'Agree RTO and RPO', 'Wiki', '']);
+        expect(all).toContainEqual(['Payments', 'Lifecycle date passed', 'Sunset starts: ERP', '2026-11-30']);
+        // the retired intranet asks nothing
+        expect(all.some((x) => x[2] === 'Intranet')).toBe(false);
+    });
+
+    it('counts them per team', () => {
+        const platform = table(r, 'questions-by-team').rows.find((x) => x[0] === 'Platform');
+        expect(platform?.slice(3, 5)).toEqual(['1', '1']);
     });
 });

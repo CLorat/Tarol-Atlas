@@ -1158,12 +1158,23 @@ CSV per table show the same. Counted and shown, never rated (D-22). `#/reports` 
   in the Systems list, so the report leaves it out.
 * **Printing**: the app's header, menu and the buttons are hidden by the report's own print styles (the shell has none,
   upstream Tarol-Svelte 39); table headers repeat on every page and rows don't break.
-* **Proposed next** (not built here): the roadmap outlook (E-7's rows for the next quarters), the open questions per team
-  (Due, waiting reviews and unclassified systems per owner team), a system sheet (one system on one page) and the inventory;
-  "as of a date" needs E-9's history and waits for it.
+* **Next** (D-75): the roadmap outlook and the open questions per team. Still to come: a system sheet (one system on one
+  page) and the inventory; "as of a date" needs E-9's history (ADR-006 P-19).
 Tests: `reports.test.ts` (the three reports and CSV; counting a decommissioned component's host failed once);
 `e2e/reports.spec.ts` (each report, print emulation, CSV; the print check failed once without the menu's print rule)
 **[verified]**; the reports in the axe audit; screenshots `report-protection.png`, `report-review-print.png`.
+
+**D-75 Reports: the roadmap outlook and the open questions per team** (ADR-006 E-13, the second set; same page as D-74).
+* **Roadmap outlook** (`#/reports/roadmap`): what is overdue on the roadmap (D-54), and what is planned for this quarter and
+  the three after it, with the counts of go-lives, retirements and ends of support among them.
+* **Open questions per team** (`#/reports/questions`): per owner team, as to-dos (D-50), never as findings: what comes due
+  within 90 days (the Due inbox, D-51), systems never reviewed or past their review interval (D-57), live systems without a
+  data classification or without RTO and RPO, and lifecycle dates that passed (go-live, sunset, retirement, decommission;
+  ends of support and contracts are already what comes due, so they are not counted twice). A table of counts per team
+  and every question with its team, what to do, the item and its date.
+Tests: `reports.test.ts` (the outlook's four quarters, overdue, the questions and their counts; the quarters failed once
+with a wrong quarter notation, which the first draft had **[verified]**); `e2e/reports.spec.ts` (at most four quarters,
+the overdue retirement, a question per kind); screenshot `report-questions.png`.
 
 ## Upstream requests (`upstream/`)
 
