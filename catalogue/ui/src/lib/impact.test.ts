@@ -52,6 +52,7 @@ const snapshot: Snapshot = {
     signIns: [signIn('crm-ad', 'crm', 'ad')],
     accounts: [account('svc-gw', 'wms', 'Service', { identityProvider: 'ad' })],
     maintenanceWindows: [maintenanceWindow('tue')],
+    notes: [],
     frameworks: [
         { ...framework('ubuntu', 'Ubuntu', [['24.04', null]]), category: 'OperatingSystem' },
         framework('net', '.NET', [['8', null]]),

@@ -8,12 +8,12 @@ namespace Landscape;
 /// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
 /// Version 8: the host and its name (D-23); DecommissionHost counts a host's active components here.
 /// Version 9: the subsystem and its name (D-67); RetireSubsystem counts a subsystem's active components here.
-/// Version 10: the planned decommission date (D-54).
+/// Version 10: the planned decommission date (D-54). Version 11: its typed links (D-47).
 /// </summary>
-[Projection("components", Version = 10)]
-public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid System, Guid? Subsystem, ComponentKind Kind, Guid? Vendor, Guid? Host, IReadOnlyList<FrameworkUse> Frameworks, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, string? AssessmentReason, DateOnly? DecommissionOn, ComponentState State)
+[Projection("components", Version = 11)]
+public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid System, Guid? Subsystem, ComponentKind Kind, Guid? Vendor, Guid? Host, IReadOnlyList<FrameworkUse> Frameworks, IReadOnlyList<DocLink> Documentation, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, string? AssessmentReason, DateOnly? DecommissionOn, ComponentState State)
 {
-    public static ComponentsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, ComponentKind.Webapp, null, null, [], null, null, null, null, null, ComponentState.Active);
+    public static ComponentsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, ComponentKind.Webapp, null, null, [], [], null, null, null, null, null, ComponentState.Active);
     public ComponentsRow When(Component.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, State = ComponentState.Active };
     public ComponentsRow When(Component.Renamed e) => this with { Name = e.Name.Value };
     public ComponentsRow When(Component.KindChanged e) => this with { Kind = e.Kind };
@@ -23,6 +23,8 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
     public ComponentsRow When(Component.Decommissioned e) => this with { State = ComponentState.Decommissioned };
     public ComponentsRow When(Component.VendorSet e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable() };
     public ComponentsRow When(Component.HostAssigned e) => this with { Host = e.Host.Map(static v => v.Value).ToNullable() };
+    public ComponentsRow When(Component.DocumentationLinked e) => this with { Documentation = [.. Documentation, new DocLink(e.Target, e.Title, e.Url)] };
+    public ComponentsRow When(Component.DocumentationUnlinked e) => this with { Documentation = [.. Documentation.Where(d => !(d.Url == e.Url))] };
     public ComponentsRow When(Component.DecommissionPlanned e) => this with { DecommissionOn = e.DecommissionOn.ToNullable() };
     public ComponentsRow When(Component.SubsystemAssigned e) => this with { Subsystem = e.Subsystem.Map(static v => v.Value).ToNullable() };
     public ComponentsRow When(Component.Assessed e) => this with { Confidentiality = e.Confidentiality.ToNullable(), Integrity = e.Integrity.ToNullable(), Availability = e.Availability.ToNullable(), AssessmentReason = e.AssessmentReason.Map(static v => v.Value).ToNullable() };
@@ -70,7 +72,7 @@ public enum ComponentsSort { Name }
 /// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
 /// Version 8: the host and its name (D-23); DecommissionHost counts a host's active components here.
 /// Version 9: the subsystem and its name (D-67); RetireSubsystem counts a subsystem's active components here.
-/// Version 10: the planned decommission date (D-54).
+/// Version 10: the planned decommission date (D-54). Version 11: its typed links (D-47).
 /// </summary>
 [Endpoint("GET /api/components")]
 public sealed record Components(Guid? System, string? SystemName, Guid? Subsystem, string? SubsystemName, ComponentKind? Kind, Guid? Vendor, Guid? Host, Guid[]? UsesFrameworks, ComponentState? State, ComponentsSort Sort = ComponentsSort.Name) : IQuery<ComponentsRow>;

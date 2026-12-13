@@ -46,6 +46,7 @@ const snapshot: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    notes: [],
     regimes: [
         { id: 'gdpr', name: 'GDPR', team: null, description: null, state: 'Active', systems: [] },
         { id: 'pci', name: 'PCI DSS', team: null, description: null, state: 'Active', systems: [] },

@@ -182,11 +182,12 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
         return Raise(new Retired());
     }
 
-    public Result LinkSystemDocumentation(string title, Url url)
+    /// <summary>A typed link: a runbook, a dashboard, the logs, the ticket queue, the repository … (D-47).</summary>
+    public Result LinkSystemDocumentation(LinkTarget target, string title, Url url)
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         if (Documentation.Any(d => d.Url == url)) return Error.Conflict(SoftwareSystemErrors.DocumentationLinkExists);
-        return Raise(new DocumentationLinked(title, url));
+        return Raise(new DocumentationLinked(target, title, url));
     }
 
     public Result UnlinkSystemDocumentation(Url url)

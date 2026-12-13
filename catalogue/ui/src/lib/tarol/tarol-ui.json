@@ -424,6 +424,20 @@
           "kind": "change"
         },
         {
+          "operation": "LinkComponentDocumentation",
+          "request": "linkComponentDocumentation",
+          "label": "command.LinkComponentDocumentation",
+          "aggregate": "Component",
+          "kind": "change"
+        },
+        {
+          "operation": "UnlinkComponentDocumentation",
+          "request": "unlinkComponentDocumentation",
+          "label": "command.UnlinkComponentDocumentation",
+          "aggregate": "Component",
+          "kind": "change"
+        },
+        {
           "operation": "AssignComponentHost",
           "request": "assignComponentHost",
           "label": "command.AssignComponentHost",
@@ -2365,6 +2379,7 @@
         "hostName",
         "frameworks",
         "usesFrameworks",
+        "documentation",
         "confidentiality",
         "integrity",
         "availability",
@@ -2946,6 +2961,28 @@
         "vendorName": "vendor"
       }
     },
+    "noteDetails": {
+      "kind": "view",
+      "aggregate": "Note",
+      "title": "text",
+      "users": [
+        "author"
+      ]
+    },
+    "notes": {
+      "kind": "list",
+      "aggregate": "Note",
+      "columns": [
+        "about",
+        "text",
+        "author",
+        "at",
+        "state"
+      ],
+      "users": [
+        "author"
+      ]
+    },
     "people": {
       "kind": "list",
       "aggregate": "Person",
@@ -3341,6 +3378,7 @@
         "name",
         "team",
         "teamName",
+        "documentation",
         "goLiveOn",
         "sunsetOn",
         "retireOn",
@@ -3675,6 +3713,10 @@
       "list": "networkDevices",
       "label": "name"
     },
+    "Note": {
+      "list": "notes",
+      "label": "text"
+    },
     "Person": {
       "list": "people",
       "label": "name"
@@ -3781,6 +3823,9 @@
     "changeNetworkDevice": {
       "description": "multiline"
     },
+    "changeNote": {
+      "text": "multiline"
+    },
     "changeRegime": {
       "description": "multiline"
     },
@@ -3827,6 +3872,9 @@
     },
     "openSite": {
       "description": "multiline"
+    },
+    "pinNote": {
+      "text": "multiline"
     },
     "planSystem": {
       "description": "multiline"
@@ -4088,6 +4136,9 @@
     "changeNetworkDevice": {
       "editor": "always"
     },
+    "changeNote": {
+      "editor": "always"
+    },
     "changePerson": {
       "editor": "always"
     },
@@ -4317,6 +4368,9 @@
     "leaveHaGroup": {
       "editor": "always"
     },
+    "linkComponentDocumentation": {
+      "editor": "always"
+    },
     "linkDetails": {
       "viewer": "always",
       "editor": "always"
@@ -4353,6 +4407,14 @@
       "viewer": "always",
       "editor": "always"
     },
+    "noteDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "notes": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "openSite": {
       "editor": "always"
     },
@@ -4365,6 +4427,9 @@
       "editor": "always"
     },
     "personLeaves": {
+      "editor": "always"
+    },
+    "pinNote": {
       "editor": "always"
     },
     "placeDevice": {
@@ -4659,7 +4724,13 @@
       "viewer": "always",
       "editor": "always"
     },
+    "unlinkComponentDocumentation": {
+      "editor": "always"
+    },
     "unlinkSystemDocumentation": {
+      "editor": "always"
+    },
+    "unpinNote": {
       "editor": "always"
     },
     "useFramework": {
