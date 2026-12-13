@@ -656,6 +656,32 @@ Tests: `AccountInAnIdentityProvider`, `ClientNetworkSignsInThroughAProvider`, an
 of each; the model tests failed once when the commands dropped the provider **[verified]**. The upcast tests pass without
 the upcast too (a missing optional reads as none), so they guard the old payloads, not the upcaster.
 
+**D-46 "What is affected?" starts from any item** (owner, 2026-12-13, ADR-006 P-2 theme 1 "answer in a minute", E-1:
+"implement your recommendations"). One page (`#/impact`, `ui/src/lib/impact.ts`, `impact/ImpactPage.svelte`) answers what
+goes down with an item, directly and down every chain of active links (the map's `neighbourhood(…, 'neededBy')`, V3, as
+D-32's "What goes down"). The model has nothing new: the page reads the snapshot.
+* **Starts.** A host, a site, a segment and a patch window take down the active components on their active hosts; a site
+  connection cuts the active links between components at its two sites, unless another active connection joins them; a
+  client network's clients lose what it reaches (D-26); an identity provider leaves no sign-in where it is the way in (D-31)
+  and cuts the links that authenticate with its accounts (D-33); a framework's major takes down its users and, for an
+  operating system, what runs on the hosts with it (patching restarts them); a system its components; a component itself.
+  A network device (D-38): a firewall cuts the active links between two segments it separates, unless another active member
+  of its HA group (D-39) stays up; the devices of all starts are taken together, so an HA pair is down only when both are
+  (a patch window takes its firewalls too, so "both members in one window" shows here). A switch cuts nothing yet: what is
+  plugged into it isn't recorded. A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items
+  the model gains later plug in with what they take down, cut or switch off.
+* **Where.** "What is affected?" beside every generated detail of those items (ScreenApp's `asides`; a link per major on
+  a framework's page), at the top of a system's page, and over a list's rows shown (`?list=hosts&…&show=impact`, by
+  ListScreen's own rule, as "Show on map").
+* **The page.** A sentence first ("Patching host app-fra1-01 affects 2 systems, 1 of them with an RTO under 4 h"), then each
+  affected system with how (down, loses a link, needs what goes down, no sign-in, unreachable remotely), what it goes
+  through, its RTO, RPO, C, I, A and owner, the most critical first (the strictest RTO, then the highest availability need),
+  then the chain on a small map (the map's graph with a `focus` set). The URL is the page (`?impact=host:<id>&impact=…`);
+  "Copy link" and "Copy as text" (the sentence and a tab-separated table) share it. Shown, never reported (D-22).
+Tests: `impact.test.ts` (every start kind, the chain, a redundant line, a firewall and its HA partner, a kind registered
+later, the order; the link direction, the order, the other-line rule and the HA rule each failed it once), `e2e/impact.spec.ts` (from a host's page, a list's rows,
+a system, a framework's major, a line, a firewall alone and its HA pair; copy; the order failed it once) and an accessibility check **[verified]**.
+
 **D-38 A network device is its own item; a firewall says which segments it separates** (owner, 2026-12-13, ADR-006 E-31,
 P-12: "Firewall also if they act as HA. Same switches, I guess core switches and 'normal', and how they are connected?").
 * **A network device** is a firewall, a core switch or an access switch (a wireless controller, VPN gateway and router come
