@@ -136,3 +136,34 @@ test('a subsystem is not retired while an active component belongs to it (D-66)'
     await form.getByRole('button', { name: 'Retire subsystem' }).click();
     await expect(form).toContainText('Active components still belong to the subsystem');
 });
+
+test('the map: a split system holds its subsystems, each collapses on its own (D-69)', async ({ page }) => {
+    await page.goto('/');
+    const map = page.getByRole('application', { name: 'Landscape map' });
+    const part = (name: string) => map.getByRole('button', { name, exact: true });
+    // the ERP's three subsystems and its core, the Webshop's three and its core, the CRM's two and its core, the
+    // Integration Platform's two (no core); the other systems are not split
+    await expect(map.locator('g.group')).toHaveCount(13);
+    await expect(part('ERP / Finance')).toBeVisible();
+    await expect(part('ERP / (core)')).toBeVisible();
+    await expect(part('Reporting / (core)')).toHaveCount(0);
+    // a link between two subsystems of one system: erp-stock (Logistics) reads and writes erp-db (the core)
+    const arrows = map.locator('path.arrow');
+    const before = await arrows.count();
+
+    // Finance collapses into one box with its count; its own link (erp-ui calls erp-core) is no longer drawn
+    await part('ERP / Finance').locator('text.title').click();
+    const selection = page.getByRole('group', { name: 'Selected box' });
+    await expect(selection).toContainText('ERP / Finance');
+    await selection.getByRole('button', { name: 'Collapse the subsystem' }).click();
+    await expect(part('ERP / Finance').locator('text.more')).toHaveText('+3');
+    await expect(map.getByRole('button', { name: /^erp-core / })).toHaveCount(0);
+    await expect(map.getByRole('button', { name: /^erp-stock / })).toBeVisible();
+    expect(await arrows.count()).toBeLessThan(before);
+    // and opens again
+    await selection.getByRole('button', { name: 'Expand the subsystem' }).click();
+    await expect(map.getByRole('button', { name: /^erp-core / })).toBeVisible();
+    // the subsystem's page from the map
+    await selection.getByRole('link', { name: 'Open its page' }).click();
+    await expect(page.getByRole('heading', { name: 'Finance', level: 1 })).toBeVisible();
+});

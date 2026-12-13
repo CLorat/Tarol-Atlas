@@ -895,6 +895,17 @@ that names each active subsystem with its system. A team's page and the Teams li
 Tests: `subsystems.test.ts` (the rollup, the grouping, the parts hit, the facets; each failed once with the strictest
 objective, the core's order or its condition reversed) and `subsystems.spec.ts` on the seeded host **[verified]**.
 
+**D-69 On the map a split system holds its subsystems as boxes, each collapsing on its own** (ADR-006 E-34). A system with
+a subsystem draws a dashed box per subsystem and one for its core, "(core)", each with its components inside (ELK lays them
+out as containers in the system's container); a system that isn't split draws its components as before, since a box
+"(core)" that is the whole system would add nothing. A subsystem or the core is selected like a system: "Collapse the
+subsystem" turns it into one box with its count ("Finance +3"), its arrows merged to the box and the links inside it no
+longer drawn; a link between two parts of one system is drawn between their boxes. Collapsing the system wins over its
+subsystems. Isolating a subsystem starts from its components. An empty subsystem, or one isolation doesn't reach, is not
+drawn. The selection names it "ERP / Finance" and opens the subsystem's page (the system's for the core).
+Tests: `landscape-graph.test.ts` (the groups, the merged arrows, isolation, the nested layout; the collapse's merging and the
+isolation from a subsystem each failed once when removed) and the map test of `subsystems.spec.ts` **[verified]**.
+
 ## Upstream requests (`upstream/`)
 
 | Request | Need | Status here |
