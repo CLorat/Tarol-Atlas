@@ -19,6 +19,7 @@
     import LandscapeList from './lib/LandscapeList.svelte';
     import { roadmapList, type RoadmapRow } from './lib/roadmap';
     import RoadmapTimeline from './lib/RoadmapTimeline.svelte';
+    import ActivityPage from './lib/ActivityPage.svelte';
     import CampaignDetail from './lib/CampaignDetail.svelte';
     import { reviewDueList } from './lib/reviews';
     import ScopeSystems from './lib/ScopeSystems.svelte';
@@ -242,6 +243,9 @@
 {#snippet roadmapPage()}{@render list(roadmapList_)}{/snippet}
 {#snippet reviewDueList_(s: Snapshot)}<LandscapeList definition={reviewDue} snapshot={s} file="review-due" />{/snippet}
 {#snippet reviewDuePage()}{@render list(reviewDueList_)}{/snippet}
+<!-- who changed what (E-14, D-58) -->
+{#snippet activityPage_(s: Snapshot)}<ActivityPage snapshot={s} {t} />{/snippet}
+{#snippet activityPage()}{@render ready(activityPage_)}{/snippet}
 {#snippet campaign(params: Readonly<Record<string, string>>)}
     {#snippet page(s: Snapshot)}<CampaignDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
     {@render ready(page)}
@@ -452,7 +456,8 @@
         | 'retention'
         | 'roadmap'
         | 'reviewDue'
-        | 'import',
+        | 'import'
+        | 'activity',
     label: string,
 )}
     <li>
@@ -489,7 +494,11 @@
         lists.patchCalendar.title,
     )}{/snippet}
 <!-- retention per system and category (D-37) joins the Compliance group after the model's regimes -->
-{#snippet complianceNav()}{@render entry('/retention', 'retention', lists.retention.title)}{/snippet}
+{#snippet complianceNav()}{@render entry('/retention', 'retention', lists.retention.title)}{@render entry(
+        '/activity',
+        'activity',
+        t('activity.title'),
+    )}{/snippet}
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
 {#snippet subsystemsIcon()}<NavIcon name="SubsystemsScreen" />{/snippet}
@@ -530,6 +539,7 @@
         '/roadmap': roadmapPage,
         '/review-due': reviewDuePage,
         '/reviews/:id': campaign,
+        '/activity': activityPage,
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,

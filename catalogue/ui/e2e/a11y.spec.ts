@@ -153,6 +153,12 @@ test('the retention page and the retentions list (D-37)', async ({ page }) => {
     await audit(page, 'retentions');
 });
 
+test('the activity feed with its filters', async ({ page }) => {
+    await page.goto('/#/activity');
+    await expect(page.getByRole('list', { name: 'Changes', exact: true }).locator(':scope > li').first()).toBeVisible();
+    await audit(page, 'activity');
+});
+
 test('the roadmap with its timeline', async ({ page }) => {
     await page.goto('/#/roadmap');
     await expect(page.getByRole('region', { name: 'The roadmap by quarter' })).toBeVisible();

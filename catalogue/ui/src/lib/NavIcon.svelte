@@ -17,6 +17,7 @@
         retention: 'M5 4h14v4H5ZM6 8v12h12V8M10 12h4',
         roadmap: 'M3 5h8M6 12h10M9 19h12M3 3v4M11 3v4M6 10v4M16 10v4M9 17v4M21 17v4',
         reviewDue: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 8v4l2.5 2.5M4 4l2 2M20 4l-2 2',
+        activity: 'M3 12h4l3-8 4 16 3-8h4',
         ReviewsScreen: 'M9 4h6v3H9ZM7 5H5v16h14V5h-2M8.5 12l2 2 4-4M8.5 17h7',
         calendar: 'M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2',
         SystemsScreen: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.01M7 17h.01',
