@@ -38,6 +38,7 @@ const snapshot: Snapshot = {
     deviceConnections: [],
     wirelessNetworks: [],
     haGroups: [],
+    subsystems: [],
     interfaces: [],
     certificates: [],
     vendors: [],
