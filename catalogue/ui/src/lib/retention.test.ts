@@ -24,6 +24,7 @@ const kept = (
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [],
     systems: [
         system('crm', 'CRM', 'Live', { dataCategories: ['PersonalData'], regimes: ['gdpr'] }),

@@ -5,6 +5,7 @@ import { componentRows, majorRows, storeRows, support, systemRows, type Snapshot
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [],
     accounts: [],
     certificates: [],
@@ -217,6 +218,7 @@ describe('protection needs along chains of links (D-11)', () => {
     const chain: Snapshot = {
         teams: [],
         people: [],
+        reviewCampaigns: [],
         interfaces: [],
         accounts: [],
         certificates: [],
@@ -273,6 +275,7 @@ describe('recovery objectives along chains of links (D-30)', () => {
     const chain: Snapshot = {
         teams: [],
         people: [],
+        reviewCampaigns: [],
         interfaces: [],
         accounts: [],
         certificates: [],

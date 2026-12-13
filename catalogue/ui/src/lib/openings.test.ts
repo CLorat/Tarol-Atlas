@@ -10,6 +10,7 @@ const inside = (h: ReturnType<typeof host>, x: string): ReturnType<typeof host> 
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     systems: [system('shop', 'Webshop'), system('pay', 'Payments')],
     components: [
         on(component('web', 'shop', 'Webapp'), 'web-01'),

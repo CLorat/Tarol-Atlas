@@ -60,6 +60,7 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         retentions,
         teams,
         people,
+        reviewCampaigns,
         networkDevices,
         haGroups,
     ] = await Promise.all([
@@ -83,6 +84,7 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         all((after) => q.retentions({ limit, after })),
         all((after) => q.teams({ limit, after })),
         all((after) => q.people({ limit, after })),
+        all((after) => q.reviewCampaigns({ limit, after })),
         all((after) => q.networkDevices({ limit, after })),
         all((after) => q.haGroups({ limit, after })),
     ]);
@@ -108,6 +110,7 @@ export async function loadSnapshot(client: TarolClient): Promise<Snapshot> {
         teams,
         people,
         networkDevices,
+        reviewCampaigns,
         haGroups,
     };
 }

@@ -25,6 +25,7 @@ import type { Snapshot } from './landscape';
 const on = (c: ReturnType<typeof component>, h: string) => ({ ...c, host: hostId(h) });
 const snapshot: Snapshot = {
     teams: [],
+    reviewCampaigns: [],
     people: [],
     // a firewall between the application and the database segments, and one in an HA pair between the DMZ and the application
     networkDevices: [

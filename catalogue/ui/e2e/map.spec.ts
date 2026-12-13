@@ -105,6 +105,7 @@ test("the navigation: the overview first, then the model's screens in their grou
     await page.goto('/');
     // the groups in the model's navigation order (D-53)
     await expect(page.locator('.t-nav-heading')).toHaveText([
+        'Plan and review',
         'Landscape',
         'Operations',
         'Identity',
@@ -112,6 +113,12 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Teams',
         'Parties',
         'Compliance',
+    ]);
+    // the model's reviews, then the app's roadmap and review due (E-7, E-11)
+    await expect(page.getByRole('list', { name: 'Plan and review' }).getByRole('link')).toHaveText([
+        'Reviews',
+        'Roadmap',
+        'Review due',
     ]);
     // the app's own databases and shares page joins the Landscape group after the model's screens (navGroups)
     await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([

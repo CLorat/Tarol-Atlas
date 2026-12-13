@@ -9,6 +9,7 @@ import { emptyView, landscapeGraph, neighbourhood, type MapView } from './landsc
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     interfaces: [],
     systems: [system('shop', 'Webshop'), system('erp', 'ERP'), system('old', 'Intranet', 'Retired')],
     components: [
