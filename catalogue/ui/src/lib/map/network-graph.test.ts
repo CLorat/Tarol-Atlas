@@ -12,6 +12,7 @@ import {
     segment,
     site,
     system,
+    wireless,
 } from '../fixture';
 import type { Snapshot } from '../landscape';
 import { layOut } from './elk-layout';
@@ -68,6 +69,7 @@ const snapshot: Snapshot = {
     regimes: [],
     networkDevices: [],
     deviceConnections: [],
+    wirelessNetworks: [],
     haGroups: [],
     retentions: [],
     segments: [
@@ -150,6 +152,33 @@ describe('client networks in the network view', () => {
         const p = await layOut(g, new ELK());
         expect(p.boxes.get('clients:admins')).toBeDefined();
         expect(p.paths.get('admins>data')).toMatch(/^M/);
+    });
+});
+
+describe('wireless networks in the network view (D-41)', () => {
+    const g = networkGraph({
+        ...snapshot,
+        segments: [...snapshot.segments, segment('wlan', 'Untrusted', { name: 'WLAN' })],
+        wirelessNetworks: [
+            wireless('Corp', 'Wpa3Enterprise', 'wlan', { segments: ['data'] }, { trust: 'Untrusted' }),
+            wireless('Lab', 'Wpa2Personal', 'app', { systems: ['shop'] }),
+            wireless('Old', 'Wpa2Personal', 'wlan', { segments: ['data'] }, { state: 'Retired' }),
+        ],
+    });
+
+    it('draws each active one as a box in the segment its clients drop into', () => {
+        const boxes = (x: string) =>
+            g.systems.find((c) => c.id === x)?.components.map((c) => [c.id, c.name, c.wireless]);
+        expect(boxes('wlan')).toEqual([['Corp', 'Wi-Fi Corp', 'Wpa3Enterprise']]);
+        expect(boxes('app')?.[0]).toEqual(['Lab', 'Wi-Fi Lab', 'Wpa2Personal']);
+        expect(g.systems.some((c) => c.components.some((h) => h.id === 'Old'))).toBe(false);
+    });
+
+    it('draws an arrow to what it may reach, as a client network does', () => {
+        const from = (n: string) => g.arrows.filter((a) => a.source === n).map((a) => [a.target, a.crossing]);
+        expect(from('Corp')).toEqual([['data', 'up']]);
+        expect(from('Lab').map(([h]) => h)).toEqual(['app-01', 'app-02', 'db-01', 'scan-01', 'web-01']);
+        expect(from('Old')).toEqual([]);
     });
 });
 

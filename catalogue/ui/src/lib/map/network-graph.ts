@@ -6,9 +6,19 @@
 // segment it may reach and to the hosts of each system it may reach. With the network devices (D-38 … D-40), each site's
 // active devices are an area of their own, with an arrow per active device connection (an access switch to its core, a
 // core to its firewall, so the core sits in the middle), one from each firewall to the segments it separates, and one from
-// each host to the switch it is connected to. Pure and deterministic.
+// each host to the switch it is connected to. A wireless network (D-41) is a box in the segment its clients drop into, with
+// an arrow to what it may reach, as a client network's. Pure and deterministic.
 import type { Translate } from '@clorat/tarol-design';
-import type { DeviceKind, DeviceLinkKind, EnvironmentKind, Exposure, HostKind, LinkKind, TrustLevel } from '../api';
+import type {
+    DeviceKind,
+    DeviceLinkKind,
+    EnvironmentKind,
+    Exposure,
+    HostKind,
+    LinkKind,
+    TrustLevel,
+    WirelessSecurity,
+} from '../api';
 import type { Snapshot } from '../landscape';
 import { trustRank, type Crossing } from '../network';
 import type { CanvasGraph, Look } from './canvas';
@@ -25,6 +35,8 @@ export interface NetHost {
     readonly mfa?: boolean;
     /** A network device's kind (D-38); its `kind` is then `null`. */
     readonly device?: DeviceKind;
+    /** A wireless network's security (D-41); its `kind` is then `null`. */
+    readonly wireless?: WirelessSecurity;
     /** The widest exposure of an interface of an active component on it (D-27); none: internal only. */
     readonly exposed?: Exposure | undefined;
     /** The active components on it, as `System/component`, sorted. */
@@ -125,10 +137,18 @@ export function networkGraph(
                     .sort(byText),
             }))
             .sort((a, b) => byText(a.name, b.name));
+    // the active wireless networks, each a box in the segment its clients drop into (D-41)
+    const wireless = s.wirelessNetworks
+        .filter((n) => n.state === 'Active' && segmentIds.has(n.segment))
+        .sort((a, b) => byText(a.ssid, b.ssid));
+    const air = (segment: string): NetHost[] =>
+        wireless
+            .filter((n) => n.segment === segment)
+            .map((n) => ({ id: n.id, name: `Wi-Fi ${n.ssid}`, kind: null, wireless: n.security, components: [] }));
     const containers: NetSegment[] = [...segments]
         .sort((a, b) => trustRank(a.trust) - trustRank(b.trust) || byText(a.name, b.name))
         .map((x) => {
-            const inside = net(x.id, hosts);
+            const inside = [...air(x.id), ...net(x.id, hosts)];
             return {
                 id: x.id,
                 name: x.name,
@@ -194,7 +214,14 @@ export function networkGraph(
         components: [{ id: n.id, name: n.name, kind: null, mfa: n.mfa, components: [] }],
     }));
     const names = new Map([...hostOf.values()].map((h) => [h.id, h.name]));
-    for (const n of remote) {
+    // an arrow from a client network or a wireless network to each segment drawn and each host of a system it may reach
+    const reach = (n: {
+        readonly id: string;
+        readonly name: string;
+        readonly trust: TrustLevel;
+        readonly reachesSegments: readonly string[];
+        readonly reachesSystems: readonly string[];
+    }): void => {
         const ends = new Set(n.reachesSegments.filter((x) => drawn.has(x)));
         const systemsReached = new Set(n.reachesSystems);
         for (const p of s.components)
@@ -215,6 +242,11 @@ export function networkGraph(
             });
             names.set(n.id, n.name);
         }
+    };
+    for (const n of remote) reach(n);
+    for (const n of wireless) {
+        names.set(n.id, `Wi-Fi ${n.ssid}`);
+        reach({ ...n, name: `Wi-Fi ${n.ssid}` });
     }
     // the network devices (D-38 … D-40): an area per site, their connections, firewalls to segments, hosts to switches
     const deviceAreas: NetSegment[] = [];
@@ -302,6 +334,7 @@ export function networkLook(graph: NetworkGraph, t: Translate): Look {
             const m = hosts.get(id);
             if (!m) return '';
             if (m.h.device) return t(`enum.DeviceKind.${m.h.device}`);
+            if (m.h.wireless) return t(`enum.WirelessSecurity.${m.h.wireless}`);
             if (m.h.kind === null) return m.h.mfa ? t('network.mfa') : t('network.noMfa');
             const base = `${t(`enum.HostKind.${m.h.kind}`)} · ${String(m.h.components.length)}`;
             return m.h.exposed

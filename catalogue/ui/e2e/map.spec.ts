@@ -139,6 +139,7 @@ test("the navigation: the overview first, then the model's screens in their grou
         'Site connections',
         'Segments',
         'Remote access',
+        'Wireless',
         'Network devices',
         'Exposed',
         'Required openings',

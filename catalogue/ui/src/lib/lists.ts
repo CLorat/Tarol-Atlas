@@ -97,6 +97,7 @@ import {
     type UpcomingRow,
     type WindowRow,
 } from './windows';
+import { wirelessRows, type WirelessRow } from './wireless';
 
 /** A list screen: its rows from the snapshot and how they are shown. */
 export interface ListDefinition<T> {
@@ -182,6 +183,7 @@ export interface Lists {
     readonly haGroups: ListDefinition<HaGroupRow>;
     readonly deviceConnections: ListDefinition<DeviceConnectionsRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
+    readonly wireless: ListDefinition<WirelessRow>;
     readonly identityProviders: ListDefinition<IdentityProviderRow>;
     readonly teams: ListDefinition<TeamRow>;
     readonly people: ListDefinition<PersonRow>;
@@ -1729,6 +1731,113 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // wireless networks (D-41): how an SSID signs its clients in, where they drop in, and what they may reach with the
+    // highest need there; a shared password or an open network is a column and a filter, never a finding (D-22)
+    const accessText = (v: string): string => t(`access.${v}`);
+    const wireless: ListDefinition<WirelessRow> = {
+        key: 'wireless',
+        title: t('list.wireless'),
+        read: 'wirelessNetworks',
+        systemsOf: (r) => r.systemIds,
+        rows: wirelessRows,
+        sort: 'ssid',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'ssid',
+                header: t('col.ssid'),
+                text: (r) => r.ssid,
+                sortBy: (r) => r.ssid,
+                href: (r) => `#/wireless/${r.id}`,
+            },
+            {
+                key: 'purpose',
+                header: t('col.purpose'),
+                text: (r) => t(`enum.WirelessPurpose.${r.purpose}`),
+                sortBy: (r) => r.purpose,
+            },
+            {
+                key: 'security',
+                header: t('col.security'),
+                text: (r) => t(`enum.WirelessSecurity.${r.security}`),
+                sortBy: (r) => r.security,
+            },
+            {
+                key: 'access',
+                header: t('col.access'),
+                text: (r) => accessText(r.access),
+                sortBy: (r) => r.access,
+                tone: (r) => (r.access === 'enterprise' ? undefined : 'warn'),
+            },
+            {
+                key: 'identityProvider',
+                header: t('col.signsInWith'),
+                text: (r) => r.identityProvider,
+                sortBy: (r) => r.identityProvider,
+                href: (r) => (r.identityProviderId ? `#/identity-providers/${r.identityProviderId}` : undefined),
+            },
+            { key: 'segment', header: t('col.dropsInto'), text: (r) => r.segment, sortBy: (r) => r.segment },
+            { key: 'trust', header: t('col.trust'), text: (r) => trust(r.trust), sortBy: (r) => trustRank(r.trust) },
+            { key: 'sites', header: t('col.broadcastAt'), text: (r) => list(r.sites), wrap: true },
+            { key: 'controller', header: t('col.controller'), text: (r) => r.controller, sortBy: (r) => r.controller },
+            {
+                key: 'reaches',
+                header: t('col.mayReach'),
+                text: (r) => list([...r.reachesSegments, ...r.reachesSystems]),
+                wrap: true,
+            },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            {
+                key: 'highest',
+                header: t('col.highestNeed'),
+                text: (r) => (r.highest ? need(r.highest) : ''),
+                sortBy: (r) => (r.highest ? needRank[r.highest] : 0),
+                sortFirst: 'descending',
+            },
+            { key: 'veryHigh', header: t('col.veryHigh'), text: (r) => list(r.veryHigh), wrap: true },
+            ownerColumn(),
+            {
+                key: 'state',
+                header: t('field.WirelessNetwork.state'),
+                text: (r) => t(`state.WirelessNetwork.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            ownerFilter(),
+            {
+                key: 'purpose',
+                label: t('col.purpose'),
+                values: (r) => [r.purpose],
+                textOf: (v) => t(`enum.WirelessPurpose.${v}`),
+            },
+            // the model's tab "WPA2 shared password" fixes this filter (a tab keeps the rows by the filter of its key)
+            {
+                key: 'security',
+                label: t('col.security'),
+                values: (r) => [r.security],
+                textOf: (v) => t(`enum.WirelessSecurity.${v}`),
+            },
+            { key: 'access', label: t('col.access'), values: (r) => [r.access], textOf: accessText },
+            { key: 'trust', label: t('col.trust'), values: (r) => [r.trust], textOf: trust },
+            { key: 'sites', label: t('col.broadcastAt'), values: (r) => r.sites },
+            {
+                key: 'highest',
+                label: t('col.highestNeed'),
+                values: (r) => (r.highest ? [r.highest] : []),
+                textOf: need,
+            },
+            { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            {
+                key: 'state',
+                label: t('field.WirelessNetwork.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.WirelessNetwork.${v}`),
+            },
+        ],
+    };
+
     // exposed interfaces (D-27): what the internet and partners can reach, where it sits and what it holds
     const exposure = (v: string): string => t(`enum.Exposure.${v}`);
     const exposed: ListDefinition<ExposedRow> = {
@@ -2828,6 +2937,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         haGroups,
         deviceConnections,
         clientNetworks,
+        wireless,
         identityProviders,
         teams,
         people,

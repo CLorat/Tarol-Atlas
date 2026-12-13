@@ -75,7 +75,8 @@
     { "name": "core-muc-1", "kind": "CoreSwitch", "vendor": "Cisco", "product": "Catalyst 9300", "os": "IOS XE 17", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall A", "ha-group": "core-muc", "ha-role": "Member", "team": "Network" },
     { "name": "core-muc-2", "kind": "CoreSwitch", "vendor": "Cisco", "product": "Catalyst 9300", "os": "IOS XE 17", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall B", "ha-group": "core-muc", "ha-role": "Member", "team": "Network" },
     { "name": "acc-muc-1", "kind": "AccessSwitch", "vendor": "Cisco", "product": "Catalyst 9200", "os": "IOS XE 17", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Tuesday night", "team": "Network" },
-    { "name": "acc-muc-2", "kind": "AccessSwitch", "vendor": "Cisco", "product": "Catalyst 9200", "os": "IOS XE 17", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Tuesday night", "team": "Network" }
+    { "name": "acc-muc-2", "kind": "AccessSwitch", "vendor": "Cisco", "product": "Catalyst 9200", "os": "IOS XE 17", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Tuesday night", "team": "Network" },
+    { "name": "wlc-fra-1", "kind": "WirelessController", "vendor": "Cisco", "product": "Catalyst 9800-40", "os": "IOS XE 17", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Firewall B", "team": "Network", "description": "Controls the access points at every site." }
   ],
   "hosts": [
     { "name": "web-fra1-01", "switch": "acc-fra-1", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "Web front ends, behind the load balancer.", "site": "Frankfurt DC", "segment": "FRA DMZ", "patch-window": "Tuesday night" },
@@ -140,6 +141,8 @@
     { "device": "fw-fra-2", "peer": "core-fra-2", "kind": "Uplink", "speed": 10000, "redundant": false },
     { "device": "acc-fra-1", "peer": "core-fra-1", "kind": "PortChannel", "speed": 20000, "redundant": true },
     { "device": "acc-fra-1", "peer": "core-fra-2", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "wlc-fra-1", "peer": "core-fra-1", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "wlc-fra-1", "peer": "core-fra-2", "kind": "PortChannel", "speed": 20000, "redundant": true },
     { "device": "acc-fra-2", "peer": "core-fra-1", "kind": "PortChannel", "speed": 20000, "redundant": true },
     { "device": "acc-fra-2", "peer": "core-fra-2", "kind": "PortChannel", "speed": 20000, "redundant": true },
     { "device": "acc-fra-3", "peer": "core-fra-1", "kind": "PortChannel", "speed": 20000, "redundant": true },
@@ -166,7 +169,10 @@
     { "name": "FRA Database", "trust": "Restricted", "vlan": 130, "cidrs": ["10.10.130.0/24"], "site": "Frankfurt DC", "team": "Network", "description": "Databases and file shares; reached from the application tier only." },
     { "name": "FRA Management", "trust": "Restricted", "vlan": 199, "cidrs": ["10.10.199.0/24"], "site": "Frankfurt DC", "team": "Network", "description": "Out-of-band management: iDRAC, switches, the hypervisors." },
     { "name": "HAM Warehouse LAN", "trust": "Internal", "vlan": 20, "cidrs": ["10.20.20.0/24"], "site": "Hamburg warehouse", "team": "Platform" },
-    { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "team": "Platform" }
+    { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "team": "Platform" },
+    { "name": "Corporate WLAN", "trust": "Internal", "vlan": 40, "cidrs": ["10.60.0.0/20"], "team": "Network", "description": "The corporate SSID at every site, routed through the core." },
+    { "name": "Guest WLAN", "trust": "Untrusted", "vlan": 300, "cidrs": ["172.31.0.0/20"], "team": "Network", "description": "Internet only, behind the captive portal." },
+    { "name": "IoT WLAN", "trust": "Untrusted", "vlan": 50, "cidrs": ["10.70.0.0/22"], "site": "Hamburg warehouse", "team": "Platform", "description": "Handheld scanners and printers." }
   ],
   "client-networks": [
     { "name": "Admins", "gateway-device": "fw-fra-1", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.40.0.0/24"], "site": "Frankfurt DC", "segment": "FRA Management", "mfa": true,
@@ -177,6 +183,11 @@
     { "name": "Partner Nordwerk", "gateway-device": "fw-fra-1", "identity-provider": "AD corp", "trust": "Untrusted", "pool": ["10.50.0.0/27"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": false,
       "reaches-systems": ["ERP"], "provider": "Nordwerk Software", "clients": 4, "team": "Payments",
       "description": "The ERP maker's support staff; user name and password only." }
+  ],
+  "wireless-networks": [
+    { "ssid": "Corp", "purpose": "Corporate", "security": "Wpa3Enterprise", "identity-provider": "Entra ID", "segment": "Corporate WLAN", "trust": "Internal", "sites": ["Frankfurt DC", "Hamburg warehouse", "Munich office"], "controller": "wlc-fra-1", "reaches-systems": ["CRM", "ERP", "Warehouse", "Reporting"], "team": "Platform", "description": "Staff laptops; 802.1X against Entra ID through RADIUS (NPS)." },
+    { "ssid": "Guest", "purpose": "Guest", "security": "OpenCaptivePortal", "segment": "Guest WLAN", "trust": "Untrusted", "sites": ["Frankfurt DC", "Munich office"], "cloud-controller": "Cisco", "team": "Platform", "description": "Visitors: the internet, nothing inside." },
+    { "ssid": "IoT", "purpose": "Iot", "security": "Wpa2Personal", "segment": "IoT WLAN", "trust": "Untrusted", "sites": ["Hamburg warehouse"], "controller": "wlc-fra-1", "reaches-systems": ["Warehouse"], "team": "Platform", "description": "The handheld scanners: one shared password, rotated yearly." }
   ],
   "site-connections": [
     { "name": "VPN Hamburg – Frankfurt", "site-device": "fw-ham-1", "peer-device": "fw-fra-1", "kind": "SiteToSiteVpn", "site": "Hamburg warehouse", "peer": "Frankfurt DC", "provider": "Telekabel", "bandwidth": 200, "redundant": false,
