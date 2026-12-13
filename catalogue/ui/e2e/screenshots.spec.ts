@@ -28,6 +28,7 @@ for (const [path, name] of [
     ['#/site-connections', 'site-connections'],
     ['#/segments', 'segments'],
     ['#/client-networks', 'remote-access'],
+    ['#/wireless', 'wireless'],
     ['#/identity-providers', 'identity-providers'],
     ['#/teams', 'teams'],
     ['#/people', 'people'],
@@ -41,6 +42,7 @@ for (const [path, name] of [
     ['#/patch-calendar', 'upcoming-windows'],
     ['#/regimes', 'regimes'],
     ['#/retention', 'retention'],
+    ['#/due', 'due'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);
@@ -170,6 +172,13 @@ test("a host and the choice of a component's host", async ({ page }) => {
     const form = page.getByRole('dialog', { name: 'Assign component host' });
     await form.getByLabel('Host').selectOption({ label: 'nas-fra1-01 · Appliance' });
     await form.screenshot({ path: join(out, 'form-assign-host.png') });
+});
+
+test('the roadmap: its timeline by quarter above the list (E-7)', async ({ page }) => {
+    await page.goto('/#/roadmap');
+    await expect(page.getByRole('region', { name: 'The roadmap by quarter' })).toBeVisible();
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'roadmap.png') });
 });
 
 test("an owner team's contact card on the systems list", async ({ page }) => {

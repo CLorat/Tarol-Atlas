@@ -25,6 +25,8 @@ export type ComponentId = Id<'Component'>;
 export type DataRetentionId = Id<'DataRetention'>;
 /** The id of a Device (a UUID string). */
 export type DeviceId = Id<'Device'>;
+/** The id of a DeviceConnection (a UUID string). */
+export type DeviceConnectionId = Id<'DeviceConnection'>;
 /** The id of a Framework (a UUID string). */
 export type FrameworkId = Id<'Framework'>;
 /** The id of a HaGroup (a UUID string). */
@@ -53,10 +55,14 @@ export type SiteId = Id<'Site'>;
 export type SiteConnectionId = Id<'SiteConnection'>;
 /** The id of a SoftwareSystem (a UUID string). */
 export type SoftwareSystemId = Id<'SoftwareSystem'>;
+/** The id of a Subsystem (a UUID string). */
+export type SubsystemId = Id<'Subsystem'>;
 /** The id of a Team (a UUID string). */
 export type TeamId = Id<'Team'>;
 /** The id of a Vendor (a UUID string). */
 export type VendorId = Id<'Vendor'>;
+/** The id of a WirelessNetwork (a UUID string). */
+export type WirelessNetworkId = Id<'WirelessNetwork'>;
 
 const enc = encodeURIComponent;
 
@@ -212,6 +218,27 @@ export interface AddSiteConnection {
   description: Description | null;
 }
 
+export interface AddSubsystem {
+  system: IdOfSoftwareSystem;
+  team: IdOfTeam | null;
+  name: SubsystemName;
+  description: Description | null;
+}
+
+export interface AddWirelessNetwork {
+  team: IdOfTeam | null;
+  segment: IdOfSegment;
+  identityProvider: IdOfIdentityProvider | null;
+  ssid: Ssid;
+  purpose: WirelessPurpose;
+  security: WirelessSecurity;
+  trust: TrustLevel;
+  sites: IdOfSite[];
+  reachesSegments: IdOfSegment[];
+  reachesSystems: IdOfSoftwareSystem[];
+  description: Description | null;
+}
+
 export interface AssessComponent {
   confidentiality: ProtectionNeed | null;
   integrity: ProtectionNeed | null;
@@ -223,6 +250,10 @@ export type AssessmentReason = string;
 
 export interface AssignComponentHost {
   host: IdOfHost;
+}
+
+export interface AssignComponentSubsystem {
+  subsystem: IdOfSubsystem;
 }
 
 export interface AssignDeviceManagementSegment {
@@ -376,6 +407,14 @@ export interface ChangeDevice {
   description: Description | null;
 }
 
+export interface ChangeDeviceConnection {
+  kind: DeviceLinkKind;
+  speed: Bandwidth | null;
+  redundant: boolean;
+  ports: PortNote | null;
+  description: Description | null;
+}
+
 export interface ChangeHaGroup {
   team: IdOfTeam | null;
   mode: HaMode;
@@ -487,6 +526,11 @@ export interface ChangeSiteConnection {
   description: Description | null;
 }
 
+export interface ChangeSubsystem {
+  team: IdOfTeam | null;
+  description: Description | null;
+}
+
 export interface ChangeSystemEnvironment {
   environment: EnvironmentKind;
 }
@@ -512,6 +556,15 @@ export interface ChangeVendor {
   website: Url | null;
 }
 
+export interface ChangeWirelessNetwork {
+  team: IdOfTeam | null;
+  identityProvider: IdOfIdentityProvider | null;
+  purpose: WirelessPurpose;
+  security: WirelessSecurity;
+  trust: TrustLevel;
+  description: Description | null;
+}
+
 export type ChatChannel = string;
 
 export type Cidr = string;
@@ -523,6 +576,8 @@ export interface ClassifySystem {
 }
 
 export type ClearComponentHost = object;
+
+export type ClearComponentSubsystem = object;
 
 export interface ClearDataRetention {
   system: IdOfSoftwareSystem;
@@ -611,6 +666,8 @@ export interface ComponentDetails {
   assessmentReason: AssessmentReason | null;
   vendor: IdOfVendor | null;
   host: IdOfHost | null;
+  decommissionOn: string | null;
+  subsystem: IdOfSubsystem | null;
   state: ComponentState;
 }
 
@@ -624,6 +681,7 @@ export interface ComponentsRow {
   id: string;
   name: string;
   system: string;
+  subsystem: string | null;
   kind: ComponentKind;
   vendor: string | null;
   host: string | null;
@@ -632,16 +690,34 @@ export interface ComponentsRow {
   integrity: ProtectionNeed | null;
   availability: ProtectionNeed | null;
   assessmentReason: string | null;
+  decommissionOn: string | null;
   state: ComponentState;
   usesFrameworks: string[];
   hostsComponentsWhere: boolean;
+  subsystemsComponentsWhere: boolean;
   systemsComponentsWhere: boolean;
   vendorsMakesComponentsWhere: boolean;
   decommissionHostNoActiveComponentsWhere: boolean;
+  retireSubsystemNoActiveComponentsWhere: boolean;
   retireSystemComponentsDecommissionedWhere: boolean;
   systemName?: string;
   systemState?: SoftwareSystemState;
+  subsystemName?: string;
   hostName?: string;
+}
+
+export interface ConnectDevices {
+  device: IdOfNetworkDevice;
+  peer: IdOfNetworkDevice;
+  kind: DeviceLinkKind;
+  speed: Bandwidth | null;
+  redundant: boolean;
+  ports: PortNote | null;
+  description: Description | null;
+}
+
+export interface ConnectHostToSwitch {
+  connectedTo: IdOfNetworkDevice;
 }
 
 export type Contact = string;
@@ -711,6 +787,33 @@ export type Description = string;
 
 export type DeviceArea = "Ot" | "Iot" | "Printing" | "Other";
 
+export interface DeviceConnectionDetails {
+  id: string;
+  device: IdOfNetworkDevice;
+  peer: IdOfNetworkDevice;
+  kind: DeviceLinkKind;
+  speed: Bandwidth | null;
+  redundant: boolean;
+  ports: PortNote | null;
+  description: Description | null;
+  state: DeviceConnectionState;
+}
+
+export type DeviceConnectionState = "Active" | "Removed";
+
+export interface DeviceConnectionsRow {
+  id: string;
+  device: string;
+  peer: string;
+  kind: DeviceLinkKind;
+  speed: number | null;
+  redundant: boolean;
+  ports: string | null;
+  state: DeviceConnectionState;
+  deviceName?: string;
+  peerName?: string;
+}
+
 export interface DeviceDetails {
   id: string;
   name: DeviceItemName;
@@ -732,7 +835,9 @@ export interface DeviceDetails {
 
 export type DeviceItemName = string;
 
-export type DeviceKind = "Firewall" | "CoreSwitch" | "AccessSwitch";
+export type DeviceKind = "Firewall" | "CoreSwitch" | "AccessSwitch" | "WirelessController";
+
+export type DeviceLinkKind = "Uplink" | "PortChannel" | "StackLink" | "HaSync" | "InterSiteTrunk";
 
 export type DeviceLocation = string;
 
@@ -776,6 +881,8 @@ export interface DevicesRow {
 export type DisableAccount = object;
 
 export type DisbandTeam = object;
+
+export type DisconnectHostFromSwitch = object;
 
 export type DissolveHaGroup = object;
 
@@ -879,6 +986,8 @@ export interface HostDetails {
   site: IdOfSite | null;
   segment: IdOfSegment | null;
   patchWindow: IdOfMaintenanceWindow | null;
+  decommissionOn: string | null;
+  connectedTo: IdOfNetworkDevice | null;
   state: HostState;
 }
 
@@ -898,6 +1007,8 @@ export interface HostsRow {
   site: string | null;
   segment: string | null;
   patchWindow: string | null;
+  connectedTo: string | null;
+  decommissionOn: string | null;
   state: HostState;
   maintenanceWindowsHostsWhere: boolean;
   segmentsHostsWhere: boolean;
@@ -910,6 +1021,7 @@ export interface HostsRow {
   siteName?: string;
   segmentName?: string;
   patchWindowName?: string;
+  connectedToName?: string;
   components?: number;
 }
 
@@ -944,6 +1056,8 @@ export type IdOfSegment = SegmentId;
 export type IdOfSite = SiteId;
 
 export type IdOfSoftwareSystem = SoftwareSystemId;
+
+export type IdOfSubsystem = SubsystemId;
 
 export type IdOfTeam = TeamId;
 
@@ -1147,6 +1261,10 @@ export interface MoveComponent {
   newSystem: IdOfSoftwareSystem;
 }
 
+export interface MoveWirelessNetwork {
+  segment: IdOfSegment;
+}
+
 export interface NetworkDeviceDetails {
   id: string;
   name: DeviceName;
@@ -1245,6 +1363,14 @@ export interface PlaceDevice {
   location: DeviceLocation | null;
 }
 
+export interface PlanComponentDecommission {
+  decommissionOn: string | null;
+}
+
+export interface PlanHostDecommission {
+  decommissionOn: string | null;
+}
+
 export interface PlanSystem {
   team: IdOfTeam | null;
   name: SystemName;
@@ -1255,7 +1381,15 @@ export interface PlanSystem {
   environment: EnvironmentKind;
 }
 
+export interface PlanSystemDates {
+  goLiveOn: string | null;
+  sunsetOn: string | null;
+  retireOn: string | null;
+}
+
 export type Port = number;
+
+export type PortNote = string;
 
 export type ProductName = string;
 
@@ -1267,7 +1401,9 @@ export type Provisioning = "Scim" | "DirectoryGroups" | "SelfService" | "Manual"
 
 export type Purpose = string;
 
-export type PutSystemLive = object;
+export interface PutSystemLive {
+  wentLiveOn: string;
+}
 
 export type RecoveryObjective = "Minutes15" | "Hour1" | "Hours4" | "Hours8" | "Day1" | "Days3" | "Week1";
 
@@ -1370,6 +1506,8 @@ export interface RegisterVendor {
   website: Url | null;
 }
 
+export type RemoveDeviceConnection = object;
+
 export type RemoveInterface = object;
 
 export interface RemoveLink {
@@ -1441,6 +1579,10 @@ export interface RenameSiteConnection {
   name: SiteConnectionName;
 }
 
+export interface RenameSubsystem {
+  name: SubsystemName;
+}
+
 export interface RenameSystem {
   name: SystemName;
 }
@@ -1451,6 +1593,10 @@ export interface RenameTeam {
 
 export interface RenameVendor {
   name: VendorName;
+}
+
+export interface RenameWirelessNetwork {
+  ssid: Ssid;
 }
 
 export interface RenewCertificate {
@@ -1493,7 +1639,11 @@ export type RetireRegime = object;
 
 export type RetireSegment = object;
 
+export type RetireSubsystem = object;
+
 export type RetireSystem = object;
+
+export type RetireWirelessNetwork = object;
 
 export interface RotateAccountCredential {
   rotatedOn: string;
@@ -1625,6 +1775,20 @@ export interface SetVendorContract {
   sla: ServiceLevel | null;
 }
 
+export interface SetWirelessController {
+  controller: IdOfNetworkDevice | null;
+  cloudController: IdOfVendor | null;
+}
+
+export interface SetWirelessReach {
+  reachesSegments: IdOfSegment[];
+  reachesSystems: IdOfSoftwareSystem[];
+}
+
+export interface SetWirelessSites {
+  sites: IdOfSite[];
+}
+
 export interface SignInDetails {
   id: string;
   system: IdOfSoftwareSystem;
@@ -1737,7 +1901,37 @@ export interface SitesRow {
 
 export type SoftwareSystemState = "Planned" | "Live" | "Retiring" | "Retired";
 
-export type StartRetiringSystem = object;
+export type Ssid = string;
+
+export interface StartRetiringSystem {
+  startedOn: string;
+}
+
+export interface SubsystemDetails {
+  id: string;
+  system: IdOfSoftwareSystem;
+  name: SubsystemName;
+  team: IdOfTeam | null;
+  description: Description | null;
+  state: SubsystemState;
+}
+
+export type SubsystemName = string;
+
+export type SubsystemState = "Active" | "Retired";
+
+export interface SubsystemsRow {
+  id: string;
+  name: string;
+  system: string;
+  team: string | null;
+  description: string | null;
+  state: SubsystemState;
+  systemsSubsystemsWhere: boolean;
+  systemName?: string;
+  teamName?: string;
+  components?: number;
+}
 
 export type SupportTerms = string;
 
@@ -1759,6 +1953,11 @@ export interface SystemDetails {
   dataClassification: DataClassification | null;
   dataCategories: DataCategory[];
   regimes: IdOfComplianceRegime[];
+  goLiveOn: string | null;
+  sunsetOn: string | null;
+  retireOn: string | null;
+  liveSince: string | null;
+  sunsetSince: string | null;
   state: SoftwareSystemState;
 }
 
@@ -1768,6 +1967,11 @@ export interface SystemsRow {
   id: string;
   name: string;
   team: string | null;
+  goLiveOn: string | null;
+  sunsetOn: string | null;
+  retireOn: string | null;
+  liveSince: string | null;
+  sunsetSince: string | null;
   environment: EnvironmentKind;
   dataClassification: DataClassification | null;
   dataCategories: DataCategory[];
@@ -1788,6 +1992,7 @@ export interface SystemsRow {
   teamName?: string;
   vendorName?: string;
   components?: number;
+  subsystems?: number;
 }
 
 export interface TeamDetails {
@@ -1887,6 +2092,52 @@ export type WindowFrequency = "Weekly" | "Monthly" | "Quarterly";
 export type WindowHours = number;
 
 export type WindowName = string;
+
+export interface WirelessNetworkDetails {
+  id: string;
+  ssid: Ssid;
+  purpose: WirelessPurpose;
+  security: WirelessSecurity;
+  identityProvider: IdOfIdentityProvider | null;
+  segment: IdOfSegment;
+  trust: TrustLevel;
+  sites: IdOfSite[];
+  controller: IdOfNetworkDevice | null;
+  cloudController: IdOfVendor | null;
+  reachesSegments: IdOfSegment[];
+  reachesSystems: IdOfSoftwareSystem[];
+  team: IdOfTeam | null;
+  description: Description | null;
+  state: WirelessNetworkState;
+}
+
+export type WirelessNetworkState = "Active" | "Retired";
+
+export interface WirelessNetworksRow {
+  id: string;
+  ssid: string;
+  purpose: WirelessPurpose;
+  security: WirelessSecurity;
+  identityProvider: string | null;
+  segment: string;
+  trust: TrustLevel;
+  sites: string[];
+  controller: string | null;
+  cloudController: string | null;
+  reachesSegments: string[];
+  reachesSystems: string[];
+  team: string | null;
+  state: WirelessNetworkState;
+  identityProviderName?: string;
+  segmentName?: string;
+  controllerName?: string;
+  cloudControllerName?: string;
+  teamName?: string;
+}
+
+export type WirelessPurpose = "Corporate" | "Guest" | "Iot" | "Production";
+
+export type WirelessSecurity = "Wpa3Enterprise" | "Wpa2Enterprise" | "Wpa3Personal" | "Wpa2Personal" | "OpenCaptivePortal";
 
 export type WithdrawCertificate = object;
 
@@ -1988,6 +2239,18 @@ export type AddSiteConnectionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 /** The input of AddSiteConnection. */
 export type AddSiteConnectionInput = AddSiteConnection;
 
+/** The codes AddSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type AddSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict" | "Subsystem.NameTakenInSystem" | "Subsystem.SystemRetired" | "Team.NotFound";
+
+/** The input of AddSubsystem. */
+export type AddSubsystemInput = AddSubsystem;
+
+/** The codes AddWirelessNetwork answers with, as the backend declares them (x-tarol-errors). */
+export type AddWirelessNetworkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Segment.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "WirelessNetwork.EnterpriseNeedsIdentityProvider" | "WirelessNetwork.SegmentRetired" | "WirelessNetwork.SsidTaken";
+
+/** The input of AddWirelessNetwork. */
+export type AddWirelessNetworkInput = AddWirelessNetwork;
+
 /** The codes AssessComponent answers with, as the backend declares them (x-tarol-errors). */
 export type AssessComponentCode = "Auth.Forbidden" | "Component.AssessmentReasonMissing" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1999,6 +2262,12 @@ export type AssignComponentHostCode = "Auth.Forbidden" | "Component.ComponentDec
 
 /** The input of AssignComponentHost. */
 export type AssignComponentHostInput = { readonly component: ComponentId } & AssignComponentHost;
+
+/** The codes AssignComponentSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type AssignComponentSubsystemCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Component.SubsystemNotActive" | "Component.SubsystemOfOtherSystem" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Subsystem.NotFound";
+
+/** The input of AssignComponentSubsystem. */
+export type AssignComponentSubsystemInput = { readonly component: ComponentId } & AssignComponentSubsystem;
 
 /** The codes AssignDeviceManagementSegment answers with, as the backend declares them (x-tarol-errors). */
 export type AssignDeviceManagementSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.DeviceDecommissioned" | "NetworkDevice.NameTaken" | "NetworkDevice.NotFound" | "NetworkDevice.SegmentRetired" | "Segment.NotFound" | "Stream.VersionConflict";
@@ -2118,6 +2387,12 @@ export type ChangeDeviceCode = "Auth.Forbidden" | "Device.DeviceDecommissioned" 
 /** The input of ChangeDevice. */
 export type ChangeDeviceInput = { readonly device: DeviceId } & ChangeDevice;
 
+/** The codes ChangeDeviceConnection answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeDeviceConnectionCode = "Auth.Forbidden" | "DeviceConnection.ConnectionRemoved" | "DeviceConnection.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeDeviceConnection. */
+export type ChangeDeviceConnectionInput = { readonly deviceConnection: DeviceConnectionId } & ChangeDeviceConnection;
+
 /** The codes ChangeHaGroup answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeHaGroupCode = "Auth.Forbidden" | "HaGroup.GroupDissolved" | "HaGroup.NameTaken" | "HaGroup.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -2196,6 +2471,12 @@ export type ChangeSiteConnectionCode = "Auth.Forbidden" | "Idempotency.Duplicate
 /** The input of ChangeSiteConnection. */
 export type ChangeSiteConnectionInput = { readonly siteConnection: SiteConnectionId } & ChangeSiteConnection;
 
+/** The codes ChangeSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Subsystem.NameTakenInSystem" | "Subsystem.NotFound" | "Subsystem.SubsystemRetired" | "Team.NotFound";
+
+/** The input of ChangeSubsystem. */
+export type ChangeSubsystemInput = { readonly subsystem: SubsystemId } & ChangeSubsystem;
+
 /** The codes ChangeSystemEnvironment answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSystemEnvironmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
@@ -2220,6 +2501,12 @@ export type ChangeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 /** The input of ChangeVendor. */
 export type ChangeVendorInput = { readonly vendor: VendorId } & ChangeVendor;
 
+/** The codes ChangeWirelessNetwork answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeWirelessNetworkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "WirelessNetwork.EnterpriseNeedsIdentityProvider" | "WirelessNetwork.NotFound" | "WirelessNetwork.SsidTaken" | "WirelessNetwork.WirelessRetired";
+
+/** The input of ChangeWirelessNetwork. */
+export type ChangeWirelessNetworkInput = { readonly wirelessNetwork: WirelessNetworkId } & ChangeWirelessNetwork;
+
 /** The codes ClassifySystem answers with, as the backend declares them (x-tarol-errors). */
 export type ClassifySystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
@@ -2231,6 +2518,12 @@ export type ClearComponentHostCode = "Auth.Forbidden" | "Component.ComponentDeco
 
 /** The input of ClearComponentHost. */
 export type ClearComponentHostInput = { readonly component: ComponentId } & ClearComponentHost;
+
+/** The codes ClearComponentSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type ClearComponentSubsystemCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClearComponentSubsystem. */
+export type ClearComponentSubsystemInput = { readonly component: ComponentId } & ClearComponentSubsystem;
 
 /** The codes ClearDataRetention answers with, as the backend declares them (x-tarol-errors). */
 export type ClearDataRetentionCode = "Auth.Forbidden" | "DataRetention.NotFound" | "DataRetentionState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2336,6 +2629,10 @@ export type ComponentsQuery = {
   readonly system?: string | undefined;
   /** Equal to the row's system_name; absent: any */
   readonly systemName?: string | undefined;
+  /** Equal to the row's subsystem; absent: any */
+  readonly subsystem?: string | undefined;
+  /** Equal to the row's subsystem_name; absent: any */
+  readonly subsystemName?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Webapp" | "Service" | "Database" | "Share" | "Queue" | "External" | undefined;
   /** Equal to the row's vendor; absent: any */
@@ -2355,6 +2652,18 @@ export type ComponentsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
 };
+
+/** The codes ConnectDevices answers with, as the backend declares them (x-tarol-errors). */
+export type ConnectDevicesCode = "Auth.Forbidden" | "DeviceConnection.DeviceDecommissioned" | "DeviceConnection.SameDevice" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.NotFound" | "Stream.VersionConflict";
+
+/** The input of ConnectDevices. */
+export type ConnectDevicesInput = ConnectDevices;
+
+/** The codes ConnectHostToSwitch answers with, as the backend declares them (x-tarol-errors). */
+export type ConnectHostToSwitchCode = "Auth.Forbidden" | "Host.DeviceDecommissioned" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotASwitch" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.NotFound" | "Stream.VersionConflict";
+
+/** The input of ConnectHostToSwitch. */
+export type ConnectHostToSwitchInput = { readonly host: HostId } & ConnectHostToSwitch;
 
 /** The codes CountDevices answers with, as the backend declares them (x-tarol-errors). */
 export type CountDevicesCode = "Auth.Forbidden" | "Device.DeviceDecommissioned" | "Device.NameTaken" | "Device.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2413,6 +2722,32 @@ export type DescribeSystemDataCode = "Auth.Forbidden" | "Idempotency.DuplicateKe
 /** The input of DescribeSystemData. */
 export type DescribeSystemDataInput = { readonly softwareSystem: SoftwareSystemId } & DescribeSystemData;
 
+/** The codes DeviceConnectionDetails answers with, as the backend declares them (x-tarol-errors). */
+export type DeviceConnectionDetailsCode = "Auth.Forbidden" | "DeviceConnection.NotFound";
+
+/** The codes DeviceConnections answers with, as the backend declares them (x-tarol-errors). */
+export type DeviceConnectionsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of DeviceConnections. */
+export type DeviceConnectionsQuery = {
+  /** Equal to the row's device; absent: any */
+  readonly device?: string | undefined;
+  /** Equal to the row's peer; absent: any */
+  readonly peer?: string | undefined;
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Uplink" | "PortChannel" | "StackLink" | "HaSync" | "InterSiteTrunk" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Removed" | undefined;
+  /** The order (default DeviceName); the id breaks ties */
+  readonly sort?: "DeviceName" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes DeviceDetails answers with, as the backend declares them (x-tarol-errors). */
 export type DeviceDetailsCode = "Auth.Forbidden" | "Device.NotFound";
 
@@ -2462,6 +2797,12 @@ export type DisbandTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of DisbandTeam. */
 export type DisbandTeamInput = { readonly team: TeamId } & DisbandTeam;
+
+/** The codes DisconnectHostFromSwitch answers with, as the backend declares them (x-tarol-errors). */
+export type DisconnectHostFromSwitchCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DisconnectHostFromSwitch. */
+export type DisconnectHostFromSwitchInput = { readonly host: HostId } & DisconnectHostFromSwitch;
 
 /** The codes DissolveHaGroup answers with, as the backend declares them (x-tarol-errors). */
 export type DissolveHaGroupCode = "Auth.Forbidden" | "HaGroup.GroupDissolved" | "HaGroup.MembersInGroup" | "HaGroup.NameTaken" | "HaGroup.NotFound" | "HaGroupState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict";
@@ -2569,6 +2910,8 @@ export type HostsQuery = {
   readonly segment?: string | undefined;
   /** Equal to the row's patch_window; absent: any */
   readonly patchWindow?: string | undefined;
+  /** Equal to the row's connected_to; absent: any */
+  readonly connectedTo?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Decommissioned" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -2745,6 +3088,12 @@ export type MoveComponentCode = "Auth.Forbidden" | "Component.ComponentDecommiss
 /** The input of MoveComponent. */
 export type MoveComponentInput = { readonly component: ComponentId } & MoveComponent;
 
+/** The codes MoveWirelessNetwork answers with, as the backend declares them (x-tarol-errors). */
+export type MoveWirelessNetworkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Stream.VersionConflict" | "WirelessNetwork.NotFound" | "WirelessNetwork.SegmentRetired" | "WirelessNetwork.SsidTaken" | "WirelessNetwork.WirelessRetired";
+
+/** The input of MoveWirelessNetwork. */
+export type MoveWirelessNetworkInput = { readonly wirelessNetwork: WirelessNetworkId } & MoveWirelessNetwork;
+
 /** The codes NetworkDeviceDetails answers with, as the backend declares them (x-tarol-errors). */
 export type NetworkDeviceDetailsCode = "Auth.Forbidden" | "NetworkDevice.NotFound";
 
@@ -2756,7 +3105,7 @@ export type NetworkDevicesQuery = {
   /** Equal to the row's team; absent: any */
   readonly team?: string | undefined;
   /** Equal to the row's kind; absent: any */
-  readonly kind?: "Firewall" | "CoreSwitch" | "AccessSwitch" | undefined;
+  readonly kind?: "Firewall" | "CoreSwitch" | "AccessSwitch" | "WirelessController" | undefined;
   /** Equal to the row's vendor; absent: any */
   readonly vendor?: string | undefined;
   /** Equal to the row's site; absent: any */
@@ -2819,14 +3168,32 @@ export type PlaceDeviceCode = "Auth.Forbidden" | "Device.DeviceDecommissioned" |
 /** The input of PlaceDevice. */
 export type PlaceDeviceInput = { readonly device: DeviceId } & PlaceDevice;
 
+/** The codes PlanComponentDecommission answers with, as the backend declares them (x-tarol-errors). */
+export type PlanComponentDecommissionCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PlanComponentDecommission. */
+export type PlanComponentDecommissionInput = { readonly component: ComponentId } & PlanComponentDecommission;
+
+/** The codes PlanHostDecommission answers with, as the backend declares them (x-tarol-errors). */
+export type PlanHostDecommissionCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PlanHostDecommission. */
+export type PlanHostDecommissionInput = { readonly host: HostId } & PlanHostDecommission;
+
 /** The codes PlanSystem answers with, as the backend declares them (x-tarol-errors). */
 export type PlanSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of PlanSystem. */
 export type PlanSystemInput = PlanSystem;
 
+/** The codes PlanSystemDates answers with, as the backend declares them (x-tarol-errors). */
+export type PlanSystemDatesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.DatesOutOfOrder" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of PlanSystemDates. */
+export type PlanSystemDatesInput = { readonly softwareSystem: SoftwareSystemId } & PlanSystemDates;
+
 /** The codes PutSystemLive answers with, as the backend declares them (x-tarol-errors). */
-export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.DateInFuture" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of PutSystemLive. */
 export type PutSystemLiveInput = { readonly softwareSystem: SoftwareSystemId } & PutSystemLive;
@@ -2900,6 +3267,12 @@ export type RegisterVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" |
 
 /** The input of RegisterVendor. */
 export type RegisterVendorInput = RegisterVendor;
+
+/** The codes RemoveDeviceConnection answers with, as the backend declares them (x-tarol-errors). */
+export type RemoveDeviceConnectionCode = "Auth.Forbidden" | "DeviceConnection.ConnectionRemoved" | "DeviceConnection.NotFound" | "DeviceConnectionState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RemoveDeviceConnection. */
+export type RemoveDeviceConnectionInput = { readonly deviceConnection: DeviceConnectionId } & RemoveDeviceConnection;
 
 /** The codes RemoveInterface answers with, as the backend declares them (x-tarol-errors). */
 export type RemoveInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRemoved" | "Interface.NotFound" | "InterfaceState.NotAllowed" | "Stream.VersionConflict";
@@ -3009,6 +3382,12 @@ export type RenameSiteConnectionCode = "Auth.Forbidden" | "Idempotency.Duplicate
 /** The input of RenameSiteConnection. */
 export type RenameSiteConnectionInput = { readonly siteConnection: SiteConnectionId } & RenameSiteConnection;
 
+/** The codes RenameSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type RenameSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Subsystem.NameTakenInSystem" | "Subsystem.NotFound" | "Subsystem.SubsystemRetired";
+
+/** The input of RenameSubsystem. */
+export type RenameSubsystemInput = { readonly subsystem: SubsystemId } & RenameSubsystem;
+
 /** The codes RenameSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RenameSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
@@ -3026,6 +3405,12 @@ export type RenameVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 
 /** The input of RenameVendor. */
 export type RenameVendorInput = { readonly vendor: VendorId } & RenameVendor;
+
+/** The codes RenameWirelessNetwork answers with, as the backend declares them (x-tarol-errors). */
+export type RenameWirelessNetworkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "WirelessNetwork.NotFound" | "WirelessNetwork.SsidTaken" | "WirelessNetwork.WirelessRetired";
+
+/** The input of RenameWirelessNetwork. */
+export type RenameWirelessNetworkInput = { readonly wirelessNetwork: WirelessNetworkId } & RenameWirelessNetwork;
 
 /** The codes RenewCertificate answers with, as the backend declares them (x-tarol-errors). */
 export type RenewCertificateCode = "Auth.Forbidden" | "Certificate.CertificateWithdrawn" | "Certificate.ExpiryNotLater" | "Certificate.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -3094,11 +3479,23 @@ export type RetireSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 /** The input of RetireSegment. */
 export type RetireSegmentInput = { readonly segment: SegmentId } & RetireSegment;
 
+/** The codes RetireSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type RetireSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict" | "Subsystem.ComponentsInSubsystem" | "Subsystem.NameTakenInSystem" | "Subsystem.NotFound" | "Subsystem.SubsystemRetired" | "SubsystemState.NotAllowed";
+
+/** The input of RetireSubsystem. */
+export type RetireSubsystemInput = { readonly subsystem: SubsystemId } & RetireSubsystem;
+
 /** The codes RetireSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RetireSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "SoftwareSystem.ComponentsActive" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of RetireSystem. */
 export type RetireSystemInput = { readonly softwareSystem: SoftwareSystemId } & RetireSystem;
+
+/** The codes RetireWirelessNetwork answers with, as the backend declares them (x-tarol-errors). */
+export type RetireWirelessNetworkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "WirelessNetwork.NotFound" | "WirelessNetwork.SsidTaken" | "WirelessNetwork.WirelessRetired" | "WirelessNetworkState.NotAllowed";
+
+/** The input of RetireWirelessNetwork. */
+export type RetireWirelessNetworkInput = { readonly wirelessNetwork: WirelessNetworkId } & RetireWirelessNetwork;
 
 /** The codes RotateAccountCredential answers with, as the backend declares them (x-tarol-errors). */
 export type RotateAccountCredentialCode = "Account.AccountDisabled" | "Account.NameTaken" | "Account.NotFound" | "Account.RotationInFuture" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -3240,6 +3637,24 @@ export type SetVendorContractCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 /** The input of SetVendorContract. */
 export type SetVendorContractInput = { readonly vendor: VendorId } & SetVendorContract;
 
+/** The codes SetWirelessController answers with, as the backend declares them (x-tarol-errors). */
+export type SetWirelessControllerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound" | "WirelessNetwork.NotFound" | "WirelessNetwork.SsidTaken" | "WirelessNetwork.WirelessRetired";
+
+/** The input of SetWirelessController. */
+export type SetWirelessControllerInput = { readonly wirelessNetwork: WirelessNetworkId } & SetWirelessController;
+
+/** The codes SetWirelessReach answers with, as the backend declares them (x-tarol-errors). */
+export type SetWirelessReachCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "WirelessNetwork.NotFound" | "WirelessNetwork.SsidTaken" | "WirelessNetwork.WirelessRetired";
+
+/** The input of SetWirelessReach. */
+export type SetWirelessReachInput = { readonly wirelessNetwork: WirelessNetworkId } & SetWirelessReach;
+
+/** The codes SetWirelessSites answers with, as the backend declares them (x-tarol-errors). */
+export type SetWirelessSitesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "WirelessNetwork.NotFound" | "WirelessNetwork.SsidTaken" | "WirelessNetwork.WirelessRetired";
+
+/** The input of SetWirelessSites. */
+export type SetWirelessSitesInput = { readonly wirelessNetwork: WirelessNetworkId } & SetWirelessSites;
+
 /** The codes SignInDetails answers with, as the backend declares them (x-tarol-errors). */
 export type SignInDetailsCode = "Auth.Forbidden" | "SignIn.NotFound";
 
@@ -3335,10 +3750,36 @@ export type SitesQuery = {
 };
 
 /** The codes StartRetiringSystem answers with, as the backend declares them (x-tarol-errors). */
-export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.DateInFuture" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of StartRetiringSystem. */
 export type StartRetiringSystemInput = { readonly softwareSystem: SoftwareSystemId } & StartRetiringSystem;
+
+/** The codes SubsystemDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SubsystemDetailsCode = "Auth.Forbidden" | "Subsystem.NotFound";
+
+/** The codes Subsystems answers with, as the backend declares them (x-tarol-errors). */
+export type SubsystemsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Subsystems. */
+export type SubsystemsQuery = {
+  /** Equal to the row's system; absent: any */
+  readonly system?: string | undefined;
+  /** Equal to the row's system_name; absent: any */
+  readonly systemName?: string | undefined;
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes SystemDetails answers with, as the backend declares them (x-tarol-errors). */
 export type SystemDetailsCode = "Auth.Forbidden" | "SoftwareSystem.NotFound";
@@ -3498,6 +3939,42 @@ export type VendorsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes WirelessNetworkDetails answers with, as the backend declares them (x-tarol-errors). */
+export type WirelessNetworkDetailsCode = "Auth.Forbidden" | "WirelessNetwork.NotFound";
+
+/** The codes WirelessNetworks answers with, as the backend declares them (x-tarol-errors). */
+export type WirelessNetworksCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of WirelessNetworks. */
+export type WirelessNetworksQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
+  /** Equal to the row's purpose; absent: any */
+  readonly purpose?: "Corporate" | "Guest" | "Iot" | "Production" | undefined;
+  /** Equal to the row's security; absent: any */
+  readonly security?: "Wpa3Enterprise" | "Wpa2Enterprise" | "Wpa3Personal" | "Wpa2Personal" | "OpenCaptivePortal" | undefined;
+  /** Equal to the row's identity_provider; absent: any */
+  readonly identityProvider?: string | undefined;
+  /** Equal to the row's segment; absent: any */
+  readonly segment?: string | undefined;
+  /** Equal to the row's trust; absent: any */
+  readonly trust?: "Untrusted" | "Dmz" | "Internal" | "Restricted" | undefined;
+  /** A value (repeat the key for more) in the row's sites; absent: any */
+  readonly sites?: readonly string[] | undefined;
+  /** Equal to the row's controller; absent: any */
+  readonly controller?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Ssid); the id breaks ties */
+  readonly sort?: "Ssid" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes WithdrawCertificate answers with, as the backend declares them (x-tarol-errors). */
 export type WithdrawCertificateCode = "Auth.Forbidden" | "Certificate.CertificateWithdrawn" | "Certificate.NotFound" | "CertificateState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -3527,7 +4004,9 @@ export const shapes = {
     DataRetentionState: ["New", "Recorded", "Cleared"],
     Deletion: ["Automatic", "Manual", "NotDeleted"],
     DeviceArea: ["Ot", "Iot", "Printing", "Other"],
-    DeviceKind: ["Firewall", "CoreSwitch", "AccessSwitch"],
+    DeviceConnectionState: ["Active", "Removed"],
+    DeviceKind: ["Firewall", "CoreSwitch", "AccessSwitch", "WirelessController"],
+    DeviceLinkKind: ["Uplink", "PortChannel", "StackLink", "HaSync", "InterSiteTrunk"],
     DeviceState: ["Active", "Decommissioned"],
     DeviceType: ["Plc", "Hmi", "Sensor", "Drive", "Camera", "BadgeReader", "Printer", "Iot", "Other"],
     EnvironmentKind: ["Production", "QaTest", "Development"],
@@ -3560,6 +4039,7 @@ export const shapes = {
     SiteKind: ["DataCentre", "Office", "CloudRegion"],
     SiteState: ["Active", "Closed"],
     SoftwareSystemState: ["Planned", "Live", "Retiring", "Retired"],
+    SubsystemState: ["Active", "Retired"],
     TeamState: ["Active", "Disbanded"],
     Transport: ["Tcp", "Udp"],
     TrustLevel: ["Untrusted", "Dmz", "Internal", "Restricted"],
@@ -3568,6 +4048,9 @@ export const shapes = {
     VendorState: ["Active", "Former"],
     Weekday: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     WindowFrequency: ["Weekly", "Monthly", "Quarterly"],
+    WirelessNetworkState: ["Active", "Retired"],
+    WirelessPurpose: ["Corporate", "Guest", "Iot", "Production"],
+    WirelessSecurity: ["Wpa3Enterprise", "Wpa2Enterprise", "Wpa3Personal", "Wpa2Personal", "OpenCaptivePortal"],
   },
   changes: {
     addClientNetwork: {
@@ -3971,6 +4454,88 @@ export const shapes = {
         },
       },
     },
+    addSubsystem: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addWirelessNetwork: {
+      kind: "creation",
+      params: {},
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
+        ssid: {
+          type: "text",
+        },
+        purpose: {
+          type: "enum",
+          enum: "WirelessPurpose",
+        },
+        security: {
+          type: "enum",
+          enum: "WirelessSecurity",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
+        reachesSegments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        reachesSystems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SoftwareSystem",
+          },
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     assessComponent: {
       kind: "change",
       params: {
@@ -4013,6 +4578,21 @@ export const shapes = {
         host: {
           type: "id",
           id: "Host",
+        },
+      },
+    },
+    assignComponentSubsystem: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
         },
       },
     },
@@ -4341,6 +4921,36 @@ export const shapes = {
           nullable: true,
         },
         firmwareVersion: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeDeviceConnection: {
+      kind: "change",
+      params: {
+        deviceConnection: {
+          type: "id",
+          id: "DeviceConnection",
+        },
+      },
+      fields: {
+        kind: {
+          type: "enum",
+          enum: "DeviceLinkKind",
+        },
+        speed: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        ports: {
           type: "text",
           nullable: true,
         },
@@ -4790,6 +5400,26 @@ export const shapes = {
         },
       },
     },
+    changeSubsystem: {
+      kind: "change",
+      params: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+        },
+      },
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeSystemEnvironment: {
       kind: "change",
       params: {
@@ -4891,6 +5521,43 @@ export const shapes = {
         },
       },
     },
+    changeWirelessNetwork: {
+      kind: "change",
+      params: {
+        wirelessNetwork: {
+          type: "id",
+          id: "WirelessNetwork",
+        },
+      },
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
+        purpose: {
+          type: "enum",
+          enum: "WirelessPurpose",
+        },
+        security: {
+          type: "enum",
+          enum: "WirelessSecurity",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     classifySystem: {
       kind: "change",
       params: {
@@ -4915,6 +5582,16 @@ export const shapes = {
       },
     },
     clearComponentHost: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {},
+    },
+    clearComponentSubsystem: {
       kind: "change",
       params: {
         component: {
@@ -5017,6 +5694,54 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    connectDevices: {
+      kind: "creation",
+      params: {},
+      fields: {
+        device: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+        peer: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceLinkKind",
+        },
+        speed: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    connectHostToSwitch: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        connectedTo: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+      },
     },
     countDevices: {
       kind: "change",
@@ -5180,6 +5905,16 @@ export const shapes = {
         team: {
           type: "id",
           id: "Team",
+        },
+      },
+      fields: {},
+    },
+    disconnectHostFromSwitch: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
         },
       },
       fields: {},
@@ -5384,6 +6119,21 @@ export const shapes = {
         },
       },
     },
+    moveWirelessNetwork: {
+      kind: "change",
+      params: {
+        wirelessNetwork: {
+          type: "id",
+          id: "WirelessNetwork",
+        },
+      },
+      fields: {
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+    },
     openSite: {
       kind: "creation",
       params: {},
@@ -5444,6 +6194,36 @@ export const shapes = {
         },
       },
     },
+    planComponentDecommission: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        decommissionOn: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
+    planHostDecommission: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        decommissionOn: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
     planSystem: {
       kind: "creation",
       params: {},
@@ -5478,6 +6258,29 @@ export const shapes = {
         },
       },
     },
+    planSystemDates: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        goLiveOn: {
+          type: "date",
+          nullable: true,
+        },
+        sunsetOn: {
+          type: "date",
+          nullable: true,
+        },
+        retireOn: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
     putSystemLive: {
       kind: "change",
       params: {
@@ -5486,7 +6289,11 @@ export const shapes = {
           id: "SoftwareSystem",
         },
       },
-      fields: {},
+      fields: {
+        wentLiveOn: {
+          type: "date",
+        },
+      },
     },
     registerCertificate: {
       kind: "creation",
@@ -5758,6 +6565,16 @@ export const shapes = {
         },
       },
     },
+    removeDeviceConnection: {
+      kind: "change",
+      params: {
+        deviceConnection: {
+          type: "id",
+          id: "DeviceConnection",
+        },
+      },
+      fields: {},
+    },
     removeInterface: {
       kind: "change",
       params: {
@@ -6012,6 +6829,20 @@ export const shapes = {
         },
       },
     },
+    renameSubsystem: {
+      kind: "change",
+      params: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameSystem: {
       kind: "change",
       params: {
@@ -6050,6 +6881,20 @@ export const shapes = {
       },
       fields: {
         name: {
+          type: "text",
+        },
+      },
+    },
+    renameWirelessNetwork: {
+      kind: "change",
+      params: {
+        wirelessNetwork: {
+          type: "id",
+          id: "WirelessNetwork",
+        },
+      },
+      fields: {
+        ssid: {
           type: "text",
         },
       },
@@ -6132,12 +6977,32 @@ export const shapes = {
       },
       fields: {},
     },
+    retireSubsystem: {
+      kind: "change",
+      params: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+        },
+      },
+      fields: {},
+    },
     retireSystem: {
       kind: "change",
       params: {
         softwareSystem: {
           type: "id",
           id: "SoftwareSystem",
+        },
+      },
+      fields: {},
+    },
+    retireWirelessNetwork: {
+      kind: "change",
+      params: {
+        wirelessNetwork: {
+          type: "id",
+          id: "WirelessNetwork",
         },
       },
       fields: {},
@@ -6527,6 +7392,70 @@ export const shapes = {
         },
       },
     },
+    setWirelessController: {
+      kind: "change",
+      params: {
+        wirelessNetwork: {
+          type: "id",
+          id: "WirelessNetwork",
+        },
+      },
+      fields: {
+        controller: {
+          type: "id",
+          id: "NetworkDevice",
+          nullable: true,
+        },
+        cloudController: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+      },
+    },
+    setWirelessReach: {
+      kind: "change",
+      params: {
+        wirelessNetwork: {
+          type: "id",
+          id: "WirelessNetwork",
+        },
+      },
+      fields: {
+        reachesSegments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        reachesSystems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SoftwareSystem",
+          },
+        },
+      },
+    },
+    setWirelessSites: {
+      kind: "change",
+      params: {
+        wirelessNetwork: {
+          type: "id",
+          id: "WirelessNetwork",
+        },
+      },
+      fields: {
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
+      },
+    },
     startRetiringSystem: {
       kind: "change",
       params: {
@@ -6535,7 +7464,11 @@ export const shapes = {
           id: "SoftwareSystem",
         },
       },
-      fields: {},
+      fields: {
+        startedOn: {
+          type: "date",
+        },
+      },
     },
     unlinkSystemDocumentation: {
       kind: "change",
@@ -7172,6 +8105,15 @@ export const shapes = {
           id: "Host",
           nullable: true,
         },
+        decommissionOn: {
+          type: "date",
+          nullable: true,
+        },
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ComponentState",
@@ -7190,6 +8132,10 @@ export const shapes = {
         },
         system: {
           type: "uuid",
+        },
+        subsystem: {
+          type: "uuid",
+          nullable: true,
         },
         kind: {
           type: "enum",
@@ -7238,6 +8184,10 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        decommissionOn: {
+          type: "date",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ComponentState",
@@ -7251,6 +8201,9 @@ export const shapes = {
         hostsComponentsWhere: {
           type: "boolean",
         },
+        subsystemsComponentsWhere: {
+          type: "boolean",
+        },
         systemsComponentsWhere: {
           type: "boolean",
         },
@@ -7258,6 +8211,9 @@ export const shapes = {
           type: "boolean",
         },
         decommissionHostNoActiveComponentsWhere: {
+          type: "boolean",
+        },
+        retireSubsystemNoActiveComponentsWhere: {
           type: "boolean",
         },
         retireSystemComponentsDecommissionedWhere: {
@@ -7272,6 +8228,10 @@ export const shapes = {
           enum: "SoftwareSystemState",
           optional: true,
         },
+        subsystemName: {
+          type: "text",
+          optional: true,
+        },
         hostName: {
           type: "text",
           optional: true,
@@ -7283,6 +8243,14 @@ export const shapes = {
           optional: true,
         },
         systemName: {
+          type: "text",
+          optional: true,
+        },
+        subsystem: {
+          type: "uuid",
+          optional: true,
+        },
+        subsystemName: {
           type: "text",
           optional: true,
         },
@@ -7359,6 +8327,114 @@ export const shapes = {
           enum: "DataRetentionState",
         },
       },
+    },
+    deviceConnectionDetails: {
+      kind: "view",
+      params: {
+        deviceConnection: {
+          type: "id",
+          id: "DeviceConnection",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        device: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+        peer: {
+          type: "id",
+          id: "NetworkDevice",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceLinkKind",
+        },
+        speed: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DeviceConnectionState",
+        },
+      },
+    },
+    deviceConnections: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        device: {
+          type: "uuid",
+        },
+        peer: {
+          type: "uuid",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceLinkKind",
+        },
+        speed: {
+          type: "integer",
+          nullable: true,
+        },
+        redundant: {
+          type: "boolean",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DeviceConnectionState",
+        },
+        deviceName: {
+          type: "text",
+          optional: true,
+        },
+        peerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        device: {
+          type: "uuid",
+          optional: true,
+        },
+        peer: {
+          type: "uuid",
+          optional: true,
+        },
+        kind: {
+          type: "enum",
+          values: ["Uplink", "PortChannel", "StackLink", "HaSync", "InterSiteTrunk"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Removed"],
+          optional: true,
+        },
+      },
+      sort: ["DeviceName"],
     },
     deviceDetails: {
       kind: "view",
@@ -7800,6 +8876,15 @@ export const shapes = {
           id: "MaintenanceWindow",
           nullable: true,
         },
+        decommissionOn: {
+          type: "date",
+          nullable: true,
+        },
+        connectedTo: {
+          type: "id",
+          id: "NetworkDevice",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
@@ -7844,6 +8929,14 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
+        connectedTo: {
+          type: "uuid",
+          nullable: true,
+        },
+        decommissionOn: {
+          type: "date",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
@@ -7886,6 +8979,10 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        connectedToName: {
+          type: "text",
+          optional: true,
+        },
         components: {
           type: "integer",
           optional: true,
@@ -7914,6 +9011,10 @@ export const shapes = {
           optional: true,
         },
         patchWindow: {
+          type: "uuid",
+          optional: true,
+        },
+        connectedTo: {
           type: "uuid",
           optional: true,
         },
@@ -8807,7 +9908,7 @@ export const shapes = {
         },
         kind: {
           type: "enum",
-          values: ["Firewall", "CoreSwitch", "AccessSwitch"],
+          values: ["Firewall", "CoreSwitch", "AccessSwitch", "WirelessController"],
           optional: true,
         },
         vendor: {
@@ -9623,6 +10724,102 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    subsystemDetails: {
+      kind: "view",
+      params: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+        name: {
+          type: "text",
+        },
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SubsystemState",
+        },
+      },
+    },
+    subsystems: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        system: {
+          type: "uuid",
+        },
+        team: {
+          type: "uuid",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SubsystemState",
+        },
+        systemsSubsystemsWhere: {
+          type: "boolean",
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
+        components: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        system: {
+          type: "uuid",
+          optional: true,
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+        team: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     systemDetails: {
       kind: "view",
       params: {
@@ -9723,6 +10920,26 @@ export const shapes = {
             id: "ComplianceRegime",
           },
         },
+        goLiveOn: {
+          type: "date",
+          nullable: true,
+        },
+        sunsetOn: {
+          type: "date",
+          nullable: true,
+        },
+        retireOn: {
+          type: "date",
+          nullable: true,
+        },
+        liveSince: {
+          type: "date",
+          nullable: true,
+        },
+        sunsetSince: {
+          type: "date",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "SoftwareSystemState",
@@ -9741,6 +10958,26 @@ export const shapes = {
         },
         team: {
           type: "uuid",
+          nullable: true,
+        },
+        goLiveOn: {
+          type: "date",
+          nullable: true,
+        },
+        sunsetOn: {
+          type: "date",
+          nullable: true,
+        },
+        retireOn: {
+          type: "date",
+          nullable: true,
+        },
+        liveSince: {
+          type: "date",
+          nullable: true,
+        },
+        sunsetSince: {
+          type: "date",
           nullable: true,
         },
         environment: {
@@ -9825,6 +11062,10 @@ export const shapes = {
           optional: true,
         },
         components: {
+          type: "integer",
+          optional: true,
+        },
+        subsystems: {
           type: "integer",
           optional: true,
         },
@@ -10294,6 +11535,219 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    wirelessNetworkDetails: {
+      kind: "view",
+      params: {
+        wirelessNetwork: {
+          type: "id",
+          id: "WirelessNetwork",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        ssid: {
+          type: "text",
+        },
+        purpose: {
+          type: "enum",
+          enum: "WirelessPurpose",
+        },
+        security: {
+          type: "enum",
+          enum: "WirelessSecurity",
+        },
+        identityProvider: {
+          type: "id",
+          id: "IdentityProvider",
+          nullable: true,
+        },
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
+        controller: {
+          type: "id",
+          id: "NetworkDevice",
+          nullable: true,
+        },
+        cloudController: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        reachesSegments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        reachesSystems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SoftwareSystem",
+          },
+        },
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "WirelessNetworkState",
+        },
+      },
+    },
+    wirelessNetworks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        ssid: {
+          type: "text",
+        },
+        purpose: {
+          type: "enum",
+          enum: "WirelessPurpose",
+        },
+        security: {
+          type: "enum",
+          enum: "WirelessSecurity",
+        },
+        identityProvider: {
+          type: "uuid",
+          nullable: true,
+        },
+        segment: {
+          type: "uuid",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        controller: {
+          type: "uuid",
+          nullable: true,
+        },
+        cloudController: {
+          type: "uuid",
+          nullable: true,
+        },
+        reachesSegments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        reachesSystems: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        team: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "WirelessNetworkState",
+        },
+        identityProviderName: {
+          type: "text",
+          optional: true,
+        },
+        segmentName: {
+          type: "text",
+          optional: true,
+        },
+        controllerName: {
+          type: "text",
+          optional: true,
+        },
+        cloudControllerName: {
+          type: "text",
+          optional: true,
+        },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
+        purpose: {
+          type: "enum",
+          values: ["Corporate", "Guest", "Iot", "Production"],
+          optional: true,
+        },
+        security: {
+          type: "enum",
+          values: ["Wpa3Enterprise", "Wpa2Enterprise", "Wpa3Personal", "Wpa2Personal", "OpenCaptivePortal"],
+          optional: true,
+        },
+        identityProvider: {
+          type: "uuid",
+          optional: true,
+        },
+        segment: {
+          type: "uuid",
+          optional: true,
+        },
+        trust: {
+          type: "enum",
+          values: ["Untrusted", "Dmz", "Internal", "Restricted"],
+          optional: true,
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        controller: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Ssid"],
+    },
   },
 } as const;
 
@@ -10325,10 +11779,16 @@ export const requests = {
   addSignIn: (body: AddSignInInput): ChangeRequest<Created<SignInId>> => ({ method: 'POST', path: `/api/sign-ins`, body }),
   /** POST /api/site-connections */
   addSiteConnection: (body: AddSiteConnectionInput): ChangeRequest<Created<SiteConnectionId>> => ({ method: 'POST', path: `/api/site-connections`, body }),
+  /** POST /api/subsystems */
+  addSubsystem: (body: AddSubsystemInput): ChangeRequest<Created<SubsystemId>> => ({ method: 'POST', path: `/api/subsystems`, body }),
+  /** POST /api/wireless-networks */
+  addWirelessNetwork: (body: AddWirelessNetworkInput): ChangeRequest<Created<WirelessNetworkId>> => ({ method: 'POST', path: `/api/wireless-networks`, body }),
   /** POST /api/components/{component}/assess-component */
   assessComponent: ({ component, ...body }: AssessComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assess-component`, body }),
   /** POST /api/components/{component}/assign-component-host */
   assignComponentHost: ({ component, ...body }: AssignComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assign-component-host`, body }),
+  /** POST /api/components/{component}/assign-component-subsystem */
+  assignComponentSubsystem: ({ component, ...body }: AssignComponentSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/assign-component-subsystem`, body }),
   /** POST /api/network-devices/{networkDevice}/assign-device-management-segment */
   assignDeviceManagementSegment: ({ networkDevice, ...body }: AssignDeviceManagementSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/assign-device-management-segment`, body }),
   /** POST /api/network-devices/{networkDevice}/assign-device-patch-window */
@@ -10363,6 +11823,8 @@ export const requests = {
   changeDataRetention: (body: ChangeDataRetentionInput): ChangeRequest => ({ method: 'POST', path: `/api/data-retentions/change-data-retention`, body }),
   /** POST /api/devices/{device}/change-device */
   changeDevice: ({ device, ...body }: ChangeDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/change-device`, body }),
+  /** POST /api/device-connections/{deviceConnection}/change-device-connection */
+  changeDeviceConnection: ({ deviceConnection, ...body }: ChangeDeviceConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/device-connections/${enc(deviceConnection)}/change-device-connection`, body }),
   /** POST /api/ha-groups/{haGroup}/change-ha-group */
   changeHaGroup: ({ haGroup, ...body }: ChangeHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/ha-groups/${enc(haGroup)}/change-ha-group`, body }),
   /** POST /api/hosts/{host}/change-host */
@@ -10389,6 +11851,8 @@ export const requests = {
   changeSite: ({ site, ...body }: ChangeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site`, body }),
   /** POST /api/site-connections/{siteConnection}/change-site-connection */
   changeSiteConnection: ({ siteConnection, ...body }: ChangeSiteConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/change-site-connection`, body }),
+  /** POST /api/subsystems/{subsystem}/change-subsystem */
+  changeSubsystem: ({ subsystem, ...body }: ChangeSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/subsystems/${enc(subsystem)}/change-subsystem`, body }),
   /** POST /api/software-systems/{softwareSystem}/change-system-environment */
   changeSystemEnvironment: ({ softwareSystem, ...body }: ChangeSystemEnvironmentInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/change-system-environment`, body }),
   /** POST /api/software-systems/{softwareSystem}/change-system-owner */
@@ -10397,10 +11861,14 @@ export const requests = {
   changeTeam: ({ team, ...body }: ChangeTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/change-team`, body }),
   /** POST /api/vendors/{vendor}/change-vendor */
   changeVendor: ({ vendor, ...body }: ChangeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor`, body }),
+  /** POST /api/wireless-networks/{wirelessNetwork}/change-wireless-network */
+  changeWirelessNetwork: ({ wirelessNetwork, ...body }: ChangeWirelessNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/wireless-networks/${enc(wirelessNetwork)}/change-wireless-network`, body }),
   /** POST /api/software-systems/{softwareSystem}/classify-system */
   classifySystem: ({ softwareSystem, ...body }: ClassifySystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/classify-system`, body }),
   /** POST /api/components/{component}/clear-component-host */
   clearComponentHost: ({ component, ...body }: ClearComponentHostInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/clear-component-host`, body }),
+  /** POST /api/components/{component}/clear-component-subsystem */
+  clearComponentSubsystem: ({ component, ...body }: ClearComponentSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/clear-component-subsystem`, body }),
   /** POST /api/data-retentions/clear-data-retention */
   clearDataRetention: (body: ClearDataRetentionInput): ChangeRequest => ({ method: 'POST', path: `/api/data-retentions/clear-data-retention`, body }),
   /** POST /api/devices/{device}/clear-device-place */
@@ -10427,6 +11895,10 @@ export const requests = {
   componentDetails: ({ component }: { readonly component: ComponentId }): ReadRequest => ({ path: `/api/components/${enc(component)}`, subject: component, stream: "Component" }),
   /** GET /api/components */
   components: (query: ComponentsQuery = {}): ReadRequest => ({ path: `/api/components`, query }),
+  /** POST /api/device-connections */
+  connectDevices: (body: ConnectDevicesInput): ChangeRequest<Created<DeviceConnectionId>> => ({ method: 'POST', path: `/api/device-connections`, body }),
+  /** POST /api/hosts/{host}/connect-host-to-switch */
+  connectHostToSwitch: ({ host, ...body }: ConnectHostToSwitchInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/connect-host-to-switch`, body }),
   /** POST /api/devices/{device}/count-devices */
   countDevices: ({ device, ...body }: CountDevicesInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/count-devices`, body }),
   /** POST /api/accounts */
@@ -10447,6 +11919,10 @@ export const requests = {
   describeSystem: ({ softwareSystem, ...body }: DescribeSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/describe-system`, body }),
   /** POST /api/software-systems/{softwareSystem}/describe-system-data */
   describeSystemData: ({ softwareSystem, ...body }: DescribeSystemDataInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/describe-system-data`, body }),
+  /** GET /api/device-connections/{deviceConnection} */
+  deviceConnectionDetails: ({ deviceConnection }: { readonly deviceConnection: DeviceConnectionId }): ReadRequest => ({ path: `/api/device-connections/${enc(deviceConnection)}`, subject: deviceConnection, stream: "DeviceConnection" }),
+  /** GET /api/device-connections */
+  deviceConnections: (query: DeviceConnectionsQuery = {}): ReadRequest => ({ path: `/api/device-connections`, query }),
   /** GET /api/devices/{device} */
   deviceDetails: ({ device }: { readonly device: DeviceId }): ReadRequest => ({ path: `/api/devices/${enc(device)}`, subject: device, stream: "Device" }),
   /** GET /api/devices */
@@ -10455,6 +11931,8 @@ export const requests = {
   disableAccount: ({ account, ...body }: DisableAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/disable-account`, body }),
   /** POST /api/teams/{team}/disband-team */
   disbandTeam: ({ team, ...body }: DisbandTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/disband-team`, body }),
+  /** POST /api/hosts/{host}/disconnect-host-from-switch */
+  disconnectHostFromSwitch: ({ host, ...body }: DisconnectHostFromSwitchInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/disconnect-host-from-switch`, body }),
   /** POST /api/ha-groups/{haGroup}/dissolve-ha-group */
   dissolveHaGroup: ({ haGroup, ...body }: DissolveHaGroupInput): ChangeRequest => ({ method: 'POST', path: `/api/ha-groups/${enc(haGroup)}/dissolve-ha-group`, body }),
   /** POST /api/components/{component}/drop-framework */
@@ -10507,6 +11985,8 @@ export const requests = {
   moveClientNetworkGateway: ({ clientNetwork, ...body }: MoveClientNetworkGatewayInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/move-client-network-gateway`, body }),
   /** POST /api/components/{component}/move-component */
   moveComponent: ({ component, ...body }: MoveComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/move-component`, body }),
+  /** POST /api/wireless-networks/{wirelessNetwork}/move-wireless-network */
+  moveWirelessNetwork: ({ wirelessNetwork, ...body }: MoveWirelessNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/wireless-networks/${enc(wirelessNetwork)}/move-wireless-network`, body }),
   /** GET /api/network-devices/{networkDevice} */
   networkDeviceDetails: ({ networkDevice }: { readonly networkDevice: NetworkDeviceId }): ReadRequest => ({ path: `/api/network-devices/${enc(networkDevice)}`, subject: networkDevice, stream: "NetworkDevice" }),
   /** GET /api/network-devices */
@@ -10521,8 +12001,14 @@ export const requests = {
   personLeaves: ({ person, ...body }: PersonLeavesInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/person-leaves`, body }),
   /** POST /api/devices/{device}/place-device */
   placeDevice: ({ device, ...body }: PlaceDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/place-device`, body }),
+  /** POST /api/components/{component}/plan-component-decommission */
+  planComponentDecommission: ({ component, ...body }: PlanComponentDecommissionInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/plan-component-decommission`, body }),
+  /** POST /api/hosts/{host}/plan-host-decommission */
+  planHostDecommission: ({ host, ...body }: PlanHostDecommissionInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/plan-host-decommission`, body }),
   /** POST /api/software-systems */
   planSystem: (body: PlanSystemInput): ChangeRequest<Created<SoftwareSystemId>> => ({ method: 'POST', path: `/api/software-systems`, body }),
+  /** POST /api/software-systems/{softwareSystem}/plan-system-dates */
+  planSystemDates: ({ softwareSystem, ...body }: PlanSystemDatesInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/plan-system-dates`, body }),
   /** POST /api/software-systems/{softwareSystem}/put-system-live */
   putSystemLive: ({ softwareSystem, ...body }: PutSystemLiveInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/put-system-live`, body }),
   /** GET /api/compliance-regimes/{complianceRegime} */
@@ -10545,6 +12031,8 @@ export const requests = {
   registerRegime: (body: RegisterRegimeInput): ChangeRequest<Created<ComplianceRegimeId>> => ({ method: 'POST', path: `/api/compliance-regimes`, body }),
   /** POST /api/vendors */
   registerVendor: (body: RegisterVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
+  /** POST /api/device-connections/{deviceConnection}/remove-device-connection */
+  removeDeviceConnection: ({ deviceConnection, ...body }: RemoveDeviceConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/device-connections/${enc(deviceConnection)}/remove-device-connection`, body }),
   /** POST /api/interfaces/{interface}/remove-interface */
   removeInterface: ({ interface: interface_, ...body }: RemoveInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/remove-interface`, body }),
   /** POST /api/links/remove-link */
@@ -10581,12 +12069,16 @@ export const requests = {
   renameSite: ({ site, ...body }: RenameSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/rename-site`, body }),
   /** POST /api/site-connections/{siteConnection}/rename-site-connection */
   renameSiteConnection: ({ siteConnection, ...body }: RenameSiteConnectionInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/rename-site-connection`, body }),
+  /** POST /api/subsystems/{subsystem}/rename-subsystem */
+  renameSubsystem: ({ subsystem, ...body }: RenameSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/subsystems/${enc(subsystem)}/rename-subsystem`, body }),
   /** POST /api/software-systems/{softwareSystem}/rename-system */
   renameSystem: ({ softwareSystem, ...body }: RenameSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/rename-system`, body }),
   /** POST /api/teams/{team}/rename-team */
   renameTeam: ({ team, ...body }: RenameTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/rename-team`, body }),
   /** POST /api/vendors/{vendor}/rename-vendor */
   renameVendor: ({ vendor, ...body }: RenameVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/rename-vendor`, body }),
+  /** POST /api/wireless-networks/{wirelessNetwork}/rename-wireless-network */
+  renameWirelessNetwork: ({ wirelessNetwork, ...body }: RenameWirelessNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/wireless-networks/${enc(wirelessNetwork)}/rename-wireless-network`, body }),
   /** POST /api/certificates/{certificate}/renew-certificate */
   renewCertificate: ({ certificate, ...body }: RenewCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/renew-certificate`, body }),
   /** POST /api/vendors/{vendor}/resume-vendor */
@@ -10603,8 +12095,12 @@ export const requests = {
   retireRegime: ({ complianceRegime, ...body }: RetireRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/retire-regime`, body }),
   /** POST /api/segments/{segment}/retire-segment */
   retireSegment: ({ segment, ...body }: RetireSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/retire-segment`, body }),
+  /** POST /api/subsystems/{subsystem}/retire-subsystem */
+  retireSubsystem: ({ subsystem, ...body }: RetireSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/subsystems/${enc(subsystem)}/retire-subsystem`, body }),
   /** POST /api/software-systems/{softwareSystem}/retire-system */
   retireSystem: ({ softwareSystem, ...body }: RetireSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/retire-system`, body }),
+  /** POST /api/wireless-networks/{wirelessNetwork}/retire-wireless-network */
+  retireWirelessNetwork: ({ wirelessNetwork, ...body }: RetireWirelessNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/wireless-networks/${enc(wirelessNetwork)}/retire-wireless-network`, body }),
   /** POST /api/accounts/{account}/rotate-account-credential */
   rotateAccountCredential: ({ account, ...body }: RotateAccountCredentialInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/rotate-account-credential`, body }),
   /** GET /api/segments/{segment} */
@@ -10647,6 +12143,12 @@ export const requests = {
   setVendorCertifications: ({ vendor, ...body }: SetVendorCertificationsInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-vendor-certifications`, body }),
   /** POST /api/vendors/{vendor}/set-vendor-contract */
   setVendorContract: ({ vendor, ...body }: SetVendorContractInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/set-vendor-contract`, body }),
+  /** POST /api/wireless-networks/{wirelessNetwork}/set-wireless-controller */
+  setWirelessController: ({ wirelessNetwork, ...body }: SetWirelessControllerInput): ChangeRequest => ({ method: 'POST', path: `/api/wireless-networks/${enc(wirelessNetwork)}/set-wireless-controller`, body }),
+  /** POST /api/wireless-networks/{wirelessNetwork}/set-wireless-reach */
+  setWirelessReach: ({ wirelessNetwork, ...body }: SetWirelessReachInput): ChangeRequest => ({ method: 'POST', path: `/api/wireless-networks/${enc(wirelessNetwork)}/set-wireless-reach`, body }),
+  /** POST /api/wireless-networks/{wirelessNetwork}/set-wireless-sites */
+  setWirelessSites: ({ wirelessNetwork, ...body }: SetWirelessSitesInput): ChangeRequest => ({ method: 'POST', path: `/api/wireless-networks/${enc(wirelessNetwork)}/set-wireless-sites`, body }),
   /** GET /api/sign-ins/{signIn} */
   signInDetails: ({ signIn }: { readonly signIn: SignInId }): ReadRequest => ({ path: `/api/sign-ins/${enc(signIn)}`, subject: signIn, stream: "SignIn" }),
   /** GET /api/sign-ins */
@@ -10661,6 +12163,10 @@ export const requests = {
   sites: (query: SitesQuery = {}): ReadRequest => ({ path: `/api/sites`, query }),
   /** POST /api/software-systems/{softwareSystem}/start-retiring-system */
   startRetiringSystem: ({ softwareSystem, ...body }: StartRetiringSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/start-retiring-system`, body }),
+  /** GET /api/subsystems/{subsystem} */
+  subsystemDetails: ({ subsystem }: { readonly subsystem: SubsystemId }): ReadRequest => ({ path: `/api/subsystems/${enc(subsystem)}`, subject: subsystem, stream: "Subsystem" }),
+  /** GET /api/subsystems */
+  subsystems: (query: SubsystemsQuery = {}): ReadRequest => ({ path: `/api/subsystems`, query }),
   /** GET /api/software-systems/{softwareSystem} */
   systemDetails: ({ softwareSystem }: { readonly softwareSystem: SoftwareSystemId }): ReadRequest => ({ path: `/api/software-systems/${enc(softwareSystem)}`, subject: softwareSystem, stream: "SoftwareSystem" }),
   /** GET /api/systems */
@@ -10683,6 +12189,10 @@ export const requests = {
   vendorDetails: ({ vendor }: { readonly vendor: VendorId }): ReadRequest => ({ path: `/api/vendors/${enc(vendor)}`, subject: vendor, stream: "Vendor" }),
   /** GET /api/vendors */
   vendors: (query: VendorsQuery = {}): ReadRequest => ({ path: `/api/vendors`, query }),
+  /** GET /api/wireless-networks/{wirelessNetwork} */
+  wirelessNetworkDetails: ({ wirelessNetwork }: { readonly wirelessNetwork: WirelessNetworkId }): ReadRequest => ({ path: `/api/wireless-networks/${enc(wirelessNetwork)}`, subject: wirelessNetwork, stream: "WirelessNetwork" }),
+  /** GET /api/wireless-networks */
+  wirelessNetworks: (query: WirelessNetworksQuery = {}): ReadRequest => ({ path: `/api/wireless-networks`, query }),
   /** POST /api/certificates/{certificate}/withdraw-certificate */
   withdrawCertificate: ({ certificate, ...body }: WithdrawCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/withdraw-certificate`, body }),
 };
@@ -10771,11 +12281,30 @@ export const rules = {
     "contractId": [{"rule":"Length","code":"Length","min":1,"max":60}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  addSubsystem: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}, {"rule":"Pattern","code":"Pattern","pattern":"^[^(]"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addWirelessNetwork: {
+    "segment": [{"rule":"Required","code":"Required"}],
+    "ssid": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":32}],
+    "purpose": [{"rule":"Required","code":"Required"}],
+    "security": [{"rule":"Required","code":"Required"}],
+    "trust": [{"rule":"Required","code":"Required"}],
+    "sites": [{"rule":"Required","code":"Required"}],
+    "reachesSegments": [{"rule":"Required","code":"Required"}],
+    "reachesSystems": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   assessComponent: {
     "reason": [{"rule":"Length","code":"Length","min":1,"max":500}],
   },
   assignComponentHost: {
     "host": [{"rule":"Required","code":"Required"}],
+  },
+  assignComponentSubsystem: {
+    "subsystem": [{"rule":"Required","code":"Required"}],
   },
   assignDeviceManagementSegment: {
     "managementSegment": [{"rule":"Required","code":"Required"}],
@@ -10836,6 +12365,13 @@ export const rules = {
   changeDevice: {
     "model": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "firmwareVersion": [{"rule":"Length","code":"Length","min":1,"max":20}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeDeviceConnection: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "speed": [{"rule":"Range","code":"Range","min":1,"max":10000000}],
+    "redundant": [{"rule":"Required","code":"Required"}],
+    "ports": [{"rule":"Length","code":"Length","min":1,"max":200}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeHaGroup: {
@@ -10912,6 +12448,9 @@ export const rules = {
     "contractId": [{"rule":"Length","code":"Length","min":1,"max":60}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  changeSubsystem: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   changeSystemEnvironment: {
     "environment": [{"rule":"Required","code":"Required"}],
   },
@@ -10929,6 +12468,12 @@ export const rules = {
     "support": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "website": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
+  changeWirelessNetwork: {
+    "purpose": [{"rule":"Required","code":"Required"}],
+    "security": [{"rule":"Required","code":"Required"}],
+    "trust": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   classifySystem: {
     "confidentiality": [{"rule":"Required","code":"Required"}],
     "integrity": [{"rule":"Required","code":"Required"}],
@@ -10937,6 +12482,18 @@ export const rules = {
   clearDataRetention: {
     "system": [{"rule":"Required","code":"Required"}],
     "category": [{"rule":"Required","code":"Required"}],
+  },
+  connectDevices: {
+    "device": [{"rule":"Required","code":"Required"}],
+    "peer": [{"rule":"Required","code":"Required"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "speed": [{"rule":"Range","code":"Range","min":1,"max":10000000}],
+    "redundant": [{"rule":"Required","code":"Required"}],
+    "ports": [{"rule":"Length","code":"Length","min":1,"max":200}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  connectHostToSwitch: {
+    "connectedTo": [{"rule":"Required","code":"Required"}],
   },
   countDevices: {
     "quantity": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":1000000}],
@@ -10990,6 +12547,9 @@ export const rules = {
   moveComponent: {
     "newSystem": [{"rule":"Required","code":"Required"}],
   },
+  moveWirelessNetwork: {
+    "segment": [{"rule":"Required","code":"Required"}],
+  },
   openSite: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "kind": [{"rule":"Required","code":"Required"}],
@@ -11007,6 +12567,9 @@ export const rules = {
     "integrity": [{"rule":"Required","code":"Required"}],
     "availability": [{"rule":"Required","code":"Required"}],
     "environment": [{"rule":"Required","code":"Required"}],
+  },
+  putSystemLive: {
+    "wentLiveOn": [{"rule":"Required","code":"Required"}],
   },
   registerCertificate: {
     "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":300}],
@@ -11113,6 +12676,9 @@ export const rules = {
   renameSiteConnection: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  renameSubsystem: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}, {"rule":"Pattern","code":"Pattern","pattern":"^[^(]"}],
+  },
   renameSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -11121,6 +12687,9 @@ export const rules = {
   },
   renameVendor: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  renameWirelessNetwork: {
+    "ssid": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":32}],
   },
   renewCertificate: {
     "serial": [{"rule":"Length","code":"Length","min":1,"max":100}],
@@ -11179,6 +12748,16 @@ export const rules = {
     "notice": [{"rule":"Length","code":"Length","min":2,"max":6}, {"rule":"Pattern","code":"Pattern","pattern":"^[0-9]+[dwmy]$"}],
     "sla": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  setWirelessReach: {
+    "reachesSegments": [{"rule":"Required","code":"Required"}],
+    "reachesSystems": [{"rule":"Required","code":"Required"}],
+  },
+  setWirelessSites: {
+    "sites": [{"rule":"Required","code":"Required"}],
+  },
+  startRetiringSystem: {
+    "startedOn": [{"rule":"Required","code":"Required"}],
+  },
   unlinkSystemDocumentation: {
     "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
@@ -11208,8 +12787,11 @@ export const errors = {
   addSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SignIn.PasswordNotLocal", "SignIn.ProviderRetired", "SignIn.SignInExists", "SignIn.SystemRetired", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "SiteConnection.NameTaken", "SiteConnection.SameSite", "SiteConnection.SiteClosed", "Stream.VersionConflict", "Vendor.NotFound"],
+  addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict", "Subsystem.NameTakenInSystem", "Subsystem.SystemRetired", "Team.NotFound"],
+  addWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Segment.NotFound", "Stream.VersionConflict", "Team.NotFound", "WirelessNetwork.EnterpriseNeedsIdentityProvider", "WirelessNetwork.SegmentRetired", "WirelessNetwork.SsidTaken"],
   assessComponent: ["Auth.Forbidden", "Component.AssessmentReasonMissing", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.HostDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignComponentSubsystem: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SubsystemNotActive", "Component.SubsystemOfOtherSystem", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Subsystem.NotFound"],
   assignDeviceManagementSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.SegmentRetired", "Segment.NotFound", "Stream.VersionConflict"],
   assignDevicePatchWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NotFound", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.WindowRetired", "Stream.VersionConflict"],
   assignDeviceSegment: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Device.SegmentRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Stream.VersionConflict"],
@@ -11227,6 +12809,7 @@ export const errors = {
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeDataRetention: ["Auth.Forbidden", "DataRetention.MonthsNeeded", "DataRetention.NotFound", "DataRetention.NotRecorded", "DataRetention.PurposeNoteNeeded", "DataRetention.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   changeDevice: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.FirmwareVersionWithoutFirmware", "Device.NameTaken", "Device.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
+  changeDeviceConnection: ["Auth.Forbidden", "DeviceConnection.ConnectionRemoved", "DeviceConnection.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeHaGroup: ["Auth.Forbidden", "HaGroup.GroupDissolved", "HaGroup.NameTaken", "HaGroup.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeHost: ["Auth.Forbidden", "Framework.NotFound", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.OsVersionWithoutOs", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.CloudAtSite", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
@@ -11240,12 +12823,15 @@ export const errors = {
   changeSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SignIn.NotFound", "SignIn.PasswordNotLocal", "SignIn.SignInExists", "SignIn.SignInRemoved", "Stream.VersionConflict"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   changeSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
+  changeSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Subsystem.NameTakenInSystem", "Subsystem.NotFound", "Subsystem.SubsystemRetired", "Team.NotFound"],
   changeSystemEnvironment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   changeSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
+  changeWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict", "Team.NotFound", "WirelessNetwork.EnterpriseNeedsIdentityProvider", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  clearComponentSubsystem: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearDataRetention: ["Auth.Forbidden", "DataRetention.NotFound", "DataRetentionState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearDevicePlace: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearDeviceSegment: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -11259,6 +12845,8 @@ export const errors = {
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Site.HostsAtSite", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "SiteState.NotAllowed", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
+  connectDevices: ["Auth.Forbidden", "DeviceConnection.DeviceDecommissioned", "DeviceConnection.SameDevice", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NotFound", "Stream.VersionConflict"],
+  connectHostToSwitch: ["Auth.Forbidden", "Host.DeviceDecommissioned", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotASwitch", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NotFound", "Stream.VersionConflict"],
   countDevices: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   dataRetentionDetails: ["Auth.Forbidden", "DataRetention.NotFound"],
@@ -11269,10 +12857,13 @@ export const errors = {
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   describeSystemData: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  deviceConnectionDetails: ["Auth.Forbidden", "DeviceConnection.NotFound"],
+  deviceConnections: ["Auth.Forbidden", "Projection.Building"],
   deviceDetails: ["Auth.Forbidden", "Device.NotFound"],
   devices: ["Auth.Forbidden", "Projection.Building"],
   disableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSystems", "Team.TeamDisbanded", "TeamState.NotAllowed"],
+  disconnectHostFromSwitch: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   dissolveHaGroup: ["Auth.Forbidden", "HaGroup.GroupDissolved", "HaGroup.MembersInGroup", "HaGroup.NameTaken", "HaGroup.NotFound", "HaGroupState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   dropFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   enableAccount: ["Account.NameTaken", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -11299,6 +12890,7 @@ export const errors = {
   maintenanceWindows: ["Auth.Forbidden", "Projection.Building"],
   moveClientNetworkGateway: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict"],
   moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  moveWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Stream.VersionConflict", "WirelessNetwork.NotFound", "WirelessNetwork.SegmentRetired", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired"],
   networkDeviceDetails: ["Auth.Forbidden", "NetworkDevice.NotFound"],
   networkDevices: ["Auth.Forbidden", "Projection.Building"],
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
@@ -11306,8 +12898,11 @@ export const errors = {
   personDetails: ["Auth.Forbidden", "Person.NotFound"],
   personLeaves: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Person.PersonLeft", "PersonState.NotAllowed", "Stream.VersionConflict"],
   placeDevice: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Device.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Stream.VersionConflict"],
+  planComponentDecommission: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  planHostDecommission: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict", "Team.NotFound"],
-  putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  planSystemDates: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DatesOutOfOrder", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DateInFuture", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   regimeDetails: ["Auth.Forbidden", "ComplianceRegime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
   registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
@@ -11318,6 +12913,7 @@ export const errors = {
   registerNetworkDevice: ["Auth.Forbidden", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NameTaken", "NetworkDevice.OsVersionWithoutOs", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   registerRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   registerVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NameTaken"],
+  removeDeviceConnection: ["Auth.Forbidden", "DeviceConnection.ConnectionRemoved", "DeviceConnection.NotFound", "DeviceConnectionState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   removeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "LinkState.NotAllowed", "Stream.VersionConflict"],
   removeMajor: ["Auth.Forbidden", "Framework.NameTaken", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -11336,9 +12932,11 @@ export const errors = {
   renameSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict"],
   renameSiteConnection: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
+  renameSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Subsystem.NameTakenInSystem", "Subsystem.NotFound", "Subsystem.SubsystemRetired"],
   renameSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   renameTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
+  renameWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired"],
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   retentions: ["Auth.Forbidden", "Projection.Building"],
@@ -11347,7 +12945,9 @@ export const errors = {
   retireMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.HostsInWindow", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "MaintenanceWindowState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "ComplianceRegimeState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Segment.HostsInSegment", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "SegmentState.NotAllowed", "Stream.VersionConflict"],
+  retireSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Subsystem.ComponentsInSubsystem", "Subsystem.NameTakenInSystem", "Subsystem.NotFound", "Subsystem.SubsystemRetired", "SubsystemState.NotAllowed"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "SoftwareSystem.ComponentsActive", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  retireWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired", "WirelessNetworkState.NotAllowed"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   segmentDetails: ["Auth.Forbidden", "Segment.NotFound"],
   segments: ["Auth.Forbidden", "Projection.Building"],
@@ -11369,13 +12969,18 @@ export const errors = {
   setTeamMembers: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   setVendorCertifications: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound"],
   setVendorContract: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
+  setWirelessController: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NotFound", "Stream.VersionConflict", "Vendor.NotFound", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired"],
+  setWirelessReach: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired"],
+  setWirelessSites: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired"],
   signInDetails: ["Auth.Forbidden", "SignIn.NotFound"],
   signIns: ["Auth.Forbidden", "Projection.Building"],
   siteConnectionDetails: ["Auth.Forbidden", "SiteConnection.NotFound"],
   siteConnections: ["Auth.Forbidden", "Projection.Building"],
   siteDetails: ["Auth.Forbidden", "Site.NotFound"],
   sites: ["Auth.Forbidden", "Projection.Building"],
-  startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DateInFuture", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  subsystemDetails: ["Auth.Forbidden", "Subsystem.NotFound"],
+  subsystems: ["Auth.Forbidden", "Projection.Building"],
   systemDetails: ["Auth.Forbidden", "SoftwareSystem.NotFound"],
   systems: ["Auth.Forbidden", "Projection.Building"],
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
@@ -11387,6 +12992,8 @@ export const errors = {
   useFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
   vendors: ["Auth.Forbidden", "Projection.Building"],
+  wirelessNetworkDetails: ["Auth.Forbidden", "WirelessNetwork.NotFound"],
+  wirelessNetworks: ["Auth.Forbidden", "Projection.Building"],
   withdrawCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "CertificateState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
 } as const;
 
@@ -11427,12 +13034,21 @@ export function tarol(client: TarolClient) {
       /** POST /api/site-connections */
       addSiteConnection: (input: AddSiteConnectionInput, options?: ChangeOptions): Promise<Result<Created<SiteConnectionId>, AddSiteConnectionCode>> =>
         client.change<Created<SiteConnectionId>>(requests.addSiteConnection(input), options) as Promise<Result<Created<SiteConnectionId>, AddSiteConnectionCode>>,
+      /** POST /api/subsystems */
+      addSubsystem: (input: AddSubsystemInput, options?: ChangeOptions): Promise<Result<Created<SubsystemId>, AddSubsystemCode>> =>
+        client.change<Created<SubsystemId>>(requests.addSubsystem(input), options) as Promise<Result<Created<SubsystemId>, AddSubsystemCode>>,
+      /** POST /api/wireless-networks */
+      addWirelessNetwork: (input: AddWirelessNetworkInput, options?: ChangeOptions): Promise<Result<Created<WirelessNetworkId>, AddWirelessNetworkCode>> =>
+        client.change<Created<WirelessNetworkId>>(requests.addWirelessNetwork(input), options) as Promise<Result<Created<WirelessNetworkId>, AddWirelessNetworkCode>>,
       /** POST /api/components/{component}/assess-component */
       assessComponent: (input: AssessComponentInput, options?: ChangeOptions): Promise<Result<undefined, AssessComponentCode>> =>
         client.change(requests.assessComponent(input), options) as Promise<Result<undefined, AssessComponentCode>>,
       /** POST /api/components/{component}/assign-component-host */
       assignComponentHost: (input: AssignComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, AssignComponentHostCode>> =>
         client.change(requests.assignComponentHost(input), options) as Promise<Result<undefined, AssignComponentHostCode>>,
+      /** POST /api/components/{component}/assign-component-subsystem */
+      assignComponentSubsystem: (input: AssignComponentSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, AssignComponentSubsystemCode>> =>
+        client.change(requests.assignComponentSubsystem(input), options) as Promise<Result<undefined, AssignComponentSubsystemCode>>,
       /** POST /api/network-devices/{networkDevice}/assign-device-management-segment */
       assignDeviceManagementSegment: (input: AssignDeviceManagementSegmentInput, options?: ChangeOptions): Promise<Result<undefined, AssignDeviceManagementSegmentCode>> =>
         client.change(requests.assignDeviceManagementSegment(input), options) as Promise<Result<undefined, AssignDeviceManagementSegmentCode>>,
@@ -11478,6 +13094,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/change-device */
       changeDevice: (input: ChangeDeviceInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDeviceCode>> =>
         client.change(requests.changeDevice(input), options) as Promise<Result<undefined, ChangeDeviceCode>>,
+      /** POST /api/device-connections/{deviceConnection}/change-device-connection */
+      changeDeviceConnection: (input: ChangeDeviceConnectionInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDeviceConnectionCode>> =>
+        client.change(requests.changeDeviceConnection(input), options) as Promise<Result<undefined, ChangeDeviceConnectionCode>>,
       /** POST /api/ha-groups/{haGroup}/change-ha-group */
       changeHaGroup: (input: ChangeHaGroupInput, options?: ChangeOptions): Promise<Result<undefined, ChangeHaGroupCode>> =>
         client.change(requests.changeHaGroup(input), options) as Promise<Result<undefined, ChangeHaGroupCode>>,
@@ -11517,6 +13136,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/site-connections/{siteConnection}/change-site-connection */
       changeSiteConnection: (input: ChangeSiteConnectionInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteConnectionCode>> =>
         client.change(requests.changeSiteConnection(input), options) as Promise<Result<undefined, ChangeSiteConnectionCode>>,
+      /** POST /api/subsystems/{subsystem}/change-subsystem */
+      changeSubsystem: (input: ChangeSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSubsystemCode>> =>
+        client.change(requests.changeSubsystem(input), options) as Promise<Result<undefined, ChangeSubsystemCode>>,
       /** POST /api/software-systems/{softwareSystem}/change-system-environment */
       changeSystemEnvironment: (input: ChangeSystemEnvironmentInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSystemEnvironmentCode>> =>
         client.change(requests.changeSystemEnvironment(input), options) as Promise<Result<undefined, ChangeSystemEnvironmentCode>>,
@@ -11529,12 +13151,18 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/change-vendor */
       changeVendor: (input: ChangeVendorInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVendorCode>> =>
         client.change(requests.changeVendor(input), options) as Promise<Result<undefined, ChangeVendorCode>>,
+      /** POST /api/wireless-networks/{wirelessNetwork}/change-wireless-network */
+      changeWirelessNetwork: (input: ChangeWirelessNetworkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeWirelessNetworkCode>> =>
+        client.change(requests.changeWirelessNetwork(input), options) as Promise<Result<undefined, ChangeWirelessNetworkCode>>,
       /** POST /api/software-systems/{softwareSystem}/classify-system */
       classifySystem: (input: ClassifySystemInput, options?: ChangeOptions): Promise<Result<undefined, ClassifySystemCode>> =>
         client.change(requests.classifySystem(input), options) as Promise<Result<undefined, ClassifySystemCode>>,
       /** POST /api/components/{component}/clear-component-host */
       clearComponentHost: (input: ClearComponentHostInput, options?: ChangeOptions): Promise<Result<undefined, ClearComponentHostCode>> =>
         client.change(requests.clearComponentHost(input), options) as Promise<Result<undefined, ClearComponentHostCode>>,
+      /** POST /api/components/{component}/clear-component-subsystem */
+      clearComponentSubsystem: (input: ClearComponentSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, ClearComponentSubsystemCode>> =>
+        client.change(requests.clearComponentSubsystem(input), options) as Promise<Result<undefined, ClearComponentSubsystemCode>>,
       /** POST /api/data-retentions/clear-data-retention */
       clearDataRetention: (input: ClearDataRetentionInput, options?: ChangeOptions): Promise<Result<undefined, ClearDataRetentionCode>> =>
         client.change(requests.clearDataRetention(input), options) as Promise<Result<undefined, ClearDataRetentionCode>>,
@@ -11562,6 +13190,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites/{site}/close-site */
       closeSite: (input: CloseSiteInput, options?: ChangeOptions): Promise<Result<undefined, CloseSiteCode>> =>
         client.change(requests.closeSite(input), options) as Promise<Result<undefined, CloseSiteCode>>,
+      /** POST /api/device-connections */
+      connectDevices: (input: ConnectDevicesInput, options?: ChangeOptions): Promise<Result<Created<DeviceConnectionId>, ConnectDevicesCode>> =>
+        client.change<Created<DeviceConnectionId>>(requests.connectDevices(input), options) as Promise<Result<Created<DeviceConnectionId>, ConnectDevicesCode>>,
+      /** POST /api/hosts/{host}/connect-host-to-switch */
+      connectHostToSwitch: (input: ConnectHostToSwitchInput, options?: ChangeOptions): Promise<Result<undefined, ConnectHostToSwitchCode>> =>
+        client.change(requests.connectHostToSwitch(input), options) as Promise<Result<undefined, ConnectHostToSwitchCode>>,
       /** POST /api/devices/{device}/count-devices */
       countDevices: (input: CountDevicesInput, options?: ChangeOptions): Promise<Result<undefined, CountDevicesCode>> =>
         client.change(requests.countDevices(input), options) as Promise<Result<undefined, CountDevicesCode>>,
@@ -11595,6 +13229,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams/{team}/disband-team */
       disbandTeam: (input: DisbandTeamInput, options?: ChangeOptions): Promise<Result<undefined, DisbandTeamCode>> =>
         client.change(requests.disbandTeam(input), options) as Promise<Result<undefined, DisbandTeamCode>>,
+      /** POST /api/hosts/{host}/disconnect-host-from-switch */
+      disconnectHostFromSwitch: (input: DisconnectHostFromSwitchInput, options?: ChangeOptions): Promise<Result<undefined, DisconnectHostFromSwitchCode>> =>
+        client.change(requests.disconnectHostFromSwitch(input), options) as Promise<Result<undefined, DisconnectHostFromSwitchCode>>,
       /** POST /api/ha-groups/{haGroup}/dissolve-ha-group */
       dissolveHaGroup: (input: DissolveHaGroupInput, options?: ChangeOptions): Promise<Result<undefined, DissolveHaGroupCode>> =>
         client.change(requests.dissolveHaGroup(input), options) as Promise<Result<undefined, DissolveHaGroupCode>>,
@@ -11631,6 +13268,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/components/{component}/move-component */
       moveComponent: (input: MoveComponentInput, options?: ChangeOptions): Promise<Result<undefined, MoveComponentCode>> =>
         client.change(requests.moveComponent(input), options) as Promise<Result<undefined, MoveComponentCode>>,
+      /** POST /api/wireless-networks/{wirelessNetwork}/move-wireless-network */
+      moveWirelessNetwork: (input: MoveWirelessNetworkInput, options?: ChangeOptions): Promise<Result<undefined, MoveWirelessNetworkCode>> =>
+        client.change(requests.moveWirelessNetwork(input), options) as Promise<Result<undefined, MoveWirelessNetworkCode>>,
       /** POST /api/sites */
       openSite: (input: OpenSiteInput, options?: ChangeOptions): Promise<Result<Created<SiteId>, OpenSiteCode>> =>
         client.change<Created<SiteId>>(requests.openSite(input), options) as Promise<Result<Created<SiteId>, OpenSiteCode>>,
@@ -11640,9 +13280,18 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/place-device */
       placeDevice: (input: PlaceDeviceInput, options?: ChangeOptions): Promise<Result<undefined, PlaceDeviceCode>> =>
         client.change(requests.placeDevice(input), options) as Promise<Result<undefined, PlaceDeviceCode>>,
+      /** POST /api/components/{component}/plan-component-decommission */
+      planComponentDecommission: (input: PlanComponentDecommissionInput, options?: ChangeOptions): Promise<Result<undefined, PlanComponentDecommissionCode>> =>
+        client.change(requests.planComponentDecommission(input), options) as Promise<Result<undefined, PlanComponentDecommissionCode>>,
+      /** POST /api/hosts/{host}/plan-host-decommission */
+      planHostDecommission: (input: PlanHostDecommissionInput, options?: ChangeOptions): Promise<Result<undefined, PlanHostDecommissionCode>> =>
+        client.change(requests.planHostDecommission(input), options) as Promise<Result<undefined, PlanHostDecommissionCode>>,
       /** POST /api/software-systems */
       planSystem: (input: PlanSystemInput, options?: ChangeOptions): Promise<Result<Created<SoftwareSystemId>, PlanSystemCode>> =>
         client.change<Created<SoftwareSystemId>>(requests.planSystem(input), options) as Promise<Result<Created<SoftwareSystemId>, PlanSystemCode>>,
+      /** POST /api/software-systems/{softwareSystem}/plan-system-dates */
+      planSystemDates: (input: PlanSystemDatesInput, options?: ChangeOptions): Promise<Result<undefined, PlanSystemDatesCode>> =>
+        client.change(requests.planSystemDates(input), options) as Promise<Result<undefined, PlanSystemDatesCode>>,
       /** POST /api/software-systems/{softwareSystem}/put-system-live */
       putSystemLive: (input: PutSystemLiveInput, options?: ChangeOptions): Promise<Result<undefined, PutSystemLiveCode>> =>
         client.change(requests.putSystemLive(input), options) as Promise<Result<undefined, PutSystemLiveCode>>,
@@ -11670,6 +13319,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors */
       registerVendor: (input: RegisterVendorInput, options?: ChangeOptions): Promise<Result<Created<VendorId>, RegisterVendorCode>> =>
         client.change<Created<VendorId>>(requests.registerVendor(input), options) as Promise<Result<Created<VendorId>, RegisterVendorCode>>,
+      /** POST /api/device-connections/{deviceConnection}/remove-device-connection */
+      removeDeviceConnection: (input: RemoveDeviceConnectionInput, options?: ChangeOptions): Promise<Result<undefined, RemoveDeviceConnectionCode>> =>
+        client.change(requests.removeDeviceConnection(input), options) as Promise<Result<undefined, RemoveDeviceConnectionCode>>,
       /** POST /api/interfaces/{interface}/remove-interface */
       removeInterface: (input: RemoveInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RemoveInterfaceCode>> =>
         client.change(requests.removeInterface(input), options) as Promise<Result<undefined, RemoveInterfaceCode>>,
@@ -11724,6 +13376,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/site-connections/{siteConnection}/rename-site-connection */
       renameSiteConnection: (input: RenameSiteConnectionInput, options?: ChangeOptions): Promise<Result<undefined, RenameSiteConnectionCode>> =>
         client.change(requests.renameSiteConnection(input), options) as Promise<Result<undefined, RenameSiteConnectionCode>>,
+      /** POST /api/subsystems/{subsystem}/rename-subsystem */
+      renameSubsystem: (input: RenameSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameSubsystemCode>> =>
+        client.change(requests.renameSubsystem(input), options) as Promise<Result<undefined, RenameSubsystemCode>>,
       /** POST /api/software-systems/{softwareSystem}/rename-system */
       renameSystem: (input: RenameSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameSystemCode>> =>
         client.change(requests.renameSystem(input), options) as Promise<Result<undefined, RenameSystemCode>>,
@@ -11733,6 +13388,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/rename-vendor */
       renameVendor: (input: RenameVendorInput, options?: ChangeOptions): Promise<Result<undefined, RenameVendorCode>> =>
         client.change(requests.renameVendor(input), options) as Promise<Result<undefined, RenameVendorCode>>,
+      /** POST /api/wireless-networks/{wirelessNetwork}/rename-wireless-network */
+      renameWirelessNetwork: (input: RenameWirelessNetworkInput, options?: ChangeOptions): Promise<Result<undefined, RenameWirelessNetworkCode>> =>
+        client.change(requests.renameWirelessNetwork(input), options) as Promise<Result<undefined, RenameWirelessNetworkCode>>,
       /** POST /api/certificates/{certificate}/renew-certificate */
       renewCertificate: (input: RenewCertificateInput, options?: ChangeOptions): Promise<Result<undefined, RenewCertificateCode>> =>
         client.change(requests.renewCertificate(input), options) as Promise<Result<undefined, RenewCertificateCode>>,
@@ -11754,9 +13412,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/segments/{segment}/retire-segment */
       retireSegment: (input: RetireSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RetireSegmentCode>> =>
         client.change(requests.retireSegment(input), options) as Promise<Result<undefined, RetireSegmentCode>>,
+      /** POST /api/subsystems/{subsystem}/retire-subsystem */
+      retireSubsystem: (input: RetireSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireSubsystemCode>> =>
+        client.change(requests.retireSubsystem(input), options) as Promise<Result<undefined, RetireSubsystemCode>>,
       /** POST /api/software-systems/{softwareSystem}/retire-system */
       retireSystem: (input: RetireSystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireSystemCode>> =>
         client.change(requests.retireSystem(input), options) as Promise<Result<undefined, RetireSystemCode>>,
+      /** POST /api/wireless-networks/{wirelessNetwork}/retire-wireless-network */
+      retireWirelessNetwork: (input: RetireWirelessNetworkInput, options?: ChangeOptions): Promise<Result<undefined, RetireWirelessNetworkCode>> =>
+        client.change(requests.retireWirelessNetwork(input), options) as Promise<Result<undefined, RetireWirelessNetworkCode>>,
       /** POST /api/accounts/{account}/rotate-account-credential */
       rotateAccountCredential: (input: RotateAccountCredentialInput, options?: ChangeOptions): Promise<Result<undefined, RotateAccountCredentialCode>> =>
         client.change(requests.rotateAccountCredential(input), options) as Promise<Result<undefined, RotateAccountCredentialCode>>,
@@ -11814,6 +13478,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/set-vendor-contract */
       setVendorContract: (input: SetVendorContractInput, options?: ChangeOptions): Promise<Result<undefined, SetVendorContractCode>> =>
         client.change(requests.setVendorContract(input), options) as Promise<Result<undefined, SetVendorContractCode>>,
+      /** POST /api/wireless-networks/{wirelessNetwork}/set-wireless-controller */
+      setWirelessController: (input: SetWirelessControllerInput, options?: ChangeOptions): Promise<Result<undefined, SetWirelessControllerCode>> =>
+        client.change(requests.setWirelessController(input), options) as Promise<Result<undefined, SetWirelessControllerCode>>,
+      /** POST /api/wireless-networks/{wirelessNetwork}/set-wireless-reach */
+      setWirelessReach: (input: SetWirelessReachInput, options?: ChangeOptions): Promise<Result<undefined, SetWirelessReachCode>> =>
+        client.change(requests.setWirelessReach(input), options) as Promise<Result<undefined, SetWirelessReachCode>>,
+      /** POST /api/wireless-networks/{wirelessNetwork}/set-wireless-sites */
+      setWirelessSites: (input: SetWirelessSitesInput, options?: ChangeOptions): Promise<Result<undefined, SetWirelessSitesCode>> =>
+        client.change(requests.setWirelessSites(input), options) as Promise<Result<undefined, SetWirelessSitesCode>>,
       /** POST /api/software-systems/{softwareSystem}/start-retiring-system */
       startRetiringSystem: (input: StartRetiringSystemInput, options?: ChangeOptions): Promise<Result<undefined, StartRetiringSystemCode>> =>
         client.change(requests.startRetiringSystem(input), options) as Promise<Result<undefined, StartRetiringSystemCode>>,
@@ -11872,6 +13545,16 @@ export function tarol(client: TarolClient) {
       dataRetentionDetails: (p: { readonly dataRetention: DataRetentionId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataRetentionDetails, DataRetentionDetailsCode>> => {
         const r = requests.dataRetentionDetails(p);
         return client.read<DataRetentionDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataRetentionDetails, DataRetentionDetailsCode>>;
+      },
+      /** GET /api/device-connections/{deviceConnection} */
+      deviceConnectionDetails: (p: { readonly deviceConnection: DeviceConnectionId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DeviceConnectionDetails, DeviceConnectionDetailsCode>> => {
+        const r = requests.deviceConnectionDetails(p);
+        return client.read<DeviceConnectionDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DeviceConnectionDetails, DeviceConnectionDetailsCode>>;
+      },
+      /** GET /api/device-connections */
+      deviceConnections: (query?: DeviceConnectionsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DeviceConnectionsRow>, DeviceConnectionsCode>> => {
+        const r = requests.deviceConnections(query);
+        return client.read<Page<DeviceConnectionsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DeviceConnectionsRow>, DeviceConnectionsCode>>;
       },
       /** GET /api/devices/{device} */
       deviceDetails: (p: { readonly device: DeviceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DeviceDetails, DeviceDetailsCode>> => {
@@ -12028,6 +13711,16 @@ export function tarol(client: TarolClient) {
         const r = requests.sites(query);
         return client.read<Page<SitesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SitesRow>, SitesCode>>;
       },
+      /** GET /api/subsystems/{subsystem} */
+      subsystemDetails: (p: { readonly subsystem: SubsystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SubsystemDetails, SubsystemDetailsCode>> => {
+        const r = requests.subsystemDetails(p);
+        return client.read<SubsystemDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SubsystemDetails, SubsystemDetailsCode>>;
+      },
+      /** GET /api/subsystems */
+      subsystems: (query?: SubsystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SubsystemsRow>, SubsystemsCode>> => {
+        const r = requests.subsystems(query);
+        return client.read<Page<SubsystemsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SubsystemsRow>, SubsystemsCode>>;
+      },
       /** GET /api/software-systems/{softwareSystem} */
       systemDetails: (p: { readonly softwareSystem: SoftwareSystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SystemDetails, SystemDetailsCode>> => {
         const r = requests.systemDetails(p);
@@ -12180,6 +13873,16 @@ export function tarol(client: TarolClient) {
       vendors: (query?: VendorsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<VendorsRow>, VendorsCode>> => {
         const r = requests.vendors(query);
         return client.read<Page<VendorsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<VendorsRow>, VendorsCode>>;
+      },
+      /** GET /api/wireless-networks/{wirelessNetwork} */
+      wirelessNetworkDetails: (p: { readonly wirelessNetwork: WirelessNetworkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<WirelessNetworkDetails, WirelessNetworkDetailsCode>> => {
+        const r = requests.wirelessNetworkDetails(p);
+        return client.read<WirelessNetworkDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<WirelessNetworkDetails, WirelessNetworkDetailsCode>>;
+      },
+      /** GET /api/wireless-networks */
+      wirelessNetworks: (query?: WirelessNetworksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<WirelessNetworksRow>, WirelessNetworksCode>> => {
+        const r = requests.wirelessNetworks(query);
+        return client.read<Page<WirelessNetworksRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<WirelessNetworksRow>, WirelessNetworksCode>>;
       },
     },
   };

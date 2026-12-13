@@ -31,7 +31,7 @@ aggregate Interface {
   frozen in Removed raises InterfaceRemoved
 
   /// Version 2: offered by a component or a device (D-63). A stored version 1 keeps its component as `offeredBy`; the typed
-  /// `component` reads as none, because an upcast copies no field (upstream suggestion Tarol-Language 16).
+  /// `component` reads as none, because an upcast copies no field (upstream suggestion Tarol-Language 17).
   event InterfaceAdded version 2 {
     offeredBy: Guid
     component: Component?

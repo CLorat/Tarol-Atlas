@@ -96,7 +96,7 @@ public partial class Device : AggregateRoot<Device>
 
     /// <summary>
     /// It is at no known site from now on. The floor or room stays as it was: `location &lt;- null` on an optional value generates
-    /// code that doesn't compile (upstream suggestion Tarol-Language 17); a new place replaces it.
+    /// code that doesn't compile (upstream suggestion Tarol-Language 18); a new place replaces it.
     /// </summary>
     public Result ClearDevicePlace()
     {

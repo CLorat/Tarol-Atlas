@@ -174,6 +174,8 @@ an element holds.
 | — | "Data suggests" where the confidentiality is lower than the data, "Personal data outside production" | shown, not reported (catalogue D-22) |
 | no retention | a retention per system and data category: months or until the purpose ends, basis, deletion (catalogue D-37); the Retention page and its CSV | the owner's "special compliance data with data retention"; the record of processing activities |
 | an element of kind `firewall`, `switch`, `router`, `vpn`, `gateway` (`network/<id>.atlas`), `redundancy active-passive / active-active / cluster`, `rule … device fw-core` | a network device (firewall, core or access switch) with its HA group (active/passive, active/active, cluster, stack); a firewall separates segments, and the required openings name the firewall or pair a flow passes (catalogue D-38, D-39) | the HA pair is an item of its own because openings and connections name it; no rule base, so a firewall is named by the segments it separates, not by its rules |
+| `runs-on` chains (a VM on a host, a host on a switch?) and the impact walk over connections (`Impact.cs`) | a device connection between network devices and a host's switch; "what loses connectivity if a device fails" walks devices to hosts, components and systems (catalogue D-40) | the catalogue keeps network wiring apart from application links; the walk is a column per device, not a finding |
+| no wireless networks | a wireless network (SSID): purpose, security (enterprise through an identity provider, a shared password, or open with a captive portal), the segment its clients drop into, the sites it is broadcast at, its controller, and what it may reach like a client network (catalogue D-41) | the owner's "add wireless like your proposal"; no access points, no RF planning; a shared password or an open network is a column, never a finding |
 
 ## "What is affected?" (catalogue D-46, ADR-006 E-1, 2026-12-13)
 
@@ -187,10 +189,18 @@ an element holds.
 |---|---|---|
 | `owner` as text on elements, systems and vendors | an owner team on every owned item, teams with their contact and on-call, people as members (catalogue D-42, D-43) | the owner's P-4 ("teams, with people as members"); "whom do I call?" needs the team's contact, not a name |
 
+## The catalogue's subsystems (ADR-006 E-34, 2026-12-13)
+
+The prototype has no layer between a system and its elements.
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| none: a system's elements are one flat set | a subsystem is its own item in a system (catalogue D-66); a component belongs to at most one, or to the system's core, "(core)" (D-67) | the owner's "a bit like a bounded context, basically a layer down" |
+
 ## The catalogue's devices (ADR-006 E-33, P-13, 2026-12-13)
 
 | Prototype | Catalogue | Why |
 |---|---|---|
 | an element of kind `printer`, `scanner` or `device` (`devices/<id>.atlas`), a group written into its name ("Label printers (Zebra ×12)"); client device profiles with a `count` | a device (catalogue D-62): kind (PLC, HMI, sensor or logger, drive, camera, badge reader, printer, IoT, other), a quantity (1 or a group), firmware as a framework major, system, site with floor or room, segment, patch window, owner team | the owner's "devices: a hybrid of components and hosts"; OT and IoT grouped, printers one by one |
-| a connection between any two elements | a link starts or ends at a component or a device; an interface is offered by either (catalogue D-63) | the language has no reference to one of two aggregates: the ends' ids beside typed references (upstream Tarol-Language 15) |
+| a connection between any two elements | a link starts or ends at a component or a device; an interface is offered by either (catalogue D-63) | the language has no reference to one of two aggregates: the ends' ids beside typed references (upstream Tarol-Language 16) |
 | client device profiles (laptops, desktops, phones) with controls and baselines (`access.atlas`) | not ported: a device here is a talking machine, not a user's client | not asked for |

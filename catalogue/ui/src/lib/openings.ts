@@ -8,9 +8,10 @@
 // openings.test.ts. Since D-38 an opening through a firewall names the firewalls it passes: those that separate its source's
 // or its target's segment, and the device a client network arrives at; the members of one HA group (D-39) are one entry.
 // A device (D-62) is an endpoint of its own, in its own segment (D-63): "what can reach the OT segment?" is the openings into it.
+// A wireless network (D-41) needs openings as a client network does, from the segment its clients drop into.
 import type { HaMode, Transport, TrustLevel } from './api';
 import type { Snapshot } from './landscape';
-import { clientReach, trustRank, type Crossing } from './network';
+import { clientReach, trustRank, wirelessReach, type Crossing } from './network';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort(byText);
@@ -227,6 +228,31 @@ export function openingRows(s: Snapshot): OpeningRow[] {
                     n.name,
                     n.gatewayDevice ? [n.gatewayDevice] : [],
                     n.segment,
+                );
+    }
+
+    // wireless: from the segment an SSID drops its clients into to every active interface of what it may reach (D-41)
+    const air = wirelessReach(s);
+    for (const n of s.wirelessNetworks) {
+        const reached = air.get(n.id);
+        const into = segments.get(n.segment);
+        if (!reached) continue;
+        for (const i of s.interfaces)
+            if (i.state === 'Active' && reached.has(i.offeredBy))
+                add(
+                    {
+                        key: `wireless:${n.id}`,
+                        name: `Wi-Fi ${n.ssid}`,
+                        segment: into?.name ?? '',
+                        trust: n.trust,
+                        cidrs: into?.cidrs ?? [],
+                        segmentId: n.segment,
+                    },
+                    endOf(i.offeredBy),
+                    i,
+                    `wireless: ${n.ssid}`,
+                    [components.get(i.offeredBy)?.system ?? ''],
+                    `Wi-Fi ${n.ssid}`,
                 );
     }
 

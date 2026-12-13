@@ -23,6 +23,7 @@ import {
 import type {
     DataCategory,
     DataClassification,
+    DeviceConnectionsRow,
     EnvironmentKind,
     LinksRow,
     ProtectionNeed,
@@ -41,6 +42,7 @@ import { hostRows, type HostRow } from './hosts';
 import { deviceItemRows, type DeviceItemRow, type DeviceNeighbour } from './device-items';
 import { deviceRows, haGroupRows, type DeviceRow, type HaGroupRow } from './devices';
 import { periodText, retentionRows, type RetentionRow } from './retention';
+import { dueItems, horizons, horizonsOf, type DueItem } from './due';
 import { ownedKinds, personRows, teamRows, type PersonRow, type TeamRow } from './teams';
 import {
     identityProviderRows,
@@ -82,6 +84,7 @@ import {
     type UpcomingRow,
     type WindowRow,
 } from './windows';
+import { wirelessRows, type WirelessRow } from './wireless';
 
 /** A list screen: its rows from the snapshot and how they are shown. */
 export interface ListDefinition<T> {
@@ -161,7 +164,9 @@ export interface Lists {
     readonly networkDevices: ListDefinition<DeviceRow>;
     readonly devices: ListDefinition<DeviceItemRow>;
     readonly haGroups: ListDefinition<HaGroupRow>;
+    readonly deviceConnections: ListDefinition<DeviceConnectionsRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
+    readonly wireless: ListDefinition<WirelessRow>;
     readonly identityProviders: ListDefinition<IdentityProviderRow>;
     readonly teams: ListDefinition<TeamRow>;
     readonly people: ListDefinition<PersonRow>;
@@ -171,6 +176,7 @@ export interface Lists {
     readonly patchWindows: ListDefinition<WindowRow>;
     readonly patchImpact: ListDefinition<ImpactRow>;
     readonly retention: ListDefinition<RetentionRow>;
+    readonly due: ListDefinition<DueItem>;
     readonly patchCalendar: ListDefinition<UpcomingRow>;
 }
 
@@ -1226,6 +1232,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortBy: (r) => r.segment,
                 href: (r) => (r.segmentId ? `#/segments/${r.segmentId}` : undefined),
             },
+            { key: 'switch', header: t('col.switch'), text: (r) => r.connectedTo, sortBy: (r) => r.connectedTo },
             ownerColumn(),
             {
                 key: 'state',
@@ -1263,6 +1270,12 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 key: 'segment',
                 label: t('col.segment'),
                 values: (r) => [r.segment || noSite],
+                textOf: (v) => (v === noSite ? t('site.none') : v),
+            },
+            {
+                key: 'switch',
+                label: t('col.switch'),
+                values: (r) => [r.connectedTo || noSite],
                 textOf: (v) => (v === noSite ? t('site.none') : v),
             },
             ownerFilter(),
@@ -1774,6 +1787,113 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 label: t('field.ClientNetwork.state'),
                 values: (r) => [r.state],
                 textOf: (v) => t(`state.ClientNetwork.${v}`),
+            },
+        ],
+    };
+
+    // wireless networks (D-41): how an SSID signs its clients in, where they drop in, and what they may reach with the
+    // highest need there; a shared password or an open network is a column and a filter, never a finding (D-22)
+    const accessText = (v: string): string => t(`access.${v}`);
+    const wireless: ListDefinition<WirelessRow> = {
+        key: 'wireless',
+        title: t('list.wireless'),
+        read: 'wirelessNetworks',
+        systemsOf: (r) => r.systemIds,
+        rows: wirelessRows,
+        sort: 'ssid',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'ssid',
+                header: t('col.ssid'),
+                text: (r) => r.ssid,
+                sortBy: (r) => r.ssid,
+                href: (r) => `#/wireless/${r.id}`,
+            },
+            {
+                key: 'purpose',
+                header: t('col.purpose'),
+                text: (r) => t(`enum.WirelessPurpose.${r.purpose}`),
+                sortBy: (r) => r.purpose,
+            },
+            {
+                key: 'security',
+                header: t('col.security'),
+                text: (r) => t(`enum.WirelessSecurity.${r.security}`),
+                sortBy: (r) => r.security,
+            },
+            {
+                key: 'access',
+                header: t('col.access'),
+                text: (r) => accessText(r.access),
+                sortBy: (r) => r.access,
+                tone: (r) => (r.access === 'enterprise' ? undefined : 'warn'),
+            },
+            {
+                key: 'identityProvider',
+                header: t('col.signsInWith'),
+                text: (r) => r.identityProvider,
+                sortBy: (r) => r.identityProvider,
+                href: (r) => (r.identityProviderId ? `#/identity-providers/${r.identityProviderId}` : undefined),
+            },
+            { key: 'segment', header: t('col.dropsInto'), text: (r) => r.segment, sortBy: (r) => r.segment },
+            { key: 'trust', header: t('col.trust'), text: (r) => trust(r.trust), sortBy: (r) => trustRank(r.trust) },
+            { key: 'sites', header: t('col.broadcastAt'), text: (r) => list(r.sites), wrap: true },
+            { key: 'controller', header: t('col.controller'), text: (r) => r.controller, sortBy: (r) => r.controller },
+            {
+                key: 'reaches',
+                header: t('col.mayReach'),
+                text: (r) => list([...r.reachesSegments, ...r.reachesSystems]),
+                wrap: true,
+            },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            {
+                key: 'highest',
+                header: t('col.highestNeed'),
+                text: (r) => (r.highest ? need(r.highest) : ''),
+                sortBy: (r) => (r.highest ? needRank[r.highest] : 0),
+                sortFirst: 'descending',
+            },
+            { key: 'veryHigh', header: t('col.veryHigh'), text: (r) => list(r.veryHigh), wrap: true },
+            ownerColumn(),
+            {
+                key: 'state',
+                header: t('field.WirelessNetwork.state'),
+                text: (r) => t(`state.WirelessNetwork.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            ownerFilter(),
+            {
+                key: 'purpose',
+                label: t('col.purpose'),
+                values: (r) => [r.purpose],
+                textOf: (v) => t(`enum.WirelessPurpose.${v}`),
+            },
+            // the model's tab "WPA2 shared password" fixes this filter (a tab keeps the rows by the filter of its key)
+            {
+                key: 'security',
+                label: t('col.security'),
+                values: (r) => [r.security],
+                textOf: (v) => t(`enum.WirelessSecurity.${v}`),
+            },
+            { key: 'access', label: t('col.access'), values: (r) => [r.access], textOf: accessText },
+            { key: 'trust', label: t('col.trust'), values: (r) => [r.trust], textOf: trust },
+            { key: 'sites', label: t('col.broadcastAt'), values: (r) => r.sites },
+            {
+                key: 'highest',
+                label: t('col.highestNeed'),
+                values: (r) => (r.highest ? [r.highest] : []),
+                textOf: need,
+            },
+            { key: 'systems', label: t('col.systems'), values: (r) => r.systems },
+            {
+                key: 'state',
+                label: t('field.WirelessNetwork.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.WirelessNetwork.${v}`),
             },
         ],
     };
@@ -2361,6 +2481,62 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // the Due inbox (D-50, D-51): what comes due, by date, with what to do and whose it is; a to-do list, nothing is red
+    const relative = (days: number): string =>
+        days === 0
+            ? t('due.today')
+            : days > 0
+              ? t(days === 1 ? 'due.inDay' : 'due.inDays', { n: String(days) })
+              : t(days === -1 ? 'due.dayAgo' : 'due.daysAgo', { n: String(-days) });
+    const due: ListDefinition<DueItem> = {
+        key: 'due',
+        title: t('list.due'),
+        rows: (s) => dueItems(s, today),
+        sort: 'when',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'when',
+                header: t('col.when'),
+                text: (r) => `${r.when}${r.time ? ` ${r.time}` : ''} (${relative(r.days)})`,
+                sortBy: (r) => `${r.when} ${r.what}`,
+            },
+            {
+                key: 'what',
+                header: t('col.what'),
+                text: (r) => t(`due.kind.${r.kind}`, { what: r.what }),
+                sortBy: (r) => r.what,
+                href: (r) => r.href,
+            },
+            { key: 'action', header: t('col.toDo'), text: (r) => t(`due.action.${r.action}`) },
+            { key: 'owners', header: t('col.team'), text: (r) => list(r.owners), wrap: true },
+            { key: 'concerns', header: t('col.concerns'), text: (r) => list(r.concerns), wrap: true },
+        ],
+        filters: [
+            {
+                key: 'within',
+                label: t('col.within'),
+                values: horizonsOf,
+                options: [...horizons.map(String), 'later'].map((value) => ({
+                    value,
+                    label: value === 'later' ? t('due.later') : t('due.withinDays', { n: value }),
+                })),
+            },
+            {
+                key: 'kind',
+                label: t('col.kind'),
+                values: (r) => [r.kind],
+                textOf: (v) => t(`due.kindName.${v}`),
+            },
+            {
+                key: 'team',
+                label: t('col.team'),
+                values: (r) => (r.owners.length > 0 ? [...r.owners] : [noTeam]),
+                textOf: (v) => (v === noTeam ? t('team.none') : v),
+            },
+        ],
+    };
+
     // network devices (D-38): kind, site, operating system and its support, HA group, patch window, what ends on and passes it
     const deviceKind = (v: string): string => t(`enum.DeviceKind.${v}`);
     const haMode = (v: string): string => t(`enum.HaMode.${v}`);
@@ -2369,6 +2545,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         key: 'networkDevices',
         title: t('list.networkDevices'),
         read: 'networkDevices',
+        systemsOf: (r) => r.outage.systemIds,
         rows: (s) => deviceRows(s, today),
         sort: 'name',
         rowKey: (r) => r.id,
@@ -2431,6 +2608,23 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortFirst: 'descending',
                 align: 'end',
             },
+            { key: 'uplinks', header: t('col.uplinks'), text: (r) => list(r.uplinks), wrap: true },
+            {
+                key: 'singleUplink',
+                header: t('col.singleUplink'),
+                text: (r) => (r.kind === 'AccessSwitch' ? yesNo(r.singleUplink) : ''),
+                sortBy: (r) => (r.singleUplink ? 0 : 1),
+            },
+            // what loses connectivity if it fails (D-40): hosts cut off, and their systems
+            {
+                key: 'ifItFails',
+                header: t('col.ifItFails'),
+                text: (r) => list([...r.outage.devices, ...r.outage.hosts]),
+                sortBy: (r) => r.outage.hosts.length,
+                sortFirst: 'descending',
+                wrap: true,
+            },
+            { key: 'cutOffSystems', header: t('col.cutOffSystems'), text: (r) => list(r.outage.systems), wrap: true },
             { key: 'supportBy', header: t('col.supportBy'), text: (r) => r.supportBy, sortBy: (r) => r.supportBy },
             {
                 key: 'state',
@@ -2455,12 +2649,78 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 textOf: (v) => t(`support.${v}`),
             },
             { key: 'haGroup', label: t('col.haGroup'), values: (r) => (r.haGroup ? [r.haGroup] : []) },
+            {
+                key: 'singleUplink',
+                label: t('col.singleUplink'),
+                values: (r) => (r.kind === 'AccessSwitch' ? [r.singleUplink ? 'yes' : 'no'] : []),
+                textOf: (v) => t(`value.${v}`),
+            },
             { key: 'patchWindow', label: t('col.patchWindow'), values: (r) => (r.patchWindow ? [r.patchWindow] : []) },
             {
                 key: 'state',
                 label: t('field.NetworkDevice.state'),
                 values: (r) => [r.state],
                 textOf: (v) => t(`state.NetworkDevice.${v}`),
+            },
+        ],
+    };
+
+    // device connections (D-40): which device uplinks to which, how, and whether it is two cables or one
+    const linkKind = (v: string): string => t(`enum.DeviceLinkKind.${v}`);
+    const deviceConnections: ListDefinition<DeviceConnectionsRow> = {
+        key: 'deviceConnections',
+        title: t('list.deviceConnections'),
+        read: 'deviceConnections',
+        rows: (s) => [...s.deviceConnections],
+        sort: 'device',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'device',
+                header: t('col.from'),
+                text: (r) => r.deviceName ?? '',
+                sortBy: (r) => `${r.deviceName ?? ''} ${r.peerName ?? ''}`,
+                href: (r) => `#/network-devices/device-connection-details/${r.id}`,
+            },
+            { key: 'peer', header: t('col.to'), text: (r) => r.peerName ?? '', sortBy: (r) => r.peerName ?? '' },
+            { key: 'kind', header: t('col.kind'), text: (r) => linkKind(r.kind), sortBy: (r) => linkKind(r.kind) },
+            {
+                key: 'speed',
+                header: t('col.speed'),
+                text: (r) => (r.speed === null ? '' : String(r.speed)),
+                sortBy: (r) => r.speed ?? -1,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            {
+                key: 'redundant',
+                header: t('col.redundant'),
+                text: (r) => yesNo(r.redundant),
+                sortBy: (r) => (r.redundant ? 1 : 0),
+            },
+            { key: 'ports', header: t('col.ports'), text: (r) => r.ports ?? '' },
+            {
+                key: 'state',
+                header: t('field.DeviceConnection.state'),
+                text: (r) => t(`state.DeviceConnection.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Removed' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: linkKind },
+            { key: 'device', label: t('col.devices'), values: (r) => [r.deviceName ?? '', r.peerName ?? ''] },
+            {
+                key: 'redundant',
+                label: t('col.redundant'),
+                values: (r) => [r.redundant ? 'yes' : 'no'],
+                textOf: (v) => t(`value.${v}`),
+            },
+            {
+                key: 'state',
+                label: t('field.DeviceConnection.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.DeviceConnection.${v}`),
             },
         ],
     };
@@ -2648,7 +2908,9 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         networkDevices,
         devices,
         haGroups,
+        deviceConnections,
         clientNetworks,
+        wireless,
         identityProviders,
         teams,
         people,
@@ -2659,5 +2921,6 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         patchImpact,
         patchCalendar,
         retention,
+        due,
     };
 }

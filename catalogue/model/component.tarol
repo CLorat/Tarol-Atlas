@@ -23,6 +23,10 @@ aggregate Component {
   vendor: Vendor?
   /// The machine or VM it runs on (D-23): at most one; none for an external service, or where it isn't known.
   host: Host?
+  /// When it is planned to be decommissioned (D-54); shown on the roadmap, overdue once passed while it is still active.
+  decommissionOn: Date?
+  /// The subsystem of its system it belongs to (D-67): at most one; none is the system's core, "(core)" in the app.
+  subsystem: Subsystem?
   /// The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.
   derived usesFrameworks: List<Framework> = map(frameworks, u => u.framework)
 
@@ -60,6 +64,8 @@ aggregate Component {
   event Decommissioned { -> Decommissioned }
   event VendorSet { vendor: Vendor? }
   event HostAssigned { host: Host? }
+  event DecommissionPlanned en "Decommission planned" de "Stilllegung geplant" { decommissionOn: Date? }
+  event SubsystemAssigned en "Subsystem assigned" de "Teilsystem zugeordnet" { subsystem: Subsystem? }
   event Assessed {
     confidentiality: ProtectionNeed?
     integrity: ProtectionNeed?
@@ -72,6 +78,8 @@ aggregate Component {
   error SystemRetired conflict en "The system is retired; it gets no new components." de "Das System ist abgelöst und bekommt keine neuen Komponenten."
   error NameTakenInSystem conflict en "The system has a component of this name." de "Das System hat schon eine Komponente dieses Namens."
   error HostDecommissioned conflict en "The host is decommissioned; nothing new runs on it." de "Der Host ist stillgelegt; darauf läuft nichts Neues mehr."
+  error SubsystemOfOtherSystem conflict en "The subsystem belongs to another system; move the component to that system first." de "Das Teilsystem gehört zu einem anderen System; verschieben Sie die Komponente zuerst in dieses System."
+  error SubsystemNotActive conflict en "The subsystem is retired; nothing new belongs to it." de "Das Teilsystem ist abgelöst; ihm wird nichts Neues zugeordnet."
   error ComponentDecommissioned conflict en "The component is decommissioned; it can't be changed." de "Die Komponente ist stillgelegt und kann nicht mehr geändert werden."
 }
 
@@ -103,13 +111,33 @@ command ChangeComponentKind on Component {
   emits KindChanged from input
 }
 
-/// The component belongs to another system from now on, not a retired one (D-12); its links stay.
+/// The component belongs to another system from now on, not a retired one (D-12); its links stay. It arrives in that
+/// system's core and leaves its subsystem, which stays behind (D-68); AssignComponentSubsystem places it there.
 command MoveComponent on Component {
   newSystem: SoftwareSystem
   reads SoftwareSystem at input.newSystem
   skip when system == input.newSystem
   guard systemNotRetired: SoftwareSystem.state != Retired raises SystemRetired
   emits Moved { system <- input.newSystem }
+  emits SubsystemAssigned when subsystem != null { subsystem <- null }
+}
+
+/// The subsystem of its own system it belongs to from now on, not a retired one (D-67, D-68); the same one again is
+/// recorded again (as a host's).
+command AssignComponentSubsystem on Component {
+  label en "Place in subsystem" de "Teilsystem zuordnen"
+  subsystem: Subsystem
+  reads Subsystem at input.subsystem
+  guard sameSystem: Subsystem.system == system raises SubsystemOfOtherSystem
+  guard subsystemActive: Subsystem.state == Subsystem.Active raises SubsystemNotActive
+  emits SubsystemAssigned from input
+}
+
+/// It belongs to its system's core from now on, to no subsystem.
+command ClearComponentSubsystem on Component {
+  label en "Move to the core" de "In den Kern verschieben"
+  skip when subsystem == null
+  emits SubsystemAssigned { subsystem <- null }
 }
 
 /// The framework must exist ([Read]); that it has this major is reported, not refused (upstream L-01).
@@ -148,6 +176,13 @@ command AssignComponentHost on Component {
   emits HostAssigned from input
 }
 
+/// When it is planned to be decommissioned (D-54); empty: no date.
+command PlanComponentDecommission on Component {
+  label en "Plan decommission" de "Stilllegung planen"
+  decommissionOn: Date?
+  emits DecommissionPlanned from input
+}
+
 /// It runs on no known host from now on.
 command ClearComponentHost on Component {
   skip when host == null
@@ -171,10 +206,12 @@ view ComponentDetails of Component {
 /// counts while both its components are active, and a rollup's condition can't read a copy (`target.state`, D-50).
 /// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
 /// Version 8: the host and its name (D-23); DecommissionHost counts a host's active components here.
-list Components of Component version 8 {
-  columns name sort default, system, system.name, system.state, kind, vendor, host, host.name, frameworks, usesFrameworks,
-    confidentiality, integrity, availability, assessmentReason, state
-  filter system, systemName, kind, vendor, host, usesFrameworks, state
+/// Version 9: the subsystem and its name (D-67); RetireSubsystem counts a subsystem's active components here.
+/// Version 10: the planned decommission date (D-54).
+list Components of Component version 10 {
+  columns name sort default, system, system.name, system.state, subsystem, subsystem.name, kind, vendor, host, host.name, frameworks, usesFrameworks,
+    confidentiality, integrity, availability, assessmentReason, decommissionOn, state
+  filter system, systemName, subsystem, subsystemName, kind, vendor, host, usesFrameworks, state
 }
 
 /// The component's own protection needs. A need left empty is inherited; all empty removes the assessment.

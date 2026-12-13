@@ -201,6 +201,7 @@ view TeamDetails of Team {
   related Sites by team en "Sites" de "Standorte"
   related Segments by team en "Segments" de "Segmente"
   related ClientNetworks by team en "Remote access" de "Fernzugriff"
+  related WirelessNetworks by team en "Wireless" de "WLAN"
   related NetworkDevices by team en "Network devices" de "Netzwerkgeräte"
   related Devices by team en "Devices" de "Geräte"
   related HaGroups by team en "HA groups" de "HA-Gruppen"

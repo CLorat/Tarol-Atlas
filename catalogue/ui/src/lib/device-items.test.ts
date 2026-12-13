@@ -23,7 +23,7 @@ const s: Snapshot = {
         system('printing', 'Printing'),
     ],
     components: [
-        { ...component('scada', 'line', 'Service'), host: 'ham' as never },
+        { ...component('scada', 'line', 'Service'), host: 'ham' },
         component('spooler', 'printing', 'Service'),
     ],
     frameworks: [
@@ -48,7 +48,7 @@ const s: Snapshot = {
     accounts: [],
     certificates: [],
     vendors: [],
-    hosts: [{ ...host('ham', 'Physical'), site: 'hamburg', segment: 'ot' }],
+    hosts: [host('ham', null, 'Active', { site: 'hamburg', segment: 'ot' })],
     sites: [site('hamburg', 'Office'), site('munich', 'Office')],
     siteConnections: [],
     segments: [
@@ -62,6 +62,8 @@ const s: Snapshot = {
     regimes: [],
     networkDevices: [],
     haGroups: [],
+    deviceConnections: [],
+    wirelessNetworks: [],
     devices: [
         thing('plcs', 'Plc', 6, { system: 'line', segment: 'ot', site: 'hamburg' }),
         thing('loggers', 'Sensor', 120, {
@@ -128,7 +130,9 @@ describe('devices as ends of links (D-63)', () => {
     it('are endpoints of the required openings, in their own segment', () => {
         const o = openingRows(s).find((r) => r.to === 'plcs');
         expect(o).toMatchObject({ from: 'ham', toSegment: 'OT line 3', firewall: 'no', port: 502 });
-        expect(openingRows(s).find((r) => r.from === 'Printing/spooler' && r.to === 'printer')?.firewall).toBe('unknown');
+        expect(openingRows(s).find((r) => r.from === 'Printing/spooler' && r.to === 'printer')?.firewall).toBe(
+            'unknown',
+        );
     });
 
     it('stop with what they need: the SCADA server down takes the loggers and the PLCs with it', () => {
@@ -156,7 +160,7 @@ describe('devices as ends of links (D-63)', () => {
     it("are drawn in their segment on the network view, a group as one box with its count, and in their system's box", () => {
         const net = networkGraph(s);
         const ot = net.systems.find((x) => x.id === 'ot');
-        expect(ot?.components.map((h) => [h.name, h.device?.quantity ?? null])).toEqual([
+        expect(ot?.components.map((h) => [h.name, h.endDevice?.quantity ?? null])).toEqual([
             ['ham', null],
             ['loggers', 120],
             ['plcs', 6],

@@ -8,6 +8,7 @@
 import type { ProtectionNeed, RecoveryObjective } from './api';
 import { needRank, recoveryRank, type Snapshot } from './landscape';
 import { neighbourhood } from './map/landscape-graph';
+import { whenDown } from './devices';
 import { clientReach } from './network';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
@@ -147,11 +148,11 @@ registerImpactStart('patchWindow', (s, id) => {
         }
     );
 });
-// a network device (D-38): a firewall cuts the links between the segments it separates, unless its HA partner takes over.
-// A switch has nothing recorded behind it yet (what is plugged into it), so it cuts nothing.
+// a network device (D-38): a firewall cuts the links between the segments it separates, unless its HA partner takes over;
+// the hosts that lose connectivity with it (on it, or on a switch cut off behind it, D-40) take their components down
 registerImpactStart('networkDevice', (s, id) => {
     const d = s.networkDevices.find((x) => x.id === id);
-    return d && { name: d.name, down: [], devices: [id] };
+    return d && { name: d.name, down: activeOn(s, new Set(whenDown(s, id).hostIds)), devices: [id] };
 });
 // a line between two sites cuts the links between components at its two sites, unless another active line joins them
 registerImpactStart('siteConnection', (s, id) => {

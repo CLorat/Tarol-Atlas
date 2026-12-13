@@ -50,6 +50,8 @@ const snapshot: Snapshot = {
         { id: 'pci', name: 'PCI DSS', team: null, description: null, state: 'Active', systems: [] },
     ],
     networkDevices: [],
+    deviceConnections: [],
+    wirelessNetworks: [],
     haGroups: [],
     devices: [],
     retentions: [

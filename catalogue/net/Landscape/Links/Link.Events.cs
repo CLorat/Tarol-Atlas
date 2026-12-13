@@ -18,7 +18,7 @@ public partial class Link
 
     /// <summary>
     /// Version 2: the ends by kind (D-63). A stored version 1 keeps its target's id; the ends' references read as none,
-    /// because an upcast copies no field (upstream suggestion Tarol-Language 16).
+    /// because an upcast copies no field (upstream suggestion Tarol-Language 17).
     /// </summary>
     [EventType("link.link_added", 2)]
     public sealed record LinkAdded(Guid Target, Option<Id<Component>> SourceComponent, Option<Id<Device>> SourceDevice, Option<Id<Component>> TargetComponent, Option<Id<Device>> TargetDevice, Option<Purpose> Purpose, Option<Authentication> Authentication, Option<Id<Account>> Account) : Event;

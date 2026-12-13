@@ -186,7 +186,7 @@ command PlaceDevice on Device {
 }
 
 /// It is at no known site from now on. The floor or room stays as it was: `location <- null` on an optional value generates
-/// code that doesn't compile (upstream suggestion Tarol-Language 17); a new place replaces it.
+/// code that doesn't compile (upstream suggestion Tarol-Language 18); a new place replaces it.
 command ClearDevicePlace on Device {
   label en "Clear place" de "Aufstellort entfernen"
   skip when site == null

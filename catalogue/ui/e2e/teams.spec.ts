@@ -47,8 +47,9 @@ test('every list with an owner has the owner team as a column and a facet (D-43)
     await expect(page.getByRole('heading', { name: 'Payments', level: 1 })).toBeVisible();
     for (const [path, team, first] of [
         ['/#/hosts', 'Platform', 'app-fra1-01'],
-        ['/#/segments', 'Network', 'FRA Application'],
+        ['/#/segments', 'Network', 'Corporate WLAN'],
         ['/#/vendors', 'Platform', 'Mainhaus Colocation'],
+        ['/#/wireless', 'Platform', 'Corp'],
     ] as const) {
         await page.goto(path);
         await choose(page, 'Owner team', team);

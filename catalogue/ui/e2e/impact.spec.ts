@@ -80,3 +80,12 @@ test('a firewall alone affects nothing while its HA partner stays up; the pair d
     await expect(summary(page)).toHaveText(/^Losing the 2 rows of Network devices affects \d+ systems/);
     await expect(page.locator('table.affected tbody tr').filter({ hasText: 'Webshop' })).toContainText('Loses a link');
 });
+
+test('a core switch takes down what runs behind a switch cut off with it (D-40)', async ({ page }) => {
+    // acc-ham-1 hangs on core-ham-1 alone; wms-ham-01 on it runs the Warehouse's scanner gateway
+    await page.goto('/#/network-devices');
+    await page.getByRole('link', { name: 'core-ham-1', exact: true }).click();
+    await page.getByRole('link', { name: 'What is affected?' }).click();
+    await expect(systems(page).first()).toBeVisible();
+    await expect(page.locator('table.affected tbody tr').filter({ hasText: 'Warehouse' })).toBeVisible();
+});
