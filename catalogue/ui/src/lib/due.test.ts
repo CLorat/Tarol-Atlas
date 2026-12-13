@@ -14,7 +14,22 @@ import {
     team,
     vendor,
 } from './fixture';
+import type { BackupsRow } from './api';
 import type { Snapshot } from './landscape';
+
+const backup = (id: string, more: Partial<BackupsRow>): BackupsRow => ({
+    id,
+    scope: 'Full',
+    system: null,
+    component: null,
+    site: 'fra1',
+    vendor: null,
+    frequency: 'Daily',
+    retentionDays: 30,
+    lastRestoreTest: null,
+    state: 'Active',
+    ...more,
+});
 
 // The Due inbox (D-51) on 2026-12-12 (a Saturday): what comes due, by date, with whose it is and what to do.
 const today = '2026-12-12';
@@ -69,7 +84,12 @@ const snapshot: Snapshot = {
     haGroups: [],
     deviceConnections: [],
     notes: [],
-    backups: [],
+    backups: [
+        backup('bk-api', { component: 'api', scope: 'Database', lastRestoreTest: '2026-02-01' }),
+        // never tested: no date (the Backups list shows it); retired: not in use
+        backup('bk-never', { system: 'erp', scope: 'Files' }),
+        backup('bk-old', { system: 'erp', scope: 'Files', lastRestoreTest: '2020-01-01', state: 'Retired' }),
+    ],
     subsystems: [],
     wirelessNetworks: [],
     devices: [],
@@ -86,6 +106,7 @@ describe('due', () => {
             ['2026-12-15', 'patch:tue'],
             ['2026-12-30', 'credential:svc-shop'],
             ['2027-01-05', 'certificate:shop.example'],
+            ['2027-02-01', 'restore:bk-api'],
             ['2027-02-28', 'contract:Payflow'],
         ]);
     });
@@ -108,12 +129,22 @@ describe('due', () => {
         // the last day to give notice: four months before the end
         expect(byId.get('contract:Payflow')).toMatchObject({ action: 'decideContract', when: '2027-02-28' });
         expect(byId.get('patch:tue')).toMatchObject({ time: '22:00–02:00', concerns: ['app-01'] });
+        // a restore test: 12 months after the last one, the team of the system the backup belongs to
+        expect(byId.get('restore:bk-api')).toMatchObject({
+            action: 'testRestore',
+            what: 'Webshop/api (Database)',
+            owners: ['Payments'],
+            concerns: ['Webshop'],
+            href: '#/backups/bk-api',
+        });
     });
 
     it('leaves out what is not in use or has no date', () => {
         // a withdrawn certificate, a disabled account, an account without a period, a major nobody uses, a contract
-        // without a notice period
-        expect([...byId.keys()].some((id) => /gone|svc-off|svc-none|java|dotnet\/8|Nobody/.test(id))).toBe(false);
+        // without a notice period, a backup never tested, a retired backup
+        expect(
+            [...byId.keys()].some((id) => /gone|svc-off|svc-none|java|dotnet\/8|Nobody|bk-never|bk-old/.test(id)),
+        ).toBe(false);
     });
 
     it('files each line under the horizons it falls within, what has passed in every one', () => {
@@ -126,6 +157,7 @@ describe('due', () => {
         expect(dueFor(items, new Set(['payments'])).map((i) => i.id)).toEqual([
             'support:dotnet/6',
             'credential:svc-shop',
+            'restore:bk-api',
             'contract:Payflow',
         ]);
     });

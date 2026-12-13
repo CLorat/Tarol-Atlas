@@ -554,9 +554,10 @@ its owner team (D-43), and what it concerns, linked to the item's page. It cover
   (the teams of their systems and of the hosts; the components and hosts);
 * an active vendor's last day to give notice, the contract's end minus the notice period (`noticeBy`, as the Vendors list):
   "Renew or give notice" (its team; what it makes or supports);
-* an active patch window's next coming (D-32): "Prepare patching" (its team; its hosts).
-Not covered, because the model has no date for them: a retention's review (D-37 records a period, not a review date), and
-restore tests (backups aren't modelled yet; they join the inbox when they are). Filters: "Within" the next 30, 90 or 365
+* an active patch window's next coming (D-32): "Prepare patching" (its team; its hosts);
+* an active backup's next restore test (D-48), 12 months after the last one, the rule of the Backups list: "Test a restore"
+  (the team of the system it backs up; that system). A backup never tested has no date; the Backups list shows it.
+Not covered, because the model has no date for it: a retention's review (D-37 records a period, not a review date). Filters: "Within" the next 30, 90 or 365
 days or later (what has passed is in every horizon), kind, and "Owner team" (D-43, as on every list); the filters are in the
 URL like every list. "Mine" needs the signed-in person: teams name their people (D-42), but who is signed in is mapped to a
 person by My landscape (E-10), so until then the owner-team filter is the way to one's own lines. The computation is

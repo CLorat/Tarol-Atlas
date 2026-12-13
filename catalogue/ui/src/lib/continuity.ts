@@ -41,6 +41,13 @@ export function yearBefore(today: string): string {
     return d.toISOString().slice(0, 10);
 }
 
+/** The day 12 months after `day` (ISO dates): when the next restore test is due. */
+export function yearAfter(day: string): string {
+    const d = new Date(`${day}T00:00:00Z`);
+    d.setUTCFullYear(d.getUTCFullYear() + 1);
+    return d.toISOString().slice(0, 10);
+}
+
 export const restoreTest = (last: string | null, today: string): RestoreTest =>
     last === null ? 'never' : last < yearBefore(today) ? 'old' : 'recent';
 
