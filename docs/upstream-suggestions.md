@@ -277,6 +277,10 @@ small and documented until they are released; 26–29 wait for a release (M3) an
 32. **A custom input gets a field error as its code.** In an `inputs` snippet, `form.error(path)` is the code
     (`SiteConnection.SameSite`), where the generated fields show its text [verified]. `SitePicker.svelte` translates it with
     `getMessages()`. Suggestion: `form.error` gives the text, or the snippet gets the translated error.
+33. **A generated detail has no place at its top for an app's link.** "What is affected?" (catalogue D-46) belongs next to an
+    item's heading and actions; ScreenApp's overrides offer `asides` (beside the fields), `values` and whole `pages`. The
+    catalogue puts the link in an aside of every detail it starts from. Suggestion: an override per view for the header
+    (`headers` or `actions`: a snippet next to the screen's actions, given the view).
 
 ## Tarol-Language
 

@@ -174,3 +174,8 @@ an element holds.
 | — | "Data suggests" where the confidentiality is lower than the data, "Personal data outside production" | shown, not reported (catalogue D-22) |
 | no retention | a retention per system and data category: months or until the purpose ends, basis, deletion (catalogue D-37); the Retention page and its CSV | the owner's "special compliance data with data retention"; the record of processing activities |
 
+## "What is affected?" (catalogue D-46, ADR-006 E-1, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| impact on the map: isolate an element with what depends on it | a page of its own from any item (host, site, line, segment, client network, identity provider, framework major, patch window, system, component, a list's rows): every affected system with how, RTO, C/I/A and owner, the most critical first, a sentence, the chain on a small map, copy and share | the owner's "answer in a minute": the question comes from an item, and the answer goes into a ticket or a chat |
