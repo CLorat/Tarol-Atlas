@@ -6,34 +6,35 @@ import type {
     AccountsRow,
     CertificatesRow,
     ClientNetworksRow,
-    ComponentsRow,
     ComponentKind,
+    ComponentsRow,
     ComponentState,
+    DataCategory,
+    DataClassification,
     EnvironmentKind,
     FrameworkCategory,
     FrameworksRow,
+    HaGroupsRow,
     HostsRow,
     IdentityProvidersRow,
     InterfacesRow,
     LinkKind,
-    HaGroupsRow,
     LinksRow,
-    NetworkDevicesRow,
     MaintenanceWindowsRow,
+    NetworkDevicesRow,
+    PeopleRow,
     ProtectionNeed,
     RecoveryObjective,
     RegimesRow,
     RetentionsRow,
-    DataCategory,
-    DataClassification,
     SegmentsRow,
     SignInsRow,
     SiteConnectionsRow,
     SitesRow,
     SoftwareSystemState,
+    SubsystemsRow,
     SystemsRow,
     TeamsRow,
-    PeopleRow,
     VendorsRow,
 } from './api';
 
@@ -73,6 +74,8 @@ export interface Snapshot {
     /** Who owns what (D-42, D-43): the teams and their people. */
     readonly teams: readonly TeamsRow[];
     readonly people: readonly PeopleRow[];
+    /** The bounded parts of systems (D-66); a component names at most one (D-67). */
+    readonly subsystems: readonly SubsystemsRow[];
 }
 
 /** One end of a link, as a list shows it. */
@@ -117,6 +120,9 @@ export interface ComponentRow {
     readonly name: string;
     readonly system: string;
     readonly systemId: string;
+    /** Its subsystem (D-67): its name and id; empty and null for the system's core, "(core)" in the app. */
+    readonly subsystem: string;
+    readonly subsystemId: string | null;
     /** Its system's environment (D-34). */
     readonly environment: EnvironmentKind;
     /** The data categories it holds (D-35): its own system's and those that reach it along the links. */
@@ -354,6 +360,7 @@ export function componentRows(s: Snapshot): ComponentRow[] {
     const recovery = recoveries(s, systems, active);
     const held = heldData(s, systems, active);
     const hosts = new Map(s.hosts.map((h) => [h.id, h.name]));
+    const subsystems = new Map(s.subsystems.map((x) => [x.id, x.name]));
     const neighbour = (component: string, kind: LinkKind): Neighbour => ({ component, label: label(component), kind });
     const byLabel = (a: Neighbour, b: Neighbour): number => byText(a.label, b.label);
     return s.components.map((c) => {
@@ -366,6 +373,8 @@ export function componentRows(s: Snapshot): ComponentRow[] {
             name: c.name,
             system: systems.get(c.system)?.name ?? c.system,
             systemId: c.system,
+            subsystem: c.subsystem ? (subsystems.get(c.subsystem) ?? c.subsystemName ?? '') : '',
+            subsystemId: c.subsystem,
             environment: systems.get(c.system)?.environment ?? 'Production',
             data: held.get(c.id) ?? [],
             dataSuggests: suggestedConfidentiality(

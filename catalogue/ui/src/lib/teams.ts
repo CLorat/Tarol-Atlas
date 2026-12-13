@@ -10,6 +10,7 @@ const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort
 /** The kinds of item a team owns, in the order the lists and a team's page show them. */
 export const ownedKinds = [
     'systems',
+    'subsystems',
     'hosts',
     'accounts',
     'certificates',
@@ -40,6 +41,8 @@ export function ownedByTeam(s: Snapshot): Map<string, OwnedItem[]> {
         if (team) by.set(team, [...(by.get(team) ?? []), item]);
     };
     for (const x of s.systems) add(x.team, { kind: 'systems', id: x.id, name: x.name, active: x.state !== 'Retired' });
+    for (const x of s.subsystems)
+        add(x.team, { kind: 'subsystems', id: x.id, name: x.name, active: x.state === 'Active' });
     for (const x of s.hosts) add(x.team, { kind: 'hosts', id: x.id, name: x.name, active: x.state === 'Active' });
     for (const x of s.accounts) add(x.team, { kind: 'accounts', id: x.id, name: x.name, active: x.state === 'Active' });
     for (const x of s.certificates)

@@ -194,6 +194,7 @@ view TeamDetails of Team {
   shows all
   title name
   related Systems by team en "Systems" de "Systeme"
+  related Subsystems by team en "Subsystems" de "Teilsysteme"
   related Hosts by team en "Hosts" de "Hosts"
   related Accounts by team en "Accounts" de "Konten"
   related Certificates by team en "Certificates" de "Zertifikate"

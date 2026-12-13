@@ -2805,6 +2805,11 @@ export const reads = {
         label: "related.TeamDetails.Systems"
       },
       {
+        request: "subsystems",
+        column: "team",
+        label: "related.TeamDetails.Subsystems"
+      },
+      {
         request: "hosts",
         column: "team",
         label: "related.TeamDetails.Hosts"

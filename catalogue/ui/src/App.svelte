@@ -23,6 +23,7 @@
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
     import SystemDetail from './lib/SystemDetail.svelte';
+    import { partLabel } from './lib/subsystems';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
@@ -121,6 +122,11 @@
 {/snippet}
 
 {#snippet systemList(s: Snapshot)}<LandscapeList definition={lists.systems} snapshot={s} file="systems" />{/snippet}
+{#snippet subsystemList(s: Snapshot)}<LandscapeList
+        definition={lists.subsystems}
+        snapshot={s}
+        file="subsystems"
+    />{/snippet}
 {#snippet componentList(s: Snapshot)}<LandscapeList
         definition={lists.components}
         snapshot={s}
@@ -166,6 +172,7 @@
         file="databases-and-shares"
     />{/snippet}
 {#snippet systems()}{@render list(systemList, 'systems')}{/snippet}
+{#snippet subsystems()}{@render list(subsystemList, 'subsystems')}{/snippet}
 {#snippet components()}{@render list(componentList, 'components')}{/snippet}
 {#snippet links()}{@render list(linkList, 'links')}{/snippet}
 {#snippet majors()}{@render list(majorList, 'frameworks')}{/snippet}
@@ -327,6 +334,21 @@
             }))}
     />
 {/snippet}
+<!-- a component's subsystem, named with its system ("ERP / Finance"); only active subsystems (D-68) -->
+{#snippet subsystemPicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <ChoicePicker
+        {form}
+        {path}
+        {label}
+        options={(snapshot?.subsystems ?? [])
+            .filter((x) => x.state === 'Active')
+            .map((x) => ({
+                value: x.id,
+                label: partLabel(snapshot?.systems.find((y) => y.id === x.system)?.name ?? x.systemName ?? '', x.name),
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label, 'en'))}
+    />
+{/snippet}
 <!-- an entry of the app's own in the navigation: the map above the model's groups, the databases and
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
@@ -360,6 +382,7 @@
 {#snippet complianceNav()}{@render entry('/retention', 'retention', lists.retention.title)}{/snippet}
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
+{#snippet subsystemsIcon()}<NavIcon name="SubsystemsScreen" />{/snippet}
 {#snippet frameworksIcon()}<NavIcon name="FrameworksScreen" />{/snippet}
 {#snippet accountsIcon()}<NavIcon name="AccountsScreen" />{/snippet}
 {#snippet certificatesIcon()}<NavIcon name="CertificatesScreen" />{/snippet}
@@ -401,6 +424,7 @@
     }}
     pages={{
         systems,
+        subsystems,
         components,
         links,
         frameworks: majors,
@@ -440,6 +464,7 @@
         segment: segmentPicker,
         managementSegment: segmentPicker,
         patchWindow: patchWindowPicker,
+        subsystem: subsystemPicker,
     }}
     navGroups={{
         Landscape: landscapeNav,
@@ -450,6 +475,7 @@
     icons={{
         SystemsScreen: systemsIcon,
         ComponentsScreen: componentsIcon,
+        SubsystemsScreen: subsystemsIcon,
         FrameworksScreen: frameworksIcon,
         AccountsScreen: accountsIcon,
         CertificatesScreen: certificatesIcon,

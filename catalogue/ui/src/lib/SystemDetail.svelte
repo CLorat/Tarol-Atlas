@@ -16,6 +16,7 @@
     import SystemContext from './map/SystemContext.svelte';
     import { periodText, retentionRows } from './retention';
     import { componentRows, needRank, type HeldData, type Need, type Objective, type Snapshot } from './landscape';
+    import { partsOf } from './subsystems';
     import { accountRows, certificateRows } from './parties';
     import { noSignIn, systemSignIns } from './identity';
     import { fieldEnums } from './tarol/messages';
@@ -33,6 +34,8 @@
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
     const rows = $derived(componentRows(snapshot).filter((r) => r.systemId === id));
+    // its components by subsystem, the core last (D-67): one shape for every system
+    const parts = $derived(partsOf(snapshot, id, rows));
     const today = new Date().toISOString().slice(0, 10);
     const vendorNames = $derived(new Map(snapshot.vendors.map((v) => [v.id, v.name])));
     const row = $derived(snapshot.systems.find((x) => x.id === id));
@@ -229,25 +232,44 @@
                         <th scope="col">{t('col.frameworks')}</th>
                     </tr>
                 </thead>
-                <tbody>
-                    {#each rows as r (r.id)}
-                        {@const p = r.protection}
-                        <tr class:muted={r.state !== 'Active'}>
-                            <th scope="row">{r.name}</th>
-                            <td>{t(`enum.ComponentKind.${r.kind}`)}</td>
-                            <td>{t(`state.Component.${r.state}`)}</td>
-                            {#each [p.confidentiality, p.integrity, p.availability] as n, i (i)}
-                                <td class="need-{n.need}" class:lowered={lowered(n)}>{needText(n)}</td>
-                            {/each}
-                            <td>{p.servedSystems.join(', ')}</td>
-                            <td>{p.reason ?? ''}</td>
-                            <td>{objectiveText(r.recovery.rto)}</td>
-                            <td>{objectiveText(r.recovery.rpo)}</td>
-                            <td>{dataText(r.data)}</td>
-                            <td>{r.frameworks.join(', ')}</td>
+                {#each parts as part (part.id ?? '')}
+                    <tbody aria-labelledby="part-{part.id ?? 'core'}">
+                        <tr class="part">
+                            <th scope="rowgroup" colspan="12" id="part-{part.id ?? 'core'}">
+                                {#if part.id}<a href="#/subsystems/{part.id}">{part.name}</a>{:else}{part.name}{/if}
+                                <span class="part-facts small">
+                                    {#if part.owner && part.ownerId}· <a href="#/teams/{part.ownerId}">
+                                            {part.owner}
+                                        </a>{/if}
+                                    · {t('detail.partComponents', { count: String(part.rollup.components) })}
+                                    {#if part.rollup.components > 0}· {t('detail.partStrictest', {
+                                            c: need(part.rollup.confidentiality),
+                                            i: need(part.rollup.integrity),
+                                            a: need(part.rollup.availability),
+                                        })}{/if}
+                                    {#if part.state === 'Retired'}· {t('state.Subsystem.Retired')}{/if}
+                                </span>
+                            </th>
                         </tr>
-                    {/each}
-                </tbody>
+                        {#each part.rows as r (r.id)}
+                            {@const p = r.protection}
+                            <tr class:muted={r.state !== 'Active'}>
+                                <th scope="row">{r.name}</th>
+                                <td>{t(`enum.ComponentKind.${r.kind}`)}</td>
+                                <td>{t(`state.Component.${r.state}`)}</td>
+                                {#each [p.confidentiality, p.integrity, p.availability] as n, i (i)}
+                                    <td class="need-{n.need}" class:lowered={lowered(n)}>{needText(n)}</td>
+                                {/each}
+                                <td>{p.servedSystems.join(', ')}</td>
+                                <td>{p.reason ?? ''}</td>
+                                <td>{objectiveText(r.recovery.rto)}</td>
+                                <td>{objectiveText(r.recovery.rpo)}</td>
+                                <td>{dataText(r.data)}</td>
+                                <td>{r.frameworks.join(', ')}</td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                {/each}
             </table>
 
             <h2 id="connections">{t('detail.connections')}</h2>
@@ -414,6 +436,16 @@
     .components thead th {
         color: var(--t-color-fg-muted);
         font-weight: var(--t-weight-medium);
+    }
+    /* a subsystem's heading row (D-67): its name, then its team, count and strictest needs */
+    .components .part th {
+        padding-block-start: var(--t-space-4);
+        font-weight: var(--t-weight-bold);
+        background: var(--t-color-bg-subtle);
+    }
+    .part-facts {
+        color: var(--t-color-fg-muted);
+        font-weight: normal;
     }
     .muted {
         color: var(--t-color-fg-muted);

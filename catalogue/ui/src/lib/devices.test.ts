@@ -34,6 +34,7 @@ const empty: Snapshot = {
     regimes: [],
     networkDevices: [],
     haGroups: [],
+    subsystems: [],
     retentions: [],
 };
 
