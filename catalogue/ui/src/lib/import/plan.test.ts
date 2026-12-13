@@ -180,4 +180,15 @@ describe('planning a file', () => {
             { field: 'kind', from: 'Virtual', to: 'Physical' },
         ]);
     });
+
+    it("compares a matched item's description with its details, once read; before that it counts as a change", () => {
+        const table = parseCsv('name,description\nERP,The ERP\nweb-x,new\n');
+        const mapping = guessMapping('systems', table.headers);
+        const before = planImport('systems', table, mapping, snapshot);
+        expect(before.lines[0]?.changes).toEqual([{ field: 'description', from: '?', to: 'The ERP' }]);
+        const same = planImport('systems', table, mapping, snapshot, { descriptions: new Map([['erp', 'The ERP']]) });
+        expect(same.lines[0]?.status).toBe('unchanged');
+        const other = planImport('systems', table, mapping, snapshot, { descriptions: new Map([['erp', null]]) });
+        expect(other.lines[0]?.changes).toEqual([{ field: 'description', from: '', to: 'The ERP' }]);
+    });
 });

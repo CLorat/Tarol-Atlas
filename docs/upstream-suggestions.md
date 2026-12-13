@@ -79,6 +79,12 @@ around inside the frameworks.
    person's change"). Suggestion: `e.ListsChanged(name, lists…)` (or `ReadModelsChanged`) on the same projection observer
    as `FindingsChanged`, throttled per tenant, carrying the position for `Tarol-Read-After` and no row data; and in
    Tarol-Svelte a `live` option on `list(...)` that re-reads on it. The catalogue does not write its own observer meanwhile.
+12. **No batch of commands across aggregates, and no draft.** The catalogue's spreadsheet import (catalogue D-71) applies a
+   file as one command per field that changes, one HTTP call each, in order; the first refusal stops it, and what ran
+   before stays. An owner would rather apply a file as one unit, or stage it as a draft another person reviews before it is
+   committed. Suggestion: `POST /batch` with a list of change requests committed in one transaction (all or none, each
+   result in the answer, the first refusal named by its index), and, later, drafts: events held under a draft id, readable
+   as a "what if" landscape, committed or discarded as a whole. The catalogue runs the commands one by one meanwhile.
 
 11. **The audit query takes one actor.** The activity feed (catalogue D-58, ADR-006 E-14) filters by team: the changes of
     its members. `MapAudit`'s `actor` is one id [verified, `/api/history` in `catalogue/ui/openapi.json`], so the catalogue
