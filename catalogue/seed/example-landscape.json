@@ -14,7 +14,8 @@
     { "name": "Ubuntu", "category": "OperatingSystem", "majors": { "20.04": "2025-05-31", "24.04": "2029-05-31" } },
     { "name": "Red Hat Enterprise Linux", "category": "OperatingSystem", "majors": { "8": "2029-05-31", "9": "2032-05-31" } },
     { "name": "Windows Server", "category": "OperatingSystem", "majors": { "2012": "2023-10-10", "2019": "2029-01-09", "2022": "2031-10-14" } },
-    { "name": "FortiOS", "category": "OperatingSystem", "majors": { "7.0": "2024-09-30", "7.2": "2027-09-30", "7.4": "2028-03-31" } }
+    { "name": "FortiOS", "category": "OperatingSystem", "majors": { "7.0": "2024-09-30", "7.2": "2027-09-30", "7.4": "2028-03-31" } },
+    { "name": "IOS XE", "category": "OperatingSystem", "majors": { "16": "2025-10-31", "17": "2030-07-31" } }
   ],
   "maintenance-windows": [
     { "name": "Tuesday night", "frequency": "Weekly", "weekday": "Tuesday", "start": "22:00", "hours": 4, "time-zone": "Europe/Berlin", "owner": "Platform Team", "description": "Linux front ends and services: rolling restarts behind the load balancer." },
@@ -26,7 +27,10 @@
   "ha-groups": [
     { "name": "fw-fra", "mode": "ActivePassive", "owner": "Network Team", "description": "The data centre's perimeter and internal firewall." },
     { "name": "fw-ham", "mode": "ActivePassive", "owner": "Network Team" },
-    { "name": "fw-muc", "mode": "ActivePassive", "owner": "Network Team" }
+    { "name": "fw-muc", "mode": "ActivePassive", "owner": "Network Team" },
+    { "name": "core-fra", "mode": "Stack", "owner": "Network Team", "description": "Two Catalyst 9500 in a StackWise Virtual pair." },
+    { "name": "core-ham", "mode": "Stack", "owner": "Network Team" },
+    { "name": "core-muc", "mode": "Stack", "owner": "Network Team" }
   ],
   "network-devices": [
     { "name": "fw-fra-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 600F", "os": "FortiOS 7.4", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-fra", "ha-role": "Active", "separates": ["FRA DMZ", "FRA Application", "FRA Database", "FRA Management"], "owner": "Network Team" },
@@ -34,23 +38,36 @@
     { "name": "fw-ham-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.2", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-ham", "ha-role": "Active", "separates": ["HAM Warehouse LAN"], "owner": "Network Team", "description": "Both members are patched in the same window." },
     { "name": "fw-ham-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.2", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-ham", "ha-role": "Passive", "separates": ["HAM Warehouse LAN"], "owner": "Network Team" },
     { "name": "fw-muc-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.0", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall A", "ha-group": "fw-muc", "ha-role": "Active", "separates": ["MUC Office LAN"], "owner": "Network Team" },
-    { "name": "fw-muc-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.0", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall B", "ha-group": "fw-muc", "ha-role": "Passive", "separates": ["MUC Office LAN"], "owner": "Network Team" }
+    { "name": "fw-muc-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.0", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall B", "ha-group": "fw-muc", "ha-role": "Passive", "separates": ["MUC Office LAN"], "owner": "Network Team" },
+    { "name": "core-fra-1", "kind": "CoreSwitch", "vendor": "Cisco", "product": "Catalyst 9500", "os": "IOS XE 17", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Firewall A", "ha-group": "core-fra", "ha-role": "Member", "owner": "Network Team" },
+    { "name": "core-fra-2", "kind": "CoreSwitch", "vendor": "Cisco", "product": "Catalyst 9500", "os": "IOS XE 17", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Firewall B", "ha-group": "core-fra", "ha-role": "Member", "owner": "Network Team" },
+    { "name": "acc-fra-1", "kind": "AccessSwitch", "vendor": "Cisco", "product": "Catalyst 9200", "os": "IOS XE 17", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Tuesday night", "owner": "Network Team" },
+    { "name": "acc-fra-2", "kind": "AccessSwitch", "vendor": "Cisco", "product": "Catalyst 9200", "os": "IOS XE 17", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Tuesday night", "owner": "Network Team" },
+    { "name": "acc-fra-3", "kind": "AccessSwitch", "vendor": "Cisco", "product": "Catalyst 9200", "os": "IOS XE 17", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Tuesday night", "owner": "Network Team" },
+    { "name": "core-ham-1", "kind": "CoreSwitch", "vendor": "Cisco", "product": "Catalyst 9300", "os": "IOS XE 17", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Firewall A", "ha-group": "core-ham", "ha-role": "Member", "owner": "Network Team" },
+    { "name": "core-ham-2", "kind": "CoreSwitch", "vendor": "Cisco", "product": "Catalyst 9300", "os": "IOS XE 17", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Firewall B", "ha-group": "core-ham", "ha-role": "Member", "owner": "Network Team" },
+    { "name": "acc-ham-1", "kind": "AccessSwitch", "vendor": "Cisco", "product": "Catalyst 9200", "os": "IOS XE 16", "description": "One uplink only: the scanner closet has no second fibre.", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Tuesday night", "owner": "Network Team" },
+    { "name": "acc-ham-2", "kind": "AccessSwitch", "vendor": "Cisco", "product": "Catalyst 9200", "os": "IOS XE 17", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Tuesday night", "owner": "Network Team" },
+    { "name": "core-muc-1", "kind": "CoreSwitch", "vendor": "Cisco", "product": "Catalyst 9300", "os": "IOS XE 17", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall A", "ha-group": "core-muc", "ha-role": "Member", "owner": "Network Team" },
+    { "name": "core-muc-2", "kind": "CoreSwitch", "vendor": "Cisco", "product": "Catalyst 9300", "os": "IOS XE 17", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall B", "ha-group": "core-muc", "ha-role": "Member", "owner": "Network Team" },
+    { "name": "acc-muc-1", "kind": "AccessSwitch", "vendor": "Cisco", "product": "Catalyst 9200", "os": "IOS XE 17", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Tuesday night", "owner": "Network Team" },
+    { "name": "acc-muc-2", "kind": "AccessSwitch", "vendor": "Cisco", "product": "Catalyst 9200", "os": "IOS XE 17", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Tuesday night", "owner": "Network Team" }
   ],
   "hosts": [
-    { "name": "web-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Web front ends, behind the load balancer.", "site": "Frankfurt DC", "segment": "FRA DMZ", "patch-window": "Tuesday night" },
-    { "name": "app-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
-    { "name": "db-fra1-01", "kind": "Physical", "os": "Ubuntu 24.04", "owner": "Database Team", "description": "PostgreSQL and the search index's storage.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "erp-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
-    { "name": "ora-fra1-01", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "owner": "Database Team", "description": "Oracle, licensed per core.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "win-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Sales IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "After Patch Tuesday" },
-    { "name": "sql-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Database Team", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "int-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
-    { "name": "nas-fra1-01", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
-    { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night" },
-    { "name": "test-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Test systems, refreshed from production copies.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
-    { "name": "dev-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Development sandboxes.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
-    { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned", "patch-window": "Quarterly Saturday" }
+    { "name": "web-fra1-01", "switch": "acc-fra-1", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Web front ends, behind the load balancer.", "site": "Frankfurt DC", "segment": "FRA DMZ", "patch-window": "Tuesday night" },
+    { "name": "app-fra1-01", "switch": "acc-fra-1", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "db-fra1-01", "switch": "acc-fra-3", "kind": "Physical", "os": "Ubuntu 24.04", "owner": "Database Team", "description": "PostgreSQL and the search index's storage.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "erp-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
+    { "name": "ora-fra1-01", "switch": "acc-fra-3", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "owner": "Database Team", "description": "Oracle, licensed per core.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "win-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Sales IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "After Patch Tuesday" },
+    { "name": "sql-fra1-01", "switch": "acc-fra-3", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Database Team", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "int-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "nas-fra1-01", "switch": "acc-fra-3", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "arch-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
+    { "name": "wms-ham-01", "switch": "acc-ham-1", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night" },
+    { "name": "test-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Test systems, refreshed from production copies.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "dev-fra1-01", "switch": "acc-fra-2", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Development sandboxes.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "intranet-01", "switch": "acc-muc-2", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned", "patch-window": "Quarterly Saturday" }
   ],
   "vendors": [
     { "name": "Payflow", "roles": ["SaasProvider"], "owner": "E-Commerce", "contact": "Merchant support, merchants@payflow.example",
@@ -67,6 +84,7 @@
     { "name": "Klartext Consulting", "roles": ["Contractor"], "owner": "BI Team", "dpa": true, "state": "Former" },
     { "name": "Mainhaus Colocation", "roles": ["Hosting"], "owner": "IT Operations", "contact": "NOC, noc@mainhaus.example", "website": "https://mainhaus.example",
       "contract": { "id": "MH-COLO-2021", "ends": "2027-09-30", "notice": "6m", "sla": "99.99 % power and cooling" } },
+    { "name": "Cisco", "roles": ["Maker"], "owner": "Network Team", "website": "https://www.cisco.com" },
     { "name": "Fortinet", "roles": ["Maker"], "owner": "Network Team", "website": "https://www.fortinet.com" },
     { "name": "Telekabel", "roles": ["Carrier"], "owner": "IT Operations", "contact": "Business service, business@telekabel.example", "support": "24/7 hotline, fault cleared in 4 h", "website": "https://telekabel.example",
       "contract": { "id": "TK-NET-88213", "ends": "2028-03-31", "notice": "3m", "sla": "99.9 %, 4 h" } }
@@ -89,6 +107,33 @@
     { "name": "Shop search keys", "kind": "Local", "mfa": false, "owner": "E-Commerce", "description": "The shop search service's own API keys." },
     { "name": "WMS API keys", "kind": "Local", "mfa": false, "owner": "Logistics IT", "description": "The warehouse API's own API keys, for the scanner gateway." },
     { "name": "ERP users", "kind": "Local", "mfa": false, "owner": "Finance IT", "description": "The ERP's own user store from before the Entra ID roll-out; Nordwerk's support staff sign in here too." }
+  ],
+  "device-connections": [
+    { "device": "core-fra-1", "peer": "core-fra-2", "kind": "StackLink", "speed": 100000, "redundant": true },
+    { "device": "fw-fra-1", "peer": "fw-fra-2", "kind": "HaSync", "speed": 10000, "redundant": true },
+    { "device": "fw-fra-1", "peer": "core-fra-1", "kind": "Uplink", "speed": 10000, "redundant": false },
+    { "device": "fw-fra-2", "peer": "core-fra-2", "kind": "Uplink", "speed": 10000, "redundant": false },
+    { "device": "acc-fra-1", "peer": "core-fra-1", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "acc-fra-1", "peer": "core-fra-2", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "acc-fra-2", "peer": "core-fra-1", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "acc-fra-2", "peer": "core-fra-2", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "acc-fra-3", "peer": "core-fra-1", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "acc-fra-3", "peer": "core-fra-2", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "core-ham-1", "peer": "core-ham-2", "kind": "StackLink", "speed": 100000, "redundant": true },
+    { "device": "fw-ham-1", "peer": "fw-ham-2", "kind": "HaSync", "speed": 10000, "redundant": true },
+    { "device": "fw-ham-1", "peer": "core-ham-1", "kind": "Uplink", "speed": 10000, "redundant": false },
+    { "device": "fw-ham-2", "peer": "core-ham-2", "kind": "Uplink", "speed": 10000, "redundant": false },
+    { "device": "acc-ham-1", "peer": "core-ham-1", "kind": "Uplink", "speed": 1000, "redundant": false, "ports": "Gi1/1/1 ↔ Gi1/0/24" },
+    { "device": "acc-ham-2", "peer": "core-ham-1", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "acc-ham-2", "peer": "core-ham-2", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "core-muc-1", "peer": "core-muc-2", "kind": "StackLink", "speed": 100000, "redundant": true },
+    { "device": "fw-muc-1", "peer": "fw-muc-2", "kind": "HaSync", "speed": 10000, "redundant": true },
+    { "device": "fw-muc-1", "peer": "core-muc-1", "kind": "Uplink", "speed": 10000, "redundant": false },
+    { "device": "fw-muc-2", "peer": "core-muc-2", "kind": "Uplink", "speed": 10000, "redundant": false },
+    { "device": "acc-muc-1", "peer": "core-muc-1", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "acc-muc-1", "peer": "core-muc-2", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "acc-muc-2", "peer": "core-muc-1", "kind": "PortChannel", "speed": 20000, "redundant": true },
+    { "device": "acc-muc-2", "peer": "core-muc-2", "kind": "PortChannel", "speed": 20000, "redundant": true }
   ],
   "segments": [
     { "name": "FRA DMZ", "trust": "Dmz", "vlan": 110, "cidrs": ["10.10.110.0/24"], "site": "Frankfurt DC", "owner": "Network Team", "description": "Behind the perimeter firewall: the web front ends." },
