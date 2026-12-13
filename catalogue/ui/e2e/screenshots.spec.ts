@@ -29,6 +29,8 @@ for (const [path, name] of [
     ['#/segments', 'segments'],
     ['#/client-networks', 'remote-access'],
     ['#/identity-providers', 'identity-providers'],
+    ['#/teams', 'teams'],
+    ['#/people', 'people'],
     ['#/sign-ins', 'sign-ins'],
     ['#/exposed', 'exposed'],
     ['#/network-devices', 'network-devices'],
@@ -168,4 +170,14 @@ test("a host and the choice of a component's host", async ({ page }) => {
     const form = page.getByRole('dialog', { name: 'Assign component host' });
     await form.getByLabel('Host').selectOption({ label: 'nas-fra1-01 · Appliance' });
     await form.screenshot({ path: join(out, 'form-assign-host.png') });
+});
+
+test('what is affected: patching host app-fra1-01', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'app-fra1-01', exact: true }).click();
+    await page.getByRole('link', { name: 'What is affected?' }).click();
+    await expect(page.locator('figure.context svg g').first()).toBeVisible();
+    // the chain's layout settles
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(out, 'impact-app-fra1-01.png'), fullPage: true });
 });

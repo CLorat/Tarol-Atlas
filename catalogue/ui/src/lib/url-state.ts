@@ -30,6 +30,7 @@ export const reserved: readonly string[] = [
     'dir',
     'tab',
     'show',
+    'impact',
     'isolate',
     'follow',
     'hops',
@@ -58,7 +59,11 @@ export function readState<T>(query: string, list: ListDefinition<T>): ListState 
 }
 
 /** The query string of a list's state (`?list=…`), empty when nothing differs from the list's initial state. */
-export function writeState<T>(list: ListDefinition<T>, state: ListState, show = false): string {
+export function writeState<T>(
+    list: ListDefinition<T>,
+    state: ListState,
+    show: boolean | 'map' | 'impact' = false,
+): string {
     const p = new URLSearchParams();
     for (const f of list.filters) {
         const v = state.chosen[f.key];
@@ -70,7 +75,8 @@ export function writeState<T>(list: ListDefinition<T>, state: ListState, show = 
     if (state.tab !== '*') p.set('tab', state.tab);
     if (p.size === 0 && !show) return '';
     p.set('list', list.key);
-    if (show) p.set('show', 'map');
+    // the map lights the rows' systems (M2); the impact page starts from the rows (D-46)
+    if (show) p.set('show', show === 'impact' ? 'impact' : 'map');
     // `list` first, so the link reads from what it is about
     const rest = [...p].filter(([k]) => k !== 'list');
     return `?${new URLSearchParams([['list', list.key], ...rest]).toString()}`;

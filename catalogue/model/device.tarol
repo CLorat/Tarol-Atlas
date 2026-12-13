@@ -44,7 +44,8 @@ aggregate Device {
   firmware: Framework?
   firmwareVersion: MajorVersion?
   quantity: DeviceQuantity
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
   /// The system it belongs to ("Production line 3 (SCADA)", "Printing"): at most one.
   system: SoftwareSystem?
@@ -76,7 +77,7 @@ aggregate Device {
     firmware: Framework?
     firmwareVersion: MajorVersion?
     quantity: DeviceQuantity
-    owner: Owner?
+    team: Team?
     description: Description?
     -> Active
   }
@@ -86,7 +87,7 @@ aggregate Device {
     model: DeviceModel?
     firmware: Framework?
     firmwareVersion: MajorVersion?
-    owner: Owner?
+    team: Team?
     description: Description?
   }
   event Counted en "Counted" de "Gezählt" { quantity: DeviceQuantity }
@@ -118,10 +119,11 @@ command RegisterDevice creates Device {
   firmware: Framework?
   firmwareVersion: MajorVersion?
   quantity: DeviceQuantity
-  owner: Owner?
+  team: Team?
   description: Description?
   reads Vendor at input.vendor
   reads Framework at input.firmware
+  reads Team at input.team
   guard firmwareNamed: input.firmwareVersion == null or input.firmware != null raises FirmwareVersionWithoutFirmware at firmwareVersion
   emits Registered from input
 }
@@ -133,17 +135,18 @@ command RenameDevice on Device {
   emits Renamed from input
 }
 
-/// Its maker, model, firmware, owner and description; a PLC stays a PLC (another kind is another device).
+/// Its maker, model, firmware, team and description; a PLC stays a PLC (another kind is another device).
 command ChangeDevice on Device {
   label en "Change device" de "Gerät ändern"
   vendor: Vendor?
   model: DeviceModel?
   firmware: Framework?
   firmwareVersion: MajorVersion?
-  owner: Owner?
+  team: Team?
   description: Description?
   reads Vendor at input.vendor
   reads Framework at input.firmware
+  reads Team at input.team
   guard firmwareNamed: input.firmwareVersion == null or input.firmware != null raises FirmwareVersionWithoutFirmware at firmwareVersion
   emits Changed from input
 }
@@ -243,7 +246,7 @@ view DeviceDetails of Device {
 /// Every device and device group, with its firmware, site, segment, system and patch window and their names.
 list Devices of Device version 1 {
   columns name sort default, kind, area, quantity, vendor, vendor.name, model, firmware, firmware.name, firmwareVersion,
-    owner, system, system.name, site, site.name, location, segment, segment.name, patchWindow, patchWindow.name, state,
+    team, team.name, system, system.name, site, site.name, location, segment, segment.name, patchWindow, patchWindow.name, state,
     count Interfaces by device where state == Active as interfaces en "Interfaces" de "Schnittstellen"
-  filter kind, area, vendor, firmware, system, site, segment, patchWindow, state
+  filter kind, area, vendor, firmware, team, system, site, segment, patchWindow, state
 }

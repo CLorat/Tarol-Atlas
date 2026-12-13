@@ -3,12 +3,12 @@ namespace Landscape;
 
 /// <summary>Every device and device group, with its firmware, site, segment, system and patch window and their names.</summary>
 [Projection("devices", Version = 1)]
-public sealed partial record DevicesRow(Guid Id, [Sort] string Name, DeviceType Kind, int Quantity, Guid? Vendor, string? Model, Guid? Firmware, string? FirmwareVersion, string? Owner, Guid? System, Guid? Site, string? Location, Guid? Segment, Guid? PatchWindow, DeviceState State)
+public sealed partial record DevicesRow(Guid Id, [Sort] string Name, DeviceType Kind, int Quantity, Guid? Vendor, string? Model, Guid? Firmware, string? FirmwareVersion, Guid? Team, Guid? System, Guid? Site, string? Location, Guid? Segment, Guid? PatchWindow, DeviceState State)
 {
     public static DevicesRow Empty(RecordedEvent r) => new(r.StreamId, "", DeviceType.Plc, default, null, null, null, null, null, null, null, null, null, null, DeviceState.Active);
-    public DevicesRow When(Device.Registered e) => this with { Name = e.Name.Value, Kind = e.Kind, Quantity = e.Quantity.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Firmware = e.Firmware.Map(static v => v.Value).ToNullable(), FirmwareVersion = e.FirmwareVersion.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = DeviceState.Active };
+    public DevicesRow When(Device.Registered e) => this with { Name = e.Name.Value, Kind = e.Kind, Quantity = e.Quantity.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Firmware = e.Firmware.Map(static v => v.Value).ToNullable(), FirmwareVersion = e.FirmwareVersion.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable(), State = DeviceState.Active };
     public DevicesRow When(Device.Renamed e) => this with { Name = e.Name.Value };
-    public DevicesRow When(Device.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Firmware = e.Firmware.Map(static v => v.Value).ToNullable(), FirmwareVersion = e.FirmwareVersion.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public DevicesRow When(Device.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Firmware = e.Firmware.Map(static v => v.Value).ToNullable(), FirmwareVersion = e.FirmwareVersion.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable() };
     public DevicesRow When(Device.Counted e) => this with { Quantity = e.Quantity.Value };
     public DevicesRow When(Device.SystemAssigned e) => this with { System = e.System.Map(static v => v.Value).ToNullable() };
     public DevicesRow When(Device.Placed e) => this with { Site = e.Site.Map(static v => v.Value).ToNullable(), Location = e.Location.Map(static v => v.Value).ToNullable() };
@@ -23,6 +23,8 @@ public sealed partial record DevicesRow(Guid Id, [Sort] string Name, DeviceType 
     public string VendorName { get; init; } = "";
     [From<FrameworksRow>(nameof(Firmware), nameof(FrameworksRow.Name))]
     public string FirmwareName { get; init; } = "";
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
     [From<SystemsRow>(nameof(System), nameof(SystemsRow.Name))]
     public string SystemName { get; init; } = "";
     [From<SitesRow>(nameof(Site), nameof(SitesRow.Name))]
@@ -40,4 +42,4 @@ public enum DevicesSort { Name }
 
 /// <summary>Every device and device group, with its firmware, site, segment, system and patch window and their names.</summary>
 [Endpoint("GET /api/devices")]
-public sealed record Devices(DeviceType? Kind, DeviceArea? Area, Guid? Vendor, Guid? Firmware, Guid? System, Guid? Site, Guid? Segment, Guid? PatchWindow, DeviceState? State, DevicesSort Sort = DevicesSort.Name) : IQuery<DevicesRow>;
+public sealed record Devices(DeviceType? Kind, DeviceArea? Area, Guid? Vendor, Guid? Firmware, Guid? Team, Guid? System, Guid? Site, Guid? Segment, Guid? PatchWindow, DeviceState? State, DevicesSort Sort = DevicesSort.Name) : IQuery<DevicesRow>;

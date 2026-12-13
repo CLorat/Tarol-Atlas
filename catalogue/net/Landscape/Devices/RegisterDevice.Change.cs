@@ -6,7 +6,7 @@ namespace Landscape;
 /// framework is firmware is not checked.
 /// </summary>
 [Endpoint("POST /api/devices")]
-public sealed partial record RegisterDevice([Read] Option<Id<Vendor>> Vendor, [Read] Option<Id<Framework>> Firmware, DeviceItemName Name, DeviceType Kind, Option<DeviceModel> Model, Option<MajorVersion> FirmwareVersion, DeviceQuantity Quantity, Option<Owner> Owner, Option<Description> Description) : ICreation<Device>, IValidatable
+public sealed partial record RegisterDevice([Read] Option<Id<Vendor>> Vendor, [Read] Option<Id<Framework>> Firmware, [Read] Option<Id<Team>> Team, DeviceItemName Name, DeviceType Kind, Option<DeviceModel> Model, Option<MajorVersion> FirmwareVersion, DeviceQuantity Quantity, Option<Description> Description) : ICreation<Device>, IValidatable
 {
-    public Result<Device> Execute(ChangeContext context) => Device.RegisterDevice(Name, Kind, Vendor, Model, Firmware, FirmwareVersion, Quantity, Owner, Description, context.Now);
+    public Result<Device> Execute(ChangeContext context) => Device.RegisterDevice(Name, Kind, Vendor, Model, Firmware, FirmwareVersion, Quantity, Team, Description, context.Now);
 }

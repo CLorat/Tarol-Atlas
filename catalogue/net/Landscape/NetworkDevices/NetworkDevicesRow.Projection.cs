@@ -2,13 +2,13 @@
 namespace Landscape;
 
 /// <summary>Every network device, with its operating system, site, HA group and patch window and their names.</summary>
-[Projection("network-devices", Version = 1)]
-public sealed partial record NetworkDevicesRow(Guid Id, [Sort] string Name, DeviceKind Kind, Guid? Vendor, string? Product, Guid? OperatingSystem, string? OsVersion, string? Owner, Guid? Site, Guid? ManagementSegment, Guid? PatchWindow, Guid? SupportBy, Guid? HaGroup, HaRole? HaRole, Guid[] Separates, NetworkDeviceState State)
+[Projection("network-devices", Version = 2)]
+public sealed partial record NetworkDevicesRow(Guid Id, [Sort] string Name, DeviceKind Kind, Guid? Vendor, string? Product, Guid? OperatingSystem, string? OsVersion, Guid? Team, Guid? Site, Guid? ManagementSegment, Guid? PatchWindow, Guid? SupportBy, Guid? HaGroup, HaRole? HaRole, Guid[] Separates, NetworkDeviceState State)
 {
     public static NetworkDevicesRow Empty(RecordedEvent r) => new(r.StreamId, "", DeviceKind.Firewall, null, null, null, null, null, null, null, null, null, null, null, [], NetworkDeviceState.Active);
-    public NetworkDevicesRow When(NetworkDevice.Registered e) => this with { Name = e.Name.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Product = e.Product.Map(static v => v.Value).ToNullable(), OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), OsVersion = e.OsVersion.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = NetworkDeviceState.Active };
+    public NetworkDevicesRow When(NetworkDevice.Registered e) => this with { Name = e.Name.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Product = e.Product.Map(static v => v.Value).ToNullable(), OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), OsVersion = e.OsVersion.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable(), State = NetworkDeviceState.Active };
     public NetworkDevicesRow When(NetworkDevice.Renamed e) => this with { Name = e.Name.Value };
-    public NetworkDevicesRow When(NetworkDevice.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Product = e.Product.Map(static v => v.Value).ToNullable(), OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), OsVersion = e.OsVersion.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public NetworkDevicesRow When(NetworkDevice.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Product = e.Product.Map(static v => v.Value).ToNullable(), OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), OsVersion = e.OsVersion.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable() };
     public NetworkDevicesRow When(NetworkDevice.SiteAssigned e) => this with { Site = e.Site.Map(static v => v.Value).ToNullable() };
     public NetworkDevicesRow When(NetworkDevice.ManagementSegmentAssigned e) => this with { ManagementSegment = e.ManagementSegment.Map(static v => v.Value).ToNullable() };
     public NetworkDevicesRow When(NetworkDevice.PatchWindowAssigned e) => this with { PatchWindow = e.PatchWindow.Map(static v => v.Value).ToNullable() };
@@ -27,6 +27,8 @@ public sealed partial record NetworkDevicesRow(Guid Id, [Sort] string Name, Devi
     public string VendorName { get; init; } = "";
     [From<FrameworksRow>(nameof(OperatingSystem), nameof(FrameworksRow.Name))]
     public string OperatingSystemName { get; init; } = "";
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
     [From<SitesRow>(nameof(Site), nameof(SitesRow.Name))]
     public string SiteName { get; init; } = "";
     [From<SegmentsRow>(nameof(ManagementSegment), nameof(SegmentsRow.Name))]
@@ -43,4 +45,4 @@ public enum NetworkDevicesSort { Name }
 
 /// <summary>Every network device, with its operating system, site, HA group and patch window and their names.</summary>
 [Endpoint("GET /api/network-devices")]
-public sealed record NetworkDevices(DeviceKind? Kind, Guid? Vendor, Guid? Site, Guid? HaGroup, Guid? PatchWindow, Guid[]? Separates, NetworkDeviceState? State, NetworkDevicesSort Sort = NetworkDevicesSort.Name) : IQuery<NetworkDevicesRow>;
+public sealed record NetworkDevices(Guid? Team, DeviceKind? Kind, Guid? Vendor, Guid? Site, Guid? HaGroup, Guid? PatchWindow, Guid[]? Separates, NetworkDeviceState? State, NetworkDevicesSort Sort = NetworkDevicesSort.Name) : IQuery<NetworkDevicesRow>;

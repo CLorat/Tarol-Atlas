@@ -4,6 +4,6 @@ namespace Landscape;
 /// <summary>The searchable aggregates of Landscape: <c>AddSearch(s => s.AddLandscape())</c> and an index, served by <c>MapTarolSearch()</c>.</summary>
 public static class LandscapeSearch
 {
-    /// <summary>Adds Account, Certificate, ClientNetwork, Component, ComplianceRegime, Device, Framework, Host, IdentityProvider, Interface, MaintenanceWindow, HaGroup, NetworkDevice, Segment, Site, SiteConnection, SoftwareSystem, Vendor to global search. Raise <c>Version</c> when a searchable member changes.</summary>
-    public static SearchRegistry AddLandscape(this SearchRegistry search) => search.Add<Account>().Add<Certificate>().Add<ClientNetwork>().Add<Component>().Add<ComplianceRegime>().Add<Device>().Add<Framework>().Add<Host>().Add<IdentityProvider>().Add<Interface>().Add<MaintenanceWindow>().Add<HaGroup>().Add<NetworkDevice>().Add<Segment>().Add<Site>().Add<SiteConnection>().Add<SoftwareSystem>().Add<Vendor>();
+    /// <summary>Adds Account, Certificate, ClientNetwork, Component, ComplianceRegime, Device, Framework, Host, IdentityProvider, Interface, MaintenanceWindow, HaGroup, NetworkDevice, Segment, Site, SiteConnection, SoftwareSystem, Person, Team, Vendor to global search. Raise <c>Version</c> when a searchable member changes.</summary>
+    public static SearchRegistry AddLandscape(this SearchRegistry search) => search.Add<Account>().Add<Certificate>().Add<ClientNetwork>().Add<Component>().Add<ComplianceRegime>().Add<Device>().Add<Framework>().Add<Host>().Add<IdentityProvider>().Add<Interface>().Add<MaintenanceWindow>().Add<HaGroup>().Add<NetworkDevice>().Add<Segment>().Add<Site>().Add<SiteConnection>().Add<SoftwareSystem>().Add<Person>().Add<Team>().Add<Vendor>();
 }

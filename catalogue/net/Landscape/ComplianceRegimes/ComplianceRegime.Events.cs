@@ -3,23 +3,25 @@ namespace Landscape;
 
 public partial class ComplianceRegime
 {
-    public sealed record Registered(RegimeName Name, Option<Description> Description, Option<Owner> Owner) : Event;
+    [EventType("compliance_regime.registered", 2)]
+    public sealed record Registered(RegimeName Name, Option<Description> Description, Option<Id<Team>> Team) : Event;
     private void On(Registered e)
     {
         Name = e.Name;
         Description = e.Description;
-        Owner = e.Owner;
+        Team = e.Team;
         State = ComplianceRegimeState.Active;
     }
 
     public sealed record Renamed(RegimeName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(Option<Description> Description, Option<Owner> Owner) : Event;
+    [EventType("compliance_regime.changed", 2)]
+    public sealed record Changed(Option<Description> Description, Option<Id<Team>> Team) : Event;
     private void On(Changed e)
     {
         Description = e.Description;
-        Owner = e.Owner;
+        Team = e.Team;
     }
 
     public sealed record Retired : Event;

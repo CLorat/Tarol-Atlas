@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/compliance-regimes")]
-public sealed partial record RegisterRegime(RegimeName Name, Option<Description> Description, Option<Owner> Owner) : ICreation<ComplianceRegime>, IValidatable
+public sealed partial record RegisterRegime([Read] Option<Id<Team>> Team, RegimeName Name, Option<Description> Description) : ICreation<ComplianceRegime>, IValidatable
 {
-    public Result<ComplianceRegime> Execute(ChangeContext context) => ComplianceRegime.RegisterRegime(Name, Description, Owner, context.Now);
+    public Result<ComplianceRegime> Execute(ChangeContext context) => ComplianceRegime.RegisterRegime(Name, Description, Team, context.Now);
 }

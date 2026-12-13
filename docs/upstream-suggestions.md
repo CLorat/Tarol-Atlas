@@ -277,6 +277,10 @@ small and documented until they are released; 26–29 wait for a release (M3) an
 32. **A custom input gets a field error as its code.** In an `inputs` snippet, `form.error(path)` is the code
     (`SiteConnection.SameSite`), where the generated fields show its text [verified]. `SitePicker.svelte` translates it with
     `getMessages()`. Suggestion: `form.error` gives the text, or the snippet gets the translated error.
+33. **A generated detail has no place at its top for an app's link.** "What is affected?" (catalogue D-46) belongs next to an
+    item's heading and actions; ScreenApp's overrides offer `asides` (beside the fields), `values` and whole `pages`. The
+    catalogue puts the link in an aside of every detail it starts from. Suggestion: an override per view for the header
+    (`headers` or `actions`: a snippet next to the screen's actions, given the view).
 
 ## Tarol-Language
 
@@ -340,3 +344,8 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     catalogue made it its own aggregate keyed by system and category (D-37). Suggestion: `upsert retention where r =>
     r.category == event.category { … }` as one statement, for the aggregate and the row. Also, `retention` is a keyword
     (`retention 3650 d`), so a field can't be called that; the parse error doesn't say so.
+14. **An event upcasts from its previous version only.** `event Created version 3 { … upcast from 1 { … } upcast from 2 { … } }`
+    is "version 3 upcasts from 2, not 1" [verified], and `tarol generate` then removes the version 1 upcaster it wrote
+    before (`AccountCreatedV1ToV2`) [verified]: a stored version 1 no longer reads. The catalogue's Account, ClientNetwork and
+    the system's Planned lost theirs when the owner became a team (catalogue D-43); its store is in memory. Suggestion: keep
+    every `upcast from n` and generate the chain (v1 → v2 → v3), and let the lock refuse dropping one.

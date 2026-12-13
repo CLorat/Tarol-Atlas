@@ -21,7 +21,8 @@ public partial class Device : AggregateRoot<Device>
     public Option<Id<Framework>> Firmware { get; private set; }
     public Option<MajorVersion> FirmwareVersion { get; private set; }
     public DeviceQuantity Quantity { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     /// <summary>The system it belongs to ("Production line 3 (SCADA)", "Printing"): at most one.</summary>
     public Option<Id<SoftwareSystem>> System { get; private set; }
@@ -38,11 +39,11 @@ public partial class Device : AggregateRoot<Device>
     /// A new device, or a group of identical ones (quantity above 1). Its maker and firmware must exist ([Read]); that the
     /// framework is firmware is not checked.
     /// </summary>
-    public static Result<Device> RegisterDevice(DeviceItemName name, DeviceType kind, Option<Id<Vendor>> vendor, Option<DeviceModel> model, Option<Id<Framework>> firmware, Option<MajorVersion> firmwareVersion, DeviceQuantity quantity, Option<Owner> owner, Option<Description> description, DateTimeOffset now)
+    public static Result<Device> RegisterDevice(DeviceItemName name, DeviceType kind, Option<Id<Vendor>> vendor, Option<DeviceModel> model, Option<Id<Framework>> firmware, Option<MajorVersion> firmwareVersion, DeviceQuantity quantity, Option<Id<Team>> team, Option<Description> description, DateTimeOffset now)
     {
         if (!(firmwareVersion.IsNone || firmware.IsSome)) return Invalid.Field("firmwareVersion", DeviceErrors.FirmwareVersionWithoutFirmware);
         var device = new Device(Id<Device>.New(now));
-        device.Raise(new Registered(name, kind, vendor, model, firmware, firmwareVersion, quantity, owner, description));
+        device.Raise(new Registered(name, kind, vendor, model, firmware, firmwareVersion, quantity, team, description));
         return device;
     }
 
@@ -53,12 +54,12 @@ public partial class Device : AggregateRoot<Device>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its maker, model, firmware, owner and description; a PLC stays a PLC (another kind is another device).</summary>
-    public Result ChangeDevice(Option<Id<Vendor>> vendor, Option<DeviceModel> model, Option<Id<Framework>> firmware, Option<MajorVersion> firmwareVersion, Option<Owner> owner, Option<Description> description)
+    /// <summary>Its maker, model, firmware, team and description; a PLC stays a PLC (another kind is another device).</summary>
+    public Result ChangeDevice(Option<Id<Vendor>> vendor, Option<DeviceModel> model, Option<Id<Framework>> firmware, Option<MajorVersion> firmwareVersion, Option<Id<Team>> team, Option<Description> description)
     {
         if (State is DeviceState.Decommissioned) return Error.Conflict(DeviceErrors.DeviceDecommissioned);
         if (!(firmwareVersion.IsNone || firmware.IsSome)) return Invalid.Field("firmwareVersion", DeviceErrors.FirmwareVersionWithoutFirmware);
-        return Raise(new Changed(vendor, model, firmware, firmwareVersion, owner, description));
+        return Raise(new Changed(vendor, model, firmware, firmwareVersion, team, description));
     }
 
     /// <summary>How many devices the item stands for from now on: 1 makes it a single device, more a group.</summary>

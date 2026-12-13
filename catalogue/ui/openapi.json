@@ -13,6 +13,15 @@
         "operationId": "Accounts",
         "parameters": [
           {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "kind",
             "in": "query",
             "description": "Equal to the row\u0027s kind; absent: any",
@@ -531,7 +540,8 @@
           "Idempotency.KeyReused",
           "IdentityProvider.NotFound",
           "SoftwareSystem.NotFound",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -877,7 +887,8 @@
           "Idempotency.KeyReused",
           "IdentityProvider.NotFound",
           "SoftwareSystem.NotFound",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -1949,6 +1960,15 @@
         "operationId": "Certificates",
         "parameters": [
           {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "kind",
             "in": "query",
             "description": "Equal to the row\u0027s kind; absent: any",
@@ -2449,7 +2469,8 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -2793,7 +2814,8 @@
           "Certificate.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -3439,6 +3461,15 @@
         "operationId": "ClientNetworks",
         "parameters": [
           {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "trust",
             "in": "query",
             "description": "Equal to the row\u0027s trust; absent: any",
@@ -3989,6 +4020,7 @@
           "Segment.NotFound",
           "Site.NotFound",
           "Stream.VersionConflict",
+          "Team.NotFound",
           "Vendor.NotFound"
         ]
       }
@@ -4336,6 +4368,7 @@
           "Idempotency.KeyReused",
           "IdentityProvider.NotFound",
           "Stream.VersionConflict",
+          "Team.NotFound",
           "Vendor.NotFound"
         ]
       }
@@ -5629,7 +5662,8 @@
           "ComplianceRegime.NameTaken",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -5974,7 +6008,8 @@
           "ComplianceRegime.RegimeRetired",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -10265,6 +10300,15 @@
             }
           },
           {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "system",
             "in": "query",
             "description": "Equal to the row\u0027s system; absent: any",
@@ -10766,6 +10810,7 @@
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "Stream.VersionConflict",
+          "Team.NotFound",
           "Vendor.NotFound"
         ]
       }
@@ -11756,6 +11801,7 @@
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "Stream.VersionConflict",
+          "Team.NotFound",
           "Vendor.NotFound"
         ]
       }
@@ -14921,6 +14967,15 @@
         "operationId": "HaGroups",
         "parameters": [
           {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "mode",
             "in": "query",
             "description": "Equal to the row\u0027s mode; absent: any",
@@ -15397,7 +15452,8 @@
           "HaGroup.NameTaken",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -15742,7 +15798,8 @@
           "HaGroup.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -16179,6 +16236,15 @@
         ],
         "operationId": "Hosts",
         "parameters": [
+          {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           {
             "name": "kind",
             "in": "query",
@@ -16694,7 +16760,8 @@
           "Host.OsVersionWithoutOs",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -17683,7 +17750,8 @@
           "Host.OsVersionWithoutOs",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -18754,6 +18822,15 @@
         "operationId": "IdentityProviders",
         "parameters": [
           {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "kind",
             "in": "query",
             "description": "Equal to the row\u0027s kind; absent: any",
@@ -19281,7 +19358,8 @@
           "IdentityProvider.CloudAtSite",
           "IdentityProvider.NameTaken",
           "Site.NotFound",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -19628,7 +19706,8 @@
           "IdentityProvider.NameTaken",
           "IdentityProvider.NotFound",
           "Site.NotFound",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -22742,6 +22821,15 @@
         "operationId": "MaintenanceWindows",
         "parameters": [
           {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "frequency",
             "in": "query",
             "description": "Equal to the row\u0027s frequency; absent: any",
@@ -23236,7 +23324,8 @@
           "MaintenanceWindow.NameTaken",
           "MaintenanceWindow.WeekNeeded",
           "MaintenanceWindow.WeeklyHasNoWeek",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -23583,7 +23672,8 @@
           "MaintenanceWindow.WeekNeeded",
           "MaintenanceWindow.WeeklyHasNoWeek",
           "MaintenanceWindow.WindowRetired",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -24020,6 +24110,15 @@
         ],
         "operationId": "NetworkDevices",
         "parameters": [
+          {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           {
             "name": "kind",
             "in": "query",
@@ -24547,6 +24646,7 @@
           "NetworkDevice.NameTaken",
           "NetworkDevice.OsVersionWithoutOs",
           "Stream.VersionConflict",
+          "Team.NotFound",
           "Vendor.NotFound"
         ]
       }
@@ -25537,6 +25637,7 @@
           "NetworkDevice.NotFound",
           "NetworkDevice.OsVersionWithoutOs",
           "Stream.VersionConflict",
+          "Team.NotFound",
           "Vendor.NotFound"
         ]
       }
@@ -26816,6 +26917,1047 @@
         ]
       }
     },
+    "/api/people": {
+      "get": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "People",
+        "parameters": [
+          {
+            "name": "identityProvider",
+            "in": "query",
+            "description": "Equal to the row\u0027s identity_provider; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Equal to the row\u0027s state; absent: any",
+            "schema": {
+              "enum": [
+                "Active",
+                "Left"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "The order (default Name); the id breaks ties",
+            "schema": {
+              "enum": [
+                "Name"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The cursor of the previous page (its next)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The page size (default and maximum: the endpoint options)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Rows to skip, bounded; page deeper with after",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Also count every row of the filters (total)",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Tarol-Read-After",
+            "in": "header",
+            "description": "Wait until the list contains the change that answered this Tarol-Position (bounded; then Tarol-Stale: true)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of the list",
+            "headers": {
+              "ETag": {
+                "description": "A weak ETag of the page, for If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The position read: every change at or before it is in the answer",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Stale": {
+                "description": "true when Tarol-Read-After timed out",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "items",
+                    "next"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PeopleRow"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "The cursor of the next page (after); null on the last"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "With count=true: the rows of the filters",
+                      "format": "int64"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (If-None-Match)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The projection is being built (a new version); Retry-After says when to ask again",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "list",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Projection.Building"
+        ]
+      }
+    },
+    "/api/persons": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "AddPerson",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPerson"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created (200 for a replayed Idempotency-Key); Location is the new aggregate",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The new aggregate",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "id",
+                    "version"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "x-tarol-id": "Person"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "format": "int64"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "creation",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "IdentityProvider.NotFound",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
+    "/api/persons/{person}": {
+      "get": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "PersonDetails",
+        "parameters": [
+          {
+            "name": "person",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Person"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDetails"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (If-None-Match)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "view",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Person.NotFound"
+        ]
+      }
+    },
+    "/api/persons/{person}/change-person": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "ChangePerson",
+        "parameters": [
+          {
+            "name": "person",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Person"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePerson"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "IdentityProvider.NotFound",
+          "Person.NotFound",
+          "Person.PersonLeft",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
+    "/api/persons/{person}/person-leaves": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "PersonLeaves",
+        "parameters": [
+          {
+            "name": "person",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Person"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonLeaves"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Person.NotFound",
+          "Person.PersonLeft",
+          "PersonState.NotAllowed",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
     "/api/regimes": {
       "get": {
         "tags": [
@@ -26823,6 +27965,15 @@
         ],
         "operationId": "Regimes",
         "parameters": [
+          {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           {
             "name": "state",
             "in": "query",
@@ -27372,6 +28523,15 @@
         "operationId": "Segments",
         "parameters": [
           {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "trust",
             "in": "query",
             "description": "Equal to the row\u0027s trust; absent: any",
@@ -27858,7 +29018,8 @@
           "Idempotency.KeyReused",
           "Segment.NameTaken",
           "Site.NotFound",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -28204,7 +29365,8 @@
           "Segment.NotFound",
           "Segment.SegmentRetired",
           "Site.NotFound",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -31282,6 +32444,15 @@
         "operationId": "Sites",
         "parameters": [
           {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "kind",
             "in": "query",
             "description": "Equal to the row\u0027s kind; absent: any",
@@ -31767,6 +32938,7 @@
           "Idempotency.KeyReused",
           "Site.NameTaken",
           "Stream.VersionConflict",
+          "Team.NotFound",
           "Vendor.NotFound"
         ]
       }
@@ -32113,6 +33285,7 @@
           "Site.NotFound",
           "Site.SiteClosed",
           "Stream.VersionConflict",
+          "Team.NotFound",
           "Vendor.NotFound"
         ]
       }
@@ -32767,7 +33940,8 @@
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "SoftwareSystem.NameTaken",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -33324,7 +34498,8 @@
           "SoftwareSystem.NameTaken",
           "SoftwareSystem.NotFound",
           "SoftwareSystem.SystemRetired",
-          "Stream.VersionConflict"
+          "Stream.VersionConflict",
+          "Team.NotFound"
         ]
       }
     },
@@ -35672,6 +36847,15 @@
         "operationId": "Systems",
         "parameters": [
           {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "environment",
             "in": "query",
             "description": "Equal to the row\u0027s environment; absent: any",
@@ -36067,6 +37251,1475 @@
         ]
       }
     },
+    "/api/teams": {
+      "get": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "Teams",
+        "parameters": [
+          {
+            "name": "members",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s members; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Equal to the row\u0027s state; absent: any",
+            "schema": {
+              "enum": [
+                "Active",
+                "Disbanded"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "The order (default Name); the id breaks ties",
+            "schema": {
+              "enum": [
+                "Name"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The cursor of the previous page (its next)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The page size (default and maximum: the endpoint options)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Rows to skip, bounded; page deeper with after",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Also count every row of the filters (total)",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Tarol-Read-After",
+            "in": "header",
+            "description": "Wait until the list contains the change that answered this Tarol-Position (bounded; then Tarol-Stale: true)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of the list",
+            "headers": {
+              "ETag": {
+                "description": "A weak ETag of the page, for If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The position read: every change at or before it is in the answer",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Stale": {
+                "description": "true when Tarol-Read-After timed out",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "items",
+                    "next"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TeamsRow"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "The cursor of the next page (after); null on the last"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "With count=true: the rows of the filters",
+                      "format": "int64"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (If-None-Match)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The projection is being built (a new version); Retry-After says when to ask again",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "list",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Projection.Building"
+        ]
+      },
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "FormTeam",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormTeam"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created (200 for a replayed Idempotency-Key); Location is the new aggregate",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The new aggregate",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "id",
+                    "version"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "x-tarol-id": "Team"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "format": "int64"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "creation",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Stream.VersionConflict",
+          "Team.NameTaken"
+        ]
+      }
+    },
+    "/api/teams/{team}": {
+      "get": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "TeamDetails",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Team"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDetails"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (If-None-Match)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "view",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Team.NotFound"
+        ]
+      }
+    },
+    "/api/teams/{team}/change-team": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "ChangeTeam",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Team"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTeam"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Stream.VersionConflict",
+          "Team.NameTaken",
+          "Team.NotFound",
+          "Team.TeamDisbanded"
+        ]
+      }
+    },
+    "/api/teams/{team}/disband-team": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "DisbandTeam",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Team"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisbandTeam"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Projection.Building",
+          "Stream.VersionConflict",
+          "Team.NameTaken",
+          "Team.NotFound",
+          "Team.OwnsSystems",
+          "Team.TeamDisbanded",
+          "TeamState.NotAllowed"
+        ]
+      }
+    },
+    "/api/teams/{team}/rename-team": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "RenameTeam",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Team"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameTeam"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Stream.VersionConflict",
+          "Team.NameTaken",
+          "Team.NotFound",
+          "Team.TeamDisbanded"
+        ]
+      }
+    },
+    "/api/teams/{team}/set-team-members": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "SetTeamMembers",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Team"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTeamMembers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Stream.VersionConflict",
+          "Team.NameTaken",
+          "Team.NotFound",
+          "Team.TeamDisbanded"
+        ]
+      }
+    },
     "/api/vendors": {
       "get": {
         "tags": [
@@ -36074,6 +38727,15 @@
         ],
         "operationId": "Vendors",
         "parameters": [
+          {
+            "name": "team",
+            "in": "query",
+            "description": "Equal to the row\u0027s team; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           {
             "name": "roles",
             "in": "query",
@@ -36565,6 +39227,7 @@
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "Stream.VersionConflict",
+          "Team.NotFound",
           "Vendor.NameTaken"
         ]
       }
@@ -36908,6 +39571,7 @@
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "Stream.VersionConflict",
+          "Team.NotFound",
           "Vendor.NameTaken",
           "Vendor.NotFound",
           "Vendor.VendorFormer"
@@ -39118,7 +41782,7 @@
           "kind",
           "system",
           "identityProvider",
-          "owner",
+          "team",
           "description",
           "credential",
           "certificate",
@@ -39158,13 +41822,13 @@
               }
             ]
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -39254,7 +41918,7 @@
           "kind",
           "system",
           "identityProvider",
-          "owner",
+          "team",
           "credential",
           "certificate",
           "rotationDays",
@@ -39288,11 +41952,12 @@
             ],
             "format": "uuid"
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "credential": {
             "oneOf": [
@@ -39336,11 +42001,15 @@
           },
           "identityProviderName": {
             "type": "string"
+          },
+          "teamName": {
+            "type": "string"
           }
         }
       },
       "AddClientNetwork": {
         "required": [
+          "team",
           "identityProvider",
           "site",
           "segment",
@@ -39352,11 +42021,20 @@
           "reachesSegments",
           "reachesSystems",
           "clients",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "identityProvider": {
             "oneOf": [
               {
@@ -39417,16 +42095,6 @@
               },
               {
                 "$ref": "#/components/schemas/ClientCount"
-              }
-            ]
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
               }
             ]
           },
@@ -39670,6 +42338,7 @@
       },
       "AddMaintenanceWindow": {
         "required": [
+          "team",
           "name",
           "frequency",
           "weekday",
@@ -39678,11 +42347,20 @@
           "start",
           "hours",
           "timeZone",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "name": {
             "$ref": "#/components/schemas/WindowName"
           },
@@ -39721,16 +42399,6 @@
           "timeZone": {
             "$ref": "#/components/schemas/TimeZoneName"
           },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
-          },
           "description": {
             "oneOf": [
               {
@@ -39762,18 +42430,83 @@
           }
         }
       },
+      "AddPerson": {
+        "required": [
+          "identityProvider",
+          "name",
+          "mail",
+          "phone",
+          "login"
+        ],
+        "type": "object",
+        "properties": {
+          "identityProvider": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfIdentityProvider"
+              }
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/PersonName"
+          },
+          "mail": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MailAddress"
+              }
+            ]
+          },
+          "phone": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PhoneNumber"
+              }
+            ]
+          },
+          "login": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LoginName"
+              }
+            ]
+          }
+        }
+      },
       "AddSegment": {
         "required": [
+          "team",
           "site",
           "name",
           "trust",
           "vlan",
           "cidrs",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "site": {
             "oneOf": [
               {
@@ -39805,16 +42538,6 @@
             "items": {
               "$ref": "#/components/schemas/Cidr"
             }
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
           },
           "description": {
             "oneOf": [
@@ -40295,7 +43018,7 @@
           "serial",
           "expires",
           "renewal",
-          "owner",
+          "team",
           "installedOn",
           "state"
         ],
@@ -40338,13 +43061,13 @@
           "renewal": {
             "$ref": "#/components/schemas/Renewal"
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -40396,7 +43119,7 @@
           "issuer",
           "expires",
           "renewal",
-          "owner",
+          "team",
           "installedOn",
           "state"
         ],
@@ -40425,11 +43148,12 @@
           "renewal": {
             "$ref": "#/components/schemas/Renewal"
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "installedOn": {
             "type": "array",
@@ -40440,6 +43164,9 @@
           },
           "state": {
             "$ref": "#/components/schemas/CertificateState"
+          },
+          "teamName": {
+            "type": "string"
           },
           "accounts": {
             "type": "array",
@@ -40466,8 +43193,8 @@
         "required": [
           "system",
           "identityProvider",
+          "team",
           "kind",
-          "owner",
           "description"
         ],
         "type": "object",
@@ -40492,18 +43219,18 @@
               }
             ]
           },
-          "kind": {
-            "$ref": "#/components/schemas/AccountKind"
-          },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AccountKind"
           },
           "description": {
             "oneOf": [
@@ -40519,14 +43246,24 @@
       },
       "ChangeCertificate": {
         "required": [
+          "team",
           "subject",
           "kind",
           "issuer",
-          "renewal",
-          "owner"
+          "renewal"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "subject": {
             "$ref": "#/components/schemas/CertificateSubject"
           },
@@ -40545,28 +43282,18 @@
           },
           "renewal": {
             "$ref": "#/components/schemas/Renewal"
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
           }
         }
       },
       "ChangeClientNetwork": {
         "required": [
           "identityProvider",
+          "team",
           "provider",
           "trust",
           "pool",
           "mfa",
           "clients",
-          "owner",
           "description"
         ],
         "type": "object",
@@ -40578,6 +43305,16 @@
               },
               {
                 "$ref": "#/components/schemas/IdOfIdentityProvider"
+              }
+            ]
+          },
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -40610,16 +43347,6 @@
               },
               {
                 "$ref": "#/components/schemas/ClientCount"
-              }
-            ]
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
               }
             ]
           },
@@ -40706,9 +43433,9 @@
         "required": [
           "vendor",
           "firmware",
+          "team",
           "model",
           "firmwareVersion",
-          "owner",
           "description"
         ],
         "type": "object",
@@ -40733,6 +43460,16 @@
               }
             ]
           },
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "model": {
             "oneOf": [
               {
@@ -40753,16 +43490,6 @@
               }
             ]
           },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
-          },
           "description": {
             "oneOf": [
               {
@@ -40777,24 +43504,24 @@
       },
       "ChangeHaGroup": {
         "required": [
+          "team",
           "mode",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
-          "mode": {
-            "$ref": "#/components/schemas/HaMode"
-          },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
+          },
+          "mode": {
+            "$ref": "#/components/schemas/HaMode"
           },
           "description": {
             "oneOf": [
@@ -40810,14 +43537,24 @@
       },
       "ChangeHost": {
         "required": [
+          "team",
           "operatingSystem",
           "kind",
           "osVersion",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "operatingSystem": {
             "oneOf": [
               {
@@ -40841,16 +43578,6 @@
               }
             ]
           },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
-          },
           "description": {
             "oneOf": [
               {
@@ -40865,16 +43592,26 @@
       },
       "ChangeIdentityProvider": {
         "required": [
+          "team",
           "site",
           "product",
           "domain",
           "cloud",
           "mfa",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "site": {
             "oneOf": [
               {
@@ -40910,16 +43647,6 @@
           },
           "mfa": {
             "type": "boolean"
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
           },
           "description": {
             "oneOf": [
@@ -41053,6 +43780,7 @@
       },
       "ChangeMaintenanceWindow": {
         "required": [
+          "team",
           "frequency",
           "weekday",
           "week",
@@ -41060,11 +43788,20 @@
           "start",
           "hours",
           "timeZone",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "frequency": {
             "$ref": "#/components/schemas/WindowFrequency"
           },
@@ -41100,16 +43837,6 @@
           "timeZone": {
             "$ref": "#/components/schemas/TimeZoneName"
           },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
-          },
           "description": {
             "oneOf": [
               {
@@ -41124,15 +43851,25 @@
       },
       "ChangeNetworkDevice": {
         "required": [
+          "team",
           "vendor",
           "operatingSystem",
           "product",
           "osVersion",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "vendor": {
             "oneOf": [
               {
@@ -41173,16 +43910,6 @@
               }
             ]
           },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
-          },
           "description": {
             "oneOf": [
               {
@@ -41190,6 +43917,61 @@
               },
               {
                 "$ref": "#/components/schemas/Description"
+              }
+            ]
+          }
+        }
+      },
+      "ChangePerson": {
+        "required": [
+          "identityProvider",
+          "name",
+          "mail",
+          "phone",
+          "login"
+        ],
+        "type": "object",
+        "properties": {
+          "identityProvider": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfIdentityProvider"
+              }
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/PersonName"
+          },
+          "mail": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MailAddress"
+              }
+            ]
+          },
+          "phone": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PhoneNumber"
+              }
+            ]
+          },
+          "login": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LoginName"
               }
             ]
           }
@@ -41197,11 +43979,21 @@
       },
       "ChangeRegime": {
         "required": [
-          "description",
-          "owner"
+          "team",
+          "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "description": {
             "oneOf": [
               {
@@ -41211,30 +44003,30 @@
                 "$ref": "#/components/schemas/Description"
               }
             ]
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
           }
         }
       },
       "ChangeSegment": {
         "required": [
+          "team",
           "site",
           "trust",
           "vlan",
           "cidrs",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "site": {
             "oneOf": [
               {
@@ -41263,16 +44055,6 @@
             "items": {
               "$ref": "#/components/schemas/Cidr"
             }
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
           },
           "description": {
             "oneOf": [
@@ -41329,14 +44111,24 @@
       },
       "ChangeSite": {
         "required": [
+          "team",
           "provider",
           "kind",
           "location",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "provider": {
             "oneOf": [
               {
@@ -41357,16 +44149,6 @@
               },
               {
                 "$ref": "#/components/schemas/SiteLocation"
-              }
-            ]
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
               }
             ]
           },
@@ -41462,17 +44244,90 @@
       },
       "ChangeSystemOwner": {
         "required": [
-          "owner"
+          "team"
         ],
         "type": "object",
         "properties": {
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          }
+        }
+      },
+      "ChangeTeam": {
+        "required": [
+          "description",
+          "mail",
+          "chat",
+          "phone",
+          "onCall",
+          "onCallSchedule"
+        ],
+        "type": "object",
+        "properties": {
+          "description": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Description"
+              }
+            ]
+          },
+          "mail": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MailAddress"
+              }
+            ]
+          },
+          "chat": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChatChannel"
+              }
+            ]
+          },
+          "phone": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PhoneNumber"
+              }
+            ]
+          },
+          "onCall": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OnCallNote"
+              }
+            ]
+          },
+          "onCallSchedule": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Url"
               }
             ]
           }
@@ -41480,29 +44335,29 @@
       },
       "ChangeVendor": {
         "required": [
+          "team",
           "roles",
-          "owner",
           "contact",
           "support",
           "website"
         ],
         "type": "object",
         "properties": {
-          "roles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/VendorRole"
-            }
-          },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorRole"
+            }
           },
           "contact": {
             "oneOf": [
@@ -41535,6 +44390,19 @@
             ]
           }
         }
+      },
+      "ChatChannel": {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string",
+        "x-tarol-rules": [
+          {
+            "rule": "Length",
+            "code": "Length",
+            "min": 1,
+            "max": 300
+          }
+        ]
       },
       "Cidr": {
         "maxLength": 50,
@@ -41642,7 +44510,7 @@
           "reachesSystems",
           "provider",
           "clients",
-          "owner",
+          "team",
           "description",
           "state"
         ],
@@ -41725,13 +44593,13 @@
               }
             ]
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -41784,7 +44652,7 @@
           "reachesSystems",
           "provider",
           "clients",
-          "owner",
+          "team",
           "gatewayDevice",
           "state"
         ],
@@ -41852,11 +44720,12 @@
             ],
             "format": "int32"
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "gatewayDevice": {
             "type": [
@@ -41878,6 +44747,9 @@
             "type": "string"
           },
           "providerName": {
+            "type": "string"
+          },
+          "teamName": {
             "type": "string"
           },
           "gatewayDeviceName": {
@@ -42227,9 +45099,9 @@
         "required": [
           "system",
           "identityProvider",
+          "team",
           "name",
           "kind",
-          "owner",
           "description"
         ],
         "type": "object",
@@ -42254,21 +45126,21 @@
               }
             ]
           },
-          "name": {
-            "$ref": "#/components/schemas/AccountName"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/AccountKind"
-          },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/AccountName"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AccountKind"
           },
           "description": {
             "oneOf": [
@@ -42520,7 +45392,7 @@
           "firmware",
           "firmwareVersion",
           "quantity",
-          "owner",
+          "team",
           "description",
           "system",
           "site",
@@ -42584,13 +45456,13 @@
           "quantity": {
             "$ref": "#/components/schemas/DeviceQuantity"
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -42770,7 +45642,7 @@
           "model",
           "firmware",
           "firmwareVersion",
-          "owner",
+          "team",
           "system",
           "site",
           "location",
@@ -42821,11 +45693,12 @@
               "string"
             ]
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "system": {
             "type": [
@@ -42873,6 +45746,9 @@
           "firmwareName": {
             "type": "string"
           },
+          "teamName": {
+            "type": "string"
+          },
           "systemName": {
             "type": "string"
           },
@@ -42892,6 +45768,9 @@
         }
       },
       "DisableAccount": {
+        "type": "object"
+      },
+      "DisbandTeam": {
         "type": "object"
       },
       "DissolveHaGroup": {
@@ -42954,28 +45833,28 @@
       },
       "FormHaGroup": {
         "required": [
+          "team",
           "name",
           "mode",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
-          "name": {
-            "$ref": "#/components/schemas/HaGroupName"
-          },
-          "mode": {
-            "$ref": "#/components/schemas/HaMode"
-          },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/HaGroupName"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/HaMode"
           },
           "description": {
             "oneOf": [
@@ -42986,6 +45865,90 @@
                 "$ref": "#/components/schemas/Description"
               }
             ]
+          }
+        }
+      },
+      "FormTeam": {
+        "required": [
+          "name",
+          "description",
+          "mail",
+          "chat",
+          "phone",
+          "onCall",
+          "onCallSchedule",
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/TeamName"
+          },
+          "description": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Description"
+              }
+            ]
+          },
+          "mail": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MailAddress"
+              }
+            ]
+          },
+          "chat": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChatChannel"
+              }
+            ]
+          },
+          "phone": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PhoneNumber"
+              }
+            ]
+          },
+          "onCall": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OnCallNote"
+              }
+            ]
+          },
+          "onCallSchedule": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Url"
+              }
+            ]
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfPerson"
+            }
           }
         }
       },
@@ -43098,7 +46061,7 @@
           "id",
           "name",
           "mode",
-          "owner",
+          "team",
           "description",
           "state"
         ],
@@ -43114,13 +46077,13 @@
           "mode": {
             "$ref": "#/components/schemas/HaMode"
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -43164,7 +46127,7 @@
           "id",
           "name",
           "mode",
-          "owner",
+          "team",
           "state"
         ],
         "type": "object",
@@ -43179,14 +46142,18 @@
           "mode": {
             "$ref": "#/components/schemas/HaMode"
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "state": {
             "$ref": "#/components/schemas/HaGroupState"
+          },
+          "teamName": {
+            "type": "string"
           },
           "members": {
             "type": "integer",
@@ -43218,7 +46185,7 @@
           "kind",
           "operatingSystem",
           "osVersion",
-          "owner",
+          "team",
           "description",
           "site",
           "segment",
@@ -43257,13 +46224,13 @@
               }
             ]
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -43354,7 +46321,7 @@
           "kind",
           "operatingSystem",
           "osVersion",
-          "owner",
+          "team",
           "site",
           "segment",
           "patchWindow",
@@ -43391,11 +46358,12 @@
               "string"
             ]
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "site": {
             "type": [
@@ -43440,6 +46408,9 @@
             "type": "boolean"
           },
           "operatingSystemName": {
+            "type": "string"
+          },
+          "teamName": {
             "type": "string"
           },
           "siteName": {
@@ -43517,6 +46488,11 @@
         "format": "uuid",
         "x-tarol-id": "NetworkDevice"
       },
+      "IdOfPerson": {
+        "type": "string",
+        "format": "uuid",
+        "x-tarol-id": "Person"
+      },
       "IdOfSegment": {
         "type": "string",
         "format": "uuid",
@@ -43531,6 +46507,11 @@
         "type": "string",
         "format": "uuid",
         "x-tarol-id": "SoftwareSystem"
+      },
+      "IdOfTeam": {
+        "type": "string",
+        "format": "uuid",
+        "x-tarol-id": "Team"
       },
       "IdOfVendor": {
         "type": "string",
@@ -43575,7 +46556,7 @@
           "mfa",
           "syncedFrom",
           "trusts",
-          "owner",
+          "team",
           "description",
           "state"
         ],
@@ -43639,13 +46620,13 @@
               "$ref": "#/components/schemas/IdOfIdentityProvider"
             }
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -43705,7 +46686,7 @@
           "mfa",
           "syncedFrom",
           "trusts",
-          "owner",
+          "team",
           "state"
         ],
         "type": "object",
@@ -43759,16 +46740,20 @@
               "format": "uuid"
             }
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "state": {
             "$ref": "#/components/schemas/IdentityProviderState"
           },
           "siteName": {
+            "type": "string"
+          },
+          "teamName": {
             "type": "string"
           }
         }
@@ -44323,6 +47308,38 @@
           }
         }
       },
+      "LoginName": {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string",
+        "x-tarol-rules": [
+          {
+            "rule": "Length",
+            "code": "Length",
+            "min": 1,
+            "max": 200
+          }
+        ]
+      },
+      "MailAddress": {
+        "maxLength": 254,
+        "minLength": 3,
+        "type": "string",
+        "format": "email",
+        "x-tarol-email": "one @ with 1 to 64 characters before it; a domain of at most 253 characters that contains a dot, does not start or end with one and has no empty label; no white space; at most 254 characters",
+        "x-tarol-rules": [
+          {
+            "rule": "Length",
+            "code": "Length",
+            "min": 3,
+            "max": 254
+          },
+          {
+            "rule": "Email",
+            "code": "Email"
+          }
+        ]
+      },
       "MaintenanceWindowDetails": {
         "required": [
           "id",
@@ -44334,7 +47351,7 @@
           "start",
           "hours",
           "timeZone",
-          "owner",
+          "team",
           "description",
           "state"
         ],
@@ -44382,13 +47399,13 @@
           "timeZone": {
             "$ref": "#/components/schemas/TimeZoneName"
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -44425,7 +47442,7 @@
           "start",
           "hours",
           "timeZone",
-          "owner",
+          "team",
           "state"
         ],
         "type": "object",
@@ -44470,14 +47487,18 @@
           "timeZone": {
             "type": "string"
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "state": {
             "$ref": "#/components/schemas/MaintenanceWindowState"
+          },
+          "teamName": {
+            "type": "string"
           },
           "hosts": {
             "type": "integer",
@@ -44562,7 +47583,7 @@
           "product",
           "operatingSystem",
           "osVersion",
-          "owner",
+          "team",
           "description",
           "site",
           "managementSegment",
@@ -44625,13 +47646,13 @@
               }
             ]
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -44732,7 +47753,7 @@
           "product",
           "operatingSystem",
           "osVersion",
-          "owner",
+          "team",
           "site",
           "managementSegment",
           "patchWindow",
@@ -44782,11 +47803,12 @@
               "string"
             ]
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "site": {
             "type": [
@@ -44855,6 +47877,9 @@
           "operatingSystemName": {
             "type": "string"
           },
+          "teamName": {
+            "type": "string"
+          },
           "siteName": {
             "type": "string"
           },
@@ -44891,17 +47916,40 @@
           }
         ]
       },
+      "OnCallNote": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string",
+        "x-tarol-rules": [
+          {
+            "rule": "Length",
+            "code": "Length",
+            "min": 1,
+            "max": 2000
+          }
+        ]
+      },
       "OpenSite": {
         "required": [
+          "team",
           "provider",
           "name",
           "kind",
           "location",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "provider": {
             "oneOf": [
               {
@@ -44928,16 +47976,6 @@
               }
             ]
           },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
-          },
           "description": {
             "oneOf": [
               {
@@ -44950,8 +47988,127 @@
           }
         }
       },
-      "Owner": {
-        "maxLength": 100,
+      "PeopleRow": {
+        "required": [
+          "id",
+          "name",
+          "mail",
+          "phone",
+          "identityProvider",
+          "login",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "identityProvider": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "login": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/PersonState"
+          },
+          "identityProviderName": {
+            "type": "string"
+          }
+        }
+      },
+      "PersonDetails": {
+        "required": [
+          "id",
+          "name",
+          "mail",
+          "phone",
+          "identityProvider",
+          "login",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "$ref": "#/components/schemas/PersonName"
+          },
+          "mail": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MailAddress"
+              }
+            ]
+          },
+          "phone": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PhoneNumber"
+              }
+            ]
+          },
+          "identityProvider": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfIdentityProvider"
+              }
+            ]
+          },
+          "login": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LoginName"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/PersonState"
+          }
+        }
+      },
+      "PersonLeaves": {
+        "type": "object"
+      },
+      "PersonName": {
+        "maxLength": 200,
         "minLength": 1,
         "type": "string",
         "x-tarol-rules": [
@@ -44959,7 +48116,33 @@
             "rule": "Length",
             "code": "Length",
             "min": 1,
-            "max": 100
+            "max": 200
+          }
+        ]
+      },
+      "PersonState": {
+        "enum": [
+          "Active",
+          "Left"
+        ],
+        "type": "string"
+      },
+      "PhoneNumber": {
+        "maxLength": 40,
+        "minLength": 3,
+        "pattern": "^[\u002B0-9][0-9 ()/-]*$",
+        "type": "string",
+        "x-tarol-rules": [
+          {
+            "rule": "Length",
+            "code": "Length",
+            "min": 3,
+            "max": 40
+          },
+          {
+            "rule": "Pattern",
+            "code": "Pattern",
+            "pattern": "^[\u002B0-9][0-9 ()/-]*$"
           }
         ]
       },
@@ -44987,8 +48170,8 @@
       },
       "PlanSystem": {
         "required": [
+          "team",
           "name",
-          "owner",
           "description",
           "confidentiality",
           "integrity",
@@ -44997,18 +48180,18 @@
         ],
         "type": "object",
         "properties": {
-          "name": {
-            "$ref": "#/components/schemas/SystemName"
-          },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/SystemName"
           },
           "description": {
             "oneOf": [
@@ -45137,7 +48320,7 @@
           "id",
           "name",
           "description",
-          "owner",
+          "team",
           "state"
         ],
         "type": "object",
@@ -45159,13 +48342,13 @@
               }
             ]
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -45191,7 +48374,7 @@
         "required": [
           "id",
           "name",
-          "owner",
+          "team",
           "description",
           "state"
         ],
@@ -45204,11 +48387,12 @@
           "name": {
             "type": "string"
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "description": {
             "type": [
@@ -45218,6 +48402,9 @@
           },
           "state": {
             "$ref": "#/components/schemas/ComplianceRegimeState"
+          },
+          "teamName": {
+            "type": "string"
           },
           "systems": {
             "type": "array",
@@ -45229,16 +48416,26 @@
       },
       "RegisterCertificate": {
         "required": [
+          "team",
           "subject",
           "kind",
           "issuer",
           "serial",
           "expires",
-          "renewal",
-          "owner"
+          "renewal"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "subject": {
             "$ref": "#/components/schemas/CertificateSubject"
           },
@@ -45271,16 +48468,6 @@
           },
           "renewal": {
             "$ref": "#/components/schemas/Renewal"
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
           }
         }
       },
@@ -45288,12 +48475,12 @@
         "required": [
           "vendor",
           "firmware",
+          "team",
           "name",
           "kind",
           "model",
           "firmwareVersion",
           "quantity",
-          "owner",
           "description"
         ],
         "type": "object",
@@ -45315,6 +48502,16 @@
               },
               {
                 "$ref": "#/components/schemas/IdOfFramework"
+              }
+            ]
+          },
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -45346,16 +48543,6 @@
           },
           "quantity": {
             "$ref": "#/components/schemas/DeviceQuantity"
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
           },
           "description": {
             "oneOf": [
@@ -45397,15 +48584,25 @@
       },
       "RegisterHost": {
         "required": [
+          "team",
           "operatingSystem",
           "name",
           "kind",
           "osVersion",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "operatingSystem": {
             "oneOf": [
               {
@@ -45432,16 +48629,6 @@
               }
             ]
           },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
-          },
           "description": {
             "oneOf": [
               {
@@ -45456,6 +48643,7 @@
       },
       "RegisterIdentityProvider": {
         "required": [
+          "team",
           "site",
           "name",
           "kind",
@@ -45465,11 +48653,20 @@
           "mfa",
           "syncedFrom",
           "trusts",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "site": {
             "oneOf": [
               {
@@ -45524,16 +48721,6 @@
               "$ref": "#/components/schemas/IdOfIdentityProvider"
             }
           },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
-          },
           "description": {
             "oneOf": [
               {
@@ -45548,17 +48735,27 @@
       },
       "RegisterNetworkDevice": {
         "required": [
+          "team",
           "vendor",
           "operatingSystem",
           "name",
           "kind",
           "product",
           "osVersion",
-          "owner",
           "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "vendor": {
             "oneOf": [
               {
@@ -45605,16 +48802,6 @@
               }
             ]
           },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
-          },
           "description": {
             "oneOf": [
               {
@@ -45629,12 +48816,22 @@
       },
       "RegisterRegime": {
         "required": [
+          "team",
           "name",
-          "description",
-          "owner"
+          "description"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "name": {
             "$ref": "#/components/schemas/RegimeName"
           },
@@ -45647,30 +48844,30 @@
                 "$ref": "#/components/schemas/Description"
               }
             ]
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
           }
         }
       },
       "RegisterVendor": {
         "required": [
+          "team",
           "name",
           "roles",
-          "owner",
           "contact",
           "support",
           "website"
         ],
         "type": "object",
         "properties": {
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
           "name": {
             "$ref": "#/components/schemas/VendorName"
           },
@@ -45679,16 +48876,6 @@
             "items": {
               "$ref": "#/components/schemas/VendorRole"
             }
-          },
-          "owner": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Owner"
-              }
-            ]
           },
           "contact": {
             "oneOf": [
@@ -45941,6 +49128,17 @@
           }
         }
       },
+      "RenameTeam": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/TeamName"
+          }
+        }
+      },
       "RenameVendor": {
         "required": [
           "name"
@@ -46142,7 +49340,7 @@
           "vlan",
           "cidrs",
           "site",
-          "owner",
+          "team",
           "description",
           "state"
         ],
@@ -46184,13 +49382,13 @@
               }
             ]
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -46237,7 +49435,7 @@
           "vlan",
           "cidrs",
           "site",
-          "owner",
+          "team",
           "state"
         ],
         "type": "object",
@@ -46272,16 +49470,20 @@
             ],
             "format": "uuid"
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "state": {
             "$ref": "#/components/schemas/SegmentState"
           },
           "siteName": {
+            "type": "string"
+          },
+          "teamName": {
             "type": "string"
           },
           "hosts": {
@@ -46667,6 +49869,20 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/IdOfVendor"
+            }
+          }
+        }
+      },
+      "SetTeamMembers": {
+        "required": [
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfPerson"
             }
           }
         }
@@ -47129,7 +50345,7 @@
           "kind",
           "location",
           "provider",
-          "owner",
+          "team",
           "description",
           "state"
         ],
@@ -47165,13 +50381,13 @@
               }
             ]
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -47238,7 +50454,7 @@
           "kind",
           "location",
           "provider",
-          "owner",
+          "team",
           "state"
         ],
         "type": "object",
@@ -47266,16 +50482,20 @@
             ],
             "format": "uuid"
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "state": {
             "$ref": "#/components/schemas/SiteState"
           },
           "providerName": {
+            "type": "string"
+          },
+          "teamName": {
             "type": "string"
           },
           "hosts": {
@@ -47313,7 +50533,7 @@
         "required": [
           "id",
           "name",
-          "owner",
+          "team",
           "description",
           "confidentiality",
           "integrity",
@@ -47339,13 +50559,13 @@
           "name": {
             "$ref": "#/components/schemas/SystemName"
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -47467,7 +50687,7 @@
         "required": [
           "id",
           "name",
-          "owner",
+          "team",
           "environment",
           "dataClassification",
           "dataCategories",
@@ -47481,8 +50701,10 @@
           "supportBy",
           "state",
           "regimesSystemsWhere",
+          "teamsSystemsWhere",
           "vendorsMakesSystemsWhere",
-          "vendorsSupportsWhere"
+          "vendorsSupportsWhere",
+          "disbandTeamOwnsNoSystemsWhere"
         ],
         "type": "object",
         "properties": {
@@ -47493,11 +50715,12 @@
           "name": {
             "type": "string"
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "environment": {
             "$ref": "#/components/schemas/EnvironmentKind"
@@ -47574,11 +50797,20 @@
           "regimesSystemsWhere": {
             "type": "boolean"
           },
+          "teamsSystemsWhere": {
+            "type": "boolean"
+          },
           "vendorsMakesSystemsWhere": {
             "type": "boolean"
           },
           "vendorsSupportsWhere": {
             "type": "boolean"
+          },
+          "disbandTeamOwnsNoSystemsWhere": {
+            "type": "boolean"
+          },
+          "teamName": {
+            "type": "string"
           },
           "vendorName": {
             "type": "string"
@@ -47682,6 +50914,186 @@
         },
         "description": "RFC 9457 problem details: code for an error, errors for invalid input"
       },
+      "TeamDetails": {
+        "required": [
+          "id",
+          "name",
+          "description",
+          "mail",
+          "chat",
+          "phone",
+          "onCall",
+          "onCallSchedule",
+          "members",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "$ref": "#/components/schemas/TeamName"
+          },
+          "description": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Description"
+              }
+            ]
+          },
+          "mail": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MailAddress"
+              }
+            ]
+          },
+          "chat": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChatChannel"
+              }
+            ]
+          },
+          "phone": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PhoneNumber"
+              }
+            ]
+          },
+          "onCall": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OnCallNote"
+              }
+            ]
+          },
+          "onCallSchedule": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Url"
+              }
+            ]
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfPerson"
+            }
+          },
+          "state": {
+            "$ref": "#/components/schemas/TeamState"
+          }
+        }
+      },
+      "TeamName": {
+        "maxLength": 100,
+        "minLength": 1,
+        "type": "string",
+        "x-tarol-rules": [
+          {
+            "rule": "Length",
+            "code": "Length",
+            "min": 1,
+            "max": 100
+          }
+        ]
+      },
+      "TeamState": {
+        "enum": [
+          "Active",
+          "Disbanded"
+        ],
+        "type": "string"
+      },
+      "TeamsRow": {
+        "required": [
+          "id",
+          "name",
+          "mail",
+          "chat",
+          "phone",
+          "onCall",
+          "onCallSchedule",
+          "members",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "chat": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "onCall": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "onCallSchedule": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "state": {
+            "$ref": "#/components/schemas/TeamState"
+          },
+          "systems": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "TimeZoneName": {
         "maxLength": 64,
         "minLength": 1,
@@ -47775,7 +51187,7 @@
           "id",
           "name",
           "roles",
-          "owner",
+          "team",
           "contact",
           "support",
           "website",
@@ -47802,13 +51214,13 @@
               "$ref": "#/components/schemas/VendorRole"
             }
           },
-          "owner": {
+          "team": {
             "oneOf": [
               {
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Owner"
+                "$ref": "#/components/schemas/IdOfTeam"
               }
             ]
           },
@@ -47930,7 +51342,7 @@
           "id",
           "name",
           "roles",
-          "owner",
+          "team",
           "contractEnds",
           "notice",
           "dpa",
@@ -47952,11 +51364,12 @@
               "$ref": "#/components/schemas/VendorRole"
             }
           },
-          "owner": {
+          "team": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "uuid"
           },
           "contractEnds": {
             "type": [
@@ -47982,6 +51395,9 @@
           },
           "state": {
             "$ref": "#/components/schemas/VendorState"
+          },
+          "teamName": {
+            "type": "string"
           },
           "makesSystems": {
             "type": "array",

@@ -19,6 +19,7 @@
     import { accountRows, certificateRows } from './parties';
     import { noSignIn, systemSignIns } from './identity';
     import { fieldEnums } from './tarol/messages';
+    import ImpactLink from './impact/ImpactLink.svelte';
     import { isolationQuery } from './url-state';
     import type { Direction } from './map/landscape-graph';
 
@@ -133,9 +134,15 @@
         {#snippet meta(d: SystemDetails)}
             <span class="state state-{d.state}">{t(`state.SoftwareSystem.${d.state}`)}</span>
             <span class="sep environment">{t('col.environment')}: {t(`enum.EnvironmentKind.${d.environment}`)}</span>
-            {#if d.owner}<span class="sep">{t('detail.owner')}: {d.owner}</span>{/if}
+            {#if d.team}<span class="sep">
+                    {t('detail.owner')}:
+                    <a href="#/teams/{d.team}">
+                        {snapshot.teams.find((x) => x.id === d.team)?.name ?? row?.teamName ?? ''}
+                    </a>
+                </span>{/if}
         {/snippet}
         {#snippet actions()}
+            <ImpactLink starts={[{ kind: 'system', id }]} />
             <!-- the model's changes of a system (SystemsScreen), each with its form -->
             <ScreenActions read="systemDetails" {id} view={details} />
         {/snippet}

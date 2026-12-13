@@ -905,7 +905,7 @@ test RetiredSystemKeepsEnvironment {
 
 /// A system's data is described with its classification, categories and regimes, and described again as nothing (D-35, D-36).
 test SystemHoldsData {
-  given RegisterRegime { name <- "GDPR" owner <- "Data Protection Officer" } by erik -> gdpr
+  given RegisterRegime { name <- "GDPR" } by erik -> gdpr
   given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> crm
   when DescribeSystemData { dataClassification <- Confidential dataCategories <- [PersonalData] regimes <- [gdpr] } on crm by erik
   then emits DataDescribed { dataClassification <- Confidential }
@@ -933,7 +933,7 @@ test RegimeNameIsUnique {
 test RetiredRegimeIsFrozen {
   given RegisterRegime { name <- "NIS2" } by erik -> nis2
   given RetireRegime on nis2 by erik
-  when ChangeRegime { owner <- "CISO" } on nis2 by erik
+  when ChangeRegime { description <- "NIS2 essential entity" } on nis2 by erik
   then error ComplianceRegime.RegimeRetired
   when RenameRegime { name <- "NIS-2" } on nis2 by erik
   then error ComplianceRegime.RegimeRetired
@@ -1074,6 +1074,55 @@ test ConnectionsEndOnFirewalls {
   given AddClientNetwork { name <- "Admins" trust <- Internal pool <- [] site <- fra segment <- dmz mfa <- true reachesSegments <- [] reachesSystems <- [] } by erik -> admins
   when SetClientNetworkGatewayDevice { gatewayDevice <- fwf } on admins by erik
   then emits GatewayDeviceSet
+}
+
+/// A team is formed with its members, who are people of their own (D-42).
+test TeamFormedWithMembers {
+  given AddPerson { name <- "Anna Berg" mail <- "anna.berg@example.com" } by erik -> anna
+  given AddPerson { name <- "Jonas Weber" } by erik -> jonas
+  when FormTeam { name <- "Platform" mail <- "platform@example.com" chat <- "#team-platform" members <- [anna, jonas] } by erik
+  then emits Team.Formed { name <- "Platform" }
+}
+
+/// A team's name is unique until it is disbanded; a disbanded team is frozen (D-42, D-13).
+test TeamNameIsUniqueUntilDisbanded {
+  given FormTeam { name <- "Network" members <- [] } by erik -> old
+  when FormTeam { name <- "NETWORK" members <- [] } by erik
+  then error Team.NameTaken
+  given DisbandTeam on old by erik
+  when SetTeamMembers { members <- [] } on old by erik
+  then error TeamDisbanded
+  when FormTeam { name <- "Network" members <- [] } by erik
+  then ok
+}
+
+/// A team isn't disbanded while it owns a system that isn't retired: refused, not reported (D-43, D-22).
+test TeamKeptWhileItOwnsSystems {
+  given FormTeam { name <- "Payments" members <- [] } by erik -> payments
+  given PlanSystem { name <- "Webshop" team <- payments confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> shop
+  when DisbandTeam on payments by erik
+  then error OwnsSystems
+  given ChangeSystemOwner { } on shop by erik
+  when DisbandTeam on payments by erik
+  then state Disbanded of payments
+}
+
+/// Every owned item names its team (D-43): a system, a host, an account.
+test ItemsNameTheirOwnerTeam {
+  given FormTeam { name <- "Platform" members <- [] } by erik -> platform
+  given PlanSystem { name <- "Reporting" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> reporting
+  when ChangeSystemOwner { team <- platform } on reporting by erik
+  then emits OwnerChanged { team <- platform }
+  when RegisterHost { name <- "app-fra1-01" kind <- Virtual team <- platform } by erik
+  then emits Host.Registered { team <- platform }
+}
+
+/// A person who has left is frozen (D-42).
+test PersonWhoLeftIsFrozen {
+  given AddPerson { name <- "Paul Richter" } by erik -> paul
+  given PersonLeaves on paul by erik
+  when ChangePerson { name <- "Paul Richter" phone <- "+49 69 1234-533" } on paul by erik
+  then error PersonLeft
 }
 
 /// A device or device group's name is unique until it is decommissioned; a decommissioned one is frozen (D-62, D-13).

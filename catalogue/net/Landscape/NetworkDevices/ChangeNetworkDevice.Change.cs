@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>Its maker, product, operating system, owner and description; a firewall stays a firewall (another kind is another device).</summary>
 [Endpoint("POST /api/network-devices/{networkDevice}/change-network-device")]
-public sealed partial record ChangeNetworkDevice(Id<NetworkDevice> NetworkDevice, [Read] Option<Id<Vendor>> Vendor, [Read] Option<Id<Framework>> OperatingSystem, Option<ProductName> Product, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : IChange<NetworkDevice>, IValidatable
+public sealed partial record ChangeNetworkDevice(Id<NetworkDevice> NetworkDevice, [Read] Option<Id<Team>> Team, [Read] Option<Id<Vendor>> Vendor, [Read] Option<Id<Framework>> OperatingSystem, Option<ProductName> Product, Option<MajorVersion> OsVersion, Option<Description> Description) : IChange<NetworkDevice>, IValidatable
 {
-    public Result Execute(NetworkDevice networkDevice, ChangeContext context) => networkDevice.ChangeNetworkDevice(Vendor, Product, OperatingSystem, OsVersion, Owner, Description);
+    public Result Execute(NetworkDevice networkDevice, ChangeContext context) => networkDevice.ChangeNetworkDevice(Vendor, Product, OperatingSystem, OsVersion, Team, Description);
 }

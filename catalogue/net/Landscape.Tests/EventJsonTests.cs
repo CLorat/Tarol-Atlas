@@ -18,12 +18,12 @@ public sealed class EventJsonTests
     [Fact]
     public void A_value_object_is_stored_as_its_value_and_read_back()
     {
-        var changed = new SoftwareSystem.OwnerChanged(Owner.Create("Team Shop").GetValueOrThrow());
+        var changed = new SoftwareSystem.Renamed(SystemName.Create("Shop").GetValueOrThrow());
 
         var json = JsonSerializer.Serialize(changed, Options);
 
-        Assert.Equal("""{"owner":"Team Shop"}""", json);
-        Assert.Equal(changed, JsonSerializer.Deserialize<SoftwareSystem.OwnerChanged>(json, Options));
+        Assert.Equal("""{"name":"Shop"}""", json);
+        Assert.Equal(changed, JsonSerializer.Deserialize<SoftwareSystem.Renamed>(json, Options));
     }
 
     [Fact]
@@ -57,45 +57,48 @@ public sealed class EventJsonTests
     }
 
     [Fact]
-    public void An_account_stored_with_a_directory_name_reads_back_with_no_identity_provider()
+    public void An_account_stored_with_an_owner_text_reads_back_with_no_team()
     {
-        // stored before D-33: the directory was text; version 2 names an identity provider, which a text can't be
-        var payload = System.Text.Json.Nodes.JsonNode.Parse("""{"name":"svc-shop-api","kind":"Service","system":null,"directory":"Active Directory corp","owner":null,"description":null}""")!.AsObject();
+        // stored before D-43 as version 2: the owner was text; version 3 names a team, which a text can't be
+        var payload = System.Text.Json.Nodes.JsonNode.Parse("""{"name":"svc-shop-api","kind":"Service","system":null,"identityProvider":null,"owner":"E-Commerce","description":null}""")!.AsObject();
+        var upcaster = new AccountCreatedV2ToV3();
 
-        new AccountCreatedV1ToV2().Upcast(payload);
+        upcaster.Upcast(payload);
         var created = payload.Deserialize<Account.Created>(Options);
 
+        Assert.Equal(2, upcaster.From.Version);
         Assert.NotNull(created);
         Assert.Equal("svc-shop-api", created.Name.Value);
-        Assert.True(created.IdentityProvider.IsNone);
+        Assert.True(created.Team.IsNone);
     }
 
     [Fact]
-    public void A_client_network_stored_before_its_identity_provider_reads_back_with_none()
+    public void A_client_network_stored_with_an_owner_text_reads_back_with_no_team()
     {
-        var payload = System.Text.Json.Nodes.JsonNode.Parse("""{"trust":"Internal","pool":[],"mfa":true,"provider":null,"clients":null,"owner":null,"description":null}""")!.AsObject();
+        var payload = System.Text.Json.Nodes.JsonNode.Parse("""{"trust":"Internal","pool":[],"mfa":true,"identityProvider":null,"provider":null,"clients":null,"owner":"Sales IT","description":null}""")!.AsObject();
 
-        new ClientNetworkChangedV1ToV2().Upcast(payload);
+        new ClientNetworkChangedV2ToV3().Upcast(payload);
         var changed = payload.Deserialize<ClientNetwork.Changed>(Options);
 
         Assert.NotNull(changed);
         Assert.True(changed.Mfa);
-        Assert.True(changed.IdentityProvider.IsNone);
+        Assert.True(changed.Team.IsNone);
     }
 
     [Fact]
-    public void A_system_planned_before_its_environment_reads_back_as_production()
+    public void A_system_planned_with_an_owner_text_reads_back_with_no_team_and_its_environment()
     {
-        // stored before D-34 as version 1 of Planned: no environment; the upcast makes it production
-        var stored = System.Text.Json.Nodes.JsonNode.Parse("""{"name":"CRM","owner":null,"description":null,"confidentiality":"High","integrity":"High","availability":"Normal"}""")!.AsObject();
-        var upcaster = new SoftwareSystemPlannedV1ToV2();
+        // stored before D-43 as version 2 of Planned: an owner text and the environment (D-34)
+        var stored = System.Text.Json.Nodes.JsonNode.Parse("""{"name":"CRM","owner":"Sales IT","description":null,"confidentiality":"High","integrity":"High","availability":"Normal","environment":"QaTest"}""")!.AsObject();
+        var upcaster = new SoftwareSystemPlannedV2ToV3();
 
         upcaster.Upcast(stored);
         var planned = stored.Deserialize<SoftwareSystem.Planned>(Options);
 
-        Assert.Equal(1, upcaster.From.Version);
+        Assert.Equal(2, upcaster.From.Version);
         Assert.NotNull(planned);
-        Assert.Equal(EnvironmentKind.Production, planned.Environment);
+        Assert.True(planned.Team.IsNone);
+        Assert.Equal(EnvironmentKind.QaTest, planned.Environment);
     }
 
     [Fact]

@@ -3,7 +3,7 @@ namespace Landscape;
 
 public partial class Device
 {
-    public sealed record Registered(DeviceItemName Name, DeviceType Kind, Option<Id<Vendor>> Vendor, Option<DeviceModel> Model, Option<Id<Framework>> Firmware, Option<MajorVersion> FirmwareVersion, DeviceQuantity Quantity, Option<Owner> Owner, Option<Description> Description) : Event;
+    public sealed record Registered(DeviceItemName Name, DeviceType Kind, Option<Id<Vendor>> Vendor, Option<DeviceModel> Model, Option<Id<Framework>> Firmware, Option<MajorVersion> FirmwareVersion, DeviceQuantity Quantity, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Registered e)
     {
         Name = e.Name;
@@ -13,7 +13,7 @@ public partial class Device
         Firmware = e.Firmware;
         FirmwareVersion = e.FirmwareVersion;
         Quantity = e.Quantity;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         State = DeviceState.Active;
     }
@@ -21,14 +21,14 @@ public partial class Device
     public sealed record Renamed(DeviceItemName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(Option<Id<Vendor>> Vendor, Option<DeviceModel> Model, Option<Id<Framework>> Firmware, Option<MajorVersion> FirmwareVersion, Option<Owner> Owner, Option<Description> Description) : Event;
+    public sealed record Changed(Option<Id<Vendor>> Vendor, Option<DeviceModel> Model, Option<Id<Framework>> Firmware, Option<MajorVersion> FirmwareVersion, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Vendor = e.Vendor;
         Model = e.Model;
         Firmware = e.Firmware;
         FirmwareVersion = e.FirmwareVersion;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
     }
 

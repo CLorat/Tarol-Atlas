@@ -56,6 +56,9 @@ export interface AccountRow {
     readonly kind: AccountKind;
     readonly system: string;
     readonly systemId: string | null;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
+    readonly owner: string;
+    readonly ownerId: string | null;
     /** The identity provider it is in (D-33): its name, empty when none is recorded, and its id. */
     readonly identityProvider: string;
     readonly identityProviderId: string | null;
@@ -80,7 +83,9 @@ export interface CertificateRow {
     /** Days until it expires on `today`, negative once expired. */
     readonly daysLeft: number;
     readonly renewal: Renewal;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: CertificateState;
     /** The components it is installed on, as `System/component`, sorted. */
     readonly installedOn: readonly string[];
@@ -93,7 +98,9 @@ export interface VendorRow {
     readonly id: string;
     readonly name: string;
     readonly roles: readonly VendorRole[];
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly contractEnds: string | null;
     readonly notice: string | null;
     /** The last day to give notice. */
@@ -132,6 +139,8 @@ export function accountRows(s: Snapshot): AccountRow[] {
         systemId: a.system,
         identityProvider: a.identityProvider ? (providers.get(a.identityProvider) ?? a.identityProviderName ?? '') : '',
         identityProviderId: a.identityProvider,
+        owner: a.teamName ?? '',
+        ownerId: a.team,
         credential: a.credential,
         certificate: a.certificate ? (certificates.get(a.certificate) ?? a.certificate) : '',
         rotationDays: a.rotationDays,
@@ -154,7 +163,8 @@ export function certificateRows(s: Snapshot, today: string): CertificateRow[] {
             expires: c.expires,
             daysLeft: daysBetween(today, c.expires),
             renewal: c.renewal,
-            owner: c.owner ?? '',
+            owner: c.teamName ?? '',
+            ownerId: c.team,
             state: c.state,
             installedOn: sorted(on.map(label)),
             systems: sorted(on.map((id) => systems.get(components.get(id)?.system ?? '') ?? '')),
@@ -169,7 +179,8 @@ export function vendorRows(s: Snapshot): VendorRow[] {
         id: v.id,
         name: v.name,
         roles: v.roles,
-        owner: v.owner ?? '',
+        owner: v.teamName ?? '',
+        ownerId: v.team,
         contractEnds: v.contractEnds,
         notice: v.notice,
         noticeBy: v.contractEnds && v.notice ? noticeBy(v.contractEnds, v.notice) : null,

@@ -6,7 +6,7 @@ namespace Landscape;
 /// checked), with what it may reach.
 /// </summary>
 [Endpoint("POST /api/client-networks")]
-public sealed partial record AddClientNetwork([Read] Option<Id<IdentityProvider>> IdentityProvider, [Read] Id<Site> Site, [Read] Id<Segment> Segment, [Read] Option<Id<Vendor>> Provider, ClientNetworkName Name, TrustLevel Trust, IReadOnlyList<Cidr> Pool, bool Mfa, IReadOnlyList<Id<Segment>> ReachesSegments, IReadOnlyList<Id<SoftwareSystem>> ReachesSystems, Option<ClientCount> Clients, Option<Owner> Owner, Option<Description> Description) : ICreation<ClientNetwork>, IValidatable
+public sealed partial record AddClientNetwork([Read] Option<Id<Team>> Team, [Read] Option<Id<IdentityProvider>> IdentityProvider, [Read] Id<Site> Site, [Read] Id<Segment> Segment, [Read] Option<Id<Vendor>> Provider, ClientNetworkName Name, TrustLevel Trust, IReadOnlyList<Cidr> Pool, bool Mfa, IReadOnlyList<Id<Segment>> ReachesSegments, IReadOnlyList<Id<SoftwareSystem>> ReachesSystems, Option<ClientCount> Clients, Option<Description> Description) : ICreation<ClientNetwork>, IValidatable
 {
-    public Result<ClientNetwork> Execute(ChangeContext context) => ClientNetwork.AddClientNetwork(Name, Trust, Pool, Site, Segment, Mfa, IdentityProvider, ReachesSegments, ReachesSystems, Provider, Clients, Owner, Description, context.Read<Site>(), context.Read<Segment>(), context.Now);
+    public Result<ClientNetwork> Execute(ChangeContext context) => ClientNetwork.AddClientNetwork(Name, Trust, Pool, Site, Segment, Mfa, IdentityProvider, ReachesSegments, ReachesSystems, Provider, Clients, Team, Description, context.Read<Site>(), context.Read<Segment>(), context.Now);
 }
