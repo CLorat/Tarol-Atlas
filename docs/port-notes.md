@@ -212,3 +212,11 @@ The prototype has no layer between a system and its elements.
 | an element of kind `printer`, `scanner` or `device` (`devices/<id>.atlas`), a group written into its name ("Label printers (Zebra ×12)"); client device profiles with a `count` | a device (catalogue D-62): kind (PLC, HMI, sensor or logger, drive, camera, badge reader, printer, IoT, other), a quantity (1 or a group), firmware as a framework major, system, site with floor or room, segment, patch window, owner team | the owner's "devices: a hybrid of components and hosts"; OT and IoT grouped, printers one by one |
 | a connection between any two elements | a link starts or ends at a component or a device; an interface is offered by either (catalogue D-63) | the language has no reference to one of two aggregates: the ends' ids beside typed references (upstream Tarol-Language 16) |
 | client device profiles (laptops, desktops, phones) with controls and baselines (`access.atlas`) | not ported: a device here is a talking machine, not a user's client | not asked for |
+
+## The catalogue's spreadsheet import (ADR-006 E-17, 2026-12-13)
+
+The prototype reads its landscape from YAML files and has no import.
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| none: items are written in YAML | a CSV file of one kind (people, teams, systems, components, hosts) is mapped, matched by name and previewed line by line (catalogue D-70, D-72) | the owner's "spreadsheet import early" (ADR-006 P-7): real landscapes start in Excel |
