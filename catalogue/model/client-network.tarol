@@ -21,6 +21,8 @@ aggregate ClientNetwork {
   mfa: Bool
   /// The identity provider the clients sign in with, and so the one that asks for their second factor (D-33).
   identityProvider: IdentityProvider?
+  /// The firewall (or VPN gateway) its clients arrive at (D-38); none where not known.
+  gatewayDevice: NetworkDevice?
   /// The segments and systems the clients may reach.
   reachesSegments: List<Segment>
   reachesSystems: List<SoftwareSystem>
@@ -73,6 +75,7 @@ aggregate ClientNetwork {
   event GatewayMoved { site: Site  segment: Segment }
   event ReachSet { reachesSegments: List<Segment>  reachesSystems: List<SoftwareSystem> }
   event Retired { -> Retired }
+  event GatewayDeviceSet en "Gateway device set" de "Gateway-Gerät festgelegt" { gatewayDevice: NetworkDevice? }
 
   frozen in Retired raises ClientNetworkRetired
   error NameTaken conflict en "Another client network has this name." de "Ein anderes Client-Netz hat diesen Namen."
@@ -145,6 +148,15 @@ command SetClientNetworkReach on ClientNetwork {
   emits ReachSet from input
 }
 
+/// The firewall or VPN gateway its clients arrive at (D-38); none: not known. It must exist; that it is active is not
+/// checked (a guard can't read an optional reference, Tarol-Language 1).
+command SetClientNetworkGatewayDevice on ClientNetwork {
+  label en "Set gateway device" de "Gateway-Gerät festlegen"
+  gatewayDevice: NetworkDevice?
+  reads NetworkDevice at input.gatewayDevice
+  emits GatewayDeviceSet from input
+}
+
 /// The VPN profile is gone; the client network is history.
 command RetireClientNetwork on ClientNetwork {
   transitions Active -> Retired
@@ -157,8 +169,9 @@ view ClientNetworkDetails of ClientNetwork {
 }
 
 /// Every client network, with its gateway's names and what it may reach.
-list ClientNetworks of ClientNetwork version 2 {
+/// Version 3: the device its clients arrive at and its name (D-38).
+list ClientNetworks of ClientNetwork version 3 {
   columns name sort default, trust, pool, site, site.name, segment, segment.name, mfa, identityProvider, identityProvider.name, reachesSegments, reachesSystems,
-    provider, provider.name, clients, owner, state
-  filter trust, site, segment, mfa, identityProvider, reachesSegments, reachesSystems, state
+    provider, provider.name, clients, owner, gatewayDevice, gatewayDevice.name, state
+  filter trust, site, segment, mfa, identityProvider, reachesSegments, reachesSystems, gatewayDevice, state
 }

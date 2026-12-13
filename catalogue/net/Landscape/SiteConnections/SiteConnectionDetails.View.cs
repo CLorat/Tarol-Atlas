@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("GET /api/site-connections/{siteConnection}")]
-public sealed record SiteConnectionDetails(Guid Id, SiteConnectionName Name, SiteConnectionKind Kind, Id<Site> Site, Id<Site> Peer, Option<Id<Vendor>> Provider, Option<Bandwidth> Bandwidth, bool Redundant, Option<ContractId> ContractId, Option<DateOnly> ContractEnds, Option<Description> Description, SiteConnectionState State) : IView<SiteConnection, SiteConnectionDetails>
+public sealed record SiteConnectionDetails(Guid Id, SiteConnectionName Name, SiteConnectionKind Kind, Id<Site> Site, Id<Site> Peer, Option<Id<Vendor>> Provider, Option<Bandwidth> Bandwidth, bool Redundant, Option<ContractId> ContractId, Option<DateOnly> ContractEnds, Option<Description> Description, Option<Id<NetworkDevice>> SiteDevice, Option<Id<NetworkDevice>> PeerDevice, SiteConnectionState State) : IView<SiteConnection, SiteConnectionDetails>
 {
-    public static SiteConnectionDetails From(SiteConnection siteConnection) => new(siteConnection.Id.Value, siteConnection.Name, siteConnection.Kind, siteConnection.Site, siteConnection.Peer, siteConnection.Provider, siteConnection.Bandwidth, siteConnection.Redundant, siteConnection.ContractId, siteConnection.ContractEnds, siteConnection.Description, siteConnection.State);
+    public static SiteConnectionDetails From(SiteConnection siteConnection) => new(siteConnection.Id.Value, siteConnection.Name, siteConnection.Kind, siteConnection.Site, siteConnection.Peer, siteConnection.Provider, siteConnection.Bandwidth, siteConnection.Redundant, siteConnection.ContractId, siteConnection.ContractEnds, siteConnection.Description, siteConnection.SiteDevice, siteConnection.PeerDevice, siteConnection.State);
 }

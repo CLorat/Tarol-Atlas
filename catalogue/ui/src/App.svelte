@@ -172,6 +172,14 @@
 {#snippet hosts()}{@render list(hostList, 'hosts')}{/snippet}
 {#snippet sites()}{@render list(siteList, 'sites')}{/snippet}
 {#snippet siteConnections()}{@render list(siteConnectionList, 'siteConnections')}{/snippet}
+{#snippet deviceList(s: Snapshot)}<LandscapeList
+        definition={lists.networkDevices}
+        snapshot={s}
+        file="network-devices"
+    />{/snippet}
+{#snippet haGroupList(s: Snapshot)}<LandscapeList definition={lists.haGroups} snapshot={s} file="ha-groups" />{/snippet}
+{#snippet networkDevices()}{@render list(deviceList, 'networkDevices')}{/snippet}
+{#snippet haGroups()}{@render list(haGroupList, 'haGroups')}{/snippet}
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
 {#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
@@ -318,6 +326,7 @@
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
+{#snippet networkDevicesIcon()}<NavIcon name="NetworkDevicesScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
 {#snippet identityProvidersIcon()}<NavIcon name="IdentityProvidersScreen" />{/snippet}
 {#snippet signInsIcon()}<NavIcon name="SignInsScreen" />{/snippet}
@@ -360,6 +369,8 @@
         identityProviders,
         signIns,
         maintenanceWindows: patchWindows,
+        networkDevices,
+        haGroups,
     }}
     inputs={{
         interface: interfacePicker,
@@ -367,6 +378,7 @@
         site: sitePicker,
         peer: sitePicker,
         segment: segmentPicker,
+        managementSegment: segmentPicker,
         patchWindow: patchWindowPicker,
     }}
     navGroups={{
@@ -387,6 +399,7 @@
         SitesScreen: sitesIcon,
         SiteConnectionsScreen: siteConnectionsIcon,
         SegmentsScreen: segmentsIcon,
+        NetworkDevicesScreen: networkDevicesIcon,
         ClientNetworksScreen: clientNetworksIcon,
         IdentityProvidersScreen: identityProvidersIcon,
         SignInsScreen: signInsIcon,

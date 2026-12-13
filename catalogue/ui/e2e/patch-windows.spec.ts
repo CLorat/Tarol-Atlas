@@ -14,7 +14,8 @@ const coming = /\d{4}-\d{2}-\d{2} \d{2}:\d{2}–/;
 
 test('patch windows: schedule, next window, hosts and what goes down', async ({ page }) => {
     await page.goto('/#/patch-windows');
-    await expect(rows(page)).toHaveCount(3);
+    // and the two firewall windows (D-38)
+    await expect(rows(page)).toHaveCount(5);
     const weekly = row(page, 'Tuesday night');
     await expect(weekly).toContainText('Every Tuesday, 22:00, 4 h');
     await expect(weekly).toContainText(coming);
