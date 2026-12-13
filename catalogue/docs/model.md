@@ -7,7 +7,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name (unique), owner team? (D-43), description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), DR site?, standby?, redundancy? (D-48), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name (unique), owner team? (D-43), description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), DR site?, standby?, redundancy? (D-48), operations (monitoring tool and link, central logging, SIEM, alert team, support hours, who patches the OS, middleware and application; D-49), typed links (D-47) | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, SetContinuity, SetOperations, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
@@ -890,6 +890,26 @@ RPO, the DR rule and the 12 months each failed them once when reversed **[verifi
 site of the Webshop (warm, active/active), the ERP (cold) and the Integration Platform (warm), and six backups with gaps: the
 CRM's database is never restore-tested and backed up daily for the Webshop's 15 min, the ERP database's last restore test is
 from August 2025, and the CRM (RTO 1 h) has no DR site.
+
+**D-49 How a system is operated: monitoring, logging, alerts, support hours and who patches what** (owner, 2026-12-13,
+ADR-006 §2.6 E-27, "operations"; P-11).
+* **Fields on the system, set together** by `SetSystemOperations` (event `OperationsSet`): the monitoring tool (a name such
+  as Grafana) and a link to its dashboard, whether the logs are collected centrally and whether they reach the SIEM (yes, no
+  or not recorded), the team alerts go to, the support hours (24/7, extended, business hours) and the teams that patch the
+  operating system, the middleware and the application. Every field is optional: empty is "not recorded", which a column
+  shows apart from "no". Fields on the system, not on components: the owner asked for "systems or components", and one
+  answer per system is what an on-call person needs first; a component that differs is left open.
+* **Teams are teams** (D-42): alerts and patching name a team, shown with its contact card. That the teams exist isn't
+  checked: a command reads one aggregate of a type (upstream Tarol-Language 4), and these are four.
+* **The gaps are columns** (`ui/src/lib/operations.ts`; never findings, D-22): "Live, not monitored" (a live system with no
+  monitoring tool) and "RTO under 4 h, business-hours support" (an RTO of 15 min or 1 h, supported only in business hours).
+  Systems list version 10 has the columns Monitoring (the tool, linked), Central logging, SIEM, Alerts to, Support hours and
+  Patched by,
+  with filters for both gaps, SIEM, support hours and the alert team; a system's page has an Operations section.
+Tests: `SystemHasOperations` (model), `operations.test.ts`, `e2e/operations.spec.ts`; the model test, both gap rules and the
+e2e check each failed once when changed **[verified]**. The seed records operations for six systems with gaps: the CRM (RTO
+1 h) has no monitoring and business-hours support only, Reporting no central logging, and the test, development and HR
+systems record nothing.
 
 **D-44 An owner team shows its contact card wherever it appears** (owner, 2026-12-13, ADR-006 E-2: "Whom do I call?" is
 never a search). No model change: the card reads the Teams and People lists the snapshot already has.
