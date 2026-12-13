@@ -22,7 +22,6 @@
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
-    import SystemDetail from './lib/SystemDetail.svelte';
     import MyLandscape from './lib/MyLandscape.svelte';
     import TeamCard from './lib/TeamCard.svelte';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
@@ -202,6 +201,8 @@
 {#snippet people()}{@render list(personList, 'people')}{/snippet}
 {#snippet signIns()}{@render list(signInList, 'signIns')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
+{#snippet dueList(s: Snapshot)}<LandscapeList definition={lists.due} snapshot={s} file="due" />{/snippet}
+{#snippet due()}{@render list(dueList)}{/snippet}
 {#snippet retentionList(s: Snapshot)}<LandscapeList
         definition={lists.retention}
         snapshot={s}
@@ -283,7 +284,12 @@
     </ul>
 {/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
-    {#snippet page(s: Snapshot)}<SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
+    <!-- a system's page in a chunk of its own, like the map: the main chunk stays under 500 kB -->
+    {#snippet page(s: Snapshot)}
+        {#await import('./lib/SystemDetail.svelte') then { default: SystemDetail }}
+            <SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />
+        {/await}
+    {/snippet}
     {@render ready(page)}
 {/snippet}
 <!-- a link's interface, named with its component and what it offers (the default picker shows the bare name) -->
@@ -360,7 +366,7 @@
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
     to: string,
-    icon: 'me' | 'map' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention',
+    icon: 'me' | 'map' | 'due' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention',
     label: string,
 )}
     <li>
@@ -424,6 +430,7 @@
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,
+        '/due': due,
         '/openings': openings,
         '/patch-impact': patchImpact,
         '/patch-calendar': patchCalendar,
@@ -505,6 +512,8 @@
     {#snippet nav()}
         {@render entry('/me', 'me', t('me.title'))}
         {@render entry('/map', 'map', t('app.map'))}
+        <!-- what comes due (D-51), right under the map: the owners' to-do list -->
+        {@render entry('/due', 'due', lists.due.title)}
     {/snippet}
     {#snippet actions()}
         <SearchBox

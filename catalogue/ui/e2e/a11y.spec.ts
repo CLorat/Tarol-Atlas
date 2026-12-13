@@ -186,3 +186,9 @@ test('my landscape', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'My landscape: Anna Berg', level: 1 })).toBeVisible();
     await audit(page, 'my landscape');
 });
+
+test('the Due inbox (D-51)', async ({ page }) => {
+    await page.goto('/#/due');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'due');
+});
