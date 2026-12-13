@@ -3,6 +3,7 @@
 // severity, a badge or a code. Pure functions over the snapshot, unit-tested in due.test.ts; `dueItems` and `dueFor` are
 // what a "My landscape" page uses for "Due for me".
 import type { Translate } from '@clorat/tarol-design';
+import { yearAfter } from './continuity';
 import { majorRows, type Snapshot } from './landscape';
 import { addDays, daysBetween, noticeBy } from './parties';
 import { nextOccurrence } from './windows';
@@ -10,10 +11,10 @@ import { nextOccurrence } from './windows';
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 const sorted = (values: Iterable<string>): string[] => [...new Set(values)].filter((v) => v !== '').sort(byText);
 
-/** What comes due. Retention has no date to review in the model (D-37), and backups aren't modelled yet: neither is here. */
-export type DueKind = 'certificate' | 'credential' | 'support' | 'contract' | 'patch';
+/** What comes due. Retention has no date to review in the model (D-37), so it isn't here. */
+export type DueKind = 'certificate' | 'credential' | 'support' | 'contract' | 'patch' | 'restore';
 /** What to do about it: the line's verb. */
-export type DueAction = 'renew' | 'rotate' | 'planMigration' | 'decideContract' | 'preparePatching';
+export type DueAction = 'renew' | 'rotate' | 'planMigration' | 'decideContract' | 'preparePatching' | 'testRestore';
 
 /** One thing that comes due. */
 export interface DueItem {
@@ -23,7 +24,10 @@ export interface DueItem {
     readonly action: DueAction;
     /** What it is: a certificate's subject, an account's name, `Ubuntu 20.04`, a vendor's or a window's name. */
     readonly what: string;
-    /** The day it comes due (ISO date): the expiry, the rotation, the end of support, the last day to give notice, the window. */
+    /**
+     * The day it comes due (ISO date): the expiry, the rotation, the end of support, the last day to give notice, the window,
+     * 12 months after a backup's last restore test.
+     */
     readonly when: string;
     /** For a patch window, its time on the window's wall clock (`22:00–02:00`); empty otherwise. */
     readonly time: string;
@@ -42,7 +46,7 @@ export interface DueItem {
 /**
  * Everything that comes due in the landscape on `today` (ISO date; `now` places the patch windows), sorted by date: what
  * has passed first. Only what is in use counts: active certificates and accounts, majors that active components or hosts
- * use, active vendors with a notice period, active windows.
+ * use, active vendors with a notice period, active windows, active backups with a restore test on record.
  */
 export function dueItems(s: Snapshot, today: string, now: Date = new Date(`${today}T12:00:00Z`)): DueItem[] {
     const systems = new Map(s.systems.map((x) => [x.id, x]));
@@ -168,6 +172,26 @@ export function dueItems(s: Snapshot, today: string, now: Date = new Date(`${tod
                 teams: [w.team],
                 concerns: sorted(on.map((h) => h.name)),
                 href: `#/patch-windows/${w.id}`,
+            }),
+        );
+    }
+
+    // a backup's restore test is due 12 months after the last one (D-48's rule, continuity.ts); a backup never tested has
+    // no date: the Backups list shows it ("never")
+    for (const b of s.backups) {
+        if (b.state !== 'Active' || !b.lastRestoreTest) continue;
+        const system = b.system ?? (b.component ? (components.get(b.component)?.system ?? null) : null);
+        const what = b.component ? label(b.component) : system ? (systems.get(system)?.name ?? system) : b.id;
+        items.push(
+            item({
+                id: `restore:${b.id}`,
+                kind: 'restore',
+                action: 'testRestore',
+                what: `${what} (${b.scope})`,
+                when: yearAfter(b.lastRestoreTest),
+                teams: [system ? (systems.get(system)?.team ?? null) : null],
+                concerns: sorted([system ? (systems.get(system)?.name ?? '') : '']),
+                href: `#/backups/${b.id}`,
             }),
         );
     }
