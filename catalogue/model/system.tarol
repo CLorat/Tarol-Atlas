@@ -29,6 +29,20 @@ aggregate SoftwareSystem {
   /// Its recovery point objective, RPO (D-30): how much data, as time before the failure, it may lose.
   recoveryPoint: RecoveryObjective?
   recoveryReason: RecoveryReason?
+  /// The site it fails over to (D-48), how that site stands by, and how the system is redundant; none: not recorded.
+  drSite: Site?
+  standby: Standby?
+  redundancy: Redundancy?
+  /// How it is operated (D-49): monitoring, central logging and SIEM, whom alerts go to, support hours, who patches what.
+  monitoringTool: ToolName?
+  monitoringUrl: Url?
+  centralLogging: Bool?
+  siem: Bool?
+  alertTeam: Team?
+  supportHours: SupportHours?
+  osPatchedBy: Team?
+  middlewarePatchedBy: Team?
+  applicationPatchedBy: Team?
   /// Which copy it is (D-34): production, QA/test or development. Required; a system stored before it was recorded is
   /// production (the upcast of Planned).
   environment: EnvironmentKind
@@ -118,6 +132,22 @@ aggregate SoftwareSystem {
     recoveryTime: RecoveryObjective?
     recoveryPoint: RecoveryObjective?
     recoveryReason: RecoveryReason?
+  }
+  event ContinuitySet en "Continuity set" de "Notfallvorsorge gesetzt" {
+    drSite: Site?
+    standby: Standby?
+    redundancy: Redundancy?
+  }
+  event OperationsSet en "Operations set" de "Betrieb gesetzt" {
+    monitoringTool: ToolName?
+    monitoringUrl: Url?
+    centralLogging: Bool?
+    siem: Bool?
+    alertTeam: Team?
+    supportHours: SupportHours?
+    osPatchedBy: Team?
+    middlewarePatchedBy: Team?
+    applicationPatchedBy: Team?
   }
   event DocumentationUnlinked {
     url: Url
@@ -273,6 +303,17 @@ command DescribeSystemData on SoftwareSystem {
   emits DataDescribed from input
 }
 
+/// Its DR site, how the site stands by, and its redundancy (D-48); none: not recorded. The site must exist ([Read]); that it
+/// is open isn't checked (an optional reference's state can't be read, upstream Tarol-Language 1).
+command SetSystemContinuity on SoftwareSystem {
+  label en "Set DR and redundancy" de "Notfall und Redundanz setzen"
+  drSite: Site?
+  standby: Standby?
+  redundancy: Redundancy?
+  reads Site at input.drSite
+  emits ContinuitySet from input
+}
+
 /// A system with its documentation links.
 view SystemDetails of SoftwareSystem {
   shows all
@@ -285,11 +326,14 @@ view SystemDetails of SoftwareSystem {
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
 /// Version 7: its team (D-43). Version 8: the number of its active subsystems (D-66). Version 9: its planned and actual dates
 /// (D-54, D-55). Version 10: its latest review (D-57). Version 11: its typed links
-/// (D-47), for the impact page's buttons.
-list Systems of SoftwareSystem version 11 {
-  columns name sort default, team, team.name, documentation, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, reviewCampaign, underReview,
+/// (D-47), for the impact page's buttons. Version 12: its DR site, standby and redundancy (D-48).
+/// Version 13: how it is operated (D-49).
+list Systems of SoftwareSystem version 13 {
+  columns name sort default, team, team.name, documentation, drSite, drSite.name, standby, redundancy,
+    monitoringTool, monitoringUrl, centralLogging, siem, alertTeam, supportHours, osPatchedBy, middlewarePatchedBy,
+    applicationPatchedBy, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, reviewCampaign, underReview,
     confirmedInReview, declinedInReview, reviewStatus, lastReviewedOn, lastReviewedBy, declineReason, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten",
     count Subsystems by system where state == Active as subsystems en "Subsystems" de "Teilsysteme"
-  filter team, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state, reviewCampaign, reviewStatus
+  filter standby, redundancy, supportHours, alertTeam, team, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state, reviewCampaign, reviewStatus
 }

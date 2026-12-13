@@ -13,6 +13,8 @@ export interface ReadRequest {
 
 /** The id of a Account (a UUID string). */
 export type AccountId = Id<'Account'>;
+/** The id of a Backup (a UUID string). */
+export type BackupId = Id<'Backup'>;
 /** The id of a Certificate (a UUID string). */
 export type CertificateId = Id<'Certificate'>;
 /** The id of a ClientNetwork (a UUID string). */
@@ -107,6 +109,17 @@ export interface AccountsRow {
   systemName?: string;
   identityProviderName?: string;
   teamName?: string;
+}
+
+export interface AddBackup {
+  system: IdOfSoftwareSystem | null;
+  component: IdOfComponent | null;
+  site: IdOfSite | null;
+  vendor: IdOfVendor | null;
+  scope: BackupScope;
+  frequency: BackupFrequency;
+  retentionDays: RetentionDays | null;
+  description: Description | null;
 }
 
 export interface AddClientNetwork {
@@ -328,6 +341,43 @@ export interface AuditRow {
 
 export type Authentication = "ApiAccount" | "ServiceAccount" | "UserDelegation" | "Anonymous";
 
+export interface BackupDetails {
+  id: string;
+  system: IdOfSoftwareSystem | null;
+  component: IdOfComponent | null;
+  scope: BackupScope;
+  site: IdOfSite | null;
+  vendor: IdOfVendor | null;
+  frequency: BackupFrequency;
+  retentionDays: RetentionDays | null;
+  lastRestoreTest: string | null;
+  description: Description | null;
+  state: BackupState;
+}
+
+export type BackupFrequency = "Continuous" | "Minutes15" | "Hourly" | "Hours4" | "Daily" | "Weekly" | "Monthly";
+
+export type BackupScope = string;
+
+export type BackupState = "Active" | "Retired";
+
+export interface BackupsRow {
+  id: string;
+  scope: string;
+  system: string | null;
+  component: string | null;
+  site: string | null;
+  vendor: string | null;
+  frequency: BackupFrequency;
+  retentionDays: number | null;
+  lastRestoreTest: string | null;
+  state: BackupState;
+  systemName?: string;
+  componentName?: string;
+  siteName?: string;
+  vendorName?: string;
+}
+
 export type Bandwidth = number;
 
 export type CampaignName = string;
@@ -372,6 +422,15 @@ export interface ChangeAccount {
   identityProvider: IdOfIdentityProvider | null;
   team: IdOfTeam | null;
   kind: AccountKind;
+  description: Description | null;
+}
+
+export interface ChangeBackup {
+  site: IdOfSite | null;
+  vendor: IdOfVendor | null;
+  scope: BackupScope;
+  frequency: BackupFrequency;
+  retentionDays: RetentionDays | null;
   description: Description | null;
 }
 
@@ -1478,9 +1537,15 @@ export interface PutSystemLive {
   wentLiveOn: string;
 }
 
+export interface RecordRestoreTest {
+  lastRestoreTest: string | null;
+}
+
 export type RecoveryObjective = "Minutes15" | "Hour1" | "Hours4" | "Hours8" | "Day1" | "Days3" | "Week1";
 
 export type RecoveryReason = string;
+
+export type Redundancy = "ActiveActive" | "ActivePassive" | "NoRedundancy";
 
 export interface RegimeDetails {
   id: string;
@@ -1683,6 +1748,8 @@ export type ResumeVendor = object;
 
 export type RetentionBasis = string;
 
+export type RetentionDays = number;
+
 export type RetentionKind = "Fixed" | "UntilPurposeEnds";
 
 export type RetentionMonths = number;
@@ -1701,6 +1768,8 @@ export interface RetentionsRow {
   state: DataRetentionState;
   systemName?: string;
 }
+
+export type RetireBackup = object;
 
 export type RetireClientNetwork = object;
 
@@ -1854,6 +1923,24 @@ export interface SetInterfaceExposure {
 export interface SetSiteConnectionDevices {
   siteDevice: IdOfNetworkDevice | null;
   peerDevice: IdOfNetworkDevice | null;
+}
+
+export interface SetSystemContinuity {
+  drSite: IdOfSite | null;
+  standby: Standby | null;
+  redundancy: Redundancy | null;
+}
+
+export interface SetSystemOperations {
+  monitoringTool: ToolName | null;
+  monitoringUrl: Url | null;
+  centralLogging: boolean | null;
+  siem: boolean | null;
+  alertTeam: IdOfTeam | null;
+  supportHours: SupportHours | null;
+  osPatchedBy: IdOfTeam | null;
+  middlewarePatchedBy: IdOfTeam | null;
+  applicationPatchedBy: IdOfTeam | null;
 }
 
 export interface SetSystemRecoveryObjectives {
@@ -2010,6 +2097,8 @@ export type SoftwareSystemState = "Planned" | "Live" | "Retiring" | "Retired";
 
 export type Ssid = string;
 
+export type Standby = "Hot" | "Warm" | "Cold";
+
 export interface StartRetiringSystem {
   startedOn: string;
 }
@@ -2049,6 +2138,8 @@ export interface SubsystemsRow {
   components?: number;
 }
 
+export type SupportHours = "AroundTheClock" | "Extended" | "BusinessHours";
+
 export type SupportTerms = string;
 
 export interface SystemDetails {
@@ -2065,6 +2156,18 @@ export interface SystemDetails {
   recoveryTime: RecoveryObjective | null;
   recoveryPoint: RecoveryObjective | null;
   recoveryReason: RecoveryReason | null;
+  drSite: IdOfSite | null;
+  standby: Standby | null;
+  redundancy: Redundancy | null;
+  monitoringTool: ToolName | null;
+  monitoringUrl: Url | null;
+  centralLogging: boolean | null;
+  siem: boolean | null;
+  alertTeam: IdOfTeam | null;
+  supportHours: SupportHours | null;
+  osPatchedBy: IdOfTeam | null;
+  middlewarePatchedBy: IdOfTeam | null;
+  applicationPatchedBy: IdOfTeam | null;
   environment: EnvironmentKind;
   dataClassification: DataClassification | null;
   dataCategories: DataCategory[];
@@ -2094,6 +2197,18 @@ export interface SystemsRow {
   name: string;
   team: string | null;
   documentation: DocLink[];
+  drSite: string | null;
+  standby: Standby | null;
+  redundancy: Redundancy | null;
+  monitoringTool: string | null;
+  monitoringUrl: string | null;
+  centralLogging: boolean | null;
+  siem: boolean | null;
+  alertTeam: string | null;
+  supportHours: SupportHours | null;
+  osPatchedBy: string | null;
+  middlewarePatchedBy: string | null;
+  applicationPatchedBy: string | null;
   goLiveOn: string | null;
   sunsetOn: string | null;
   retireOn: string | null;
@@ -2125,6 +2240,7 @@ export interface SystemsRow {
   vendorsSupportsWhere: boolean;
   disbandTeamOwnsNoSystemsWhere: boolean;
   teamName?: string;
+  drSiteName?: string;
   vendorName?: string;
   components?: number;
   subsystems?: number;
@@ -2161,6 +2277,8 @@ export interface TeamsRow {
 }
 
 export type TimeZoneName = string;
+
+export type ToolName = string;
 
 export type Transport = "Tcp" | "Udp";
 
@@ -2313,6 +2431,12 @@ export type AccountsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
 };
+
+/** The codes AddBackup answers with, as the backend declares them (x-tarol-errors). */
+export type AddBackupCode = "Auth.Forbidden" | "Backup.BackupNowhere" | "Backup.BackupOfNothing" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "SoftwareSystem.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound";
+
+/** The input of AddBackup. */
+export type AddBackupInput = AddBackup;
 
 /** The codes AddClientNetwork answers with, as the backend declares them (x-tarol-errors). */
 export type AddClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.NameTaken" | "ClientNetwork.SegmentRetired" | "ClientNetwork.SiteClosed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "IdentityProvider.NotFound" | "Segment.NotFound" | "Site.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
@@ -2470,6 +2594,36 @@ export type AssignHostSiteCode = "Auth.Forbidden" | "Host.HostDecommissioned" | 
 /** The input of AssignHostSite. */
 export type AssignHostSiteInput = { readonly host: HostId } & AssignHostSite;
 
+/** The codes BackupDetails answers with, as the backend declares them (x-tarol-errors). */
+export type BackupDetailsCode = "Auth.Forbidden" | "Backup.NotFound";
+
+/** The codes Backups answers with, as the backend declares them (x-tarol-errors). */
+export type BackupsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Backups. */
+export type BackupsQuery = {
+  /** Equal to the row's system; absent: any */
+  readonly system?: string | undefined;
+  /** Equal to the row's component; absent: any */
+  readonly component?: string | undefined;
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** Equal to the row's frequency; absent: any */
+  readonly frequency?: "Continuous" | "Minutes15" | "Hourly" | "Hours4" | "Daily" | "Weekly" | "Monthly" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Scope); the id breaks ties */
+  readonly sort?: "Scope" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes CertificateDetails answers with, as the backend declares them (x-tarol-errors). */
 export type CertificateDetailsCode = "Auth.Forbidden" | "Certificate.NotFound";
 
@@ -2503,6 +2657,12 @@ export type ChangeAccountCode = "Account.NameTaken" | "Account.NotFound" | "Auth
 
 /** The input of ChangeAccount. */
 export type ChangeAccountInput = { readonly account: AccountId } & ChangeAccount;
+
+/** The codes ChangeBackup answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeBackupCode = "Auth.Forbidden" | "Backup.BackupNowhere" | "Backup.BackupRetired" | "Backup.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Stream.VersionConflict" | "Vendor.NotFound";
+
+/** The input of ChangeBackup. */
+export type ChangeBackupInput = { readonly backup: BackupId } & ChangeBackup;
 
 /** The codes ChangeCertificate answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeCertificateCode = "Auth.Forbidden" | "Certificate.CertificateWithdrawn" | "Certificate.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
@@ -3417,6 +3577,12 @@ export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 /** The input of PutSystemLive. */
 export type PutSystemLiveInput = { readonly softwareSystem: SoftwareSystemId } & PutSystemLive;
 
+/** The codes RecordRestoreTest answers with, as the backend declares them (x-tarol-errors). */
+export type RecordRestoreTestCode = "Auth.Forbidden" | "Backup.BackupRetired" | "Backup.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RecordRestoreTest. */
+export type RecordRestoreTestInput = { readonly backup: BackupId } & RecordRestoreTest;
+
 /** The codes RegimeDetails answers with, as the backend declares them (x-tarol-errors). */
 export type RegimeDetailsCode = "Auth.Forbidden" | "ComplianceRegime.NotFound";
 
@@ -3668,6 +3834,12 @@ export type RetentionsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes RetireBackup answers with, as the backend declares them (x-tarol-errors). */
+export type RetireBackupCode = "Auth.Forbidden" | "Backup.BackupRetired" | "Backup.NotFound" | "BackupState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireBackup. */
+export type RetireBackupInput = { readonly backup: BackupId } & RetireBackup;
+
 /** The codes RetireClientNetwork answers with, as the backend declares them (x-tarol-errors). */
 export type RetireClientNetworkCode = "Auth.Forbidden" | "ClientNetwork.ClientNetworkRetired" | "ClientNetwork.NameTaken" | "ClientNetwork.NotFound" | "ClientNetworkState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -3847,6 +4019,18 @@ export type SetSiteConnectionDevicesCode = "Auth.Forbidden" | "Idempotency.Dupli
 
 /** The input of SetSiteConnectionDevices. */
 export type SetSiteConnectionDevicesInput = { readonly siteConnection: SiteConnectionId } & SetSiteConnectionDevices;
+
+/** The codes SetSystemContinuity answers with, as the backend declares them (x-tarol-errors). */
+export type SetSystemContinuityCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of SetSystemContinuity. */
+export type SetSystemContinuityInput = { readonly softwareSystem: SoftwareSystemId } & SetSystemContinuity;
+
+/** The codes SetSystemOperations answers with, as the backend declares them (x-tarol-errors). */
+export type SetSystemOperationsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of SetSystemOperations. */
+export type SetSystemOperationsInput = { readonly softwareSystem: SoftwareSystemId } & SetSystemOperations;
 
 /** The codes SetSystemRecoveryObjectives answers with, as the backend declares them (x-tarol-errors). */
 export type SetSystemRecoveryObjectivesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
@@ -4036,6 +4220,14 @@ export type SystemsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Systems. */
 export type SystemsQuery = {
+  /** Equal to the row's standby; absent: any */
+  readonly standby?: "Hot" | "Warm" | "Cold" | undefined;
+  /** Equal to the row's redundancy; absent: any */
+  readonly redundancy?: "ActiveActive" | "ActivePassive" | "NoRedundancy" | undefined;
+  /** Equal to the row's support_hours; absent: any */
+  readonly supportHours?: "AroundTheClock" | "Extended" | "BusinessHours" | undefined;
+  /** Equal to the row's alert_team; absent: any */
+  readonly alertTeam?: string | undefined;
   /** Equal to the row's team; absent: any */
   readonly team?: string | undefined;
   /** Equal to the row's environment; absent: any */
@@ -4255,6 +4447,8 @@ export const shapes = {
     AccountState: ["Active", "Disabled"],
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
     Authentication: ["ApiAccount", "ServiceAccount", "UserDelegation", "Anonymous"],
+    BackupFrequency: ["Continuous", "Minutes15", "Hourly", "Hours4", "Daily", "Weekly", "Monthly"],
+    BackupState: ["Active", "Retired"],
     CertificateKind: ["Server", "Client", "Signing", "Authority"],
     CertificateState: ["Active", "Withdrawn"],
     ClientNetworkState: ["Active", "Retired"],
@@ -4294,6 +4488,7 @@ export const shapes = {
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
     Provisioning: ["Scim", "DirectoryGroups", "SelfService", "Manual"],
     RecoveryObjective: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
+    Redundancy: ["ActiveActive", "ActivePassive", "NoRedundancy"],
     Renewal: ["Manual", "Automatic"],
     RetentionKind: ["Fixed", "UntilPurposeEnds"],
     ReviewCampaignState: ["Open", "Closed"],
@@ -4306,7 +4501,9 @@ export const shapes = {
     SiteKind: ["DataCentre", "Office", "CloudRegion"],
     SiteState: ["Active", "Closed"],
     SoftwareSystemState: ["Planned", "Live", "Retiring", "Retired"],
+    Standby: ["Hot", "Warm", "Cold"],
     SubsystemState: ["Active", "Retired"],
+    SupportHours: ["AroundTheClock", "Extended", "BusinessHours"],
     TeamState: ["Active", "Disbanded"],
     Transport: ["Tcp", "Udp"],
     TrustLevel: ["Untrusted", "Dmz", "Internal", "Restricted"],
@@ -4320,6 +4517,47 @@ export const shapes = {
     WirelessSecurity: ["Wpa3Enterprise", "Wpa2Enterprise", "Wpa3Personal", "Wpa2Personal", "OpenCaptivePortal"],
   },
   changes: {
+    addBackup: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+          nullable: true,
+        },
+        component: {
+          type: "id",
+          id: "Component",
+          nullable: true,
+        },
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        scope: {
+          type: "text",
+        },
+        frequency: {
+          type: "enum",
+          enum: "BackupFrequency",
+        },
+        retentionDays: {
+          type: "integer",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     addClientNetwork: {
       kind: "creation",
       params: {},
@@ -5040,6 +5278,42 @@ export const shapes = {
         kind: {
           type: "enum",
           enum: "AccountKind",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeBackup: {
+      kind: "change",
+      params: {
+        backup: {
+          type: "id",
+          id: "Backup",
+        },
+      },
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        scope: {
+          type: "text",
+        },
+        frequency: {
+          type: "enum",
+          enum: "BackupFrequency",
+        },
+        retentionDays: {
+          type: "integer",
+          nullable: true,
         },
         description: {
           type: "text",
@@ -6690,6 +6964,21 @@ export const shapes = {
         },
       },
     },
+    recordRestoreTest: {
+      kind: "change",
+      params: {
+        backup: {
+          type: "id",
+          id: "Backup",
+        },
+      },
+      fields: {
+        lastRestoreTest: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
     registerCertificate: {
       kind: "creation",
       params: {},
@@ -7322,6 +7611,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireBackup: {
+      kind: "change",
+      params: {
+        backup: {
+          type: "id",
+          id: "Backup",
+        },
+      },
+      fields: {},
+    },
     retireClientNetwork: {
       kind: "change",
       params: {
@@ -7673,6 +7972,84 @@ export const shapes = {
         peerDevice: {
           type: "id",
           id: "NetworkDevice",
+          nullable: true,
+        },
+      },
+    },
+    setSystemContinuity: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        drSite: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        standby: {
+          type: "enum",
+          enum: "Standby",
+          nullable: true,
+        },
+        redundancy: {
+          type: "enum",
+          enum: "Redundancy",
+          nullable: true,
+        },
+      },
+    },
+    setSystemOperations: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        monitoringTool: {
+          type: "text",
+          nullable: true,
+        },
+        monitoringUrl: {
+          type: "text",
+          nullable: true,
+        },
+        centralLogging: {
+          type: "boolean",
+          nullable: true,
+        },
+        siem: {
+          type: "boolean",
+          nullable: true,
+        },
+        alertTeam: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        supportHours: {
+          type: "enum",
+          enum: "SupportHours",
+          nullable: true,
+        },
+        osPatchedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        middlewarePatchedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        applicationPatchedBy: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
       },
@@ -8125,6 +8502,152 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+    },
+    backupDetails: {
+      kind: "view",
+      params: {
+        backup: {
+          type: "id",
+          id: "Backup",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "id",
+          id: "SoftwareSystem",
+          nullable: true,
+        },
+        component: {
+          type: "id",
+          id: "Component",
+          nullable: true,
+        },
+        scope: {
+          type: "text",
+        },
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        frequency: {
+          type: "enum",
+          enum: "BackupFrequency",
+        },
+        retentionDays: {
+          type: "integer",
+          nullable: true,
+        },
+        lastRestoreTest: {
+          type: "date",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "BackupState",
+        },
+      },
+    },
+    backups: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        scope: {
+          type: "text",
+        },
+        system: {
+          type: "uuid",
+          nullable: true,
+        },
+        component: {
+          type: "uuid",
+          nullable: true,
+        },
+        site: {
+          type: "uuid",
+          nullable: true,
+        },
+        vendor: {
+          type: "uuid",
+          nullable: true,
+        },
+        frequency: {
+          type: "enum",
+          enum: "BackupFrequency",
+        },
+        retentionDays: {
+          type: "integer",
+          nullable: true,
+        },
+        lastRestoreTest: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "BackupState",
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+        componentName: {
+          type: "text",
+          optional: true,
+        },
+        siteName: {
+          type: "text",
+          optional: true,
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        system: {
+          type: "uuid",
+          optional: true,
+        },
+        component: {
+          type: "uuid",
+          optional: true,
+        },
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        frequency: {
+          type: "enum",
+          values: ["Continuous", "Minutes15", "Hourly", "Hours4", "Daily", "Weekly", "Monthly"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Scope"],
     },
     certificateDetails: {
       kind: "view",
@@ -11589,6 +12112,62 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        drSite: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        standby: {
+          type: "enum",
+          enum: "Standby",
+          nullable: true,
+        },
+        redundancy: {
+          type: "enum",
+          enum: "Redundancy",
+          nullable: true,
+        },
+        monitoringTool: {
+          type: "text",
+          nullable: true,
+        },
+        monitoringUrl: {
+          type: "text",
+          nullable: true,
+        },
+        centralLogging: {
+          type: "boolean",
+          nullable: true,
+        },
+        siem: {
+          type: "boolean",
+          nullable: true,
+        },
+        alertTeam: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        supportHours: {
+          type: "enum",
+          enum: "SupportHours",
+          nullable: true,
+        },
+        osPatchedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        middlewarePatchedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        applicationPatchedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         environment: {
           type: "enum",
           enum: "EnvironmentKind",
@@ -11709,6 +12288,57 @@ export const shapes = {
               },
             },
           },
+        },
+        drSite: {
+          type: "uuid",
+          nullable: true,
+        },
+        standby: {
+          type: "enum",
+          enum: "Standby",
+          nullable: true,
+        },
+        redundancy: {
+          type: "enum",
+          enum: "Redundancy",
+          nullable: true,
+        },
+        monitoringTool: {
+          type: "text",
+          nullable: true,
+        },
+        monitoringUrl: {
+          type: "text",
+          nullable: true,
+        },
+        centralLogging: {
+          type: "boolean",
+          nullable: true,
+        },
+        siem: {
+          type: "boolean",
+          nullable: true,
+        },
+        alertTeam: {
+          type: "uuid",
+          nullable: true,
+        },
+        supportHours: {
+          type: "enum",
+          enum: "SupportHours",
+          nullable: true,
+        },
+        osPatchedBy: {
+          type: "uuid",
+          nullable: true,
+        },
+        middlewarePatchedBy: {
+          type: "uuid",
+          nullable: true,
+        },
+        applicationPatchedBy: {
+          type: "uuid",
+          nullable: true,
         },
         goLiveOn: {
           type: "date",
@@ -11837,6 +12467,10 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        drSiteName: {
+          type: "text",
+          optional: true,
+        },
         vendorName: {
           type: "text",
           optional: true,
@@ -11851,6 +12485,25 @@ export const shapes = {
         },
       },
       filters: {
+        standby: {
+          type: "enum",
+          values: ["Hot", "Warm", "Cold"],
+          optional: true,
+        },
+        redundancy: {
+          type: "enum",
+          values: ["ActiveActive", "ActivePassive", "NoRedundancy"],
+          optional: true,
+        },
+        supportHours: {
+          type: "enum",
+          values: ["AroundTheClock", "Extended", "BusinessHours"],
+          optional: true,
+        },
+        alertTeam: {
+          type: "uuid",
+          optional: true,
+        },
         team: {
           type: "uuid",
           optional: true,
@@ -12546,6 +13199,8 @@ export const requests = {
   accountDetails: ({ account }: { readonly account: AccountId }): ReadRequest => ({ path: `/api/accounts/${enc(account)}`, subject: account, stream: "Account" }),
   /** GET /api/accounts */
   accounts: (query: AccountsQuery = {}): ReadRequest => ({ path: `/api/accounts`, query }),
+  /** POST /api/backups */
+  addBackup: (body: AddBackupInput): ChangeRequest<Created<BackupId>> => ({ method: 'POST', path: `/api/backups`, body }),
   /** POST /api/client-networks */
   addClientNetwork: (body: AddClientNetworkInput): ChangeRequest<Created<ClientNetworkId>> => ({ method: 'POST', path: `/api/client-networks`, body }),
   /** POST /api/components */
@@ -12598,12 +13253,18 @@ export const requests = {
   assignHostSegment: ({ host, ...body }: AssignHostSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-segment`, body }),
   /** POST /api/hosts/{host}/assign-host-site */
   assignHostSite: ({ host, ...body }: AssignHostSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-site`, body }),
+  /** GET /api/backups/{backup} */
+  backupDetails: ({ backup }: { readonly backup: BackupId }): ReadRequest => ({ path: `/api/backups/${enc(backup)}`, subject: backup, stream: "Backup" }),
+  /** GET /api/backups */
+  backups: (query: BackupsQuery = {}): ReadRequest => ({ path: `/api/backups`, query }),
   /** GET /api/certificates/{certificate} */
   certificateDetails: ({ certificate }: { readonly certificate: CertificateId }): ReadRequest => ({ path: `/api/certificates/${enc(certificate)}`, subject: certificate, stream: "Certificate" }),
   /** GET /api/certificates */
   certificates: (query: CertificatesQuery = {}): ReadRequest => ({ path: `/api/certificates`, query }),
   /** POST /api/accounts/{account}/change-account */
   changeAccount: ({ account, ...body }: ChangeAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/change-account`, body }),
+  /** POST /api/backups/{backup}/change-backup */
+  changeBackup: ({ backup, ...body }: ChangeBackupInput): ChangeRequest => ({ method: 'POST', path: `/api/backups/${enc(backup)}/change-backup`, body }),
   /** POST /api/certificates/{certificate}/change-certificate */
   changeCertificate: ({ certificate, ...body }: ChangeCertificateInput): ChangeRequest => ({ method: 'POST', path: `/api/certificates/${enc(certificate)}/change-certificate`, body }),
   /** POST /api/client-networks/{clientNetwork}/change-client-network */
@@ -12822,6 +13483,8 @@ export const requests = {
   planSystemDates: ({ softwareSystem, ...body }: PlanSystemDatesInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/plan-system-dates`, body }),
   /** POST /api/software-systems/{softwareSystem}/put-system-live */
   putSystemLive: ({ softwareSystem, ...body }: PutSystemLiveInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/put-system-live`, body }),
+  /** POST /api/backups/{backup}/record-restore-test */
+  recordRestoreTest: ({ backup, ...body }: RecordRestoreTestInput): ChangeRequest => ({ method: 'POST', path: `/api/backups/${enc(backup)}/record-restore-test`, body }),
   /** GET /api/compliance-regimes/{complianceRegime} */
   regimeDetails: ({ complianceRegime }: { readonly complianceRegime: ComplianceRegimeId }): ReadRequest => ({ path: `/api/compliance-regimes/${enc(complianceRegime)}`, subject: complianceRegime, stream: "ComplianceRegime" }),
   /** GET /api/regimes */
@@ -12896,6 +13559,8 @@ export const requests = {
   resumeVendor: ({ vendor, ...body }: ResumeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/resume-vendor`, body }),
   /** GET /api/retentions */
   retentions: (query: RetentionsQuery = {}): ReadRequest => ({ path: `/api/retentions`, query }),
+  /** POST /api/backups/{backup}/retire-backup */
+  retireBackup: ({ backup, ...body }: RetireBackupInput): ChangeRequest => ({ method: 'POST', path: `/api/backups/${enc(backup)}/retire-backup`, body }),
   /** POST /api/client-networks/{clientNetwork}/retire-client-network */
   retireClientNetwork: ({ clientNetwork, ...body }: RetireClientNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/retire-client-network`, body }),
   /** POST /api/identity-providers/{identityProvider}/retire-identity-provider */
@@ -12948,6 +13613,10 @@ export const requests = {
   setInterfaceExposure: ({ interface: interface_, ...body }: SetInterfaceExposureInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/set-interface-exposure`, body }),
   /** POST /api/site-connections/{siteConnection}/set-site-connection-devices */
   setSiteConnectionDevices: ({ siteConnection, ...body }: SetSiteConnectionDevicesInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/set-site-connection-devices`, body }),
+  /** POST /api/software-systems/{softwareSystem}/set-system-continuity */
+  setSystemContinuity: ({ softwareSystem, ...body }: SetSystemContinuityInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-continuity`, body }),
+  /** POST /api/software-systems/{softwareSystem}/set-system-operations */
+  setSystemOperations: ({ softwareSystem, ...body }: SetSystemOperationsInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-operations`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-recovery-objectives */
   setSystemRecoveryObjectives: ({ softwareSystem, ...body }: SetSystemRecoveryObjectivesInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-recovery-objectives`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
@@ -13020,6 +13689,12 @@ export const requests = {
 
 /** Validation rules per change and field path (`lines[].quantity`), with the backend's codes: `changeForm(…, { rules })`. */
 export const rules = {
+  addBackup: {
+    "scope": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "frequency": [{"rule":"Required","code":"Required"}],
+    "retentionDays": [{"rule":"Range","code":"Range","min":1,"max":3650}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addClientNetwork: {
     "site": [{"rule":"Required","code":"Required"}],
     "segment": [{"rule":"Required","code":"Required"}],
@@ -13159,6 +13834,12 @@ export const rules = {
   },
   changeAccount: {
     "kind": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeBackup: {
+    "scope": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "frequency": [{"rule":"Required","code":"Required"}],
+    "retentionDays": [{"rule":"Range","code":"Range","min":1,"max":3650}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeCertificate: {
@@ -13575,6 +14256,10 @@ export const rules = {
     "syncedFrom": [{"rule":"Required","code":"Required"}],
     "trusts": [{"rule":"Required","code":"Required"}],
   },
+  setSystemOperations: {
+    "monitoringTool": [{"rule":"Length","code":"Length","min":1,"max":60}],
+    "monitoringUrl": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+  },
   setSystemRecoveryObjectives: {
     "recoveryReason": [{"rule":"Length","code":"Length","min":1,"max":500}],
   },
@@ -13629,6 +14314,7 @@ export const limits = {
 export const errors = {
   accountDetails: ["Account.NotFound", "Auth.Forbidden"],
   accounts: ["Auth.Forbidden", "Projection.Building"],
+  addBackup: ["Auth.Forbidden", "Backup.BackupNowhere", "Backup.BackupOfNothing", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   addClientNetwork: ["Auth.Forbidden", "ClientNetwork.NameTaken", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   addComponent: ["Auth.Forbidden", "Component.NameTakenInSystem", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   addDeviceInterface: ["Auth.Forbidden", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOfDecommissionedDevice", "Stream.VersionConflict"],
@@ -13655,9 +14341,12 @@ export const errors = {
   assignHostPatchWindow: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.WindowRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NotFound", "Stream.VersionConflict"],
   assignHostSegment: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.SegmentRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Stream.VersionConflict"],
   assignHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Stream.VersionConflict"],
+  backupDetails: ["Auth.Forbidden", "Backup.NotFound"],
+  backups: ["Auth.Forbidden", "Projection.Building"],
   certificateDetails: ["Auth.Forbidden", "Certificate.NotFound"],
   certificates: ["Auth.Forbidden", "Projection.Building"],
   changeAccount: ["Account.NameTaken", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict", "Team.NotFound"],
+  changeBackup: ["Auth.Forbidden", "Backup.BackupNowhere", "Backup.BackupRetired", "Backup.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Stream.VersionConflict", "Vendor.NotFound"],
   changeCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   changeComponentKind: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -13767,6 +14456,7 @@ export const errors = {
   planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict", "Team.NotFound"],
   planSystemDates: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DatesOutOfOrder", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DateInFuture", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  recordRestoreTest: ["Auth.Forbidden", "Backup.BackupRetired", "Backup.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   regimeDetails: ["Auth.Forbidden", "ComplianceRegime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
   registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
@@ -13804,6 +14494,7 @@ export const errors = {
   renewCertificate: ["Auth.Forbidden", "Certificate.CertificateWithdrawn", "Certificate.ExpiryNotLater", "Certificate.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   resumeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NameTaken", "Vendor.NotFound", "VendorState.NotAllowed"],
   retentions: ["Auth.Forbidden", "Projection.Building"],
+  retireBackup: ["Auth.Forbidden", "Backup.BackupRetired", "Backup.NotFound", "BackupState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "IdentityProvider.SignInsThrough", "IdentityProviderState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.HostsInWindow", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "MaintenanceWindowState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
@@ -13830,6 +14521,8 @@ export const errors = {
   setIdentityProviderFederation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Stream.VersionConflict"],
   setInterfaceExposure: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   setSiteConnectionDevices: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
+  setSystemContinuity: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  setSystemOperations: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   setSystemRecoveryObjectives: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
   setTeamMembers: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
@@ -13870,6 +14563,9 @@ export const errors = {
 export function tarol(client: TarolClient) {
   return {
     changes: {
+      /** POST /api/backups */
+      addBackup: (input: AddBackupInput, options?: ChangeOptions): Promise<Result<Created<BackupId>, AddBackupCode>> =>
+        client.change<Created<BackupId>>(requests.addBackup(input), options) as Promise<Result<Created<BackupId>, AddBackupCode>>,
       /** POST /api/client-networks */
       addClientNetwork: (input: AddClientNetworkInput, options?: ChangeOptions): Promise<Result<Created<ClientNetworkId>, AddClientNetworkCode>> =>
         client.change<Created<ClientNetworkId>>(requests.addClientNetwork(input), options) as Promise<Result<Created<ClientNetworkId>, AddClientNetworkCode>>,
@@ -13951,6 +14647,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/accounts/{account}/change-account */
       changeAccount: (input: ChangeAccountInput, options?: ChangeOptions): Promise<Result<undefined, ChangeAccountCode>> =>
         client.change(requests.changeAccount(input), options) as Promise<Result<undefined, ChangeAccountCode>>,
+      /** POST /api/backups/{backup}/change-backup */
+      changeBackup: (input: ChangeBackupInput, options?: ChangeOptions): Promise<Result<undefined, ChangeBackupCode>> =>
+        client.change(requests.changeBackup(input), options) as Promise<Result<undefined, ChangeBackupCode>>,
       /** POST /api/certificates/{certificate}/change-certificate */
       changeCertificate: (input: ChangeCertificateInput, options?: ChangeOptions): Promise<Result<undefined, ChangeCertificateCode>> =>
         client.change(requests.changeCertificate(input), options) as Promise<Result<undefined, ChangeCertificateCode>>,
@@ -14191,6 +14890,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/put-system-live */
       putSystemLive: (input: PutSystemLiveInput, options?: ChangeOptions): Promise<Result<undefined, PutSystemLiveCode>> =>
         client.change(requests.putSystemLive(input), options) as Promise<Result<undefined, PutSystemLiveCode>>,
+      /** POST /api/backups/{backup}/record-restore-test */
+      recordRestoreTest: (input: RecordRestoreTestInput, options?: ChangeOptions): Promise<Result<undefined, RecordRestoreTestCode>> =>
+        client.change(requests.recordRestoreTest(input), options) as Promise<Result<undefined, RecordRestoreTestCode>>,
       /** POST /api/certificates */
       registerCertificate: (input: RegisterCertificateInput, options?: ChangeOptions): Promise<Result<Created<CertificateId>, RegisterCertificateCode>> =>
         client.change<Created<CertificateId>>(requests.registerCertificate(input), options) as Promise<Result<Created<CertificateId>, RegisterCertificateCode>>,
@@ -14293,6 +14995,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/resume-vendor */
       resumeVendor: (input: ResumeVendorInput, options?: ChangeOptions): Promise<Result<undefined, ResumeVendorCode>> =>
         client.change(requests.resumeVendor(input), options) as Promise<Result<undefined, ResumeVendorCode>>,
+      /** POST /api/backups/{backup}/retire-backup */
+      retireBackup: (input: RetireBackupInput, options?: ChangeOptions): Promise<Result<undefined, RetireBackupCode>> =>
+        client.change(requests.retireBackup(input), options) as Promise<Result<undefined, RetireBackupCode>>,
       /** POST /api/client-networks/{clientNetwork}/retire-client-network */
       retireClientNetwork: (input: RetireClientNetworkInput, options?: ChangeOptions): Promise<Result<undefined, RetireClientNetworkCode>> =>
         client.change(requests.retireClientNetwork(input), options) as Promise<Result<undefined, RetireClientNetworkCode>>,
@@ -14359,6 +15064,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/site-connections/{siteConnection}/set-site-connection-devices */
       setSiteConnectionDevices: (input: SetSiteConnectionDevicesInput, options?: ChangeOptions): Promise<Result<undefined, SetSiteConnectionDevicesCode>> =>
         client.change(requests.setSiteConnectionDevices(input), options) as Promise<Result<undefined, SetSiteConnectionDevicesCode>>,
+      /** POST /api/software-systems/{softwareSystem}/set-system-continuity */
+      setSystemContinuity: (input: SetSystemContinuityInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemContinuityCode>> =>
+        client.change(requests.setSystemContinuity(input), options) as Promise<Result<undefined, SetSystemContinuityCode>>,
+      /** POST /api/software-systems/{softwareSystem}/set-system-operations */
+      setSystemOperations: (input: SetSystemOperationsInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemOperationsCode>> =>
+        client.change(requests.setSystemOperations(input), options) as Promise<Result<undefined, SetSystemOperationsCode>>,
       /** POST /api/software-systems/{softwareSystem}/set-system-recovery-objectives */
       setSystemRecoveryObjectives: (input: SetSystemRecoveryObjectivesInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemRecoveryObjectivesCode>> =>
         client.change(requests.setSystemRecoveryObjectives(input), options) as Promise<Result<undefined, SetSystemRecoveryObjectivesCode>>,
@@ -14415,6 +15126,16 @@ export function tarol(client: TarolClient) {
       accounts: (query?: AccountsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<AccountsRow>, AccountsCode>> => {
         const r = requests.accounts(query);
         return client.read<Page<AccountsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<AccountsRow>, AccountsCode>>;
+      },
+      /** GET /api/backups/{backup} */
+      backupDetails: (p: { readonly backup: BackupId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<BackupDetails, BackupDetailsCode>> => {
+        const r = requests.backupDetails(p);
+        return client.read<BackupDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<BackupDetails, BackupDetailsCode>>;
+      },
+      /** GET /api/backups */
+      backups: (query?: BackupsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BackupsRow>, BackupsCode>> => {
+        const r = requests.backups(query);
+        return client.read<Page<BackupsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BackupsRow>, BackupsCode>>;
       },
       /** GET /api/certificates/{certificate} */
       certificateDetails: (p: { readonly certificate: CertificateId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<CertificateDetails, CertificateDetailsCode>> => {

@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). Typed links (`documentation`, a `kind` each) and `notes` (about `system:`, `component:` or `host:` and a name) are example data. An interface is internal only unless its `exposure` says otherwise. A larger system is split into `subsystems` (D-66), and a component or device names its `subsystem`; one without is part of its system's core (D-67). Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05. Devices (`devices`, D-62) are a single device (quantity 1) or a group of identical ones, each with its interfaces and the links it starts (`needs`); a link to a device names it as its `target` (\"PLCs line 3\"), D-63.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). Typed links (`documentation`, a `kind` each) and `notes` (about `system:`, `component:` or `host:` and a name) are example data, as are the backups (`backups`, of `system:` or `component:`) and the DR sites (`continuity`). An interface is internal only unless its `exposure` says otherwise. A larger system is split into `subsystems` (D-66), and a component or device names its `subsystem`; one without is part of its system's core (D-67). Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05. Devices (`devices`, D-62) are a single device (quantity 1) or a group of identical ones, each with its interfaces and the links it starts (`needs`); a link to a device names it as its `target` (\"PLCs line 3\"), D-63.",
   "people": [
     {"name": "Anna Berg", "mail": "anna.berg@example.com", "phone": "+49 69 1234-511", "identity-provider": "AD corp", "login": "CORP\\aberg"},
     {"name": "Jonas Weber", "mail": "jonas.weber@example.com", "phone": "+49 69 1234-512"},
@@ -134,7 +134,8 @@
   "sites": [
     { "name": "Frankfurt DC", "kind": "DataCentre", "location": "Frankfurt am Main, Hanauer Landstraße (colocation, row F)", "provider": "Mainhaus Colocation", "team": "Platform", "description": "The data centre: every production system runs here." },
     { "name": "Hamburg warehouse", "kind": "Office", "location": "Hamburg, Am Hafen 12", "team": "Platform", "description": "The central warehouse: its scanners and their gateway." },
-    { "name": "Munich office", "kind": "Office", "location": "Munich, Leopoldstraße 40", "team": "Platform", "description": "Head office and sales." }
+    { "name": "Munich office", "kind": "Office", "location": "Munich, Leopoldstraße 40", "team": "Platform", "description": "Head office and sales." },
+    { "name": "Offenbach DC", "kind": "DataCentre", "location": "Offenbach am Main (colocation, DR room)", "provider": "Mainhaus Colocation", "team": "Platform", "description": "The second data centre: the standby of the critical systems and the backup copies." }
   ],
   "identity-providers": [
     { "name": "AD corp", "kind": "ActiveDirectory", "domain": "corp.example.com", "site": "Frankfurt DC", "mfa": false, "team": "Platform",
@@ -222,6 +223,8 @@
   "systems": [
     {
       "name": "Webshop", "team": "Payments", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "live-since": "2019-04-01", "environment": "production",
+      "operations": { "monitoring": "Grafana", "monitoring-url": "https://grafana.example.org/d/shop", "logging": true, "siem": true, "alerts": "Payments", "support": "AroundTheClock", "os-by": "Platform", "middleware-by": "Platform", "application-by": "Payments" },
+      "continuity": { "dr-site": "Offenbach DC", "standby": "Warm", "redundancy": "ActiveActive" },
       "data": { "classification": "Confidential", "categories": ["PersonalData", "PaymentCardData"], "regimes": ["GDPR", "PCI DSS", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "PersonalData", "note": "the customer account is closed, then 30 days for returns", "basis": "GDPR Art. 6(1)(b), contract", "deletion": "Automatic" },
         { "category": "PaymentCardData", "months": 1, "basis": "PCI DSS 3.2: tokens only, the card number stays with Payflow", "deletion": "Automatic" }
@@ -267,6 +270,8 @@
     },
     {
       "name": "ERP", "team": "Payments", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "live-since": "2016-01-15", "environment": "production",
+      "operations": { "monitoring": "Zabbix", "monitoring-url": "https://zabbix.example.org/erp", "logging": true, "siem": true, "alerts": "Payments", "support": "Extended", "os-by": "Platform", "middleware-by": "Platform", "application-by": "Payments" },
+      "continuity": { "dr-site": "Offenbach DC", "standby": "Cold", "redundancy": "ActivePassive" },
       "documentation": [
         { "kind": "Runbook", "title": "ERP runbook", "url": "https://wiki.example.org/erp/runbook" },
         { "kind": "Tickets", "title": "ServiceNow: Finance IT", "url": "https://servicenow.example.org/queue/finance-it" }
@@ -304,6 +309,8 @@
     },
     {
       "name": "CRM", "team": "CRM", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "live-since": "2018-09-03", "plan": { "sunset": "2027-09-01", "retire": "2028-03-31" }, "environment": "production",
+      "operations": { "logging": true, "siem": false, "alerts": "CRM", "support": "BusinessHours", "os-by": "Platform", "application-by": "CRM" },
+      "continuity": { "redundancy": "NoRedundancy" },
       "documentation": [
         { "kind": "Monitoring", "title": "Grafana: CRM", "url": "https://grafana.example.org/d/crm" }
       ],
@@ -332,6 +339,8 @@
     },
     {
       "name": "Warehouse", "team": "Platform", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "live-since": "2020-02-10", "environment": "production",
+      "operations": { "monitoring": "Grafana", "monitoring-url": "https://grafana.example.org/d/wms", "logging": true, "siem": false, "alerts": "Platform", "support": "Extended", "os-by": "Platform" },
+      "continuity": { "redundancy": "NoRedundancy" },
       "data": { "classification": "Internal", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The warehouse PCs and scanners, signed in to the domain."}
@@ -354,6 +363,8 @@
     },
     {
       "name": "Integration Platform", "team": "Platform", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "live-since": "2021-05-17", "environment": "production",
+      "operations": { "monitoring": "Grafana", "monitoring-url": "https://grafana.example.org/d/integration", "logging": true, "siem": true, "alerts": "Platform", "support": "AroundTheClock", "os-by": "Platform", "middleware-by": "Platform", "application-by": "Platform" },
+      "continuity": { "dr-site": "Offenbach DC", "standby": "Warm", "redundancy": "ActivePassive" },
       "documentation": [
         { "kind": "Runbook", "title": "Broker runbook", "url": "https://wiki.example.org/integration/runbook" },
         { "kind": "Logs", "title": "Kibana: integration", "url": "https://kibana.example.org/app/integration" }
@@ -379,6 +390,7 @@
     },
     {
       "name": "Reporting", "team": "Data & Analytics", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2017-11-06", "environment": "production",
+      "operations": { "monitoring": "Zabbix", "logging": false, "siem": false, "alerts": "Data & Analytics", "support": "BusinessHours", "application-by": "Data & Analytics" },
       "data": { "classification": "Confidential", "categories": ["FinancialData"], "regimes": [], "retention": [
         { "category": "FinancialData", "months": 24, "basis": "Two years of figures for comparison; the books stay in the ERP", "deletion": "Automatic" }
       ] },
@@ -553,6 +565,14 @@
     { "about": "system:ERP", "text": "Migration to the new ERP release in Q2: don't change its interfaces until then." },
     { "about": "component:CRM/crm-db", "text": "Disk at 85 %; the extension is ordered (ticket INFRA-4711)." },
     { "about": "host:arch-fra1-01", "text": "Ubuntu 20.04 is out of support; the archive is retired before a rebuild." }
+  ],
+  "backups": [
+    { "of": "component:Webshop/shop-db", "scope": "PostgreSQL WAL archiving", "site": "Offenbach DC", "frequency": "Continuous", "retention-days": 30, "last-restore-test": "2026-10-05" },
+    { "of": "component:ERP/erp-db", "scope": "RMAN incremental and archived redo logs", "site": "Offenbach DC", "frequency": "Minutes15", "retention-days": 35, "last-restore-test": "2025-08-14" },
+    { "of": "component:CRM/crm-db", "scope": "SQL Server full backup", "site": "Frankfurt DC", "frequency": "Daily", "retention-days": 30 },
+    { "of": "component:Warehouse/wms-db", "scope": "Nightly pg_dump to the provider's cloud", "vendor": "Rhein IT Services", "frequency": "Daily", "retention-days": 30, "last-restore-test": "2026-03-02" },
+    { "of": "system:Reporting", "scope": "Weekly export of the warehouse tables", "site": "Frankfurt DC", "frequency": "Weekly", "retention-days": 90, "last-restore-test": "2026-04-01" },
+    { "of": "component:Document Archive/archive-share", "scope": "Replica of the archive share", "vendor": "Archivium", "frequency": "Daily", "retention-days": 3650, "last-restore-test": "2026-02-10" }
   ],
   "devices": [
     { "name": "PLCs line 3", "kind": "Plc", "quantity": 6, "vendor": "Steuerwerk", "model": "SW-1500", "firmware": "Steuerwerk OS 3", "system": "Production line 3 (SCADA)", "subsystem": "Control", "site": "Hamburg warehouse", "location": "Hall 3", "segment": "HAM OT line 3", "interfaces": [{ "name": "modbus", "protocol": "Modbus/TCP", "port": 502, "transport": "tcp" }, { "name": "profinet", "protocol": "Profinet", "port": 34964, "transport": "udp" }], "team": "Production IT" },

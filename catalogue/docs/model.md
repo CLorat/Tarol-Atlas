@@ -7,7 +7,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name (unique), owner team? (D-43), description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name (unique), owner team? (D-43), description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), DR site?, standby?, redundancy? (D-48), operations (monitoring tool and link, central logging, SIEM, alert team, support hours, who patches the OS, middleware and application; D-49), typed links (D-47) | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, SetContinuity, SetOperations, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Subsystem** (D-66) | system (fixed), name (unique in the system, released when retired; never "(…)"), owner team? (D-43), description? | Active → Retired (frozen), once no active component belongs to it | Add, Rename, Change, Retire; a component's AssignComponentSubsystem, ClearComponentSubsystem |
 | **Component** | system, subsystem? (D-67), name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18; offered by a device, D-63) | offered by (a component or a device: `component?`, `device?` and the end's id `offeredBy`), name (unique in what offers it), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, AddDeviceInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
@@ -22,6 +22,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner team? (D-43), description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
 | **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, identity provider? (D-33), reaches (segments, systems), provider?, clients?, owner team? (D-43), description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
 | **Note** (D-47) | about (any item's id), text, author, at | Pinned → Unpinned (frozen) | Pin, Change, Unpin |
+| **Backup** (D-48) | system? or component?, what, site? or vendor?, frequency, kept days?, last restore test?, description? | Active → Retired (frozen) | Add, Change, RecordRestoreTest, Retire |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner team? (D-43), description? | Active → Retired (frozen), once no active sign-in goes through it | Register, Rename, Change, SetFederation, Retire |
 | **SignIn** (D-31) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner team? (D-43), description? | Active → Retired (frozen) | Register, Rename, Change, SetFederation, Retire |
@@ -730,8 +731,9 @@ D-32's "What goes down"). The model has nothing new: the page reads the snapshot
   A network device (D-38): a firewall cuts the active links between two segments it separates, unless another active member
   of its HA group (D-39) stays up; the devices of all starts are taken together, so an HA pair is down only when both are
   (a patch window takes its firewalls too, so "both members in one window" shows here). Since D-40 a network device also
-  takes down what runs on the hosts that lose connectivity with it (`whenDown`: on it, or behind a switch cut off with it);
-  a patch window doesn't walk its switches yet. A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items
+  takes down what runs on the hosts that lose connectivity with it (`whenDown`: on it, or behind a switch cut off with it),
+  worked out over the devices of every start together like the firewalls: a patch window walks its switches, and an access
+  switch with two uplinks is cut off only when both are down. A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items
   the model gains later plug in with what they take down, cut or switch off.
 * **Where.** "What is affected?" beside every generated detail of those items (ScreenApp's `asides`; a link per major on
   a framework's page), at the top of a system's page, and over a list's rows shown (`?list=hosts&…&show=impact`, by
@@ -892,6 +894,52 @@ client network, a system planned with an environment); the model test failed onc
 Tests: `ComponentHasTypedLinks` (model), `NoteTests` (C#: a model test can't give a `Guid`, upstream Tarol-Language 21),
 `notes.test.ts`, `e2e/links-notes.spec.ts`; the address guard, the frozen note, the unpinned filter and the links' order
 each failed once when reversed **[verified]**. The seed has links on four systems and two components and three notes.
+
+**D-48 Backups, the DR site and redundancy, set against the recovery objectives** (owner, 2026-12-13, ADR-006 §2.6 E-26,
+"the rest of continuity"; P-11).
+* **A backup** (`Backup`) backs up a system or one of its components, exactly one (`BackupOfNothing`), and is kept at a site
+  (D-24) or by a vendor (D-17, a cloud backup service), at least one (`BackupNowhere`): what it holds, how often it is taken
+  (continuous, every 15 min, hourly, every 4 h, daily, weekly, monthly), how many days it is kept, and the day a restore from
+  it was last tested (`RecordRestoreTest`). Active → Retired (frozen). The Backups page (Operations) lists them.
+* **A system's DR site and redundancy**: the site it fails over to, how that site stands by (hot, warm, cold) and how the
+  system is redundant (active/active, active/passive, none), set together by `SetSystemContinuity`; the site must exist, that
+  it is open isn't checked (an optional reference's state can't be read, upstream Tarol-Language 1). Systems list version 12 (after main's dates, subsystems and reviews).
+* **The gaps are columns** (`ui/src/lib/continuity.ts`; never findings, D-22):
+  * "Last restore test": a backup's, and per system the oldest of its and its components' backups, marked when older than
+    12 months or never recorded;
+  * "RPO stricter than backups": a backup taken less often than the RPO of what it backs up allows; a component's RPO is
+    the one it inherits (D-30), so a share mounted by a 15-minute system needs backups every 15 minutes;
+  * "No DR site for RTO under 4 h": an RTO of 15 min or 1 h and no DR site;
+  * the DR site with its standby, and the redundancy, as columns and filters on Systems; a system's page lists its DR site,
+    redundancy and backups.
+* `Weekly` is a member of two enums now (`WindowFrequency`, `BackupFrequency`): the patch window's guards name
+  `WindowFrequency.Weekly`.
+Tests: `BackupBacksUpOneThingSomewhere`, `BackupRestoreIsTested`, `SystemHasADrSite`; `continuity.test.ts`;
+`e2e/backups.spec.ts`. The "one of them" and "somewhere" guards, the frozen backup, the frequency comparison, the inherited
+RPO, the DR rule and the 12 months each failed them once when reversed **[verified]**. The seed adds Offenbach DC, the DR
+site of the Webshop (warm, active/active), the ERP (cold) and the Integration Platform (warm), and six backups with gaps: the
+CRM's database is never restore-tested and backed up daily for the Webshop's 15 min, the ERP database's last restore test is
+from August 2025, and the CRM (RTO 1 h) has no DR site.
+
+**D-49 How a system is operated: monitoring, logging, alerts, support hours and who patches what** (owner, 2026-12-13,
+ADR-006 §2.6 E-27, "operations"; P-11).
+* **Fields on the system, set together** by `SetSystemOperations` (event `OperationsSet`): the monitoring tool (a name such
+  as Grafana) and a link to its dashboard, whether the logs are collected centrally and whether they reach the SIEM (yes, no
+  or not recorded), the team alerts go to, the support hours (24/7, extended, business hours) and the teams that patch the
+  operating system, the middleware and the application. Every field is optional: empty is "not recorded", which a column
+  shows apart from "no". Fields on the system, not on components: the owner asked for "systems or components", and one
+  answer per system is what an on-call person needs first; a component that differs is left open.
+* **Teams are teams** (D-42): alerts and patching name a team, shown with its contact card. That the teams exist isn't
+  checked: a command reads one aggregate of a type (upstream Tarol-Language 4), and these are four.
+* **The gaps are columns** (`ui/src/lib/operations.ts`; never findings, D-22): "Live, not monitored" (a live system with no
+  monitoring tool) and "RTO under 4 h, business-hours support" (an RTO of 15 min or 1 h, supported only in business hours).
+  Systems list version 13 has the columns Monitoring (the tool, linked), Central logging, SIEM, Alerts to, Support hours and
+  Patched by,
+  with filters for both gaps, SIEM, support hours and the alert team; a system's page has an Operations section.
+Tests: `SystemHasOperations` (model), `operations.test.ts`, `e2e/operations.spec.ts`; the model test, both gap rules and the
+e2e check each failed once when changed **[verified]**. The seed records operations for six systems with gaps: the CRM (RTO
+1 h) has no monitoring and business-hours support only, Reporting no central logging, and the test, development and HR
+systems record nothing.
 
 **D-44 An owner team shows its contact card wherever it appears** (owner, 2026-12-13, ADR-006 E-2: "Whom do I call?" is
 never a search). No model change: the card reads the Teams and People lists the snapshot already has.

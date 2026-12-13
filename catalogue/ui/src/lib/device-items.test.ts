@@ -28,6 +28,7 @@ const s: Snapshot = {
     subsystems: [],
     reviewCampaigns: [],
     notes: [],
+    backups: [],
     systems: [
         system('line', 'Production line 3', 'Live', {
             availability: 'VeryHigh',

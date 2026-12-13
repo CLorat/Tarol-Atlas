@@ -1350,6 +1350,51 @@ test PersonWhoLeftIsFrozen {
   then error PersonLeft
 }
 
+/// A backup backs up a system or a component, one of them, and is kept at a site or by a vendor (D-48).
+test BackupBacksUpOneThingSomewhere {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> erp
+  given AddComponent { system <- erp name <- "erp-db" kind <- Database } by erik -> db
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  when AddBackup { component <- db scope <- "RMAN full" site <- fra frequency <- Daily retentionDays <- 30 } by erik
+  then emits Backup.Added { retentionDays <- 30 }
+  when AddBackup { scope <- "Nothing" site <- fra frequency <- Daily } by erik
+  then error BackupOfNothing
+  when AddBackup { system <- erp component <- db scope <- "Both" site <- fra frequency <- Daily } by erik
+  then error BackupOfNothing
+  when AddBackup { system <- erp scope <- "Nowhere" frequency <- Weekly } by erik
+  then error BackupNowhere
+}
+
+/// A restore test is recorded with its day; a retired backup is frozen (D-48).
+test BackupRestoreIsTested {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> erp
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given AddBackup { system <- erp scope <- "VM snapshots" site <- fra frequency <- Hours4 } by erik -> backup
+  when RecordRestoreTest { lastRestoreTest <- 2026-11-20 } on backup by erik
+  then emits RestoreTested { lastRestoreTest <- 2026-11-20 }
+  given RetireBackup on backup by erik
+  when RecordRestoreTest { lastRestoreTest <- 2026-12-01 } on backup by erik
+  then error BackupRetired
+}
+
+/// A system names its DR site, how it stands by, and its redundancy (D-48).
+test SystemHasADrSite {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
+  given OpenSite { name <- "Hamburg DC" kind <- DataCentre } by erik -> ham
+  when SetSystemContinuity { drSite <- ham standby <- Warm redundancy <- ActivePassive } on shop by erik
+  then emits ContinuitySet { standby <- Warm }
+}
+
+/// A system's operations are recorded and cleared again (D-49).
+test SystemHasOperations {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
+  given FormTeam { name <- "Platform" members <- [] } by erik -> platform
+  when SetSystemOperations { monitoringTool <- "Grafana" centralLogging <- true siem <- false alertTeam <- platform supportHours <- AroundTheClock osPatchedBy <- platform } on shop by erik
+  then emits OperationsSet { monitoringTool <- "Grafana" }
+  when SetSystemOperations { } on shop by erik
+  then emits OperationsSet
+}
+
 /// A campaign reviews at least one system, and once closed it isn't changed (D-56).
 test CampaignHasSystemsAndClosesForGood {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop

@@ -46,6 +46,7 @@ const empty: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     notes: [],
+    backups: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],
