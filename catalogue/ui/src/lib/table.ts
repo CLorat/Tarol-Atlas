@@ -12,6 +12,8 @@ export interface TableColumn<T> extends Column<T> {
     tone?(row: T): Tone | undefined;
     /** The cell links here (a detail page); absent: plain text. */
     href?(row: T): string | undefined;
+    /** The cell is an owner team (D-43): its id, shown with its contact card (D-44); absent or null: text or link. */
+    team?(row: T): string | null;
 }
 
 /** A filter over rows in memory: the values a row has (a row may have several, e.g. its frameworks). */

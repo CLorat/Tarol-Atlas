@@ -760,6 +760,20 @@ Tests: `ItemsNameTheirOwnerTeam` (a system's owner, a host's team) and `EventJso
 client network, a system planned with an environment); the model test failed once when `ChangeSystemOwner` dropped the team
 **[verified]**.
 
+**D-44 An owner team shows its contact card wherever it appears** (owner, 2026-12-13, ADR-006 E-2: "Whom do I call?" is
+never a search). No model change: the card reads the Teams and People lists the snapshot already has.
+* **Where:** every list cell of an owner team (the owner column of every list with an owner, D-43), the generated detail
+  pages and their related lists (ScreenApp's `values` and `cells` for `team`), a system's page, the map's selected box, and
+  the "What goes down" page (each system with its owner team: whom to tell before a patch window) and "What is affected?"
+  (D-46: each affected system's owner team).
+* **What:** the team's name, linked to its page, and a button "How to reach <team>" that opens the card: on call (the note
+  and a link to the rota), the team's mail (a `mailto:` link), chat and phone (a `tel:` link), and the active members with
+  their mail and phone, each linked to the person's page.
+* **How:** a native `popover` (Escape and a click outside close it, it sits above the table's overflow), placed below its
+  button when it opens; tarol-design has no popover (Tarol-Svelte suggestion 34).
+Tests: `teams.test.ts` (the card's members: active only, sorted, with their contact), `cards.spec.ts` (a list cell, a
+system's page, a generated detail page, the map, "What goes down", "What is affected?") and an axe check of an open card; the card's
+member rule, the list cell and the detail field each failed their test once when removed **[verified]**.
 **D-62 A device is its own item: a hybrid of component and host, a single device or a group** (owner, 2026-12-13, ADR-006
 E-33, P-13: "I actually like devices. They are a hybrid of components and hosts. We are in prototyping, so breaking changes
 are fine"). The questions: "What can reach the OT segment?", "Which device groups run firmware past end of support?", "What
