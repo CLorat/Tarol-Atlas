@@ -4,7 +4,11 @@ context Landscape
 /// `smb`: SMB 445/TCP). A link attaches to one (D-18), so a firewall rule is the link's source and this interface.
 /// The prototype's `interface <id> { protocol; port; app }` on an element.
 aggregate Interface {
-  component: Component
+  /// The id of what offers it, the component's or the device's (D-63): one required id for the unique name.
+  offeredBy: Guid
+  /// What offers it: a component, or a device (D-63); exactly one.
+  component: Component?
+  device: Device?
   name: InterfaceName
   /// The application protocol: HTTPS, Oracle Net, SMB, AMQP …
   protocol: Protocol
@@ -22,18 +26,23 @@ aggregate Interface {
     Active initial en "Active" de "Aktiv",
     Removed en "Removed" de "Entfernt"
 
-  /// A name names one interface of its component; a removed interface gives its name up.
-  unique (component, name) ignoring case raises InterfaceNameTaken released in Removed
+  /// A name names one interface of its component or device; a removed interface gives its name up.
+  unique (offeredBy, name) ignoring case raises InterfaceNameTaken released in Removed
   frozen in Removed raises InterfaceRemoved
 
-  event InterfaceAdded {
-    component: Component
+  /// Version 2: offered by a component or a device (D-63). A stored version 1 keeps its component as `offeredBy`; the typed
+  /// `component` reads as none, because an upcast copies no field (upstream suggestion Tarol-Language 17).
+  event InterfaceAdded version 2 {
+    offeredBy: Guid
+    component: Component?
+    device: Device?
     name: InterfaceName
     protocol: Protocol
     port: Port?
     transport: Transport?
     description: Description?
     exposure: Exposure?
+    upcast from 1 { rename component to offeredBy  device <- null }
     -> Active
   }
   event InterfaceChanged {
@@ -48,6 +57,7 @@ aggregate Interface {
 
   error InterfaceNameTaken conflict en "The component already has an interface of this name." de "Die Komponente hat schon eine Schnittstelle dieses Namens."
   error InterfaceRemoved conflict en "The interface is removed." de "Die Schnittstelle ist entfernt."
+  error InterfaceOfDecommissionedDevice conflict en "The device is decommissioned; it offers no new interface." de "Das Gerät ist stillgelegt; es bietet keine neue Schnittstelle an."
   error InterfaceOfDecommissioned conflict en "The component is decommissioned; it offers no new interface." de "Die Komponente ist stillgelegt; sie bietet keine neue Schnittstelle an."
 }
 
@@ -62,7 +72,24 @@ command AddInterface creates Interface {
   exposure: Exposure?
   reads Component at input.component
   guard componentActive: Component.state == Component.Active raises InterfaceOfDecommissioned
-  emits InterfaceAdded from input
+  emits InterfaceAdded from input { offeredBy <- componentEnd(input.component)  device <- null }
+}
+
+/// A device offers an interface (D-63): Modbus 502, OPC UA 4840, BACnet 47808, IPP 631, SNMP 161. The device must exist and
+/// be active.
+command AddDeviceInterface creates Interface {
+  label en "Add interface" de "Schnittstelle hinzufügen"
+  route POST "/device-interfaces"
+  device: Device
+  name: InterfaceName
+  protocol: Protocol
+  port: Port?
+  transport: Transport?
+  description: Description?
+  exposure: Exposure?
+  reads Device at input.device
+  guard deviceActive: Device.state == Device.Active raises InterfaceOfDecommissionedDevice
+  emits InterfaceAdded from input { offeredBy <- deviceEnd(input.device)  component <- null }
 }
 
 command ChangeInterface on Interface {
@@ -87,7 +114,7 @@ command RemoveInterface on Interface {
   emits InterfaceRemoved { }
 }
 
-/// An interface with its component.
+/// An interface with its component or device.
 view InterfaceDetails of Interface {
   shows all
   title name
@@ -96,8 +123,9 @@ view InterfaceDetails of Interface {
 
 /// Every interface: what a component offers (filter component), the points the links and firewall rules attach to.
 /// Version 2: who can reach it (D-27).
-list Interfaces of Interface version 2 {
-  columns name sort default, component, component.name as componentName, component.systemName as systemName, protocol, port,
-    transport, exposure, state
-  filter component, protocol, transport, exposure, state
+/// Version 3: offered by a component or a device (D-63); DecommissionDevice counts a device's active interfaces here.
+list Interfaces of Interface version 3 {
+  columns name sort default, offeredBy, component, component.name as componentName, component.systemName as systemName,
+    device, device.name as deviceName, protocol, port, transport, exposure, state
+  filter offeredBy, component, device, protocol, transport, exposure, state
 }

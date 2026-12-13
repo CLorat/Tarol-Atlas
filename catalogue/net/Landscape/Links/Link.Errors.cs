@@ -4,8 +4,11 @@ namespace Landscape;
 /// <summary>The error codes of Link: the API answers them, the UI's catalogue has a text for each.</summary>
 public static class LinkErrors
 {
-    /// <summary>A component can't need itself.</summary>
+    /// <summary>A component or device can't need itself.</summary>
     public const string SelfLink = "Link.SelfLink";
+
+    /// <summary>Name the source: a component or a device, not both.</summary>
+    public const string OneSource = "Link.OneSource";
 
     /// <summary>The interface is removed.</summary>
     public const string InterfaceNotActive = "Link.InterfaceNotActive";

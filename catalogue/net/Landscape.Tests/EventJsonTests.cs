@@ -30,16 +30,17 @@ public sealed class EventJsonTests
     public void An_optional_value_object_or_reference_is_stored_as_its_value_or_null_and_read_back()
     {
         var component = (Id<Component>)Guid.Parse("0193c1a0-0000-7000-8000-000000000002");
-        var offered = new Interface.InterfaceAdded(component, InterfaceName.Create("https").GetValueOrThrow(),
+        var offered = new Interface.InterfaceAdded(component.Value, component, Option.None, InterfaceName.Create("https").GetValueOrThrow(),
             Protocol.Create("HTTPS").GetValueOrThrow(), Port.Create(443).GetValueOrThrow(), Transport.Tcp, Option.None, Exposure.Internet);
-        var added = new Link.LinkAdded(component, Option.None, Option.None, (Id<Account>)Guid.Parse("0193c1a0-0000-7000-8000-000000000001"));
+        var added = new Link.LinkAdded(component.Value, Option.None, Option.None, component, Option.None, Option.None, Option.None,
+            (Id<Account>)Guid.Parse("0193c1a0-0000-7000-8000-000000000001"));
 
         var offeredJson = JsonSerializer.Serialize(offered, Options);
         var addedJson = JsonSerializer.Serialize(added, Options);
 
-        Assert.Equal("""{"component":"0193c1a0-0000-7000-8000-000000000002","name":"https","protocol":"HTTPS","port":443,"transport":"Tcp","description":null,"exposure":"Internet"}""", offeredJson);
+        Assert.Equal("""{"offeredBy":"0193c1a0-0000-7000-8000-000000000002","component":"0193c1a0-0000-7000-8000-000000000002","device":null,"name":"https","protocol":"HTTPS","port":443,"transport":"Tcp","description":null,"exposure":"Internet"}""", offeredJson);
         Assert.Equal(offered, JsonSerializer.Deserialize<Interface.InterfaceAdded>(offeredJson, Options));
-        Assert.Equal("""{"target":"0193c1a0-0000-7000-8000-000000000002","purpose":null,"authentication":null,"account":"0193c1a0-0000-7000-8000-000000000001"}""", addedJson);
+        Assert.Equal("""{"target":"0193c1a0-0000-7000-8000-000000000002","sourceComponent":null,"sourceDevice":null,"targetComponent":"0193c1a0-0000-7000-8000-000000000002","targetDevice":null,"purpose":null,"authentication":null,"account":"0193c1a0-0000-7000-8000-000000000001"}""", addedJson);
         Assert.Equal(added, JsonSerializer.Deserialize<Link.LinkAdded>(addedJson, Options));
     }
 
@@ -95,5 +96,40 @@ public sealed class EventJsonTests
         Assert.Equal(1, upcaster.From.Version);
         Assert.NotNull(planned);
         Assert.Equal(EnvironmentKind.Production, planned.Environment);
+    }
+
+    [Fact]
+    public void An_interface_stored_before_devices_keeps_its_component_as_what_offers_it()
+    {
+        // stored before D-63 as version 1: offered by a component; the upcast renames it, the typed reference reads as none
+        // (an upcast copies no field, upstream suggestion Tarol-Language 17)
+        var stored = System.Text.Json.Nodes.JsonNode.Parse("""{"component":"0193c1a0-0000-7000-8000-000000000002","name":"https","protocol":"HTTPS","port":443,"transport":"Tcp","description":null,"exposure":null}""")!.AsObject();
+
+        new InterfaceInterfaceAddedV1ToV2().Upcast(stored);
+        var offered = stored.Deserialize<Interface.InterfaceAdded>(Options);
+
+        Assert.NotNull(offered);
+        Assert.Equal(Guid.Parse("0193c1a0-0000-7000-8000-000000000002"), offered.OfferedBy);
+        Assert.True(offered.Device.IsNone);
+        Assert.True(offered.Component.IsNone);
+    }
+
+    [Fact]
+    public void A_link_stored_before_devices_keeps_its_ends_ids()
+    {
+        // stored before D-63 as version 1: source and target were components; their ids stay under the same names
+        var started = System.Text.Json.Nodes.JsonNode.Parse("""{"source":"0193c1a0-0000-7000-8000-000000000003","interface":"0193c1a0-0000-7000-8000-000000000004","kind":"Calls"}""")!.AsObject();
+        var added = System.Text.Json.Nodes.JsonNode.Parse("""{"target":"0193c1a0-0000-7000-8000-000000000002","purpose":null,"authentication":null,"account":null}""")!.AsObject();
+
+        new LinkStartedV1ToV2().Upcast(started);
+        new LinkLinkAddedV1ToV2().Upcast(added);
+        var begun = started.Deserialize<Link.Started>(Options);
+        var linked = added.Deserialize<Link.LinkAdded>(Options);
+
+        Assert.NotNull(begun);
+        Assert.Equal(Guid.Parse("0193c1a0-0000-7000-8000-000000000003"), begun.Source);
+        Assert.NotNull(linked);
+        Assert.Equal(Guid.Parse("0193c1a0-0000-7000-8000-000000000002"), linked.Target);
+        Assert.True(linked.TargetDevice.IsNone);
     }
 }

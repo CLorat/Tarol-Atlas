@@ -1,0 +1,14 @@
+context Landscape
+
+/// The id a component stands under as an end of a link or the holder of an interface (D-63): its own. Hand-written
+/// (`Landscape.Ends.cs`), because the model can't turn a reference into its id: a link's key and an interface's unique name
+/// need one required id for "a component or a device", and the language has no reference to one of two aggregates
+/// (upstream suggestion Tarol-Language 16).
+rule componentEnd(c: Component) -> Guid implemented in code
+
+/// The id a device stands under as an end (D-63): its own.
+rule deviceEnd(d: Device) -> Guid implemented in code
+
+/// The end a component or a device stands under (D-63): the one given; none of both gives the empty id, which the commands
+/// then refuse (`Link.OneSource`).
+rule endOf(c: Component?, d: Device?) -> Guid implemented in code

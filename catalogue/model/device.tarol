@@ -1,0 +1,249 @@
+context Landscape
+
+/// A device's or device group's name: `PLC line 3`, `Temperature loggers, hall 3`, `Printer MUC 2.14`.
+value DeviceItemName: String (length 1..200) en "Name" de "Name"
+/// The model, as its maker names it: `S7-1500`, `LaserJet M507`.
+value DeviceModel: String (length 1..100) en "Model" de "Modell"
+/// How many identical devices the item stands for: 1 for a single device, more for a group (D-62).
+value DeviceQuantity: Int (range 1..1000000) en "Quantity" de "Anzahl"
+/// Where at its site: a floor, a hall or a room (`Floor 2`, `Hall 3`, `Room 2.14`).
+value DeviceLocation: String (length 1..100) en "Floor or room" de "Etage oder Raum"
+
+/// What a device is (D-62). The kind decides its area (OT, IoT, printers), and with it whether the catalogue lists it as a
+/// group by default: OT and IoT devices are counted in groups, printers one by one.
+enum DeviceType:
+  Plc en "PLC" de "SPS",
+  Hmi en "HMI" de "HMI",
+  Sensor en "Sensor or data logger" de "Sensor oder Datenlogger",
+  Drive en "Drive" de "Antrieb",
+  Camera en "Camera" de "Kamera",
+  BadgeReader en "Badge reader" de "Ausweisleser",
+  Printer en "Printer" de "Drucker",
+  Iot en "IoT device" de "IoT-Gerät",
+  Other en "Other" de "Sonstiges"
+
+/// The area a kind belongs to (D-62): the Devices list's tabs.
+enum DeviceArea:
+  Ot en "OT" de "OT",
+  Iot en "IoT" de "IoT",
+  Printing en "Printers" de "Drucker",
+  Other en "Other" de "Sonstige"
+
+/// A machine that is also the thing that talks (D-62): a PLC, an HMI, a data logger, a camera, a badge reader, a printer, an
+/// IoT device. It is neither a host with a component on it (double bookkeeping) nor a component kind: it has a site, a
+/// segment and a patch window like a host, and interfaces and links like a component (D-63). One item is a single device
+/// (quantity 1) or a group of identical ones ("Temperature loggers, hall 3", 120). Its firmware is a framework major (D-4), so
+/// its end of support works as for an operating system.
+aggregate Device {
+  name: DeviceItemName
+  kind: DeviceType
+  /// Who makes it.
+  vendor: Vendor?
+  model: DeviceModel?
+  /// Its firmware: a framework (D-4), with the major it runs.
+  firmware: Framework?
+  firmwareVersion: MajorVersion?
+  quantity: DeviceQuantity
+  owner: Owner?
+  description: Description?
+  /// The system it belongs to ("Production line 3 (SCADA)", "Printing"): at most one.
+  system: SoftwareSystem?
+  /// Where it is (D-24) and where at the site.
+  site: Site?
+  location: DeviceLocation?
+  /// The segment it sits in (D-25).
+  segment: Segment?
+  /// The patch window its firmware is updated in (D-32).
+  patchWindow: MaintenanceWindow?
+  /// The area of its kind: the Devices list's tabs.
+  derived area: DeviceArea = if kind == Printer then Printing else if kind == BadgeReader or kind == Iot then DeviceArea.Iot else if kind == Other then DeviceArea.Other else Ot
+
+  /// Global search (D-54): its name finds it.
+  searchable title name, kind weight D
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Decommissioned en "Decommissioned" de "Stillgelegt"
+
+  /// A name names one device or group, whatever its case; a decommissioned one gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Decommissioned
+
+  event Registered en "Registered" de "Erfasst" {
+    name: DeviceItemName
+    kind: DeviceType
+    vendor: Vendor?
+    model: DeviceModel?
+    firmware: Framework?
+    firmwareVersion: MajorVersion?
+    quantity: DeviceQuantity
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: DeviceItemName }
+  event Changed en "Changed" de "Geändert" {
+    vendor: Vendor?
+    model: DeviceModel?
+    firmware: Framework?
+    firmwareVersion: MajorVersion?
+    owner: Owner?
+    description: Description?
+  }
+  event Counted en "Counted" de "Gezählt" { quantity: DeviceQuantity }
+  event SystemAssigned en "System assigned" de "System zugeordnet" { system: SoftwareSystem? }
+  event Placed en "Placed" de "Aufgestellt" { site: Site?  location: DeviceLocation? }
+  event SegmentAssigned en "Segment assigned" de "Segment zugeordnet" { segment: Segment? }
+  event PatchWindowAssigned en "Patch window assigned" de "Patch-Fenster zugeordnet" { patchWindow: MaintenanceWindow? }
+  event Decommissioned en "Decommissioned" de "Stillgelegt" { -> Decommissioned }
+
+  frozen in Decommissioned raises DeviceDecommissioned
+  error NameTaken conflict en "Another device or device group has this name." de "Ein anderes Gerät oder eine andere Gerätegruppe hat diesen Namen."
+  error DeviceDecommissioned conflict en "The device is decommissioned; it can't be changed." de "Das Gerät ist stillgelegt und kann nicht mehr geändert werden."
+  error FirmwareVersionWithoutFirmware invalid en "Name the firmware the version belongs to." de "Nennen Sie die Firmware, zu der die Version gehört."
+  error SystemRetired conflict en "The system is retired; no device joins it." de "Das System ist abgelöst; ihm wird kein Gerät mehr zugeordnet."
+  error SiteClosed conflict en "The site is closed; no device is placed there." de "Der Standort ist geschlossen; dort wird kein Gerät mehr aufgestellt."
+  error SegmentRetired conflict en "The segment is retired; no device is put in it." de "Das Segment ist abgelöst; dort wird kein Gerät mehr eingeordnet."
+  error WindowRetired conflict en "The patch window is retired; no device is patched in it." de "Das Patch-Fenster ist abgelöst; darin wird kein Gerät mehr gepatcht."
+  error InterfacesOffered conflict en "The device still offers active interfaces; remove them first." de "Das Gerät bietet noch aktive Schnittstellen an; entfernen Sie sie zuerst."
+}
+
+/// A new device, or a group of identical ones (quantity above 1). Its maker and firmware must exist ([Read]); that the
+/// framework is firmware is not checked.
+command RegisterDevice creates Device {
+  label en "Register device" de "Gerät erfassen"
+  name: DeviceItemName
+  kind: DeviceType
+  vendor: Vendor?
+  model: DeviceModel?
+  firmware: Framework?
+  firmwareVersion: MajorVersion?
+  quantity: DeviceQuantity
+  owner: Owner?
+  description: Description?
+  reads Vendor at input.vendor
+  reads Framework at input.firmware
+  guard firmwareNamed: input.firmwareVersion == null or input.firmware != null raises FirmwareVersionWithoutFirmware at firmwareVersion
+  emits Registered from input
+}
+
+command RenameDevice on Device {
+  label en "Rename device" de "Gerät umbenennen"
+  name: DeviceItemName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its maker, model, firmware, owner and description; a PLC stays a PLC (another kind is another device).
+command ChangeDevice on Device {
+  label en "Change device" de "Gerät ändern"
+  vendor: Vendor?
+  model: DeviceModel?
+  firmware: Framework?
+  firmwareVersion: MajorVersion?
+  owner: Owner?
+  description: Description?
+  reads Vendor at input.vendor
+  reads Framework at input.firmware
+  guard firmwareNamed: input.firmwareVersion == null or input.firmware != null raises FirmwareVersionWithoutFirmware at firmwareVersion
+  emits Changed from input
+}
+
+/// How many devices the item stands for from now on: 1 makes it a single device, more a group.
+command CountDevices on Device {
+  label en "Set quantity" de "Anzahl festlegen"
+  quantity: DeviceQuantity
+  skip when quantity == input.quantity
+  emits Counted from input
+}
+
+/// The system it belongs to from now on, not a retired one.
+command AssignDeviceSystem on Device {
+  label en "Assign system" de "System zuordnen"
+  system: SoftwareSystem
+  reads SoftwareSystem at input.system
+  guard systemNotRetired: SoftwareSystem.state != Retired raises SystemRetired
+  emits SystemAssigned from input
+}
+
+/// It belongs to no system from now on.
+command ClearDeviceSystem on Device {
+  label en "Clear system" de "System entfernen"
+  skip when system == null
+  emits SystemAssigned { system <- null }
+}
+
+/// Where it is from now on: an open site (D-24) and, optionally, the floor or room there.
+command PlaceDevice on Device {
+  label en "Place device" de "Gerät aufstellen"
+  site: Site
+  location: DeviceLocation?
+  reads Site at input.site
+  guard siteOpen: Site.state == Site.Active raises SiteClosed
+  emits Placed from input
+}
+
+/// It is at no known site from now on. The floor or room stays as it was: `location <- null` on an optional value generates
+/// code that doesn't compile (upstream suggestion Tarol-Language 18); a new place replaces it.
+command ClearDevicePlace on Device {
+  label en "Clear place" de "Aufstellort entfernen"
+  skip when site == null
+  emits Placed { site <- null  location <- location }
+}
+
+/// The segment it sits in from now on, not a retired one (D-25).
+command AssignDeviceSegment on Device {
+  label en "Assign segment" de "Segment zuordnen"
+  segment: Segment
+  reads Segment at input.segment
+  guard segmentActive: Segment.state == Segment.Active raises SegmentRetired
+  emits SegmentAssigned from input
+}
+
+/// It sits in no known segment from now on.
+command ClearDeviceSegment on Device {
+  label en "Clear segment" de "Segment entfernen"
+  skip when segment == null
+  emits SegmentAssigned { segment <- null }
+}
+
+/// The patch window its firmware is updated in from now on, not a retired one (D-32).
+command AssignDeviceWindow on Device {
+  label en "Assign patch window" de "Patch-Fenster zuordnen"
+  patchWindow: MaintenanceWindow
+  reads MaintenanceWindow at input.patchWindow
+  guard windowActive: MaintenanceWindow.state == MaintenanceWindow.Active raises WindowRetired
+  emits PatchWindowAssigned from input
+}
+
+/// It has no agreed patch window from now on.
+command ClearDeviceWindow on Device {
+  label en "Clear patch window" de "Patch-Fenster entfernen"
+  skip when patchWindow == null
+  emits PatchWindowAssigned { patchWindow <- null }
+}
+
+/// The device or group is switched off, once it offers no active interface (asked in the Interfaces list, D-58); its links
+/// stay as they are until removed (no fan-out, D-55).
+command DecommissionDevice on Device {
+  label en "Decommission device" de "Gerät stilllegen"
+  transitions Active -> Decommissioned
+  guard noActiveInterfaces: not any(Interfaces where device == this and state == Active) raises InterfacesOffered
+  emits Decommissioned { }
+}
+
+/// A device with its interfaces and links.
+view DeviceDetails of Device {
+  shows all
+  title name
+  related Interfaces by device en "Interfaces" de "Schnittstellen"
+  related Links by sourceDevice en "Needs" de "Benötigt"
+  related Links by targetDevice en "Needed by" de "Wird benötigt von"
+}
+
+/// Every device and device group, with its firmware, site, segment, system and patch window and their names.
+list Devices of Device version 1 {
+  columns name sort default, kind, area, quantity, vendor, vendor.name, model, firmware, firmware.name, firmwareVersion,
+    owner, system, system.name, site, site.name, location, segment, segment.name, patchWindow, patchWindow.name, state,
+    count Interfaces by device where state == Active as interfaces en "Interfaces" de "Schnittstellen"
+  filter kind, area, vendor, firmware, system, site, segment, patchWindow, state
+}

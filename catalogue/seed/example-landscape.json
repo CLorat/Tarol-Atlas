@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05. Devices (`devices`, D-62) are a single device (quantity 1) or a group of identical ones, each with its interfaces and the links it starts (`needs`); a link to a device names it as its `target` (\"PLCs line 3\"), D-63.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -14,7 +14,12 @@
     { "name": "Ubuntu", "category": "OperatingSystem", "majors": { "20.04": "2025-05-31", "24.04": "2029-05-31" } },
     { "name": "Red Hat Enterprise Linux", "category": "OperatingSystem", "majors": { "8": "2029-05-31", "9": "2032-05-31" } },
     { "name": "Windows Server", "category": "OperatingSystem", "majors": { "2012": "2023-10-10", "2019": "2029-01-09", "2022": "2031-10-14" } },
-    { "name": "FortiOS", "category": "OperatingSystem", "majors": { "7.0": "2024-09-30", "7.2": "2027-09-30", "7.4": "2028-03-31" } }
+    { "name": "FortiOS", "category": "OperatingSystem", "majors": { "7.0": "2024-09-30", "7.2": "2027-09-30", "7.4": "2028-03-31" } },
+    { "name": "Steuerwerk OS", "category": "OperatingSystem", "majors": { "2": "2025-12-31", "3": "2030-12-31" } },
+    { "name": "Messwerk LX", "category": "OperatingSystem", "majors": { "1": "2024-06-30", "4": "2029-12-31" } },
+    { "name": "Optikon OS", "category": "OperatingSystem", "majors": { "11": "2028-12-31" } },
+    { "name": "Druckhaus FW", "category": "OperatingSystem", "majors": { "5": "2029-06-30" } },
+    { "name": "Portalis FW", "category": "OperatingSystem", "majors": { "2": "2027-03-31" } }
   ],
   "maintenance-windows": [
     { "name": "Tuesday night", "frequency": "Weekly", "weekday": "Tuesday", "start": "22:00", "hours": 4, "time-zone": "Europe/Berlin", "owner": "Platform Team", "description": "Linux front ends and services: rolling restarts behind the load balancer." },
@@ -50,7 +55,10 @@
     { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night" },
     { "name": "test-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Test systems, refreshed from production copies.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
     { "name": "dev-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Development sandboxes.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
-    { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned", "patch-window": "Quarterly Saturday" }
+    { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned", "patch-window": "Quarterly Saturday" },
+    { "name": "scada-ham-01", "kind": "Physical", "os": "Windows Server 2019", "owner": "Production IT", "description": "The SCADA server of line 3, in the hall's control room.", "site": "Hamburg warehouse", "segment": "HAM OT line 3", "patch-window": "Quarterly Saturday" },
+    { "name": "print-muc-01", "kind": "Virtual", "os": "Windows Server 2022", "owner": "Workplace Services", "description": "The print server for all offices.", "site": "Munich office", "segment": "MUC Office LAN", "patch-window": "After Patch Tuesday" },
+    { "name": "access-muc-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Facility Management", "description": "Badge access control.", "site": "Munich office", "segment": "MUC Office LAN", "patch-window": "Tuesday night" }
   ],
   "vendors": [
     { "name": "Payflow", "roles": ["SaasProvider"], "owner": "E-Commerce", "contact": "Merchant support, merchants@payflow.example",
@@ -69,7 +77,12 @@
       "contract": { "id": "MH-COLO-2021", "ends": "2027-09-30", "notice": "6m", "sla": "99.99 % power and cooling" } },
     { "name": "Fortinet", "roles": ["Maker"], "owner": "Network Team", "website": "https://www.fortinet.com" },
     { "name": "Telekabel", "roles": ["Carrier"], "owner": "IT Operations", "contact": "Business service, business@telekabel.example", "support": "24/7 hotline, fault cleared in 4 h", "website": "https://telekabel.example",
-      "contract": { "id": "TK-NET-88213", "ends": "2028-03-31", "notice": "3m", "sla": "99.9 %, 4 h" } }
+      "contract": { "id": "TK-NET-88213", "ends": "2028-03-31", "notice": "3m", "sla": "99.9 %, 4 h" } },
+    { "name": "Steuerwerk", "roles": ["Maker"] },
+    { "name": "Messwerk", "roles": ["Maker"] },
+    { "name": "Optikon", "roles": ["Maker"] },
+    { "name": "Druckhaus Systems", "roles": ["Maker"] },
+    { "name": "Portalis", "roles": ["Maker"] }
   ],
   "sites": [
     { "name": "Frankfurt DC", "kind": "DataCentre", "location": "Frankfurt am Main, Hanauer Landstraße (colocation, row F)", "provider": "Mainhaus Colocation", "owner": "IT Operations", "description": "The data centre: every production system runs here." },
@@ -96,7 +109,9 @@
     { "name": "FRA Database", "trust": "Restricted", "vlan": 130, "cidrs": ["10.10.130.0/24"], "site": "Frankfurt DC", "owner": "Network Team", "description": "Databases and file shares; reached from the application tier only." },
     { "name": "FRA Management", "trust": "Restricted", "vlan": 199, "cidrs": ["10.10.199.0/24"], "site": "Frankfurt DC", "owner": "Network Team", "description": "Out-of-band management: iDRAC, switches, the hypervisors." },
     { "name": "HAM Warehouse LAN", "trust": "Internal", "vlan": 20, "cidrs": ["10.20.20.0/24"], "site": "Hamburg warehouse", "owner": "Logistics IT" },
-    { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "owner": "Workplace IT" }
+    { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "owner": "Workplace IT" },
+    { "name": "HAM OT line 3", "site": "Hamburg warehouse", "trust": "Restricted", "vlan": 40, "cidrs": ["10.20.40.0/24"], "owner": "Production IT", "description": "Production line 3: PLCs, HMIs, loggers, cameras and the SCADA server." },
+    { "name": "MUC IoT", "site": "Munich office", "trust": "Untrusted", "vlan": 35, "cidrs": ["10.30.35.0/24"], "owner": "Facility Management", "description": "Badge readers and other IoT devices." }
   ],
   "client-networks": [
     { "name": "Admins", "gateway-device": "fw-fra-1", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.40.0.0/24"], "site": "Frankfurt DC", "segment": "FRA Management", "mfa": true,
@@ -330,6 +345,45 @@
         { "name": "intranet-web", "kind": "Webapp", "host": "intranet-01", "frameworks": [".NET 6"] },
         { "name": "legacy-sso", "kind": "Service", "host": "intranet-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"] }
       ]
+    },
+    {
+      "name": "Production line 3 (SCADA)", "owner": "Production IT", "cia": { "c": "normal", "i": "very-high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "data": { "classification": "Internal", "categories": [], "regimes": [] },
+      "recovery": { "rto": "1h", "rpo": "15min" },
+      "description": "Supervises and controls production line 3 in the Hamburg hall.",
+      "components": [
+        { "name": "scada-server", "kind": "Service", "host": "scada-ham-01", "interfaces": [{ "name": "opcua", "protocol": "OPC UA", "port": 4840, "transport": "tcp" }],
+          "needs": [
+            { "target": "PLCs line 3", "interface": "modbus", "kind": "ReadsWrites", "purpose": "set points and states" },
+            { "target": "Cameras line 3", "interface": "rtsp", "kind": "Reads", "purpose": "quality inspection images" }
+          ] }
+      ]
+    },
+    {
+      "name": "Printing", "owner": "Workplace Services", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "production",
+      "data": { "classification": "Internal", "categories": [], "regimes": [] },
+      "recovery": { "rto": "1d", "rpo": "1w" },
+      "description": "Printing in the offices: one print server, the printers on the floors.",
+      "components": [
+        { "name": "print-server", "kind": "Service", "host": "print-muc-01", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }],
+          "needs": [
+            { "target": "Printer MUC 1.02", "interface": "ipp", "kind": "Calls" },
+            { "target": "Printer MUC 2.07", "interface": "ipp", "kind": "Calls" },
+            { "target": "Printer MUC 2.14", "interface": "ipp", "kind": "Calls" },
+            { "target": "Printer MUC 3.01", "interface": "ipp", "kind": "Calls" },
+            { "target": "Printer HAM 0.10", "interface": "ipp", "kind": "Calls" },
+            { "target": "Printer HAM 1.05", "interface": "ipp", "kind": "Calls" }
+          ] }
+      ]
+    },
+    {
+      "name": "Building access", "owner": "Facility Management", "cia": { "c": "high", "i": "high", "a": "high" }, "state": "Live", "environment": "production",
+      "data": { "classification": "Confidential", "categories": [], "regimes": [] },
+      "recovery": { "rto": "4h", "rpo": "1h" },
+      "description": "Badge readers at the doors and the access control that decides.",
+      "components": [
+        { "name": "access-control", "kind": "Service", "host": "access-muc-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }] }
+      ]
     }
   ],
   "certificates": [
@@ -361,5 +415,28 @@
     { "name": "svc-reporting-portal", "kind": "Service", "system": "Reporting", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-08-01" },
     { "name": "svc-archive-web", "kind": "Service", "system": "Document Archive", "identity-provider": "AD corp", "credential": "Password" },
     { "name": "svc-legacy-sso", "kind": "Service", "system": "Legacy Intranet", "identity-provider": "AD corp", "credential": "Password", "state": "Disabled" }
+  ],
+  "devices": [
+    { "name": "PLCs line 3", "kind": "Plc", "quantity": 6, "vendor": "Steuerwerk", "model": "SW-1500", "firmware": "Steuerwerk OS 3", "system": "Production line 3 (SCADA)", "site": "Hamburg warehouse", "location": "Hall 3", "segment": "HAM OT line 3", "owner": "Production IT", "interfaces": [{ "name": "modbus", "protocol": "Modbus/TCP", "port": 502, "transport": "tcp" }, { "name": "profinet", "protocol": "Profinet", "port": 34964, "transport": "udp" }] },
+    { "name": "HMIs line 3", "kind": "Hmi", "quantity": 4, "vendor": "Steuerwerk", "model": "SW-Panel 15", "firmware": "Steuerwerk OS 3", "system": "Production line 3 (SCADA)", "site": "Hamburg warehouse", "location": "Hall 3", "segment": "HAM OT line 3", "owner": "Production IT",
+      "needs": [
+        { "target": "PLCs line 3", "interface": "modbus", "kind": "ReadsWrites", "purpose": "operators' commands" },
+        { "target": "Production line 3 (SCADA)/scada-server", "interface": "opcua", "kind": "Reads", "purpose": "alarms and trends" }
+      ] },
+    { "name": "Temperature loggers, hall 3", "kind": "Sensor", "quantity": 120, "vendor": "Messwerk", "model": "LX-20", "firmware": "Messwerk LX 1", "system": "Production line 3 (SCADA)", "site": "Hamburg warehouse", "location": "Hall 3", "segment": "HAM OT line 3", "owner": "Production IT", "description": "Old firmware; the replacement is planned with the line's next stop.",
+      "needs": [
+        { "target": "Production line 3 (SCADA)/scada-server", "interface": "opcua", "kind": "Writes", "purpose": "temperatures every minute" }
+      ] },
+    { "name": "Cameras line 3", "kind": "Camera", "quantity": 12, "vendor": "Optikon", "model": "Q-1800", "firmware": "Optikon OS 11", "system": "Production line 3 (SCADA)", "site": "Hamburg warehouse", "location": "Hall 3", "segment": "HAM OT line 3", "owner": "Production IT", "interfaces": [{ "name": "rtsp", "protocol": "RTSP", "port": 554, "transport": "tcp" }] },
+    { "name": "Printer MUC 1.02", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Munich office", "location": "Floor 1", "segment": "MUC Office LAN", "owner": "Workplace Services", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }] },
+    { "name": "Printer MUC 2.07", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Munich office", "location": "Floor 2", "segment": "MUC Office LAN", "owner": "Workplace Services", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }] },
+    { "name": "Printer MUC 2.14", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Munich office", "location": "Floor 2", "segment": "MUC Office LAN", "owner": "Workplace Services", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }] },
+    { "name": "Printer MUC 3.01", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Munich office", "location": "Floor 3", "segment": "MUC Office LAN", "owner": "Workplace Services", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }] },
+    { "name": "Printer HAM 0.10", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Hamburg warehouse", "location": "Ground floor", "segment": "HAM Warehouse LAN", "owner": "Workplace Services", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }] },
+    { "name": "Printer HAM 1.05", "kind": "Printer", "quantity": 1, "vendor": "Druckhaus Systems", "model": "DX 507", "firmware": "Druckhaus FW 5", "system": "Printing", "site": "Hamburg warehouse", "location": "Floor 1", "segment": "HAM Warehouse LAN", "owner": "Workplace Services", "patch-window": "Tuesday night", "interfaces": [{ "name": "ipp", "protocol": "IPP", "port": 631, "transport": "tcp" }, { "name": "snmp", "protocol": "SNMP", "port": 161, "transport": "udp" }] },
+    { "name": "Badge readers", "kind": "BadgeReader", "quantity": 30, "vendor": "Portalis", "model": "PR-40", "firmware": "Portalis FW 2", "system": "Building access", "site": "Munich office", "segment": "MUC IoT", "owner": "Facility Management",
+      "needs": [
+        { "target": "Building access/access-control", "interface": "https", "kind": "Calls", "purpose": "may this badge open this door?" }
+      ] }
   ]
 }
