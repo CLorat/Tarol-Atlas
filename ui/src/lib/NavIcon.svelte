@@ -10,6 +10,9 @@
         BusinessAreasScreen: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
         ProcessesScreen: 'M3 7h6l3 5-3 5H3l3-5zM12 7h6l3 5-3 5h-6l3-5z',
         IssuesScreen: 'M12 3l9.5 17h-19zM12 10v4.5M12 17.5v.01',
+        InterestedPartiesScreen:
+            'M12 12a3 3 0 1 0 0-6 3 3 0 1 0 0 6M7 20c0-2.8 2.2-5 5-5s5 2.2 5 5M2.5 9.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17.5 9.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M2 17c0-1.7 1.1-3 2.5-3M22 17c0-1.7-1.1-3-2.5-3',
+        RequirementsScreen: 'M8 4h8v3H8zM6 5.5H4V21h16V5.5h-2M8 11h8M8 15h8M8 19h5',
         OrganisationScreen: 'M4 21V5l8-2v18M12 9h8v12M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1',
         SitesScreen:
             'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11ZM9.5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',

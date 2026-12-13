@@ -1,8 +1,9 @@
 <!--
   @component
-  The start page: the organisation as described, its figures (business areas, value-creating processes, open issues, open
-  sites by kind, teams, people) and a short to-do list of what is missing: issues due for review or without a review date,
-  core areas without processes, teams without a lead or members. To-dos, never findings.
+  The start page: the organisation as described, its figures (business areas, value-creating processes, open issues,
+  interested parties, requirements the ISMS addresses, open sites by kind, teams, people) and a short to-do list of what is
+  missing: issues due for review or without a review date, core areas without processes, parties without requirements,
+  addressed requirements that apply nowhere, teams without a lead or members. To-dos, never findings.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
@@ -12,12 +13,15 @@
         requests,
         type BusinessAreasRow,
         type BusinessProcessesRow,
+        type InterestedPartiesRow,
         type IssuesRow,
+        type RequirementsRow,
         type OrganisationDetails,
         type PeopleRow,
         type SitesRow,
         type TeamsRow,
     } from './api';
+    import { partyContext } from './context';
     import { businessToDos } from './landscape';
     import { overview } from './overview';
 
@@ -29,8 +33,10 @@
     const areas = query<Page<BusinessAreasRow>>(() => requests.businessAreas({ limit: 200 }));
     const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
     const issues = query<Page<IssuesRow>>(() => requests.issues({ limit: 200 }));
+    const parties = query<Page<InterestedPartiesRow>>(() => requests.interestedParties({ limit: 200 }));
+    const requirements = query<Page<RequirementsRow>>(() => requests.requirements({ limit: 200 }));
     // one page of each list (the server's limit is 200): enough for an organisation's areas, sites, teams and contacts
-    const lists = [sites, teams, people, areas, processes, issues];
+    const lists = [sites, teams, people, areas, processes, issues, parties, requirements];
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const failed = $derived(lists.find((l) => l.violation)?.violation);
     // the review date is a calendar day where the browser is (en-CA writes yyyy-mm-dd)
@@ -41,6 +47,7 @@
     );
     const openIssues = $derived((issues.value?.items ?? []).filter((i) => i.state === 'Open').length);
     const b = $derived(businessToDos(areas.value?.items ?? [], issues.value?.items ?? [], today));
+    const c = $derived(partyContext(parties.value?.items ?? [], requirements.value?.items ?? []));
     const o = $derived(
         overview(
             organisation.value ?? null,
@@ -54,7 +61,9 @@
             o.teamsWithoutMembers.length === 0 &&
             b.issuesDue.length === 0 &&
             b.issuesWithoutReview.length === 0 &&
-            b.coreAreasWithoutProcesses.length === 0,
+            b.coreAreasWithoutProcesses.length === 0 &&
+            c.partiesWithoutRequirements.length === 0 &&
+            c.requirementsWithoutPlace.length === 0,
     );
 </script>
 
@@ -87,6 +96,14 @@
                     <dd>{openIssues}</dd>
                 </div>
                 <div>
+                    <dt><a href="#/interested-parties">{t('overview.parties')}</a></dt>
+                    <dd>{c.parties}</dd>
+                </div>
+                <div>
+                    <dt><a href="#/requirements">{t('overview.addressed')}</a></dt>
+                    <dd>{c.addressed}</dd>
+                </div>
+                <div>
                     <dt><a href="#/sites">{t('overview.sites')}</a></dt>
                     <dd>{o.sites}</dd>
                 </div>
@@ -109,6 +126,14 @@
                         {t(`enum.AreaKind.${kind}`)}
                         <span class="count">{activeAreas.filter((a) => a.kind === kind).length}</span>
                     </li>
+                {/each}
+            </ul>
+        </section>
+        <section aria-labelledby="sources">
+            <h2 id="sources">{t('overview.requirementsBySource')}</h2>
+            <ul class="kinds">
+                {#each c.bySource as s (s.source)}
+                    <li>{t(`enum.RequirementSource.${s.source}`)} <span class="count">{s.count}</span></li>
                 {/each}
             </ul>
         </section>
@@ -141,6 +166,18 @@
                     {#each b.coreAreasWithoutProcesses as area (area.id)}
                         <li>
                             <a href="#/business-areas/{area.id}">{t('overview.todo.processes', { area: area.name })}</a>
+                        </li>
+                    {/each}
+                    {#each c.requirementsWithoutPlace as r (r.id)}
+                        <li>
+                            <a href="#/requirements/{r.id}">{t('overview.todo.place', { requirement: r.title })}</a>
+                        </li>
+                    {/each}
+                    {#each c.partiesWithoutRequirements as p (p.id)}
+                        <li>
+                            <a href="#/interested-parties/{p.id}">
+                                {t('overview.todo.requirements', { party: p.name })}
+                            </a>
                         </li>
                     {/each}
                     {#each o.teamsWithoutLead as team (team.id)}
