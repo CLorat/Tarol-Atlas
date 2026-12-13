@@ -247,6 +247,19 @@ test('open questions: the overview, the list and a fix in the row (D-52)', async
     await audit(page, 'fix in the row');
 });
 
+test('edit in place and bulk edit (D-53)', async ({ page }) => {
+    await page.goto('/#/systems');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Select rows' }).click();
+    await page.locator('tbody tr').getByRole('checkbox', { name: 'Select CRM Test' }).check();
+    await expect(page.getByRole('region', { name: 'Change the selected rows' })).toBeVisible();
+    await audit(page, 'bulk edit');
+    await page.getByRole('button', { name: 'Done selecting' }).click();
+    await page.getByRole('button', { name: 'Change environment: CRM Test' }).click();
+    await expect(page.getByRole('dialog', { name: 'Change environment' })).toBeVisible();
+    await audit(page, 'edit in the row');
+});
+
 test('importing a spreadsheet, with its preview (D-70)', async ({ page }) => {
     await page.goto('/#/import');
     await page.getByLabel('CSV or Excel file').setInputFiles({
