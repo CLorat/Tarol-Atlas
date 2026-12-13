@@ -910,6 +910,46 @@ the core), the CRM (Sales, Service; its database in the core) and the Integratio
 systems are all core. Four components were added so that every part has one: `erp-stock`, `erp-payroll`, `shop-accounts` and
 `crm-service-desk`.
 
+**D-54 Planned dates: a system's go-live, sunset and retirement, a component's and a host's decommission** (owner,
+2026-12-13: "implement your recommendations", ADR-006 E-7, P-5: "a roadmap first, no what-if plans yet"). The questions:
+"what changes this quarter?", "what is late?".
+* **On the items, not a plan.** A system has `goLiveOn`, `sunsetOn` and `retireOn` (`PlanSystemDates`, all three together,
+  each may be empty); a component and a host have `decommissionOn` (`PlanComponentDecommission`, `PlanHostDecommission`).
+  What-if plans (E-6) are not built: the owner chose a roadmap first.
+* **In lifecycle order.** Where two are given, go-live ≤ sunset ≤ retirement (`SoftwareSystem.DatesOutOfOrder`, at the
+  later field). A date already passed is accepted: it is a plan that slipped, and the roadmap says so. A retired system and
+  a decommissioned host are frozen (their errors); a decommissioned component too.
+* **The roadmap is computed, never reported** (D-22). The Roadmap page (`roadmap.ts`, `RoadmapTimeline.svelte`) lists every
+  dated change: the planned dates above, the end of support of the framework and OS majors in use (an active component, or
+  an active host running the OS; D-4, D-23), and the contract ends of active vendors. A row is *planned*, *done* (the step
+  was taken) or *overdue* (its day passed without the step; a major still in use after its end of support; a contract of an
+  active vendor past its end). Filters: change, status, owner team (D-43: the systems' and, for a host or a vendor, its own), environment
+  (D-34), the highest protection need of the systems it concerns, system, quarter; CSV, saved views, "Show on map". Above the
+  list, a timeline of the same rows: "Earlier", the current quarter and the seven after it, "Later". tarol-components has no
+  timeline (upstream Tarol-Svelte 35), so it is the catalogue's own drawing, domain UI as the map (ADR-005 O-7).
+* Lists: Systems version 9 (the five dates, after the team's 7 and the subsystems' 8), Components version 10 (after the
+  subsystem's 9) and Hosts version 7 (the decommission date, after the team's 5 and the switch's 6).
+Tests: `PlannedDatesFollowTheLifecycle`, `DecommissionDatesArePlanned`; `roadmap.test.ts` (status, quarters, majors in use,
+contracts); `e2e/roadmap.spec.ts`; each failed once when its rule was reversed or removed **[verified]**. The seed: CRM and
+CRM Test plan their sunset (2027-09-01) and retirement (2028-03-31), Reporting Dev its retirement, the Document Archive its
+retirement on 2026-11-30, still in sunset (overdue); `archive-web`, `crm-web`, `crm-api`, `arch-fra1-01` and `win-fra1-01`
+have decommission dates.
+
+**D-55 A lifecycle step records its day, and the page offers what usually follows** (owner, same decision; ADR-006 E-8).
+* `PutSystemLive` asks for `wentLiveOn`, `StartRetiringSystem` for `startedOn`: the day it happened, today or before, never
+  ahead (`SoftwareSystem.DateInFuture`). The events carry it (`WentLive` and `RetirementStarted` version 2, `liveSince`,
+  `sunsetSince`; a step stored before is upcast with no day). RetireSystem asks for none: it happens when the person retires
+  it. The inputs are named by what they say ("Went live on", "Started on"): a form labels an input by its name.
+* A system's page shows its planned and actual dates and, as a note, the step that usually follows (`lifecycle.ts`): plan a
+  go-live date; put live (its go-live date passed); start the sunset (its sunset date passed); plan a retirement date (in
+  sunset without one); retire (its retirement date passed), with the button that opens that form. In sunset it names the
+  systems that still depend on it ("1 system still depends on it: ERP."). Shown from the state, not only right after the step:
+  `ScreenActions` gives no word after a change (upstream Tarol-Svelte 36). Not a finding: a suggestion where the system
+  stands (D-22).
+Tests: `LifecycleStepsRecordTheirDay`; the order and day guards and the dependants each failed once **[verified]**; the
+lifecycle rule in `roadmap.test.ts`; the page in `e2e/roadmap.spec.ts`. The seeder takes each system's `live-since` and
+`sunset-since` from the file.
+
 ## Upstream requests (`upstream/`)
 
 | Request | Need | Status here |

@@ -11,7 +11,7 @@ screen SystemsScreen {
   // In sunset: still running, but nothing new should come to depend on it.
   tab "retiring" Systems where state = Retiring en "Sunset" de "Auslaufend"
   actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
-    StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors,
+    StartRetiringSystem, RetireSystem, PlanSystemDates, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors,
     SetSystemRecoveryObjectives, ChangeSystemEnvironment, DescribeSystemData
 }
 
@@ -36,7 +36,7 @@ screen ComponentsScreen {
   actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, AssessComponent, UseFramework, DropFramework,
     SetComponentVendor, AssignComponentHost, ClearComponentHost, AssignComponentSubsystem, ClearComponentSubsystem, AddInterface, ChangeInterface, SetInterfaceExposure,
     RemoveInterface,
-    AddLink, ChangeLink, RemoveLink, DecommissionComponent
+    AddLink, ChangeLink, RemoveLink, PlanComponentDecommission, DecommissionComponent
 }
 
 screen FrameworksScreen {
@@ -53,7 +53,7 @@ screen HostsScreen {
   navigation group "Operations" en "Operations" de "Betrieb"
   shows Hosts, HostDetails
   tab "active" Hosts where state = Active en "In use" de "In Betrieb"
-  actions RegisterHost, RenameHost, ChangeHost, DecommissionHost, AssignHostSite, ClearHostSite,
+  actions RegisterHost, RenameHost, ChangeHost, PlanHostDecommission, DecommissionHost, AssignHostSite, ClearHostSite,
     AssignHostSegment, ClearHostSegment, AssignHostPatchWindow, ClearHostPatchWindow, ConnectHostToSwitch,
     DisconnectHostFromSwitch
 }
