@@ -146,3 +146,9 @@ test('the retention page and the retentions list (D-37)', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'retentions');
 });
+
+test('the Due inbox (D-51)', async ({ page }) => {
+    await page.goto('/#/due');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'due');
+});

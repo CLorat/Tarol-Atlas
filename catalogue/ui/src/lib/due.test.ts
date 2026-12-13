@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import { dueFor, dueItems, horizonsOf } from './due';
+import { account, certificate, component, framework, host, hostId, maintenanceWindow, system, vendor } from './fixture';
+import type { Snapshot } from './landscape';
+
+// The Due inbox (D-51) on 2026-12-12 (a Saturday): what comes due, by date, with whose it is and what to do.
+const today = '2026-12-12';
+const snapshot: Snapshot = {
+    interfaces: [],
+    systems: [
+        system('shop', 'Webshop', 'Live', { owner: 'E-Commerce' }),
+        system('erp', 'ERP', 'Live', { owner: 'Finance IT' }),
+    ],
+    components: [
+        { ...component('api', 'shop', 'Service', [['dotnet', '6']]), host: hostId('app-01') },
+        component('core', 'erp', 'Service', [['dotnet', '6']]),
+        component('old', 'erp', 'Service', [['java', '8']], 'Decommissioned'),
+    ],
+    frameworks: [
+        framework('dotnet', '.NET', [
+            ['6', '2024-11-12'],
+            ['8', '2026-11-10'],
+        ]),
+        framework('java', 'Java', [['8', '2026-12-31']]),
+        { ...framework('ubuntu', 'Ubuntu', [['20.04', '2025-05-31']]), category: 'OperatingSystem' },
+    ],
+    links: [],
+    accounts: [
+        account('svc-shop', 'shop', 'Service', { owner: 'E-Commerce', rotatedOn: '2026-10-01', rotationDays: 90 }),
+        // no rotation period: nothing comes due; disabled: not in use
+        account('svc-none', 'shop', 'Service', { rotatedOn: '2026-10-01' }),
+        account('svc-off', 'shop', 'Service', { rotatedOn: '2026-01-01', rotationDays: 30, state: 'Disabled' }),
+    ],
+    certificates: [
+        certificate('shop.example', '2027-01-05', ['api'], { owner: 'Platform Team' }),
+        certificate('gone.example', '2026-12-20', [], { state: 'Withdrawn' }),
+    ],
+    vendors: [
+        vendor('Payflow', ['SaasProvider'], { owner: 'E-Commerce', contractEnds: '2027-06-30', notice: '4m' }),
+        vendor('Nobody', ['Maker'], { contractEnds: '2027-01-31' }),
+    ],
+    sites: [],
+    siteConnections: [],
+    clientNetworks: [],
+    segments: [],
+    hosts: [host('app-01', ['ubuntu', '20.04'], 'Active', { owner: 'Platform Team', patchWindow: 'tue' })],
+    identityProviders: [],
+    signIns: [],
+    maintenanceWindows: [maintenanceWindow('tue', { name: 'Tuesday night', owner: 'IT Operations' })],
+    regimes: [],
+    retentions: [],
+};
+
+describe('due', () => {
+    const items = dueItems(snapshot, today);
+    const byId = new Map(items.map((i) => [i.id, i]));
+
+    it('lists what comes due, by date, what has passed first', () => {
+        expect(items.map((i) => [i.when, i.id])).toEqual([
+            ['2024-11-12', 'support:dotnet/6'],
+            ['2025-05-31', 'support:ubuntu/20.04'],
+            ['2026-12-15', 'patch:tue'],
+            ['2026-12-30', 'credential:svc-shop'],
+            ['2027-01-05', 'certificate:shop.example'],
+            ['2027-02-28', 'contract:Payflow'],
+        ]);
+    });
+
+    it('says what to do, whose it is and what it concerns', () => {
+        expect(byId.get('certificate:shop.example')).toMatchObject({
+            action: 'renew',
+            owners: ['Platform Team'],
+            concerns: ['Webshop/api'],
+            days: 24,
+        });
+        expect(byId.get('credential:svc-shop')).toMatchObject({ action: 'rotate', concerns: ['Webshop'] });
+        // a major: the owners of the systems on it and of the hosts running it
+        expect(byId.get('support:dotnet/6')).toMatchObject({
+            action: 'planMigration',
+            owners: ['E-Commerce', 'Finance IT'],
+            concerns: ['ERP/core', 'Webshop/api'],
+        });
+        expect(byId.get('support:ubuntu/20.04')?.owners).toEqual(['Platform Team']);
+        // the last day to give notice: four months before the end
+        expect(byId.get('contract:Payflow')).toMatchObject({ action: 'decideContract', when: '2027-02-28' });
+        expect(byId.get('patch:tue')).toMatchObject({ time: '22:00–02:00', concerns: ['app-01'] });
+    });
+
+    it('leaves out what is not in use or has no date', () => {
+        // a withdrawn certificate, a disabled account, an account without a period, a major nobody uses, a contract
+        // without a notice period
+        expect([...byId.keys()].some((id) => /gone|svc-off|svc-none|java|dotnet\/8|Nobody/.test(id))).toBe(false);
+    });
+
+    it('files each line under the horizons it falls within, what has passed in every one', () => {
+        expect(horizonsOf(byId.get('support:dotnet/6') ?? items[0]!)).toEqual(['30', '90', '365']);
+        expect(horizonsOf(byId.get('contract:Payflow') ?? items[0]!)).toEqual(['90', '365']);
+        expect(horizonsOf({ ...items[0]!, days: 400 })).toEqual(['later']);
+    });
+
+    it('gives a person their lines: "Due for me"', () => {
+        expect(dueFor(items, new Set(['E-Commerce'])).map((i) => i.id)).toEqual([
+            'support:dotnet/6',
+            'credential:svc-shop',
+            'contract:Payflow',
+        ]);
+    });
+});

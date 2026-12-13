@@ -177,6 +177,8 @@
 {#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
 {#snippet signIns()}{@render list(signInList, 'signIns')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
+{#snippet dueList(s: Snapshot)}<LandscapeList definition={lists.due} snapshot={s} file="due" />{/snippet}
+{#snippet due()}{@render list(dueList)}{/snippet}
 {#snippet retentionList(s: Snapshot)}<LandscapeList
         definition={lists.retention}
         snapshot={s}
@@ -280,7 +282,7 @@
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
     to: string,
-    icon: 'map' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention',
+    icon: 'map' | 'due' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention',
     label: string,
 )}
     <li>
@@ -339,6 +341,7 @@
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,
+        '/due': due,
         '/openings': openings,
         '/patch-impact': patchImpact,
         '/patch-calendar': patchCalendar,
@@ -395,6 +398,8 @@
 >
     {#snippet nav()}
         {@render entry('/map', 'map', t('app.map'))}
+        <!-- what comes due (D-51), right under the map: the owners' to-do list -->
+        {@render entry('/due', 'due', lists.due.title)}
     {/snippet}
     {#snippet actions()}
         <SearchBox
