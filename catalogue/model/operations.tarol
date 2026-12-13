@@ -1,0 +1,28 @@
+context Landscape
+
+/// A monitoring tool as the organisation names it: `Grafana`, `Zabbix`, `Datadog`.
+value ToolName: String (length 1..60) en "Monitoring tool" de "Monitoring-Werkzeug"
+
+/// When a system is supported (D-49).
+enum SupportHours:
+  AroundTheClock en "24/7" de "24/7",
+  Extended en "Extended (7–22, Mon–Sat)" de "Erweitert (7–22, Mo–Sa)",
+  BusinessHours en "Business hours" de "Geschäftszeiten"
+
+/// How a system is operated (D-49): its monitoring (the tool and a link to the dashboard), whether its logs are collected
+/// centrally and reach the SIEM, the team alerts go to, its support hours, and the teams that patch its operating systems,
+/// middleware and application. Empty: not recorded. The teams are not checked to exist: a command reads one aggregate of a
+/// type (upstream Tarol-Language 4), and these are four.
+command SetSystemOperations on SoftwareSystem {
+  label en "Set operations" de "Betrieb setzen"
+  monitoringTool: ToolName?
+  monitoringUrl: Url?
+  centralLogging: Bool?
+  siem: Bool?
+  alertTeam: Team?
+  supportHours: SupportHours?
+  osPatchedBy: Team?
+  middlewarePatchedBy: Team?
+  applicationPatchedBy: Team?
+  emits OperationsSet from input
+}

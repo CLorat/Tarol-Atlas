@@ -38,6 +38,7 @@ const snapshot: Snapshot = {
     deviceConnections: [],
     wirelessNetworks: [],
     haGroups: [],
+    devices: [],
     subsystems: [],
     interfaces: [],
     certificates: [],
@@ -53,6 +54,7 @@ const snapshot: Snapshot = {
     accounts: [account('svc-gw', 'wms', 'Service', { identityProvider: 'ad' })],
     maintenanceWindows: [maintenanceWindow('tue')],
     notes: [],
+    backups: [],
     frameworks: [
         { ...framework('ubuntu', 'Ubuntu', [['24.04', null]]), category: 'OperatingSystem' },
         framework('net', '.NET', [['8', null]]),

@@ -12,7 +12,7 @@ screen SystemsScreen {
   tab "retiring" Systems where state = Retiring en "Sunset" de "Auslaufend"
   actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
     StartRetiringSystem, RetireSystem, PlanSystemDates, ConfirmSystemReview, DeclineSystemReview, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors,
-    SetSystemRecoveryObjectives, ChangeSystemEnvironment, DescribeSystemData
+    SetSystemRecoveryObjectives, SetSystemContinuity, SetSystemOperations, ChangeSystemEnvironment, DescribeSystemData
 }
 
 screen SubsystemsScreen {
@@ -67,7 +67,7 @@ screen DevicesScreen {
   tab "ot" Devices where area = Ot en "OT" de "OT"
   tab "printers" Devices where area = Printing en "Printers" de "Drucker"
   tab "iot" Devices where area = Iot en "IoT" de "IoT"
-  actions RegisterDevice, RenameDevice, ChangeDevice, CountDevices, AssignDeviceSystem, ClearDeviceSystem, PlaceDevice,
+  actions RegisterDevice, RenameDevice, ChangeDevice, CountDevices, AssignDeviceSystem, ClearDeviceSystem, AssignDeviceSubsystem, ClearDeviceSubsystem, PlaceDevice,
     ClearDevicePlace, AssignDeviceSegment, ClearDeviceSegment, AssignDeviceWindow, ClearDeviceWindow, AddDeviceInterface,
     DecommissionDevice
 }
@@ -79,6 +79,15 @@ screen MaintenanceWindowsScreen {
   shows MaintenanceWindows, MaintenanceWindowDetails
   tab "active" MaintenanceWindows where state = Active en "In use" de "In Verwendung"
   actions AddMaintenanceWindow, RenameMaintenanceWindow, ChangeMaintenanceWindow, RetireMaintenanceWindow
+}
+
+screen BackupsScreen {
+  route "/backups"
+  title en "Backups" de "Sicherungen"
+  navigation group "Operations"
+  shows Backups, BackupDetails
+  tab "active" Backups where state = Active en "In use" de "In Verwendung"
+  actions AddBackup, ChangeBackup, RecordRestoreTest, RetireBackup
 }
 
 screen AccountsScreen {

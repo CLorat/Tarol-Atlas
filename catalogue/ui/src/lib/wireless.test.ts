@@ -63,10 +63,12 @@ const s: Snapshot = {
         wireless('Old', 'Wpa2Personal', 'wlan', { systems: ['erp'] }, { state: 'Retired' }),
     ],
     haGroups: [],
+    devices: [],
     retentions: [],
     teams: [],
     people: [],
     notes: [],
+    backups: [],
     subsystems: [],
 };
 
