@@ -32,6 +32,9 @@
     import { partLabel } from './lib/subsystems';
     import TeamCard from './lib/TeamCard.svelte';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
+    import ItemAside from './lib/items/ItemAside.svelte';
+    import { pinnedNotes } from './lib/notes';
+    import { may } from './lib/tarol/access';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
@@ -71,6 +74,8 @@
     let navClosed = $state(false);
 
     let snapshot = $state.raw<Snapshot | null>(null);
+    // the pinned notes by item (D-47), for the details' asides
+    const pinned = $derived(snapshot ? pinnedNotes(snapshot) : new Map<string, never[]>());
     let loading = $state(false);
     let failure = $state<string | null>(null);
 
@@ -301,9 +306,12 @@
 {/snippet}
 {#snippet impact()}{@render ready(impactPage)}{/snippet}
 <!-- "What is affected?" beside the generated details of what can be a start (D-46) -->
-{#snippet affected(kind: string, view: Readonly<Record<string, unknown>>)}
-    <p class="affected-link"><ImpactLink starts={[{ kind, id: String(view['id']) }]} /></p>
+{#snippet affected(kind: string | undefined, view: Readonly<Record<string, unknown>>)}
+    <ItemAside {view} {kind} notes={pinned.get(String(view['id'])) ?? []} canEdit={may('pinNote', roles)} />
 {/snippet}
+{#snippet vendorAside(v: Readonly<Record<string, unknown>>)}{@render affected(undefined, v)}{/snippet}
+{#snippet accountAside(v: Readonly<Record<string, unknown>>)}{@render affected(undefined, v)}{/snippet}
+{#snippet certificateAside(v: Readonly<Record<string, unknown>>)}{@render affected(undefined, v)}{/snippet}
 {#snippet hostAside(v: Readonly<Record<string, unknown>>)}{@render affected('host', v)}{/snippet}
 {#snippet componentAside(v: Readonly<Record<string, unknown>>)}{@render affected('component', v)}{/snippet}
 {#snippet siteAside(v: Readonly<Record<string, unknown>>)}{@render affected('site', v)}{/snippet}
@@ -316,7 +324,7 @@
     )}{/snippet}
 {#snippet patchWindowAside(v: Readonly<Record<string, unknown>>)}{@render affected('patchWindow', v)}{/snippet}
 {#snippet networkDeviceAside(v: Readonly<Record<string, unknown>>)}{@render affected('networkDevice', v)}{/snippet}
-<!-- a framework: one link per major -->
+<!-- a framework: one link per major, then its notes -->
 {#snippet frameworkAside(v: Readonly<Record<string, unknown>>)}
     <ul class="affected-link">
         {#each (v['majors'] as { version: string }[] | undefined) ?? [] as m (m.version)}
@@ -328,12 +336,13 @@
             </li>
         {/each}
     </ul>
+    {@render affected(undefined, v)}
 {/snippet}
 {#snippet system(params: Readonly<Record<string, string>>)}
     <!-- a system's page in a chunk of its own, like the map: the main chunk stays under 500 kB -->
     {#snippet page(s: Snapshot)}
         {#await import('./lib/SystemDetail.svelte') then { default: SystemDetail }}
-            <SystemDetail id={params['id'] ?? ''} snapshot={s} {t} />
+            <SystemDetail id={params['id'] ?? ''} snapshot={s} {t} canEdit={may('pinNote', roles)} />
         {/await}
     {/snippet}
     {@render ready(page)}
@@ -489,6 +498,7 @@
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
+{#snippet devicesIcon()}<NavIcon name="DevicesScreen" />{/snippet}
 {#snippet networkDevicesIcon()}<NavIcon name="NetworkDevicesScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
 {#snippet wirelessIcon()}<NavIcon name="WirelessNetworksScreen" />{/snippet}
@@ -562,6 +572,9 @@
         maintenanceWindowDetails: patchWindowAside,
         networkDeviceDetails: networkDeviceAside,
         frameworkDetails: frameworkAside,
+        vendorDetails: vendorAside,
+        accountDetails: accountAside,
+        certificateDetails: certificateAside,
     }}
     inputs={{
         interface: interfacePicker,
@@ -596,6 +609,7 @@
         SitesScreen: sitesIcon,
         SiteConnectionsScreen: siteConnectionsIcon,
         SegmentsScreen: segmentsIcon,
+        DevicesScreen: devicesIcon,
         NetworkDevicesScreen: networkDevicesIcon,
         ClientNetworksScreen: clientNetworksIcon,
         WirelessNetworksScreen: wirelessIcon,

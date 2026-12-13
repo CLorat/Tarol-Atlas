@@ -44,6 +44,7 @@ export const component = (
     kind,
     frameworks: uses.map(([framework, major]) => ({ framework: fw(framework), major })),
     usesFrameworks: uses.map(([framework]) => framework),
+    documentation: [],
     confidentiality: null,
     integrity: null,
     availability: null,
@@ -74,6 +75,10 @@ export const link = (
     id: `${source}>${target}`,
     source: source,
     target: target,
+    sourceComponent: source,
+    sourceDevice: null,
+    targetComponent: target,
+    targetDevice: null,
     interface: `${target}:${at}`,
     kind,
     purpose: null,
@@ -89,12 +94,16 @@ export const link = (
 export const offered = (component: string, name = 'api', state: InterfacesRow['state'] = 'Active'): InterfacesRow => ({
     id: `${component}:${name}`,
     name,
+    offeredBy: component,
     component,
+    device: null,
     protocol: 'HTTPS',
     port: 443,
     transport: 'Tcp',
     exposure: null,
     state,
+    devicesInterfacesWhere: state === 'Active',
+    decommissionDeviceNoActiveInterfacesWhere: state === 'Active',
 });
 export const framework = (id: string, name: string, majors: [string, string | null][]): FrameworksRow => ({
     id,
@@ -112,6 +121,7 @@ export const system = (
     id,
     name,
     team: null,
+    documentation: [],
     goLiveOn: null,
     sunsetOn: null,
     retireOn: null,
@@ -390,6 +400,7 @@ export const emptySnapshot: Snapshot = {
     subsystems: [],
     teams: [],
     people: [],
+    notes: [],
     reviewCampaigns: [],
 };
 

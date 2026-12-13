@@ -25,8 +25,8 @@ var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new 
     // the changes to a team's items and the landscape-wide activity feed (E-14, D-58) misses no kind of change
     .AddAudit(a => a
         .Add<Account>().Add<Certificate>().Add<ClientNetwork>().Add<Component>().Add<ComplianceRegime>()
-        .Add<DataRetention>().Add<DeviceConnection>().Add<Framework>().Add<HaGroup>().Add<Landscape.Host>()
-        .Add<IdentityProvider>().Add<Interface>().Add<Link>().Add<MaintenanceWindow>().Add<NetworkDevice>()
+        .Add<DataRetention>().Add<Device>().Add<DeviceConnection>().Add<Framework>().Add<HaGroup>().Add<Landscape.Host>()
+        .Add<IdentityProvider>().Add<Interface>().Add<Link>().Add<MaintenanceWindow>().Add<NetworkDevice>().Add<Note>()
         .Add<Person>().Add<ReviewCampaign>().Add<Segment>().Add<SignIn>().Add<Site>().Add<SiteConnection>()
         .Add<SoftwareSystem>().Add<Subsystem>().Add<Team>().Add<Vendor>().Add<WirelessNetwork>())
     .UseInMemoryAudit()

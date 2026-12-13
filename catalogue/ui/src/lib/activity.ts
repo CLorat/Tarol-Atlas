@@ -48,6 +48,7 @@ export const streamTypes = [
     'segment',
     'client_network',
     'network_device',
+    'device',
     'device_connection',
     'wireless_network',
     'identity_provider',
@@ -57,6 +58,7 @@ export const streamTypes = [
     'team',
     'person',
     'review_campaign',
+    'note',
 ] as const;
 
 /** A kind's label: the search's type name, else a readable name. */
@@ -144,6 +146,8 @@ export function landscapeNames(s: Snapshot): ReadonlyMap<string, string> {
     for (const d of s.deviceConnections) names.set(d.id, `${of(d.device)} ↔ ${of(d.peer)}`);
     for (const x of s.signIns) names.set(x.id, `${of(x.system)} → ${of(x.identityProvider)}`);
     for (const r of s.retentions) names.set(r.id, `${of(r.system)}: ${r.category}`);
+    for (const n of s.notes)
+        names.set(n.id, `${of(n.about)}: ${n.text.length > 40 ? `${n.text.slice(0, 40)}…` : n.text}`);
     for (const p of s.people) if (p.login !== null) names.set(p.login, p.name);
     return names;
 }

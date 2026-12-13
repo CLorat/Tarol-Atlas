@@ -11,6 +11,7 @@ import {
     kindLabel,
     landscapeNames,
     noFilters,
+    streamTypes,
     teamLogins,
 } from './activity';
 import type { PeopleRow } from './api';
@@ -167,5 +168,13 @@ describe('object names', () => {
         });
         expect(names.get('l1')).toBe('shop-api → erp-db');
         expect(names.get('CORP\\ada')).toBe('Ada');
+    });
+});
+
+describe('every audited kind', () => {
+    it('is in the kind menu, as Program.cs audits each aggregate', () => {
+        expect(streamTypes).toContain('device');
+        expect(streamTypes).toContain('note');
+        expect(new Set(streamTypes).size).toBe(28);
     });
 });

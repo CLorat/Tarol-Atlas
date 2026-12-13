@@ -12,7 +12,7 @@ const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRol
 test('systems: RTO and RPO as columns and filters, strictest first', async ({ page }) => {
     await page.goto('/#/systems');
     await choose(page, 'RTO', '1 h');
-    expect(await column(page, 1)).toEqual(['CRM', 'Integration Platform', 'Webshop']);
+    expect(await column(page, 1)).toEqual(['CRM', 'Integration Platform', 'Production line 3 (SCADA)', 'Webshop']);
     await expect(queryBar(page)).toHaveValue('rto:1-h');
     // the retired intranet, and the test and development systems (D-34), have none
     await choose(page, 'RTO', '(none)');
@@ -24,7 +24,7 @@ test('systems: RTO and RPO as columns and filters, strictest first', async ({ pa
     // sorted by RTO: the strictest first, the system without one last
     await page.getByRole('columnheader', { name: /^RTO/ }).getByRole('button').click();
     const sorted = await column(page, 1);
-    expect(sorted.slice(0, 3).sort()).toEqual(['CRM', 'Integration Platform', 'Webshop']);
+    expect(sorted.slice(0, 4).sort()).toEqual(['CRM', 'Integration Platform', 'Production line 3 (SCADA)', 'Webshop']);
     expect(sorted.at(-5)).toBe('Reporting');
     expect(sorted.slice(-4).sort()).toEqual(['CRM Test', 'Legacy Intranet', 'Reporting Dev', 'Webshop Test']);
 });
@@ -47,7 +47,7 @@ test("hosts: a host's strictest RTO, and the component that needs it", async ({ 
     await expect(row(page, 'sql-fra1-01')).toContainText('1 h (CRM/crm-db)');
     await expect(row(page, 'arch-fra1-01')).toContainText('3 days (Document Archive/archive-db)');
     await choose(page, 'Strictest RTO', '4 h');
-    expect(await column(page, 1)).toEqual(['erp-fra1-01', 'ora-fra1-01', 'wms-ham-01']);
+    expect(await column(page, 1)).toEqual(['access-muc-01', 'erp-fra1-01', 'ora-fra1-01', 'wms-ham-01']);
     // a decommissioned host runs nothing; the test and development hosts run systems without objectives (D-34)
     await choose(page, 'Strictest RTO', '(none)');
     expect(await column(page, 1)).toEqual(['dev-fra1-01', 'intranet-01', 'test-fra1-01']);
