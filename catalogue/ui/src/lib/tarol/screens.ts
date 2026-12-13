@@ -1507,6 +1507,135 @@ export const screens = [
     }
   },
   {
+    name: "TeamsScreen",
+    context: "Landscape",
+    route: "/teams",
+    title: "screen.TeamsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Teams",
+        request: "teams",
+        aggregate: "Team",
+        route: "/teams",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.TeamsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "TeamDetails",
+        request: "teamDetails",
+        aggregate: "Team",
+        route: "/teams/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "FormTeam",
+        request: "formTeam",
+        label: "command.FormTeam",
+        aggregate: "Team",
+        kind: "create"
+      },
+      {
+        operation: "RenameTeam",
+        request: "renameTeam",
+        label: "command.RenameTeam",
+        aggregate: "Team",
+        kind: "change"
+      },
+      {
+        operation: "ChangeTeam",
+        request: "changeTeam",
+        label: "command.ChangeTeam",
+        aggregate: "Team",
+        kind: "change"
+      },
+      {
+        operation: "SetTeamMembers",
+        request: "setTeamMembers",
+        label: "command.SetTeamMembers",
+        aggregate: "Team",
+        kind: "change"
+      },
+      {
+        operation: "DisbandTeam",
+        request: "disbandTeam",
+        label: "command.DisbandTeam",
+        aggregate: "Team",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Teams"
+    }
+  },
+  {
+    name: "PeopleScreen",
+    context: "Landscape",
+    route: "/people",
+    title: "screen.PeopleScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "People",
+        request: "people",
+        aggregate: "Person",
+        route: "/people"
+      },
+      {
+        kind: "view",
+        operation: "PersonDetails",
+        request: "personDetails",
+        aggregate: "Person",
+        route: "/people/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddPerson",
+        request: "addPerson",
+        label: "command.AddPerson",
+        aggregate: "Person",
+        kind: "create"
+      },
+      {
+        operation: "ChangePerson",
+        request: "changePerson",
+        label: "command.ChangePerson",
+        aggregate: "Person",
+        kind: "change"
+      },
+      {
+        operation: "PersonLeaves",
+        request: "personLeaves",
+        label: "command.PersonLeaves",
+        aggregate: "Person",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Teams"
+    }
+  },
+  {
     name: "VendorsScreen",
     context: "Landscape",
     route: "/vendors",
@@ -1726,7 +1855,8 @@ export const reads = {
     references: {
       certificate: "Certificate",
       identityProvider: "IdentityProvider",
-      system: "SoftwareSystem"
+      system: "SoftwareSystem",
+      team: "Team"
     },
     related: [
       {
@@ -1746,7 +1876,8 @@ export const reads = {
       "systemName",
       "identityProvider",
       "identityProviderName",
-      "owner",
+      "team",
+      "teamName",
       "credential",
       "certificate",
       "rotationDays",
@@ -1756,11 +1887,13 @@ export const reads = {
     references: {
       certificate: "Certificate",
       identityProvider: "IdentityProvider",
-      system: "SoftwareSystem"
+      system: "SoftwareSystem",
+      team: "Team"
     },
     copies: {
       identityProviderName: "identityProvider",
-      systemName: "system"
+      systemName: "system",
+      teamName: "team"
     }
   },
   certificateDetails: {
@@ -1768,7 +1901,8 @@ export const reads = {
     aggregate: "Certificate",
     title: "subject",
     references: {
-      installedOn: "Component"
+      installedOn: "Component",
+      team: "Team"
     },
     related: [
       {
@@ -1787,13 +1921,18 @@ export const reads = {
       "issuer",
       "expires",
       "renewal",
-      "owner",
+      "team",
+      "teamName",
       "installedOn",
       "state",
       "accounts"
     ],
     references: {
-      installedOn: "Component"
+      installedOn: "Component",
+      team: "Team"
+    },
+    copies: {
+      teamName: "team"
     }
   },
   clientNetworkDetails: {
@@ -1807,7 +1946,8 @@ export const reads = {
       reachesSegments: "Segment",
       reachesSystems: "SoftwareSystem",
       segment: "Segment",
-      site: "Site"
+      site: "Site",
+      team: "Team"
     }
   },
   clientNetworks: {
@@ -1829,7 +1969,8 @@ export const reads = {
       "provider",
       "providerName",
       "clients",
-      "owner",
+      "team",
+      "teamName",
       "gatewayDevice",
       "gatewayDeviceName",
       "state"
@@ -1841,14 +1982,16 @@ export const reads = {
       reachesSegments: "Segment",
       reachesSystems: "SoftwareSystem",
       segment: "Segment",
-      site: "Site"
+      site: "Site",
+      team: "Team"
     },
     copies: {
       gatewayDeviceName: "gatewayDevice",
       identityProviderName: "identityProvider",
       providerName: "provider",
       segmentName: "segment",
-      siteName: "site"
+      siteName: "site",
+      teamName: "team"
     }
   },
   componentDetails: {
@@ -2009,6 +2152,9 @@ export const reads = {
     kind: "view",
     aggregate: "HaGroup",
     title: "name",
+    references: {
+      team: "Team"
+    },
     related: [
       {
         request: "networkDevices",
@@ -2023,10 +2169,17 @@ export const reads = {
     columns: [
       "name",
       "mode",
-      "owner",
+      "team",
+      "teamName",
       "state",
       "members"
-    ]
+    ],
+    references: {
+      team: "Team"
+    },
+    copies: {
+      teamName: "team"
+    }
   },
   hostDetails: {
     kind: "view",
@@ -2037,7 +2190,8 @@ export const reads = {
       operatingSystem: "Framework",
       patchWindow: "MaintenanceWindow",
       segment: "Segment",
-      site: "Site"
+      site: "Site",
+      team: "Team"
     },
     related: [
       {
@@ -2056,7 +2210,8 @@ export const reads = {
       "operatingSystem",
       "operatingSystemName",
       "osVersion",
-      "owner",
+      "team",
+      "teamName",
       "site",
       "siteName",
       "segment",
@@ -2073,14 +2228,16 @@ export const reads = {
       operatingSystem: "Framework",
       patchWindow: "MaintenanceWindow",
       segment: "Segment",
-      site: "Site"
+      site: "Site",
+      team: "Team"
     },
     copies: {
       connectedToName: "connectedTo",
       operatingSystemName: "operatingSystem",
       patchWindowName: "patchWindow",
       segmentName: "segment",
-      siteName: "site"
+      siteName: "site",
+      teamName: "team"
     }
   },
   identityProviderDetails: {
@@ -2090,6 +2247,7 @@ export const reads = {
     references: {
       site: "Site",
       syncedFrom: "IdentityProvider",
+      team: "Team",
       trusts: "IdentityProvider"
     },
     related: [
@@ -2134,16 +2292,19 @@ export const reads = {
       "mfa",
       "syncedFrom",
       "trusts",
-      "owner",
+      "team",
+      "teamName",
       "state"
     ],
     references: {
       site: "Site",
       syncedFrom: "IdentityProvider",
+      team: "Team",
       trusts: "IdentityProvider"
     },
     copies: {
-      siteName: "site"
+      siteName: "site",
+      teamName: "team"
     }
   },
   interfaceDetails: {
@@ -2237,6 +2398,9 @@ export const reads = {
     kind: "view",
     aggregate: "MaintenanceWindow",
     title: "name",
+    references: {
+      team: "Team"
+    },
     related: [
       {
         request: "hosts",
@@ -2257,10 +2421,17 @@ export const reads = {
       "start",
       "hours",
       "timeZone",
-      "owner",
+      "team",
+      "teamName",
       "state",
       "hosts"
-    ]
+    ],
+    references: {
+      team: "Team"
+    },
+    copies: {
+      teamName: "team"
+    }
   },
   networkDeviceDetails: {
     kind: "view",
@@ -2274,6 +2445,7 @@ export const reads = {
       separates: "Segment",
       site: "Site",
       supportBy: "Vendor",
+      team: "Team",
       vendor: "Vendor"
     },
     related: [
@@ -2321,7 +2493,8 @@ export const reads = {
       "operatingSystem",
       "operatingSystemName",
       "osVersion",
-      "owner",
+      "team",
+      "teamName",
       "site",
       "siteName",
       "managementSegment",
@@ -2344,6 +2517,7 @@ export const reads = {
       separates: "Segment",
       site: "Site",
       supportBy: "Vendor",
+      team: "Team",
       vendor: "Vendor"
     },
     copies: {
@@ -2353,13 +2527,51 @@ export const reads = {
       patchWindowName: "patchWindow",
       siteName: "site",
       supportName: "supportBy",
+      teamName: "team",
       vendorName: "vendor"
     }
+  },
+  people: {
+    kind: "list",
+    aggregate: "Person",
+    columns: [
+      "name",
+      "mail",
+      "phone",
+      "identityProvider",
+      "identityProviderName",
+      "login",
+      "state"
+    ],
+    references: {
+      identityProvider: "IdentityProvider"
+    },
+    copies: {
+      identityProviderName: "identityProvider"
+    }
+  },
+  personDetails: {
+    kind: "view",
+    aggregate: "Person",
+    title: "name",
+    references: {
+      identityProvider: "IdentityProvider"
+    },
+    related: [
+      {
+        request: "teams",
+        column: "members",
+        label: "related.PersonDetails.Teams"
+      }
+    ]
   },
   regimeDetails: {
     kind: "view",
     aggregate: "ComplianceRegime",
     title: "name",
+    references: {
+      team: "Team"
+    },
     related: [
       {
         request: "systems",
@@ -2373,11 +2585,18 @@ export const reads = {
     aggregate: "ComplianceRegime",
     columns: [
       "name",
-      "owner",
+      "team",
+      "teamName",
       "description",
       "state",
       "systems"
-    ]
+    ],
+    references: {
+      team: "Team"
+    },
+    copies: {
+      teamName: "team"
+    }
   },
   retentions: {
     kind: "list",
@@ -2405,7 +2624,8 @@ export const reads = {
     aggregate: "Segment",
     title: "name",
     references: {
-      site: "Site"
+      site: "Site",
+      team: "Team"
     },
     related: [
       {
@@ -2440,15 +2660,18 @@ export const reads = {
       "cidrs",
       "site",
       "siteName",
-      "owner",
+      "team",
+      "teamName",
       "state",
       "hosts"
     ],
     references: {
-      site: "Site"
+      site: "Site",
+      team: "Team"
     },
     copies: {
-      siteName: "site"
+      siteName: "site",
+      teamName: "team"
     }
   },
   signInDetails: {
@@ -2538,7 +2761,8 @@ export const reads = {
     aggregate: "Site",
     title: "name",
     references: {
-      provider: "Vendor"
+      provider: "Vendor",
+      team: "Team"
     },
     related: [
       {
@@ -2572,15 +2796,18 @@ export const reads = {
       "location",
       "provider",
       "providerName",
-      "owner",
+      "team",
+      "teamName",
       "state",
       "hosts"
     ],
     references: {
-      provider: "Vendor"
+      provider: "Vendor",
+      team: "Team"
     },
     copies: {
-      providerName: "provider"
+      providerName: "provider",
+      teamName: "team"
     }
   },
   systemDetails: {
@@ -2590,6 +2817,7 @@ export const reads = {
     references: {
       regimes: "ComplianceRegime",
       supportBy: "Vendor",
+      team: "Team",
       vendor: "Vendor"
     },
     related: [
@@ -2605,7 +2833,8 @@ export const reads = {
     aggregate: "SoftwareSystem",
     columns: [
       "name",
-      "owner",
+      "team",
+      "teamName",
       "environment",
       "dataClassification",
       "dataCategories",
@@ -2624,16 +2853,119 @@ export const reads = {
     references: {
       regimes: "ComplianceRegime",
       supportBy: "Vendor",
+      team: "Team",
       vendor: "Vendor"
     },
     copies: {
+      teamName: "team",
       vendorName: "vendor"
+    }
+  },
+  teamDetails: {
+    kind: "view",
+    aggregate: "Team",
+    title: "name",
+    references: {
+      members: "Person"
+    },
+    related: [
+      {
+        request: "systems",
+        column: "team",
+        label: "related.TeamDetails.Systems"
+      },
+      {
+        request: "hosts",
+        column: "team",
+        label: "related.TeamDetails.Hosts"
+      },
+      {
+        request: "accounts",
+        column: "team",
+        label: "related.TeamDetails.Accounts"
+      },
+      {
+        request: "certificates",
+        column: "team",
+        label: "related.TeamDetails.Certificates"
+      },
+      {
+        request: "vendors",
+        column: "team",
+        label: "related.TeamDetails.Vendors"
+      },
+      {
+        request: "sites",
+        column: "team",
+        label: "related.TeamDetails.Sites"
+      },
+      {
+        request: "segments",
+        column: "team",
+        label: "related.TeamDetails.Segments"
+      },
+      {
+        request: "clientNetworks",
+        column: "team",
+        label: "related.TeamDetails.ClientNetworks"
+      },
+      {
+        request: "wirelessNetworks",
+        column: "team",
+        label: "related.TeamDetails.WirelessNetworks"
+      },
+      {
+        request: "networkDevices",
+        column: "team",
+        label: "related.TeamDetails.NetworkDevices"
+      },
+      {
+        request: "haGroups",
+        column: "team",
+        label: "related.TeamDetails.HaGroups"
+      },
+      {
+        request: "maintenanceWindows",
+        column: "team",
+        label: "related.TeamDetails.MaintenanceWindows"
+      },
+      {
+        request: "identityProviders",
+        column: "team",
+        label: "related.TeamDetails.IdentityProviders"
+      },
+      {
+        request: "regimes",
+        column: "team",
+        label: "related.TeamDetails.Regimes"
+      }
+    ]
+  },
+  teams: {
+    kind: "list",
+    aggregate: "Team",
+    columns: [
+      "name",
+      "mail",
+      "chat",
+      "phone",
+      "onCall",
+      "onCallSchedule",
+      "members",
+      "state",
+      "systems"
+    ],
+    references: {
+      members: "Person"
     }
   },
   vendorDetails: {
     kind: "view",
     aggregate: "Vendor",
     title: "name",
+    references: {
+      team: "Team"
+    },
     related: [
       {
         request: "systems",
@@ -2668,7 +3000,8 @@ export const reads = {
     columns: [
       "name",
       "roles",
-      "owner",
+      "team",
+      "teamName",
       "contractEnds",
       "notice",
       "dpa",
@@ -2679,7 +3012,11 @@ export const reads = {
       "supports"
     ],
     references: {
-      makesComponents: "Component"
+      makesComponents: "Component",
+      team: "Team"
+    },
+    copies: {
+      teamName: "team"
     }
   },
   wirelessNetworkDetails: {
@@ -2693,7 +3030,8 @@ export const reads = {
       reachesSegments: "Segment",
       reachesSystems: "SoftwareSystem",
       segment: "Segment",
-      sites: "Site"
+      sites: "Site",
+      team: "Team"
     }
   },
   wirelessNetworks: {
@@ -2715,7 +3053,8 @@ export const reads = {
       "cloudControllerName",
       "reachesSegments",
       "reachesSystems",
-      "owner",
+      "team",
+      "teamName",
       "state"
     ],
     references: {
@@ -2725,13 +3064,15 @@ export const reads = {
       reachesSegments: "Segment",
       reachesSystems: "SoftwareSystem",
       segment: "Segment",
-      sites: "Site"
+      sites: "Site",
+      team: "Team"
     },
     copies: {
       cloudControllerName: "cloudController",
       controllerName: "controller",
       identityProviderName: "identityProvider",
-      segmentName: "segment"
+      segmentName: "segment",
+      teamName: "team"
     }
   }
 } as const;
@@ -2798,6 +3139,10 @@ export const pickers = {
     list: "networkDevices",
     label: "name"
   },
+  Person: {
+    list: "people",
+    label: "name"
+  },
   Segment: {
     list: "segments",
     label: "name"
@@ -2816,6 +3161,10 @@ export const pickers = {
   },
   SoftwareSystem: {
     list: "systems",
+    label: "name"
+  },
+  Team: {
+    list: "teams",
     label: "name"
   },
   Vendor: {
@@ -2896,6 +3245,10 @@ export const hints = {
   changeSiteConnection: {
     description: "multiline"
   },
+  changeTeam: {
+    description: "multiline",
+    onCall: "multiline"
+  },
   changeWirelessNetwork: {
     description: "multiline"
   },
@@ -2913,6 +3266,10 @@ export const hints = {
   },
   formHaGroup: {
     description: "multiline"
+  },
+  formTeam: {
+    description: "multiline",
+    onCall: "multiline"
   },
   openSite: {
     description: "multiline"
@@ -2956,6 +3313,9 @@ export const errorFields = {
   },
   formHaGroup: {
     "HaGroup.NameTaken": "name"
+  },
+  formTeam: {
+    "Team.NameTaken": "name"
   },
   openSite: {
     "Site.NameTaken": "name"
@@ -3020,6 +3380,9 @@ export const errorFields = {
   renameSystem: {
     "SoftwareSystem.NameTaken": "name"
   },
+  renameTeam: {
+    "Team.NameTaken": "name"
+  },
   renameVendor: {
     "Vendor.NameTaken": "name"
   },
@@ -3045,10 +3408,12 @@ export const search: Readonly<Record<string, string>> = {
   interface: "Interface",
   maintenance_window: "MaintenanceWindow",
   network_device: "NetworkDevice",
+  person: "Person",
   segment: "Segment",
   site: "Site",
   site_connection: "SiteConnection",
   software_system: "SoftwareSystem",
+  team: "Team",
   vendor: "Vendor",
   wireless_network: "WirelessNetwork"
 };

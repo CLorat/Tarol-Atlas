@@ -30,6 +30,8 @@ for (const [path, name] of [
     ['#/client-networks', 'remote-access'],
     ['#/wireless', 'wireless'],
     ['#/identity-providers', 'identity-providers'],
+    ['#/teams', 'teams'],
+    ['#/people', 'people'],
     ['#/sign-ins', 'sign-ins'],
     ['#/exposed', 'exposed'],
     ['#/network-devices', 'network-devices'],

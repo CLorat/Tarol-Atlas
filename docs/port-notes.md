@@ -176,3 +176,9 @@ an element holds.
 | an element of kind `firewall`, `switch`, `router`, `vpn`, `gateway` (`network/<id>.atlas`), `redundancy active-passive / active-active / cluster`, `rule … device fw-core` | a network device (firewall, core or access switch) with its HA group (active/passive, active/active, cluster, stack); a firewall separates segments, and the required openings name the firewall or pair a flow passes (catalogue D-38, D-39) | the HA pair is an item of its own because openings and connections name it; no rule base, so a firewall is named by the segments it separates, not by its rules |
 | `runs-on` chains (a VM on a host, a host on a switch?) and the impact walk over connections (`Impact.cs`) | a device connection between network devices and a host's switch; "what loses connectivity if a device fails" walks devices to hosts, components and systems (catalogue D-40) | the catalogue keeps network wiring apart from application links; the walk is a column per device, not a finding |
 | no wireless networks | a wireless network (SSID): purpose, security (enterprise through an identity provider, a shared password, or open with a captive portal), the segment its clients drop into, the sites it is broadcast at, its controller, and what it may reach like a client network (catalogue D-41) | the owner's "add wireless like your proposal"; no access points, no RF planning; a shared password or an open network is a column, never a finding |
+
+## The catalogue's teams (ADR-006 P-4, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| `owner` as text on elements, systems and vendors | an owner team on every owned item, teams with their contact and on-call, people as members (catalogue D-42, D-43) | the owner's P-4 ("teams, with people as members"); "whom do I call?" needs the team's contact, not a name |

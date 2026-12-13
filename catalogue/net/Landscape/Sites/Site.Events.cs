@@ -3,14 +3,15 @@ namespace Landscape;
 
 public partial class Site
 {
-    public sealed record Opened(SiteName Name, SiteKind Kind, Option<SiteLocation> Location, Option<Id<Vendor>> Provider, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("site.opened", 2)]
+    public sealed record Opened(SiteName Name, SiteKind Kind, Option<SiteLocation> Location, Option<Id<Vendor>> Provider, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Opened e)
     {
         Name = e.Name;
         Kind = e.Kind;
         Location = e.Location;
         Provider = e.Provider;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         State = SiteState.Active;
     }
@@ -18,13 +19,14 @@ public partial class Site
     public sealed record Renamed(SiteName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(SiteKind Kind, Option<SiteLocation> Location, Option<Id<Vendor>> Provider, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("site.changed", 2)]
+    public sealed record Changed(SiteKind Kind, Option<SiteLocation> Location, Option<Id<Vendor>> Provider, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Kind = e.Kind;
         Location = e.Location;
         Provider = e.Provider;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
     }
 

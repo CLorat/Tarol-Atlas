@@ -44,7 +44,7 @@ test('hosts: the operating system and its support, the components on each, filte
         .trimEnd()
         .split('\r\n');
     expect(lines[0]).toBe(
-        'Name,Kind,Operating system,OS support,End of support,Components,Runs,Systems,Environment,Patch window,Next window,Strictest RTO,Site,Segment,Switch,Owner,State',
+        'Name,Kind,Operating system,OS support,End of support,Components,Runs,Systems,Environment,Patch window,Next window,Strictest RTO,Site,Segment,Switch,Owner team,State',
     );
     expect(lines.slice(1).map((l) => l.split(',')[0])).toEqual(['db-fra1-01', 'ora-fra1-01']);
 });

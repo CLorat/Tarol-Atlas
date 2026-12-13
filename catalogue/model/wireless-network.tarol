@@ -38,7 +38,8 @@ aggregate WirelessNetwork {
   cloudController: Vendor?
   reachesSegments: List<Segment>
   reachesSystems: List<SoftwareSystem>
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
 
   /// Global search (D-54): its SSID finds it.
@@ -61,7 +62,7 @@ aggregate WirelessNetwork {
     sites: List<Site>
     reachesSegments: List<Segment>
     reachesSystems: List<SoftwareSystem>
-    owner: Owner?
+    team: Team?
     description: Description?
     -> Active
   }
@@ -71,7 +72,7 @@ aggregate WirelessNetwork {
     security: WirelessSecurity
     identityProvider: IdentityProvider?
     trust: TrustLevel
-    owner: Owner?
+    team: Team?
     description: Description?
   }
   event SegmentMoved en "Segment moved" de "Segment verschoben" { segment: Segment }
@@ -99,7 +100,8 @@ command AddWirelessNetwork creates WirelessNetwork {
   sites: List<Site>
   reachesSegments: List<Segment>
   reachesSystems: List<SoftwareSystem>
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Segment at input.segment
   reads IdentityProvider at input.identityProvider
@@ -115,14 +117,15 @@ command RenameWirelessNetwork on WirelessNetwork {
   emits Renamed from input
 }
 
-/// Its purpose, security, identity provider, trust level, owner and description.
+/// Its purpose, security, identity provider, trust level, owner team and description.
 command ChangeWirelessNetwork on WirelessNetwork {
   label en "Change wireless network" de "WLAN ändern"
   purpose: WirelessPurpose
   security: WirelessSecurity
   identityProvider: IdentityProvider?
   trust: TrustLevel
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads IdentityProvider at input.identityProvider
   guard enterprise: (input.security != Wpa3Enterprise and input.security != Wpa2Enterprise) or input.identityProvider != null raises EnterpriseNeedsIdentityProvider at identityProvider
@@ -179,6 +182,6 @@ view WirelessNetworkDetails of WirelessNetwork {
 /// Every wireless network, with its segment's, identity provider's and controller's names.
 list WirelessNetworks of WirelessNetwork version 1 {
   columns ssid sort default, purpose, security, identityProvider, identityProvider.name, segment, segment.name, trust, sites,
-    controller, controller.name, cloudController, cloudController.name, reachesSegments, reachesSystems, owner, state
-  filter purpose, security, identityProvider, segment, trust, sites, controller, state
+    controller, controller.name, cloudController, cloudController.name, reachesSegments, reachesSystems, team, team.name, state
+  filter team, purpose, security, identityProvider, segment, trust, sites, controller, state
 }

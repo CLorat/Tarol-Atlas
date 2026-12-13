@@ -3,7 +3,7 @@ namespace Landscape;
 
 public partial class WirelessNetwork
 {
-    public sealed record Added(Ssid Ssid, WirelessPurpose Purpose, WirelessSecurity Security, Option<Id<IdentityProvider>> IdentityProvider, Id<Segment> Segment, TrustLevel Trust, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Segment>> ReachesSegments, IReadOnlyList<Id<SoftwareSystem>> ReachesSystems, Option<Owner> Owner, Option<Description> Description) : Event;
+    public sealed record Added(Ssid Ssid, WirelessPurpose Purpose, WirelessSecurity Security, Option<Id<IdentityProvider>> IdentityProvider, Id<Segment> Segment, TrustLevel Trust, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Segment>> ReachesSegments, IReadOnlyList<Id<SoftwareSystem>> ReachesSystems, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Added e)
     {
         Ssid = e.Ssid;
@@ -15,7 +15,7 @@ public partial class WirelessNetwork
         Sites = e.Sites;
         ReachesSegments = e.ReachesSegments;
         ReachesSystems = e.ReachesSystems;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         State = WirelessNetworkState.Active;
     }
@@ -23,14 +23,14 @@ public partial class WirelessNetwork
     public sealed record Renamed(Ssid Ssid) : Event;
     private void On(Renamed e) => Ssid = e.Ssid;
 
-    public sealed record Changed(WirelessPurpose Purpose, WirelessSecurity Security, Option<Id<IdentityProvider>> IdentityProvider, TrustLevel Trust, Option<Owner> Owner, Option<Description> Description) : Event;
+    public sealed record Changed(WirelessPurpose Purpose, WirelessSecurity Security, Option<Id<IdentityProvider>> IdentityProvider, TrustLevel Trust, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Purpose = e.Purpose;
         Security = e.Security;
         IdentityProvider = e.IdentityProvider;
         Trust = e.Trust;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
     }
 

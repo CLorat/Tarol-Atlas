@@ -29,7 +29,6 @@ test('wireless: how each SSID signs in, where it drops in, what it may reach', a
     await choose(page, 'Sign-in', 'Shared password');
     expect(await column(page, 1)).toEqual(['IoT']);
     await expect(row(page, 'IoT')).toContainText('Warehouse');
-    await queryBar(page).fill('');
     await choose(page, 'Sign-in', 'All');
     await page.getByRole('tab', { name: 'WPA2 shared password' }).click();
     expect(await column(page, 1)).toEqual(['IoT']);

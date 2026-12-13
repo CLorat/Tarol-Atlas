@@ -3,12 +3,12 @@ namespace Landscape;
 
 /// <summary>Every wireless network, with its segment's, identity provider's and controller's names.</summary>
 [Projection("wireless-networks", Version = 1)]
-public sealed partial record WirelessNetworksRow(Guid Id, [Sort] string Ssid, WirelessPurpose Purpose, WirelessSecurity Security, Guid? IdentityProvider, Guid Segment, TrustLevel Trust, Guid[] Sites, Guid? Controller, Guid? CloudController, Guid[] ReachesSegments, Guid[] ReachesSystems, string? Owner, WirelessNetworkState State)
+public sealed partial record WirelessNetworksRow(Guid Id, [Sort] string Ssid, WirelessPurpose Purpose, WirelessSecurity Security, Guid? IdentityProvider, Guid Segment, TrustLevel Trust, Guid[] Sites, Guid? Controller, Guid? CloudController, Guid[] ReachesSegments, Guid[] ReachesSystems, Guid? Team, WirelessNetworkState State)
 {
     public static WirelessNetworksRow Empty(RecordedEvent r) => new(r.StreamId, "", WirelessPurpose.Corporate, WirelessSecurity.Wpa3Enterprise, null, default, TrustLevel.Untrusted, [], null, null, [], [], null, WirelessNetworkState.Active);
-    public WirelessNetworksRow When(WirelessNetwork.Added e) => this with { Ssid = e.Ssid.Value, Purpose = e.Purpose, Security = e.Security, IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), Segment = e.Segment.Value, Trust = e.Trust, Sites = [.. e.Sites.Select(static v => v.Value)], ReachesSegments = [.. e.ReachesSegments.Select(static v => v.Value)], ReachesSystems = [.. e.ReachesSystems.Select(static v => v.Value)], Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = WirelessNetworkState.Active };
+    public WirelessNetworksRow When(WirelessNetwork.Added e) => this with { Ssid = e.Ssid.Value, Purpose = e.Purpose, Security = e.Security, IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), Segment = e.Segment.Value, Trust = e.Trust, Sites = [.. e.Sites.Select(static v => v.Value)], ReachesSegments = [.. e.ReachesSegments.Select(static v => v.Value)], ReachesSystems = [.. e.ReachesSystems.Select(static v => v.Value)], Team = e.Team.Map(static v => v.Value).ToNullable(), State = WirelessNetworkState.Active };
     public WirelessNetworksRow When(WirelessNetwork.Renamed e) => this with { Ssid = e.Ssid.Value };
-    public WirelessNetworksRow When(WirelessNetwork.Changed e) => this with { Purpose = e.Purpose, Security = e.Security, IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), Trust = e.Trust, Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public WirelessNetworksRow When(WirelessNetwork.Changed e) => this with { Purpose = e.Purpose, Security = e.Security, IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), Trust = e.Trust, Team = e.Team.Map(static v => v.Value).ToNullable() };
     public WirelessNetworksRow When(WirelessNetwork.SegmentMoved e) => this with { Segment = e.Segment.Value };
     public WirelessNetworksRow When(WirelessNetwork.SitesSet e) => this with { Sites = [.. e.Sites.Select(static v => v.Value)] };
     public WirelessNetworksRow When(WirelessNetwork.ReachSet e) => this with { ReachesSegments = [.. e.ReachesSegments.Select(static v => v.Value)], ReachesSystems = [.. e.ReachesSystems.Select(static v => v.Value)] };
@@ -23,10 +23,12 @@ public sealed partial record WirelessNetworksRow(Guid Id, [Sort] string Ssid, Wi
     public string ControllerName { get; init; } = "";
     [From<VendorsRow>(nameof(CloudController), nameof(VendorsRow.Name))]
     public string CloudControllerName { get; init; } = "";
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 }
 
 public enum WirelessNetworksSort { Ssid }
 
 /// <summary>Every wireless network, with its segment's, identity provider's and controller's names.</summary>
 [Endpoint("GET /api/wireless-networks")]
-public sealed record WirelessNetworks(WirelessPurpose? Purpose, WirelessSecurity? Security, Guid? IdentityProvider, Guid? Segment, TrustLevel? Trust, Guid[]? Sites, Guid? Controller, WirelessNetworkState? State, WirelessNetworksSort Sort = WirelessNetworksSort.Ssid) : IQuery<WirelessNetworksRow>;
+public sealed record WirelessNetworks(Guid? Team, WirelessPurpose? Purpose, WirelessSecurity? Security, Guid? IdentityProvider, Guid? Segment, TrustLevel? Trust, Guid[]? Sites, Guid? Controller, WirelessNetworkState? State, WirelessNetworksSort Sort = WirelessNetworksSort.Ssid) : IQuery<WirelessNetworksRow>;

@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A new SSID, dropping into an active segment. An enterprise SSID names its identity provider.</summary>
 [Endpoint("POST /api/wireless-networks")]
-public sealed partial record AddWirelessNetwork([Read] Id<Segment> Segment, [Read] Option<Id<IdentityProvider>> IdentityProvider, Ssid Ssid, WirelessPurpose Purpose, WirelessSecurity Security, TrustLevel Trust, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Segment>> ReachesSegments, IReadOnlyList<Id<SoftwareSystem>> ReachesSystems, Option<Owner> Owner, Option<Description> Description) : ICreation<WirelessNetwork>, IValidatable
+public sealed partial record AddWirelessNetwork([Read] Option<Id<Team>> Team, [Read] Id<Segment> Segment, [Read] Option<Id<IdentityProvider>> IdentityProvider, Ssid Ssid, WirelessPurpose Purpose, WirelessSecurity Security, TrustLevel Trust, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Segment>> ReachesSegments, IReadOnlyList<Id<SoftwareSystem>> ReachesSystems, Option<Description> Description) : ICreation<WirelessNetwork>, IValidatable
 {
-    public Result<WirelessNetwork> Execute(ChangeContext context) => WirelessNetwork.AddWirelessNetwork(Ssid, Purpose, Security, IdentityProvider, Segment, Trust, Sites, ReachesSegments, ReachesSystems, Owner, Description, context.Read<Segment>(), context.Now);
+    public Result<WirelessNetwork> Execute(ChangeContext context) => WirelessNetwork.AddWirelessNetwork(Ssid, Purpose, Security, IdentityProvider, Segment, Trust, Sites, ReachesSegments, ReachesSystems, Team, Description, context.Read<Segment>(), context.Now);
 }

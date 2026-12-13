@@ -42,7 +42,9 @@ export interface IdentityProviderRow {
     /** The active accounts in it and the active client networks signing in through it (D-33), by name. */
     readonly accounts: readonly string[];
     readonly clientNetworks: readonly string[];
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: IdentityProviderState;
 }
 
@@ -79,7 +81,8 @@ export function identityProviderRows(s: Snapshot): IdentityProviderRow[] {
         clientNetworks: sorted(
             s.clientNetworks.filter((n) => n.identityProvider === p.id && n.state === 'Active').map((n) => n.name),
         ),
-        owner: p.owner ?? '',
+        owner: p.teamName ?? '',
+        ownerId: p.team,
         state: p.state,
     }));
 }

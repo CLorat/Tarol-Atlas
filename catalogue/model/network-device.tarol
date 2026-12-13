@@ -33,7 +33,8 @@ enum HaRole:
 aggregate HaGroup {
   name: HaGroupName
   mode: HaMode
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
 
   /// Global search (D-54): its name finds it.
@@ -46,9 +47,9 @@ aggregate HaGroup {
   /// A name names one group, whatever its case; a dissolved group gives its name up (D-13).
   unique name ignoring case raises NameTaken released in Dissolved
 
-  event Formed en "Formed" de "Gebildet" { name: HaGroupName  mode: HaMode  owner: Owner?  description: Description?  -> Active }
+  event Formed version 2 en "Formed" de "Gebildet" { name: HaGroupName  mode: HaMode  team: Team?  description: Description?  upcast from 1 { team <- null }  -> Active }
   event Renamed en "Renamed" de "Umbenannt" { name: HaGroupName }
-  event Changed en "Changed" de "Geändert" { mode: HaMode  owner: Owner?  description: Description? }
+  event Changed version 2 en "Changed" de "Geändert" { mode: HaMode  team: Team?  description: Description?  upcast from 1 { team <- null } }
   event Dissolved en "Dissolved" de "Aufgelöst" { -> Dissolved }
 
   frozen in Dissolved raises GroupDissolved
@@ -61,7 +62,8 @@ command FormHaGroup creates HaGroup {
   label en "Form HA group" de "HA-Gruppe bilden"
   name: HaGroupName
   mode: HaMode
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   emits Formed from input
 }
@@ -76,7 +78,8 @@ command RenameHaGroup on HaGroup {
 command ChangeHaGroup on HaGroup {
   label en "Change HA group" de "HA-Gruppe ändern"
   mode: HaMode
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   emits Changed from input
 }
@@ -97,10 +100,10 @@ view HaGroupDetails of HaGroup {
 }
 
 /// Every HA group, with the number of its active members (a rollup of the Network devices list).
-list HaGroups of HaGroup version 1 {
-  columns name sort default, mode, owner, state,
+list HaGroups of HaGroup version 2 {
+  columns name sort default, mode, team, team.name, state,
     count NetworkDevices by haGroup where state == Active as members en "Members" de "Mitglieder"
-  filter mode, state
+  filter team, mode, state
 }
 
 /// A firewall, core switch or access switch (D-38): its maker and product, its operating system as a framework major (D-4,
@@ -116,7 +119,8 @@ aggregate NetworkDevice {
   /// Its operating system: a framework (D-4), with the major it runs (FortiOS 7, IOS XE 17).
   operatingSystem: Framework?
   osVersion: MajorVersion?
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
   site: Site?
   /// The segment it is managed from (D-25).
@@ -139,25 +143,27 @@ aggregate NetworkDevice {
   /// A name names one device, whatever its case; a decommissioned device gives its name up (D-13).
   unique name ignoring case raises NameTaken released in Decommissioned
 
-  event Registered en "Registered" de "Erfasst" {
+  event Registered version 2 en "Registered" de "Erfasst" {
     name: DeviceName
     kind: DeviceKind
     vendor: Vendor?
     product: ProductName?
     operatingSystem: Framework?
     osVersion: MajorVersion?
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
     -> Active
   }
   event Renamed en "Renamed" de "Umbenannt" { name: DeviceName }
-  event Changed en "Changed" de "Geändert" {
+  event Changed version 2 en "Changed" de "Geändert" {
     vendor: Vendor?
     product: ProductName?
     operatingSystem: Framework?
     osVersion: MajorVersion?
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
   }
   event SiteAssigned en "Site assigned" de "Standort zugeordnet" { site: Site? }
   event ManagementSegmentAssigned en "Management segment assigned" de "Management-Segment zugeordnet" { managementSegment: Segment? }
@@ -187,7 +193,8 @@ command RegisterNetworkDevice creates NetworkDevice {
   product: ProductName?
   operatingSystem: Framework?
   osVersion: MajorVersion?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Vendor at input.vendor
   reads Framework at input.operatingSystem
@@ -209,7 +216,8 @@ command ChangeNetworkDevice on NetworkDevice {
   product: ProductName?
   operatingSystem: Framework?
   osVersion: MajorVersion?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Vendor at input.vendor
   reads Framework at input.operatingSystem
@@ -297,9 +305,9 @@ view NetworkDeviceDetails of NetworkDevice {
 }
 
 /// Every network device, with its operating system, site, HA group and patch window and their names.
-list NetworkDevices of NetworkDevice version 1 {
-  columns name sort default, kind, vendor, vendor.name, product, operatingSystem, operatingSystem.name, osVersion, owner,
+list NetworkDevices of NetworkDevice version 2 {
+  columns name sort default, kind, vendor, vendor.name, product, operatingSystem, operatingSystem.name, osVersion, team, team.name,
     site, site.name, managementSegment, managementSegment.name, patchWindow, patchWindow.name, supportBy, supportBy.name as
     supportName, haGroup, haGroup.name, haRole, separates, state
-  filter kind, vendor, site, haGroup, patchWindow, separates, state
+  filter team, kind, vendor, site, haGroup, patchWindow, separates, state
 }

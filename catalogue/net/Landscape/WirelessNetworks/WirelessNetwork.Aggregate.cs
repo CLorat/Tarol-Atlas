@@ -26,17 +26,18 @@ public partial class WirelessNetwork : AggregateRoot<WirelessNetwork>
     public Option<Id<Vendor>> CloudController { get; private set; }
     public IReadOnlyList<Id<Segment>> ReachesSegments { get; private set; } = [];
     public IReadOnlyList<Id<SoftwareSystem>> ReachesSystems { get; private set; } = [];
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     public WirelessNetworkState State { get; private set; }
 
     /// <summary>A new SSID, dropping into an active segment. An enterprise SSID names its identity provider.</summary>
-    public static Result<WirelessNetwork> AddWirelessNetwork(Ssid ssid, WirelessPurpose purpose, WirelessSecurity security, Option<Id<IdentityProvider>> identityProvider, Id<Segment> segment, TrustLevel trust, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Segment>> reachesSegments, IReadOnlyList<Id<SoftwareSystem>> reachesSystems, Option<Owner> owner, Option<Description> description, Segment segmentAggregate, DateTimeOffset now)
+    public static Result<WirelessNetwork> AddWirelessNetwork(Ssid ssid, WirelessPurpose purpose, WirelessSecurity security, Option<Id<IdentityProvider>> identityProvider, Id<Segment> segment, TrustLevel trust, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Segment>> reachesSegments, IReadOnlyList<Id<SoftwareSystem>> reachesSystems, Option<Id<Team>> team, Option<Description> description, Segment segmentAggregate, DateTimeOffset now)
     {
         if (!(security != WirelessSecurity.Wpa3Enterprise && security != WirelessSecurity.Wpa2Enterprise || identityProvider.IsSome)) return Invalid.Field("identityProvider", WirelessNetworkErrors.EnterpriseNeedsIdentityProvider);
         if (segmentAggregate.State != SegmentState.Active) return Error.Conflict(WirelessNetworkErrors.SegmentRetired);
         var wirelessNetwork = new WirelessNetwork(Id<WirelessNetwork>.New(now));
-        wirelessNetwork.Raise(new Added(ssid, purpose, security, identityProvider, segment, trust, sites, reachesSegments, reachesSystems, owner, description));
+        wirelessNetwork.Raise(new Added(ssid, purpose, security, identityProvider, segment, trust, sites, reachesSegments, reachesSystems, team, description));
         return wirelessNetwork;
     }
 
@@ -47,12 +48,12 @@ public partial class WirelessNetwork : AggregateRoot<WirelessNetwork>
         return Raise(new Renamed(ssid));
     }
 
-    /// <summary>Its purpose, security, identity provider, trust level, owner and description.</summary>
-    public Result ChangeWirelessNetwork(WirelessPurpose purpose, WirelessSecurity security, Option<Id<IdentityProvider>> identityProvider, TrustLevel trust, Option<Owner> owner, Option<Description> description)
+    /// <summary>Its purpose, security, identity provider, trust level, owner team and description.</summary>
+    public Result ChangeWirelessNetwork(WirelessPurpose purpose, WirelessSecurity security, Option<Id<IdentityProvider>> identityProvider, TrustLevel trust, Option<Id<Team>> team, Option<Description> description)
     {
         if (State is WirelessNetworkState.Retired) return Error.Conflict(WirelessNetworkErrors.WirelessRetired);
         if (!(security != WirelessSecurity.Wpa3Enterprise && security != WirelessSecurity.Wpa2Enterprise || identityProvider.IsSome)) return Invalid.Field("identityProvider", WirelessNetworkErrors.EnterpriseNeedsIdentityProvider);
-        return Raise(new Changed(purpose, security, identityProvider, trust, owner, description));
+        return Raise(new Changed(purpose, security, identityProvider, trust, team, description));
     }
 
     /// <summary>The segment its clients drop into from now on, an active one.</summary>

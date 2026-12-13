@@ -36,7 +36,9 @@ export interface WirelessRow {
     readonly sites: readonly string[];
     /** Its controller: a wireless controller's name or a cloud vendor's; empty when not recorded. */
     readonly controller: string;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: WirelessNetworkState;
     readonly reachesSegments: readonly string[];
     readonly reachesSystems: readonly string[];
@@ -77,7 +79,8 @@ export function wirelessRows(s: Snapshot): WirelessRow[] {
             : n.cloudController
               ? (vendorNames.get(n.cloudController) ?? n.cloudControllerName ?? '')
               : '',
-        owner: n.owner ?? '',
+        owner: n.teamName ?? '',
+        ownerId: n.team,
         state: n.state,
         reachesSegments: sorted(n.reachesSegments.map((x) => segmentNames.get(x) ?? x)),
         reachesSystems: sorted(n.reachesSystems.map((x) => systemNames.get(x) ?? x)),

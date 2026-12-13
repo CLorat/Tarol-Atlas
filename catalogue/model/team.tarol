@@ -1,0 +1,217 @@
+context Landscape
+
+/// A team's name: `Platform`, `Payments`, `Data & Analytics`.
+value TeamName: String (length 1..100) en "Name" de "Name"
+/// A person's name as colleagues know it: `Anna Berg`.
+value PersonName: String (length 1..200) en "Name" de "Name"
+/// A mail address: a team's shared mailbox or a person's.
+value MailAddress: String (length 3..254, email) en "Mail" de "E-Mail"
+/// A phone number as it is dialled: `+49 69 1234-500`.
+value PhoneNumber: String (length 3..40, pattern "^[+0-9][0-9 ()/-]*$") en "Phone" de "Telefon"
+/// Where the team talks: a chat channel's name or address (`#team-payments`, a Teams or Slack link).
+value ChatChannel: String (length 1..300) en "Chat" de "Chat"
+/// How the team is on call: the rota in words ("weekdays 7–19 by phone; nights the duty phone").
+value OnCallNote: Text (length 1..2000) en "On call" de "Bereitschaft"
+/// A person's sign-in name at their identity provider: `anna.berg@example.com`, `CORP\aberg`.
+value LoginName: String (length 1..200) en "Login" de "Anmeldename"
+
+/// Someone who works on the landscape (D-42): a member of teams, reachable by mail and phone, and optionally the account
+/// they sign in with at an identity provider (D-29), by which the catalogue knows who is signed in (My landscape). Their
+/// own item, not a record in a team: one person is in several teams, and a person's page lists them.
+aggregate Person {
+  name: PersonName
+  mail: MailAddress?
+  phone: PhoneNumber?
+  identityProvider: IdentityProvider?
+  login: LoginName?
+
+  /// Global search (D-54): a name finds the person.
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Left en "Left" de "Ausgeschieden"
+
+  event Added {
+    name: PersonName
+    mail: MailAddress?
+    phone: PhoneNumber?
+    identityProvider: IdentityProvider?
+    login: LoginName?
+    -> Active
+  }
+  event Changed {
+    name: PersonName
+    mail: MailAddress?
+    phone: PhoneNumber?
+    identityProvider: IdentityProvider?
+    login: LoginName?
+  }
+  event Left { -> Left }
+
+  frozen in Left raises PersonLeft
+  error PersonLeft conflict en "The person has left; they can't be changed." de "Die Person ist ausgeschieden und kann nicht mehr geändert werden."
+}
+
+command AddPerson creates Person {
+  name: PersonName
+  mail: MailAddress?
+  phone: PhoneNumber?
+  identityProvider: IdentityProvider?
+  login: LoginName?
+  reads IdentityProvider at input.identityProvider
+  emits Added from input
+}
+
+/// Their name, how to reach them and their account.
+command ChangePerson on Person {
+  name: PersonName
+  mail: MailAddress?
+  phone: PhoneNumber?
+  identityProvider: IdentityProvider?
+  login: LoginName?
+  reads IdentityProvider at input.identityProvider
+  emits Changed from input
+}
+
+/// The person has left the organisation. Their teams keep them as history until the teams' members are set again.
+command PersonLeaves on Person {
+  transitions Active -> Left
+  emits Left { }
+}
+
+view PersonDetails of Person {
+  shows all
+  title name
+  related Teams by members en "Teams" de "Teams"
+}
+
+/// Everyone, with how to reach them.
+list People of Person version 1 {
+  columns name sort default, mail, phone, identityProvider, identityProvider.name, login, state
+  filter identityProvider, state
+}
+
+/// A team that owns part of the landscape (D-42; the owner's P-4: "teams, with people as members"): how to reach it (mail,
+/// chat, phone), how it is on call (a note and a link to the rota), and its members. Systems, hosts, accounts, certificates,
+/// vendors, sites, segments, client networks, network devices, HA groups, patch windows, identity providers and regimes name it
+/// as their owner (D-43).
+aggregate Team {
+  name: TeamName
+  description: Description?
+  mail: MailAddress?
+  chat: ChatChannel?
+  phone: PhoneNumber?
+  onCall: OnCallNote?
+  /// The on-call schedule, where one is kept: a PagerDuty or Opsgenie rota, a wiki page.
+  onCallSchedule: Url?
+  members: List<Person>
+
+  /// Global search (D-54): its name finds it.
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Disbanded en "Disbanded" de "Aufgelöst"
+
+  /// A name names one team, whatever its case; a disbanded team gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Disbanded
+
+  event Formed {
+    name: TeamName
+    description: Description?
+    mail: MailAddress?
+    chat: ChatChannel?
+    phone: PhoneNumber?
+    onCall: OnCallNote?
+    onCallSchedule: Url?
+    members: List<Person>
+    -> Active
+  }
+  event Renamed { name: TeamName }
+  event Changed {
+    description: Description?
+    mail: MailAddress?
+    chat: ChatChannel?
+    phone: PhoneNumber?
+    onCall: OnCallNote?
+    onCallSchedule: Url?
+  }
+  event MembersSet { members: List<Person> }
+  event Disbanded { -> Disbanded }
+
+  frozen in Disbanded raises TeamDisbanded
+  error NameTaken conflict en "Another team has this name." de "Ein anderes Team hat diesen Namen."
+  error TeamDisbanded conflict en "The team is disbanded; it can't be changed." de "Das Team ist aufgelöst und kann nicht mehr geändert werden."
+  error OwnsSystems conflict en "The team still owns systems that aren't retired; give them another owner first." de "Das Team ist noch für nicht abgelöste Systeme verantwortlich; bitte zuerst ein anderes Team eintragen."
+}
+
+/// A new team with its members (their ids are not checked: a list of references can't be read).
+command FormTeam creates Team {
+  name: TeamName
+  description: Description?
+  mail: MailAddress?
+  chat: ChatChannel?
+  phone: PhoneNumber?
+  onCall: OnCallNote?
+  onCallSchedule: Url?
+  members: List<Person>
+  emits Formed from input
+}
+
+command RenameTeam on Team {
+  name: TeamName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// How to reach the team and how it is on call.
+command ChangeTeam on Team {
+  description: Description?
+  mail: MailAddress?
+  chat: ChatChannel?
+  phone: PhoneNumber?
+  onCall: OnCallNote?
+  onCallSchedule: Url?
+  emits Changed from input
+}
+
+/// Who is in the team from now on.
+command SetTeamMembers on Team {
+  members: List<Person>
+  emits MembersSet from input
+}
+
+/// The team is gone, once it owns no system that isn't retired (counted in the Systems list, D-58; one question per command,
+/// so what else it owns is not asked: give it another owner first).
+command DisbandTeam on Team {
+  transitions Active -> Disbanded
+  guard ownsNoSystems: not any(Systems where team == this and state != Retired) raises OwnsSystems
+  emits Disbanded { }
+}
+
+view TeamDetails of Team {
+  shows all
+  title name
+  related Systems by team en "Systems" de "Systeme"
+  related Hosts by team en "Hosts" de "Hosts"
+  related Accounts by team en "Accounts" de "Konten"
+  related Certificates by team en "Certificates" de "Zertifikate"
+  related Vendors by team en "Vendors" de "Anbieter"
+  related Sites by team en "Sites" de "Standorte"
+  related Segments by team en "Segments" de "Segmente"
+  related ClientNetworks by team en "Remote access" de "Fernzugriff"
+  related WirelessNetworks by team en "Wireless" de "WLAN"
+  related NetworkDevices by team en "Network devices" de "Netzwerkgeräte"
+  related HaGroups by team en "HA groups" de "HA-Gruppen"
+  related MaintenanceWindows by team en "Patch windows" de "Patchfenster"
+  related IdentityProviders by team en "Identity providers" de "Identitätsanbieter"
+  related Regimes by team en "Regimes" de "Regelwerke"
+}
+
+/// Every team, with its members and the number of systems it owns (a rollup of the Systems list).
+list Teams of Team version 1 {
+  columns name sort default, mail, chat, phone, onCall, onCallSchedule, members, state,
+    count Systems by team where state != Retired as systems en "Systems" de "Systeme"
+  filter members, state
+}

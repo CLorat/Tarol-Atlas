@@ -51,6 +51,8 @@ const s: Snapshot = {
     ],
     haGroups: [],
     retentions: [],
+    teams: [],
+    people: [],
 };
 
 describe('wireless networks (D-41)', () => {
