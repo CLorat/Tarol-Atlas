@@ -10,7 +10,8 @@ const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRol
 
 test('network devices: kind, site, operating system and its support, HA group, patch window', async ({ page }) => {
     await page.goto('/#/network-devices');
-    await expect(rows(page)).toHaveCount(6);
+    // six firewalls, six core switches in three stacks, seven access switches (D-40)
+    await expect(rows(page)).toHaveCount(19);
     const fw = row(page, 'fw-fra-1');
     await expect(fw).toContainText('Firewall');
     await expect(fw).toContainText('Fortinet FortiGate 600F');
@@ -24,7 +25,8 @@ test('network devices: kind, site, operating system and its support, HA group, p
     await expect(fw).toContainText('Admins');
     // Munich's FortiOS 7.0 is out of support, as an old host's operating system
     await choose(page, 'OS support', 'Ended');
-    expect(await column(page, 1)).toEqual(['fw-muc-1', 'fw-muc-2']);
+    // and the scanner closet's switch on IOS XE 16
+    expect(await column(page, 1)).toEqual(['acc-ham-1', 'fw-muc-1', 'fw-muc-2']);
     await queryBar(page).fill('');
     await choose(page, 'OS support', 'All');
     await page.getByRole('tab', { name: 'Firewalls' }).click();
@@ -33,7 +35,8 @@ test('network devices: kind, site, operating system and its support, HA group, p
 
 test('HA groups: members and roles; members sharing a patch window are a column, not a finding', async ({ page }) => {
     await page.goto('/#/network-devices/ha-groups');
-    await expect(rows(page)).toHaveCount(3);
+    // three firewall pairs and three core stacks
+    await expect(rows(page)).toHaveCount(6);
     await expect(row(page, 'fw-ham')).toContainText('fw-ham-1 (Active), fw-ham-2 (Passive)');
     await choose(page, 'Members share a patch window', 'Yes');
     expect(await column(page, 1)).toEqual(['fw-ham']);
@@ -88,4 +91,44 @@ test('only a firewall separates segments; a firewall joins an HA group (D-38, D-
     const off = page.getByRole('dialog', { name: 'Decommission network device' });
     await off.getByRole('button', { name: 'Decommission network device' }).click();
     await expect(off).toBeHidden();
+});
+
+test('switches: uplinks, the access switch on a single uplink, and what is cut off if a core fails (D-40)', async ({
+    page,
+}) => {
+    await page.goto('/#/network-devices');
+    await expect(row(page, 'acc-fra-1')).toContainText('core-fra-1, core-fra-2');
+    await choose(page, 'Single uplink', 'Yes');
+    expect(await column(page, 1)).toEqual(['acc-ham-1']);
+    await choose(page, 'Single uplink', 'All');
+    // core-ham-1 fails: the scanner closet's switch, its host and the warehouse's gateway lose connectivity
+    const core = row(page, 'core-ham-1');
+    await expect(core).toContainText('acc-ham-1, wms-ham-01');
+    await expect(core).toContainText('Warehouse');
+    // its stack partner cuts nothing off
+    await expect(row(page, 'acc-fra-1')).toContainText('app-fra1-01, web-fra1-01');
+
+    await page.goto('/#/network-devices/device-connections');
+    await expect(rows(page)).toHaveCount(25);
+    const closet = rows(page).filter({ hasText: 'acc-ham-1' });
+    await expect(closet).toContainText('core-ham-1');
+    await expect(closet).toContainText('Gi1/1/1 ↔ Gi1/0/24');
+});
+
+test('hosts: the switch each is connected to (D-40)', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await choose(page, 'Switch', 'acc-fra-3');
+    expect(await column(page, 1)).toEqual(['db-fra1-01', 'nas-fra1-01', 'ora-fra1-01', 'sql-fra1-01']);
+});
+
+test('the network view draws the devices, their uplinks, the segments a firewall separates and the hosts on a switch', async ({
+    page,
+}) => {
+    await page.goto('/?view=network#/map');
+    await expect(page.locator('g.system', { hasText: 'Network devices' })).toHaveCount(3);
+    await expect(page.locator('g.component', { hasText: 'core-fra-1' })).toContainText('Core switch');
+    await expect(page.locator('.arrows li', { hasText: 'acc-ham-1' }).first()).toBeVisible();
+    // without the devices only the links and remote access remain
+    await page.getByLabel('Network devices').uncheck();
+    await expect(page.locator('g.component', { hasText: 'core-fra-1' })).toHaveCount(0);
 });

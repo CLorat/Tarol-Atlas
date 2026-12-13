@@ -183,6 +183,12 @@
     />{/snippet}
 {#snippet haGroupList(s: Snapshot)}<LandscapeList definition={lists.haGroups} snapshot={s} file="ha-groups" />{/snippet}
 {#snippet networkDevices()}{@render list(deviceList, 'networkDevices')}{/snippet}
+{#snippet connectionList(s: Snapshot)}<LandscapeList
+        definition={lists.deviceConnections}
+        snapshot={s}
+        file="device-connections"
+    />{/snippet}
+{#snippet deviceConnections()}{@render list(connectionList, 'deviceConnections')}{/snippet}
 {#snippet haGroups()}{@render list(haGroupList, 'haGroups')}{/snippet}
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
@@ -432,6 +438,7 @@
         maintenanceWindows: patchWindows,
         networkDevices,
         haGroups,
+        deviceConnections,
     }}
     asides={{
         hostDetails: hostAside,
