@@ -16,6 +16,7 @@ async function list(page: Page, path: string, name: string): Promise<void> {
 
 for (const [path, name] of [
     ['#/systems', 'systems'],
+    ['#/subsystems', 'subsystems'],
     ['#/components', 'components'],
     ['#/frameworks', 'majors'],
     ['#/stores', 'stores'],

@@ -22,6 +22,7 @@
     import { LayoutRunner } from './layout-runner.svelte';
     import MapCanvas from './MapCanvas.svelte';
     import { downloadSvg } from './svg-export';
+    import { partLabel } from '../subsystems';
 
     interface Props {
         snapshot: Snapshot;
@@ -77,15 +78,28 @@
 
     // a box is faded when the search doesn't find it (its name, kind, or its system's name) or a list's rows don't stand on it
     const systemOf = $derived(
-        new Map(graph.systems.flatMap((x) => [[x.id, x] as const, ...x.components.map((c) => [c.id, x] as const)])),
+        new Map(
+            graph.systems.flatMap((x) => [
+                [x.id, x] as const,
+                ...x.components.map((c) => [c.id, x] as const),
+                ...(x.groups ?? []).map((g) => [g.id, x] as const),
+            ]),
+        ),
     );
+    // a split system's subsystems and cores on the map (D-69), by their box's id
+    const groups = $derived(new Map(graph.systems.flatMap((x) => (x.groups ?? []).map((g) => [g.id, g] as const))));
     const components = $derived(new Map(graph.systems.flatMap((x) => x.components.map((c) => [c.id, c] as const))));
     const needle = $derived((search ?? '').trim().toLocaleLowerCase());
     const found = (id: string): boolean => {
         if (needle === '') return true;
         const x = systemOf.get(id);
         const c = components.get(id);
-        const texts = c ? [c.name, t(`enum.ComponentKind.${c.kind}`), x?.name ?? ''] : [x?.name ?? ''];
+        const g = groups.get(id);
+        const texts = c
+            ? [c.name, t(`enum.ComponentKind.${c.kind}`), x?.name ?? '']
+            : g
+              ? [g.name, x?.name ?? '']
+              : [x?.name ?? ''];
         if (!c && x) texts.push(...x.components.map((m) => m.name));
         return texts.some((s) => s.toLocaleLowerCase().includes(needle));
     };
@@ -95,12 +109,13 @@
     };
     const matches = $derived(needle === '' ? undefined : [...components.keys()].filter(found).length);
 
-    // what the selection is: a system, or a component and its system
+    // what the selection is: a system, a subsystem (or a system's core) and its system, or a component and its system
     const chosen = $derived.by(() => {
         if (!selected) return undefined;
         const x = systemOf.get(selected);
         const c = components.get(selected);
-        return x ? { id: selected, system: x, component: c } : undefined;
+        const g = groups.get(selected);
+        return x ? { id: selected, system: x, component: c, group: g } : undefined;
     });
     // the chosen box's system's owner team, for its contact card (D-44)
     const chosenTeam = $derived(chosen ? snapshot.systems.find((x) => x.id === chosen.system.id)?.team : undefined);
@@ -159,7 +174,10 @@
 
     let canvas: CanvasApi | undefined = $state();
     const names = $derived(new Map([...systemOf.values()].map((x) => [x.id, x.name])));
-    const boxName = (id: string): string => components.get(id)?.name ?? names.get(id) ?? id;
+    const boxName = (id: string): string => {
+        const g = groups.get(id);
+        return components.get(id)?.name ?? (g ? partLabel(names.get(g.system) ?? '', g.name) : names.get(id)) ?? id;
+    };
     // the counts, what the search found and what is isolated, in one line
     const statusText = $derived(
         [
@@ -271,8 +289,20 @@
 
     {#if chosen}
         <div class="selection" role="group" aria-label={t('map.selection')}>
-            <strong>{chosen.component ? chosen.component.name : chosen.system.name}</strong>
-            <a href={chosen.component ? `#/components/${chosen.component.id}` : `#/systems/${chosen.system.id}`}>
+            <strong>
+                {chosen.component
+                    ? chosen.component.name
+                    : chosen.group
+                      ? partLabel(chosen.system.name, chosen.group.name)
+                      : chosen.system.name}
+            </strong>
+            <a
+                href={chosen.component
+                    ? `#/components/${chosen.component.id}`
+                    : chosen.group?.subsystem
+                      ? `#/subsystems/${chosen.group.subsystem}`
+                      : `#/systems/${chosen.system.id}`}
+            >
                 {t('map.open')}
             </a>
             {#if chosenTeam}<span class="owner">
@@ -327,6 +357,15 @@
             >
                 {t('map.hide')}
             </Button>
+            <!-- a subsystem collapses on its own, inside its system (D-69) -->
+            {#if chosen.group}<Button
+                    variant="secondary"
+                    onclick={() => {
+                        if (chosen.group) collapse(chosen.group.id);
+                    }}
+                >
+                    {view.collapsed.has(chosen.group.id) ? t('map.expandPart') : t('map.collapsePart')}
+                </Button>{/if}
             <Button
                 variant="secondary"
                 onclick={() => {

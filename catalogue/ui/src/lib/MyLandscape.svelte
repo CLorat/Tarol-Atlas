@@ -52,6 +52,7 @@
     // each kind's aggregate, for the link to an item's page
     const aggregateOf: Record<OwnedKind, string> = {
         systems: 'SoftwareSystem',
+        subsystems: 'Subsystem',
         hosts: 'Host',
         accounts: 'Account',
         certificates: 'Certificate',
