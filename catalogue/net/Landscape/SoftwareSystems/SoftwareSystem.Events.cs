@@ -43,8 +43,8 @@ public partial class SoftwareSystem
     public sealed record Retired : Event;
     private void On(Retired e) => State = SoftwareSystemState.Retired;
 
-    public sealed record DocumentationLinked(string Title, Url Url) : Event;
-    private void On(DocumentationLinked e) => Documentation = [.. Documentation, new DocLink(e.Title, e.Url)];
+    public sealed record DocumentationLinked(LinkTarget Target, string Title, Url Url) : Event;
+    private void On(DocumentationLinked e) => Documentation = [.. Documentation, new DocLink(e.Target, e.Title, e.Url)];
 
     public sealed record DataDescribed(Option<DataClassification> DataClassification, IReadOnlyList<DataCategory> DataCategories, IReadOnlyList<Id<ComplianceRegime>> Regimes) : Event;
     private void On(DataDescribed e)

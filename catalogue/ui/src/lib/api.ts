@@ -35,6 +35,8 @@ export type InterfaceId = Id<'Interface'>;
 export type LinkId = Id<'Link'>;
 /** The id of a MaintenanceWindow (a UUID string). */
 export type MaintenanceWindowId = Id<'MaintenanceWindow'>;
+/** The id of a Note (a UUID string). */
+export type NoteId = Id<'Note'>;
 /** The id of a Segment (a UUID string). */
 export type SegmentId = Id<'Segment'>;
 /** The id of a SignIn (a UUID string). */
@@ -359,6 +361,10 @@ export interface ChangeMaintenanceWindow {
   description: Description | null;
 }
 
+export interface ChangeNote {
+  text: NoteText;
+}
+
 export interface ChangeRegime {
   description: Description | null;
   owner: Owner | null;
@@ -500,6 +506,7 @@ export interface ComponentDetails {
   assessmentReason: AssessmentReason | null;
   vendor: IdOfVendor | null;
   host: IdOfHost | null;
+  documentation: DocLink[];
   state: ComponentState;
 }
 
@@ -517,6 +524,7 @@ export interface ComponentsRow {
   vendor: string | null;
   host: string | null;
   frameworks: FrameworkUse[];
+  documentation: DocLink[];
   confidentiality: ProtectionNeed | null;
   integrity: ProtectionNeed | null;
   availability: ProtectionNeed | null;
@@ -593,6 +601,7 @@ export type Description = string;
 export type DisableAccount = object;
 
 export interface DocLink {
+  target: LinkTarget;
   title: string;
   url: Url;
 }
@@ -782,6 +791,12 @@ export type IssuerName = string;
 /** Any JSON value */
 export type JsonNode = string | number | boolean | object | JsonNode[];
 
+export interface LinkComponentDocumentation {
+  target: LinkTarget;
+  title: string;
+  url: Url;
+}
+
 export interface LinkDetails {
   id: string;
   source: IdOfComponent;
@@ -799,9 +814,12 @@ export type LinkKind = "Calls" | "Reads" | "Writes" | "ReadsWrites" | "Mounts" |
 export type LinkState = "New" | "Active" | "Removed";
 
 export interface LinkSystemDocumentation {
+  target: LinkTarget;
   title: string;
   url: Url;
 }
+
+export type LinkTarget = "Runbook" | "Monitoring" | "Logs" | "Tickets" | "Repository" | "Documentation" | "Other";
 
 export interface LinksRow {
   id: string;
@@ -874,6 +892,28 @@ export interface MoveComponent {
   newSystem: IdOfSoftwareSystem;
 }
 
+export interface NoteDetails {
+  id: string;
+  about: string;
+  text: NoteText;
+  author: string;
+  at: string;
+  state: NoteState;
+}
+
+export type NoteState = "Pinned" | "Unpinned";
+
+export type NoteText = string;
+
+export interface NotesRow {
+  id: string;
+  about: string;
+  text: string;
+  author: string;
+  at: string;
+  state: NoteState;
+}
+
 export type NoticePeriod = string;
 
 export interface OpenSite {
@@ -886,6 +926,11 @@ export interface OpenSite {
 }
 
 export type Owner = string;
+
+export interface PinNote {
+  about: string;
+  text: NoteText;
+}
 
 export interface PlanSystem {
   name: SystemName;
@@ -1338,6 +1383,7 @@ export interface SystemsRow {
   id: string;
   name: string;
   owner: string | null;
+  documentation: DocLink[];
   environment: EnvironmentKind;
   dataClassification: DataClassification | null;
   dataCategories: DataCategory[];
@@ -1363,9 +1409,15 @@ export type Transport = "Tcp" | "Udp";
 
 export type TrustLevel = "Untrusted" | "Dmz" | "Internal" | "Restricted";
 
+export interface UnlinkComponentDocumentation {
+  url: Url;
+}
+
 export interface UnlinkSystemDocumentation {
   url: Url;
 }
+
+export type UnpinNote = object;
 
 export type Url = string;
 
@@ -1625,6 +1677,12 @@ export type ChangeMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.Duplic
 
 /** The input of ChangeMaintenanceWindow. */
 export type ChangeMaintenanceWindowInput = { readonly maintenanceWindow: MaintenanceWindowId } & ChangeMaintenanceWindow;
+
+/** The codes ChangeNote answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeNoteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Note.NotFound" | "Note.NoteUnpinned" | "Stream.VersionConflict";
+
+/** The input of ChangeNote. */
+export type ChangeNoteInput = { readonly note: NoteId } & ChangeNote;
 
 /** The codes ChangeRegime answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "ComplianceRegime.NotFound" | "ComplianceRegime.RegimeRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -1961,6 +2019,12 @@ export type InterfacesQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes LinkComponentDocumentation answers with, as the backend declares them (x-tarol-errors). */
+export type LinkComponentDocumentationCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.DocumentationLinkExists" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of LinkComponentDocumentation. */
+export type LinkComponentDocumentationInput = { readonly component: ComponentId } & LinkComponentDocumentation;
+
 /** The codes LinkDetails answers with, as the backend declares them (x-tarol-errors). */
 export type LinkDetailsCode = "Auth.Forbidden" | "Link.NotFound";
 
@@ -2037,11 +2101,39 @@ export type MoveComponentCode = "Auth.Forbidden" | "Component.ComponentDecommiss
 /** The input of MoveComponent. */
 export type MoveComponentInput = { readonly component: ComponentId } & MoveComponent;
 
+/** The codes NoteDetails answers with, as the backend declares them (x-tarol-errors). */
+export type NoteDetailsCode = "Auth.Forbidden" | "Note.NotFound";
+
+/** The codes Notes answers with, as the backend declares them (x-tarol-errors). */
+export type NotesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Notes. */
+export type NotesQuery = {
+  /** Equal to the row's about; absent: any */
+  readonly about?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Pinned" | "Unpinned" | undefined;
+  /** The order (default At); the id breaks ties */
+  readonly sort?: "At" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes OpenSite answers with, as the backend declares them (x-tarol-errors). */
 export type OpenSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NameTaken" | "Stream.VersionConflict" | "Vendor.NotFound";
 
 /** The input of OpenSite. */
 export type OpenSiteInput = OpenSite;
+
+/** The codes PinNote answers with, as the backend declares them (x-tarol-errors). */
+export type PinNoteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PinNote. */
+export type PinNoteInput = PinNote;
 
 /** The codes PlanSystem answers with, as the backend declares them (x-tarol-errors). */
 export type PlanSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "Stream.VersionConflict";
@@ -2584,11 +2676,23 @@ export type TarolSearchQuery = {
   readonly lang?: string | undefined;
 };
 
+/** The codes UnlinkComponentDocumentation answers with, as the backend declares them (x-tarol-errors). */
+export type UnlinkComponentDocumentationCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of UnlinkComponentDocumentation. */
+export type UnlinkComponentDocumentationInput = { readonly component: ComponentId } & UnlinkComponentDocumentation;
+
 /** The codes UnlinkSystemDocumentation answers with, as the backend declares them (x-tarol-errors). */
 export type UnlinkSystemDocumentationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
 /** The input of UnlinkSystemDocumentation. */
 export type UnlinkSystemDocumentationInput = { readonly softwareSystem: SoftwareSystemId } & UnlinkSystemDocumentation;
+
+/** The codes UnpinNote answers with, as the backend declares them (x-tarol-errors). */
+export type UnpinNoteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Note.NotFound" | "Note.NoteUnpinned" | "NoteState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of UnpinNote. */
+export type UnpinNoteInput = { readonly note: NoteId } & UnpinNote;
 
 /** The codes UseFramework answers with, as the backend declares them (x-tarol-errors). */
 export type UseFrameworkCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2658,8 +2762,10 @@ export const shapes = {
     InterfaceState: ["Active", "Removed"],
     LinkKind: ["Calls", "Reads", "Writes", "ReadsWrites", "Mounts", "Publishes", "Consumes"],
     LinkState: ["New", "Active", "Removed"],
+    LinkTarget: ["Runbook", "Monitoring", "Logs", "Tickets", "Repository", "Documentation", "Other"],
     MaintenanceWindowState: ["Active", "Retired"],
     MonthWeek: ["First", "Second", "Third", "Fourth", "Last"],
+    NoteState: ["Pinned", "Unpinned"],
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
     Provisioning: ["Scim", "DirectoryGroups", "SelfService", "Manual"],
     RecoveryObjective: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
@@ -3439,6 +3545,20 @@ export const shapes = {
         },
       },
     },
+    changeNote: {
+      kind: "change",
+      params: {
+        note: {
+          type: "id",
+          id: "Note",
+        },
+      },
+      fields: {
+        text: {
+          type: "text",
+        },
+      },
+    },
     changeRegime: {
       kind: "change",
       params: {
@@ -3917,6 +4037,27 @@ export const shapes = {
       },
       fields: {},
     },
+    linkComponentDocumentation: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        target: {
+          type: "enum",
+          enum: "LinkTarget",
+        },
+        title: {
+          type: "text",
+        },
+        url: {
+          type: "text",
+        },
+      },
+    },
     linkSystemDocumentation: {
       kind: "change",
       params: {
@@ -3926,6 +4067,10 @@ export const shapes = {
         },
       },
       fields: {
+        target: {
+          type: "enum",
+          enum: "LinkTarget",
+        },
         title: {
           type: "text",
         },
@@ -3995,6 +4140,18 @@ export const shapes = {
         description: {
           type: "text",
           nullable: true,
+        },
+      },
+    },
+    pinNote: {
+      kind: "creation",
+      params: {},
+      fields: {
+        about: {
+          type: "uuid",
+        },
+        text: {
+          type: "text",
         },
       },
     },
@@ -4851,6 +5008,20 @@ export const shapes = {
       },
       fields: {},
     },
+    unlinkComponentDocumentation: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        url: {
+          type: "text",
+        },
+      },
+    },
     unlinkSystemDocumentation: {
       kind: "change",
       params: {
@@ -4864,6 +5035,16 @@ export const shapes = {
           type: "text",
         },
       },
+    },
+    unpinNote: {
+      kind: "change",
+      params: {
+        note: {
+          type: "id",
+          id: "Note",
+        },
+      },
+      fields: {},
     },
     useFramework: {
       kind: "change",
@@ -5442,6 +5623,25 @@ export const shapes = {
           id: "Host",
           nullable: true,
         },
+        documentation: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "DocLink",
+            fields: {
+              target: {
+                type: "enum",
+                enum: "LinkTarget",
+              },
+              title: {
+                type: "text",
+              },
+              url: {
+                type: "text",
+              },
+            },
+          },
+        },
         state: {
           type: "enum",
           enum: "ComponentState",
@@ -5484,6 +5684,25 @@ export const shapes = {
                 id: "Framework",
               },
               major: {
+                type: "text",
+              },
+            },
+          },
+        },
+        documentation: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "DocLink",
+            fields: {
+              target: {
+                type: "enum",
+                enum: "LinkTarget",
+              },
+              title: {
+                type: "text",
+              },
+              url: {
                 type: "text",
               },
             },
@@ -6446,6 +6665,73 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    noteDetails: {
+      kind: "view",
+      params: {
+        note: {
+          type: "id",
+          id: "Note",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        about: {
+          type: "uuid",
+        },
+        text: {
+          type: "text",
+        },
+        author: {
+          type: "text",
+        },
+        at: {
+          type: "datetime",
+        },
+        state: {
+          type: "enum",
+          enum: "NoteState",
+        },
+      },
+    },
+    notes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        about: {
+          type: "uuid",
+        },
+        text: {
+          type: "text",
+        },
+        author: {
+          type: "text",
+        },
+        at: {
+          type: "datetime",
+        },
+        state: {
+          type: "enum",
+          enum: "NoteState",
+        },
+      },
+      filters: {
+        about: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Pinned", "Unpinned"],
+          optional: true,
+        },
+      },
+      sort: ["At"],
+    },
     regimeDetails: {
       kind: "view",
       params: {
@@ -7122,6 +7408,10 @@ export const shapes = {
             type: "record",
             record: "DocLink",
             fields: {
+              target: {
+                type: "enum",
+                enum: "LinkTarget",
+              },
               title: {
                 type: "text",
               },
@@ -7199,6 +7489,25 @@ export const shapes = {
         owner: {
           type: "text",
           nullable: true,
+        },
+        documentation: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "DocLink",
+            fields: {
+              target: {
+                type: "enum",
+                enum: "LinkTarget",
+              },
+              title: {
+                type: "text",
+              },
+              url: {
+                type: "text",
+              },
+            },
+          },
         },
         environment: {
           type: "enum",
@@ -7676,6 +7985,8 @@ export const requests = {
   changeLink: (body: ChangeLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/links/change-link`, body }),
   /** POST /api/maintenance-windows/{maintenanceWindow}/change-maintenance-window */
   changeMaintenanceWindow: ({ maintenanceWindow, ...body }: ChangeMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/change-maintenance-window`, body }),
+  /** POST /api/notes/{note}/change-note */
+  changeNote: ({ note, ...body }: ChangeNoteInput): ChangeRequest => ({ method: 'POST', path: `/api/notes/${enc(note)}/change-note`, body }),
   /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
   changeRegime: ({ complianceRegime, ...body }: ChangeRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/change-regime`, body }),
   /** POST /api/segments/{segment}/change-segment */
@@ -7754,6 +8065,8 @@ export const requests = {
   interfaceDetails: ({ interface: interface_ }: { readonly interface: InterfaceId }): ReadRequest => ({ path: `/api/interfaces/${enc(interface_)}`, subject: interface_, stream: "Interface" }),
   /** GET /api/interfaces */
   interfaces: (query: InterfacesQuery = {}): ReadRequest => ({ path: `/api/interfaces`, query }),
+  /** POST /api/components/{component}/link-component-documentation */
+  linkComponentDocumentation: ({ component, ...body }: LinkComponentDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/link-component-documentation`, body }),
   /** GET /api/links/{link} */
   linkDetails: ({ link }: { readonly link: LinkId }): ReadRequest => ({ path: `/api/links/${enc(link)}`, subject: link, stream: "Link" }),
   /** POST /api/software-systems/{softwareSystem}/link-system-documentation */
@@ -7768,8 +8081,14 @@ export const requests = {
   moveClientNetworkGateway: ({ clientNetwork, ...body }: MoveClientNetworkGatewayInput): ChangeRequest => ({ method: 'POST', path: `/api/client-networks/${enc(clientNetwork)}/move-client-network-gateway`, body }),
   /** POST /api/components/{component}/move-component */
   moveComponent: ({ component, ...body }: MoveComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/move-component`, body }),
+  /** GET /api/notes/{note} */
+  noteDetails: ({ note }: { readonly note: NoteId }): ReadRequest => ({ path: `/api/notes/${enc(note)}`, subject: note, stream: "Note" }),
+  /** GET /api/notes */
+  notes: (query: NotesQuery = {}): ReadRequest => ({ path: `/api/notes`, query }),
   /** POST /api/sites */
   openSite: (body: OpenSiteInput): ChangeRequest<Created<SiteId>> => ({ method: 'POST', path: `/api/sites`, body }),
+  /** POST /api/notes */
+  pinNote: (body: PinNoteInput): ChangeRequest<Created<NoteId>> => ({ method: 'POST', path: `/api/notes`, body }),
   /** POST /api/software-systems */
   planSystem: (body: PlanSystemInput): ChangeRequest<Created<SoftwareSystemId>> => ({ method: 'POST', path: `/api/software-systems`, body }),
   /** POST /api/software-systems/{softwareSystem}/put-system-live */
@@ -7898,8 +8217,12 @@ export const requests = {
   tarolMe: (): ReadRequest => ({ path: `/api/me` }),
   /** GET /api/search */
   tarolSearch: (query: TarolSearchQuery): ReadRequest => ({ path: `/api/search`, query }),
+  /** POST /api/components/{component}/unlink-component-documentation */
+  unlinkComponentDocumentation: ({ component, ...body }: UnlinkComponentDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/unlink-component-documentation`, body }),
   /** POST /api/software-systems/{softwareSystem}/unlink-system-documentation */
   unlinkSystemDocumentation: ({ softwareSystem, ...body }: UnlinkSystemDocumentationInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/unlink-system-documentation`, body }),
+  /** POST /api/notes/{note}/unpin-note */
+  unpinNote: ({ note, ...body }: UnpinNoteInput): ChangeRequest => ({ method: 'POST', path: `/api/notes/${enc(note)}/unpin-note`, body }),
   /** POST /api/components/{component}/use-framework */
   useFramework: ({ component, ...body }: UseFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/use-framework`, body }),
   /** GET /api/vendors/{vendor} */
@@ -8068,6 +8391,9 @@ export const rules = {
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  changeNote: {
+    "text": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":1000}],
+  },
   changeRegime: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
@@ -8140,7 +8466,13 @@ export const rules = {
     "framework": [{"rule":"Required","code":"Required"}],
     "major": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
   },
+  linkComponentDocumentation: {
+    "target": [{"rule":"Required","code":"Required"}],
+    "title": [{"rule":"Required","code":"Required"}],
+    "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+  },
   linkSystemDocumentation: {
+    "target": [{"rule":"Required","code":"Required"}],
     "title": [{"rule":"Required","code":"Required"}],
     "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
@@ -8157,6 +8489,10 @@ export const rules = {
     "location": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "owner": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  pinNote: {
+    "about": [{"rule":"Required","code":"Required"}],
+    "text": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":1000}],
   },
   planSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -8311,6 +8647,9 @@ export const rules = {
     "notice": [{"rule":"Length","code":"Length","min":2,"max":6}, {"rule":"Pattern","code":"Pattern","pattern":"^[0-9]+[dwmy]$"}],
     "sla": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  unlinkComponentDocumentation: {
+    "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+  },
   unlinkSystemDocumentation: {
     "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
@@ -8355,6 +8694,7 @@ export const errors = {
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   changeLink: ["Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Link.LinkRemoved", "Link.NotFound", "Stream.VersionConflict"],
   changeMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WeekNeeded", "MaintenanceWindow.WeeklyHasNoWeek", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict"],
+  changeNote: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Note.NotFound", "Note.NoteUnpinned", "Stream.VersionConflict"],
   changeRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict"],
   changeSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SignIn.NotFound", "SignIn.PasswordNotLocal", "SignIn.SignInExists", "SignIn.SignInRemoved", "Stream.VersionConflict"],
@@ -8394,6 +8734,7 @@ export const errors = {
   identityProviders: ["Auth.Forbidden", "Projection.Building"],
   interfaceDetails: ["Auth.Forbidden", "Interface.NotFound"],
   interfaces: ["Auth.Forbidden", "Projection.Building"],
+  linkComponentDocumentation: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.DocumentationLinkExists", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   linkDetails: ["Auth.Forbidden", "Link.NotFound"],
   linkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DocumentationLinkExists", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   links: ["Auth.Forbidden", "Projection.Building"],
@@ -8401,7 +8742,10 @@ export const errors = {
   maintenanceWindows: ["Auth.Forbidden", "Projection.Building"],
   moveClientNetworkGateway: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict"],
   moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
+  noteDetails: ["Auth.Forbidden", "Note.NotFound"],
+  notes: ["Auth.Forbidden", "Projection.Building"],
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Stream.VersionConflict", "Vendor.NotFound"],
+  pinNote: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict"],
   putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   regimeDetails: ["Auth.Forbidden", "ComplianceRegime.NotFound"],
@@ -8466,7 +8810,9 @@ export const errors = {
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
   tarolMe: ["Auth.Tenant", "Auth.Required"],
   tarolSearch: ["Search.Building", "Auth.Forbidden", "Tenant.NotFound"],
+  unlinkComponentDocumentation: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   unlinkSystemDocumentation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  unpinNote: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Note.NotFound", "Note.NoteUnpinned", "NoteState.NotAllowed", "Stream.VersionConflict"],
   useFramework: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
   vendors: ["Auth.Forbidden", "Projection.Building"],
@@ -8549,6 +8895,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/maintenance-windows/{maintenanceWindow}/change-maintenance-window */
       changeMaintenanceWindow: (input: ChangeMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<undefined, ChangeMaintenanceWindowCode>> =>
         client.change(requests.changeMaintenanceWindow(input), options) as Promise<Result<undefined, ChangeMaintenanceWindowCode>>,
+      /** POST /api/notes/{note}/change-note */
+      changeNote: (input: ChangeNoteInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNoteCode>> =>
+        client.change(requests.changeNote(input), options) as Promise<Result<undefined, ChangeNoteCode>>,
       /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
       changeRegime: (input: ChangeRegimeInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRegimeCode>> =>
         client.change(requests.changeRegime(input), options) as Promise<Result<undefined, ChangeRegimeCode>>,
@@ -8627,6 +8976,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/end-vendor */
       endVendor: (input: EndVendorInput, options?: ChangeOptions): Promise<Result<undefined, EndVendorCode>> =>
         client.change(requests.endVendor(input), options) as Promise<Result<undefined, EndVendorCode>>,
+      /** POST /api/components/{component}/link-component-documentation */
+      linkComponentDocumentation: (input: LinkComponentDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, LinkComponentDocumentationCode>> =>
+        client.change(requests.linkComponentDocumentation(input), options) as Promise<Result<undefined, LinkComponentDocumentationCode>>,
       /** POST /api/software-systems/{softwareSystem}/link-system-documentation */
       linkSystemDocumentation: (input: LinkSystemDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, LinkSystemDocumentationCode>> =>
         client.change(requests.linkSystemDocumentation(input), options) as Promise<Result<undefined, LinkSystemDocumentationCode>>,
@@ -8639,6 +8991,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites */
       openSite: (input: OpenSiteInput, options?: ChangeOptions): Promise<Result<Created<SiteId>, OpenSiteCode>> =>
         client.change<Created<SiteId>>(requests.openSite(input), options) as Promise<Result<Created<SiteId>, OpenSiteCode>>,
+      /** POST /api/notes */
+      pinNote: (input: PinNoteInput, options?: ChangeOptions): Promise<Result<Created<NoteId>, PinNoteCode>> =>
+        client.change<Created<NoteId>>(requests.pinNote(input), options) as Promise<Result<Created<NoteId>, PinNoteCode>>,
       /** POST /api/software-systems */
       planSystem: (input: PlanSystemInput, options?: ChangeOptions): Promise<Result<Created<SoftwareSystemId>, PlanSystemCode>> =>
         client.change<Created<SoftwareSystemId>>(requests.planSystem(input), options) as Promise<Result<Created<SoftwareSystemId>, PlanSystemCode>>,
@@ -8783,9 +9138,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/start-retiring-system */
       startRetiringSystem: (input: StartRetiringSystemInput, options?: ChangeOptions): Promise<Result<undefined, StartRetiringSystemCode>> =>
         client.change(requests.startRetiringSystem(input), options) as Promise<Result<undefined, StartRetiringSystemCode>>,
+      /** POST /api/components/{component}/unlink-component-documentation */
+      unlinkComponentDocumentation: (input: UnlinkComponentDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, UnlinkComponentDocumentationCode>> =>
+        client.change(requests.unlinkComponentDocumentation(input), options) as Promise<Result<undefined, UnlinkComponentDocumentationCode>>,
       /** POST /api/software-systems/{softwareSystem}/unlink-system-documentation */
       unlinkSystemDocumentation: (input: UnlinkSystemDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, UnlinkSystemDocumentationCode>> =>
         client.change(requests.unlinkSystemDocumentation(input), options) as Promise<Result<undefined, UnlinkSystemDocumentationCode>>,
+      /** POST /api/notes/{note}/unpin-note */
+      unpinNote: (input: UnpinNoteInput, options?: ChangeOptions): Promise<Result<undefined, UnpinNoteCode>> =>
+        client.change(requests.unpinNote(input), options) as Promise<Result<undefined, UnpinNoteCode>>,
       /** POST /api/components/{component}/use-framework */
       useFramework: (input: UseFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, UseFrameworkCode>> =>
         client.change(requests.useFramework(input), options) as Promise<Result<undefined, UseFrameworkCode>>,
@@ -8898,6 +9259,16 @@ export function tarol(client: TarolClient) {
       maintenanceWindows: (query?: MaintenanceWindowsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<MaintenanceWindowsRow>, MaintenanceWindowsCode>> => {
         const r = requests.maintenanceWindows(query);
         return client.read<Page<MaintenanceWindowsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<MaintenanceWindowsRow>, MaintenanceWindowsCode>>;
+      },
+      /** GET /api/notes/{note} */
+      noteDetails: (p: { readonly note: NoteId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<NoteDetails, NoteDetailsCode>> => {
+        const r = requests.noteDetails(p);
+        return client.read<NoteDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<NoteDetails, NoteDetailsCode>>;
+      },
+      /** GET /api/notes */
+      notes: (query?: NotesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<NotesRow>, NotesCode>> => {
+        const r = requests.notes(query);
+        return client.read<Page<NotesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NotesRow>, NotesCode>>;
       },
       /** GET /api/compliance-regimes/{complianceRegime} */
       regimeDetails: (p: { readonly complianceRegime: ComplianceRegimeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RegimeDetails, RegimeDetailsCode>> => {

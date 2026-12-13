@@ -89,6 +89,9 @@ export const access = {
   changeMaintenanceWindow: {
     editor: "always"
   },
+  changeNote: {
+    editor: "always"
+  },
   changeRegime: {
     editor: "always"
   },
@@ -219,6 +222,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  linkComponentDocumentation: {
+    editor: "always"
+  },
   linkDetails: {
     viewer: "always",
     editor: "always"
@@ -244,7 +250,18 @@ export const access = {
   moveComponent: {
     editor: "always"
   },
+  noteDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  notes: {
+    viewer: "always",
+    editor: "always"
+  },
   openSite: {
+    editor: "always"
+  },
+  pinNote: {
     editor: "always"
   },
   planSystem: {
@@ -443,7 +460,13 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  unlinkComponentDocumentation: {
+    editor: "always"
+  },
   unlinkSystemDocumentation: {
+    editor: "always"
+  },
+  unpinNote: {
     editor: "always"
   },
   useFramework: {

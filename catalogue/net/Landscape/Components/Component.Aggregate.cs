@@ -23,6 +23,8 @@ public partial class Component : AggregateRoot<Component>
     public Option<Id<Vendor>> Vendor { get; private set; }
     /// <summary>The machine or VM it runs on (D-23): at most one; none for an external service, or where it isn't known.</summary>
     public Option<Id<Host>> Host { get; private set; }
+    /// <summary>Its typed links (D-47): runbook, dashboard, logs, ticket queue, repository …</summary>
+    public IReadOnlyList<DocLink> Documentation { get; private set; } = [];
     public ComponentState State { get; private set; }
 
     /// <summary>A new component of a system. The system must exist ([Read]) and not be retired (D-12).</summary>
@@ -106,6 +108,21 @@ public partial class Component : AggregateRoot<Component>
         if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (Host.IsNone) return Result.Success();
         return Raise(new HostAssigned(default));
+    }
+
+    /// <summary>A typed link of the component (D-47).</summary>
+    public Result LinkComponentDocumentation(LinkTarget target, string title, Url url)
+    {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (Documentation.Any(d => d.Url == url)) return Error.Conflict(ComponentErrors.DocumentationLinkExists);
+        return Raise(new DocumentationLinked(target, title, url));
+    }
+
+    public Result UnlinkComponentDocumentation(Url url)
+    {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (!Documentation.Any(d => d.Url == url)) return Result.Success();
+        return Raise(new DocumentationUnlinked(url));
     }
 
     /// <summary>The component's own protection needs. A need left empty is inherited; all empty removes the assessment.</summary>

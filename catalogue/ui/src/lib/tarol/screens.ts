@@ -274,6 +274,20 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "LinkComponentDocumentation",
+        request: "linkComponentDocumentation",
+        label: "command.LinkComponentDocumentation",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
+        operation: "UnlinkComponentDocumentation",
+        request: "unlinkComponentDocumentation",
+        label: "command.UnlinkComponentDocumentation",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
         operation: "AssignComponentHost",
         request: "assignComponentHost",
         label: "command.AssignComponentHost",
@@ -1582,6 +1596,7 @@ export const reads = {
       "hostName",
       "frameworks",
       "usesFrameworks",
+      "documentation",
       "confidentiality",
       "integrity",
       "availability",
@@ -1878,6 +1893,28 @@ export const reads = {
       "hosts"
     ]
   },
+  noteDetails: {
+    kind: "view",
+    aggregate: "Note",
+    title: "text",
+    users: [
+      "author"
+    ]
+  },
+  notes: {
+    kind: "list",
+    aggregate: "Note",
+    columns: [
+      "about",
+      "text",
+      "author",
+      "at",
+      "state"
+    ],
+    users: [
+      "author"
+    ]
+  },
   regimeDetails: {
     kind: "view",
     aggregate: "ComplianceRegime",
@@ -2113,6 +2150,7 @@ export const reads = {
     columns: [
       "name",
       "owner",
+      "documentation",
       "environment",
       "dataClassification",
       "dataCategories",
@@ -2241,6 +2279,10 @@ export const pickers = {
     list: "maintenanceWindows",
     label: "name"
   },
+  Note: {
+    list: "notes",
+    label: "text"
+  },
   Segment: {
     list: "segments",
     label: "name"
@@ -2308,6 +2350,9 @@ export const hints = {
   changeMaintenanceWindow: {
     description: "multiline"
   },
+  changeNote: {
+    text: "multiline"
+  },
   changeRegime: {
     description: "multiline"
   },
@@ -2334,6 +2379,9 @@ export const hints = {
   },
   openSite: {
     description: "multiline"
+  },
+  pinNote: {
+    text: "multiline"
   },
   planSystem: {
     description: "multiline"

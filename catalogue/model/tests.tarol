@@ -72,9 +72,9 @@ test SameNameAgainIsNoChange {
 /// A documentation address is linked once.
 test DocumentationLinkedOnce {
   given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik
-  given LinkSystemDocumentation { title <- "Wiki" url <- "https://wiki.example.org/erp" } by erik
-  when LinkSystemDocumentation { title <- "Runbook" url <- "https://wiki.example.org/erp" } by erik
-  then error DocumentationLinkExists
+  given LinkSystemDocumentation { target <- Documentation title <- "Wiki" url <- "https://wiki.example.org/erp" } by erik
+  when LinkSystemDocumentation { target <- Documentation title <- "Runbook" url <- "https://wiki.example.org/erp" } by erik
+  then error SoftwareSystem.DocumentationLinkExists
 }
 
 /// A major is added once per framework.
@@ -972,4 +972,18 @@ test RetiredSystemKeepsRetention {
   given RetireSystem on intranet by erik
   when SetDataRetention { system <- intranet category <- Credentials kind <- Fixed months <- 1 deletion <- Automatic } by erik
   then error DataRetention.SystemRetired
+}
+
+/// A component carries typed links; an address is there once (D-47).
+test ComponentHasTypedLinks {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> erp
+  given AddComponent { system <- erp name <- "erp-db" kind <- Database } by erik -> db
+  when LinkComponentDocumentation { target <- Runbook title <- "Restore" url <- "https://wiki.example.org/erp-db/restore" } on db by erik
+  then emits Component.DocumentationLinked { title <- "Restore" }
+  when LinkComponentDocumentation { target <- Monitoring title <- "Grafana" url <- "https://wiki.example.org/erp-db/restore" } on db by erik
+  then error Component.DocumentationLinkExists
+  when UnlinkComponentDocumentation { url <- "https://wiki.example.org/erp-db/restore" } on db by erik
+  then emits Component.DocumentationUnlinked
+  when UnlinkComponentDocumentation { url <- "https://wiki.example.org/erp-db/restore" } on db by erik
+  then emits nothing
 }

@@ -23,6 +23,8 @@ aggregate Component {
   vendor: Vendor?
   /// The machine or VM it runs on (D-23): at most one; none for an external service, or where it isn't known.
   host: Host?
+  /// Its typed links (D-47): runbook, dashboard, logs, ticket queue, repository …
+  documentation: List<DocLink>
   /// The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.
   derived usesFrameworks: List<Framework> = map(frameworks, u => u.framework)
 
@@ -60,6 +62,16 @@ aggregate Component {
   event Decommissioned { -> Decommissioned }
   event VendorSet { vendor: Vendor? }
   event HostAssigned { host: Host? }
+  event DocumentationLinked en "Link added" de "Link hinzugefügt" {
+    target: LinkTarget
+    title: String
+    url: Url
+    add documentation { target <- event.target  title <- event.title  url <- event.url }
+  }
+  event DocumentationUnlinked en "Link removed" de "Link entfernt" {
+    url: Url
+    remove documentation where d => d.url == event.url
+  }
   event Assessed {
     confidentiality: ProtectionNeed?
     integrity: ProtectionNeed?
@@ -68,6 +80,7 @@ aggregate Component {
   }
 
   frozen in Decommissioned raises ComponentDecommissioned
+  error DocumentationLinkExists conflict en "The component already links to this address." de "Die Komponente verweist schon auf diese Adresse."
   error AssessmentReasonMissing invalid en "Say why the component's own assessment differs from what it inherits." de "Begründen Sie, warum die eigene Einschätzung vom geerbten Schutzbedarf abweicht."
   error SystemRetired conflict en "The system is retired; it gets no new components." de "Das System ist abgelöst und bekommt keine neuen Komponenten."
   error NameTakenInSystem conflict en "The system has a component of this name." de "Das System hat schon eine Komponente dieses Namens."
@@ -154,6 +167,23 @@ command ClearComponentHost on Component {
   emits HostAssigned { host <- null }
 }
 
+/// A typed link of the component (D-47).
+command LinkComponentDocumentation on Component {
+  label en "Add link" de "Link hinzufügen"
+  target: LinkTarget
+  title: String
+  url: Url
+  guard newAddress: not any(documentation, d => d.url == input.url) raises DocumentationLinkExists
+  emits DocumentationLinked from input
+}
+
+command UnlinkComponentDocumentation on Component {
+  label en "Remove link" de "Link entfernen"
+  url: Url
+  skip when not any(documentation, d => d.url == input.url)
+  emits DocumentationUnlinked from input
+}
+
 /// A component with its frameworks, its interfaces, what it needs, what needs it and the certificates installed on it.
 view ComponentDetails of Component {
   shows all
@@ -171,8 +201,10 @@ view ComponentDetails of Component {
 /// counts while both its components are active, and a rollup's condition can't read a copy (`target.state`, D-50).
 /// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
 /// Version 8: the host and its name (D-23); DecommissionHost counts a host's active components here.
-list Components of Component version 8 {
+/// Version 9: its typed links (D-47).
+list Components of Component version 9 {
   columns name sort default, system, system.name, system.state, kind, vendor, host, host.name, frameworks, usesFrameworks,
+    documentation,
     confidentiality, integrity, availability, assessmentReason, state
   filter system, systemName, kind, vendor, host, usesFrameworks, state
 }

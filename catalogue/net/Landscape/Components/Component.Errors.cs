@@ -4,6 +4,9 @@ namespace Landscape;
 /// <summary>The error codes of Component: the API answers them, the UI's catalogue has a text for each.</summary>
 public static class ComponentErrors
 {
+    /// <summary>The component already links to this address.</summary>
+    public const string DocumentationLinkExists = "Component.DocumentationLinkExists";
+
     /// <summary>Say why the component's own assessment differs from what it inherits.</summary>
     public const string AssessmentReasonMissing = "Component.AssessmentReasonMissing";
 

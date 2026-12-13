@@ -272,6 +272,20 @@
           "kind": "change"
         },
         {
+          "operation": "LinkComponentDocumentation",
+          "request": "linkComponentDocumentation",
+          "label": "command.LinkComponentDocumentation",
+          "aggregate": "Component",
+          "kind": "change"
+        },
+        {
+          "operation": "UnlinkComponentDocumentation",
+          "request": "unlinkComponentDocumentation",
+          "label": "command.UnlinkComponentDocumentation",
+          "aggregate": "Component",
+          "kind": "change"
+        },
+        {
           "operation": "AssignComponentHost",
           "request": "assignComponentHost",
           "label": "command.AssignComponentHost",
@@ -1561,6 +1575,7 @@
         "hostName",
         "frameworks",
         "usesFrameworks",
+        "documentation",
         "confidentiality",
         "integrity",
         "availability",
@@ -1857,6 +1872,28 @@
         "hosts"
       ]
     },
+    "noteDetails": {
+      "kind": "view",
+      "aggregate": "Note",
+      "title": "text",
+      "users": [
+        "author"
+      ]
+    },
+    "notes": {
+      "kind": "list",
+      "aggregate": "Note",
+      "columns": [
+        "about",
+        "text",
+        "author",
+        "at",
+        "state"
+      ],
+      "users": [
+        "author"
+      ]
+    },
     "regimeDetails": {
       "kind": "view",
       "aggregate": "ComplianceRegime",
@@ -2092,6 +2129,7 @@
       "columns": [
         "name",
         "owner",
+        "documentation",
         "environment",
         "dataClassification",
         "dataCategories",
@@ -2218,6 +2256,10 @@
       "list": "maintenanceWindows",
       "label": "name"
     },
+    "Note": {
+      "list": "notes",
+      "label": "text"
+    },
     "Segment": {
       "list": "segments",
       "label": "name"
@@ -2283,6 +2325,9 @@
     "changeMaintenanceWindow": {
       "description": "multiline"
     },
+    "changeNote": {
+      "text": "multiline"
+    },
     "changeRegime": {
       "description": "multiline"
     },
@@ -2309,6 +2354,9 @@
     },
     "openSite": {
       "description": "multiline"
+    },
+    "pinNote": {
+      "text": "multiline"
     },
     "planSystem": {
       "description": "multiline"
@@ -2486,6 +2534,9 @@
     "changeMaintenanceWindow": {
       "editor": "always"
     },
+    "changeNote": {
+      "editor": "always"
+    },
     "changeRegime": {
       "editor": "always"
     },
@@ -2616,6 +2667,9 @@
       "viewer": "always",
       "editor": "always"
     },
+    "linkComponentDocumentation": {
+      "editor": "always"
+    },
     "linkDetails": {
       "viewer": "always",
       "editor": "always"
@@ -2641,7 +2695,18 @@
     "moveComponent": {
       "editor": "always"
     },
+    "noteDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "notes": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "openSite": {
+      "editor": "always"
+    },
+    "pinNote": {
       "editor": "always"
     },
     "planSystem": {
@@ -2840,7 +2905,13 @@
       "viewer": "always",
       "editor": "always"
     },
+    "unlinkComponentDocumentation": {
+      "editor": "always"
+    },
     "unlinkSystemDocumentation": {
+      "editor": "always"
+    },
+    "unpinNote": {
       "editor": "always"
     },
     "useFramework": {

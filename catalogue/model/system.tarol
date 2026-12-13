@@ -1,7 +1,9 @@
 context Landscape
 
-/// A documentation link of a system: wiki, repository, runbook, ticket queue.
+/// A typed link of a system or a component (D-47): its runbook, monitoring dashboard, logs, ticket queue, repository,
+/// documentation or anything else, shown as buttons at the top of its page and on the impact page.
 record DocLink {
+  target: LinkTarget
   title: String
   url: Url
 }
@@ -66,9 +68,10 @@ aggregate SoftwareSystem {
   event RetirementStarted { -> Retiring }
   event Retired { -> Retired }
   event DocumentationLinked {
+    target: LinkTarget
     title: String
     url: Url
-    add documentation { title <- event.title  url <- event.url }
+    add documentation { target <- event.target  title <- event.title  url <- event.url }
   }
   event DataDescribed en "Data held described" de "Gehaltene Daten beschrieben" {
     dataClassification: DataClassification?
@@ -153,7 +156,10 @@ command RetireSystem on SoftwareSystem {
   emits Retired { }
 }
 
+/// A typed link: a runbook, a dashboard, the logs, the ticket queue, the repository … (D-47).
 command LinkSystemDocumentation on SoftwareSystem {
+  label en "Add link" de "Link hinzufügen"
+  target: LinkTarget
   title: String
   url: Url
   guard newAddress: not any(documentation, d => d.url == input.url) raises DocumentationLinkExists
@@ -161,6 +167,7 @@ command LinkSystemDocumentation on SoftwareSystem {
 }
 
 command UnlinkSystemDocumentation on SoftwareSystem {
+  label en "Remove link" de "Link entfernen"
   url: Url
   skip when not any(documentation, d => d.url == input.url)
   emits DocumentationUnlinked from input
@@ -214,8 +221,9 @@ view SystemDetails of SoftwareSystem {
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
-list Systems of SoftwareSystem version 6 {
-  columns name sort default, owner, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
+/// Version 7: its typed links (D-47), for the impact page's buttons.
+list Systems of SoftwareSystem version 7 {
+  columns name sort default, owner, documentation, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten"
   filter environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
 }
