@@ -26,6 +26,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   when it doesn't start with the prefix).
 * **Meanwhile:** the model writes the full path (`route GET "/api/organisation"`).
 
+### 29. `min` and `max` together write two `Range` attributes
+
+* **Met in:** step 5 (`value ReviewDays: Int (min 30, max 1095)`).
+* **What happens:** `tarol check` accepts it; the generator writes `[Range(Min = 30), Range(Max = 1095)]`, and the build fails
+  with CS0579 (duplicate attribute) **[verified]**.
+* **Suggestion:** merge them into one `[Range(Min = 30, Max = 1095)]`, or let `tarol check` refuse the pair and point to
+  `range 30..1095`.
+* **Meanwhile:** the model writes `range 30..1095`, the form the skill documents.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again
