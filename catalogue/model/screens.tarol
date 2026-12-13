@@ -67,7 +67,7 @@ screen DevicesScreen {
   tab "ot" Devices where area = Ot en "OT" de "OT"
   tab "printers" Devices where area = Printing en "Printers" de "Drucker"
   tab "iot" Devices where area = Iot en "IoT" de "IoT"
-  actions RegisterDevice, RenameDevice, ChangeDevice, CountDevices, AssignDeviceSystem, ClearDeviceSystem, PlaceDevice,
+  actions RegisterDevice, RenameDevice, ChangeDevice, CountDevices, AssignDeviceSystem, ClearDeviceSystem, AssignDeviceSubsystem, ClearDeviceSubsystem, PlaceDevice,
     ClearDevicePlace, AssignDeviceSegment, ClearDeviceSegment, AssignDeviceWindow, ClearDeviceWindow, AddDeviceInterface,
     DecommissionDevice
 }

@@ -38,6 +38,9 @@ public partial class Device
     public sealed record SystemAssigned(Option<Id<SoftwareSystem>> System) : Event;
     private void On(SystemAssigned e) => System = e.System;
 
+    public sealed record SubsystemAssigned(Option<Id<Subsystem>> Subsystem) : Event;
+    private void On(SubsystemAssigned e) => Subsystem = e.Subsystem;
+
     public sealed record Placed(Option<Id<Site>> Site, Option<DeviceLocation> Location) : Event;
     private void On(Placed e)
     {

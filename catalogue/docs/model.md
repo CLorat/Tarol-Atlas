@@ -30,7 +30,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **HaGroup** (D-39) | name (unique, released when dissolved), mode (active/passive, active/active, cluster, stack), owner team? (D-43), description? | Active → Dissolved (frozen), once no active device is a member | Form, Rename, Change, Dissolve |
 | **DeviceConnection** (D-40) | device, peer (two different network devices), kind (uplink, port channel, stack link, HA sync link, inter-site trunk), speed? (Mbit/s), redundant, ports?, description? | Active → Removed (frozen) | Connect, Change, Remove; a host's ConnectHostToSwitch, DisconnectHostFromSwitch |
 | **WirelessNetwork** (D-41) | SSID (unique ignoring case, released when retired), purpose (corporate, guest, IoT, production/OT), security (WPA3/WPA2-Enterprise, WPA3/WPA2-Personal, open with a captive portal), identity provider? (required for enterprise), segment, trust, sites, controller? (a network device) or cloud controller? (a vendor), the segments and systems it may reach, owner team? (D-43), description? | Active → Retired (frozen) | Add, Rename, Change, Move, SetSites, SetReach, SetController, Retire |
-| **Device** (D-62) | name (unique, released when decommissioned), kind (PLC, HMI, sensor or data logger, drive, camera, badge reader, printer, IoT, other; fixed), area (OT, IoT, printers: derived from the kind), vendor?, model?, firmware? (a framework and its major, D-4), quantity (1: a single device; more: a group), owner team? (D-43), description?, system?, site? and floor or room?, segment?, patch window? | Active → Decommissioned (frozen), once it offers no active interface | Register, Rename, Change, CountDevices, AssignSystem, ClearSystem, Place, ClearPlace, AssignSegment, ClearSegment, AssignWindow, ClearWindow, Decommission; AddDeviceInterface |
+| **Device** (D-62; its subsystem D-68) | name (unique, released when decommissioned), kind (PLC, HMI, sensor or data logger, drive, camera, badge reader, printer, IoT, other; fixed), area (OT, IoT, printers: derived from the kind), vendor?, model?, firmware? (a framework and its major, D-4), quantity (1: a single device; more: a group), owner team? (D-43), description?, system?, site? and floor or room?, segment?, patch window? | Active → Decommissioned (frozen), once it offers no active interface | Register, Rename, Change, CountDevices, AssignSystem, ClearSystem, Place, ClearPlace, AssignSegment, ClearSegment, AssignWindow, ClearWindow, Decommission; AddDeviceInterface |
 | **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner team? (D-43) | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
 | **DataRetention** (D-37) | system, data category (its key), kind (fixed months or until the purpose ends), months?, basis?, note?, deletion (automatic, manual, not deleted) | New → Recorded ⇄ Cleared | SetDataRetention, ChangeDataRetention, ClearDataRetention |
 | **Team** (D-42) | name (unique, released when disbanded), description?, mail?, chat?, phone?, on-call note?, on-call schedule (address)?, members (people) | Active → Disbanded (frozen), once it owns no system that isn't retired | Form, Rename, Change, SetMembers, Disband |
@@ -1069,6 +1069,17 @@ subsystems. Isolating a subsystem starts from its components. An empty subsystem
 drawn. The selection names it "ERP / Finance" and opens the subsystem's page (the system's for the core).
 Tests: `landscape-graph.test.ts` (the groups, the merged arrows, isolation, the nested layout; the collapse's merging and the
 isolation from a subsystem each failed once when removed) and the map test of `subsystems.spec.ts` **[verified]**.
+
+Devices (D-62) join subsystems the same way (D-68, step 4): a device names at most one subsystem, `AssignDeviceSubsystem` and
+`ClearDeviceSubsystem` as a component's. A device in a system takes a subsystem of that system (`Device.SubsystemOfOtherSystem`)
+and an active one (`Device.SubsystemNotActive`); a device in no system joins the subsystem's system in the same commit (a
+device's system is optional, D-62). `AssignDeviceSystem` to another system and `ClearDeviceSystem` clear its subsystem. The
+Devices list (version 2) has the subsystem and its name, a subsystem's page lists its devices. `RetireSubsystem` asks the
+Components list only (one question per command, D-58), so a subsystem with active devices but no active components can be
+retired; its devices keep naming it, as a component keeps a decommissioned host. Tests: `DeviceIsPlacedInASubsystemOfItsSystem`,
+`DeviceJoinsTheSubsystemsSystem`, `DeviceLeavesItsSubsystemWithItsSystem`, `RetiredSubsystemGetsNoDevice`; each failed once
+with its rule reversed **[verified]**. The seed splits Production line 3 (SCADA) into Control (scada-server, the PLCs and
+HMIs) and Monitoring (the temperature loggers and cameras).
 
 **D-54 Planned dates: a system's go-live, sunset and retirement, a component's and a host's decommission** (owner,
 2026-12-13: "implement your recommendations", ADR-006 E-7, P-5: "a roadmap first, no what-if plans yet"). The questions:
