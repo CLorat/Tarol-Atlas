@@ -22,3 +22,19 @@ body {
 .t-shell-nav .t-nav-icon {
     display: inline-flex;
 }
+
+/* printing a page (the scope statement): the page alone, without the header and the menu (AppShell has no print layout,
+   Tarol-Svelte 49) */
+@media print {
+    .t-shell-header,
+    .t-shell-nav,
+    .t-skip {
+        display: none !important;
+    }
+    .t-shell,
+    .t-shell-main {
+        display: block !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+}

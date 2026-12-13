@@ -19,12 +19,20 @@ test('landscape', async ({ page }) => {
     await page.screenshot({ path: join(out, 'landscape.png'), fullPage: true });
 });
 
+test('scope statement', async ({ page }) => {
+    await page.goto('/#/scope-statements');
+    await page.getByRole('link', { name: 'ISMS Nordwind', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Left out' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'scope-statement.png'), fullPage: true });
+});
+
 for (const [path, name] of [
     ['#/business-areas', 'business-areas'],
     ['#/processes', 'processes'],
     ['#/issues', 'issues'],
     ['#/interested-parties', 'interested-parties'],
     ['#/requirements', 'requirements'],
+    ['#/scopes', 'scopes'],
     ['#/sites', 'sites'],
     ['#/teams', 'teams'],
     ['#/people', 'people'],
