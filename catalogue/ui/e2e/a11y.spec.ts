@@ -154,6 +154,14 @@ test('the roadmap with its timeline', async ({ page }) => {
     await audit(page, 'roadmap');
 });
 
+test('what is affected', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'app-fra1-01', exact: true }).click();
+    await page.getByRole('link', { name: 'What is affected?' }).click();
+    await expect(page.locator('table.affected tbody tr').first()).toBeVisible();
+    await audit(page, 'impact');
+});
+
 test("the teams list and a team's page", async ({ page }) => {
     await page.goto('/#/teams');
     await expect(page.locator('tbody tr').first()).toBeVisible();

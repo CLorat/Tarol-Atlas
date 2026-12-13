@@ -20,6 +20,7 @@
     import { accountRows, certificateRows } from './parties';
     import { noSignIn, systemSignIns } from './identity';
     import { fieldEnums } from './tarol/messages';
+    import ImpactLink from './impact/ImpactLink.svelte';
     import { isolationQuery } from './url-state';
     import type { Direction } from './map/landscape-graph';
 
@@ -145,6 +146,7 @@
                 </span>{/if}
         {/snippet}
         {#snippet actions()}
+            <ImpactLink starts={[{ kind: 'system', id }]} />
             <!-- the model's changes of a system (SystemsScreen), each with its form -->
             <ScreenActions bind:this={screenActions} read="systemDetails" {id} view={details} />
         {/snippet}

@@ -178,3 +178,13 @@ test('the roadmap: its timeline by quarter above the list (E-7)', async ({ page 
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await page.screenshot({ path: join(out, 'roadmap.png') });
 });
+
+test('what is affected: patching host app-fra1-01', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'app-fra1-01', exact: true }).click();
+    await page.getByRole('link', { name: 'What is affected?' }).click();
+    await expect(page.locator('figure.context svg g').first()).toBeVisible();
+    // the chain's layout settles
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(out, 'impact-app-fra1-01.png'), fullPage: true });
+});
