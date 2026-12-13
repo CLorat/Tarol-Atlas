@@ -42,6 +42,7 @@ const base: Snapshot = {
     wirelessNetworks: [],
     haGroups: [],
     devices: [],
+    subsystems: [],
     retentions: [],
     segments: [],
     hosts: [],

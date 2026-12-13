@@ -10,6 +10,7 @@ import { needRank, recoveryRank, type Snapshot } from './landscape';
 import { neighbourhood } from './map/landscape-graph';
 import { whenDown } from './devices';
 import { clientReach } from './network';
+import { partsTouched } from './subsystems';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort(byText);
@@ -265,6 +266,8 @@ export interface AffectedSystem {
     readonly how: ImpactHow;
     /** Its own components that go down, or what it loses (`System/component`, a link as `a → b`), sorted. */
     readonly through: readonly string[];
+    /** The subsystems of it that are hit, "(core)" last; none for a system that isn't split (D-67). */
+    readonly subsystems: readonly string[];
 }
 
 export interface Impact {
@@ -350,6 +353,7 @@ export function impactOf(s: Snapshot, starts: readonly Start[]): Impact {
             if (byId.has(c)) components.add(c);
         }
     }
+    const parts = partsTouched(s, components);
     const rows = [...affected].map(([id, a]): AffectedSystem => {
         const x = systems.get(id);
         return {
@@ -364,6 +368,7 @@ export function impactOf(s: Snapshot, starts: readonly Start[]): Impact {
             rpo: x?.recoveryPoint ?? null,
             how: a.how,
             through: sorted(a.through),
+            subsystems: parts.get(id) ?? [],
         };
     });
     return {

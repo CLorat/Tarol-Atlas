@@ -50,6 +50,7 @@ const empty: Snapshot = {
     wirelessNetworks: [],
     haGroups: [],
     devices: [],
+    subsystems: [],
     retentions: [],
 };
 

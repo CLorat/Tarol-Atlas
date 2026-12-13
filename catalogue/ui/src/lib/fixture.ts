@@ -22,6 +22,7 @@ import type {
     SiteConnectionsRow,
     SitesRow,
     SoftwareSystemId,
+    SubsystemsRow,
     SystemsRow,
     VendorId,
     VendorsRow,
@@ -144,6 +145,25 @@ export const system = (
     vendorsSupportsWhere: state !== 'Retired',
     ...more,
 });
+/** A subsystem of a system (D-66); its team's name rides along as the list's copy. */
+export const subsystem = (
+    id: string,
+    system: string,
+    name: string,
+    state: SubsystemsRow['state'] = 'Active',
+    more: Partial<SubsystemsRow> = {},
+): SubsystemsRow => ({
+    id,
+    name,
+    system,
+    team: null,
+    description: null,
+    state,
+    systemsSubsystemsWhere: state === 'Active',
+    ...more,
+});
+/** The component placed in a subsystem (D-67). */
+export const inPart = (c: ComponentsRow, part: string): ComponentsRow => ({ ...c, subsystem: part });
 export const account = (
     id: string,
     system: string | null,
@@ -369,6 +389,7 @@ export const emptySnapshot: Snapshot = {
     wirelessNetworks: [],
     devices: [],
     haGroups: [],
+    subsystems: [],
     teams: [],
     people: [],
 };

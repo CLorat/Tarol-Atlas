@@ -4,6 +4,7 @@
 import type { MaintenanceWindowsRow, MonthWeek, RecoveryObjective, Weekday } from './api';
 import { recoveryRank, type Snapshot } from './landscape';
 import { neighbourhood } from './map/landscape-graph';
+import { partsTouched } from './subsystems';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
 const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort(byText);
@@ -130,6 +131,8 @@ export interface WindowImpact {
     readonly downThrough: ReadonlyMap<string, readonly string[]>;
     /** Other systems that need one of those components, directly or along a chain of links, by id, with what they need. */
     readonly needing: ReadonlyMap<string, readonly string[]>;
+    /** The subsystems hit, by system id: those down, or those that need what is down (D-67); none for an unsplit system. */
+    readonly parts: ReadonlyMap<string, readonly string[]>;
 }
 
 /** Every window's impact, by window id. */
@@ -174,11 +177,13 @@ export function windowImpacts(s: Snapshot): Map<string, WindowImpact> {
                 if (c.system !== '') downThrough.set(c.system, [...(downThrough.get(c.system) ?? []), c.label]);
             // the map's "what needs it" (V3), from every component that goes down
             const needing = new Map<string, Set<string>>();
+            const needers = new Set<string>();
             for (const c of on)
                 for (const n of neighbourhood(active, links, c.id, Infinity, 'neededBy')) {
                     const system = byId.get(n)?.system;
                     if (system === undefined || system === '' || down.has(system)) continue;
                     needing.set(system, (needing.get(system) ?? new Set()).add(label(c.id)));
+                    needers.add(n);
                 }
             return [
                 w.id,
@@ -189,6 +194,7 @@ export function windowImpacts(s: Snapshot): Map<string, WindowImpact> {
                     down,
                     downThrough: new Map([...downThrough].map(([k, v]) => [k, sorted(v)])),
                     needing: new Map([...needing].map(([k, v]) => [k, sorted(v)])),
+                    parts: partsTouched(s, [...on.map((c) => c.id), ...needers]),
                 },
             ];
         }),
@@ -225,6 +231,7 @@ export function windowRows(s: Snapshot, now: Date): WindowRow[] {
             down: new Set(),
             downThrough: new Map(),
             needing: new Map(),
+            parts: new Map(),
         };
         return {
             owner: w.teamName ?? '',
@@ -251,6 +258,8 @@ export interface ImpactRow {
     readonly how: 'down' | 'needs';
     /** Its components on the window's hosts, or the components it needs that go down. */
     readonly through: readonly string[];
+    /** Its subsystems that go down, or that need what does, "(core)" last; none for a system that isn't split (D-67). */
+    readonly subsystems: readonly string[];
     readonly rto: RecoveryObjective | null;
     readonly next: Occurrence | null;
     /** The system's owner team (D-43): whom to tell, with its contact card (D-44). */
@@ -272,6 +281,7 @@ export function impactRows(s: Snapshot, now: Date): ImpactRow[] {
                 systemId,
                 how,
                 through,
+                subsystems: w.impact.parts.get(systemId) ?? [],
                 rto: systems.get(systemId)?.recoveryTime ?? null,
                 next: w.next,
                 owner: systems.get(systemId)?.teamName ?? '',

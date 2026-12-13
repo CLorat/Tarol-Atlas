@@ -14,6 +14,7 @@ const today = '2026-12-13';
 const s: Snapshot = {
     teams: [],
     people: [],
+    subsystems: [],
     systems: [
         system('line', 'Production line 3', 'Live', {
             availability: 'VeryHigh',

@@ -1,11 +1,13 @@
-// The landscape map's content (ADR-005 §3 V1): every system a container with its active components inside, an arrow per
-// pair of drawn boxes for the active links between active components. What is drawn follows the view: systems shown only,
+// The landscape map's content (ADR-005 §3 V1): every system a container with its active components inside, a system split
+// into subsystems with a box per subsystem and one for its core (D-67, D-69), an arrow per pair of drawn boxes for the
+// active links between active components. What is drawn follows the view: systems shown only,
 // hidden or collapsed (a collapsed system is one box with its count, its arrows merged), and an isolated box with the
 // boxes within n links of it. A system's devices (D-62) are boxes in it like its components, a group one box with its count.
 // Pure and deterministic: systems and components by name, arrows by their ends' names.
 import type { ComponentKind, DeviceType, EnvironmentKind, LinkKind, ProtectionNeed, SoftwareSystemState } from '../api';
 import { deviceItemRows } from '../device-items';
 import { componentRows, type Snapshot } from '../landscape';
+import { core, splitSystems } from '../subsystems';
 
 /** What a person chose to see. Isolate wins over only, only over hidden. */
 export interface MapView {
@@ -60,12 +62,35 @@ export interface MapComponent extends Needs {
     readonly ports?: readonly MapPort[];
 }
 
+/**
+ * A subsystem's box in a split system (D-69), or the system's core: its components inside, or one box with their count when
+ * it is collapsed ("Finance +3"); links inside a collapsed one are not drawn.
+ */
+export interface MapGroup {
+    /** The subsystem's id, or {@link coreGroup} of the system. */
+    readonly id: string;
+    readonly name: string;
+    /** The subsystem's id; null for the core. */
+    readonly subsystem: string | null;
+    readonly system: string;
+    /** The components drawn inside it, by name; none when it is collapsed. */
+    readonly components: readonly MapComponent[];
+    /** Its active components, drawn or not. */
+    readonly total: number;
+    readonly collapsed: boolean;
+}
+
+/** The id of a system's core on the map: a box of its own, collapsed and selected like a subsystem's. */
+export const coreGroup = (system: string): string => `core:${system}`;
+
 export interface MapSystem extends Needs {
     readonly id: string;
     readonly name: string;
     readonly state: SoftwareSystemState;
     /** The components drawn inside it, by name; none when it is collapsed. */
     readonly components: readonly MapComponent[];
+    /** A split system's subsystems and core with the components drawn in each (D-69); absent when it isn't split. */
+    readonly groups?: readonly MapGroup[];
     /** Its active components, drawn or not. */
     readonly total: number;
     readonly collapsed: boolean;
@@ -102,7 +127,7 @@ const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
  * source to its target (what it needs), or from a target to its sources (what needs it).
  */
 export function neighbourhood(
-    components: readonly { readonly id: string; readonly system: string }[],
+    components: readonly { readonly id: string; readonly system: string; readonly group?: string | undefined }[],
     links: readonly { readonly source: string; readonly target: string }[],
     id: string,
     hops: number,
@@ -116,7 +141,7 @@ export function neighbourhood(
         if (direction !== 'neededBy') add(l.source, l.target);
         if (direction !== 'needs') add(l.target, l.source);
     }
-    let frontier = components.filter((c) => c.id === id || c.system === id).map((c) => c.id);
+    let frontier = components.filter((c) => c.id === id || c.system === id || c.group === id).map((c) => c.id);
     const seen = new Set(frontier);
     for (let i = 0; i < hops && frontier.length > 0; i++) {
         const next: string[] = [];
@@ -145,6 +170,8 @@ export function landscapeGraph(s: Snapshot, view: MapView = emptyView): Landscap
                 name: d.name,
                 kind: null,
                 systemId: d.systemId ?? '',
+                // a device belongs to its system's core until devices join subsystems (D-67)
+                subsystemId: null,
                 protection: d.protection,
                 device: { type: d.kind, quantity: d.quantity },
             })),
@@ -152,12 +179,17 @@ export function landscapeGraph(s: Snapshot, view: MapView = emptyView): Landscap
     const active = new Map(rows.map((c) => [c.id, c]));
     const links = s.links.filter((l) => l.state === 'Active' && active.has(l.source) && active.has(l.target));
     const names = new Map(rows.map((c) => [c.id, c.name]));
+    // a split system's components by subsystem, the rest in its core (D-67)
+    const split = splitSystems(s);
+    const subsystemNames = new Map(s.subsystems.map((x) => [x.id, x.name]));
+    const groupOf = (c: { readonly subsystemId: string | null; readonly systemId: string }): string | undefined =>
+        split.has(c.systemId) ? (c.subsystemId ?? coreGroup(c.systemId)) : undefined;
 
     const isolated = view.focus
         ? new Set(view.focus)
         : view.isolate
           ? neighbourhood(
-                rows.map((c) => ({ id: c.id, system: c.systemId })),
+                rows.map((c) => ({ id: c.id, system: c.systemId, group: groupOf(c) })),
                 links,
                 view.isolate.id,
                 view.isolate.hops,
@@ -178,7 +210,20 @@ export function landscapeGraph(s: Snapshot, view: MapView = emptyView): Landscap
         .map((x) => {
             const own = rows.filter((c) => c.systemId === x.id);
             const collapsed = view.collapsed.has(x.id);
-            return {
+            const drawn = own
+                .filter((c) => componentShown(c.id, x.id))
+                .sort((a, b) => byText(a.name, b.name))
+                .map((c) => ({
+                    id: c.id,
+                    name: c.name,
+                    kind: c.kind,
+                    ...(c.device ? { device: c.device } : {}),
+                    system: x.id,
+                    confidentiality: c.protection.confidentiality.need,
+                    integrity: c.protection.integrity.need,
+                    availability: c.protection.availability.need,
+                }));
+            const system: MapSystem = {
                 id: x.id,
                 name: x.name,
                 state: x.state,
@@ -187,31 +232,49 @@ export function landscapeGraph(s: Snapshot, view: MapView = emptyView): Landscap
                 availability: x.availability,
                 total: own.length,
                 collapsed,
-                components: collapsed
-                    ? []
-                    : own
-                          .filter((c) => componentShown(c.id, x.id))
-                          .sort((a, b) => byText(a.name, b.name))
-                          .map((c) => ({
-                              id: c.id,
-                              name: c.name,
-                              kind: c.kind,
-                              ...(c.device ? { device: c.device } : {}),
-                              system: x.id,
-                              confidentiality: c.protection.confidentiality.need,
-                              integrity: c.protection.integrity.need,
-                              availability: c.protection.availability.need,
-                          })),
+                components: collapsed ? [] : drawn,
             };
+            if (collapsed || !split.has(x.id)) return system;
+            // its subsystems by name, the core last; a part with nothing drawn in it is left out (an empty subsystem, or
+            // one isolation doesn't reach)
+            const ids = [...new Set(own.map((c) => groupOf(c) ?? coreGroup(x.id)))].sort((a, b) =>
+                a === coreGroup(x.id)
+                    ? 1
+                    : b === coreGroup(x.id)
+                      ? -1
+                      : byText(subsystemNames.get(a) ?? a, subsystemNames.get(b) ?? b),
+            );
+            const groups = ids.flatMap((id): MapGroup[] => {
+                const members = own.filter((c) => groupOf(c) === id);
+                const inside = drawn.filter((c) => members.some((m) => m.id === c.id));
+                if (inside.length === 0) return [];
+                const folded = view.collapsed.has(id);
+                const subsystem = id === coreGroup(x.id) ? null : id;
+                return [
+                    {
+                        id,
+                        name: subsystem ? (subsystemNames.get(subsystem) ?? subsystem) : core,
+                        subsystem,
+                        system: x.id,
+                        total: members.length,
+                        collapsed: folded,
+                        components: folded ? [] : inside,
+                    },
+                ];
+            });
+            return { ...system, groups, components: groups.flatMap((g) => g.components) };
         });
 
-    // a link's ends as drawn: the component, its collapsed system, or nothing
+    // a link's ends as drawn: the component, its collapsed subsystem or system, or nothing
     const drawnSystems = new Map(systems.map((x) => [x.id, x]));
+    const drawnGroups = new Map(systems.flatMap((x) => (x.groups ?? []).map((g) => [g.id, g] as const)));
     const box = (component: string): string | undefined => {
         const c = active.get(component);
         const x = c ? drawnSystems.get(c.systemId) : undefined;
         if (!c || !x) return undefined;
         if (x.collapsed) return isolated && !isolated.has(component) ? undefined : x.id;
+        const g = drawnGroups.get(groupOf(c) ?? '');
+        if (g?.collapsed) return isolated && !isolated.has(component) ? undefined : g.id;
         return x.components.some((m) => m.id === component) ? component : undefined;
     };
     const arrows = new Map<string, { id: string; source: string; target: string; links: MapLink[] }>();
@@ -229,7 +292,8 @@ export function landscapeGraph(s: Snapshot, view: MapView = emptyView): Landscap
         });
         arrows.set(id, arrow);
     }
-    const label = (id: string): string => drawnSystems.get(id)?.name ?? names.get(id) ?? id;
+    const label = (id: string): string =>
+        drawnSystems.get(id)?.name ?? drawnGroups.get(id)?.name ?? names.get(id) ?? id;
     return {
         systems,
         arrows: [...arrows.values()]
