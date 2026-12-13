@@ -1,5 +1,5 @@
 {
-  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). Typed links (`documentation`, a `kind` each) and `notes` (about `system:`, `component:` or `host:` and a name) are example data. An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -116,11 +116,17 @@
       ],
       "recovery": { "rto": "1h", "rpo": "15min", "reason": "Orders stop; an hour down costs a day's margin of the online shop." },
       "description": "The online shop: catalogue, basket, checkout.",
-      "documentation": [{ "title": "Wiki", "url": "https://wiki.example.org/webshop" }],
+      "documentation": [
+        { "kind": "Documentation", "title": "Wiki", "url": "https://wiki.example.org/webshop" },
+        { "kind": "Runbook", "title": "Runbook", "url": "https://wiki.example.org/webshop/runbook" },
+        { "kind": "Monitoring", "title": "Grafana: shop", "url": "https://grafana.example.org/d/shop" },
+        { "kind": "Tickets", "title": "Jira SHOP", "url": "https://jira.example.org/projects/SHOP" },
+        { "kind": "Repository", "title": "git: webshop", "url": "https://git.example.org/ecommerce/webshop" }
+      ],
       "components": [
         { "name": "shop-web", "kind": "Webapp", "host": "web-fra1-01", "frameworks": ["Angular 20"],
           "needs": [{ "target": "Webshop/shop-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
-        { "name": "shop-api", "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "frameworks": [".NET 10"],
+        { "name": "shop-api", "documentation": [{ "kind": "Logs", "title": "Kibana: shop-api", "url": "https://kibana.example.org/app/shop-api" }, { "kind": "Repository", "title": "git: shop-api", "url": "https://git.example.org/ecommerce/shop-api" }], "kind": "Service", "host": "app-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp", "exposure": "Internet" }], "frameworks": [".NET 10"],
           "needs": [
             { "target": "Webshop/shop-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-shop-api" },
             { "target": "Webshop/shop-search", "interface": "https", "kind": "Calls", "authentication": "ApiAccount", "account": "shop-api" },
@@ -137,6 +143,10 @@
     },
     {
       "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "environment": "production",
+      "documentation": [
+        { "kind": "Runbook", "title": "ERP runbook", "url": "https://wiki.example.org/erp/runbook" },
+        { "kind": "Tickets", "title": "ServiceNow: Finance IT", "url": "https://servicenow.example.org/queue/finance-it" }
+      ],
       "data": { "classification": "Confidential", "categories": ["FinancialData", "PersonalData"], "regimes": ["GDPR", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "FinancialData", "months": 120, "basis": "HGB §257, AO §147: books and vouchers ten years", "deletion": "Manual" },
         { "category": "PersonalData", "months": 120, "basis": "HGB §257: invoices name the customer", "deletion": "Manual" }
@@ -156,11 +166,14 @@
                     { "target": "Document Archive/archive-share", "interface": "smb", "kind": "Mounts", "purpose": "invoice PDFs", "authentication": "ServiceAccount", "account": "svc-erp-batch" }] },
         { "name": "erp-ui", "kind": "Webapp", "host": "erp-fra1-01", "frameworks": ["Angular 18"],
           "needs": [{ "target": "ERP/erp-core", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" }] },
-        { "name": "erp-db", "kind": "Database", "host": "ora-fra1-01", "interfaces": [{ "name": "sql", "protocol": "Oracle Net", "port": 1521, "transport": "tcp" }], "description": "Shared: read by reporting too.", "frameworks": ["Oracle Database 19"] }
+        { "name": "erp-db", "documentation": [{ "kind": "Runbook", "title": "Restore erp-db", "url": "https://wiki.example.org/erp/erp-db/restore" }], "kind": "Database", "host": "ora-fra1-01", "interfaces": [{ "name": "sql", "protocol": "Oracle Net", "port": 1521, "transport": "tcp" }], "description": "Shared: read by reporting too.", "frameworks": ["Oracle Database 19"] }
       ]
     },
     {
       "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
+      "documentation": [
+        { "kind": "Monitoring", "title": "Grafana: CRM", "url": "https://grafana.example.org/d/crm" }
+      ],
       "data": { "classification": "Confidential", "categories": ["PersonalData"], "regimes": ["GDPR"], "retention": [
         { "category": "PersonalData", "months": 36, "basis": "BGB §195: the limitation period after the last order", "deletion": "Manual" }
       ] },
@@ -201,6 +214,10 @@
     },
     {
       "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "documentation": [
+        { "kind": "Runbook", "title": "Broker runbook", "url": "https://wiki.example.org/integration/runbook" },
+        { "kind": "Logs", "title": "Kibana: integration", "url": "https://kibana.example.org/app/integration" }
+      ],
       "data": { "classification": "Confidential", "categories": ["PersonalData", "Credentials"], "regimes": ["GDPR", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "Credentials", "months": 3, "basis": "Rotated every quarter", "deletion": "Automatic" }
       ] },
@@ -344,5 +361,10 @@
     { "name": "svc-reporting-portal", "kind": "Service", "system": "Reporting", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-08-01" },
     { "name": "svc-archive-web", "kind": "Service", "system": "Document Archive", "identity-provider": "AD corp", "credential": "Password" },
     { "name": "svc-legacy-sso", "kind": "Service", "system": "Legacy Intranet", "identity-provider": "AD corp", "credential": "Password", "state": "Disabled" }
+  ],
+  "notes": [
+    { "about": "system:ERP", "text": "Migration to the new ERP release in Q2: don't change its interfaces until then." },
+    { "about": "component:CRM/crm-db", "text": "Disk at 85 %; the extension is ordered (ticket INFRA-4711)." },
+    { "about": "host:arch-fra1-01", "text": "Ubuntu 20.04 is out of support; the archive is retired before a rebuild." }
   ]
 }
