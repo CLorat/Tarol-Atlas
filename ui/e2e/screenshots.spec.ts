@@ -23,6 +23,8 @@ for (const [path, name] of [
     ['#/business-areas', 'business-areas'],
     ['#/processes', 'processes'],
     ['#/issues', 'issues'],
+    ['#/interested-parties', 'interested-parties'],
+    ['#/requirements', 'requirements'],
     ['#/sites', 'sites'],
     ['#/teams', 'teams'],
     ['#/people', 'people'],

@@ -58,6 +58,8 @@
 {#snippet areasIcon()}<NavIcon name="BusinessAreasScreen" />{/snippet}
 {#snippet processesIcon()}<NavIcon name="ProcessesScreen" />{/snippet}
 {#snippet issuesIcon()}<NavIcon name="IssuesScreen" />{/snippet}
+{#snippet partiesIcon()}<NavIcon name="InterestedPartiesScreen" />{/snippet}
+{#snippet requirementsIcon()}<NavIcon name="RequirementsScreen" />{/snippet}
 {#snippet organisationIcon()}<NavIcon name="OrganisationScreen" />{/snippet}
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
@@ -78,6 +80,8 @@
         BusinessAreasScreen: areasIcon,
         ProcessesScreen: processesIcon,
         IssuesScreen: issuesIcon,
+        InterestedPartiesScreen: partiesIcon,
+        RequirementsScreen: requirementsIcon,
         OrganisationScreen: organisationIcon,
         SitesScreen: sitesIcon,
         TeamsScreen: teamsIcon,

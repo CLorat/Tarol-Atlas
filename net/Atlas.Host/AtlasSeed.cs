@@ -11,7 +11,7 @@ namespace Atlas.Hosting;
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
 /// description, people, teams with their lead and members, sites with their owner team, business areas, their processes and
-/// the issues that touch them (taken over from legacy/v1's
+/// the issues that touch them, the interested parties and their requirements (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
 /// </summary>
@@ -104,6 +104,28 @@ public static class AtlasSeed
                 Enum.Parse<IssueKind>(x.GetProperty("kind").GetString()!), Text(x, "description", v => V(Description.Create(v))),
                 Text(x, "source", v => V(IssueSource.Create(v))), Strings(x, "areas", v => AreaOf(v, title)),
                 Strings(x, "sites", v => SiteOf(v, title)), Day(x, "review-on")), title);
+        }
+
+        // the context (D-11): interested parties, then their requirements and where they apply
+        var parties = new Dictionary<string, Id<InterestedParty>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("interested-parties").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            parties[name] = (Id<InterestedParty>)await Create(new AddInterestedParty(TeamOf(x.GetProperty("owner").GetString()!, name),
+                V(PartyName.Create(name)), Enum.Parse<PartyKind>(x.GetProperty("kind").GetString()!),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+
+        foreach (var x in root.GetProperty("requirements").EnumerateArray())
+        {
+            var title = x.GetProperty("title").GetString()!;
+            var party = x.GetProperty("party").GetString()!;
+            await Create(new RecordRequirement(
+                parties.TryGetValue(party, out var p) ? p : throw new InvalidOperationException($"{title}: unknown interested party {party}"),
+                TeamOf(x.GetProperty("owner").GetString()!, title), V(RequirementTitle.Create(title)),
+                Text(x, "description", v => V(Description.Create(v))), Enum.Parse<RequirementSource>(x.GetProperty("source").GetString()!),
+                Text(x, "reference", v => V(RequirementReference.Create(v))), x.GetProperty("addressed").GetBoolean(),
+                Strings(x, "areas", v => AreaOf(v, title)), Strings(x, "sites", v => SiteOf(v, title))), title);
         }
     }
 

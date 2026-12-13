@@ -43,3 +43,14 @@ test('the process landscape', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Core: value creation' })).toBeVisible();
     await audit(page, 'landscape');
 });
+
+test('a requirement', async ({ page }) => {
+    await page.goto('/#/requirements');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'requirements');
+    await page.getByRole('link', { name: 'Keep driving and rest time records for one year', exact: true }).click();
+    await expect(
+        page.getByRole('heading', { name: 'Keep driving and rest time records for one year', level: 1 }),
+    ).toBeVisible();
+    await audit(page, 'requirement');
+});

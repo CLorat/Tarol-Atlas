@@ -208,6 +208,8 @@ view TeamDetails of Team {
   related BusinessAreas by owner en "Business areas" de "Geschäftsbereiche"
   related BusinessProcesses by owner en "Processes" de "Prozesse"
   related Issues by owner en "Issues" de "Themen"
+  related InterestedParties by owner en "Interested parties" de "Interessierte Parteien"
+  related Requirements by owner en "Requirements" de "Anforderungen"
 }
 
 /// Every team, with its members and the number of open sites it owns.

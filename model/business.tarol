@@ -110,6 +110,7 @@ view BusinessAreaDetails of BusinessArea {
   title name
   related BusinessProcesses by area en "Processes" de "Prozesse"
   related Issues by areas en "Issues" de "Themen"
+  related Requirements by areas en "Requirements" de "Anforderungen"
 }
 
 /// Every business area, core first, with its owner and its number of active processes.

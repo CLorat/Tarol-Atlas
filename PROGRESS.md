@@ -12,8 +12,8 @@ deployed nowhere yet (D-8).
 | Reset | the first cycle frozen on `legacy/v1`, `main` started with the agent rules, the build setup and CI | done |
 | ADR-007 | organisation-driven landscape (business areas, processes, assets, owners, requirements) | in review (branch `claude/adr-007-organisation`) |
 | 1 | **Skeleton**: the model at the root, the generated backend, the host with sign-in and seed, the web app (ScreenApp, overview, search), CI; Organisation, sites, teams, people | done (#84) |
-| 2 | **Business domain (4.1)**: business areas (core / supporting / management, owner team, description), core first with their value-creating processes (D-6, D-9); internal and external issues (D-10); the process landscape | in review |
-| 3 | Interested parties (4.2) and their requirements | planned |
+| 2 | **Business domain (4.1)**: business areas (core / supporting / management, owner team, description), core first with their value-creating processes (D-6, D-9); internal and external issues (D-10); the process landscape | done (#85) |
+| 3 | **Interested parties (4.2)** and their requirements: source, reference, addressed by the ISMS, where they apply (D-11) | in review |
 | 4 | Scopes (4.3), chosen from business areas and sites; the printable scope statement | planned |
 | 5 | Policies and roles (5.2, 5.3); policies past review in a Due list; the plan for processes and assets, requirements, risk | planned |
 
@@ -41,6 +41,21 @@ deployed nowhere yet (D-8).
   retire refusal, a new issue without a review date as a to-do, axe on the landscape.
 * Screenshots: overview, landscape, business areas, processes, issues added.
 * The audit history (`/api/history`) covers the three new aggregates.
+
+### Step 3, what it gives [verified]
+
+* The model: `InterestedParty` and `Requirement` (`model/party.tarol`); screens Interested parties (tabs active / customers /
+  authorities) and Requirements (tabs addressed by the ISMS / laws / contracts), in a new menu group *Context*; business area,
+  site and team pages list the requirements that apply to them or that they meet. The seed adds 10 parties and 11
+  requirements.
+* `dotnet test --solution net/Atlas.slnx`: 24 tests. "A party with requirements in force stays" fails once on purpose when the
+  generated check is inverted (`APartyWithRequirementsInForceStays`), and passes again restored.
+* `pnpm verify`: 9 unit tests. The two new to-do rules (parties without requirements, addressed requirements that apply
+  nowhere) each fail once on purpose when their condition is changed, and pass again restored. Main chunk 80 kB, framework
+  166 kB (minified).
+* `pnpm e2e`: 21 tests; new: the overview's context figures and to-dos, a party with its requirements, the ISMS tab, a
+  business area's requirements, the refusal to drop a party with requirements, axe on the requirements list and a requirement.
+* Screenshots: interested parties and requirements added; the overview renewed.
 
 ## Kept from the first cycle
 
