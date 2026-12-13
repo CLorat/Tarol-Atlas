@@ -1,7 +1,7 @@
 name: CI
 
-# Build, lint and test the .NET solution and the web apps on every push and pull request; on a push to legacy/v1, publish the two
-# images that passed to GHCR and deploy them to the test site (docs/adr/004-test-deployment.md, deploy/README.md).
+# Build, lint and test the .NET solution and the web apps on every push and pull request; on a push to legacy/v1, publish the
+# catalogue image that passed to GHCR and deploy it to the test site as legacy (deploy/README.md).
 # Actions are pinned to full SHAs (as in Tarol-Net and Tarol-Svelte).
 on:
   push:
@@ -242,15 +242,6 @@ jobs:
           curl -fs -X POST localhost:8080/api/example | grep -q '"configured":true'
           curl -fs localhost:8080/health/ready
           curl -fs localhost:8080/ | grep -q '<div id="app"'
-      - name: Keep the tested image for publishing
-        if: github.event_name == 'push' && github.ref == 'refs/heads/legacy/v1'
-        run: docker save tarol-atlas:ci | gzip -1 > atlas-image.tar.gz
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'push' && github.ref == 'refs/heads/legacy/v1'
-        with:
-          name: image-atlas
-          path: atlas-image.tar.gz
-          retention-days: 1
 
   catalogue-image:
     name: catalogue image
@@ -311,27 +302,22 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: image-*
-          merge-multiple: true
+          name: image-catalogue
       - name: Push to GHCR
         id: push
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
         run: |
-          tag="sha-${GITHUB_SHA}"
+          tag="v1-sha-${GITHUB_SHA}"
           printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
-          # <artifact>:<image built in CI>:<tag prefix>. Since ADR-005 M7 (O-10) the catalogue, the one app, is published as
-          # tarol-atlas:sha-<commit> and :main, the Atlas server as legacy in the same package, tarol-atlas:legacy-sha-<commit>
-          # and :legacy-main (GHCR refused a new package tarol-atlas-legacy to this job). Tags before it: Atlas as
-          # tarol-atlas:sha-…, the catalogue as tarol-atlas-catalogue:sha-…
-          for image in catalogue:tarol-atlas-catalogue: atlas:tarol-atlas:legacy-; do
-            IFS=: read -r artifact built prefix <<< "$image"
-            gunzip -c "$artifact-image.tar.gz" | docker load
-            for t in "$prefix$tag" "${prefix}main"; do
-              docker tag "$built:ci" "ghcr.io/clorat/tarol-atlas:$t"
-              docker push --quiet "ghcr.io/clorat/tarol-atlas:$t"
-            done
+          # Since the second cycle took atlas.lorat.eu and the tags sha-<commit> and main (2026-12-13), this branch's
+          # catalogue is published as tarol-atlas:v1-sha-<commit> and :v1-main. Before it: the catalogue as
+          # tarol-atlas:sha-… and :main, the retired Atlas server as :legacy-sha-… (ADR-005 M7, O-10).
+          gunzip -c catalogue-image.tar.gz | docker load
+          for t in "$tag" v1-main; do
+            docker tag tarol-atlas-catalogue:ci "ghcr.io/clorat/tarol-atlas:$t"
+            docker push --quiet "ghcr.io/clorat/tarol-atlas:$t"
           done
           docker logout ghcr.io
           echo "tag=$tag" >> "$GITHUB_OUTPUT"

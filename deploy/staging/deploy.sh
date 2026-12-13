@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Runs on the VM in /opt/atlas, called by .github/workflows/deploy.yml over SSH after it copied compose.yml, Caddyfile and
-# this script and wrote .env (ATLAS_TAG and the rest). Reads the GitHub user and the job's GITHUB_TOKEN (packages: read, valid
-# only while the job runs) from stdin, one per line, and logs docker in to GHCR only for the pull.
+# Runs on the VM in /opt/atlas/legacy, called by .github/workflows/deploy.yml over SSH after it copied compose.yml and this
+# script and wrote .env (ATLAS_IMAGE_TAG). Reads the GitHub user and the job's GITHUB_TOKEN (packages: read, valid only while
+# the job runs) from stdin, one per line, and logs docker in to GHCR only for the pull. Ends when the catalogue is healthy
+# (its image's health check: /api/me as the test user), or fails after two minutes.
 #
 #   printf '%s\n%s\n' "$GITHUB_ACTOR" "$GITHUB_TOKEN" | deploy.sh
 set -euo pipefail
@@ -12,18 +13,16 @@ trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
 printf '%s' "$token" | docker login ghcr.io --username "$user" --password-stdin >/dev/null
 unset token
 
+# the network main's Caddy reaches the catalogue on; whichever stack deploys first creates it
+docker network inspect edge >/dev/null 2>&1 || docker network create edge >/dev/null
 docker compose pull --quiet
-docker compose up -d --remove-orphans
-# Caddy reads its Caddyfile only when it starts, and compose doesn't see a changed bind-mounted file: recreate it when the
-# Caddyfile changed since the last deploy (a fresh container also sees a file scp replaced). Its certificates stay in the
-# volume caddy-data.
-caddyfile=$(sha256sum Caddyfile)
-if [[ "$caddyfile" != "$(cat .caddyfile.sha256 2>/dev/null || true)" ]]; then
-  docker compose up -d --force-recreate --no-deps caddy
-  printf '%s\n' "$caddyfile" > .caddyfile.sha256
-fi
 # The catalogue is in memory: recreate it even when its image did not change, so every deploy starts from the seed.
-docker compose up -d --force-recreate --no-deps catalogue
-# Unused images built more than a week ago go (until = creation time); a rollback to an older tag pulls it again.
-docker image prune --all --force --filter "until=168h" >/dev/null
+docker compose up -d --remove-orphans --force-recreate
+container=$(docker compose ps -q catalogue)
+for _ in $(seq 60); do
+  status=$(docker inspect --format '{{.State.Health.Status}}' "$container")
+  [[ "$status" == healthy ]] && break
+  sleep 2
+done
 docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
+[[ "$status" == healthy ]] || { echo "the catalogue is $status after two minutes" >&2; docker compose logs --tail 50 catalogue >&2; exit 1; }
