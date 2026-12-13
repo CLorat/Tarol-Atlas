@@ -13,7 +13,16 @@ test('overview', async ({ page }) => {
     await page.screenshot({ path: join(out, 'overview.png') });
 });
 
+test('landscape', async ({ page }) => {
+    await page.goto('/#/landscape');
+    await expect(page.getByRole('region', { name: 'Core: value creation' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'landscape.png'), fullPage: true });
+});
+
 for (const [path, name] of [
+    ['#/business-areas', 'business-areas'],
+    ['#/processes', 'processes'],
+    ['#/issues', 'issues'],
     ['#/sites', 'sites'],
     ['#/teams', 'teams'],
     ['#/people', 'people'],
