@@ -1158,8 +1158,8 @@ CSV per table show the same. Counted and shown, never rated (D-22). `#/reports` 
   in the Systems list, so the report leaves it out.
 * **Printing**: the app's header, menu and the buttons are hidden by the report's own print styles (the shell has none,
   upstream Tarol-Svelte 39); table headers repeat on every page and rows don't break.
-* **Next** (D-75): the roadmap outlook and the open questions per team. Still to come: a system sheet (one system on one
-  page) and the inventory; "as of a date" needs E-9's history (ADR-006 P-19).
+* **Next** (D-75, D-76): the roadmap outlook, the open questions per team and the system sheet. The inventory as a file is
+  the Systems list's CSV already; "as of a date" needs E-9's history (ADR-006 P-19).
 Tests: `reports.test.ts` (the three reports and CSV; counting a decommissioned component's host failed once);
 `e2e/reports.spec.ts` (each report, print emulation, CSV; the print check failed once without the menu's print rule)
 **[verified]**; the reports in the axe audit; screenshots `report-protection.png`, `report-review-print.png`.
@@ -1175,6 +1175,16 @@ Tests: `reports.test.ts` (the three reports and CSV; counting a decommissioned c
 Tests: `reports.test.ts` (the outlook's four quarters, overdue, the questions and their counts; the quarters failed once
 with a wrong quarter notation, which the first draft had **[verified]**); `e2e/reports.spec.ts` (at most four quarters,
 the overdue retirement, a question per kind); screenshot `report-questions.png`.
+
+**D-76 A system sheet: one system on one page** (ADR-006 E-13, "one click per item: a system sheet"). `#/reports/system/<id>`,
+opened by "System sheet" next to "What is affected?" on a system's page, on the same report page as D-74: its owner team,
+environment, lifecycle, C, I, A, classification, regimes, RTO and RPO, last confirmation and planned dates; then its
+active components with subsystem, host, site and frameworks; its active links both ways ("Uses", "Used by") with kind,
+authentication and purpose; how users sign in; its active accounts; its retention rules. Printed, it is the page to attach
+to a review or an audit.
+Tests: `reports.test.ts` (facts and components; a decommissioned component counted failed once **[verified]**);
+`e2e/reports.spec.ts` (from the Webshop's page to its sheet: owner, a component's site, a link); screenshot
+`report-system-sheet-print.png`.
 
 ## Upstream requests (`upstream/`)
 

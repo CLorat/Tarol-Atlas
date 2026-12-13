@@ -187,6 +187,11 @@ test('reports: protection need and compliance, and a review result printed (E-13
     await page.goto('/#/reports/questions');
     await expect(page.locator('table').first()).toBeVisible();
     await page.screenshot({ path: join(out, 'report-questions.png'), fullPage: true });
+    await page.goto('/#/systems');
+    await page.getByRole('link', { name: 'Webshop', exact: true }).first().click();
+    await page.getByRole('link', { name: 'System sheet' }).click();
+    await expect(page.locator('table').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'report-system-sheet-print.png'), fullPage: true });
     await page.emulateMedia({ media: 'screen' });
 });
 

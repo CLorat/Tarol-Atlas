@@ -33,6 +33,7 @@
             <li><a href={r.href}>{r.title}</a><span>{r.lead}</span></li>
         {/each}
     </ul>
+    <p class="lead">{t('report.sheet.index')}</p>
     <h2>{t('report.campaigns')}</h2>
     {#if campaigns.length === 0}
         <p class="lead">{t('report.noCampaigns')}</p>

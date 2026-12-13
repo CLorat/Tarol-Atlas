@@ -22,7 +22,14 @@
     import ActivityPage from './lib/ActivityPage.svelte';
     import ReportsIndex from './lib/ReportsIndex.svelte';
     import ReportView from './lib/ReportView.svelte';
-    import { campaignReport, continuityReport, protectionReport, questionsReport, roadmapReport } from './lib/reports';
+    import {
+        campaignReport,
+        continuityReport,
+        protectionReport,
+        questionsReport,
+        roadmapReport,
+        systemSheet,
+    } from './lib/reports';
     import CampaignDetail from './lib/CampaignDetail.svelte';
     import { reviewDueList } from './lib/reviews';
     import ScopeSystems from './lib/ScopeSystems.svelte';
@@ -257,6 +264,13 @@
 {#snippet roadmapReportPage()}{@render ready(roadmapReport_)}{/snippet}
 {#snippet questionsReport_(s: Snapshot)}<ReportView report={questionsReport(s, t, today)} {today} {t} />{/snippet}
 {#snippet questionsReportPage()}{@render ready(questionsReport_)}{/snippet}
+{#snippet systemSheetPage(params: Readonly<Record<string, string>>)}
+    {#snippet page(s: Snapshot)}
+        {@const report = systemSheet(s, t, params['id'] ?? '')}
+        {#if report}<ReportView {report} {today} {t} />{:else}<p>{t('report.empty')}</p>{/if}
+    {/snippet}
+    {@render ready(page)}
+{/snippet}
 {#snippet reviewReportPage(params: Readonly<Record<string, string>>)}
     {#snippet page(s: Snapshot)}
         {@const report = campaignReport(s, t, params['id'] ?? '', today)}
@@ -555,6 +569,7 @@
         '/reports/roadmap': roadmapReportPage,
         '/reports/questions': questionsReportPage,
         '/reports/review/:id': reviewReportPage,
+        '/reports/system/:id': systemSheetPage,
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,
