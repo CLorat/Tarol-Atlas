@@ -5,6 +5,7 @@
 <script lang="ts" module>
     /** The icons, by the screen (SystemsScreen) or the catalogue's own page (map) they stand before. */
     const paths = {
+        me: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
         map: 'M6 6h.01M18 6h.01M12 18h.01M8 7.5l3 8.5M16 7.5l-3 8.5M8.5 6h7M4 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
         due: 'M4 5h16v15H4ZM4 9h16M8 3v4M16 3v4M8 14l2.5 2.5L16 11',
         questions: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01',

@@ -2,6 +2,7 @@
 // says what, when, whose and what to do. It is a to-do list a person opens, not a warning (D-22, D-50): nothing here has a
 // severity, a badge or a code. Pure functions over the snapshot, unit-tested in due.test.ts; `dueItems` and `dueFor` are
 // what a "My landscape" page uses for "Due for me".
+import type { Translate } from '@clorat/tarol-design';
 import { majorRows, type Snapshot } from './landscape';
 import { addDays, daysBetween, noticeBy } from './parties';
 import { nextOccurrence } from './windows';
@@ -186,4 +187,13 @@ export function horizonsOf(i: DueItem): string[] {
 /** The lines of these teams (a person's teams, by id): "Due for me". */
 export function dueFor(items: readonly DueItem[], teams: ReadonlySet<string>): DueItem[] {
     return items.filter((i) => i.teams.some((x) => teams.has(x)));
+}
+
+/** How far off `days` is, in words: `today`, `in 3 days`, `2 days ago`. */
+export function dueIn(t: Translate, days: number): string {
+    return days === 0
+        ? t('due.today')
+        : days > 0
+          ? t(days === 1 ? 'due.inDay' : 'due.inDays', { n: String(days) })
+          : t(days === -1 ? 'due.dayAgo' : 'due.daysAgo', { n: String(-days) });
 }

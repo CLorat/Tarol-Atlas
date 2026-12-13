@@ -138,7 +138,7 @@ test('a subsystem is not retired while an active component belongs to it (D-66)'
 });
 
 test('the map: a split system holds its subsystems, each collapses on its own (D-69)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     const map = page.getByRole('application', { name: 'Landscape map' });
     const part = (name: string) => map.getByRole('button', { name, exact: true });
     // the ERP's three subsystems and its core, the Webshop's three and its core, the CRM's two and its core, the

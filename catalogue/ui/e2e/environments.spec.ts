@@ -45,7 +45,7 @@ test('links: where a link crosses environments, marked, never a finding', async 
 });
 
 test('the map and the network view show one environment when asked', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     const map = page.getByRole('figure', { name: 'Landscape map' });
     await expect(map.locator('g.system')).toHaveCount(12);
     await page.getByLabel('Environment').selectOption({ label: 'QA/Test' });
