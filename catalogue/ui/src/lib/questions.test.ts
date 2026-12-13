@@ -54,6 +54,8 @@ const snapshot: Snapshot = {
     maintenanceWindows: [],
     regimes: [],
     retentions: [],
+    networkDevices: [],
+    haGroups: [],
 };
 
 describe('open questions', () => {

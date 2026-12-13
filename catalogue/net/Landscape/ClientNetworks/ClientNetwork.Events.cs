@@ -57,4 +57,7 @@ public partial class ClientNetwork
 
     public sealed record Retired : Event;
     private void On(Retired e) => State = ClientNetworkState.Retired;
+
+    public sealed record GatewayDeviceSet(Option<Id<NetworkDevice>> GatewayDevice) : Event;
+    private void On(GatewayDeviceSet e) => GatewayDevice = e.GatewayDevice;
 }

@@ -49,6 +49,8 @@ const snapshot: Snapshot = {
     maintenanceWindows: [maintenanceWindow('tue', { name: 'Tuesday night', owner: 'IT Operations' })],
     regimes: [],
     retentions: [],
+    networkDevices: [],
+    haGroups: [],
 };
 
 describe('due', () => {

@@ -82,6 +82,8 @@ describe('what goes down in a window (D-32)', () => {
         signIns: [],
         maintenanceWindows: [weekly, patchTuesday, quarterly, maintenanceWindow('old', { state: 'Retired' })],
         regimes: [],
+        networkDevices: [],
+        haGroups: [],
         retentions: [],
         systems: [
             system('shop', 'Webshop', 'Live', { recoveryTime: 'Hour1' }),

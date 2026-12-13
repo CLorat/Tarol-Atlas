@@ -17,13 +17,15 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Vendor** (D-17) | name (unique), roles, owner?, contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
 | **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description?, site? (D-24), segment? (D-25), patch window? (D-32) | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost; AssignHostSite, ClearHostSite, AssignHostSegment, ClearHostSegment |
 | **Site** (D-24) | name (unique, released when closed), kind (data centre, office, cloud region), location?, provider? (a vendor), owner?, description? | Active → Closed (frozen), once no active host is at it | Open, Rename, Change, Close |
-| **SiteConnection** (D-24) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
+| **SiteConnection** (D-24; end devices D-38) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
 | **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, identity provider? (D-33), reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen), once no active sign-in goes through it | Register, Rename, Change, SetFederation, Retire |
 | **SignIn** (D-31) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen) | Register, Rename, Change, SetFederation, Retire |
 | **MaintenanceWindow** (D-32, shown as "Patch window") | name (unique, released when retired), frequency (weekly, monthly, quarterly), weekday, week of the month?, days after?, start, hours, time zone, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostPatchWindow, ClearHostPatchWindow |
+| **NetworkDevice** (D-38) | name (unique, released when decommissioned), kind (firewall, core switch, access switch), vendor?, product?, operating system? (a framework and its major, D-4), owner?, description?, site?, management segment?, patch window?, supported by? (a vendor), HA group? and role?, separated segments (a firewall's) | Active → Decommissioned (frozen) | Register, Rename, Change, AssignSite, AssignManagementSegment, AssignPatchWindow, SetSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, Decommission |
+| **HaGroup** (D-39) | name (unique, released when dissolved), mode (active/passive, active/active, cluster, stack), owner?, description? | Active → Dissolved (frozen), once no active device is a member | Form, Rename, Change, Dissolve |
 | **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner? | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
 | **DataRetention** (D-37) | system, data category (its key), kind (fixed months or until the purpose ends), months?, basis?, note?, deletion (automatic, manual, not deleted) | New → Recorded ⇄ Cleared | SetDataRetention, ChangeDataRetention, ClearDataRetention |
 
@@ -552,7 +554,8 @@ days or later (what has passed is in every horizon), kind, and "Whose" (owner); 
 `dueItems(snapshot, today)` in `ui/src/lib/due.ts`, with `dueFor(items, owners)` for a page that shows "Due for me".
 Tests: `due.test.ts` (the order, the owners and concerns, what is left out, the horizons, "due for me"; the active filter and
 the horizon rule each failed it once), `e2e/due.spec.ts` (the horizon filter failed it once when broken) and an axe check
-**[verified]**. The e2e assertions hold on any date: .NET 6 has passed, the weekly window always comes within a week.
+**[verified]**. The e2e assertions hold on any date: .NET 6 has passed, the weekly window always comes within a week. The system's page now loads in a chunk of its own, like the
+map, so the main chunk stays below Vite's 500 kB warning.
 
 **D-52 Open questions: what the landscape doesn't say yet, answered in place** (ADR-006 E-12, theme 2; owner 2026-12-13, P-3
 as D-50). Named to-do lists that help complete the landscape, never "health" or "findings". The overview (`#/questions`,
@@ -704,6 +707,42 @@ service accounts in AD forest corp" and "everything that breaks if Entra is down
 Tests: `AccountInAnIdentityProvider`, `ClientNetworkSignsInThroughAProvider`, and `EventJsonTests` for the stored version 1
 of each; the model tests failed once when the commands dropped the provider **[verified]**. The upcast tests pass without
 the upcast too (a missing optional reads as none), so they guard the old payloads, not the upcaster.
+
+**D-38 A network device is its own item; a firewall says which segments it separates** (owner, 2026-12-13, ADR-006 E-31,
+P-12: "Firewall also if they act as HA. Same switches, I guess core switches and 'normal', and how they are connected?").
+* **A network device** is a firewall, a core switch or an access switch (a wireless controller, VPN gateway and router come
+  with their steps): a name (unique, case ignored, given up when decommissioned, D-13), its maker and product, its operating
+  system as a framework major (D-4, so the Network devices list shows its end of support as the Hosts list does), its site
+  (D-24, open), the segment it is managed from (D-25, active), its patch window (D-32, active), the vendor supporting it
+  under contract (D-17; a separate command, `SetDeviceSupport`, because a command reads one aggregate of a type,
+  Tarol-Language 4), its HA group and role (D-39), and, for a firewall, the segments it separates (`SetFirewallSegments`,
+  refused for any other kind: `NetworkDevice.NotAFirewall`; the ids of a list are not checked). Its kind doesn't change:
+  another kind is another device. Placement has no "clear" commands yet: a device is moved, not unplaced.
+* **The required openings (D-28) name what they pass**: the active firewalls that separate the source's or the target's
+  segment, and for a client network the device it arrives at (instead of the firewalls of its gateway segment); the members
+  of one HA group are one entry, "fw-fra (Active/passive)". An opening through a firewall with none recorded still says
+  "Yes"; the Required openings page filters by firewall, and a device's row counts the openings that pass it.
+* **What ends on a device**: a site connection names the firewall it ends on at its site and at its peer
+  (`SetSiteConnectionDevices`; not checked to exist or be active: two references to one aggregate type, Tarol-Language 4),
+  a client network the device its clients arrive at (`SetClientNetworkGatewayDevice`, checked to exist). The Site
+  connections list (version 2) and the Client networks list (version 3) carry them; a device's page lists both.
+* Not built in this step: a device's page doesn't list the openings through it (a generated page can't show a computed
+  list; the device's row counts them and the Required openings page filters by firewall); patch windows don't yet count
+  network devices in "what goes down".
+
+**D-39 An HA group is its own item** (same request). "The firewall" a flow passes is often a pair; the pair has a name of
+its own that openings, connections and people use ("fw-fra"), so it is an aggregate, not a field on the device: a name
+(unique, released when dissolved), its mode (active/passive, active/active, cluster, a switch stack or virtual chassis),
+an owner and a description. A device joins one group in a role (active, passive, member; `JoinHaGroup` refuses a dissolved
+group) and leaves it; a group is dissolved once no active device is a member (`HaGroup.MembersInGroup`, counted in the
+Network devices list). Whether the active members share one patch window or one site is a column of the HA groups list,
+never a finding (D-22).
+Tests: `NetworkDeviceNameIsUniqueUntilDecommissioned`, `NetworkDeviceOsVersionNeedsOs`, `NetworkDeviceIsPlaced`,
+`NetworkDeviceNotInARetiredWindow`, `FirewallsFormAnHaPair`, `ActiveMemberKeepsHaGroup`, `OnlyAFirewallSeparatesSegments`,
+`ConnectionsEndOnFirewalls`; each guard, the frozen state and the name's release failed them once when reversed or removed
+**[verified]**. The seed has a FortiGate pair at each site (fw-fra, fw-ham, fw-muc; Munich's FortiOS 7.0 is out of
+support; Hamburg's members share the window "Firewall A"), the VPN Hamburg – Frankfurt ending on fw-ham-1 and fw-fra-1,
+and the client networks arriving at fw-fra-1.
 
 ## Upstream requests (`upstream/`)
 
