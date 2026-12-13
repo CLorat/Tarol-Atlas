@@ -36,6 +36,7 @@ const snapshot: Snapshot = {
     ],
     maintenanceWindows: [],
     notes: [],
+    backups: [],
     regimes: [],
     networkDevices: [],
     haGroups: [],

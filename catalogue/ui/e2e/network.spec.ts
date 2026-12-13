@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { choose, queryBar } from './filters';
 
-// The network (D-24) on the seeded example landscape: three sites (Frankfurt DC, Hamburg warehouse, Munich office), a
+// The network (D-24) on the seeded example landscape: four sites (Frankfurt DC, Hamburg warehouse, Munich office, and
+// Offenbach DC, the DR site with no host, D-48), a
 // site-to-site VPN Hamburg – Frankfurt carrying the scanner gateway's call to the WMS, and a redundant MPLS line Munich –
 // Frankfurt. The tests run in order on one server; what one changes it changes back.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
@@ -13,8 +14,8 @@ const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRol
 
 test('sites: the hosts at each, what runs there and the sites it is joined to', async ({ page }) => {
     await page.goto('/#/sites');
-    await expect(rows(page)).toHaveCount(3);
-    expect(await column(page, 1)).toEqual(['Frankfurt DC', 'Hamburg warehouse', 'Munich office']);
+    await expect(rows(page)).toHaveCount(4);
+    expect(await column(page, 1)).toEqual(['Frankfurt DC', 'Hamburg warehouse', 'Munich office', 'Offenbach DC']);
     await expect(row(page, 'Frankfurt DC')).toContainText('Mainhaus Colocation');
     await expect(row(page, 'Frankfurt DC')).toContainText('Hamburg warehouse, Munich office');
     await expect(row(page, 'Hamburg warehouse')).toContainText('Warehouse');

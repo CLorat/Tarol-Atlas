@@ -37,6 +37,7 @@ for (const [path, name] of [
     ['#/network-devices/ha-groups', 'ha-groups'],
     ['#/openings', 'required-openings'],
     ['#/patch-windows', 'patch-windows'],
+    ['#/backups', 'backups'],
     ['#/patch-impact', 'what-goes-down'],
     ['#/patch-calendar', 'upcoming-windows'],
     ['#/regimes', 'regimes'],

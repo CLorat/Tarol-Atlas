@@ -215,6 +215,8 @@
         file="patch-windows"
     />{/snippet}
 {#snippet patchWindows()}{@render list(patchWindowList, 'maintenanceWindows')}{/snippet}
+{#snippet backupList(s: Snapshot)}<LandscapeList definition={lists.backups} snapshot={s} file="backups" />{/snippet}
+{#snippet backups()}{@render list(backupList, 'backups')}{/snippet}
 {#snippet patchImpactList(s: Snapshot)}<LandscapeList
         definition={lists.patchImpact}
         snapshot={s}
@@ -380,6 +382,7 @@
 {#snippet vendorsIcon()}<NavIcon name="VendorsScreen" />{/snippet}
 {#snippet hostsIcon()}<NavIcon name="HostsScreen" />{/snippet}
 {#snippet patchWindowsIcon()}<NavIcon name="MaintenanceWindowsScreen" />{/snippet}
+{#snippet backupsIcon()}<NavIcon name="BackupsScreen" />{/snippet}
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
@@ -431,6 +434,7 @@
         people,
         signIns,
         maintenanceWindows: patchWindows,
+        backups,
         networkDevices,
         haGroups,
     }}
@@ -473,6 +477,7 @@
         VendorsScreen: vendorsIcon,
         HostsScreen: hostsIcon,
         MaintenanceWindowsScreen: patchWindowsIcon,
+        BackupsScreen: backupsIcon,
         SitesScreen: sitesIcon,
         SiteConnectionsScreen: siteConnectionsIcon,
         SegmentsScreen: segmentsIcon,
