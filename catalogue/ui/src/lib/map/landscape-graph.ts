@@ -170,8 +170,8 @@ export function landscapeGraph(s: Snapshot, view: MapView = emptyView): Landscap
                 name: d.name,
                 kind: null,
                 systemId: d.systemId ?? '',
-                // a device belongs to its system's core until devices join subsystems (D-67)
-                subsystemId: null,
+                // in its subsystem's box on a split system, else its core (D-68)
+                subsystemId: d.subsystemId,
                 protection: d.protection,
                 device: { type: d.kind, quantity: d.quantity },
             })),

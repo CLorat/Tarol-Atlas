@@ -47,6 +47,9 @@ export interface DeviceItemRow {
     /** The system it belongs to: its name, empty when none, and its id. */
     readonly system: string;
     readonly systemId: string | null;
+    /** The subsystem it is in (D-68): its name, empty for its system's core or no system, and its id. */
+    readonly subsystem: string;
+    readonly subsystemId: string | null;
     readonly site: string;
     readonly siteId: string | null;
     /** The floor or room at its site. */
@@ -83,6 +86,7 @@ export function deviceItemRows(s: Snapshot, today: string): DeviceItemRow[] {
     const hosts = new Map(s.hosts.map((h) => [h.id, h]));
     const components = new Map(s.components.map((c) => [c.id, c]));
     const devices = new Map(s.devices.map((d) => [d.id, d]));
+    const subsystems = new Map(s.subsystems.map((x) => [x.id, x.name]));
     const live = activeEnds(s);
     const active = s.links.filter((l) => l.state === 'Active' && live.has(l.source) && live.has(l.target));
     const protection = protections(s, systems, active);
@@ -124,6 +128,8 @@ export function deviceItemRows(s: Snapshot, today: string): DeviceItemRow[] {
             support: d.firmware ? support(endOfSupport, today) : null,
             system: d.system ? (systems.get(d.system)?.name ?? d.systemName ?? '') : '',
             systemId: d.system,
+            subsystem: d.subsystem ? (subsystems.get(d.subsystem) ?? d.subsystemName ?? '') : '',
+            subsystemId: d.subsystem,
             site: d.siteName ?? '',
             siteId: d.site,
             location: d.location ?? '',

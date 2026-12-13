@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { component, deviceLink, deviceOffered, framework, host, segment, site, system, thing } from './fixture';
+import {
+    component,
+    deviceLink,
+    deviceOffered,
+    framework,
+    host,
+    segment,
+    site,
+    subsystem,
+    system,
+    thing,
+} from './fixture';
 import { deviceItemRows } from './device-items';
 import { componentRows, type Snapshot } from './landscape';
 import { openingRows } from './openings';
@@ -175,5 +186,26 @@ describe('devices as ends of links (D-63)', () => {
 
     it("count in a segment's devices", () => {
         expect(segmentRows(s).find((x) => x.id === 'ot')?.devices).toEqual(['loggers ×120', 'plcs ×6']);
+    });
+});
+
+describe('devices in subsystems (D-68)', () => {
+    const split: Snapshot = {
+        ...s,
+        subsystems: [subsystem('control', 'line', 'Control')],
+        devices: s.devices.map((d) => (d.id === 'plcs' ? { ...d, subsystem: 'control' } : d)),
+    };
+
+    it("names its subsystem; one of no subsystem is in its system's core", () => {
+        const rows = new Map(deviceItemRows(split, today).map((r) => [r.id, r]));
+        expect(rows.get('plcs')).toMatchObject({ subsystem: 'Control', subsystemId: 'control' });
+        expect(rows.get('loggers')?.subsystem).toBe('');
+    });
+
+    it("is drawn in its subsystem's box on a split system, the rest in the core", () => {
+        const line = landscapeGraph(split).systems.find((x) => x.id === 'line');
+        const groups = new Map((line?.groups ?? []).map((g) => [g.name, g.components.map((c) => c.name)]));
+        expect(groups.get('Control')).toEqual(['plcs']);
+        expect(groups.get('(core)')).toEqual(['loggers', 'scada']);
     });
 });

@@ -1,5 +1,7 @@
 // The lists: columns, filters and default sort over the derived rows (landscape.ts) and the links as the server lists them.
 import type { Translate } from '@clorat/tarol-design';
+import { humanize, text } from '@clorat/tarol-components';
+import { en as modelTexts } from './tarol/messages';
 import {
     componentRows,
     dataOrder,
@@ -44,6 +46,7 @@ import { core, partLabel, subsystemNames, subsystemRows, type SubsystemRow } fro
 import { deviceRows, haGroupRows, type DeviceRow, type HaGroupRow } from './devices';
 import { periodText, retentionRows, type RetentionRow } from './retention';
 import { dueIn, dueItems, horizons, horizonsOf, type DueItem } from './due';
+import { questionRows, questions as questionOrder, type QuestionRow, type RowFix } from './questions';
 import { ownedKinds, personRows, teamRows, type PersonRow, type TeamRow } from './teams';
 import {
     identityProviderRows,
@@ -100,6 +103,11 @@ export interface ListDefinition<T> {
     readonly read?: string;
     /** The systems a row stands on, for "Show on map"; absent: the list has no place on the system map. */
     readonly systemsOf?: (row: T) => readonly string[];
+    /** A column whose cell runs a command for its row (a fix in place, D-52): the command, its label, the row's item. */
+    readonly fix?: {
+        readonly column: string;
+        readonly of: (row: T) => { readonly fix: RowFix; readonly label: string; readonly item: string } | undefined;
+    };
     /** The items a row stands for, for "What is affected?" over the rows shown (D-46); absent: the list offers none. */
     readonly startsOf?: (row: T) => readonly Start[];
 }
@@ -182,6 +190,7 @@ export interface Lists {
     readonly patchImpact: ListDefinition<ImpactRow>;
     readonly retention: ListDefinition<RetentionRow>;
     readonly due: ListDefinition<DueItem>;
+    readonly questions: ListDefinition<QuestionRow>;
     readonly patchCalendar: ListDefinition<UpcomingRow>;
 }
 
@@ -1456,6 +1465,14 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 sortBy: (r) => r.system || '\uffff',
                 href: (r) => (r.systemId ? `#/systems/${r.systemId}` : undefined),
             },
+            // its subsystem (D-68), or "(core)" when it belongs to a system but to none of its subsystems
+            {
+                key: 'subsystem',
+                header: t('col.subsystem'),
+                text: (r) => (r.systemId ? r.subsystem || core : ''),
+                sortBy: (r) => `${r.system}/${r.subsystem || '\uffff'}`,
+                href: (r) => (r.subsystemId ? `#/subsystems/${r.subsystemId}` : undefined),
+            },
             ownerColumn(),
             { key: 'interfaces', header: t('col.interfaces'), text: (r) => list(r.interfaces), wrap: true },
             {
@@ -1524,6 +1541,12 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 textOf: (v) => (v === noSite ? t('site.none') : v),
             },
             { key: 'system', label: t('col.system'), values: (r) => (r.system ? [r.system] : []) },
+            // "Production line 3 (SCADA) / Control": a subsystem's name alone repeats across systems (D-67)
+            {
+                key: 'subsystem',
+                label: t('col.subsystem'),
+                values: (r) => (r.system ? [partLabel(r.system, r.subsystem)] : []),
+            },
             ownerFilter(),
             ...protectionFilters<DeviceItemRow>().filter((f) => f.key !== 'assessment'),
             ...recoveryFilters<DeviceItemRow>(),
@@ -2634,6 +2657,70 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // open questions (D-52): what the landscape doesn't say yet, the most important first, with a fix in the row where one
+    // command answers it; to-do lists, not findings (D-22, D-50)
+    // a command's label as the model's Actions menu names it: its message, else its name in words (tarol-components' rule)
+    const commandLabel = (request: string): string =>
+        text(modelTexts, [`command.${request.charAt(0).toUpperCase()}${request.slice(1)}`], humanize(request));
+    const questionDetail = (r: QuestionRow): string =>
+        r.question === 'hostPlace'
+            ? t(`questions.missing.${r.detail}`)
+            : r.question === 'personalRetention'
+              ? category(r.detail)
+              : r.detail;
+    const questions: ListDefinition<QuestionRow> = {
+        key: 'questions',
+        title: t('list.questions'),
+        rows: (s) => questionRows(s, today),
+        sort: 'question',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'question',
+                header: t('col.question'),
+                text: (r) => t(`questions.${r.question}`),
+                sortBy: (r) => `${String(questionOrder.indexOf(r.question))} ${String(9 - needRank[r.need])} ${r.item}`,
+            },
+            {
+                key: 'item',
+                header: t('col.item'),
+                text: (r) => r.item,
+                sortBy: (r) => r.item,
+                href: (r) => r.href,
+                wrap: true,
+            },
+            { key: 'detail', header: t('col.detail'), text: questionDetail },
+            {
+                key: 'need',
+                header: t('col.questionNeed'),
+                text: (r) => need(r.need),
+                sortBy: (r) => needRank[r.need],
+                sortFirst: 'descending',
+            },
+            { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            { key: 'fix', header: t('col.answer'), text: (r) => (r.fix ? commandLabel(r.fix.command) : '') },
+        ],
+        filters: [
+            {
+                key: 'question',
+                label: t('col.question'),
+                values: (r) => [r.question],
+                options: questionOrder.map((value) => ({ value, label: t(`questions.${value}`) })),
+            },
+            {
+                key: 'need',
+                label: t('col.questionNeed'),
+                values: (r) => [r.need],
+                options: (['VeryHigh', 'High', 'Normal'] as const).map((value) => ({ value, label: need(value) })),
+            },
+            { key: 'system', label: t('col.systems'), values: (r) => [...r.systems] },
+        ],
+        fix: {
+            column: 'fix',
+            of: (r) => (r.fix ? { fix: r.fix, label: commandLabel(r.fix.command), item: r.item } : undefined),
+        },
+    };
+
     // network devices (D-38): kind, site, operating system and its support, HA group, patch window, what ends on and passes it
     const deviceKind = (v: string): string => t(`enum.DeviceKind.${v}`);
     const haMode = (v: string): string => t(`enum.HaMode.${v}`);
@@ -3020,5 +3107,6 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         patchCalendar,
         retention,
         due,
+        questions,
     };
 }

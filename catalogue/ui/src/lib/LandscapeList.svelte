@@ -23,6 +23,7 @@
     import { untrack } from 'svelte';
     import type { Snapshot } from './landscape';
     import type { ListDefinition } from './lists';
+    import RowFix from './RowFix.svelte';
     import SavedViews from './SavedViews.svelte';
     import TeamCard from './TeamCard.svelte';
     import ImpactLink from './impact/ImpactLink.svelte';
@@ -141,7 +142,10 @@
             {#if text}<span class="pin" role="img" aria-label={t('notes.pinned', { text })} title={text}>📌</span>{/if}
         {:else}
             {@const c = byKey.get(column.key)}
-            {#if c}
+            {@const fix = definition.fix?.column === column.key ? definition.fix.of(row) : undefined}
+            {#if fix}
+                <RowFix fix={fix.fix} label={fix.label} item={fix.item} />
+            {:else if c}
                 {@const tone = c.tone?.(row)}
                 {#if tone}<span class="tone tone-{tone}" aria-hidden="true"></span>{/if}
                 {@const href = c.href?.(row)}

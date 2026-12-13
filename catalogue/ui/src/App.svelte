@@ -24,6 +24,7 @@
     import { reviewDueList } from './lib/reviews';
     import ScopeSystems from './lib/ScopeSystems.svelte';
     import NavIcon from './lib/NavIcon.svelte';
+    import OpenQuestions from './lib/OpenQuestions.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
@@ -227,6 +228,14 @@
 {#snippet people()}{@render list(personList, 'people')}{/snippet}
 {#snippet signIns()}{@render list(signInList, 'signIns')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
+{#snippet questionsList(s: Snapshot)}<LandscapeList
+        definition={lists.questions}
+        snapshot={s}
+        file="open-questions"
+    />{/snippet}
+{#snippet questionsListPage()}{@render list(questionsList)}{/snippet}
+{#snippet questionsOverview(s: Snapshot)}<OpenQuestions snapshot={s} {t} list={lists.questions} />{/snippet}
+{#snippet questionsPage()}{@render ready(questionsOverview)}{/snippet}
 {#snippet dueList(s: Snapshot)}<LandscapeList definition={lists.due} snapshot={s} file="due" />{/snippet}
 {#snippet due()}{@render list(dueList)}{/snippet}
 {#snippet retentionList(s: Snapshot)}<LandscapeList
@@ -452,6 +461,7 @@
         | 'me'
         | 'map'
         | 'due'
+        | 'questions'
         | 'stores'
         | 'exposed'
         | 'openings'
@@ -548,6 +558,8 @@
         '/exposed': exposed,
         '/retention': retention,
         '/due': due,
+        '/questions': questionsPage,
+        '/questions/list': questionsListPage,
         '/openings': openings,
         '/patch-impact': patchImpact,
         '/patch-calendar': patchCalendar,
@@ -646,6 +658,8 @@
         {@render entry('/map', 'map', t('app.map'))}
         <!-- what comes due (D-51), right under the map: the owners' to-do list -->
         {@render entry('/due', 'due', lists.due.title)}
+        <!-- what the landscape doesn't say yet (D-52) -->
+        {@render entry('/questions', 'questions', lists.questions.title)}
     {/snippet}
     {#snippet actions()}
         <SearchBox

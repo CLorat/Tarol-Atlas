@@ -519,6 +519,7 @@ export const thing = (
     firmwareVersion: null,
     team: null,
     system: null,
+    subsystem: null,
     site: null,
     location: null,
     segment: null,

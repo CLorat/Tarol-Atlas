@@ -16,6 +16,9 @@ test('devices: single devices and groups, with tabs for OT, printers and IoT', a
     // a group shows its count
     await expect(row(page, 'Temperature loggers, hall 3')).toContainText('×120');
     await expect(row(page, 'Temperature loggers, hall 3')).toContainText('Hall 3');
+    // its subsystem (D-68): the PLCs control the line, the loggers monitor it
+    await expect(row(page, 'PLCs line 3')).toContainText('Control');
+    await expect(row(page, 'Temperature loggers, hall 3')).toContainText('Monitoring');
     await page.getByRole('tab', { name: 'OT', exact: true }).click();
     expect(await column(page, 1)).toEqual([
         'Cameras line 3',
@@ -65,7 +68,10 @@ test('what stops if the SCADA server fails? The line, and the warehouse that rea
     await page.getByRole('link', { name: 'scada-server', exact: true }).click();
     await page.getByRole('link', { name: 'What is affected?' }).click();
     await expect(page.getByTestId('impact-summary')).toHaveText(/affects 2 systems/);
-    await expect(page.locator('table.affected tbody tr th')).toHaveText(['Production line 3 (SCADA)', 'Warehouse']);
+    await expect(page.locator('table.affected tbody tr th')).toHaveText([
+        'Production line 3 (SCADA) / Control',
+        'Warehouse',
+    ]);
 });
 
 test('the network view draws devices in their segment, a group as one box with its count', async ({ page }) => {
