@@ -25,6 +25,12 @@ public static class DeviceErrors
     /// <summary>The patch window is retired; no device is patched in it.</summary>
     public const string WindowRetired = "Device.WindowRetired";
 
+    /// <summary>The subsystem belongs to another system; assign the device to that system first.</summary>
+    public const string SubsystemOfOtherSystem = "Device.SubsystemOfOtherSystem";
+
+    /// <summary>The subsystem is retired; nothing new belongs to it.</summary>
+    public const string SubsystemNotActive = "Device.SubsystemNotActive";
+
     /// <summary>The device still offers active interfaces; remove them first.</summary>
     public const string InterfacesOffered = "Device.InterfacesOffered";
 }

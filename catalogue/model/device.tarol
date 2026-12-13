@@ -49,6 +49,8 @@ aggregate Device {
   description: Description?
   /// The system it belongs to ("Production line 3 (SCADA)", "Printing"): at most one.
   system: SoftwareSystem?
+  /// The subsystem of its system it belongs to (D-67, D-68): at most one; none is the system's core.
+  subsystem: Subsystem?
   /// Where it is (D-24) and where at the site.
   site: Site?
   location: DeviceLocation?
@@ -92,6 +94,7 @@ aggregate Device {
   }
   event Counted en "Counted" de "Gezählt" { quantity: DeviceQuantity }
   event SystemAssigned en "System assigned" de "System zugeordnet" { system: SoftwareSystem? }
+  event SubsystemAssigned en "Subsystem assigned" de "Teilsystem zugeordnet" { subsystem: Subsystem? }
   event Placed en "Placed" de "Aufgestellt" { site: Site?  location: DeviceLocation? }
   event SegmentAssigned en "Segment assigned" de "Segment zugeordnet" { segment: Segment? }
   event PatchWindowAssigned en "Patch window assigned" de "Patch-Fenster zugeordnet" { patchWindow: MaintenanceWindow? }
@@ -105,6 +108,8 @@ aggregate Device {
   error SiteClosed conflict en "The site is closed; no device is placed there." de "Der Standort ist geschlossen; dort wird kein Gerät mehr aufgestellt."
   error SegmentRetired conflict en "The segment is retired; no device is put in it." de "Das Segment ist abgelöst; dort wird kein Gerät mehr eingeordnet."
   error WindowRetired conflict en "The patch window is retired; no device is patched in it." de "Das Patch-Fenster ist abgelöst; darin wird kein Gerät mehr gepatcht."
+  error SubsystemOfOtherSystem conflict en "The subsystem belongs to another system; assign the device to that system first." de "Das Teilsystem gehört zu einem anderen System; ordnen Sie das Gerät zuerst diesem System zu."
+  error SubsystemNotActive conflict en "The subsystem is retired; nothing new belongs to it." de "Das Teilsystem ist abgelöst; ihm wird nichts Neues zugeordnet."
   error InterfacesOffered conflict en "The device still offers active interfaces; remove them first." de "Das Gerät bietet noch aktive Schnittstellen an; entfernen Sie sie zuerst."
 }
 
@@ -159,19 +164,22 @@ command CountDevices on Device {
   emits Counted from input
 }
 
-/// The system it belongs to from now on, not a retired one.
+/// The system it belongs to from now on, not a retired one. Another system than its own leaves its subsystem, which stays
+/// with its system (D-68): it arrives in the new system's core.
 command AssignDeviceSystem on Device {
   label en "Assign system" de "System zuordnen"
   system: SoftwareSystem
   reads SoftwareSystem at input.system
   guard systemNotRetired: SoftwareSystem.state != Retired raises SystemRetired
+  emits SubsystemAssigned when subsystem != null and system != null and system != input.system { subsystem <- null }
   emits SystemAssigned from input
 }
 
-/// It belongs to no system from now on.
+/// It belongs to no system from now on, and so to no subsystem.
 command ClearDeviceSystem on Device {
   label en "Clear system" de "System entfernen"
   skip when system == null
+  emits SubsystemAssigned when subsystem != null { subsystem <- null }
   emits SystemAssigned { system <- null }
 }
 
@@ -244,9 +252,10 @@ view DeviceDetails of Device {
 }
 
 /// Every device and device group, with its firmware, site, segment, system and patch window and their names.
-list Devices of Device version 1 {
+/// Version 2: its subsystem and the subsystem's name (D-68).
+list Devices of Device version 2 {
   columns name sort default, kind, area, quantity, vendor, vendor.name, model, firmware, firmware.name, firmwareVersion,
-    team, team.name, system, system.name, site, site.name, location, segment, segment.name, patchWindow, patchWindow.name, state,
+    team, team.name, system, system.name, subsystem, subsystem.name, site, site.name, location, segment, segment.name, patchWindow, patchWindow.name, state,
     count Interfaces by device where state == Active as interfaces en "Interfaces" de "Schnittstellen"
-  filter kind, area, vendor, firmware, team, system, site, segment, patchWindow, state
+  filter kind, area, vendor, firmware, team, system, subsystem, site, segment, patchWindow, state
 }

@@ -92,20 +92,22 @@ export function openingsByDevice(rows: readonly OpeningRow[]): Map<string, numbe
 const uplinkKinds = new Set(['Uplink', 'PortChannel']);
 
 /**
- * What loses connectivity if `failed` fails (D-40): the active devices that, without it, reach no active firewall or core
- * switch over the active connections, the active hosts connected to it or to them, their active components and systems.
+ * What loses connectivity if `failed` fails (D-40), one device or several together (a patch window's, D-46): the active
+ * devices that, without them, reach no active firewall or core switch over the active connections, the active hosts
+ * connected to them, their active components and systems.
  */
-export function whenDown(s: Snapshot, failed: string): Outage {
+export function whenDown(s: Snapshot, failed: string | Iterable<string>): Outage {
+    const failing: ReadonlySet<string> = new Set(typeof failed === 'string' ? [failed] : failed);
     const active = new Map(s.networkDevices.filter((d) => d.state === 'Active').map((d) => [d.id, d]));
-    const up = [...active.values()].filter((d) => d.id !== failed);
+    const up = [...active.values()].filter((d) => !failing.has(d.id));
     // the devices reached from a firewall or core switch over the active connections, with `without` gone
-    const reachable = (without: string | null): Set<string> => {
-        const there = [...active.values()].filter((d) => d.id !== without);
+    const reachable = (without: ReadonlySet<string>): Set<string> => {
+        const there = [...active.values()].filter((d) => !without.has(d.id));
         const edges = s.deviceConnections.filter(
             (c) =>
                 c.state === 'Active' &&
-                c.device !== without &&
-                c.peer !== without &&
+                !without.has(c.device) &&
+                !without.has(c.peer) &&
                 active.has(c.device) &&
                 active.has(c.peer),
         );
@@ -123,10 +125,10 @@ export function whenDown(s: Snapshot, failed: string): Outage {
         return out;
     };
     // a device that was cut off already (connected to nothing) is not lost through this one
-    const before = reachable(null);
-    const reached = reachable(failed);
+    const before = reachable(new Set());
+    const reached = reachable(failing);
     const cut = up.filter((d) => before.has(d.id) && !reached.has(d.id));
-    const gone = new Set([failed, ...cut.map((d) => d.id)]);
+    const gone = new Set([...failing, ...cut.map((d) => d.id)]);
     const hosts = s.hosts.filter((h) => h.state === 'Active' && h.connectedTo !== null && gone.has(h.connectedTo));
     const hostIds = new Set(hosts.map((h) => h.id));
     const systemNames = new Map(s.systems.map((x) => [x.id, x.name]));

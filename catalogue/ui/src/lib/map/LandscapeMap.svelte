@@ -99,7 +99,11 @@
         const c = components.get(id);
         const g = groups.get(id);
         const texts = c
-            ? [c.name, t(`enum.ComponentKind.${c.kind}`), x?.name ?? '']
+            ? [
+                  c.name,
+                  c.device ? t(`enum.DeviceType.${c.device.type}`) : t(`enum.ComponentKind.${c.kind ?? ''}`),
+                  x?.name ?? '',
+              ]
             : g
               ? [g.name, x?.name ?? '']
               : [x?.name ?? ''];
