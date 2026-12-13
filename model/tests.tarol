@@ -65,14 +65,14 @@ test AProcessNeedsAnActiveArea {
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
   given RetireBusinessArea on area by ada
-  when DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- [] } by ada
+  when DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- []  regimes <- [] } by ada
   then error AreaNotActive
 }
 
 test AnAreaWithActiveProcessesStays {
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
-  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- [] } by ada
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- []  regimes <- [] } by ada
   when RetireBusinessArea on area by ada
   then error HasActiveProcesses
 }
@@ -80,7 +80,7 @@ test AnAreaWithActiveProcessesStays {
 test AnAreaWithoutActiveProcessesGoes {
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
-  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- [] } by ada -> haul
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- []  regimes <- [] } by ada -> haul
   given RetireProcess on haul by ada
   when RetireBusinessArea on area by ada
   then state Retired
@@ -107,7 +107,7 @@ test AProcessNeedsAnActiveOwner {
   given FormTeam { name <- "Old dispatch"  members <- [] } by ada -> old
   given DisbandTeam on old by ada
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
-  when DefineProcess { area <- area  owner <- old  name <- "Line haul"  sites <- [] } by ada
+  when DefineProcess { area <- area  owner <- old  name <- "Line haul"  sites <- []  regimes <- [] } by ada
   then error ProcessOwnerDisbanded
 }
 
@@ -246,4 +246,42 @@ test ADraftIsApprovedBeforeItIsReviewed {
   given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
   when ReviewPolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
   then error NotInForce
+}
+
+test ARegimeNeedsAnActiveOwner {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given DisbandTeam on compliance by ada
+  when AdoptRegime { owner <- compliance  name <- "ISO/IEC 27001:2022"  kind <- Standard } by ada
+  then error RegimeOwnerDisbanded
+}
+
+test RegimeNamesAreUnique {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AdoptRegime { owner <- compliance  name <- "TAPA FSR 2023"  kind <- Scheme } by ada
+  when AdoptRegime { owner <- compliance  name <- "tapa fsr 2023"  kind <- Scheme } by ada
+  then error RegimeNameTaken
+}
+
+test AClauseNeedsAFollowedRegime {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AdoptRegime { owner <- compliance  name <- "ISO 9001:2015"  kind <- Standard } by ada -> qms
+  given RetireRegime on qms by ada
+  when RecordClause { regime <- qms  code <- "4.3"  title <- "Scope of the quality management system" } by ada
+  then error RegimeNotFollowed
+}
+
+test AClauseOfAFollowedRegime {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given AdoptRegime { owner <- compliance  name <- "ISO/IEC 27001:2022"  kind <- Standard } by ada -> isms
+  when RecordClause { regime <- isms  code <- "4.3"  title <- "Scope of the ISMS"  group <- "K1" } by ada
+  then state InForce
+}
+
+test AProcessFallsUnderRegimes {
+  given FormTeam { name <- "Warehousing"  members <- [] } by ada at 2026-12-13T10:00 -> warehousing
+  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  kind <- Core } by ada -> area
+  given AdoptRegime { owner <- warehousing  name <- "TAPA FSR 2023"  kind <- Scheme } by ada -> tapa
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  sites <- []  regimes <- [] } by ada -> storage
+  when SetProcessRegimes { regimes <- [tapa] } on storage by ada
+  then emits RegimesSet { regimes <- [tapa] }
 }

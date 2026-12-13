@@ -10,6 +10,9 @@ export const access = {
   addScopeInterface: {
     editor: "always"
   },
+  adoptRegime: {
+    editor: "always"
+  },
   approvePolicy: {
     editor: "always"
   },
@@ -33,6 +36,9 @@ export const access = {
     editor: "always"
   },
   changeBusinessAreaOwner: {
+    editor: "always"
+  },
+  changeClause: {
     editor: "always"
   },
   changeInterestedParty: {
@@ -59,6 +65,12 @@ export const access = {
   changeProcessOwner: {
     editor: "always"
   },
+  changeRegime: {
+    editor: "always"
+  },
+  changeRegimeOwner: {
+    editor: "always"
+  },
   changeRequirement: {
     editor: "always"
   },
@@ -81,6 +93,14 @@ export const access = {
     editor: "always"
   },
   changeTeam: {
+    editor: "always"
+  },
+  clauseDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  clauses: {
+    viewer: "always",
     editor: "always"
   },
   closeIssue: {
@@ -178,7 +198,18 @@ export const access = {
   raiseIssue: {
     editor: "always"
   },
+  recordClause: {
+    editor: "always"
+  },
   recordRequirement: {
+    editor: "always"
+  },
+  regimeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  regimes: {
+    viewer: "always",
     editor: "always"
   },
   removeAreaExclusion: {
@@ -197,6 +228,9 @@ export const access = {
     editor: "always"
   },
   renameProcess: {
+    editor: "always"
+  },
+  renameRegime: {
     editor: "always"
   },
   renameSite: {
@@ -228,6 +262,9 @@ export const access = {
   retireProcess: {
     editor: "always"
   },
+  retireRegime: {
+    editor: "always"
+  },
   retireRole: {
     editor: "always"
   },
@@ -243,6 +280,9 @@ export const access = {
   },
   scopes: {
     viewer: "always",
+    editor: "always"
+  },
+  setProcessRegimes: {
     editor: "always"
   },
   setProcessSites: {
@@ -275,6 +315,9 @@ export const access = {
   },
   teams: {
     viewer: "always",
+    editor: "always"
+  },
+  withdrawClause: {
     editor: "always"
   },
   withdrawRequirement: {

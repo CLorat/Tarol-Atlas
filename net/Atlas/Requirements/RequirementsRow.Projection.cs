@@ -2,12 +2,12 @@
 namespace Atlas;
 
 /// <summary>Every requirement with its party, source, whether the management system addresses it, and where it applies.</summary>
-[Projection("requirements", Version = 1)]
-public sealed partial record RequirementsRow(Guid Id, [Sort] string Title, Guid Party, RequirementSource Source, string? Reference, bool Addressed, Guid Owner, Guid[] Areas, Guid[] Sites, RequirementState State)
+[Projection("requirements", Version = 2)]
+public sealed partial record RequirementsRow(Guid Id, [Sort] string Title, Guid Party, RequirementSource Source, string? Reference, bool Addressed, Guid? Regime, Guid Owner, Guid[] Areas, Guid[] Sites, RequirementState State)
 {
-    public static RequirementsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, RequirementSource.Law, null, default, default, [], [], RequirementState.InForce);
-    public RequirementsRow When(Requirement.Recorded e) => this with { Title = e.Title.Value, Party = e.Party.Value, Source = e.Source, Reference = e.Reference.Map(static v => v.Value).ToNullable(), Addressed = e.Addressed, Owner = e.Owner.Value, Areas = [.. e.Areas.Select(static v => v.Value)], Sites = [.. e.Sites.Select(static v => v.Value)], State = RequirementState.InForce };
-    public RequirementsRow When(Requirement.Changed e) => this with { Title = e.Title.Value, Source = e.Source, Reference = e.Reference.Map(static v => v.Value).ToNullable(), Addressed = e.Addressed, Areas = [.. e.Areas.Select(static v => v.Value)], Sites = [.. e.Sites.Select(static v => v.Value)] };
+    public static RequirementsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, RequirementSource.Law, null, default, null, default, [], [], RequirementState.InForce);
+    public RequirementsRow When(Requirement.Recorded e) => this with { Title = e.Title.Value, Party = e.Party.Value, Source = e.Source, Reference = e.Reference.Map(static v => v.Value).ToNullable(), Addressed = e.Addressed, Regime = e.Regime.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Areas = [.. e.Areas.Select(static v => v.Value)], Sites = [.. e.Sites.Select(static v => v.Value)], State = RequirementState.InForce };
+    public RequirementsRow When(Requirement.Changed e) => this with { Title = e.Title.Value, Source = e.Source, Reference = e.Reference.Map(static v => v.Value).ToNullable(), Addressed = e.Addressed, Regime = e.Regime.Map(static v => v.Value).ToNullable(), Areas = [.. e.Areas.Select(static v => v.Value)], Sites = [.. e.Sites.Select(static v => v.Value)] };
     public RequirementsRow When(Requirement.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public RequirementsRow When(Requirement.Withdrawn e) => this with { State = RequirementState.Withdrawn };
 
@@ -21,6 +21,8 @@ public sealed partial record RequirementsRow(Guid Id, [Sort] string Title, Guid 
     public string PartyName { get; init; } = "";
     [From<InterestedPartiesRow>(nameof(Party), nameof(InterestedPartiesRow.Kind))]
     public PartyKind PartyKind { get; init; }
+    [From<RegimesRow>(nameof(Regime), nameof(RegimesRow.Name))]
+    public string RegimeName { get; init; } = "";
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
     public string OwnerName { get; init; } = "";
 }
@@ -29,4 +31,4 @@ public enum RequirementsSort { Title }
 
 /// <summary>Every requirement with its party, source, whether the management system addresses it, and where it applies.</summary>
 [Endpoint("GET /api/requirements")]
-public sealed record Requirements(Guid? Party, PartyKind? PartyKind, RequirementSource? Source, bool? Addressed, Guid? Owner, Guid[]? Areas, Guid[]? Sites, RequirementState? State, RequirementsSort Sort = RequirementsSort.Title) : IQuery<RequirementsRow>;
+public sealed record Requirements(Guid? Party, PartyKind? PartyKind, RequirementSource? Source, bool? Addressed, Guid? Regime, Guid? Owner, Guid[]? Areas, Guid[]? Sites, RequirementState? State, RequirementsSort Sort = RequirementsSort.Title) : IQuery<RequirementsRow>;

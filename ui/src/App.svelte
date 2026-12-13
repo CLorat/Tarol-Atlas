@@ -78,6 +78,8 @@
 {#snippet issuesIcon()}<NavIcon name="IssuesScreen" />{/snippet}
 {#snippet partiesIcon()}<NavIcon name="InterestedPartiesScreen" />{/snippet}
 {#snippet requirementsIcon()}<NavIcon name="RequirementsScreen" />{/snippet}
+{#snippet regimesIcon()}<NavIcon name="RegimesScreen" />{/snippet}
+{#snippet clausesIcon()}<NavIcon name="ClausesScreen" />{/snippet}
 {#snippet organisationIcon()}<NavIcon name="OrganisationScreen" />{/snippet}
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
@@ -107,6 +109,8 @@
         IssuesScreen: issuesIcon,
         InterestedPartiesScreen: partiesIcon,
         RequirementsScreen: requirementsIcon,
+        RegimesScreen: regimesIcon,
+        ClausesScreen: clausesIcon,
         ScopesScreen: scopesIcon,
         PoliciesScreen: policiesIcon,
         RolesScreen: rolesIcon,

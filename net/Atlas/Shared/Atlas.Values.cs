@@ -23,6 +23,10 @@ public enum PartyKind { Customer, Authority, Employees, WorksCouncil, Supplier, 
 [JsonConverter(typeof(JsonStringEnumConverter<RequirementSource>))]
 public enum RequirementSource { Law, Contract, Standard, Other }
 
+/// <summary>What kind of rule set a regime is (D-17).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RegimeKind>))]
+public enum RegimeKind { Standard, Law, Guideline, Scheme }
+
 /// <summary>
 /// What crosses a scope's boundary (ISO/IEC 27001 4.3 c): an interface (information or goods are exchanged) or a dependency
 /// (the scope relies on it).

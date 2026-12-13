@@ -13,6 +13,10 @@
         InterestedPartiesScreen:
             'M12 12a3 3 0 1 0 0-6 3 3 0 1 0 0 6M7 20c0-2.8 2.2-5 5-5s5 2.2 5 5M2.5 9.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17.5 9.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M2 17c0-1.7 1.1-3 2.5-3M22 17c0-1.7-1.1-3-2.5-3',
         RequirementsScreen: 'M8 4h8v3H8zM6 5.5H4V21h16V5.5h-2M8 11h8M8 15h8M8 19h5',
+        // a book (a regime's rules) and a list of codes (its clauses)
+        RegimesScreen:
+            'M4 5c2.5-1.3 5.5-1.3 8 0v15c-2.5-1.3-5.5-1.3-8 0zM12 5c2.5-1.3 5.5-1.3 8 0v15c-2.5-1.3-5.5-1.3-8 0',
+        ClausesScreen: 'M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11',
         ScopesScreen: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8M12 11.5v1',
         statement: 'M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 14h7M9 17h4',
         due: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2',

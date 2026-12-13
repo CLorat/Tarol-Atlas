@@ -71,3 +71,27 @@ test('an issue raised without a review date becomes a to-do', async ({ page }) =
     await page.goto('/');
     await expect(page.getByRole('region', { name: 'To do' })).toContainText('Set a review date for Fuel prices rise');
 });
+
+// D-17: the regimes the management system follows, with their clauses as data, and the processes that fall under them
+test('a regime shows its clauses and the processes that fall under it', async ({ page }) => {
+    await page.goto('/#/regimes');
+    const rows = page.locator('table[role=grid] tbody tr:not([aria-hidden])');
+    await expect(rows).toHaveCount(5);
+    await page.getByRole('link', { name: 'ISO/IEC 27001:2022', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'ISO/IEC 27001:2022', level: 1 })).toBeVisible();
+    const clauses = page.getByRole('region', { name: 'Clauses and controls' });
+    await expect(clauses).toContainText('Scope of the ISMS');
+    await expect(clauses).toContainText('K1');
+    await expect(page.getByRole('region', { name: 'Processes under it' })).toContainText('Storage and cold chain');
+    await expect(page.getByRole('region', { name: 'Asked for by' })).toContainText(
+        'Run a certified information security management system',
+    );
+});
+
+test('a process says which regimes it falls under', async ({ page }) => {
+    await page.goto('/#/processes');
+    await page.getByRole('link', { name: 'Vehicle maintenance', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Vehicle maintenance', level: 1 })).toBeVisible();
+    await expect(page.getByText('ISO 9001:2015')).toBeVisible();
+    await expect(page.getByText('TAPA FSR 2023')).toHaveCount(0);
+});

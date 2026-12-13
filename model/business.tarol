@@ -134,6 +134,7 @@ aggregate BusinessProcess {
   outputs: ProcessOutputs?
   boundary: ProcessBoundary?
   sites: List<Site>
+  regimes: List<Regime> en "Falls under" de "Unterliegt"
 
   searchable title name
 
@@ -141,7 +142,7 @@ aggregate BusinessProcess {
     Active initial en "Active" de "Aktiv",
     Retired en "Retired" de "Aufgegeben"
 
-  event Defined en "Defined" de "Beschrieben" {
+  event Defined version 2 en "Defined" de "Beschrieben" {
     area: BusinessArea
     owner: Team
     name: ProcessName
@@ -150,6 +151,8 @@ aggregate BusinessProcess {
     outputs: ProcessOutputs?
     boundary: ProcessBoundary?
     sites: List<Site>
+    regimes: List<Regime>
+    upcast from 1 { regimes <- [] }
     -> Active
   }
   event Renamed en "Renamed" de "Umbenannt" { name: ProcessName }
@@ -160,6 +163,7 @@ aggregate BusinessProcess {
     boundary: ProcessBoundary?
   }
   event SitesSet en "Sites set" de "Standorte gesetzt" { sites: List<Site> }
+  event RegimesSet en "Regimes set" de "Regelwerke gesetzt" { regimes: List<Regime> }
   event Moved en "Moved" de "Verschoben" { area: BusinessArea }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
@@ -181,6 +185,7 @@ command DefineProcess creates BusinessProcess {
   outputs: ProcessOutputs?
   boundary: ProcessBoundary?
   sites: List<Site>
+  regimes: List<Regime>
   reads BusinessArea at input.area
   reads Team at input.owner
   guard activeArea: BusinessArea.state == BusinessArea.Active raises AreaNotActive
@@ -210,6 +215,13 @@ command SetProcessSites on BusinessProcess {
   label en "Set sites" de "Standorte setzen"
   sites: List<Site>
   emits SitesSet from input
+}
+
+/// The regimes it falls under (D-17): `Storage and cold chain` falls under ISO/IEC 27001, ISO 9001, EU GDP and TAPA FSR.
+command SetProcessRegimes on BusinessProcess {
+  label en "Set regimes" de "Regelwerke setzen"
+  regimes: List<Regime>
+  emits RegimesSet from input
 }
 
 /// Into another active business area.
@@ -242,9 +254,9 @@ view BusinessProcessDetails of BusinessProcess {
   title name
 }
 
-/// Every process with its business area (and the area's kind), owner and sites.
-list BusinessProcesses of BusinessProcess version 1 {
-  columns name sort default, area, area.name, area.kind, owner, owner.name, sites, state
-  filter area, areaKind, owner, sites, state
+/// Every process with its business area (and the area's kind), owner, sites and the regimes it falls under.
+list BusinessProcesses of BusinessProcess version 2 {
+  columns name sort default, area, area.name, area.kind, owner, owner.name, sites, regimes, state
+  filter area, areaKind, owner, sites, regimes, state
   picker
 }

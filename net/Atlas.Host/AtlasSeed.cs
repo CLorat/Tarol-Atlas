@@ -10,7 +10,7 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, people, teams with their lead and members, sites with their owner team, business areas, their processes and
+/// description, people, teams with their lead and members, sites with their owner team, the regimes with their clauses, business areas, their processes and
 /// the issues that touch them, the interested parties and their requirements, the scope, the policies and the roles (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
@@ -90,6 +90,25 @@ public static class AtlasSeed
         Id<Site> SiteOf(string name, string where)
             => sites.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown site {name}");
 
+        // the regimes the management system follows, with their clauses as data (D-17); processes and requirements name them
+        var regimes = new Dictionary<string, Id<Regime>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "regimes"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var id = (Id<Regime>)await Create(new AdoptRegime(TeamOf(x.GetProperty("owner").GetString()!, name), V(RegimeName.Create(name)),
+                Enum.Parse<RegimeKind>(x.GetProperty("kind").GetString()!), Text(x, "reference", v => V(RequirementReference.Create(v))),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+            regimes[name] = id;
+            foreach (var c in Items(x, "clauses"))
+            {
+                var code = c.GetProperty("code").GetString()!;
+                await Create(new RecordClause(id, V(ClauseCode.Create(code)), V(ClauseTitle.Create(c.GetProperty("title").GetString()!)),
+                    Text(c, "group", v => V(ClauseGroup.Create(v))), Text(c, "description", v => V(Description.Create(v)))), $"{name} {code}");
+            }
+        }
+        Id<Regime> RegimeOf(string name, string where)
+            => regimes.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown regime {name}");
+
         // the business domain (D-9): areas, their processes, then the issues that touch them (D-10)
         var areas = new Dictionary<string, Id<BusinessArea>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("business-areas").EnumerateArray())
@@ -108,7 +127,7 @@ public static class AtlasSeed
             await Create(new DefineProcess(AreaOf(x.GetProperty("area").GetString()!, name), TeamOf(x.GetProperty("owner").GetString()!, name),
                 V(ProcessName.Create(name)), Text(x, "description", v => V(Description.Create(v))), Text(x, "inputs", v => V(ProcessInputs.Create(v))),
                 Text(x, "outputs", v => V(ProcessOutputs.Create(v))), Text(x, "boundary", v => V(ProcessBoundary.Create(v))),
-                Strings(x, "sites", v => SiteOf(v, name))), name);
+                Strings(x, "sites", v => SiteOf(v, name)), Strings(x, "regimes", v => RegimeOf(v, name))), name);
         }
 
         foreach (var x in root.GetProperty("issues").EnumerateArray())
@@ -141,7 +160,7 @@ public static class AtlasSeed
                 TeamOf(x.GetProperty("owner").GetString()!, title), V(RequirementTitle.Create(title)),
                 Text(x, "description", v => V(Description.Create(v))), Enum.Parse<RequirementSource>(x.GetProperty("source").GetString()!),
                 Text(x, "reference", v => V(RequirementReference.Create(v))), x.GetProperty("addressed").GetBoolean(),
-                Strings(x, "areas", v => AreaOf(v, title)), Strings(x, "sites", v => SiteOf(v, title))), title);
+                Text(x, "regime", v => RegimeOf(v, title)), Strings(x, "areas", v => AreaOf(v, title)), Strings(x, "sites", v => SiteOf(v, title))), title);
         }
         Id<Requirement> RequirementOf(string title, string where)
             => requirements.TryGetValue(title, out var id) ? id : throw new InvalidOperationException($"{where}: unknown requirement {title}");

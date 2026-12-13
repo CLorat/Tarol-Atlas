@@ -17,15 +17,16 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     public Option<ProcessOutputs> Outputs { get; private set; }
     public Option<ProcessBoundary> Boundary { get; private set; }
     public IReadOnlyList<Id<Site>> Sites { get; private set; } = [];
+    public IReadOnlyList<Id<Regime>> Regimes { get; private set; } = [];
     public BusinessProcessState State { get; private set; }
 
     /// <summary>A new process in an active business area (the sites' ids are not checked: a list of references can't be read).</summary>
-    public static Result<BusinessProcess> DefineProcess(Id<BusinessArea> area, Id<Team> owner, ProcessName name, Option<Description> description, Option<ProcessInputs> inputs, Option<ProcessOutputs> outputs, Option<ProcessBoundary> boundary, IReadOnlyList<Id<Site>> sites, BusinessArea businessArea, Team team, DateTimeOffset now)
+    public static Result<BusinessProcess> DefineProcess(Id<BusinessArea> area, Id<Team> owner, ProcessName name, Option<Description> description, Option<ProcessInputs> inputs, Option<ProcessOutputs> outputs, Option<ProcessBoundary> boundary, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Regime>> regimes, BusinessArea businessArea, Team team, DateTimeOffset now)
     {
         if (businessArea.State != BusinessAreaState.Active) return Error.Conflict(BusinessProcessErrors.AreaNotActive);
         if (team.State != TeamState.Active) return Error.Conflict(BusinessProcessErrors.ProcessOwnerDisbanded);
         var businessProcess = new BusinessProcess(Id<BusinessProcess>.New(now));
-        businessProcess.Raise(new Defined(area, owner, name, description, inputs, outputs, boundary, sites));
+        businessProcess.Raise(new Defined(area, owner, name, description, inputs, outputs, boundary, sites, regimes));
         return businessProcess;
     }
 
@@ -48,6 +49,13 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     {
         if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
         return Raise(new SitesSet(sites));
+    }
+
+    /// <summary>The regimes it falls under (D-17): `Storage and cold chain` falls under ISO/IEC 27001, ISO 9001, EU GDP and TAPA FSR.</summary>
+    public Result SetProcessRegimes(IReadOnlyList<Id<Regime>> regimes)
+    {
+        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        return Raise(new RegimesSet(regimes));
     }
 
     /// <summary>Into another active business area.</summary>

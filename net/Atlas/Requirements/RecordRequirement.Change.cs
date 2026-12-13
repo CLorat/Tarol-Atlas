@@ -6,7 +6,7 @@ namespace Atlas;
 /// references can't be read).
 /// </summary>
 [Endpoint("POST /api/requirements")]
-public sealed partial record RecordRequirement([Read] Id<InterestedParty> Party, [Read] Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : ICreation<Requirement>, IValidatable
+public sealed partial record RecordRequirement([Read] Id<InterestedParty> Party, [Read] Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : ICreation<Requirement>, IValidatable
 {
-    public Result<Requirement> Execute(ChangeContext context) => Requirement.RecordRequirement(Party, Owner, Title, Description, Source, Reference, Addressed, Areas, Sites, context.Read<InterestedParty>(), context.Read<Team>(), context.Now);
+    public Result<Requirement> Execute(ChangeContext context) => Requirement.RecordRequirement(Party, Owner, Title, Description, Source, Reference, Addressed, Regime, Areas, Sites, context.Read<InterestedParty>(), context.Read<Team>(), context.Now);
 }

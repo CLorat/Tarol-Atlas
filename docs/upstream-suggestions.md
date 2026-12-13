@@ -19,6 +19,14 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   `pg_type` during `Prepare` as "exists" and log it below `fail`.
 * **Meanwhile:** nothing to do in Atlas; the retry is the framework's. A `fail` line on a first start is expected until then.
 
+### 16. Sorting codes like 4.1 … 10.2
+
+* **Met in:** step 6′ (D-17, a regime's clauses).
+* **What happens:** a list sorts a text column by its characters, so `10.1` and `10.2` come before `4.1` **[verified]**
+  (`docs/screenshots/regime.png`).
+* **Suggestion:** a natural sort for a column (`sort natural`: digit runs compared as numbers), in the projection's order key.
+* **Meanwhile:** the clauses sort by text; the codes stay as their publishers write them.
+
 ## Tarol-Language
 
 ### 27. Generated code passes the recommended analysis
@@ -48,6 +56,14 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** merge them into one `[Range(Min = 30, Max = 1095)]`, or let `tarol check` refuse the pair and point to
   `range 30..1095`.
 * **Meanwhile:** the model writes `range 30..1095`, the form the skill documents.
+
+### 30. `null` for an optional reference in a model test
+
+* **Met in:** step 6′ (D-17, `regime <- null` in a test of `RecordRequirement`).
+* **What happens:** `tarol check` accepts `regime <- null` for a `Regime?` input, and the generated test passes `null` where
+  the command takes `Option<Id<Regime>>`: CS1503, the tests don't build **[verified]** (`@clorat/tarol` 0.1.0-preview.25).
+* **Suggestion:** generate `Option.None` for `null`, as for an optional input that is left out; or refuse `null` in `check`.
+* **Meanwhile:** the tests leave optional inputs out instead of setting them to `null`.
 
 ## Tarol-Svelte
 

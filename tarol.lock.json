@@ -75,7 +75,7 @@
       "fields": []
     },
     "Atlas/business_process.defined": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "area",
@@ -115,6 +115,11 @@
         {
           "name": "sites",
           "type": "List<Site>",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
           "pii": false
         }
       ]
@@ -164,6 +169,16 @@
         }
       ]
     },
+    "Atlas/business_process.regimes_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/business_process.renamed": {
       "version": 1,
       "fields": [
@@ -187,6 +202,65 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/clause.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "code",
+          "type": "ClauseCode",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "ClauseTitle",
+          "pii": false
+        },
+        {
+          "name": "group",
+          "type": "ClauseGroup?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/clause.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "regime",
+          "type": "Regime",
+          "pii": false
+        },
+        {
+          "name": "code",
+          "type": "ClauseCode",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "ClauseTitle",
+          "pii": false
+        },
+        {
+          "name": "group",
+          "type": "ClauseGroup?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/clause.withdrawn": {
+      "version": 1,
+      "fields": []
     },
     "Atlas/interested_party.added": {
       "version": 1,
@@ -657,8 +731,82 @@
         }
       ]
     },
-    "Atlas/requirement.changed": {
+    "Atlas/regime.adopted": {
       "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "RegimeName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "RegimeKind",
+          "pii": false
+        },
+        {
+          "name": "reference",
+          "type": "RequirementReference?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/regime.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "RegimeKind",
+          "pii": false
+        },
+        {
+          "name": "reference",
+          "type": "RequirementReference?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/regime.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/regime.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "RegimeName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/regime.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/requirement.changed": {
+      "version": 2,
       "fields": [
         {
           "name": "title",
@@ -686,6 +834,11 @@
           "pii": false
         },
         {
+          "name": "regime",
+          "type": "Regime?",
+          "pii": false
+        },
+        {
           "name": "areas",
           "type": "List<BusinessArea>",
           "pii": false
@@ -708,7 +861,7 @@
       ]
     },
     "Atlas/requirement.recorded": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "party",
@@ -743,6 +896,11 @@
         {
           "name": "addressed",
           "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "regime",
+          "type": "Regime?",
           "pii": false
         },
         {
@@ -1144,7 +1302,7 @@
       ]
     },
     "Atlas/BusinessProcesses": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -1164,6 +1322,12 @@
         {
           "name": "sites",
           "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
           "pii": false,
           "column": "uuid[]"
         },
@@ -1197,10 +1361,58 @@
           "derived": "state != Retired"
         },
         {
+          "name": "regimesProcessesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        },
+        {
           "name": "retireBusinessAreaNoActiveProcessesWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state != Retired"
+        }
+      ]
+    },
+    "Atlas/Clauses": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "code",
+          "type": "ClauseCode",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "ClauseTitle",
+          "pii": false
+        },
+        {
+          "name": "regime",
+          "type": "Regime",
+          "pii": false
+        },
+        {
+          "name": "group",
+          "type": "ClauseGroup?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ClauseState",
+          "pii": false
+        },
+        {
+          "name": "regimeName",
+          "type": "RegimeName",
+          "pii": false,
+          "copied": "regime.name from Regimes"
+        },
+        {
+          "name": "regimesClausesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Withdrawn"
         }
       ]
     },
@@ -1436,8 +1648,56 @@
         }
       ]
     },
-    "Atlas/Requirements": {
+    "Atlas/Regimes": {
       "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "RegimeName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "RegimeKind",
+          "pii": false
+        },
+        {
+          "name": "reference",
+          "type": "RequirementReference?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "RegimeState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "clauses",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Clauses by regime where state != Withdrawn"
+        },
+        {
+          "name": "processes",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count BusinessProcesses by regimes where state != Retired"
+        }
+      ]
+    },
+    "Atlas/Requirements": {
+      "version": 2,
       "columns": [
         {
           "name": "title",
@@ -1462,6 +1722,11 @@
         {
           "name": "addressed",
           "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "regime",
+          "type": "Regime?",
           "pii": false
         },
         {
@@ -1497,6 +1762,12 @@
           "type": "PartyKind",
           "pii": false,
           "copied": "party.kind from InterestedParties"
+        },
+        {
+          "name": "regimeName",
+          "type": "RegimeName",
+          "pii": false,
+          "copied": "regime.name from Regimes"
         },
         {
           "name": "ownerName",

@@ -44,13 +44,19 @@ test('the scope statement shows what is in, what is out and why, and what crosse
     await expect(requirements).not.toContainText('Report significant incidents within 24 hours');
 });
 
-test('a scope is set for no standard: the standards are requirements it takes in, named at the top', async ({
+test('a scope is set for no standard: its regimes come from its processes, the standards are requirements it takes in', async ({
     page,
 }) => {
     await openStatement(page, 'Nordwind Logistik');
-    await expect(
-        page.getByText('ISO/IEC 27001:2022, ISO 9001:2015, EU GDP guidelines 2013/C 343/01, ch. 9'),
-    ).toBeVisible();
+    // D-17: every regime an active process in scope falls under, named at the top and listed with those processes
+    const regimes = page.getByRole('region', { name: 'Regimes and the processes under them' });
+    await expect(regimes.getByRole('listitem')).toHaveCount(5);
+    await expect(regimes.getByRole('listitem').filter({ hasText: 'TAPA FSR 2023' })).toContainText(
+        'Inbound goods, Management system, Picking and outbound, Storage and cold chain',
+    );
+    await expect(regimes.getByRole('listitem').filter({ hasText: 'TAPA TSR 2023' })).toContainText(
+        'Line haul, Management system',
+    );
     const requirements = page.getByRole('region', { name: 'Requirements taken in' });
     await expect(requirements.getByRole('heading', { level: 3 })).toHaveText([
         'Standard or guideline',
