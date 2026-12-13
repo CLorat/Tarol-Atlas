@@ -153,6 +153,12 @@ test('the retention page and the retentions list (D-37)', async ({ page }) => {
     await audit(page, 'retentions');
 });
 
+test('the activity feed with its filters', async ({ page }) => {
+    await page.goto('/#/activity');
+    await expect(page.getByRole('list', { name: 'Changes', exact: true }).locator(':scope > li').first()).toBeVisible();
+    await audit(page, 'activity');
+});
+
 test('the roadmap with its timeline', async ({ page }) => {
     await page.goto('/#/roadmap');
     await expect(page.getByRole('region', { name: 'The roadmap by quarter' })).toBeVisible();
@@ -218,4 +224,27 @@ test('the Due inbox (D-51)', async ({ page }) => {
     await page.goto('/#/due');
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'due');
+});
+
+test('open questions: the overview, the list and a fix in the row (D-52)', async ({ page }) => {
+    await page.goto('/#/questions');
+    await expect(page.getByRole('heading', { name: 'Open questions', level: 1 })).toBeVisible();
+    await audit(page, 'open questions');
+    await page.goto('/#/questions/list');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'open questions list');
+    await page.getByRole('button', { name: 'Assign component host: Webshop/payflow' }).click();
+    await expect(page.getByRole('dialog', { name: 'Assign component host' })).toBeVisible();
+    await audit(page, 'fix in the row');
+});
+
+test('importing a spreadsheet, with its preview (D-70)', async ({ page }) => {
+    await page.goto('/#/import');
+    await page.getByLabel('CSV file').setInputFiles({
+        name: 'systems.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from('name,team,environment\nERP,Platform,\nBilling,Nobody,prod\n'),
+    });
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'import');
 });

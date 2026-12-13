@@ -834,6 +834,20 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "AssignDeviceSubsystem",
+        request: "assignDeviceSubsystem",
+        label: "command.AssignDeviceSubsystem",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "ClearDeviceSubsystem",
+        request: "clearDeviceSubsystem",
+        label: "command.ClearDeviceSubsystem",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
         operation: "PlaceDevice",
         request: "placeDevice",
         label: "command.PlaceDevice",
@@ -2587,6 +2601,7 @@ export const reads = {
       patchWindow: "MaintenanceWindow",
       segment: "Segment",
       site: "Site",
+      subsystem: "Subsystem",
       system: "SoftwareSystem",
       team: "Team",
       vendor: "Vendor"
@@ -2627,6 +2642,8 @@ export const reads = {
       "teamName",
       "system",
       "systemName",
+      "subsystem",
+      "subsystemName",
       "site",
       "siteName",
       "location",
@@ -2642,6 +2659,7 @@ export const reads = {
       patchWindow: "MaintenanceWindow",
       segment: "Segment",
       site: "Site",
+      subsystem: "Subsystem",
       system: "SoftwareSystem",
       team: "Team",
       vendor: "Vendor"
@@ -2651,6 +2669,7 @@ export const reads = {
       patchWindowName: "patchWindow",
       segmentName: "segment",
       siteName: "site",
+      subsystemName: "subsystem",
       systemName: "system",
       teamName: "team",
       vendorName: "vendor"
@@ -3457,6 +3476,11 @@ export const reads = {
         request: "components",
         column: "subsystem",
         label: "related.SubsystemDetails.Components"
+      },
+      {
+        request: "devices",
+        column: "subsystem",
+        label: "related.SubsystemDetails.Devices"
       }
     ]
   },

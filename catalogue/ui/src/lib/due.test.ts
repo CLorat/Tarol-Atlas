@@ -72,6 +72,7 @@ const snapshot: Snapshot = {
     backups: [],
     subsystems: [],
     wirelessNetworks: [],
+    devices: [],
 };
 
 describe('due', () => {

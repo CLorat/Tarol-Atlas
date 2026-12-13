@@ -289,6 +289,10 @@ export interface AssignDeviceSite {
   site: IdOfSite;
 }
 
+export interface AssignDeviceSubsystem {
+  subsystem: IdOfSubsystem;
+}
+
 export interface AssignDeviceSystem {
   system: IdOfSoftwareSystem;
 }
@@ -662,6 +666,8 @@ export type ClearDevicePlace = object;
 
 export type ClearDeviceSegment = object;
 
+export type ClearDeviceSubsystem = object;
+
 export type ClearDeviceSystem = object;
 
 export type ClearDeviceWindow = object;
@@ -910,6 +916,7 @@ export interface DeviceDetails {
   team: IdOfTeam | null;
   description: Description | null;
   system: IdOfSoftwareSystem | null;
+  subsystem: IdOfSubsystem | null;
   site: IdOfSite | null;
   location: DeviceLocation | null;
   segment: IdOfSegment | null;
@@ -946,6 +953,7 @@ export interface DevicesRow {
   firmwareVersion: string | null;
   team: string | null;
   system: string | null;
+  subsystem: string | null;
   site: string | null;
   location: string | null;
   segment: string | null;
@@ -956,6 +964,7 @@ export interface DevicesRow {
   firmwareName?: string;
   teamName?: string;
   systemName?: string;
+  subsystemName?: string;
   siteName?: string;
   segmentName?: string;
   patchWindowName?: string;
@@ -2515,6 +2524,12 @@ export type AssignDeviceSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of AssignDeviceSite. */
 export type AssignDeviceSiteInput = { readonly networkDevice: NetworkDeviceId } & AssignDeviceSite;
 
+/** The codes AssignDeviceSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type AssignDeviceSubsystemCode = "Auth.Forbidden" | "Device.DeviceDecommissioned" | "Device.NameTaken" | "Device.NotFound" | "Device.SubsystemNotActive" | "Device.SubsystemOfOtherSystem" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Subsystem.NotFound";
+
+/** The input of AssignDeviceSubsystem. */
+export type AssignDeviceSubsystemInput = { readonly device: DeviceId } & AssignDeviceSubsystem;
+
 /** The codes AssignDeviceSystem answers with, as the backend declares them (x-tarol-errors). */
 export type AssignDeviceSystemCode = "Auth.Forbidden" | "Device.DeviceDecommissioned" | "Device.NameTaken" | "Device.NotFound" | "Device.SystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NotFound" | "Stream.VersionConflict";
 
@@ -2813,6 +2828,12 @@ export type ClearDeviceSegmentCode = "Auth.Forbidden" | "Device.DeviceDecommissi
 /** The input of ClearDeviceSegment. */
 export type ClearDeviceSegmentInput = { readonly device: DeviceId } & ClearDeviceSegment;
 
+/** The codes ClearDeviceSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type ClearDeviceSubsystemCode = "Auth.Forbidden" | "Device.DeviceDecommissioned" | "Device.NameTaken" | "Device.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClearDeviceSubsystem. */
+export type ClearDeviceSubsystemInput = { readonly device: DeviceId } & ClearDeviceSubsystem;
+
 /** The codes ClearDeviceSystem answers with, as the backend declares them (x-tarol-errors). */
 export type ClearDeviceSystemCode = "Auth.Forbidden" | "Device.DeviceDecommissioned" | "Device.NameTaken" | "Device.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -3056,6 +3077,8 @@ export type DevicesQuery = {
   readonly team?: string | undefined;
   /** Equal to the row's system; absent: any */
   readonly system?: string | undefined;
+  /** Equal to the row's subsystem; absent: any */
+  readonly subsystem?: string | undefined;
   /** Equal to the row's site; absent: any */
   readonly site?: string | undefined;
   /** Equal to the row's segment; absent: any */
@@ -5093,6 +5116,21 @@ export const shapes = {
         },
       },
     },
+    assignDeviceSubsystem: {
+      kind: "change",
+      params: {
+        device: {
+          type: "id",
+          id: "Device",
+        },
+      },
+      fields: {
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+        },
+      },
+    },
     assignDeviceSystem: {
       kind: "change",
       params: {
@@ -6131,6 +6169,16 @@ export const shapes = {
       fields: {},
     },
     clearDeviceSegment: {
+      kind: "change",
+      params: {
+        device: {
+          type: "id",
+          id: "Device",
+        },
+      },
+      fields: {},
+    },
+    clearDeviceSubsystem: {
       kind: "change",
       params: {
         device: {
@@ -9358,6 +9406,11 @@ export const shapes = {
           id: "SoftwareSystem",
           nullable: true,
         },
+        subsystem: {
+          type: "id",
+          id: "Subsystem",
+          nullable: true,
+        },
         site: {
           type: "id",
           id: "Site",
@@ -9424,6 +9477,10 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
+        subsystem: {
+          type: "uuid",
+          nullable: true,
+        },
         site: {
           type: "uuid",
           nullable: true,
@@ -9461,6 +9518,10 @@ export const shapes = {
           optional: true,
         },
         systemName: {
+          type: "text",
+          optional: true,
+        },
+        subsystemName: {
           type: "text",
           optional: true,
         },
@@ -9505,6 +9566,10 @@ export const shapes = {
           optional: true,
         },
         system: {
+          type: "uuid",
+          optional: true,
+        },
+        subsystem: {
           type: "uuid",
           optional: true,
         },
@@ -12992,6 +13057,8 @@ export const requests = {
   assignDeviceSegment: ({ device, ...body }: AssignDeviceSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/assign-device-segment`, body }),
   /** POST /api/network-devices/{networkDevice}/assign-device-site */
   assignDeviceSite: ({ networkDevice, ...body }: AssignDeviceSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/assign-device-site`, body }),
+  /** POST /api/devices/{device}/assign-device-subsystem */
+  assignDeviceSubsystem: ({ device, ...body }: AssignDeviceSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/assign-device-subsystem`, body }),
   /** POST /api/devices/{device}/assign-device-system */
   assignDeviceSystem: ({ device, ...body }: AssignDeviceSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/assign-device-system`, body }),
   /** POST /api/devices/{device}/assign-device-window */
@@ -13080,6 +13147,8 @@ export const requests = {
   clearDevicePlace: ({ device, ...body }: ClearDevicePlaceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/clear-device-place`, body }),
   /** POST /api/devices/{device}/clear-device-segment */
   clearDeviceSegment: ({ device, ...body }: ClearDeviceSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/clear-device-segment`, body }),
+  /** POST /api/devices/{device}/clear-device-subsystem */
+  clearDeviceSubsystem: ({ device, ...body }: ClearDeviceSubsystemInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/clear-device-subsystem`, body }),
   /** POST /api/devices/{device}/clear-device-system */
   clearDeviceSystem: ({ device, ...body }: ClearDeviceSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/clear-device-system`, body }),
   /** POST /api/devices/{device}/clear-device-window */
@@ -13558,6 +13627,9 @@ export const rules = {
   },
   assignDeviceSite: {
     "site": [{"rule":"Required","code":"Required"}],
+  },
+  assignDeviceSubsystem: {
+    "subsystem": [{"rule":"Required","code":"Required"}],
   },
   assignDeviceSystem: {
     "system": [{"rule":"Required","code":"Required"}],
@@ -14073,6 +14145,7 @@ export const errors = {
   assignDevicePatchWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NotFound", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.WindowRetired", "Stream.VersionConflict"],
   assignDeviceSegment: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Device.SegmentRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Stream.VersionConflict"],
   assignDeviceSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.SiteClosed", "Site.NotFound", "Stream.VersionConflict"],
+  assignDeviceSubsystem: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Device.SubsystemNotActive", "Device.SubsystemOfOtherSystem", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Subsystem.NotFound"],
   assignDeviceSystem: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Device.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   assignDeviceWindow: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Device.WindowRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NotFound", "Stream.VersionConflict"],
   assignHostPatchWindow: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Host.WindowRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NotFound", "Stream.VersionConflict"],
@@ -14117,6 +14190,7 @@ export const errors = {
   clearDataRetention: ["Auth.Forbidden", "DataRetention.NotFound", "DataRetentionState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearDevicePlace: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearDeviceSegment: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  clearDeviceSubsystem: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearDeviceSystem: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearDeviceWindow: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.NameTaken", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearHostPatchWindow: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -14361,6 +14435,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/network-devices/{networkDevice}/assign-device-site */
       assignDeviceSite: (input: AssignDeviceSiteInput, options?: ChangeOptions): Promise<Result<undefined, AssignDeviceSiteCode>> =>
         client.change(requests.assignDeviceSite(input), options) as Promise<Result<undefined, AssignDeviceSiteCode>>,
+      /** POST /api/devices/{device}/assign-device-subsystem */
+      assignDeviceSubsystem: (input: AssignDeviceSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, AssignDeviceSubsystemCode>> =>
+        client.change(requests.assignDeviceSubsystem(input), options) as Promise<Result<undefined, AssignDeviceSubsystemCode>>,
       /** POST /api/devices/{device}/assign-device-system */
       assignDeviceSystem: (input: AssignDeviceSystemInput, options?: ChangeOptions): Promise<Result<undefined, AssignDeviceSystemCode>> =>
         client.change(requests.assignDeviceSystem(input), options) as Promise<Result<undefined, AssignDeviceSystemCode>>,
@@ -14481,6 +14558,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/clear-device-segment */
       clearDeviceSegment: (input: ClearDeviceSegmentInput, options?: ChangeOptions): Promise<Result<undefined, ClearDeviceSegmentCode>> =>
         client.change(requests.clearDeviceSegment(input), options) as Promise<Result<undefined, ClearDeviceSegmentCode>>,
+      /** POST /api/devices/{device}/clear-device-subsystem */
+      clearDeviceSubsystem: (input: ClearDeviceSubsystemInput, options?: ChangeOptions): Promise<Result<undefined, ClearDeviceSubsystemCode>> =>
+        client.change(requests.clearDeviceSubsystem(input), options) as Promise<Result<undefined, ClearDeviceSubsystemCode>>,
       /** POST /api/devices/{device}/clear-device-system */
       clearDeviceSystem: (input: ClearDeviceSystemInput, options?: ChangeOptions): Promise<Result<undefined, ClearDeviceSystemCode>> =>
         client.change(requests.clearDeviceSystem(input), options) as Promise<Result<undefined, ClearDeviceSystemCode>>,

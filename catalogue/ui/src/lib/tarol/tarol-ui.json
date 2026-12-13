@@ -832,6 +832,20 @@
           "kind": "change"
         },
         {
+          "operation": "AssignDeviceSubsystem",
+          "request": "assignDeviceSubsystem",
+          "label": "command.AssignDeviceSubsystem",
+          "aggregate": "Device",
+          "kind": "change"
+        },
+        {
+          "operation": "ClearDeviceSubsystem",
+          "request": "clearDeviceSubsystem",
+          "label": "command.ClearDeviceSubsystem",
+          "aggregate": "Device",
+          "kind": "change"
+        },
+        {
           "operation": "PlaceDevice",
           "request": "placeDevice",
           "label": "command.PlaceDevice",
@@ -2566,6 +2580,7 @@
         "patchWindow": "MaintenanceWindow",
         "segment": "Segment",
         "site": "Site",
+        "subsystem": "Subsystem",
         "system": "SoftwareSystem",
         "team": "Team",
         "vendor": "Vendor"
@@ -2606,6 +2621,8 @@
         "teamName",
         "system",
         "systemName",
+        "subsystem",
+        "subsystemName",
         "site",
         "siteName",
         "location",
@@ -2621,6 +2638,7 @@
         "patchWindow": "MaintenanceWindow",
         "segment": "Segment",
         "site": "Site",
+        "subsystem": "Subsystem",
         "system": "SoftwareSystem",
         "team": "Team",
         "vendor": "Vendor"
@@ -2630,6 +2648,7 @@
         "patchWindowName": "patchWindow",
         "segmentName": "segment",
         "siteName": "site",
+        "subsystemName": "subsystem",
         "systemName": "system",
         "teamName": "team",
         "vendorName": "vendor"
@@ -3436,6 +3455,11 @@
           "request": "components",
           "column": "subsystem",
           "label": "related.SubsystemDetails.Components"
+        },
+        {
+          "request": "devices",
+          "column": "subsystem",
+          "label": "related.SubsystemDetails.Devices"
         }
       ]
     },
@@ -4209,6 +4233,9 @@
     "assignDeviceSite": {
       "editor": "always"
     },
+    "assignDeviceSubsystem": {
+      "editor": "always"
+    },
     "assignDeviceSystem": {
       "editor": "always"
     },
@@ -4343,6 +4370,9 @@
       "editor": "always"
     },
     "clearDeviceSegment": {
+      "editor": "always"
+    },
+    "clearDeviceSubsystem": {
       "editor": "always"
     },
     "clearDeviceSystem": {

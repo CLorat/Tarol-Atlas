@@ -1015,6 +1015,16 @@
         }
       ]
     },
+    "Landscape/device.subsystem_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "subsystem",
+          "type": "Subsystem?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/device.system_assigned": {
       "version": 1,
       "fields": [
@@ -3756,7 +3766,7 @@
       ]
     },
     "Landscape/Devices": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -3810,6 +3820,11 @@
           "pii": false
         },
         {
+          "name": "subsystem",
+          "type": "Subsystem?",
+          "pii": false
+        },
+        {
           "name": "site",
           "type": "Site?",
           "pii": false
@@ -3857,6 +3872,12 @@
           "type": "SystemName",
           "pii": false,
           "copied": "system.name from Systems"
+        },
+        {
+          "name": "subsystemName",
+          "type": "SubsystemName",
+          "pii": false,
+          "copied": "subsystem.name from Subsystems"
         },
         {
           "name": "siteName",

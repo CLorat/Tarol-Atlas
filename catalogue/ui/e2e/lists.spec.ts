@@ -37,7 +37,7 @@ test("the model's tabs: a list with fixed filter values", async ({ page }) => {
     // the active links are the firewall rules (D-18): every link of the seed is active, the devices' too (D-63)
     await page.goto('/#/components/links');
     await page.getByRole('tab', { name: 'Firewall rules' }).click();
-    await expect(rows(page)).toHaveCount(51);
+    await expect(rows(page)).toHaveCount(52);
     await expect(chip(page, 'State')).toHaveCount(0);
 });
 
@@ -92,7 +92,7 @@ test('CSV holds exactly the rows shown', async ({ page }) => {
 
 test('links: the interface a link reaches its target at, and how it authenticates', async ({ page }) => {
     await page.goto('/#/components/links');
-    await expect(rows(page)).toHaveCount(51);
+    await expect(rows(page)).toHaveCount(52);
     await choose(page, 'Authentication', 'None (anonymous)');
     await expect(rows(page)).toHaveCount(1);
     // the names of both ends are the server list's copied columns
