@@ -1,11 +1,11 @@
 name: CI
 
-# Build, lint and test the .NET solution and the web apps on every push and pull request; on a push to main, publish the two
+# Build, lint and test the .NET solution and the web apps on every push and pull request; on a push to legacy/v1, publish the two
 # images that passed to GHCR and deploy them to the test site (docs/adr/004-test-deployment.md, deploy/README.md).
 # Actions are pinned to full SHAs (as in Tarol-Net and Tarol-Svelte).
 on:
   push:
-    branches: [main, 'feature/**', 'claude/**']
+    branches: [legacy/v1, 'feature/**', 'claude/**']
   pull_request:
   workflow_dispatch:
 
@@ -14,8 +14,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  # main is never cancelled: a cancelled run could stop between publishing and deploying
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # legacy/v1 is never cancelled: a cancelled run could stop between publishing and deploying
+  cancel-in-progress: ${{ github.ref != 'refs/heads/legacy/v1' }}
 
 env:
   DOTNET_NOLOGO: '1'
@@ -243,10 +243,10 @@ jobs:
           curl -fs localhost:8080/health/ready
           curl -fs localhost:8080/ | grep -q '<div id="app"'
       - name: Keep the tested image for publishing
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/legacy/v1'
         run: docker save tarol-atlas:ci | gzip -1 > atlas-image.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/legacy/v1'
         with:
           name: image-atlas
           path: atlas-image.tar.gz
@@ -287,10 +287,10 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' localhost:8081/api/me)
           [[ "$code" != 200 ]] || { echo "::error::Production answered /api/me with 200"; exit 1; }
       - name: Keep the tested image for publishing
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/legacy/v1'
         run: docker save tarol-atlas-catalogue:ci | gzip -1 > catalogue-image.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/legacy/v1'
         with:
           name: image-catalogue
           path: catalogue-image.tar.gz
@@ -298,8 +298,8 @@ jobs:
 
   publish:
     name: publish images
-    # only after every check passed, only for main: the images that were tested, tagged with the commit
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # only after every check passed, only for legacy/v1: the images that were tested, tagged with the commit
+    if: github.event_name == 'push' && github.ref == 'refs/heads/legacy/v1'
     needs: [ui, catalogue, catalogue-e2e, dotnet, e2e, container, catalogue-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15

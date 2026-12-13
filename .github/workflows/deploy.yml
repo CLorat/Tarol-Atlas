@@ -1,7 +1,7 @@
 name: Deploy
 
 # Deploys an image tag of both apps to the test site: the catalogue at the domain, Atlas as legacy at legacy.<domain> (docs/adr/004-test-deployment.md, deploy/README.md).
-# Called by CI after a push to main published the images; run it by hand with an earlier tag to roll back.
+# Called by CI after a push to legacy/v1 published the images; run it by hand with an earlier tag to roll back.
 on:
   workflow_call:
     inputs:

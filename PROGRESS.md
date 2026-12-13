@@ -1,5 +1,8 @@
 # Progress
 
+> **Legacy (2026-12-13).** This branch, `legacy/v1`, is the first Atlas product cycle, frozen when the owner started a new
+> cycle on a fresh `main` (organisation-driven, ADR-007). The test site keeps deploying from this branch. New work goes to `main`.
+
 How the work on Tarol Atlas stands. Updated at the end of every phase; if a session is interrupted, continue from here.
 
 | Phase | Deliverable | Status |
