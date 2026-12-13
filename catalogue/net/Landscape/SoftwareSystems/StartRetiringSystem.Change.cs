@@ -4,9 +4,10 @@ namespace Landscape;
 /// <summary>
 /// Sunset (owner, 2026-12-10): the system keeps running and keeps everything, but nothing new should depend on it; it is
 /// retired once its components are decommissioned.
+/// Its sunset started on the day given (D-55); the app then offers a retirement date and names the systems that still depend on it.
 /// </summary>
 [Endpoint("POST /api/software-systems/{softwareSystem}/start-retiring-system")]
-public sealed partial record StartRetiringSystem(Id<SoftwareSystem> SoftwareSystem) : IChange<SoftwareSystem>, IValidatable
+public sealed partial record StartRetiringSystem(Id<SoftwareSystem> SoftwareSystem, DateOnly StartedOn) : IChange<SoftwareSystem>, IValidatable
 {
-    public Result Execute(SoftwareSystem softwareSystem, ChangeContext context) => softwareSystem.StartRetiringSystem();
+    public Result Execute(SoftwareSystem softwareSystem, ChangeContext context) => softwareSystem.StartRetiringSystem(StartedOn, context.Now);
 }

@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: people and teams, vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives and sign-ins, components with their interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives, sign-ins and subsystems, components with their subsystems, interfaces, hosts and frameworks, certificates and where they
 /// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, devices with their interfaces (D-62, D-63), then the links, each at an interface of its target (a component's or a device's). Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -211,6 +211,15 @@ public static class LandscapeSeed
             }
             if (x.TryGetProperty("separates", out _)) await Change(new SetFirewallSegments(id, Strings(x, "separates", v => SegmentNamed(v, name))), name);
         }
+        foreach (var x in root.GetProperty("device-connections").EnumerateArray())
+        {
+            var device = x.GetProperty("device").GetString()!;
+            var peer = x.GetProperty("peer").GetString()!;
+            var what = $"{device} – {peer}";
+            await Create(new ConnectDevices(DeviceOf(device, what), DeviceOf(peer, what), Enum.Parse<DeviceLinkKind>(x.GetProperty("kind").GetString()!),
+                x.TryGetProperty("speed", out var speed) ? V(Bandwidth.Create(speed.GetInt32())) : Option.None, x.GetProperty("redundant").GetBoolean(),
+                Text(x, "ports", v => V(PortNote.Create(v))), Text(x, "description", v => V(Description.Create(v)))), what);
+        }
         foreach (var x in root.GetProperty("site-connections").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
@@ -228,7 +237,9 @@ public static class LandscapeSeed
                 Kind: Enum.Parse<HostKind>(h.GetProperty("kind").GetString()!), OsVersion: os.Map(o => o.Major),
                 Team: Text(h, "team", t => TeamOf(t, name)), Description: Text(h, "description", x => V(Description.Create(x)))), name);
             hosts[name] = id;
+            if (Day(h, "decommission-on") is { } hostEnds) await Change(new PlanHostDecommission(id, hostEnds), name);
             if (h.TryGetProperty("site", out var site)) await Change(new AssignHostSite(id, SiteOf(site.GetString()!, name)), name);
+            if (h.TryGetProperty("switch", out var connected)) await Change(new ConnectHostToSwitch(id, DeviceOf(connected.GetString()!, name)), name);
             if (h.TryGetProperty("segment", out var segment))
             {
                 if (!segments.TryGetValue(segment.GetString()!, out var inSegment)) throw new InvalidOperationException($"{name}: unknown segment {segment.GetString()}");
@@ -255,14 +266,17 @@ public static class LandscapeSeed
         // "System/component:interface"
         var interfaces = new Dictionary<string, Id<Interface>>(StringComparer.Ordinal);
         var needs = new List<(Id<Component> Source, JsonElement Need, string Where)>();
-        var lifecycles = new List<(Id<SoftwareSystem> System, string? State, string Name)>();
+        var lifecycles = new List<(Id<SoftwareSystem> System, string? State, string Name, JsonElement Item)>();
         var systems = new Dictionary<string, Id<SoftwareSystem>>(StringComparer.Ordinal);
         foreach (var s in root.GetProperty("systems").EnumerateArray())
         {
             var name = s.GetProperty("name").GetString()!;
             var system = (Id<SoftwareSystem>)await Create(new PlanSystem(Text(s, "team", t => TeamOf(t, name)), V(SystemName.Create(name)), 
                 Text(s, "description", v => V(Description.Create(v))), Need(s, "c"), Need(s, "i"), Need(s, "a"), EnvironmentOf(s, name)), name);
-            lifecycles.Add((system, s.GetProperty("state").GetString(), name));
+            lifecycles.Add((system, s.GetProperty("state").GetString(), name, s));
+            // its planned dates (D-54), before its lifecycle steps: a retired system is frozen
+            if (s.TryGetProperty("plan", out var plan))
+                await Change(new PlanSystemDates(system, Day(plan, "go-live"), Day(plan, "sunset"), Day(plan, "retire")), name);
             systems[name] = system;
             if (s.TryGetProperty("vendor", out _) || s.TryGetProperty("support-by", out _))
             {
@@ -307,6 +321,17 @@ public static class LandscapeSeed
                         Text(x, "description", v => V(Description.Create(v)))), $"{name}: sign-in");
                 }
             }
+            // its bounded parts (D-66); a component without one is part of the system's core (D-67)
+            var subsystems = new Dictionary<string, Id<Subsystem>>(StringComparer.Ordinal);
+            if (s.TryGetProperty("subsystems", out var parts))
+            {
+                foreach (var x in parts.EnumerateArray())
+                {
+                    var sname = x.GetProperty("name").GetString()!;
+                    subsystems[sname] = (Id<Subsystem>)await Create(new AddSubsystem(system, Text(x, "team", t => TeamOf(t, $"{name}/{sname}")),
+                        V(SubsystemName.Create(sname)), Text(x, "description", v => V(Description.Create(v)))), $"{name}/{sname}");
+                }
+            }
             foreach (var c in s.GetProperty("components").EnumerateArray())
             {
                 var cname = c.GetProperty("name").GetString()!;
@@ -314,6 +339,12 @@ public static class LandscapeSeed
                 var component = (Id<Component>)await Create(new AddComponent(system, V(ComponentName.Create(cname)),
                     Enum.Parse<ComponentKind>(c.GetProperty("kind").GetString()!), Text(c, "description", v => V(Description.Create(v)))), where);
                 components[where] = component;
+                if (Day(c, "decommission-on") is { } componentEnds) await Change(new PlanComponentDecommission(component, componentEnds), where);
+                if (c.TryGetProperty("subsystem", out var part))
+                {
+                    if (!subsystems.TryGetValue(part.GetString()!, out var subsystem)) throw new InvalidOperationException($"{where}: unknown subsystem {part.GetString()}");
+                    await Change(new AssignComponentSubsystem(component, subsystem), where);
+                }
                 if (c.TryGetProperty("interfaces", out var offered))
                 {
                     foreach (var i in offered.EnumerateArray())
@@ -396,11 +427,13 @@ public static class LandscapeSeed
         }
 
         // the lifecycle last: a retired system gets no new components (D-12), so its components are added while it is planned
-        foreach (var (system, state, name) in lifecycles)
+        foreach (var (system, state, name, item) in lifecycles)
         {
-            // a live system is retired through sunset (D-20)
-            if (state is "Live" or "Retiring" or "Retired") await Change(new PutSystemLive(system), name);
-            if (state is "Retiring" or "Retired") await Change(new StartRetiringSystem(system), name);
+            // a live system is retired through sunset (D-20); each step on the day the file gives (D-55)
+            if (state is "Live" or "Retiring" or "Retired")
+                await Change(new PutSystemLive(system, Day(item, "live-since") ?? throw new InvalidOperationException($"{name}: no live-since")), name);
+            if (state is "Retiring" or "Retired")
+                await Change(new StartRetiringSystem(system, Day(item, "sunset-since") ?? throw new InvalidOperationException($"{name}: no sunset-since")), name);
             if (state is "Retired")
             {
                 // a system is retired once none of its components is active (D-21)
@@ -425,6 +458,22 @@ public static class LandscapeSeed
                 Team: Text(x, "team", t => TeamOf(t, name)), Description: Text(x, "description", v => V(Description.Create(v)))), name);
             if (x.TryGetProperty("gateway-device", out _))
                 await Change(new SetClientNetworkGatewayDevice(clientNetwork, Text(x, "gateway-device", v => DeviceOf(v, name))), name);
+        }
+
+        // wireless networks (D-41) behave like client networks: after the segments and systems they reach
+        foreach (var x in root.GetProperty("wireless-networks").EnumerateArray())
+        {
+            var name = x.GetProperty("ssid").GetString()!;
+            Id<Segment> SegmentOf(string n) => segments.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown segment {n}");
+            Id<SoftwareSystem> SystemOf(string n) => systems.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown system {n}");
+            var wireless = (Id<WirelessNetwork>)await Create(new AddWirelessNetwork(Segment: SegmentOf(x.GetProperty("segment").GetString()!),
+                IdentityProvider: Text(x, "identity-provider", v => IdentityProviderOf(v, name)), Ssid: V(Ssid.Create(name)),
+                Purpose: Enum.Parse<WirelessPurpose>(x.GetProperty("purpose").GetString()!), Security: Enum.Parse<WirelessSecurity>(x.GetProperty("security").GetString()!),
+                Trust: Enum.Parse<TrustLevel>(x.GetProperty("trust").GetString()!), Sites: Strings(x, "sites", v => SiteOf(v, name)),
+                ReachesSegments: Strings(x, "reaches-segments", SegmentOf), ReachesSystems: Strings(x, "reaches-systems", SystemOf),
+                Team: Text(x, "team", t => TeamOf(t, name)), Description: Text(x, "description", v => V(Description.Create(v)))), name);
+            if (x.TryGetProperty("controller", out _) || x.TryGetProperty("cloud-controller", out _))
+                await Change(new SetWirelessController(wireless, Text(x, "controller", v => DeviceOf(v, name)), Text(x, "cloud-controller", v => VendorOf(v, name))), name);
         }
 
         // a host is decommissioned once no active component runs on it (D-23): after its components' systems are retired

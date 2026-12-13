@@ -8,7 +8,8 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
 | **SoftwareSystem** (shown as "System") | name (unique), owner team? (D-43), description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
-| **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
+| **Subsystem** (D-66) | system (fixed), name (unique in the system, released when retired; never "(…)"), owner team? (D-43), description? | Active → Retired (frozen), once no active component belongs to it | Add, Rename, Change, Retire; a component's AssignComponentSubsystem, ClearComponentSubsystem |
+| **Component** | system, subsystem? (D-67), name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18; offered by a device, D-63) | offered by (a component or a device: `component?`, `device?` and the end's id `offeredBy`), name (unique in what offers it), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, AddDeviceInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
 | **Link** (ends at devices, D-63) | source, target (each a component or a device: the end's id and `sourceComponent?`/`sourceDevice?`, `targetComponent?`/`targetDevice?`), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
@@ -26,6 +27,8 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **MaintenanceWindow** (D-32, shown as "Patch window") | name (unique, released when retired), frequency (weekly, monthly, quarterly), weekday, week of the month?, days after?, start, hours, time zone, owner team? (D-43), description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostPatchWindow, ClearHostPatchWindow |
 | **NetworkDevice** (D-38) | name (unique, released when decommissioned), kind (firewall, core switch, access switch), vendor?, product?, operating system? (a framework and its major, D-4), owner team? (D-43), description?, site?, management segment?, patch window?, supported by? (a vendor), HA group? and role?, separated segments (a firewall's) | Active → Decommissioned (frozen) | Register, Rename, Change, AssignSite, AssignManagementSegment, AssignPatchWindow, SetSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, Decommission |
 | **HaGroup** (D-39) | name (unique, released when dissolved), mode (active/passive, active/active, cluster, stack), owner team? (D-43), description? | Active → Dissolved (frozen), once no active device is a member | Form, Rename, Change, Dissolve |
+| **DeviceConnection** (D-40) | device, peer (two different network devices), kind (uplink, port channel, stack link, HA sync link, inter-site trunk), speed? (Mbit/s), redundant, ports?, description? | Active → Removed (frozen) | Connect, Change, Remove; a host's ConnectHostToSwitch, DisconnectHostFromSwitch |
+| **WirelessNetwork** (D-41) | SSID (unique ignoring case, released when retired), purpose (corporate, guest, IoT, production/OT), security (WPA3/WPA2-Enterprise, WPA3/WPA2-Personal, open with a captive portal), identity provider? (required for enterprise), segment, trust, sites, controller? (a network device) or cloud controller? (a vendor), the segments and systems it may reach, owner team? (D-43), description? | Active → Retired (frozen) | Add, Rename, Change, Move, SetSites, SetReach, SetController, Retire |
 | **Device** (D-62) | name (unique, released when decommissioned), kind (PLC, HMI, sensor or data logger, drive, camera, badge reader, printer, IoT, other; fixed), area (OT, IoT, printers: derived from the kind), vendor?, model?, firmware? (a framework and its major, D-4), quantity (1: a single device; more: a group), owner team? (D-43), description?, system?, site? and floor or room?, segment?, patch window? | Active → Decommissioned (frozen), once it offers no active interface | Register, Rename, Change, CountDevices, AssignSystem, ClearSystem, Place, ClearPlace, AssignSegment, ClearSegment, AssignWindow, ClearWindow, Decommission; AddDeviceInterface |
 | **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner team? (D-43) | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
 | **DataRetention** (D-37) | system, data category (its key), kind (fixed months or until the purpose ends), months?, basis?, note?, deletion (automatic, manual, not deleted) | New → Recorded ⇄ Cleared | SetDataRetention, ChangeDataRetention, ClearDataRetention |
@@ -531,6 +534,38 @@ retentions (ten years of books in the ERP and the archive, sick notes for a year
 Webshop, the Webshop's customer accounts until they are closed); the Warehouse, the Integration Platform and CRM Test hold
 personal data without one.
 
+**D-50 Due dates and gaps are to-do lists a person opens, not warnings the app raises** (owner, 2026-12-13, ADR-006 P-3:
+"due dates and gaps, as to-do lists without severity"; "implement your recommendations"). D-22 stands: the catalogue has no
+findings. A to-do list is a page someone opens and reads top to bottom: what comes due and when, what is incomplete. So
+* no severity, no colour that means "bad", no badge or count in the menu or header, no code per kind of line, nothing that
+  turns red by itself; an item's date or a protection need may order a list, and a passed date reads "12 days ago";
+* every line says what to do ("Renew", "Rotate", "Plan migration") and links to where it is done;
+* the lists are computed where they are shown, from what the landscape says, like every other page; nothing is stored,
+  acknowledged or dismissed. A line goes away when the landscape changes (renewed, rotated, migrated, filled in).
+
+**D-51 The Due inbox** (ADR-006 E-4, theme 2). One page (`#/due`, in the menu right under the map), sorted by date, what has
+passed first. A line: when (the date, a patch window's wall-clock time, and "in 12 days" or "3 days ago"), what, what to do,
+its owner team (D-43), and what it concerns, linked to the item's page. It covers what is in use:
+* an active certificate's expiry: "Renew" (its team; the components it is installed on);
+* an active account's next rotation, rotated on plus its rotation days: "Rotate" (its team; its system);
+* a framework or operating system major's end of support, where active components or active hosts use it: "Plan migration"
+  (the teams of their systems and of the hosts; the components and hosts);
+* an active vendor's last day to give notice, the contract's end minus the notice period (`noticeBy`, as the Vendors list):
+  "Renew or give notice" (its team; what it makes or supports);
+* an active patch window's next coming (D-32): "Prepare patching" (its team; its hosts).
+Not covered, because the model has no date for them: a retention's review (D-37 records a period, not a review date), and
+restore tests (backups aren't modelled yet; they join the inbox when they are). Filters: "Within" the next 30, 90 or 365
+days or later (what has passed is in every horizon), kind, and "Owner team" (D-43, as on every list); the filters are in the
+URL like every list. "Mine" needs the signed-in person: teams name their people (D-42), but who is signed in is mapped to a
+person by My landscape (E-10), so until then the owner-team filter is the way to one's own lines. The computation is
+`dueItems(snapshot, today)` in `ui/src/lib/due.ts`; each line carries its teams' ids, and `dueFor(items, teamIds)` gives My
+landscape its "Due for me".
+Tests: `due.test.ts` (the order, the owners and concerns, what is left out, the horizons, "due for me"; the active filter,
+the horizon rule and the teams' names each failed it once), `e2e/due.spec.ts` (the horizon filter failed it once when broken) and an axe check
+**[verified]**. The e2e assertions hold on any date: .NET 6 has passed, the weekly window always comes within a week. The system's page now loads in a chunk of its own, like the
+map, and the framework packages build into a chunk of their own (Vite's code-splitting groups), so the app's chunk stays
+well below Vite's 500 kB warning.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
@@ -667,8 +702,9 @@ D-32's "What goes down"). The model has nothing new: the page reads the snapshot
   operating system, what runs on the hosts with it (patching restarts them); a system its components; a component itself.
   A network device (D-38): a firewall cuts the active links between two segments it separates, unless another active member
   of its HA group (D-39) stays up; the devices of all starts are taken together, so an HA pair is down only when both are
-  (a patch window takes its firewalls too, so "both members in one window" shows here). A switch cuts nothing yet: what is
-  plugged into it isn't recorded. A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items
+  (a patch window takes its firewalls too, so "both members in one window" shows here). Since D-40 a network device also
+  takes down what runs on the hosts that lose connectivity with it (`whenDown`: on it, or behind a switch cut off with it);
+  a patch window doesn't walk its switches yet. A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items
   the model gains later plug in with what they take down, cut or switch off.
 * **Where.** "What is affected?" beside every generated detail of those items (ScreenApp's `asides`; a link per major on
   a framework's page), at the top of a system's page, and over a list's rows shown (`?list=hosts&…&show=impact`, by
@@ -717,6 +753,55 @@ Tests: `NetworkDeviceNameIsUniqueUntilDecommissioned`, `NetworkDeviceOsVersionNe
 **[verified]**. The seed has a FortiGate pair at each site (fw-fra, fw-ham, fw-muc; Munich's FortiOS 7.0 is out of
 support; Hamburg's members share the window "Firewall A"), the VPN Hamburg – Frankfurt ending on fw-ham-1 and fw-fra-1,
 and the client networks arriving at fw-fra-1.
+
+**D-40 Devices are connected; a host names its switch; what loses connectivity is walked, not recorded** (owner,
+2026-12-13, ADR-006 E-31, P-12, step 2: "Same switches, I guess core switches and 'normal', and how they are connected?").
+* **A device connection** is a cable or bundle between two network devices: an uplink, a LAG or port channel, a stack link,
+  an HA pair's sync link or a trunk between sites, with its speed, whether it is redundant (two cables of its own) and its
+  ports. It joins `device` (the one that uplinks: the access switch, the firewall) and `peer`; its ends don't change. They
+  must differ (`DeviceConnection.SameDevice`), and the first must be active (`DeviceConnection.DeviceDecommissioned`); the
+  peer's state is not checked (Tarol-Language 4). A removed connection is history and frozen.
+* **A host is connected to one switch** (`ConnectHostToSwitch`: an active device that is no firewall, `Host.NotASwitch`;
+  `DisconnectHostFromSwitch`). The Hosts list (version 6, after the team in version 5, D-43) carries it. Core switches in a stack or virtual chassis are an HA
+  group of mode Stack (D-39).
+* **What loses connectivity if a device fails** (`ui/src/lib/devices.ts`, `whenDown`): without the device, the active
+  devices that reach no active firewall or core switch over the active connections (the map's `neighbourhood` walk, from
+  each such root), the active hosts connected to the device or to them, their active components and systems. The Network
+  devices list shows it per device ("Cut off if it fails", "Systems cut off"; "Show on map" lights those systems), the
+  devices each one uplinks to, and whether an access switch hangs on a single uplink: columns, never findings (D-22).
+* **The network view** (option "Network devices", on by default) draws each site's active devices as an area, an arrow per
+  active device connection (a firewall's uplink drawn from its core, so the core sits between the access switches and the
+  firewalls), one from each firewall to the segments it separates and one from each host to its switch.
+Tests: `AccessSwitchUplinksToCore`, `RemovedDeviceConnectionIsFrozen`, `HostIsConnectedToASwitch`; each guard and the
+frozen state failed them once when reversed or removed **[verified]**. The seed has two core switches as a stack and two
+or three access switches per site (25 connections), every host on an access switch; the scanner closet's acc-ham-1 hangs
+on a single uplink to core-ham-1, so "core-ham-1 fails" cuts off wms-ham-01 and the Warehouse's scanner gateway.
+
+**D-41 A wireless network is an SSID that drops its clients into a segment and reaches like a client network** (owner,
+2026-12-13, ADR-006 E-32, P-12, step 3: "Yes, add wireless like your proposal").
+* **A wireless network** has its SSID (unique ignoring case while it is active, `WirelessNetwork.SsidTaken`), a purpose,
+  its security, the segment its clients drop into (an active one, `WirelessNetwork.SegmentRetired`), a trust level, the
+  sites it is broadcast at and its controller: a wireless controller (a network device of the new kind
+  `WirelessController`; its kind is not checked, Tarol-Language 4) or a cloud vendor. An enterprise SSID (WPA3/WPA2
+  with 802.1X) names the identity provider its clients sign in through (D-29,
+  `WirelessNetwork.EnterpriseNeedsIdentityProvider`). A retired one is history and frozen. No access points, no RF planning.
+* **Paths and reachability as a client network's** (D-26): it may reach the segments and systems it names; the required
+  openings (D-28) start at its segment's ranges (`Wi-Fi <SSID>`, reason `wireless: <SSID>`), and an opening into its own
+  segment needs no firewall.
+* **The Wireless list** answers "what can the guest Wi-Fi reach?" (May reach, Systems, Highest need reached, Very high),
+  "which SSIDs use a shared password?" (the Sign-in column and filter: identity provider, shared password, open; the model's
+  tab "WPA2 shared password") and "which wireless networks reach very-high protection needs?" (the Highest need filter):
+  columns, never findings (D-22).
+* **The network view** draws each active SSID as a box in its segment, with an arrow to what it may reach.
+* "What loses connectivity if a device fails" (D-40) now counts only the devices that reached a firewall or core switch
+  before the failure: a device connected to nothing is not lost through another one.
+* **Its owner is a team** (D-43): the Wireless list has the owner team column and facet, and a team's page and the Teams
+  list count its SSIDs.
+Tests: `CorporateSsidSignsInThroughAnIdentityProvider`, `GuestSsidIsUniqueUntilRetired`, `SsidDropsIntoAnActiveSegment`;
+each guard, the frozen state and the release failed them once when reversed or removed **[verified]**. The seed has the
+controller wlc-fra-1 (on both Frankfurt cores), the segments Corporate WLAN, Guest WLAN and IoT WLAN, and the SSIDs Corp
+(WPA3-Enterprise through Entra ID, every site, reaches CRM, ERP, Warehouse and Reporting), Guest (open with a captive
+portal, a cloud controller, reaches nothing inside) and IoT (WPA2-Personal, the Hamburg scanners, reaches the Warehouse).
 
 **D-42 Teams and people are their own items; a team names its members** (owner, 2026-12-13, ADR-006 P-4: "teams, with people
 as members"; P-1, P-2: owners and operations first). The questions: "who owns this?", "whom do I call?", "what is mine?".
@@ -788,7 +873,7 @@ stops if the SCADA server fails?", "Which printers are on floor 2 in Munich?".
   discussion); a few special OT devices are single items, which the quantity allows. The kind decides the **area** (a
   derived column: PLC, HMI, sensor or logger, drive and camera are OT; badge reader and IoT device are IoT; printer is
   printers; other is other), and the area is the Devices screen's tabs (OT, Printers, IoT). Whether a kind is entered as a
-  group or one by one is the area's default, not a field: a setting per kind can't be said (upstream suggestion Tarol-Language 19: a context setting takes a
+  group or one by one is the area's default, not a field: a setting per kind can't be said (upstream suggestion Tarol-Language 20: a context setting takes a
   scalar only, and a form's default can't depend on another input), so the generated form asks the quantity every time.
   Cameras are OT (the seed's quality inspection on line 3) and badge readers IoT (the seed's IoT segment); the owner's list
   named both among OT devices, so the mapping is a choice to confirm.
@@ -829,11 +914,11 @@ name can't hold an optional, so neither "two optional ends" nor "a common endpoi
 * **Why not the alternatives.** A common endpoint aggregate would make every component and device two items (the double
   bookkeeping D-62 avoids). A record end (`{ component?, device? }`) passes `tarol check` as a key but not the build: a derived
   id takes Guid, string, number and date parts only, and a record column has no filter or copy. Two link aggregates would
-  double every list and question. The gap is upstream suggestion Tarol-Language 15 (a reference to one of several
+  double every list and question. The gap is upstream suggestion Tarol-Language 16 (a reference to one of several
   aggregates, `source: Component | Device`), which would remove the ids and the rules.
 * **Stored events (breaking):** `Link.Started`, `Link.LinkAdded` and `Interface.InterfaceAdded` are version 2. A stored
   version 1 keeps the ids (the same JSON under the same name, or `rename component to offeredBy`), but its typed ends read as
-  none: an upcast copies no field (upstream suggestion Tarol-Language 16). The store is in memory and the seed runs on every
+  none: an upcast copies no field (upstream suggestion Tarol-Language 17). The store is in memory and the seed runs on every
   start, so nothing stored is lost here; with a durable store this would need a hand-written upcaster. Links list version 5,
   Interfaces list version 3. Since the key's parts keep their values, a component's link keeps its id.
 * **The app** keys interfaces by `offeredBy`, so every walk over interfaces and links takes a device's in its stride; it shows
@@ -842,6 +927,97 @@ Tests: `LinksStartOrEndAtADevice`, `LinkHasOneSource`, `DeviceOffersInterfaces` 
 (their source is now `sourceComponent`), and `EventJsonTests` for the stored version 1 of the three events; the one-source
 guard failed `LinkHasOneSource` once when removed **[verified]**. On the seed, 12 of the 46 links start or end at a device
 **[verified in the running host]**.
+
+**D-66 A subsystem is its own aggregate** (owner, 2026-12-13, ADR-006 E-34, P-14: "subsystems that lay a system out into
+sub-parts … a bit like a bounded context, basically a layer down"; the name: "ok, we go with Subsystem"). A subsystem is a
+bounded part of a system: the ERP's Finance, Logistics and HR. It has a name (unique in its system, case ignored, given up when
+retired: `unique (system, name) … released in Retired`, as a component's, D-13), an owner team and a description, and it stays in
+its system (no command changes `system`). Its own aggregate, not a field or a record list on the system: components and,
+later, devices refer to it by id (a list column, a filter, a rollup); it has its own owner, history and lifecycle; and no rule
+has to hold for a system and its subsystems in one commit (the same reasons as D-1). Its lifecycle is the one of segments and
+sites, Active → Retired (frozen), not the system's four steps: a subsystem is a cut through a system, and the system's
+lifecycle says when the whole goes live or away. `AddSubsystem` refuses a retired system (`Subsystem.SystemRetired`, D-12's
+rule) and `RetireSubsystem` refuses while an active component belongs to it (`Subsystem.ComponentsInSubsystem`, counted in
+the Components list, version 9, like D-21). The Systems list (version 8) counts a system's active subsystems; a system's page
+lists them (`related Subsystems by system`). A team owns it (D-43), as it owns systems; a subsystem without one is the
+system team's.
+
+**D-67 A component belongs to at most one subsystem of its system; one in none is the system's core** (decided here; the
+parent session recommended a required subsystem with a default "(core)" created for every system). `Component.subsystem` is
+optional. A component without one is part of its system's core, which the app shows as the group "(core)": a system's page
+groups every component under its subsystem or "(core)", the lists show "(core)" and filter by it, so the app has one shape
+for every system. Why not a required subsystem with a stored "(core)":
+* **The default can't be created with the system.** A command creates one aggregate, so `PlanSystem` can't start a "(core)"
+  subsystem in its commit. A reaction to `SoftwareSystem.Planned` could, but runs after the commit through an outbox worker
+  the host doesn't have: a component added right after planning the system would find no subsystem, and the seed (which runs
+  before the host's workers start) would have to drive the outbox itself. Every split system would also get an empty
+  "(core)" or need a rule to suppress it.
+* **A stored core repeats the system.** Its team, description and lifecycle would be the system's own: two places for one
+  fact, and a picker full of rows named "(core)".
+* **The core is real in split systems too.** The ERP's database serves Finance, Logistics and HR alike; it belongs to the ERP,
+  not to one of them. With an optional subsystem it stays in the core without an invented part.
+No subsystem may be named "(core)": `SubsystemName` doesn't start with "(" (`SubsystemNameTests`; the model's tests can't name
+a validation failure, upstream Tarol-Language 6). If the framework later starts a child aggregate with its parent, a required
+subsystem can be revisited; nothing stored needs to change for that (an upcast of `SubsystemAssigned` would name the core).
+
+**D-68 A component is placed in a subsystem of its own system; moving to another system lands it in that system's core**
+(ADR-006 E-34). `AssignComponentSubsystem` reads the subsystem and refuses one of another system
+(`Component.SubsystemOfOtherSystem`) or a retired one (`Component.SubsystemNotActive`); the same subsystem again is recorded
+again (as a host's, D-23). `ClearComponentSubsystem` returns it to the core. `MoveComponent` (to another system, D-12) also
+clears the subsystem in the same commit (`SubsystemAssigned` with none, only when it had one): a subsystem stays in its system,
+so the component arrives in the target's core and is placed there with `AssignComponentSubsystem`. One command that moves and
+places at once would need an optional subsystem input whose system it checks, which a guard can't read (upstream
+Tarol-Language 1). No stored event changed shape: `component.subsystem_assigned` and the subsystem's events are new.
+A subsystem has no protection needs, recovery objectives or data of its own: the app shows the strictest of its active
+components (computed where shown, as D-11), and the system's needs still flow down to its components as before.
+Tests: `SubsystemNameIsUniqueInItsSystem`, `RetiredSystemGetsNoSubsystem`, `ComponentIsPlacedInASubsystem`,
+`ComponentReturnsToTheCore`, `SubsystemOfAnotherSystemIsRefused`, `RetiredSubsystemGetsNoComponent`,
+`MovedComponentLeavesItsSubsystem`, `ActiveComponentKeepsSubsystem`, `RetiredSubsystemIsFrozen`; each guard and the move's
+clearing failed them once when reversed, and `SubsystemNameTests` failed once without the pattern **[verified]**. The seed
+splits the ERP (Finance, Logistics, HR; its database in the core), the Webshop (Catalogue, Checkout, Accounts; its database in
+the core), the CRM (Sales, Service; its database in the core) and the Integration Platform (Broker, Adapters); the other
+systems are all core. Four components were added so that every part has one: `erp-stock`, `erp-payroll`, `shop-accounts` and
+`crm-service-desk`.
+
+**D-54 Planned dates: a system's go-live, sunset and retirement, a component's and a host's decommission** (owner,
+2026-12-13: "implement your recommendations", ADR-006 E-7, P-5: "a roadmap first, no what-if plans yet"). The questions:
+"what changes this quarter?", "what is late?".
+* **On the items, not a plan.** A system has `goLiveOn`, `sunsetOn` and `retireOn` (`PlanSystemDates`, all three together,
+  each may be empty); a component and a host have `decommissionOn` (`PlanComponentDecommission`, `PlanHostDecommission`).
+  What-if plans (E-6) are not built: the owner chose a roadmap first.
+* **In lifecycle order.** Where two are given, go-live ≤ sunset ≤ retirement (`SoftwareSystem.DatesOutOfOrder`, at the
+  later field). A date already passed is accepted: it is a plan that slipped, and the roadmap says so. A retired system and
+  a decommissioned host are frozen (their errors); a decommissioned component too.
+* **The roadmap is computed, never reported** (D-22). The Roadmap page (`roadmap.ts`, `RoadmapTimeline.svelte`) lists every
+  dated change: the planned dates above, the end of support of the framework and OS majors in use (an active component, or
+  an active host running the OS; D-4, D-23), and the contract ends of active vendors. A row is *planned*, *done* (the step
+  was taken) or *overdue* (its day passed without the step; a major still in use after its end of support; a contract of an
+  active vendor past its end). Filters: change, status, owner team (D-43: the systems' and, for a host or a vendor, its own), environment
+  (D-34), the highest protection need of the systems it concerns, system, quarter; CSV, saved views, "Show on map". Above the
+  list, a timeline of the same rows: "Earlier", the current quarter and the seven after it, "Later". tarol-components has no
+  timeline (upstream Tarol-Svelte 35), so it is the catalogue's own drawing, domain UI as the map (ADR-005 O-7).
+* Lists: Systems version 9 (the five dates, after the team's 7 and the subsystems' 8), Components version 10 (after the
+  subsystem's 9) and Hosts version 7 (the decommission date, after the team's 5 and the switch's 6).
+Tests: `PlannedDatesFollowTheLifecycle`, `DecommissionDatesArePlanned`; `roadmap.test.ts` (status, quarters, majors in use,
+contracts); `e2e/roadmap.spec.ts`; each failed once when its rule was reversed or removed **[verified]**. The seed: CRM and
+CRM Test plan their sunset (2027-09-01) and retirement (2028-03-31), Reporting Dev its retirement, the Document Archive its
+retirement on 2026-11-30, still in sunset (overdue); `archive-web`, `crm-web`, `crm-api`, `arch-fra1-01` and `win-fra1-01`
+have decommission dates.
+
+**D-55 A lifecycle step records its day, and the page offers what usually follows** (owner, same decision; ADR-006 E-8).
+* `PutSystemLive` asks for `wentLiveOn`, `StartRetiringSystem` for `startedOn`: the day it happened, today or before, never
+  ahead (`SoftwareSystem.DateInFuture`). The events carry it (`WentLive` and `RetirementStarted` version 2, `liveSince`,
+  `sunsetSince`; a step stored before is upcast with no day). RetireSystem asks for none: it happens when the person retires
+  it. The inputs are named by what they say ("Went live on", "Started on"): a form labels an input by its name.
+* A system's page shows its planned and actual dates and, as a note, the step that usually follows (`lifecycle.ts`): plan a
+  go-live date; put live (its go-live date passed); start the sunset (its sunset date passed); plan a retirement date (in
+  sunset without one); retire (its retirement date passed), with the button that opens that form. In sunset it names the
+  systems that still depend on it ("1 system still depends on it: ERP."). Shown from the state, not only right after the step:
+  `ScreenActions` gives no word after a change (upstream Tarol-Svelte 36). Not a finding: a suggestion where the system
+  stands (D-22).
+Tests: `LifecycleStepsRecordTheirDay`; the order and day guards and the dependants each failed once **[verified]**; the
+lifecycle rule in `roadmap.test.ts`; the page in `e2e/roadmap.spec.ts`. The seeder takes each system's `live-since` and
+`sunset-since` from the file.
 
 ## Upstream requests (`upstream/`)
 

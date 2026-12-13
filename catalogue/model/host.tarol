@@ -28,6 +28,10 @@ aggregate Host {
   segment: Segment?
   /// The patch window it is patched and restarted in (D-32): at most one; none where it isn't agreed.
   patchWindow: MaintenanceWindow?
+  /// When it is planned to be switched off (D-54); shown on the roadmap, overdue once passed while it is still active.
+  decommissionOn: Date?
+  /// The switch it is connected to (D-40): at most one recorded; none where it isn't known.
+  connectedTo: NetworkDevice?
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name, kind weight D
@@ -59,8 +63,10 @@ aggregate Host {
     upcast from 1 { team <- null }
   }
   event Decommissioned { -> Decommissioned }
+  event DecommissionPlanned en "Decommission planned" de "Stilllegung geplant" { decommissionOn: Date? }
   event SiteAssigned { site: Site? }
   event SegmentAssigned { segment: Segment? }
+  event SwitchAssigned en "Connected to a switch" de "Mit einem Switch verbunden" { connectedTo: NetworkDevice? }
   event PatchWindowAssigned en "Patch window assigned" de "Patch-Fenster zugeordnet" { patchWindow: MaintenanceWindow? }
 
   frozen in Decommissioned raises HostDecommissioned
@@ -70,6 +76,8 @@ aggregate Host {
   error SiteClosed conflict en "The site is closed; no host is placed there." de "Der Standort ist geschlossen; dort wird kein Host mehr aufgestellt."
   error SegmentRetired conflict en "The segment is retired; no host is put in it." de "Das Segment ist abgelöst; dort wird kein Host mehr eingeordnet."
   error WindowRetired conflict en "The patch window is retired; no host is patched in it." de "Das Patch-Fenster ist abgelöst; darin wird kein Host mehr gepatcht."
+  error DeviceDecommissioned conflict en "The device is decommissioned; no host is connected to it." de "Das Gerät ist stillgelegt; damit wird kein Host mehr verbunden."
+  error NotASwitch conflict en "A host is connected to a switch." de "Ein Host wird mit einem Switch verbunden."
   error OsVersionWithoutOs invalid en "Name the operating system the version belongs to." de "Nennen Sie das Betriebssystem, zu dem die Version gehört."
 }
 
@@ -159,6 +167,30 @@ command ClearHostPatchWindow on Host {
   emits PatchWindowAssigned { patchWindow <- null }
 }
 
+/// When it is planned to be switched off (D-54); empty: no date.
+command PlanHostDecommission on Host {
+  label en "Plan decommission" de "Stilllegung planen"
+  decommissionOn: Date?
+  emits DecommissionPlanned from input
+}
+
+/// The switch it is connected to from now on (D-40): an active core or access switch.
+command ConnectHostToSwitch on Host {
+  label en "Connect to switch" de "Mit Switch verbinden"
+  connectedTo: NetworkDevice
+  reads NetworkDevice at input.connectedTo
+  guard deviceActive: NetworkDevice.state == NetworkDevice.Active raises DeviceDecommissioned
+  guard aSwitch: NetworkDevice.kind != Firewall raises NotASwitch
+  emits SwitchAssigned from input
+}
+
+/// It is connected to no known switch from now on.
+command DisconnectHostFromSwitch on Host {
+  label en "Disconnect from switch" de "Vom Switch trennen"
+  skip when connectedTo == null
+  emits SwitchAssigned { connectedTo <- null }
+}
+
 /// A host with the components that run on it.
 view HostDetails of Host {
   shows all
@@ -170,9 +202,11 @@ view HostDetails of Host {
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
 /// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
 /// Version 4: its patch window and the window's name (D-32); RetireMaintenanceWindow counts a window's active hosts here.
-list Hosts of Host version 5 {
+/// Version 5: its team and the team's name (D-43). Version 6: the switch it is connected to and its name (D-40).
+/// Version 7: the planned decommission date (D-54).
+list Hosts of Host version 7 {
   columns name sort default, kind, operatingSystem, operatingSystem.name, osVersion, team, team.name, site, site.name, segment,
-    segment.name, patchWindow, patchWindow.name, state,
+    segment.name, patchWindow, patchWindow.name, connectedTo, connectedTo.name, decommissionOn, state,
     count Components by host where state == Active as components en "Components" de "Komponenten"
-  filter team, kind, operatingSystem, site, segment, patchWindow, state
+  filter team, kind, operatingSystem, site, segment, patchWindow, connectedTo, state
 }

@@ -1,6 +1,19 @@
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { describe, expect, it } from 'vitest';
-import { clientNetwork, component, host, hostId, link, offered, segment, system } from '../fixture';
+import {
+    clientNetwork,
+    component,
+    device,
+    deviceConnection,
+    host,
+    hostId,
+    link,
+    offered,
+    segment,
+    site,
+    system,
+    wireless,
+} from '../fixture';
 import type { Snapshot } from '../landscape';
 import { layOut } from './elk-layout';
 import { networkGraph, NO_SEGMENT } from './network-graph';
@@ -53,6 +66,8 @@ const snapshot: Snapshot = {
     maintenanceWindows: [],
     regimes: [],
     networkDevices: [],
+    deviceConnections: [],
+    wirelessNetworks: [],
     haGroups: [],
     retentions: [],
     segments: [
@@ -138,6 +153,33 @@ describe('client networks in the network view', () => {
     });
 });
 
+describe('wireless networks in the network view (D-41)', () => {
+    const g = networkGraph({
+        ...snapshot,
+        segments: [...snapshot.segments, segment('wlan', 'Untrusted', { name: 'WLAN' })],
+        wirelessNetworks: [
+            wireless('Corp', 'Wpa3Enterprise', 'wlan', { segments: ['data'] }, { trust: 'Untrusted' }),
+            wireless('Lab', 'Wpa2Personal', 'app', { systems: ['shop'] }),
+            wireless('Old', 'Wpa2Personal', 'wlan', { segments: ['data'] }, { state: 'Retired' }),
+        ],
+    });
+
+    it('draws each active one as a box in the segment its clients drop into', () => {
+        const boxes = (x: string) =>
+            g.systems.find((c) => c.id === x)?.components.map((c) => [c.id, c.name, c.wireless]);
+        expect(boxes('wlan')).toEqual([['Corp', 'Wi-Fi Corp', 'Wpa3Enterprise']]);
+        expect(boxes('app')?.[0]).toEqual(['Lab', 'Wi-Fi Lab', 'Wpa2Personal']);
+        expect(g.systems.some((c) => c.components.some((h) => h.id === 'Old'))).toBe(false);
+    });
+
+    it('draws an arrow to what it may reach, as a client network does', () => {
+        const from = (n: string) => g.arrows.filter((a) => a.source === n).map((a) => [a.target, a.crossing]);
+        expect(from('Corp')).toEqual([['data', 'up']]);
+        expect(from('Lab').map(([h]) => h)).toEqual(['app-01', 'app-02', 'db-01', 'scan-01', 'web-01']);
+        expect(from('Old')).toEqual([]);
+    });
+});
+
 describe('exposure in the network view', () => {
     it('marks a host with its widest exposure: an active interface of an active component on it (D-27)', () => {
         const g = networkGraph({
@@ -153,5 +195,49 @@ describe('exposure in the network view', () => {
         expect(hosts.get('app-01')).toBe('Internet');
         expect(hosts.get('db-01')).toBeUndefined();
         expect(hosts.get('web-01')).toBeUndefined();
+    });
+});
+
+describe('network devices in the network view (D-38 … D-40)', () => {
+    const s: Snapshot = {
+        ...snapshot,
+        sites: [site('fra', 'DataCentre', { name: 'Frankfurt DC' })],
+        networkDevices: [
+            device('core-1', 'CoreSwitch', { site: 'fra' }),
+            device('acc-1', 'AccessSwitch', { site: 'fra' }),
+            device('fw-1', 'Firewall', { site: 'fra', separates: ['dmz', 'app', 'old'] }),
+            device('gone', 'AccessSwitch', { site: 'fra', state: 'Decommissioned' }),
+        ],
+        deviceConnections: [deviceConnection('acc-1', 'core-1', 'PortChannel'), deviceConnection('fw-1', 'core-1')],
+        hosts: snapshot.hosts.map((h) => (h.id === 'web-01' ? { ...h, connectedTo: 'acc-1' } : h)),
+    };
+
+    it('leaves them out unless asked', () => {
+        expect(networkGraph(s).systems.some((x) => x.devices)).toBe(false);
+    });
+
+    it("draws a site's active devices as an area, their connections with the core in the middle, a firewall's segments and a host's switch", () => {
+        const g = networkGraph(s, undefined, { devices: true });
+        const area = g.systems.find((x) => x.devices);
+        expect(area).toMatchObject({ id: 'devices:fra', name: 'Frankfurt DC' });
+        expect(area?.components.map((d) => [d.id, d.device])).toEqual([
+            ['acc-1', 'AccessSwitch'],
+            ['core-1', 'CoreSwitch'],
+            ['fw-1', 'Firewall'],
+        ]);
+        const wires = g.arrows.filter((a) => a.wire).map((a) => [a.source, a.target, a.wire]);
+        expect(wires).toEqual(
+            expect.arrayContaining([
+                ['acc-1', 'core-1', 'PortChannel'],
+                // the firewall's uplink, drawn from the core
+                ['core-1', 'fw-1', 'Uplink'],
+                ['fw-1', 'dmz', 'separates'],
+                ['fw-1', 'app', 'separates'],
+                ['web-01', 'acc-1', 'attached'],
+            ]),
+        );
+        // a retired segment isn't drawn, so no arrow goes to it
+        expect(wires.some(([, target]) => target === 'old')).toBe(false);
+        expect(wires).toHaveLength(5);
     });
 });

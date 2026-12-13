@@ -23,6 +23,10 @@ public partial class Component : AggregateRoot<Component>
     public Option<Id<Vendor>> Vendor { get; private set; }
     /// <summary>The machine or VM it runs on (D-23): at most one; none for an external service, or where it isn't known.</summary>
     public Option<Id<Host>> Host { get; private set; }
+    /// <summary>When it is planned to be decommissioned (D-54); shown on the roadmap, overdue once passed while it is still active.</summary>
+    public Option<DateOnly> DecommissionOn { get; private set; }
+    /// <summary>The subsystem of its system it belongs to (D-67): at most one; none is the system's core, "(core)" in the app.</summary>
+    public Option<Id<Subsystem>> Subsystem { get; private set; }
     public ComponentState State { get; private set; }
 
     /// <summary>A new component of a system. The system must exist ([Read]) and not be retired (D-12).</summary>
@@ -54,13 +58,38 @@ public partial class Component : AggregateRoot<Component>
         return Raise(new KindChanged(kind));
     }
 
-    /// <summary>The component belongs to another system from now on, not a retired one (D-12); its links stay.</summary>
+    /// <summary>
+    /// The component belongs to another system from now on, not a retired one (D-12); its links stay. It arrives in that
+    /// system's core and leaves its subsystem, which stays behind (D-68); AssignComponentSubsystem places it there.
+    /// </summary>
     public Result MoveComponent(Id<SoftwareSystem> newSystem, SoftwareSystem softwareSystem)
     {
         if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (System == newSystem) return Result.Success();
         if (softwareSystem.State == SoftwareSystemState.Retired) return Error.Conflict(ComponentErrors.SystemRetired);
-        return Raise(new Moved(newSystem));
+        Raise(new Moved(newSystem));
+        if (Subsystem.IsSome) Raise(new SubsystemAssigned(default));
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// The subsystem of its own system it belongs to from now on, not a retired one (D-67, D-68); the same one again is
+    /// recorded again (as a host's).
+    /// </summary>
+    public Result AssignComponentSubsystem(Id<Subsystem> subsystem, Subsystem subsystemAggregate)
+    {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (subsystemAggregate.System != System) return Error.Conflict(ComponentErrors.SubsystemOfOtherSystem);
+        if (subsystemAggregate.State != SubsystemState.Active) return Error.Conflict(ComponentErrors.SubsystemNotActive);
+        return Raise(new SubsystemAssigned(subsystem));
+    }
+
+    /// <summary>It belongs to its system's core from now on, to no subsystem.</summary>
+    public Result ClearComponentSubsystem()
+    {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        if (Subsystem.IsNone) return Result.Success();
+        return Raise(new SubsystemAssigned(default));
     }
 
     /// <summary>The framework must exist ([Read]); that it has this major is reported, not refused (upstream L-01).</summary>
@@ -98,6 +127,13 @@ public partial class Component : AggregateRoot<Component>
         if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
         if (hostAggregate.State != HostState.Active) return Error.Conflict(ComponentErrors.HostDecommissioned);
         return Raise(new HostAssigned(host));
+    }
+
+    /// <summary>When it is planned to be decommissioned (D-54); empty: no date.</summary>
+    public Result PlanComponentDecommission(DateOnly? decommissionOn)
+    {
+        if (State is ComponentState.Decommissioned) return Error.Conflict(ComponentErrors.ComponentDecommissioned);
+        return Raise(new DecommissionPlanned(decommissionOn.ToOption()));
     }
 
     /// <summary>It runs on no known host from now on.</summary>

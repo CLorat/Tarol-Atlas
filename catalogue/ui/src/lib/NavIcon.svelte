@@ -6,12 +6,14 @@
     /** The icons, by the screen (SystemsScreen) or the catalogue's own page (map) they stand before. */
     const paths = {
         map: 'M6 6h.01M18 6h.01M12 18h.01M8 7.5l3 8.5M16 7.5l-3 8.5M8.5 6h7M4 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+        due: 'M4 5h16v15H4ZM4 9h16M8 3v4M16 3v4M8 14l2.5 2.5L16 11',
         stores: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
         exposed:
             'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9',
         openings: 'M4 4h16v16H4ZM4 10h16M4 16h16M10 4v6M14 10v6M10 16v4M14 13h6',
         impact: 'M12 3 2 20h20ZM12 9v5M12 17h.01',
         retention: 'M5 4h14v4H5ZM6 8v12h12V8M10 12h4',
+        roadmap: 'M3 5h8M6 12h10M9 19h12M3 3v4M11 3v4M6 10v4M16 10v4M9 17v4M21 17v4',
         calendar: 'M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2',
         SystemsScreen: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.01M7 17h.01',
         ComponentsScreen: 'M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9',
@@ -28,6 +30,7 @@
         DevicesScreen: 'M5 9h10v11H5ZM7.5 12h5v3h-5ZM18 7a4 4 0 0 1 0 6M20.5 4.5a7.5 7.5 0 0 1 0 11',
         NetworkDevicesScreen: 'M3 7h18v6H3ZM7 10h.01M11 10h.01M15 10h2M6 13v4M18 13v4M4 17h16',
         SegmentsScreen: 'M3 4h7v7H3ZM14 4h7v7h-7ZM3 15h7v5H3ZM14 15h7v5h-7ZM10 7.5h4M6.5 11v4M17.5 11v4',
+        WirelessNetworksScreen: 'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',
         ClientNetworksScreen: 'M4 5h16v10H4ZM9 19h6M12 15v4M9.5 10a2.5 2.5 0 1 1 5 0v0M8.5 10h7',
         IdentityProvidersScreen:
             'M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6ZM10 11a2 2 0 1 0 4 0 2 2 0 1 0-4 0M9 16c.5-1.5 1.6-2.3 3-2.3s2.5.8 3 2.3',

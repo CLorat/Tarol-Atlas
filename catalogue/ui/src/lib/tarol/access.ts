@@ -42,10 +42,19 @@ export const access = {
   addSiteConnection: {
     editor: "always"
   },
+  addSubsystem: {
+    editor: "always"
+  },
+  addWirelessNetwork: {
+    editor: "always"
+  },
   assessComponent: {
     editor: "always"
   },
   assignComponentHost: {
+    editor: "always"
+  },
+  assignComponentSubsystem: {
     editor: "always"
   },
   assignDeviceManagementSegment: {
@@ -101,6 +110,9 @@ export const access = {
   changeDevice: {
     editor: "always"
   },
+  changeDeviceConnection: {
+    editor: "always"
+  },
   changeHaGroup: {
     editor: "always"
   },
@@ -140,6 +152,9 @@ export const access = {
   changeSiteConnection: {
     editor: "always"
   },
+  changeSubsystem: {
+    editor: "always"
+  },
   changeSystemEnvironment: {
     editor: "always"
   },
@@ -152,10 +167,16 @@ export const access = {
   changeVendor: {
     editor: "always"
   },
+  changeWirelessNetwork: {
+    editor: "always"
+  },
   classifySystem: {
     editor: "always"
   },
   clearComponentHost: {
+    editor: "always"
+  },
+  clearComponentSubsystem: {
     editor: "always"
   },
   clearDataRetention: {
@@ -201,6 +222,12 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  connectDevices: {
+    editor: "always"
+  },
+  connectHostToSwitch: {
+    editor: "always"
+  },
   countDevices: {
     editor: "always"
   },
@@ -232,6 +259,14 @@ export const access = {
   describeSystemData: {
     editor: "always"
   },
+  deviceConnectionDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  deviceConnections: {
+    viewer: "always",
+    editor: "always"
+  },
   deviceDetails: {
     viewer: "always",
     editor: "always"
@@ -244,6 +279,9 @@ export const access = {
     editor: "always"
   },
   disbandTeam: {
+    editor: "always"
+  },
+  disconnectHostFromSwitch: {
     editor: "always"
   },
   dissolveHaGroup: {
@@ -338,6 +376,9 @@ export const access = {
   moveComponent: {
     editor: "always"
   },
+  moveWirelessNetwork: {
+    editor: "always"
+  },
   networkDeviceDetails: {
     viewer: "always",
     editor: "always"
@@ -363,7 +404,16 @@ export const access = {
   placeDevice: {
     editor: "always"
   },
+  planComponentDecommission: {
+    editor: "always"
+  },
+  planHostDecommission: {
+    editor: "always"
+  },
   planSystem: {
+    editor: "always"
+  },
+  planSystemDates: {
     editor: "always"
   },
   putSystemLive: {
@@ -399,6 +449,9 @@ export const access = {
     editor: "always"
   },
   registerVendor: {
+    editor: "always"
+  },
+  removeDeviceConnection: {
     editor: "always"
   },
   removeInterface: {
@@ -455,6 +508,9 @@ export const access = {
   renameSiteConnection: {
     editor: "always"
   },
+  renameSubsystem: {
+    editor: "always"
+  },
   renameSystem: {
     editor: "always"
   },
@@ -462,6 +518,9 @@ export const access = {
     editor: "always"
   },
   renameVendor: {
+    editor: "always"
+  },
+  renameWirelessNetwork: {
     editor: "always"
   },
   renewCertificate: {
@@ -489,7 +548,13 @@ export const access = {
   retireSegment: {
     editor: "always"
   },
+  retireSubsystem: {
+    editor: "always"
+  },
   retireSystem: {
+    editor: "always"
+  },
+  retireWirelessNetwork: {
     editor: "always"
   },
   rotateAccountCredential: {
@@ -557,6 +622,15 @@ export const access = {
   setVendorContract: {
     editor: "always"
   },
+  setWirelessController: {
+    editor: "always"
+  },
+  setWirelessReach: {
+    editor: "always"
+  },
+  setWirelessSites: {
+    editor: "always"
+  },
   signInDetails: {
     viewer: "always",
     editor: "always"
@@ -582,6 +656,14 @@ export const access = {
     editor: "always"
   },
   startRetiringSystem: {
+    editor: "always"
+  },
+  subsystemDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  subsystems: {
+    viewer: "always",
     editor: "always"
   },
   systemDetails: {
@@ -611,6 +693,14 @@ export const access = {
     editor: "always"
   },
   vendors: {
+    viewer: "always",
+    editor: "always"
+  },
+  wirelessNetworkDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  wirelessNetworks: {
     viewer: "always",
     editor: "always"
   },
