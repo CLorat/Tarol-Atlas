@@ -185,3 +185,13 @@ test("my landscape: Anna Berg's teams, what they own and the changes by others",
     await expect(page.getByRole('heading', { name: 'My landscape: Anna Berg', level: 1 })).toBeVisible();
     await page.screenshot({ path: join(out, 'my-landscape.png') });
 });
+
+test('what is affected: patching host app-fra1-01', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'app-fra1-01', exact: true }).click();
+    await page.getByRole('link', { name: 'What is affected?' }).click();
+    await expect(page.locator('figure.context svg g').first()).toBeVisible();
+    // the chain's layout settles
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(out, 'impact-app-fra1-01.png'), fullPage: true });
+});
