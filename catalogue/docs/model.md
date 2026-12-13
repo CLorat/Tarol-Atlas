@@ -1185,6 +1185,26 @@ that names the item, or a field a new item needs: a system's protection needs an
 kind), `choice` (not one of the choices), `reference` (no such item in use) and `duplicate` (an earlier line of the file
 names the same item). A line with any of them is "Error" and will not be applied; the other lines still will.
 
+**D-58 Activity: the landscape-wide feed from the audit history, every aggregate audited** (ADR-006 E-14, theme 3 step 3).
+* **Every aggregate is audited** (`Program.cs`, `AddAudit`): My landscape (D-45) brought most of them; interfaces, sign-ins,
+  site and device connections, wireless networks and retention rules were still missing, so their changes were nowhere;
+  devices and notes, which came later, are audited too. A note is named by its item and its first words.
+  People are audited too; the history needs `viewer` or `editor`, who see the people list anyway.
+* **The Activity page** (`#/activity`, Compliance group; `ActivityPage.svelte`, `ActivityFeed.svelte`, `activity.ts`): the
+  changes newest first, one per event with its fields before → after, as on a system's page. Filters: **person** (the
+  people with a login, then other actors seen, such as the seed), **team** (its members' logins), **kind** (stream type),
+  **system** (the system and its components) and **period** (from, to; whole days, UTC). **Download CSV** exports the
+  changes shown (when, who, kind, object, what happened, the fields with names and labels instead of ids and codes).
+* **Tarol.Audit already answers a landscape-wide query** (`/api/history` without `target`, with `actor`, `streamType`,
+  `from`, `to`), so no Tarol-Net change is needed for it. Two gaps, worked around correctly: `changeHistory` reads nothing
+  for no targets (one placeholder target the read leaves out; upstream Tarol-Svelte 38), and `actor` is one id (a team is
+  one request per member, merged newest first by `changeHistory`; upstream Tarol-Net 11).
+* Objects without a name are named by what they join (a link "archive-web → archive-share", a sign-in "system → provider").
+Tests: `activity.test.ts` (query, targets, team logins, person menu, CSV, names); `e2e/activity.spec.ts` (kind, system,
+person and team filters; CSV); the team filter failed once when it ignored "on behalf of", the system filter when it read
+every object, the CSV's enum labels before they were looked up **[verified]**. The team filter against the running host
+signed in as a Security member: their "Still right" shows under Security, not under Platform **[verified]**.
+
 ## Upstream requests (`upstream/`)
 
 | Request | Need | Status here |
