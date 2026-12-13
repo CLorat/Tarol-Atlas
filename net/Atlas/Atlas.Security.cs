@@ -7,8 +7,8 @@ public static class AtlasSecurity
     /// <summary>The role map (<c>AddSecurity(roles => …)</c>, or <c>new SecurityModule(Map)</c> on the module).</summary>
     public static void Map(ChangeRoles roles)
     {
-        roles.Role("viewer").May<Read<Organisation>>().May<Read<Site>>().May<Read<Team>>().May<Read<Person>>();
-        roles.Role("editor").May<DescribeOrganisation>().May<OpenSite>().May<RenameSite>().May<ChangeSite>().May<ChangeSiteOwner>().May<CloseSite>().May<FormTeam>().May<RenameTeam>().May<ChangeTeam>().May<SetTeamMembers>().May<DisbandTeam>().May<AddPerson>().May<ChangePerson>().May<PersonLeaves>().May<Read<Organisation>>().May<Read<Site>>().May<Read<Team>>().May<Read<Person>>();
+        roles.Role("viewer").May<Read<Organisation>>().May<Read<Site>>().May<Read<Team>>().May<Read<Person>>().May<Read<BusinessArea>>().May<Read<BusinessProcess>>().May<Read<Issue>>();
+        roles.Role("editor").May<DescribeOrganisation>().May<OpenSite>().May<RenameSite>().May<ChangeSite>().May<ChangeSiteOwner>().May<CloseSite>().May<FormTeam>().May<RenameTeam>().May<ChangeTeam>().May<SetTeamMembers>().May<DisbandTeam>().May<AddPerson>().May<ChangePerson>().May<PersonLeaves>().May<EstablishBusinessArea>().May<RenameBusinessArea>().May<ChangeBusinessArea>().May<ChangeBusinessAreaOwner>().May<RetireBusinessArea>().May<DefineProcess>().May<RenameProcess>().May<DescribeProcess>().May<SetProcessSites>().May<MoveProcess>().May<ChangeProcessOwner>().May<RetireProcess>().May<RaiseIssue>().May<ChangeIssue>().May<ReviewIssue>().May<ChangeIssueOwner>().May<CloseIssue>().May<ReopenIssue>().May<Read<Organisation>>().May<Read<Site>>().May<Read<Team>>().May<Read<Person>>().May<Read<BusinessArea>>().May<Read<BusinessProcess>>().May<Read<Issue>>();
     }
 
     /// <summary>Registers the row rules (singletons).</summary>

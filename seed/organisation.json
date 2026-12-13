@@ -1,5 +1,5 @@
 {
-  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name.",
+  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name. Business areas name their owner team and head; processes their area, owner team and sites; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified].",
   "organisation": {
     "name": "Nordwind Logistik",
     "legal-name": "Nordwind Logistik GmbH",
@@ -8,36 +8,521 @@
     "website": "https://nordwind.example"
   },
   "people": [
-    { "name": "Henrike Albers", "job-title": "Managing director", "mail": "henrike.albers@nordwind.example", "phone": "+49 40 5555-1000", "login": "henrike.albers@nordwind.example" },
-    { "name": "Jonas Petersen", "job-title": "Head of transport", "mail": "jonas.petersen@nordwind.example", "phone": "+49 40 5555-1100", "login": "jonas.petersen@nordwind.example" },
-    { "name": "Mira Schulte", "job-title": "Dispatch lead Hamburg", "mail": "mira.schulte@nordwind.example", "phone": "+49 40 5555-1110" },
-    { "name": "Deniz Yilmaz", "job-title": "Head of warehousing", "mail": "deniz.yilmaz@nordwind.example", "phone": "+49 40 5555-1200", "login": "deniz.yilmaz@nordwind.example" },
-    { "name": "Lena Brandt", "job-title": "Warehouse lead HAM-2", "mail": "lena.brandt@nordwind.example", "phone": "+49 40 5555-1210" },
-    { "name": "Frauke Jessen", "job-title": "Head of HR", "mail": "frauke.jessen@nordwind.example", "phone": "+49 40 5555-1300" },
-    { "name": "Ole Hansen", "job-title": "Head of fleet garage", "mail": "ole.hansen@nordwind.example", "phone": "+49 40 5555-1400" },
-    { "name": "Piotr Nowak", "job-title": "Facility manager", "mail": "piotr.nowak@nordwind.example", "phone": "+49 40 5555-1500" },
-    { "name": "Sanne de Vries", "job-title": "Head of IT", "mail": "sanne.devries@nordwind.example", "phone": "+49 40 5555-1600", "login": "sanne.devries@nordwind.example" },
-    { "name": "Tim Lorenz", "job-title": "IT operations", "mail": "tim.lorenz@nordwind.example", "phone": "+49 40 5555-1610" },
-    { "name": "Katrin Wolff", "job-title": "Head of purchasing", "mail": "katrin.wolff@nordwind.example", "phone": "+49 40 5555-1700" },
-    { "name": "Ben Kraus", "job-title": "ISMS officer", "mail": "ben.kraus@nordwind.example", "phone": "+49 40 5555-1800", "login": "ben.kraus@nordwind.example" },
-    { "name": "Aylin Demir", "job-title": "Quality and GDP manager", "mail": "aylin.demir@nordwind.example", "phone": "+49 40 5555-1810" }
+    {
+      "name": "Henrike Albers",
+      "job-title": "Managing director",
+      "mail": "henrike.albers@nordwind.example",
+      "phone": "+49 40 5555-1000",
+      "login": "henrike.albers@nordwind.example"
+    },
+    {
+      "name": "Jonas Petersen",
+      "job-title": "Head of transport",
+      "mail": "jonas.petersen@nordwind.example",
+      "phone": "+49 40 5555-1100",
+      "login": "jonas.petersen@nordwind.example"
+    },
+    {
+      "name": "Mira Schulte",
+      "job-title": "Dispatch lead Hamburg",
+      "mail": "mira.schulte@nordwind.example",
+      "phone": "+49 40 5555-1110"
+    },
+    {
+      "name": "Deniz Yilmaz",
+      "job-title": "Head of warehousing",
+      "mail": "deniz.yilmaz@nordwind.example",
+      "phone": "+49 40 5555-1200",
+      "login": "deniz.yilmaz@nordwind.example"
+    },
+    {
+      "name": "Lena Brandt",
+      "job-title": "Warehouse lead HAM-2",
+      "mail": "lena.brandt@nordwind.example",
+      "phone": "+49 40 5555-1210"
+    },
+    {
+      "name": "Frauke Jessen",
+      "job-title": "Head of HR",
+      "mail": "frauke.jessen@nordwind.example",
+      "phone": "+49 40 5555-1300"
+    },
+    {
+      "name": "Ole Hansen",
+      "job-title": "Head of fleet garage",
+      "mail": "ole.hansen@nordwind.example",
+      "phone": "+49 40 5555-1400"
+    },
+    {
+      "name": "Piotr Nowak",
+      "job-title": "Facility manager",
+      "mail": "piotr.nowak@nordwind.example",
+      "phone": "+49 40 5555-1500"
+    },
+    {
+      "name": "Sanne de Vries",
+      "job-title": "Head of IT",
+      "mail": "sanne.devries@nordwind.example",
+      "phone": "+49 40 5555-1600",
+      "login": "sanne.devries@nordwind.example"
+    },
+    {
+      "name": "Tim Lorenz",
+      "job-title": "IT operations",
+      "mail": "tim.lorenz@nordwind.example",
+      "phone": "+49 40 5555-1610"
+    },
+    {
+      "name": "Katrin Wolff",
+      "job-title": "Head of purchasing",
+      "mail": "katrin.wolff@nordwind.example",
+      "phone": "+49 40 5555-1700"
+    },
+    {
+      "name": "Ben Kraus",
+      "job-title": "ISMS officer",
+      "mail": "ben.kraus@nordwind.example",
+      "phone": "+49 40 5555-1800",
+      "login": "ben.kraus@nordwind.example"
+    },
+    {
+      "name": "Aylin Demir",
+      "job-title": "Quality and GDP manager",
+      "mail": "aylin.demir@nordwind.example",
+      "phone": "+49 40 5555-1810"
+    }
   ],
   "teams": [
-    { "name": "Management", "description": "The managing director and the heads of the business areas.", "lead": "Henrike Albers", "mail": "management@nordwind.example", "members": ["Henrike Albers", "Jonas Petersen", "Deniz Yilmaz"] },
-    { "name": "Transport", "description": "Line haul, regional distribution and dispatch.", "lead": "Jonas Petersen", "mail": "dispatch@nordwind.example", "phone": "+49 40 5555-1199", "on-call": "Dispatch is staffed 05:00–22:00 on weekdays; nights and weekends the duty dispatcher's phone.", "members": ["Jonas Petersen", "Mira Schulte"] },
-    { "name": "Warehousing", "description": "Contract warehousing: inbound, storage, picking and outbound, including the GDP cold store.", "lead": "Deniz Yilmaz", "mail": "warehouse@nordwind.example", "members": ["Deniz Yilmaz", "Lena Brandt"] },
-    { "name": "HR", "description": "Hiring, trainings and qualifications, the works council's partner.", "lead": "Frauke Jessen", "mail": "hr@nordwind.example", "members": ["Frauke Jessen"] },
-    { "name": "Fleet garage", "description": "Trucks, trailers and forklifts: inspections, repairs, the workshop.", "lead": "Ole Hansen", "mail": "garage@nordwind.example", "phone": "+49 40 5555-1499", "members": ["Ole Hansen"] },
-    { "name": "Facility", "description": "Sites, buildings and rooms: access, power, cooling, cleaning.", "lead": "Piotr Nowak", "mail": "facility@nordwind.example", "members": ["Piotr Nowak"] },
-    { "name": "IT", "description": "Applications, devices, network and the server room.", "lead": "Sanne de Vries", "mail": "it@nordwind.example", "chat": "#it-help", "phone": "+49 40 5555-1699", "on-call": "Weekdays 07:00–19:00 by phone; outside those hours the on-call engineer through the duty phone.", "on-call-schedule": "https://wiki.nordwind.example/it/on-call", "members": ["Sanne de Vries", "Tim Lorenz"] },
-    { "name": "Purchasing", "description": "Suppliers, subcontracted carriers and contracts.", "lead": "Katrin Wolff", "mail": "purchasing@nordwind.example", "members": ["Katrin Wolff"] },
-    { "name": "Compliance", "description": "The management systems: ISMS (ISO/IEC 27001), quality, GDP and dangerous goods.", "lead": "Ben Kraus", "mail": "compliance@nordwind.example", "members": ["Ben Kraus", "Aylin Demir"] }
+    {
+      "name": "Management",
+      "description": "The managing director and the heads of the business areas.",
+      "lead": "Henrike Albers",
+      "mail": "management@nordwind.example",
+      "members": [
+        "Henrike Albers",
+        "Jonas Petersen",
+        "Deniz Yilmaz"
+      ]
+    },
+    {
+      "name": "Transport",
+      "description": "Line haul, regional distribution and dispatch.",
+      "lead": "Jonas Petersen",
+      "mail": "dispatch@nordwind.example",
+      "phone": "+49 40 5555-1199",
+      "on-call": "Dispatch is staffed 05:00–22:00 on weekdays; nights and weekends the duty dispatcher's phone.",
+      "members": [
+        "Jonas Petersen",
+        "Mira Schulte"
+      ]
+    },
+    {
+      "name": "Warehousing",
+      "description": "Contract warehousing: inbound, storage, picking and outbound, including the GDP cold store.",
+      "lead": "Deniz Yilmaz",
+      "mail": "warehouse@nordwind.example",
+      "members": [
+        "Deniz Yilmaz",
+        "Lena Brandt"
+      ]
+    },
+    {
+      "name": "HR",
+      "description": "Hiring, trainings and qualifications, the works council's partner.",
+      "lead": "Frauke Jessen",
+      "mail": "hr@nordwind.example",
+      "members": [
+        "Frauke Jessen"
+      ]
+    },
+    {
+      "name": "Fleet garage",
+      "description": "Trucks, trailers and forklifts: inspections, repairs, the workshop.",
+      "lead": "Ole Hansen",
+      "mail": "garage@nordwind.example",
+      "phone": "+49 40 5555-1499",
+      "members": [
+        "Ole Hansen"
+      ]
+    },
+    {
+      "name": "Facility",
+      "description": "Sites, buildings and rooms: access, power, cooling, cleaning.",
+      "lead": "Piotr Nowak",
+      "mail": "facility@nordwind.example",
+      "members": [
+        "Piotr Nowak"
+      ]
+    },
+    {
+      "name": "IT",
+      "description": "Applications, devices, network and the server room.",
+      "lead": "Sanne de Vries",
+      "mail": "it@nordwind.example",
+      "chat": "#it-help",
+      "phone": "+49 40 5555-1699",
+      "on-call": "Weekdays 07:00–19:00 by phone; outside those hours the on-call engineer through the duty phone.",
+      "on-call-schedule": "https://wiki.nordwind.example/it/on-call",
+      "members": [
+        "Sanne de Vries",
+        "Tim Lorenz"
+      ]
+    },
+    {
+      "name": "Purchasing",
+      "description": "Suppliers, subcontracted carriers and contracts.",
+      "lead": "Katrin Wolff",
+      "mail": "purchasing@nordwind.example",
+      "members": [
+        "Katrin Wolff"
+      ]
+    },
+    {
+      "name": "Compliance",
+      "description": "The management systems: ISMS (ISO/IEC 27001), quality, GDP and dangerous goods.",
+      "lead": "Ben Kraus",
+      "mail": "compliance@nordwind.example",
+      "members": [
+        "Ben Kraus",
+        "Aylin Demir"
+      ]
+    }
   ],
   "sites": [
-    { "name": "HAM", "owner": "Facility", "kind": "HeadOffice", "address": "Beispielkai 1, 20457 Hamburg", "description": "Head office, the main depot and the server room." },
-    { "name": "HAM-2", "owner": "Facility", "kind": "Warehouse", "address": "Musterweg 12, 21079 Hamburg", "description": "Contract warehouse with a GDP cold store for pharma customers." },
-    { "name": "HAM-W", "owner": "Fleet garage", "kind": "Workshop", "address": "Beispielkai 3, 20457 Hamburg", "description": "The fleet garage's workshop and the trailer yard." },
-    { "name": "BRE", "owner": "Facility", "kind": "CrossDock", "address": "Hafenstraße 7, 28197 Bremen", "description": "Cross-dock hub for regional distribution." },
-    { "name": "FRA", "owner": "Facility", "kind": "Depot", "address": "Industriering 40, 65451 Kelsterbach", "description": "Transport depot near Frankfurt airport." }
+    {
+      "name": "HAM",
+      "owner": "Facility",
+      "kind": "HeadOffice",
+      "address": "Beispielkai 1, 20457 Hamburg",
+      "description": "Head office, the main depot and the server room."
+    },
+    {
+      "name": "HAM-2",
+      "owner": "Facility",
+      "kind": "Warehouse",
+      "address": "Musterweg 12, 21079 Hamburg",
+      "description": "Contract warehouse with a GDP cold store for pharma customers."
+    },
+    {
+      "name": "HAM-W",
+      "owner": "Fleet garage",
+      "kind": "Workshop",
+      "address": "Beispielkai 3, 20457 Hamburg",
+      "description": "The fleet garage's workshop and the trailer yard."
+    },
+    {
+      "name": "BRE",
+      "owner": "Facility",
+      "kind": "CrossDock",
+      "address": "Hafenstraße 7, 28197 Bremen",
+      "description": "Cross-dock hub for regional distribution."
+    },
+    {
+      "name": "FRA",
+      "owner": "Facility",
+      "kind": "Depot",
+      "address": "Industriering 40, 65451 Kelsterbach",
+      "description": "Transport depot near Frankfurt airport."
+    }
+  ],
+  "business-areas": [
+    {
+      "name": "Transport",
+      "kind": "Core",
+      "owner": "Transport",
+      "head": "Jonas Petersen",
+      "description": "Road transport for retail and pharma customers: line haul between the sites, regional distribution, temperature-controlled and dangerous goods."
+    },
+    {
+      "name": "Warehousing",
+      "kind": "Core",
+      "owner": "Warehousing",
+      "head": "Deniz Yilmaz",
+      "description": "Contract warehousing: inbound, storage, picking and outbound, including a GDP cold store for pharma customers."
+    },
+    {
+      "name": "HR",
+      "kind": "Supporting",
+      "owner": "HR",
+      "head": "Frauke Jessen",
+      "description": "People for the core: hiring, trainings and qualifications of drivers and warehouse staff."
+    },
+    {
+      "name": "Fleet garage",
+      "kind": "Supporting",
+      "owner": "Fleet garage",
+      "head": "Ole Hansen",
+      "description": "Trucks, trailers and forklifts ready to run: inspections, repairs, tyres."
+    },
+    {
+      "name": "Facility",
+      "kind": "Supporting",
+      "owner": "Facility",
+      "head": "Piotr Nowak",
+      "description": "Sites, buildings and rooms: access, power, cooling, the cold store's technology."
+    },
+    {
+      "name": "IT",
+      "kind": "Supporting",
+      "owner": "IT",
+      "head": "Sanne de Vries",
+      "description": "Applications, devices and networks the core runs on: TMS, WMS, telematics, scanners."
+    },
+    {
+      "name": "Purchasing",
+      "kind": "Supporting",
+      "owner": "Purchasing",
+      "head": "Katrin Wolff",
+      "description": "Subcontracted carriers, suppliers and their contracts."
+    },
+    {
+      "name": "Management",
+      "kind": "Management",
+      "owner": "Management",
+      "head": "Henrike Albers",
+      "description": "Steering the company and its management systems: strategy, planning, the ISMS, quality and GDP."
+    }
+  ],
+  "processes": [
+    {
+      "name": "Line haul",
+      "area": "Transport",
+      "owner": "Transport",
+      "sites": [
+        "HAM",
+        "BRE",
+        "FRA"
+      ],
+      "description": "Full trailers between the sites and to customers' hubs, overnight.",
+      "inputs": "Transport orders from customers (EDI, portal); trailers and drivers from the depot; routes and slots from dispatch.",
+      "outputs": "Delivered loads with proof of delivery to customers; status and ETA to customers' systems; invoicing data to finance.",
+      "boundary": "Order accepted … proof of delivery received"
+    },
+    {
+      "name": "Regional distribution",
+      "area": "Transport",
+      "owner": "Transport",
+      "sites": [
+        "HAM",
+        "BRE"
+      ],
+      "description": "Last-mile tours from the cross-dock to stores and pharmacies.",
+      "inputs": "Consolidated shipments from cross-dock and warehouse; tour plans from dispatch.",
+      "outputs": "Deliveries to stores and pharmacies; returns back to the warehouse.",
+      "boundary": "Tour released … last stop delivered"
+    },
+    {
+      "name": "Dispatch",
+      "area": "Transport",
+      "owner": "Transport",
+      "sites": [
+        "HAM"
+      ],
+      "description": "Planning orders onto trucks, drivers and slots; following the tours.",
+      "inputs": "Orders, driver availability from HR, vehicles from the garage, telematics positions from IT.",
+      "outputs": "Tour plans for drivers; ETAs for customers.",
+      "boundary": "Order received … tour closed"
+    },
+    {
+      "name": "Dangerous goods transport",
+      "area": "Transport",
+      "owner": "Transport",
+      "sites": [
+        "HAM",
+        "FRA"
+      ],
+      "description": "ADR shipments with trained drivers and equipped vehicles.",
+      "inputs": "ADR orders with transport documents; ADR-trained drivers; equipped vehicles.",
+      "outputs": "ADR shipments delivered with complete documents."
+    },
+    {
+      "name": "Inbound goods",
+      "area": "Warehousing",
+      "owner": "Warehousing",
+      "sites": [
+        "HAM-2"
+      ],
+      "description": "Receiving, checking and booking in goods.",
+      "inputs": "Advance shipping notices from customers; trucks at the ramp.",
+      "outputs": "Goods booked into stock in the WMS; discrepancies to customers."
+    },
+    {
+      "name": "Storage and cold chain",
+      "area": "Warehousing",
+      "owner": "Warehousing",
+      "sites": [
+        "HAM-2"
+      ],
+      "description": "Storage, including the GDP cold store with temperature monitoring.",
+      "inputs": "Booked-in goods; temperature data from the cold store's sensors.",
+      "outputs": "Goods kept within their conditions; temperature records for pharma customers."
+    },
+    {
+      "name": "Picking and outbound",
+      "area": "Warehousing",
+      "owner": "Warehousing",
+      "sites": [
+        "HAM-2"
+      ],
+      "description": "Picking, packing and loading orders for transport.",
+      "inputs": "Customer orders from the WMS; stock.",
+      "outputs": "Loaded shipments for line haul and distribution; stock movements to customers."
+    },
+    {
+      "name": "Hiring and qualification",
+      "area": "HR",
+      "owner": "HR",
+      "sites": [
+        "HAM"
+      ],
+      "description": "Hiring drivers and warehouse staff, and keeping their trainings valid.",
+      "inputs": "Staffing needs from Transport and Warehousing; training offers.",
+      "outputs": "Qualified drivers and forklift operators for the core."
+    },
+    {
+      "name": "Vehicle maintenance",
+      "area": "Fleet garage",
+      "owner": "Fleet garage",
+      "sites": [
+        "HAM-W"
+      ],
+      "description": "Inspections, repairs and tyres for trucks, trailers and forklifts.",
+      "inputs": "Inspection dates; defect reports from drivers.",
+      "outputs": "Vehicles released for service; inspection records."
+    },
+    {
+      "name": "Site operations",
+      "area": "Facility",
+      "owner": "Facility",
+      "sites": [
+        "HAM",
+        "HAM-2",
+        "HAM-W",
+        "BRE",
+        "FRA"
+      ],
+      "description": "Access, power, cooling and cleaning of the sites."
+    },
+    {
+      "name": "IT operations",
+      "area": "IT",
+      "owner": "IT",
+      "sites": [
+        "HAM"
+      ],
+      "description": "Running the applications, devices and networks; support for users.",
+      "inputs": "Requests and incidents from users; changes from projects.",
+      "outputs": "Working TMS, WMS, telematics and scanners; answered requests."
+    },
+    {
+      "name": "Carrier procurement",
+      "area": "Purchasing",
+      "owner": "Purchasing",
+      "sites": [
+        "HAM"
+      ],
+      "description": "Choosing and contracting subcontracted carriers.",
+      "inputs": "Capacity gaps from dispatch.",
+      "outputs": "Contracted carriers with their conditions."
+    },
+    {
+      "name": "Management system",
+      "area": "Management",
+      "owner": "Compliance",
+      "sites": [
+        "HAM"
+      ],
+      "description": "The ISMS, quality and GDP: scopes, policies, risks, audits and the management review."
+    },
+    {
+      "name": "Strategy and planning",
+      "area": "Management",
+      "owner": "Management",
+      "sites": [
+        "HAM"
+      ],
+      "description": "Goals, budget and the yearly plan."
+    }
+  ],
+  "issues": [
+    {
+      "title": "NIS2 applies to road transport",
+      "kind": "External",
+      "owner": "Compliance",
+      "areas": [
+        "Transport",
+        "IT",
+        "Management"
+      ],
+      "source": "NIS2 Directive (EU) 2022/2555 and its German implementation",
+      "review-on": "2027-01-15",
+      "description": "Road transport is a sector of high criticality under NIS2; whether Nordwind is in scope depends on its size and is to be checked."
+    },
+    {
+      "title": "Customers audit GDP for pharma storage and transport",
+      "kind": "External",
+      "owner": "Compliance",
+      "areas": [
+        "Warehousing",
+        "Transport"
+      ],
+      "sites": [
+        "HAM-2"
+      ],
+      "source": "Pharma customers' contracts and audits",
+      "review-on": "2026-12-01",
+      "description": "Pharma customers audit the cold chain yearly; findings land in the next contract round."
+    },
+    {
+      "title": "Driver shortage",
+      "kind": "External",
+      "owner": "HR",
+      "areas": [
+        "Transport",
+        "HR"
+      ],
+      "source": "Market; management review",
+      "review-on": "2027-03-31",
+      "description": "Too few qualified drivers on the market; tours are covered by subcontracted carriers more often."
+    },
+    {
+      "title": "Customers expect live tracking",
+      "kind": "External",
+      "owner": "Transport",
+      "areas": [
+        "Transport",
+        "IT"
+      ],
+      "source": "Tenders 2026",
+      "review-on": "2027-02-28"
+    },
+    {
+      "title": "The TMS reaches its end of support",
+      "kind": "Internal",
+      "owner": "IT",
+      "areas": [
+        "Transport",
+        "IT"
+      ],
+      "sites": [
+        "HAM"
+      ],
+      "source": "Vendor notice",
+      "review-on": "2027-01-31",
+      "description": "The transport management system leaves its vendor's support; a replacement is to be planned."
+    },
+    {
+      "title": "Works council agreement on telematics",
+      "kind": "Internal",
+      "owner": "HR",
+      "areas": [
+        "Transport",
+        "HR",
+        "IT"
+      ],
+      "source": "Works council",
+      "review-on": "2027-04-30",
+      "description": "Telematics data can show drivers' performance; its use needs an agreement with the works council."
+    }
   ]
 }
