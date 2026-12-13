@@ -11,6 +11,7 @@
     import { query, setTarol } from '@clorat/tarol-svelte';
     import { requests, rules, shapes } from './lib/api';
     import NavIcon from './lib/NavIcon.svelte';
+    import Due from './lib/Due.svelte';
     import Landscape from './lib/Landscape.svelte';
     import Overview from './lib/Overview.svelte';
     import ScopeStatement from './lib/ScopeStatement.svelte';
@@ -57,6 +58,9 @@
 
 {#snippet overviewPage()}<Overview />{/snippet}
 {#snippet landscapePage()}<Landscape />{/snippet}
+{#snippet duePage()}<Due />{/snippet}
+{#snippet policiesIcon()}<NavIcon name="PoliciesScreen" />{/snippet}
+{#snippet rolesIcon()}<NavIcon name="RolesScreen" />{/snippet}
 {#snippet statementsPage()}<ScopeStatements />{/snippet}
 {#snippet statementPage(params: Readonly<Record<string, string>>)}<ScopeStatement id={params['id'] ?? ''} />{/snippet}
 {#snippet contextNav()}
@@ -92,6 +96,7 @@
     routes={{
         '/overview': overviewPage,
         '/landscape': landscapePage,
+        '/due': duePage,
         '/scope-statements': statementsPage,
         '/scopes/:id/statement': statementPage,
     }}
@@ -103,6 +108,8 @@
         InterestedPartiesScreen: partiesIcon,
         RequirementsScreen: requirementsIcon,
         ScopesScreen: scopesIcon,
+        PoliciesScreen: policiesIcon,
+        RolesScreen: rolesIcon,
         OrganisationScreen: organisationIcon,
         SitesScreen: sitesIcon,
         TeamsScreen: teamsIcon,
@@ -115,6 +122,13 @@
             <a href="#/overview" aria-current={current === '#/overview' ? 'page' : undefined}>
                 <span class="t-nav-icon" aria-hidden="true"><NavIcon name="overview" /></span><span class="t-nav-label">
                     {t('overview.title')}
+                </span>
+            </a>
+        </li>
+        <li>
+            <a href="#/due" aria-current={current === '#/due' ? 'page' : undefined}>
+                <span class="t-nav-icon" aria-hidden="true"><NavIcon name="due" /></span><span class="t-nav-label">
+                    {t('due.title')}
                 </span>
             </a>
         </li>
