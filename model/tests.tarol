@@ -53,3 +53,60 @@ test ATeamWithoutOpenSitesGoes {
   when DisbandTeam on facility by ada
   then state Disbanded
 }
+
+test AnAreaNeedsAnActiveOwner {
+  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given DisbandTeam on transport by ada
+  when EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada
+  then error AreaOwnerDisbanded
+}
+
+test AProcessNeedsAnActiveArea {
+  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
+  given RetireBusinessArea on area by ada
+  when DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- [] } by ada
+  then error AreaNotActive
+}
+
+test AnAreaWithActiveProcessesStays {
+  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- [] } by ada
+  when RetireBusinessArea on area by ada
+  then error HasActiveProcesses
+}
+
+test AnAreaWithoutActiveProcessesGoes {
+  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- [] } by ada -> haul
+  given RetireProcess on haul by ada
+  when RetireBusinessArea on area by ada
+  then state Retired
+}
+
+test AClosedIssueIsReopenedBeforeItChanges {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given RaiseIssue { owner <- compliance  title <- "NIS2"  kind <- External  areas <- []  sites <- [] } by ada -> nis2
+  given CloseIssue on nis2 by ada
+  when ReviewIssue { reviewOn <- 2027-06-30 } on nis2 by ada
+  then error IssueClosed
+}
+
+test AReopenedIssueIsOpen {
+  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given RaiseIssue { owner <- compliance  title <- "NIS2"  kind <- External  areas <- []  sites <- [] } by ada -> nis2
+  given CloseIssue on nis2 by ada
+  when ReopenIssue { reviewOn <- 2027-06-30 } on nis2 by ada
+  then state Open
+}
+
+test AProcessNeedsAnActiveOwner {
+  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given FormTeam { name <- "Old dispatch"  members <- [] } by ada -> old
+  given DisbandTeam on old by ada
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
+  when DefineProcess { area <- area  owner <- old  name <- "Line haul"  sites <- [] } by ada
+  then error ProcessOwnerDisbanded
+}

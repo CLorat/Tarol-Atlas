@@ -1,13 +1,24 @@
 <!--
   @component
-  The start page: the organisation as described, its figures (open sites by kind, teams, people) and a short to-do list of
-  what step 1 can see is missing (a team without a lead or members). To-dos, never findings.
+  The start page: the organisation as described, its figures (business areas, value-creating processes, open issues, open
+  sites by kind, teams, people) and a short to-do list of what is missing: issues due for review or without a review date,
+  core areas without processes, teams without a lead or members. To-dos, never findings.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
     import { query } from '@clorat/tarol-svelte';
     import type { Page } from '@clorat/tarol-client';
-    import { requests, type OrganisationDetails, type PeopleRow, type SitesRow, type TeamsRow } from './api';
+    import {
+        requests,
+        type BusinessAreasRow,
+        type BusinessProcessesRow,
+        type IssuesRow,
+        type OrganisationDetails,
+        type PeopleRow,
+        type SitesRow,
+        type TeamsRow,
+    } from './api';
+    import { businessToDos } from './landscape';
     import { overview } from './overview';
 
     const t = getMessages();
@@ -15,9 +26,21 @@
     const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
     const teams = query<Page<TeamsRow>>(() => requests.teams({ limit: 200 }));
     const people = query<Page<PeopleRow>>(() => requests.people({ limit: 200 }));
-    // one page of each list (the server's limit is 200): enough for an organisation's sites, teams and contacts
-    const ready = $derived(sites.value !== undefined && teams.value !== undefined && people.value !== undefined);
-    const failed = $derived(sites.violation ?? teams.violation ?? people.violation);
+    const areas = query<Page<BusinessAreasRow>>(() => requests.businessAreas({ limit: 200 }));
+    const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
+    const issues = query<Page<IssuesRow>>(() => requests.issues({ limit: 200 }));
+    // one page of each list (the server's limit is 200): enough for an organisation's areas, sites, teams and contacts
+    const lists = [sites, teams, people, areas, processes, issues];
+    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const failed = $derived(lists.find((l) => l.violation)?.violation);
+    // the review date is a calendar day where the browser is (en-CA writes yyyy-mm-dd)
+    const today = new Date().toLocaleDateString('en-CA');
+    const activeAreas = $derived((areas.value?.items ?? []).filter((a) => a.state === 'Active'));
+    const valueCreating = $derived(
+        (processes.value?.items ?? []).filter((p) => p.state === 'Active' && p.areaKind === 'Core').length,
+    );
+    const openIssues = $derived((issues.value?.items ?? []).filter((i) => i.state === 'Open').length);
+    const b = $derived(businessToDos(areas.value?.items ?? [], issues.value?.items ?? [], today));
     const o = $derived(
         overview(
             organisation.value ?? null,
@@ -25,6 +48,13 @@
             teams.value?.items ?? [],
             people.value?.items ?? [],
         ),
+    );
+    const nothingToDo = $derived(
+        o.teamsWithoutLead.length === 0 &&
+            o.teamsWithoutMembers.length === 0 &&
+            b.issuesDue.length === 0 &&
+            b.issuesWithoutReview.length === 0 &&
+            b.coreAreasWithoutProcesses.length === 0,
     );
 </script>
 
@@ -45,6 +75,18 @@
             <h2 id="figures">{t('overview.figures')}</h2>
             <dl class="figures">
                 <div>
+                    <dt><a href="#/business-areas">{t('overview.areas')}</a></dt>
+                    <dd>{activeAreas.length}</dd>
+                </div>
+                <div>
+                    <dt><a href="#/processes">{t('overview.valueCreating')}</a></dt>
+                    <dd>{valueCreating}</dd>
+                </div>
+                <div>
+                    <dt><a href="#/issues">{t('overview.issues')}</a></dt>
+                    <dd>{openIssues}</dd>
+                </div>
+                <div>
                     <dt><a href="#/sites">{t('overview.sites')}</a></dt>
                     <dd>{o.sites}</dd>
                 </div>
@@ -58,6 +100,18 @@
                 </div>
             </dl>
         </section>
+        <section aria-labelledby="areas">
+            <h2 id="areas">{t('overview.areasByKind')}</h2>
+            <p><a href="#/landscape">{t('overview.landscape')}</a></p>
+            <ul class="kinds">
+                {#each ['Core', 'Supporting', 'Management'] as const as kind (kind)}
+                    <li>
+                        {t(`enum.AreaKind.${kind}`)}
+                        <span class="count">{activeAreas.filter((a) => a.kind === kind).length}</span>
+                    </li>
+                {/each}
+            </ul>
+        </section>
         <section aria-labelledby="kinds">
             <h2 id="kinds">{t('overview.sitesByKind')}</h2>
             <ul class="kinds">
@@ -68,10 +122,27 @@
         </section>
         <section aria-labelledby="todo">
             <h2 id="todo">{t('overview.todo')}</h2>
-            {#if o.teamsWithoutLead.length === 0 && o.teamsWithoutMembers.length === 0}
+            {#if nothingToDo}
                 <p>{t('overview.todo.none')}</p>
             {:else}
                 <ul aria-labelledby="todo">
+                    {#each b.issuesDue as issue (issue.id)}
+                        <li>
+                            <a href="#/issues/{issue.id}">
+                                {t('overview.todo.review', { issue: issue.title, date: issue.reviewOn })}
+                            </a>
+                        </li>
+                    {/each}
+                    {#each b.issuesWithoutReview as issue (issue.id)}
+                        <li>
+                            <a href="#/issues/{issue.id}">{t('overview.todo.reviewDate', { issue: issue.title })}</a>
+                        </li>
+                    {/each}
+                    {#each b.coreAreasWithoutProcesses as area (area.id)}
+                        <li>
+                            <a href="#/business-areas/{area.id}">{t('overview.todo.processes', { area: area.name })}</a>
+                        </li>
+                    {/each}
                     {#each o.teamsWithoutLead as team (team.id)}
                         <li><a href="#/teams/{team.id}">{t('overview.todo.lead', { team: team.name })}</a></li>
                     {/each}
@@ -94,12 +165,13 @@
     }
     .figures {
         display: flex;
+        flex-wrap: wrap;
         gap: var(--t-space-4);
         margin: 0;
     }
     .figures div {
         border: 1px solid var(--t-color-border);
-        border-radius: var(--t-radius-md, 6px);
+        border-radius: var(--t-radius-2);
         padding: var(--t-space-3) var(--t-space-4);
         min-width: 8rem;
     }

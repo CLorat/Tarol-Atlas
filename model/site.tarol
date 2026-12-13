@@ -64,7 +64,7 @@ command OpenSite creates Site {
   address: Address?
   description: Description?
   reads Team at input.owner
-  guard activeOwner: Team.state == Active raises OwnerDisbanded
+  guard activeOwner: Team.state == Team.Active raises OwnerDisbanded
   emits Opened from input
 }
 
@@ -90,7 +90,7 @@ command ChangeSiteOwner on Site {
   owner: Team
   skip when owner == input.owner
   reads Team at input.owner
-  guard activeOwner: Team.state == Active raises OwnerDisbanded
+  guard activeOwner: Team.state == Team.Active raises OwnerDisbanded
   emits OwnerChanged from input
 }
 
@@ -103,6 +103,8 @@ command CloseSite on Site {
 view SiteDetails of Site {
   shows all
   title name
+  related BusinessProcesses by sites en "Processes" de "Prozesse"
+  related Issues by sites en "Issues" de "Themen"
 }
 
 /// Every site with its kind and owner.

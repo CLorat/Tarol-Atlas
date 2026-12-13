@@ -143,4 +143,147 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new DisbandTeam(facility), Actor.User("ada"));
         Assert.Equal(TeamState.Disbanded, test.Load(facility).State);
     }
+
+    [Fact]
+    public async Task AnAreaNeedsAnActiveOwner()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new DisbandTeam(transport), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DisbandTeam: {outcome2.Result}");
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), AreaKind.Core, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error AreaOwnerDisbanded");
+        Assert.Equal(BusinessAreaErrors.AreaOwnerDisbanded, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task AProcessNeedsAnActiveArea()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<BusinessProcessesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), AreaKind.Core, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var area = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireBusinessArea(area), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireBusinessArea: {outcome3.Result}");
+        var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error AreaNotActive");
+        Assert.Equal(BusinessProcessErrors.AreaNotActive, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task AnAreaWithActiveProcessesStays()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<BusinessProcessesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), AreaKind.Core, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var area = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineProcess: {outcome3.Result}");
+        var businessProcess = (Id<BusinessProcess>)outcome3.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome4 = await test.When(new RetireBusinessArea(area), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error HasActiveProcesses");
+        Assert.Equal(BusinessAreaErrors.HasActiveProcesses, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task AnAreaWithoutActiveProcessesGoes()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<BusinessProcessesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), AreaKind.Core, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var area = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineProcess: {outcome3.Result}");
+        var haul = (Id<BusinessProcess>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RetireProcess(haul), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RetireProcess: {outcome4.Result}");
+        await asked.CatchUp();
+        var outcome5 = await test.When(new RetireBusinessArea(area), Actor.User("ada"));
+        Assert.Equal(BusinessAreaState.Retired, test.Load(area).State);
+    }
+
+    [Fact]
+    public async Task AClosedIssueIsReopenedBeforeItChanges()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RaiseIssue(compliance, new IssueTitle("NIS2"), IssueKind.External, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, null), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RaiseIssue: {outcome2.Result}");
+        var nis2 = (Id<Issue>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new CloseIssue(nis2), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given CloseIssue: {outcome3.Result}");
+        var outcome4 = await test.When(new ReviewIssue(nis2, new DateOnly(2027, 6, 30)), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error IssueClosed");
+        Assert.Equal(IssueErrors.IssueClosed, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task AReopenedIssueIsOpen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RaiseIssue(compliance, new IssueTitle("NIS2"), IssueKind.External, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, null), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RaiseIssue: {outcome2.Result}");
+        var nis2 = (Id<Issue>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new CloseIssue(nis2), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given CloseIssue: {outcome3.Result}");
+        var outcome4 = await test.When(new ReopenIssue(nis2, new DateOnly(2027, 6, 30)), Actor.User("ada"));
+        Assert.Equal(IssueState.Open, test.Load(nis2).State);
+    }
+
+    [Fact]
+    public async Task AProcessNeedsAnActiveOwner()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Old dispatch"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var old = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new DisbandTeam(old), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DisbandTeam: {outcome3.Result}");
+        var outcome4 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), AreaKind.Core, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given EstablishBusinessArea: {outcome4.Result}");
+        var area = (Id<BusinessArea>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineProcess(area, old, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ProcessOwnerDisbanded");
+        Assert.Equal(BusinessProcessErrors.ProcessOwnerDisbanded, Assert.IsType<Error>(violation5).Code);
+    }
 }

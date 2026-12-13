@@ -11,6 +11,7 @@
     import { query, setTarol } from '@clorat/tarol-svelte';
     import { requests, rules, shapes } from './lib/api';
     import NavIcon from './lib/NavIcon.svelte';
+    import Landscape from './lib/Landscape.svelte';
     import Overview from './lib/Overview.svelte';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
@@ -53,6 +54,10 @@
 </script>
 
 {#snippet overviewPage()}<Overview />{/snippet}
+{#snippet landscapePage()}<Landscape />{/snippet}
+{#snippet areasIcon()}<NavIcon name="BusinessAreasScreen" />{/snippet}
+{#snippet processesIcon()}<NavIcon name="ProcessesScreen" />{/snippet}
+{#snippet issuesIcon()}<NavIcon name="IssuesScreen" />{/snippet}
 {#snippet organisationIcon()}<NavIcon name="OrganisationScreen" />{/snippet}
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
@@ -68,8 +73,11 @@
     title={t('app.title')}
     navLabel={t('app.nav')}
     home="/overview"
-    routes={{ '/overview': overviewPage }}
+    routes={{ '/overview': overviewPage, '/landscape': landscapePage }}
     icons={{
+        BusinessAreasScreen: areasIcon,
+        ProcessesScreen: processesIcon,
+        IssuesScreen: issuesIcon,
         OrganisationScreen: organisationIcon,
         SitesScreen: sitesIcon,
         TeamsScreen: teamsIcon,
@@ -82,6 +90,15 @@
             <a href="#/overview" aria-current={current === '#/overview' ? 'page' : undefined}>
                 <span class="t-nav-icon" aria-hidden="true"><NavIcon name="overview" /></span><span class="t-nav-label">
                     {t('overview.title')}
+                </span>
+            </a>
+        </li>
+        <li>
+            <a href="#/landscape" aria-current={current === '#/landscape' ? 'page' : undefined}>
+                <span class="t-nav-icon" aria-hidden="true"><NavIcon name="landscape" /></span><span
+                    class="t-nav-label"
+                >
+                    {t('landscape.title')}
                 </span>
             </a>
         </li>

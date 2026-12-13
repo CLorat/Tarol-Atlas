@@ -4,7 +4,38 @@ export const access = {
   addPerson: {
     editor: "always"
   },
+  businessAreaDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  businessAreas: {
+    viewer: "always",
+    editor: "always"
+  },
+  businessProcessDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  businessProcesses: {
+    viewer: "always",
+    editor: "always"
+  },
+  changeBusinessArea: {
+    editor: "always"
+  },
+  changeBusinessAreaOwner: {
+    editor: "always"
+  },
+  changeIssue: {
+    editor: "always"
+  },
+  changeIssueOwner: {
+    editor: "always"
+  },
   changePerson: {
+    editor: "always"
+  },
+  changeProcessOwner: {
     editor: "always"
   },
   changeSite: {
@@ -16,16 +47,39 @@ export const access = {
   changeTeam: {
     editor: "always"
   },
+  closeIssue: {
+    editor: "always"
+  },
   closeSite: {
+    editor: "always"
+  },
+  defineProcess: {
     editor: "always"
   },
   describeOrganisation: {
     editor: "always"
   },
+  describeProcess: {
+    editor: "always"
+  },
   disbandTeam: {
     editor: "always"
   },
+  establishBusinessArea: {
+    editor: "always"
+  },
   formTeam: {
+    editor: "always"
+  },
+  issueDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  issues: {
+    viewer: "always",
+    editor: "always"
+  },
+  moveProcess: {
     editor: "always"
   },
   openSite: {
@@ -46,10 +100,34 @@ export const access = {
   personLeaves: {
     editor: "always"
   },
+  raiseIssue: {
+    editor: "always"
+  },
+  renameBusinessArea: {
+    editor: "always"
+  },
+  renameProcess: {
+    editor: "always"
+  },
   renameSite: {
     editor: "always"
   },
   renameTeam: {
+    editor: "always"
+  },
+  reopenIssue: {
+    editor: "always"
+  },
+  retireBusinessArea: {
+    editor: "always"
+  },
+  retireProcess: {
+    editor: "always"
+  },
+  reviewIssue: {
+    editor: "always"
+  },
+  setProcessSites: {
     editor: "always"
   },
   setTeamMembers: {

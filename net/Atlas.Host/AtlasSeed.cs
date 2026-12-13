@@ -10,7 +10,8 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, people, teams with their lead and members, sites with their owner team (taken over from legacy/v1's
+/// description, people, teams with their lead and members, sites with their owner team, business areas, their processes and
+/// the issues that touch them (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
 /// </summary>
@@ -64,14 +65,53 @@ public static class AtlasSeed
         Id<Team> TeamOf(string name, string where)
             => teams.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown team {name}");
 
+        var sites = new Dictionary<string, Id<Site>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("sites").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
-            await Create(new OpenSite(TeamOf(x.GetProperty("owner").GetString()!, name), V(SiteName.Create(name)),
+            sites[name] = (Id<Site>)await Create(new OpenSite(TeamOf(x.GetProperty("owner").GetString()!, name), V(SiteName.Create(name)),
                 Enum.Parse<SiteKind>(x.GetProperty("kind").GetString()!), Text(x, "address", v => V(Address.Create(v))),
                 Text(x, "description", v => V(Description.Create(v)))), name);
         }
+        Id<Site> SiteOf(string name, string where)
+            => sites.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown site {name}");
+
+        // the business domain (D-9): areas, their processes, then the issues that touch them (D-10)
+        var areas = new Dictionary<string, Id<BusinessArea>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("business-areas").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            areas[name] = (Id<BusinessArea>)await Create(new EstablishBusinessArea(TeamOf(x.GetProperty("owner").GetString()!, name),
+                V(BusinessAreaName.Create(name)), Enum.Parse<AreaKind>(x.GetProperty("kind").GetString()!),
+                Text(x, "head", v => PersonOf(v, name)), Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        Id<BusinessArea> AreaOf(string name, string where)
+            => areas.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown business area {name}");
+
+        foreach (var x in root.GetProperty("processes").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            await Create(new DefineProcess(AreaOf(x.GetProperty("area").GetString()!, name), TeamOf(x.GetProperty("owner").GetString()!, name),
+                V(ProcessName.Create(name)), Text(x, "description", v => V(Description.Create(v))), Text(x, "inputs", v => V(ProcessInputs.Create(v))),
+                Text(x, "outputs", v => V(ProcessOutputs.Create(v))), Text(x, "boundary", v => V(ProcessBoundary.Create(v))),
+                Strings(x, "sites", v => SiteOf(v, name))), name);
+        }
+
+        foreach (var x in root.GetProperty("issues").EnumerateArray())
+        {
+            var title = x.GetProperty("title").GetString()!;
+            await Create(new RaiseIssue(TeamOf(x.GetProperty("owner").GetString()!, title), V(IssueTitle.Create(title)),
+                Enum.Parse<IssueKind>(x.GetProperty("kind").GetString()!), Text(x, "description", v => V(Description.Create(v))),
+                Text(x, "source", v => V(IssueSource.Create(v))), Strings(x, "areas", v => AreaOf(v, title)),
+                Strings(x, "sites", v => SiteOf(v, title)), Day(x, "review-on")), title);
+        }
     }
+
+    // a day as the file writes it: 2027-01-15
+    private static DateOnly? Day(JsonElement e, string name)
+        => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
+            ? DateOnly.Parse(v.GetString()!, System.Globalization.CultureInfo.InvariantCulture)
+            : null;
 
     // a list of strings, each made into a value; missing: empty
     private static T[] Strings<T>(JsonElement e, string name, Func<string, T> make)

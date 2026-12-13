@@ -4,6 +4,286 @@ import { access, may, type Operation } from './access.js';
 /** The model's screens: route, title (a message id), what each reads and which commands it offers. */
 export const screens = [
   {
+    name: "BusinessAreasScreen",
+    context: "Atlas",
+    route: "/business-areas",
+    title: "screen.BusinessAreasScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "BusinessAreas",
+        request: "businessAreas",
+        aggregate: "BusinessArea",
+        route: "/business-areas",
+        tabs: [
+          {
+            key: "core",
+            label: "tab.BusinessAreasScreen.core",
+            query: {
+              kind: "Core"
+            }
+          },
+          {
+            key: "supporting",
+            label: "tab.BusinessAreasScreen.supporting",
+            query: {
+              kind: "Supporting"
+            }
+          },
+          {
+            key: "management",
+            label: "tab.BusinessAreasScreen.management",
+            query: {
+              kind: "Management"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "BusinessAreaDetails",
+        request: "businessAreaDetails",
+        aggregate: "BusinessArea",
+        route: "/business-areas/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "EstablishBusinessArea",
+        request: "establishBusinessArea",
+        label: "command.EstablishBusinessArea",
+        aggregate: "BusinessArea",
+        kind: "create"
+      },
+      {
+        operation: "RenameBusinessArea",
+        request: "renameBusinessArea",
+        label: "command.RenameBusinessArea",
+        aggregate: "BusinessArea",
+        kind: "change"
+      },
+      {
+        operation: "ChangeBusinessArea",
+        request: "changeBusinessArea",
+        label: "command.ChangeBusinessArea",
+        aggregate: "BusinessArea",
+        kind: "change"
+      },
+      {
+        operation: "ChangeBusinessAreaOwner",
+        request: "changeBusinessAreaOwner",
+        label: "command.ChangeBusinessAreaOwner",
+        aggregate: "BusinessArea",
+        kind: "change"
+      },
+      {
+        operation: "RetireBusinessArea",
+        request: "retireBusinessArea",
+        label: "command.RetireBusinessArea",
+        aggregate: "BusinessArea",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business"
+    }
+  },
+  {
+    name: "ProcessesScreen",
+    context: "Atlas",
+    route: "/processes",
+    title: "screen.ProcessesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "BusinessProcesses",
+        request: "businessProcesses",
+        aggregate: "BusinessProcess",
+        route: "/processes",
+        tabs: [
+          {
+            key: "core",
+            label: "tab.ProcessesScreen.core",
+            query: {
+              areaKind: "Core",
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "BusinessProcessDetails",
+        request: "businessProcessDetails",
+        aggregate: "BusinessProcess",
+        route: "/processes/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineProcess",
+        request: "defineProcess",
+        label: "command.DefineProcess",
+        aggregate: "BusinessProcess",
+        kind: "create"
+      },
+      {
+        operation: "RenameProcess",
+        request: "renameProcess",
+        label: "command.RenameProcess",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "DescribeProcess",
+        request: "describeProcess",
+        label: "command.DescribeProcess",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "SetProcessSites",
+        request: "setProcessSites",
+        label: "command.SetProcessSites",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "MoveProcess",
+        request: "moveProcess",
+        label: "command.MoveProcess",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "ChangeProcessOwner",
+        request: "changeProcessOwner",
+        label: "command.ChangeProcessOwner",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "RetireProcess",
+        request: "retireProcess",
+        label: "command.RetireProcess",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business"
+    }
+  },
+  {
+    name: "IssuesScreen",
+    context: "Atlas",
+    route: "/issues",
+    title: "screen.IssuesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Issues",
+        request: "issues",
+        aggregate: "Issue",
+        route: "/issues",
+        tabs: [
+          {
+            key: "open",
+            label: "tab.IssuesScreen.open",
+            query: {
+              state: "Open"
+            }
+          },
+          {
+            key: "external",
+            label: "tab.IssuesScreen.external",
+            query: {
+              kind: "External",
+              state: "Open"
+            }
+          },
+          {
+            key: "internal",
+            label: "tab.IssuesScreen.internal",
+            query: {
+              kind: "Internal",
+              state: "Open"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "IssueDetails",
+        request: "issueDetails",
+        aggregate: "Issue",
+        route: "/issues/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RaiseIssue",
+        request: "raiseIssue",
+        label: "command.RaiseIssue",
+        aggregate: "Issue",
+        kind: "create"
+      },
+      {
+        operation: "ChangeIssue",
+        request: "changeIssue",
+        label: "command.ChangeIssue",
+        aggregate: "Issue",
+        kind: "change"
+      },
+      {
+        operation: "ReviewIssue",
+        request: "reviewIssue",
+        label: "command.ReviewIssue",
+        aggregate: "Issue",
+        kind: "change"
+      },
+      {
+        operation: "ChangeIssueOwner",
+        request: "changeIssueOwner",
+        label: "command.ChangeIssueOwner",
+        aggregate: "Issue",
+        kind: "change"
+      },
+      {
+        operation: "CloseIssue",
+        request: "closeIssue",
+        label: "command.CloseIssue",
+        aggregate: "Issue",
+        kind: "change"
+      },
+      {
+        operation: "ReopenIssue",
+        request: "reopenIssue",
+        label: "command.ReopenIssue",
+        aggregate: "Issue",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business"
+    }
+  },
+  {
     name: "OrganisationScreen",
     context: "Atlas",
     route: "/organisation",
@@ -270,6 +550,115 @@ export function actions(screen: Screen, roles: readonly string[]): Screen['actio
 
 /** Per read (keys as tarol-codegen's `requests`): its aggregate, a list's visible columns, and the columns that refer to another aggregate. */
 export const reads = {
+  businessAreaDetails: {
+    kind: "view",
+    aggregate: "BusinessArea",
+    title: "name",
+    references: {
+      head: "Person",
+      owner: "Team"
+    },
+    related: [
+      {
+        request: "businessProcesses",
+        column: "area",
+        label: "related.BusinessAreaDetails.BusinessProcesses"
+      },
+      {
+        request: "issues",
+        column: "areas",
+        label: "related.BusinessAreaDetails.Issues"
+      }
+    ]
+  },
+  businessAreas: {
+    kind: "list",
+    aggregate: "BusinessArea",
+    columns: [
+      "name",
+      "kind",
+      "owner",
+      "ownerName",
+      "head",
+      "headName",
+      "state",
+      "processes"
+    ],
+    references: {
+      head: "Person",
+      owner: "Team"
+    },
+    copies: {
+      headName: "head",
+      ownerName: "owner"
+    }
+  },
+  businessProcessDetails: {
+    kind: "view",
+    aggregate: "BusinessProcess",
+    title: "name",
+    references: {
+      area: "BusinessArea",
+      owner: "Team",
+      sites: "Site"
+    }
+  },
+  businessProcesses: {
+    kind: "list",
+    aggregate: "BusinessProcess",
+    columns: [
+      "name",
+      "area",
+      "areaName",
+      "areaKind",
+      "owner",
+      "ownerName",
+      "sites",
+      "state"
+    ],
+    references: {
+      area: "BusinessArea",
+      owner: "Team",
+      sites: "Site"
+    },
+    copies: {
+      areaKind: "area",
+      areaName: "area",
+      ownerName: "owner"
+    }
+  },
+  issueDetails: {
+    kind: "view",
+    aggregate: "Issue",
+    title: "title",
+    references: {
+      areas: "BusinessArea",
+      owner: "Team",
+      sites: "Site"
+    }
+  },
+  issues: {
+    kind: "list",
+    aggregate: "Issue",
+    columns: [
+      "title",
+      "kind",
+      "owner",
+      "ownerName",
+      "areas",
+      "sites",
+      "reviewOn",
+      "state"
+    ],
+    references: {
+      areas: "BusinessArea",
+      owner: "Team",
+      sites: "Site"
+    },
+    copies: {
+      ownerName: "owner"
+    }
+  },
   organisationDetails: {
     kind: "view",
     aggregate: "Organisation",
@@ -305,7 +694,19 @@ export const reads = {
     title: "name",
     references: {
       owner: "Team"
-    }
+    },
+    related: [
+      {
+        request: "businessProcesses",
+        column: "sites",
+        label: "related.SiteDetails.BusinessProcesses"
+      },
+      {
+        request: "issues",
+        column: "sites",
+        label: "related.SiteDetails.Issues"
+      }
+    ]
   },
   sites: {
     kind: "list",
@@ -338,6 +739,21 @@ export const reads = {
         request: "sites",
         column: "owner",
         label: "related.TeamDetails.Sites"
+      },
+      {
+        request: "businessAreas",
+        column: "owner",
+        label: "related.TeamDetails.BusinessAreas"
+      },
+      {
+        request: "businessProcesses",
+        column: "owner",
+        label: "related.TeamDetails.BusinessProcesses"
+      },
+      {
+        request: "issues",
+        column: "owner",
+        label: "related.TeamDetails.Issues"
       }
     ]
   },
@@ -369,6 +785,18 @@ export const reads = {
 
 /** Per aggregate: the list a form's reference picker searches, the column that names its rows, and (`labelRef`) the aggregate that column refers to. */
 export const pickers = {
+  BusinessArea: {
+    list: "businessAreas",
+    label: "name"
+  },
+  BusinessProcess: {
+    list: "businessProcesses",
+    label: "name"
+  },
+  Issue: {
+    list: "issues",
+    label: "title"
+  },
   Person: {
     list: "people",
     label: "name"
@@ -385,6 +813,12 @@ export const pickers = {
 
 /** Widget hints per command input that the OpenAPI document can't say (`multiline`: a long text). */
 export const hints = {
+  changeBusinessArea: {
+    description: "multiline"
+  },
+  changeIssue: {
+    description: "multiline"
+  },
   changeSite: {
     description: "multiline"
   },
@@ -392,7 +826,20 @@ export const hints = {
     description: "multiline",
     onCall: "multiline"
   },
+  defineProcess: {
+    description: "multiline",
+    inputs: "multiline",
+    outputs: "multiline"
+  },
   describeOrganisation: {
+    description: "multiline"
+  },
+  describeProcess: {
+    description: "multiline",
+    inputs: "multiline",
+    outputs: "multiline"
+  },
+  establishBusinessArea: {
     description: "multiline"
   },
   formTeam: {
@@ -401,16 +848,25 @@ export const hints = {
   },
   openSite: {
     description: "multiline"
+  },
+  raiseIssue: {
+    description: "multiline"
   }
 } as const;
 
 /** The input a coded refusal belongs to (a 409 of a `unique` field the command sets): a form shows the code at that input. */
 export const errorFields = {
+  establishBusinessArea: {
+    "BusinessArea.AreaNameTaken": "name"
+  },
   formTeam: {
     "Team.NameTaken": "name"
   },
   openSite: {
     "Site.SiteNameTaken": "name"
+  },
+  renameBusinessArea: {
+    "BusinessArea.AreaNameTaken": "name"
   },
   renameSite: {
     "Site.SiteNameTaken": "name"
@@ -425,6 +881,9 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 
 /** Per search document type (a hit's `type` from GET /search): the aggregate whose detail opens it, at the route of its view in `screens`. */
 export const search: Readonly<Record<string, string>> = {
+  business_area: "BusinessArea",
+  business_process: "BusinessProcess",
+  issue: "Issue",
   person: "Person",
   site: "Site",
   team: "Team"

@@ -37,3 +37,9 @@ test('the organisation page', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Nordwind Logistik', level: 1 })).toBeVisible();
     await audit(page, 'organisation');
 });
+
+test('the process landscape', async ({ page }) => {
+    await page.goto('/#/landscape');
+    await expect(page.getByRole('region', { name: 'Core: value creation' })).toBeVisible();
+    await audit(page, 'landscape');
+});

@@ -1,7 +1,40 @@
 context Atlas
 
-// The menu: the organisation first; later its context, parties, scopes and policies (ISO 27001 clauses 4 and 5).
-navigation order "Organisation"
+// The menu: the business domain first (D-6), then the organisation that carries it; later interested parties, scopes and
+// policies (ISO/IEC 27001 clauses 4 and 5).
+navigation order "Business", "Organisation"
+
+screen BusinessAreasScreen {
+  route "/business-areas"
+  title en "Business areas" de "Geschäftsbereiche"
+  navigation group "Business" en "Business" de "Geschäft"
+  shows BusinessAreas, BusinessAreaDetails
+  tab "core" BusinessAreas where kind = Core en "Core" de "Kern"
+  tab "supporting" BusinessAreas where kind = Supporting en "Supporting" de "Unterstützend"
+  tab "management" BusinessAreas where kind = Management en "Management" de "Management"
+  actions EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, ChangeBusinessAreaOwner, RetireBusinessArea
+}
+
+screen ProcessesScreen {
+  route "/processes"
+  title en "Processes" de "Prozesse"
+  navigation group "Business"
+  shows BusinessProcesses, BusinessProcessDetails
+  // the value-creating processes: what clauses 4.1 … 4.3 and the risk assessment start from (D-6)
+  tab "core" BusinessProcesses where areaKind = Core and state = Active en "Value-creating" de "Wertschöpfend"
+  actions DefineProcess, RenameProcess, DescribeProcess, SetProcessSites, MoveProcess, ChangeProcessOwner, RetireProcess
+}
+
+screen IssuesScreen {
+  route "/issues"
+  title en "Issues" de "Themen"
+  navigation group "Business"
+  shows Issues, IssueDetails
+  tab "open" Issues where state = Open en "Open" de "Offen"
+  tab "external" Issues where kind = External and state = Open en "External" de "Extern"
+  tab "internal" Issues where kind = Internal and state = Open en "Internal" de "Intern"
+  actions RaiseIssue, ChangeIssue, ReviewIssue, ChangeIssueOwner, CloseIssue, ReopenIssue
+}
 
 screen OrganisationScreen {
   route "/organisation"
