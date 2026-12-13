@@ -7,10 +7,12 @@
 // active devices are an area of their own, with an arrow per active device connection (an access switch to its core, a
 // core to its firewall, so the core sits in the middle), one from each firewall to the segments it separates, and one from
 // each host to the switch it is connected to. A wireless network (D-41) is a box in the segment its clients drop into, with
-// an arrow to what it may reach, as a client network's. Pure and deterministic.
+// an arrow to what it may reach, as a client network's. A device (D-62) is a box in its own segment, a group one box with
+// its count; its links are arrows like a host's (D-63). Pure and deterministic.
 import type { Translate } from '@clorat/tarol-design';
 import type {
     DeviceKind,
+    DeviceType,
     DeviceLinkKind,
     EnvironmentKind,
     Exposure,
@@ -37,6 +39,8 @@ export interface NetHost {
     readonly device?: DeviceKind;
     /** A wireless network's security (D-41); its `kind` is then `null`. */
     readonly wireless?: WirelessSecurity;
+    /** A device's (D-62): its kind and how many it stands for; a group is one box ("×120"). Its `kind` is then `null`. */
+    readonly endDevice?: { readonly type: DeviceType; readonly quantity: number };
     /** The widest exposure of an interface of an active component on it (D-27); none: internal only. */
     readonly exposed?: Exposure | undefined;
     /** The active components on it, as `System/component`, sorted. */
@@ -108,12 +112,22 @@ export function networkGraph(
     const hostOf = new Map(hosts.map((h) => [h.id, h]));
     const segmentOfHost = (h: { readonly segment: string | null }): string =>
         h.segment && segmentIds.has(h.segment) ? h.segment : NO_SEGMENT;
-    // each active component on an active host: its label and its host
-    const placed = new Map(
-        s.components
+    // the active devices in the environment (a device of no system is in every one)
+    const things = s.devices.filter((d) => d.state === 'Active' && (!d.system || inEnvironment(d.system)));
+    // each active component on an active host: its label and its host; a device is its own box (D-62)
+    const placed = new Map([
+        ...s.components
             .filter((c) => c.state === 'Active' && c.host && hostOf.has(c.host) && inEnvironment(c.system))
-            .map((c) => [c.id, { host: c.host ?? '', label: `${systems.get(c.system) ?? c.system}/${c.name}` }]),
-    );
+            .map((c): [string, { host: string; label: string }] => [
+                c.id,
+                { host: c.host ?? '', label: `${systems.get(c.system) ?? c.system}/${c.name}` },
+            ]),
+        ...things.map((d): [string, { host: string; label: string }] => [d.id, { host: d.id, label: d.name }]),
+    ]);
+    const hostOrDevice = new Map<string, { readonly segment: string | null }>([
+        ...hostOf,
+        ...things.map((d) => [d.id, d] as const),
+    ]);
     // the widest exposure on each host: an active interface of an active component on it
     const widest = new Map<string, Exposure>();
     const order: readonly Exposure[] = ['Internet', 'Partners'];
@@ -124,19 +138,30 @@ export function networkGraph(
         if (!was || order.indexOf(i.exposure) < order.indexOf(was)) widest.set(p.host, i.exposure);
     }
     const net = (id: string, list: typeof hosts): NetHost[] =>
-        list
-            .filter((h) => segmentOfHost(h) === id)
-            .map((h) => ({
-                id: h.id,
-                name: h.name,
-                kind: h.kind,
-                exposed: widest.get(h.id),
-                components: [...placed.values()]
-                    .filter((p) => p.host === h.id)
-                    .map((p) => p.label)
-                    .sort(byText),
-            }))
-            .sort((a, b) => byText(a.name, b.name));
+        [
+            ...list
+                .filter((h) => segmentOfHost(h) === id)
+                .map((h): NetHost => ({
+                    id: h.id,
+                    name: h.name,
+                    kind: h.kind,
+                    exposed: widest.get(h.id),
+                    components: [...placed.values()]
+                        .filter((p) => p.host === h.id)
+                        .map((p) => p.label)
+                        .sort(byText),
+                })),
+            ...things
+                .filter((d) => segmentOfHost(d) === id)
+                .map((d): NetHost => ({
+                    id: d.id,
+                    name: d.name,
+                    kind: null,
+                    endDevice: { type: d.kind, quantity: d.quantity },
+                    exposed: widest.get(d.id),
+                    components: [],
+                })),
+        ].sort((a, b) => byText(a.name, b.name));
     // the active wireless networks, each a box in the segment its clients drop into (D-41)
     const wireless = s.wirelessNetworks
         .filter((n) => n.state === 'Active' && segmentIds.has(n.segment))
@@ -185,8 +210,8 @@ export function networkGraph(
         const b = placed.get(l.target);
         if (l.state !== 'Active' || !a || !b || a.host === b.host) continue;
         const id = `${a.host}>${b.host}`;
-        const from = segmentOfHost(hostOf.get(a.host) ?? { segment: null });
-        const to = segmentOfHost(hostOf.get(b.host) ?? { segment: null });
+        const from = segmentOfHost(hostOrDevice.get(a.host) ?? { segment: null });
+        const to = segmentOfHost(hostOrDevice.get(b.host) ?? { segment: null });
         const ft = trustOf.get(from);
         const tt = trustOf.get(to);
         const step = ft && tt ? trustRank(tt) - trustRank(ft) : 0;
@@ -213,7 +238,7 @@ export function networkGraph(
         total: 1,
         components: [{ id: n.id, name: n.name, kind: null, mfa: n.mfa, components: [] }],
     }));
-    const names = new Map([...hostOf.values()].map((h) => [h.id, h.name]));
+    const names = new Map([...hostOf.values(), ...things].map((h) => [h.id, h.name]));
     // an arrow from a client network or a wireless network to each segment drawn and each host of a system it may reach
     const reach = (n: {
         readonly id: string;
@@ -333,6 +358,10 @@ export function networkLook(graph: NetworkGraph, t: Translate): Look {
         boxSub: (id) => {
             const m = hosts.get(id);
             if (!m) return '';
+            if (m.h.endDevice)
+                return m.h.endDevice.quantity > 1
+                    ? `${t(`enum.DeviceType.${m.h.endDevice.type}`)} · ×${String(m.h.endDevice.quantity)}`
+                    : t(`enum.DeviceType.${m.h.endDevice.type}`);
             if (m.h.device) return t(`enum.DeviceKind.${m.h.device}`);
             if (m.h.wireless) return t(`enum.WirelessSecurity.${m.h.wireless}`);
             if (m.h.kind === null) return m.h.mfa ? t('network.mfa') : t('network.noMfa');
@@ -343,8 +372,11 @@ export function networkLook(graph: NetworkGraph, t: Translate): Look {
         },
         boxColour: (id) => trustColour(hosts.get(id)?.x.trust ?? null),
         boxTag: (id) => {
-            const e = hosts.get(id)?.h.exposed;
-            return e ? t('network.exposed', { exposure: t(`enum.Exposure.${e}`) }) : undefined;
+            const h = hosts.get(id)?.h;
+            const e = h?.exposed;
+            if (e) return t('network.exposed', { exposure: t(`enum.Exposure.${e}`) });
+            // a group of devices: its count on the box (D-62)
+            return h?.endDevice && h.endDevice.quantity > 1 ? `×${String(h.endDevice.quantity)}` : undefined;
         },
         arrowTitle: (id) => {
             const a = arrows.get(id);

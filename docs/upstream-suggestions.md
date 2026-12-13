@@ -79,6 +79,25 @@ around inside the frameworks.
    person's change"). Suggestion: `e.ListsChanged(name, lists…)` (or `ReadModelsChanged`) on the same projection observer
    as `FindingsChanged`, throttled per tenant, carrying the position for `Tarol-Read-After` and no row data; and in
    Tarol-Svelte a `live` option on `list(...)` that re-reads on it. The catalogue does not write its own observer meanwhile.
+12. **No batch of commands across aggregates, and no draft.** The catalogue's spreadsheet import (catalogue D-71) applies a
+   file as one command per field that changes, one HTTP call each, in order; the first refusal stops it, and what ran
+   before stays. An owner would rather apply a file as one unit, or stage it as a draft another person reviews before it is
+   committed. Suggestion: `POST /batch` with a list of change requests committed in one transaction (all or none, each
+   result in the answer, the first refusal named by its index), and, later, drafts: events held under a draft id, readable
+   as a "what if" landscape, committed or discarded as a whole. The catalogue runs the commands one by one meanwhile.
+
+11. **The audit query takes one actor.** The activity feed (catalogue D-58, ADR-006 E-14) filters by team: the changes of
+    its members. `MapAudit`'s `actor` is one id [verified, `/api/history` in `catalogue/ui/openapi.json`], so the catalogue
+    sends one request per member and lets `changeHistory` merge the pages newest first (`maxTargets: 1`, the login as the
+    target its read turns into `actor`). Correct, but a team of 12 is 12 requests per page. Suggestion: `actor` repeatable
+    like `target` (at most 100), with the same keyset paging.
+13. **`/me` says who is signed in without a name or mail.** `MapTarolMe` answers `{ subject, actor, tenant, roles }`. The
+   catalogue's My landscape (catalogue D-45) finds the person signed in by their login, then their mail, then their name;
+   only the subject arrives, so a sign-in whose subject isn't a person's login (the development sign-in's `dev`, an identity
+   provider whose `sub` is an opaque id) matches nobody [verified by reading] (`Tarol.Changes.AspNetCore.xml`,
+   0.1.0-preview.25). Suggestion: `name` and `email` from the principal's claims (`name`/`preferred_username`, `email`), each
+   `null` without one, so an app needn't read the token itself. The UI already reads both when they arrive (`me.ts`); the
+   catalogue writes no endpoint of its own meanwhile. Related to 6 (Zitadel's access tokens carry neither).
 
 ## Tarol-Svelte
 
@@ -305,6 +324,11 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     their values. The catalogue lives with it on a system's and a campaign's page. Suggestion: `label` (or a `values`
     callback) also for a field's before and after when the field is a reference, as the model's `x-tarol` reference types
     say which fields are.
+38. **`changeHistory` reads nothing for no targets.** A landscape-wide feed (catalogue D-58, ADR-006 E-14) wants the audit
+    without `target`, which `MapAudit` answers [verified]. `changeHistory` splits the targets into requests, so `[]` is no
+    request and an empty history [verified by reading, 0.1.0-preview.25, `history.svelte.js` `chunkTargets`]. The catalogue
+    passes one placeholder target its read leaves out (`ActivityFeed.svelte`). Suggestion: `targets` returning `'all'` (or
+    `[]` with an `all: true` option) reads once without `target`; live messages then match every subject.
 
 ## Tarol-Language
 
@@ -416,3 +440,9 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     compiles, and `tarol check` passes both [verified]. The catalogue tests notes in hand-written C# (`NoteTests`).
     Suggestion: convert a given's alias to its `Guid` (`erp.Value`) for a `Guid` input, and a text literal with `Guid.Parse`;
     or let `tarol check` refuse what can't be generated (as 12, 15 and 18).
+22. **Retention counts from the last event, in any state.** A person who has left (catalogue D-42) should be deleted after a
+    while; `retention 365 d` on Person would delete everyone whose record hasn't changed for a year, active colleagues
+    included. Marking mail and phone `pii` would seal them per subject, but also keep them out of the lists and the contact
+    cards the catalogue exists for. Suggestion: `retention 365 d in Left`, counted from entering the state and stopped when
+    a command leaves it, with the deletion recorded in the audit (who, when, which stream) and the unique keys it held
+    released. The catalogue keeps people who have left, frozen, meanwhile.

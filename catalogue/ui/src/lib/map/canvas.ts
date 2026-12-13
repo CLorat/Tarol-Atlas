@@ -98,7 +98,11 @@ export function systemLook(
         },
         boxSub: (id) => {
             const m = components.get(id);
-            return m ? t(`enum.ComponentKind.${m.c.kind}`) : '';
+            if (m?.c.device)
+                return m.c.device.quantity > 1
+                    ? `${t(`enum.DeviceType.${m.c.device.type}`)} · ×${String(m.c.device.quantity)}`
+                    : t(`enum.DeviceType.${m.c.device.type}`);
+            return m?.c.kind ? t(`enum.ComponentKind.${m.c.kind}`) : '';
         },
         boxColour: (id) => {
             const m = components.get(id);
@@ -109,7 +113,13 @@ export function systemLook(
                 .map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`)
                 .join(', '),
         arrowUp: () => false,
-        boxTag: (id) => (noted.has(id) ? '📌' : undefined),
+        // a pinned note (D-47), and a group of devices' count (D-62)
+        boxTag: (id) => {
+            const d = components.get(id)?.c.device;
+            const count = d && d.quantity > 1 ? `×${String(d.quantity)}` : undefined;
+            const pin = noted.has(id) ? '📌' : undefined;
+            return pin && count ? `${pin} ${count}` : (pin ?? count);
+        },
     };
 }
 

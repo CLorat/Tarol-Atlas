@@ -1584,3 +1584,46 @@ test LinkHasOneSource {
   when AddLink { sourceDevice <- plc interface <- plcAt kind <- Calls } by erik
   then error SelfLink
 }
+
+/// A device in a system takes a subsystem of that system; one of another system is refused (D-68).
+test DeviceIsPlacedInASubsystemOfItsSystem {
+  given PlanSystem { name <- "Production line 3" confidentiality <- Normal integrity <- High availability <- VeryHigh environment <- Production } by erik -> line
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- line name <- "Control" } by erik -> control
+  given AddSubsystem { system <- erp name <- "Finance" } by erik -> finance
+  given RegisterDevice { name <- "PLCs line 3" kind <- Plc quantity <- 4 } by erik -> plcs
+  given AssignDeviceSystem { system <- line } on plcs by erik
+  given AssignDeviceSubsystem { subsystem <- control } on plcs by erik
+  when AssignDeviceSubsystem { subsystem <- finance } on plcs by erik
+  then error Device.SubsystemOfOtherSystem
+}
+
+/// A device in no system joins the subsystem's system with it (D-68).
+test DeviceJoinsTheSubsystemsSystem {
+  given PlanSystem { name <- "Production line 3" confidentiality <- Normal integrity <- High availability <- VeryHigh environment <- Production } by erik -> line
+  given AddSubsystem { system <- line name <- "Monitoring" } by erik -> monitoring
+  given RegisterDevice { name <- "Cameras line 3" kind <- Camera quantity <- 2 } by erik -> cameras
+  when AssignDeviceSubsystem { subsystem <- monitoring } on cameras by erik
+  then emits SystemAssigned { system <- line }
+}
+
+/// A device given to another system leaves its subsystem; a retired subsystem takes no device (D-68).
+test DeviceLeavesItsSubsystemWithItsSystem {
+  given PlanSystem { name <- "Production line 3" confidentiality <- Normal integrity <- High availability <- VeryHigh environment <- Production } by erik -> line
+  given PlanSystem { name <- "Building access" confidentiality <- Normal integrity <- Normal availability <- High environment <- Production } by erik -> access
+  given AddSubsystem { system <- line name <- "Control" } by erik -> control
+  given RegisterDevice { name <- "HMIs line 3" kind <- Hmi quantity <- 3 } by erik -> hmis
+  given AssignDeviceSubsystem { subsystem <- control } on hmis by erik
+  when AssignDeviceSystem { system <- access } on hmis by erik
+  then emits SubsystemAssigned { }
+}
+
+/// A retired subsystem takes no device (D-68).
+test RetiredSubsystemGetsNoDevice {
+  given PlanSystem { name <- "Production line 3" confidentiality <- Normal integrity <- High availability <- VeryHigh environment <- Production } by erik -> line
+  given AddSubsystem { system <- line name <- "Old cell" } by erik -> old
+  given RetireSubsystem on old by erik
+  given RegisterDevice { name <- "PLCs cell 9" kind <- Plc quantity <- 1 } by erik -> plcs
+  when AssignDeviceSubsystem { subsystem <- old } on plcs by erik
+  then error Device.SubsystemNotActive
+}

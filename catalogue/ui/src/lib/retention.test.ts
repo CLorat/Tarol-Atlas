@@ -56,6 +56,7 @@ const snapshot: Snapshot = {
     deviceConnections: [],
     wirelessNetworks: [],
     haGroups: [],
+    devices: [],
     subsystems: [],
     retentions: [
         kept('crm', 'PersonalData'),

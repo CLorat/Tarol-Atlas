@@ -15,6 +15,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute RegisterRegime, RenameRegime, ChangeRegime, RetireRegime
   can execute AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent
   can execute AddSubsystem, RenameSubsystem, ChangeSubsystem, RetireSubsystem, AssignComponentSubsystem, ClearComponentSubsystem
+  can execute AssignDeviceSubsystem, ClearDeviceSubsystem
   can execute AssessComponent, UseFramework, DropFramework, AddLink, ChangeLink, RemoveLink, DecommissionComponent
   can execute RegisterFramework, RenameFramework, AddMajor, SetEndOfSupport, RemoveMajor
   can execute SetSystemVendors, SetComponentVendor, AddInterface, ChangeInterface, RemoveInterface
