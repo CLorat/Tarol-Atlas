@@ -192,6 +192,8 @@
         {/snippet}
         {#snippet actions()}
             <ImpactLink starts={[{ kind: 'system', id }]} />
+            <!-- the system on one page, to print or attach (E-13, D-76) -->
+            <a href="#/reports/system/{id}">{t('report.sheet.open')}</a>
             <!-- the model's changes of a system (SystemsScreen), each with its form -->
             <ScreenActions bind:this={screenActions} read="systemDetails" {id} view={details} />
         {/snippet}
