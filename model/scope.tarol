@@ -210,6 +210,8 @@ command WithdrawScope on Scope {
 view ScopeDetails of Scope {
   shows all
   title name
+  related Policies by scopes en "Policies" de "Leitlinien"
+  related ManagementRoles by scopes en "Roles" de "Rollen"
 }
 
 /// Every scope with its standard, owner, the business areas and sites it covers and those it leaves out (an active area or

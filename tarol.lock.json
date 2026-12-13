@@ -366,6 +366,80 @@
         }
       ]
     },
+    "Atlas/management_role.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "responsibilities",
+          "type": "RoleText",
+          "pii": false
+        },
+        {
+          "name": "authorities",
+          "type": "RoleText?",
+          "pii": false
+        },
+        {
+          "name": "scopes",
+          "type": "List<Scope>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/management_role.established": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "responsibilities",
+          "type": "RoleText",
+          "pii": false
+        },
+        {
+          "name": "authorities",
+          "type": "RoleText?",
+          "pii": false
+        },
+        {
+          "name": "scopes",
+          "type": "List<Scope>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/management_role.filled": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "person",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "deputy",
+          "type": "Person?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/management_role.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/organisation.described": {
       "version": 1,
       "fields": [
@@ -463,6 +537,125 @@
     "Atlas/person.left": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/policy.approved": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "approvedVersion",
+          "type": "PolicyVersion",
+          "pii": false
+        },
+        {
+          "name": "approvedOn",
+          "type": "Date",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/policy.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "approver",
+          "type": "Person",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "PolicyTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "document",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        },
+        {
+          "name": "scopes",
+          "type": "List<Scope>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/policy.drafted": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "approver",
+          "type": "Person",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "PolicyTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "document",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        },
+        {
+          "name": "scopes",
+          "type": "List<Scope>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/policy.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/policy.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/policy.reviewed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "approvedVersion",
+          "type": "PolicyVersion",
+          "pii": false
+        },
+        {
+          "name": "approvedOn",
+          "type": "Date",
+          "pii": false
+        }
+      ]
     },
     "Atlas/requirement.changed": {
       "version": 1,
@@ -1106,6 +1299,60 @@
         }
       ]
     },
+    "Atlas/ManagementRoles": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "person",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "deputy",
+          "type": "Person?",
+          "pii": false
+        },
+        {
+          "name": "scopes",
+          "type": "List<Scope>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ManagementRoleState",
+          "pii": false
+        },
+        {
+          "name": "personName",
+          "type": "PersonName",
+          "pii": false,
+          "copied": "person.name from People"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "deputyName",
+          "type": "PersonName",
+          "pii": false,
+          "copied": "deputy.name from People"
+        }
+      ]
+    },
     "Atlas/People": {
       "version": 1,
       "columns": [
@@ -1138,6 +1385,64 @@
           "name": "state",
           "type": "PersonState",
           "pii": false
+        }
+      ]
+    },
+    "Atlas/Policies": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "title",
+          "type": "PolicyTitle",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "approver",
+          "type": "Person",
+          "pii": false
+        },
+        {
+          "name": "approvedVersion",
+          "type": "PolicyVersion?",
+          "pii": false
+        },
+        {
+          "name": "approvedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        },
+        {
+          "name": "scopes",
+          "type": "List<Scope>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "PolicyState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "approverName",
+          "type": "PersonName",
+          "pii": false,
+          "copied": "approver.name from People"
         }
       ]
     },
@@ -1386,6 +1691,45 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Sites by owner where state != Closed"
+        }
+      ]
+    }
+  },
+  "findings": {
+    "Atlas/policy-review-due": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "PolicyState",
+          "pii": false
+        },
+        {
+          "name": "approvedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "PolicyTitle",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "p.state == Policy.InForce and p.approvedOn != null"
+        },
+        {
+          "name": "policyReviewDueDate",
+          "type": "Date",
+          "pii": false,
+          "derived": "p.approvedOn + days(p.reviewDays)"
         }
       ]
     }

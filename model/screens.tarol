@@ -2,7 +2,7 @@ context Atlas
 
 // The menu: the business domain first (D-6), then the organisation that carries it; later interested parties, scopes and
 // policies (ISO/IEC 27001 clauses 4 and 5).
-navigation order "Business", "Context", "Organisation"
+navigation order "Business", "Context", "Leadership", "Organisation"
 
 screen BusinessAreasScreen {
   route "/business-areas"
@@ -66,6 +66,25 @@ screen ScopesScreen {
   shows Scopes, ScopeDetails
   tab "active" Scopes where state = Active en "Active" de "Aktiv"
   actions SetScope, ChangeScope, SetScopeBoundary, ExcludeArea, RemoveAreaExclusion, ExcludeSite, RemoveSiteExclusion, AddScopeInterface, RemoveScopeInterface, ChangeScopeOwner, WithdrawScope
+}
+
+screen PoliciesScreen {
+  route "/policies"
+  title en "Policies" de "Leitlinien"
+  navigation group "Leadership" en "Leadership" de "Führung"
+  shows Policies, PolicyDetails
+  tab "in-force" Policies where state = InForce en "In force" de "In Kraft"
+  tab "draft" Policies where state = Draft en "Drafts" de "Entwürfe"
+  actions DraftPolicy, ChangePolicy, ApprovePolicy, ReviewPolicy, ChangePolicyOwner, RetirePolicy
+}
+
+screen RolesScreen {
+  route "/roles"
+  title en "Roles" de "Rollen"
+  navigation group "Leadership"
+  shows ManagementRoles, ManagementRoleDetails
+  tab "active" ManagementRoles where state = Active en "Active" de "Aktiv"
+  actions EstablishRole, ChangeRole, FillRole, RetireRole
 }
 
 screen OrganisationScreen {

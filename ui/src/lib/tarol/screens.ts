@@ -580,6 +580,165 @@ export const screens = [
     }
   },
   {
+    name: "PoliciesScreen",
+    context: "Atlas",
+    route: "/policies",
+    title: "screen.PoliciesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Policies",
+        request: "policies",
+        aggregate: "Policy",
+        route: "/policies",
+        tabs: [
+          {
+            key: "in-force",
+            label: "tab.PoliciesScreen.in-force",
+            query: {
+              state: "InForce"
+            }
+          },
+          {
+            key: "draft",
+            label: "tab.PoliciesScreen.draft",
+            query: {
+              state: "Draft"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "PolicyDetails",
+        request: "policyDetails",
+        aggregate: "Policy",
+        route: "/policies/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DraftPolicy",
+        request: "draftPolicy",
+        label: "command.DraftPolicy",
+        aggregate: "Policy",
+        kind: "create"
+      },
+      {
+        operation: "ChangePolicy",
+        request: "changePolicy",
+        label: "command.ChangePolicy",
+        aggregate: "Policy",
+        kind: "change"
+      },
+      {
+        operation: "ApprovePolicy",
+        request: "approvePolicy",
+        label: "command.ApprovePolicy",
+        aggregate: "Policy",
+        kind: "change"
+      },
+      {
+        operation: "ReviewPolicy",
+        request: "reviewPolicy",
+        label: "command.ReviewPolicy",
+        aggregate: "Policy",
+        kind: "change"
+      },
+      {
+        operation: "ChangePolicyOwner",
+        request: "changePolicyOwner",
+        label: "command.ChangePolicyOwner",
+        aggregate: "Policy",
+        kind: "change"
+      },
+      {
+        operation: "RetirePolicy",
+        request: "retirePolicy",
+        label: "command.RetirePolicy",
+        aggregate: "Policy",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Leadership"
+    }
+  },
+  {
+    name: "RolesScreen",
+    context: "Atlas",
+    route: "/roles",
+    title: "screen.RolesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "ManagementRoles",
+        request: "managementRoles",
+        aggregate: "ManagementRole",
+        route: "/roles",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.RolesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ManagementRoleDetails",
+        request: "managementRoleDetails",
+        aggregate: "ManagementRole",
+        route: "/roles/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "EstablishRole",
+        request: "establishRole",
+        label: "command.EstablishRole",
+        aggregate: "ManagementRole",
+        kind: "create"
+      },
+      {
+        operation: "ChangeRole",
+        request: "changeRole",
+        label: "command.ChangeRole",
+        aggregate: "ManagementRole",
+        kind: "change"
+      },
+      {
+        operation: "FillRole",
+        request: "fillRole",
+        label: "command.FillRole",
+        aggregate: "ManagementRole",
+        kind: "change"
+      },
+      {
+        operation: "RetireRole",
+        request: "retireRole",
+        label: "command.RetireRole",
+        aggregate: "ManagementRole",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Leadership"
+    }
+  },
+  {
     name: "OrganisationScreen",
     context: "Atlas",
     route: "/organisation",
@@ -998,6 +1157,43 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  managementRoleDetails: {
+    kind: "view",
+    aggregate: "ManagementRole",
+    title: "name",
+    references: {
+      deputy: "Person",
+      person: "Person",
+      scopes: "Scope",
+      team: "Team"
+    }
+  },
+  managementRoles: {
+    kind: "list",
+    aggregate: "ManagementRole",
+    columns: [
+      "name",
+      "person",
+      "personName",
+      "team",
+      "teamName",
+      "deputy",
+      "deputyName",
+      "scopes",
+      "state"
+    ],
+    references: {
+      deputy: "Person",
+      person: "Person",
+      scopes: "Scope",
+      team: "Team"
+    },
+    copies: {
+      deputyName: "deputy",
+      personName: "person",
+      teamName: "team"
+    }
+  },
   organisationDetails: {
     kind: "view",
     aggregate: "Organisation",
@@ -1024,8 +1220,53 @@ export const reads = {
         request: "teams",
         column: "members",
         label: "related.PersonDetails.Teams"
+      },
+      {
+        request: "managementRoles",
+        column: "person",
+        label: "related.PersonDetails.ManagementRoles"
+      },
+      {
+        request: "policies",
+        column: "approver",
+        label: "related.PersonDetails.Policies"
       }
     ]
+  },
+  policies: {
+    kind: "list",
+    aggregate: "Policy",
+    columns: [
+      "title",
+      "owner",
+      "ownerName",
+      "approver",
+      "approverName",
+      "approvedVersion",
+      "approvedOn",
+      "reviewDays",
+      "scopes",
+      "state"
+    ],
+    references: {
+      approver: "Person",
+      owner: "Team",
+      scopes: "Scope"
+    },
+    copies: {
+      approverName: "approver",
+      ownerName: "owner"
+    }
+  },
+  policyDetails: {
+    kind: "view",
+    aggregate: "Policy",
+    title: "title",
+    references: {
+      approver: "Person",
+      owner: "Team",
+      scopes: "Scope"
+    }
   },
   requirementDetails: {
     kind: "view",
@@ -1075,7 +1316,19 @@ export const reads = {
       areas: "BusinessArea",
       owner: "Team",
       sites: "Site"
-    }
+    },
+    related: [
+      {
+        request: "policies",
+        column: "scopes",
+        label: "related.ScopeDetails.Policies"
+      },
+      {
+        request: "managementRoles",
+        column: "scopes",
+        label: "related.ScopeDetails.ManagementRoles"
+      }
+    ]
   },
   scopes: {
     kind: "list",
@@ -1191,6 +1444,16 @@ export const reads = {
         request: "scopes",
         column: "owner",
         label: "related.TeamDetails.Scopes"
+      },
+      {
+        request: "policies",
+        column: "owner",
+        label: "related.TeamDetails.Policies"
+      },
+      {
+        request: "managementRoles",
+        column: "team",
+        label: "related.TeamDetails.ManagementRoles"
       }
     ]
   },
@@ -1238,9 +1501,17 @@ export const pickers = {
     list: "issues",
     label: "title"
   },
+  ManagementRole: {
+    list: "managementRoles",
+    label: "name"
+  },
   Person: {
     list: "people",
     label: "name"
+  },
+  Policy: {
+    list: "policies",
+    label: "title"
   },
   Requirement: {
     list: "requirements",
@@ -1277,8 +1548,15 @@ export const hints = {
   changeIssue: {
     description: "multiline"
   },
+  changePolicy: {
+    description: "multiline"
+  },
   changeRequirement: {
     description: "multiline"
+  },
+  changeRole: {
+    responsibilities: "multiline",
+    authorities: "multiline"
   },
   changeScope: {
     statement: "multiline"
@@ -1303,8 +1581,15 @@ export const hints = {
     inputs: "multiline",
     outputs: "multiline"
   },
+  draftPolicy: {
+    description: "multiline"
+  },
   establishBusinessArea: {
     description: "multiline"
+  },
+  establishRole: {
+    responsibilities: "multiline",
+    authorities: "multiline"
   },
   formTeam: {
     description: "multiline",
@@ -1329,11 +1614,23 @@ export const errorFields = {
   addInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
   },
+  changePolicy: {
+    "Policy.PolicyTitleTaken": "title"
+  },
+  changeRole: {
+    "ManagementRole.RoleNameTaken": "name"
+  },
   changeScope: {
     "Scope.ScopeNameTaken": "name"
   },
+  draftPolicy: {
+    "Policy.PolicyTitleTaken": "title"
+  },
   establishBusinessArea: {
     "BusinessArea.AreaNameTaken": "name"
+  },
+  establishRole: {
+    "ManagementRole.RoleNameTaken": "name"
   },
   formTeam: {
     "Team.NameTaken": "name"
@@ -1367,7 +1664,9 @@ export const search: Readonly<Record<string, string>> = {
   business_process: "BusinessProcess",
   interested_party: "InterestedParty",
   issue: "Issue",
+  management_role: "ManagementRole",
   person: "Person",
+  policy: "Policy",
   requirement: "Requirement",
   scope: "Scope",
   site: "Site",

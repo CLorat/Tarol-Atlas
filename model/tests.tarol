@@ -190,3 +190,60 @@ test AWithdrawnScopeIsFrozen {
   when ChangeScope { name <- "ISMS"  standard <- Iso27001 } on isms by ada
   then error ScopeWithdrawn
 }
+
+test APolicyNeedsAnActiveApprover {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given PersonLeaves on henrike by ada
+  when DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  scopes <- [] } by ada
+  then error ApproverLeft
+}
+
+test APolicyIsNotApprovedAhead {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  scopes <- [] } by ada -> policy
+  when ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-14 } on policy by ada at 2026-12-13T12:00
+  then error ApprovedInTheFuture
+}
+
+test APolicyIsDueAfterItsReviewInterval {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  scopes <- [] } by ada -> policy
+  given ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
+  then no finding policy-review-due on policy at 2027-12-13
+  then finding policy-review-due on policy at 2027-12-14
+}
+
+test AReapprovedPolicyIsNotDue {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  scopes <- [] } by ada -> policy
+  given ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
+  given ReviewPolicy { approvedVersion <- "1.1"  approvedOn <- 2027-12-01 } on policy by ada at 2027-12-01T09:00
+  then no finding policy-review-due on policy at 2027-12-20
+}
+
+test ADraftIsNeverDue {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 30  scopes <- [] } by ada -> policy
+  then no finding policy-review-due on policy at 2028-01-01
+}
+
+test ADeputyIsSomeoneElse {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given EstablishRole { name <- "Information security officer"  responsibilities <- "Runs the ISMS."  scopes <- [] } by ada -> iso
+  when FillRole { person <- henrike  deputy <- henrike } on iso by ada
+  then error DeputyIsHolder
+}
+
+test ADraftIsApprovedBeforeItIsReviewed {
+  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
+  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  scopes <- [] } by ada -> policy
+  when ReviewPolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
+  then error NotInForce
+}

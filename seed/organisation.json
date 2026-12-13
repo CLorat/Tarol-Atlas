@@ -852,5 +852,117 @@
         }
       ]
     }
+  ],
+  "policies": [
+    {
+      "title": "Information security policy",
+      "owner": "Compliance",
+      "approver": "Henrike Albers",
+      "review-days": 365,
+      "scopes": [
+        "ISMS Nordwind"
+      ],
+      "version": "2.0",
+      "approved-on": "2025-11-20",
+      "description": "The objectives of information security at Nordwind, the commitment of the management, and how the ISMS is run and improved.",
+      "document": "https://docs.nordwind.example/isms/information-security-policy"
+    },
+    {
+      "title": "Acceptable use of IT",
+      "owner": "IT",
+      "approver": "Henrike Albers",
+      "review-days": 365,
+      "scopes": [
+        "ISMS Nordwind"
+      ],
+      "version": "1.2",
+      "approved-on": "2026-06-01",
+      "description": "What employees may and may not do with company devices, mail, cloud services and mobile phones.",
+      "document": "https://docs.nordwind.example/it/acceptable-use"
+    },
+    {
+      "title": "Data protection policy",
+      "owner": "Compliance",
+      "approver": "Henrike Albers",
+      "review-days": 365,
+      "scopes": [
+        "ISMS Nordwind"
+      ],
+      "version": "1.0",
+      "approved-on": "2026-03-15",
+      "document": "https://docs.nordwind.example/compliance/data-protection"
+    },
+    {
+      "title": "GDP quality policy",
+      "owner": "Warehousing",
+      "approver": "Henrike Albers",
+      "review-days": 730,
+      "scopes": [
+        "GDP warehousing and transport"
+      ],
+      "version": "3.1",
+      "approved-on": "2026-09-01",
+      "document": "https://docs.nordwind.example/quality/gdp-policy"
+    },
+    {
+      "title": "Supplier security policy",
+      "owner": "Purchasing",
+      "approver": "Henrike Albers",
+      "review-days": 365,
+      "scopes": [
+        "ISMS Nordwind"
+      ],
+      "description": "What carriers and IT service providers must ensure before they get access to orders, tours or systems."
+    }
+  ],
+  "roles": [
+    {
+      "name": "Information security officer",
+      "responsibilities": "Runs the ISMS: risk assessment, the statement of applicability, internal audits, reports to the management.",
+      "authorities": "May stop a change that bypasses the security requirements until the management decides.",
+      "scopes": [
+        "ISMS Nordwind"
+      ],
+      "person": "Ben Kraus",
+      "team": "Compliance",
+      "deputy": "Tim Lorenz"
+    },
+    {
+      "name": "Top management",
+      "responsibilities": "Sets the policy and objectives, provides resources, reviews the ISMS once a year (ISO/IEC 27001 5.1, 9.3).",
+      "scopes": [
+        "ISMS Nordwind",
+        "GDP warehousing and transport"
+      ],
+      "person": "Henrike Albers",
+      "team": "Management"
+    },
+    {
+      "name": "Responsible person (GDP)",
+      "responsibilities": "Ensures storage and transport of medicines follow the GDP guidelines; releases returned goods.",
+      "authorities": "May block stock and stop a tour.",
+      "scopes": [
+        "GDP warehousing and transport"
+      ],
+      "person": "Aylin Demir",
+      "deputy": "Lena Brandt"
+    },
+    {
+      "name": "IT security contact",
+      "responsibilities": "Receives and handles security incidents in IT, operates backups and access management.",
+      "scopes": [
+        "ISMS Nordwind"
+      ],
+      "team": "IT",
+      "person": "Sanne de Vries",
+      "deputy": "Tim Lorenz"
+    },
+    {
+      "name": "Data protection officer",
+      "responsibilities": "Advises on and monitors the processing of personal data (GDPR Art. 39).",
+      "scopes": [
+        "ISMS Nordwind"
+      ]
+    }
   ]
 }
