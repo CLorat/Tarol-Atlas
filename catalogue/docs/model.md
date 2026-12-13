@@ -26,6 +26,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **MaintenanceWindow** (D-32, shown as "Patch window") | name (unique, released when retired), frequency (weekly, monthly, quarterly), weekday, week of the month?, days after?, start, hours, time zone, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostPatchWindow, ClearHostPatchWindow |
 | **NetworkDevice** (D-38) | name (unique, released when decommissioned), kind (firewall, core switch, access switch), vendor?, product?, operating system? (a framework and its major, D-4), owner?, description?, site?, management segment?, patch window?, supported by? (a vendor), HA group? and role?, separated segments (a firewall's) | Active → Decommissioned (frozen) | Register, Rename, Change, AssignSite, AssignManagementSegment, AssignPatchWindow, SetSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, Decommission |
 | **HaGroup** (D-39) | name (unique, released when dissolved), mode (active/passive, active/active, cluster, stack), owner?, description? | Active → Dissolved (frozen), once no active device is a member | Form, Rename, Change, Dissolve |
+| **DeviceConnection** (D-40) | device, peer (two different network devices), kind (uplink, port channel, stack link, HA sync link, inter-site trunk), speed? (Mbit/s), redundant, ports?, description? | Active → Removed (frozen) | Connect, Change, Remove; a host's ConnectHostToSwitch, DisconnectHostFromSwitch |
 | **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner? | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
 | **DataRetention** (D-37) | system, data category (its key), kind (fixed months or until the purpose ends), months?, basis?, note?, deletion (automatic, manual, not deleted) | New → Recorded ⇄ Cleared | SetDataRetention, ChangeDataRetention, ClearDataRetention |
 
@@ -688,6 +689,29 @@ Tests: `NetworkDeviceNameIsUniqueUntilDecommissioned`, `NetworkDeviceOsVersionNe
 **[verified]**. The seed has a FortiGate pair at each site (fw-fra, fw-ham, fw-muc; Munich's FortiOS 7.0 is out of
 support; Hamburg's members share the window "Firewall A"), the VPN Hamburg – Frankfurt ending on fw-ham-1 and fw-fra-1,
 and the client networks arriving at fw-fra-1.
+
+**D-40 Devices are connected; a host names its switch; what loses connectivity is walked, not recorded** (owner,
+2026-12-13, ADR-006 E-31, P-12, step 2: "Same switches, I guess core switches and 'normal', and how they are connected?").
+* **A device connection** is a cable or bundle between two network devices: an uplink, a LAG or port channel, a stack link,
+  an HA pair's sync link or a trunk between sites, with its speed, whether it is redundant (two cables of its own) and its
+  ports. It joins `device` (the one that uplinks: the access switch, the firewall) and `peer`; its ends don't change. They
+  must differ (`DeviceConnection.SameDevice`), and the first must be active (`DeviceConnection.DeviceDecommissioned`); the
+  peer's state is not checked (Tarol-Language 4). A removed connection is history and frozen.
+* **A host is connected to one switch** (`ConnectHostToSwitch`: an active device that is no firewall, `Host.NotASwitch`;
+  `DisconnectHostFromSwitch`). The Hosts list (version 5) carries it. Core switches in a stack or virtual chassis are an HA
+  group of mode Stack (D-39).
+* **What loses connectivity if a device fails** (`ui/src/lib/devices.ts`, `whenDown`): without the device, the active
+  devices that reach no active firewall or core switch over the active connections (the map's `neighbourhood` walk, from
+  each such root), the active hosts connected to the device or to them, their active components and systems. The Network
+  devices list shows it per device ("Cut off if it fails", "Systems cut off"; "Show on map" lights those systems), the
+  devices each one uplinks to, and whether an access switch hangs on a single uplink: columns, never findings (D-22).
+* **The network view** (option "Network devices", on by default) draws each site's active devices as an area, an arrow per
+  active device connection (a firewall's uplink drawn from its core, so the core sits between the access switches and the
+  firewalls), one from each firewall to the segments it separates and one from each host to its switch.
+Tests: `AccessSwitchUplinksToCore`, `RemovedDeviceConnectionIsFrozen`, `HostIsConnectedToASwitch`; each guard and the
+frozen state failed them once when reversed or removed **[verified]**. The seed has two core switches as a stack and two
+or three access switches per site (25 connections), every host on an access switch; the scanner closet's acc-ham-1 hangs
+on a single uplink to core-ham-1, so "core-ham-1 fails" cuts off wms-ham-01 and the Warehouse's scanner gateway.
 
 ## Upstream requests (`upstream/`)
 
