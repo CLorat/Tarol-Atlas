@@ -11,7 +11,7 @@ namespace Landscape.Hosting;
 
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: people and teams, vendors with their
-/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives, sign-ins and subsystems, components with their subsystems, interfaces, hosts and frameworks, certificates and where they
+/// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives, typed links, sign-ins and subsystems, components with their subsystems, interfaces, typed links, hosts and frameworks, certificates and where they
 /// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, devices with their subsystems and interfaces (D-62, D-63, D-68), then the links, each at an interface of its target (a component's or a device's). Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
@@ -310,7 +310,7 @@ public static class LandscapeSeed
             if (s.TryGetProperty("documentation", out var docs))
             {
                 foreach (var d in docs.EnumerateArray())
-                    await Change(new LinkSystemDocumentation(system, d.GetProperty("title").GetString()!, V(Url.Create(d.GetProperty("url").GetString()!))), name);
+                    await Change(new LinkSystemDocumentation(system, LinkTargetOf(d), d.GetProperty("title").GetString()!, V(Url.Create(d.GetProperty("url").GetString()!))), name);
             }
             // how its users sign in (D-31), while it is planned: a retired system gets no new sign-ins
             if (s.TryGetProperty("sign-ins", out var signIns))
@@ -342,6 +342,11 @@ public static class LandscapeSeed
                 var component = (Id<Component>)await Create(new AddComponent(system, V(ComponentName.Create(cname)),
                     Enum.Parse<ComponentKind>(c.GetProperty("kind").GetString()!), Text(c, "description", v => V(Description.Create(v)))), where);
                 components[where] = component;
+                if (c.TryGetProperty("documentation", out var links))
+                {
+                    foreach (var d in links.EnumerateArray())
+                        await Change(new LinkComponentDocumentation(component, LinkTargetOf(d), d.GetProperty("title").GetString()!, V(Url.Create(d.GetProperty("url").GetString()!))), where);
+                }
                 if (Day(c, "decommission-on") is { } componentEnds) await Change(new PlanComponentDecommission(component, componentEnds), where);
                 if (c.TryGetProperty("subsystem", out var part))
                 {
@@ -578,6 +583,25 @@ public static class LandscapeSeed
                 Account: Text(n, "account", v => accounts.TryGetValue(v, out var account) ? account : throw new InvalidOperationException($"{where}: unknown account {v}"))),
                 $"{where} -> {at}");
         }
+
+        // notes (D-47) last: they name any item, as "system:Webshop", "component:ERP/erp-db", "host:arch-fra1-01"
+        if (root.TryGetProperty("notes", out var notes))
+        {
+            foreach (var n in notes.EnumerateArray())
+            {
+                var about = n.GetProperty("about").GetString()!;
+                var cut = about.IndexOf(':', StringComparison.Ordinal);
+                var (kind, key) = (about[..cut], about[(cut + 1)..]);
+                Guid id = kind switch
+                {
+                    "system" when systems.TryGetValue(key, out var x) => x.Value,
+                    "component" when components.TryGetValue(key, out var x) => x.Value,
+                    "host" when hosts.TryGetValue(key, out var x) => x.Value,
+                    _ => throw new InvalidOperationException($"note: unknown item {about}"),
+                };
+                await Create(new PinNote(id, V(NoteText.Create(n.GetProperty("text").GetString()!))), $"note on {about}");
+            }
+        }
     }
 
     // the environment as the file writes it (D-34): production, qa-test, development; required
@@ -619,6 +643,10 @@ public static class LandscapeSeed
             "1w" => RecoveryObjective.Week1,
             var other => throw new InvalidOperationException($"seed: recovery objective '{other}' is not 15min, 1h, 4h, 8h, 1d, 3d or 1w"),
         };
+
+    // a link's target (D-47): Runbook, Monitoring, Logs, Tickets, Repository, Documentation, Other; missing: Documentation
+    private static LinkTarget LinkTargetOf(JsonElement link)
+        => Enumerated<LinkTarget>(link, "kind") ?? LinkTarget.Documentation;
 
     // an enum by its name, case ignored ("tcp", "ServiceAccount")
     private static T? Enumerated<T>(JsonElement e, string name) where T : struct, Enum

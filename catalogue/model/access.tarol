@@ -2,13 +2,14 @@ context Landscape
 
 /// Reads the whole landscape and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, DeviceConnection, WirelessNetwork, Team, Person, Subsystem, ReviewCampaign, Device
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, DeviceConnection, WirelessNetwork, Team, Person, Subsystem, ReviewCampaign, Device, Note
 }
 
 /// Changes the landscape. Every change is an event with its actor and time.
 role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem
   can execute PutSystemLive, StartRetiringSystem, RetireSystem, PlanSystemDates, PlanComponentDecommission, PlanHostDecommission, LinkSystemDocumentation, UnlinkSystemDocumentation
+  can execute LinkComponentDocumentation, UnlinkComponentDocumentation, PinNote, ChangeNote, UnpinNote
   can execute SetSystemRecoveryObjectives, ChangeSystemEnvironment, DescribeSystemData, SetDataRetention, ChangeDataRetention, ClearDataRetention
   can execute RegisterRegime, RenameRegime, ChangeRegime, RetireRegime
   can execute AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent
@@ -42,5 +43,5 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute ClearDevicePlace, AssignDeviceSegment, ClearDeviceSegment, AssignDeviceWindow, ClearDeviceWindow, DecommissionDevice
   can execute AddDeviceInterface
   can execute StartReviewCampaign, ChangeReviewCampaignDue, CloseReviewCampaign, ConfirmSystemReview, DeclineSystemReview
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, DeviceConnection, WirelessNetwork, Team, Person, Subsystem, ReviewCampaign, Device
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, DeviceConnection, WirelessNetwork, Team, Person, Subsystem, ReviewCampaign, Device, Note
 }

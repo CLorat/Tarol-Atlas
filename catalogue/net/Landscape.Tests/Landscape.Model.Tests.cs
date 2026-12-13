@@ -172,9 +172,9 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new LinkSystemDocumentation(softwareSystem, "Wiki", new Url("https://wiki.example.org/erp")), Actor.User("erik"));
+        var outcome2 = await test.When(new LinkSystemDocumentation(softwareSystem, LinkTarget.Documentation, "Wiki", new Url("https://wiki.example.org/erp")), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given LinkSystemDocumentation: {outcome2.Result}");
-        var outcome3 = await test.When(new LinkSystemDocumentation(softwareSystem, "Runbook", new Url("https://wiki.example.org/erp")), Actor.User("erik"));
+        var outcome3 = await test.When(new LinkSystemDocumentation(softwareSystem, LinkTarget.Documentation, "Runbook", new Url("https://wiki.example.org/erp")), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error DocumentationLinkExists");
         Assert.Equal(SoftwareSystemErrors.DocumentationLinkExists, Assert.IsType<Error>(violation3).Code);
     }
@@ -1991,6 +1991,29 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new SetDataRetention(intranet, DataCategory.Credentials, RetentionKind.Fixed, new RetentionMonths(1), Option.None, Option.None, Deletion.Automatic), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
         Assert.Equal(DataRetentionErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A component carries typed links; an address is there once (D-47).</summary>
+    [Fact]
+    public async Task ComponentHasTypedLinks()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(erp, new ComponentName("erp-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var db = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new LinkComponentDocumentation(db, LinkTarget.Runbook, "Restore", new Url("https://wiki.example.org/erp-db/restore")), Actor.User("erik"));
+        var documentationLinked3 = Assert.Single(outcome3.Events.OfType<Component.DocumentationLinked>());
+        Assert.Equal("Restore", documentationLinked3.Title);
+        var outcome4 = await test.When(new LinkComponentDocumentation(db, LinkTarget.Monitoring, "Grafana", new Url("https://wiki.example.org/erp-db/restore")), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error DocumentationLinkExists");
+        Assert.Equal(ComponentErrors.DocumentationLinkExists, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new UnlinkComponentDocumentation(db, new Url("https://wiki.example.org/erp-db/restore")), Actor.User("erik"));
+        var documentationUnlinked5 = Assert.Single(outcome5.Events.OfType<Component.DocumentationUnlinked>());
+        var outcome6 = await test.When(new UnlinkComponentDocumentation(db, new Url("https://wiki.example.org/erp-db/restore")), Actor.User("erik"));
+        Assert.Empty(outcome6.Events);
     }
 
     /// <summary>A system's planned dates follow its lifecycle: go-live, then sunset, then retirement (D-54); each may be empty.</summary>

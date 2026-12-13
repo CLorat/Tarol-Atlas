@@ -1,7 +1,9 @@
 context Landscape
 
-/// A documentation link of a system: wiki, repository, runbook, ticket queue.
+/// A typed link of a system or a component (D-47): its runbook, monitoring dashboard, logs, ticket queue, repository,
+/// documentation or anything else, shown as buttons at the top of its page and on the impact page.
 record DocLink {
+  target: LinkTarget
   title: String
   url: Url
 }
@@ -100,9 +102,10 @@ aggregate SoftwareSystem {
   event DatesPlanned en "Dates planned" de "Termine geplant" { goLiveOn: Date?  sunsetOn: Date?  retireOn: Date? }
   event Retired { -> Retired }
   event DocumentationLinked {
+    target: LinkTarget
     title: String
     url: Url
-    add documentation { title <- event.title  url <- event.url }
+    add documentation { target <- event.target  title <- event.title  url <- event.url }
   }
   event DataDescribed en "Data held described" de "Gehaltene Daten beschrieben" {
     dataClassification: DataClassification?
@@ -214,7 +217,10 @@ command RetireSystem on SoftwareSystem {
   emits Retired { }
 }
 
+/// A typed link: a runbook, a dashboard, the logs, the ticket queue, the repository … (D-47).
 command LinkSystemDocumentation on SoftwareSystem {
+  label en "Add link" de "Link hinzufügen"
+  target: LinkTarget
   title: String
   url: Url
   guard newAddress: not any(documentation, d => d.url == input.url) raises DocumentationLinkExists
@@ -222,6 +228,7 @@ command LinkSystemDocumentation on SoftwareSystem {
 }
 
 command UnlinkSystemDocumentation on SoftwareSystem {
+  label en "Remove link" de "Link entfernen"
   url: Url
   skip when not any(documentation, d => d.url == input.url)
   emits DocumentationUnlinked from input
@@ -277,9 +284,10 @@ view SystemDetails of SoftwareSystem {
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
 /// Version 7: its team (D-43). Version 8: the number of its active subsystems (D-66). Version 9: its planned and actual dates
-/// (D-54, D-55). Version 10: its latest review (D-57).
-list Systems of SoftwareSystem version 10 {
-  columns name sort default, team, team.name, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, reviewCampaign, underReview,
+/// (D-54, D-55). Version 10: its latest review (D-57). Version 11: its typed links
+/// (D-47), for the impact page's buttons.
+list Systems of SoftwareSystem version 11 {
+  columns name sort default, team, team.name, documentation, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, reviewCampaign, underReview,
     confirmedInReview, declinedInReview, reviewStatus, lastReviewedOn, lastReviewedBy, declineReason, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten",
     count Subsystems by system where state == Active as subsystems en "Subsystems" de "Teilsysteme"

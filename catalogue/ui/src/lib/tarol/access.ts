@@ -137,6 +137,9 @@ export const access = {
   changeNetworkDevice: {
     editor: "always"
   },
+  changeNote: {
+    editor: "always"
+  },
   changePerson: {
     editor: "always"
   },
@@ -369,6 +372,9 @@ export const access = {
   leaveHaGroup: {
     editor: "always"
   },
+  linkComponentDocumentation: {
+    editor: "always"
+  },
   linkDetails: {
     viewer: "always",
     editor: "always"
@@ -405,6 +411,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  noteDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  notes: {
+    viewer: "always",
+    editor: "always"
+  },
   openSite: {
     editor: "always"
   },
@@ -417,6 +431,9 @@ export const access = {
     editor: "always"
   },
   personLeaves: {
+    editor: "always"
+  },
+  pinNote: {
     editor: "always"
   },
   placeDevice: {
@@ -711,7 +728,13 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  unlinkComponentDocumentation: {
+    editor: "always"
+  },
   unlinkSystemDocumentation: {
+    editor: "always"
+  },
+  unpinNote: {
     editor: "always"
   },
   useFramework: {
