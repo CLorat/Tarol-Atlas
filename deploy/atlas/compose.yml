@@ -1,0 +1,36 @@
+# Tarol Atlas with its data in PostgreSQL (D-15): the image built from the repository's Dockerfile and a PostgreSQL whose
+# data is a named volume, so a restart or a new image keeps what was entered; the seed fills an empty database only.
+# Secrets come from the environment (.env next to this file, not committed; .env.example lists them).
+#
+#   docker build --secret id=packages_token,env=NODE_AUTH_TOKEN -t tarol-atlas .
+#   docker compose -f deploy/atlas/compose.yml up -d
+services:
+  atlas:
+    image: ${ATLAS_IMAGE:-tarol-atlas}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - '${ATLAS_PORT:-8080}:8080'
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ATLAS_ENVIRONMENT:-Staging}
+      ConnectionStrings__Atlas: Host=postgres;Username=atlas;Password=${ATLAS_DB_PASSWORD:?set ATLAS_DB_PASSWORD};Database=atlas
+      # Staging signs every request in as this user: only behind a proxy that asks for a password
+      Atlas__TestUser__User: ${ATLAS_TEST_USER:-test}
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: ${ATLAS_DB_PASSWORD:?set ATLAS_DB_PASSWORD}
+      POSTGRES_DB: atlas
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'atlas', '-d', 'atlas']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - atlas-db:/var/lib/postgresql/data
+volumes:
+  atlas-db:
