@@ -69,11 +69,13 @@
     const openHref = (h: NetHost): string =>
         h.kind !== null
             ? `#/hosts/${h.id}`
-            : h.device
-              ? `#/network-devices/${h.id}`
-              : h.wireless
-                ? `#/wireless/${h.id}`
-                : `#/client-networks/${h.id}`;
+            : h.endDevice
+              ? `#/devices/${h.id}`
+              : h.device
+                ? `#/network-devices/${h.id}`
+                : h.wireless
+                  ? `#/wireless/${h.id}`
+                  : `#/client-networks/${h.id}`;
 </script>
 
 <section aria-labelledby="network-title" class="map">
@@ -117,6 +119,7 @@
             {t('network.counts', {
                 segments: graph.systems.filter((x) => !x.remote && !x.devices && x.id !== NO_SEGMENT).length,
                 hosts: [...hosts.values()].filter((h) => h.kind !== null).length,
+                devices: [...hosts.values()].filter((h) => h.endDevice).length,
                 remote: graph.systems.filter((x) => x.remote).length,
                 wireless: [...hosts.values()].filter((h) => h.wireless).length,
                 arrows: graph.arrows.length,
