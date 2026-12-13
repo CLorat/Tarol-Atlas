@@ -409,7 +409,7 @@ test HostNameIsUniqueUntilDecommissioned {
 /// An operating system's version needs the operating system it belongs to.
 test HostOsVersionNeedsOs {
   when RegisterHost { name <- "db-fra1-01" kind <- Physical osVersion <- "2022" } by erik
-  then error OsVersionWithoutOs
+  then error Host.OsVersionWithoutOs
 }
 
 /// A host runs an operating system: a framework and one of its majors (D-4).
@@ -905,7 +905,7 @@ test RetiredSystemKeepsEnvironment {
 
 /// A system's data is described with its classification, categories and regimes, and described again as nothing (D-35, D-36).
 test SystemHoldsData {
-  given RegisterRegime { name <- "GDPR" owner <- "Data Protection Officer" } by erik -> gdpr
+  given RegisterRegime { name <- "GDPR" } by erik -> gdpr
   given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> crm
   when DescribeSystemData { dataClassification <- Confidential dataCategories <- [PersonalData] regimes <- [gdpr] } on crm by erik
   then emits DataDescribed { dataClassification <- Confidential }
@@ -933,7 +933,7 @@ test RegimeNameIsUnique {
 test RetiredRegimeIsFrozen {
   given RegisterRegime { name <- "NIS2" } by erik -> nis2
   given RetireRegime on nis2 by erik
-  when ChangeRegime { owner <- "CISO" } on nis2 by erik
+  when ChangeRegime { description <- "NIS2 essential entity" } on nis2 by erik
   then error ComplianceRegime.RegimeRetired
   when RenameRegime { name <- "NIS-2" } on nis2 by erik
   then error ComplianceRegime.RegimeRetired
@@ -972,4 +972,155 @@ test RetiredSystemKeepsRetention {
   given RetireSystem on intranet by erik
   when SetDataRetention { system <- intranet category <- Credentials kind <- Fixed months <- 1 deletion <- Automatic } by erik
   then error DataRetention.SystemRetired
+}
+
+/// A network device's name is unique until it is decommissioned; a decommissioned device is frozen (D-38, D-13).
+test NetworkDeviceNameIsUniqueUntilDecommissioned {
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> old
+  when RegisterNetworkDevice { name <- "FW-FRA-1" kind <- Firewall } by erik
+  then error NetworkDevice.NameTaken
+  given DecommissionNetworkDevice on old by erik
+  when RenameNetworkDevice { name <- "fw-fra-9" } on old by erik
+  then error DeviceDecommissioned
+  when RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik
+  then ok
+}
+
+/// A device's OS version needs its operating system (D-38, D-4).
+test NetworkDeviceOsVersionNeedsOs {
+  when RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall osVersion <- "7" } by erik
+  then error NetworkDevice.OsVersionWithoutOs
+}
+
+/// A device is placed at an open site, managed from an active segment and patched in an active window (D-38).
+test NetworkDeviceIsPlaced {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given OpenSite { name <- "Old DC" kind <- DataCentre } by erik -> old
+  given CloseSite on old by erik
+  given AddSegment { name <- "FRA Management" trust <- Restricted cidrs <- [] } by erik -> mgmt
+  given AddSegment { name <- "Old Management" trust <- Restricted cidrs <- [] } by erik -> gone
+  given RetireSegment on gone by erik
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> fw
+  when AssignDeviceSite { site <- old } on fw by erik
+  then error NetworkDevice.SiteClosed
+  when AssignDeviceSite { site <- fra } on fw by erik
+  then emits SiteAssigned
+  when AssignDeviceManagementSegment { managementSegment <- gone } on fw by erik
+  then error NetworkDevice.SegmentRetired
+  when AssignDeviceManagementSegment { managementSegment <- mgmt } on fw by erik
+  then emits ManagementSegmentAssigned
+}
+
+/// A device in a retired patch window is refused (D-38, D-32).
+test NetworkDeviceNotInARetiredWindow {
+  given AddMaintenanceWindow { name <- "Old window" frequency <- Weekly weekday <- Tuesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik -> old
+  given RetireMaintenanceWindow on old by erik
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> fw
+  when AssignDevicePatchWindow { patchWindow <- old } on fw by erik
+  then error NetworkDevice.WindowRetired
+}
+
+/// Two firewalls form an active/passive pair; a dissolved group gets no member (D-39).
+test FirewallsFormAnHaPair {
+  given FormHaGroup { name <- "fw-fra" mode <- ActivePassive } by erik -> pair
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> one
+  given RegisterNetworkDevice { name <- "fw-fra-2" kind <- Firewall } by erik -> two
+  when JoinHaGroup { haGroup <- pair haRole <- Active } on one by erik
+  then emits HaGroupJoined { haRole <- Active }
+  when JoinHaGroup { haGroup <- pair haRole <- Passive } on two by erik
+  then emits HaGroupJoined { haRole <- Passive }
+  when LeaveHaGroup on two by erik
+  then emits HaGroupJoined
+  given FormHaGroup { name <- "fw-old" mode <- Cluster } by erik -> old
+  given DissolveHaGroup on old by erik
+  when JoinHaGroup { haGroup <- old haRole <- Member } on two by erik
+  then error NetworkDevice.GroupDissolved
+}
+
+/// An HA group is not dissolved while an active device is a member: refused, not reported (D-39, D-22).
+test ActiveMemberKeepsHaGroup {
+  given FormHaGroup { name <- "fw-fra" mode <- ActivePassive } by erik -> pair
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> one
+  given JoinHaGroup { haGroup <- pair haRole <- Active } on one by erik
+  when DissolveHaGroup on pair by erik
+  then error MembersInGroup
+  given LeaveHaGroup on one by erik
+  when DissolveHaGroup on pair by erik
+  then state Dissolved of pair
+}
+
+/// Only a firewall separates segments (D-38).
+test OnlyAFirewallSeparatesSegments {
+  given AddSegment { name <- "DMZ" trust <- Dmz cidrs <- [] } by erik -> dmz
+  given AddSegment { name <- "App" trust <- Internal cidrs <- [] } by erik -> app
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> fw
+  given RegisterNetworkDevice { name <- "core-sw-fra-1" kind <- CoreSwitch } by erik -> sw
+  when SetFirewallSegments { separates <- [dmz, app] } on fw by erik
+  then emits SegmentsSeparated
+  when SetFirewallSegments { separates <- [dmz, app] } on sw by erik
+  then error NotAFirewall
+}
+
+/// A site connection ends on a firewall at each site; a client network arrives at one (D-38).
+test ConnectionsEndOnFirewalls {
+  given OpenSite { name <- "Frankfurt DC" kind <- DataCentre } by erik -> fra
+  given OpenSite { name <- "Hamburg warehouse" kind <- Office } by erik -> ham
+  given AddSegment { name <- "DMZ" trust <- Dmz cidrs <- [] } by erik -> dmz
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> fwf
+  given RegisterNetworkDevice { name <- "fw-ham-1" kind <- Firewall } by erik -> fwh
+  given AddSiteConnection { name <- "VPN Hamburg" kind <- SiteToSiteVpn site <- ham peer <- fra redundant <- false } by erik -> vpn
+  when SetSiteConnectionDevices { siteDevice <- fwh peerDevice <- fwf } on vpn by erik
+  then emits DevicesSet
+  given AddClientNetwork { name <- "Admins" trust <- Internal pool <- [] site <- fra segment <- dmz mfa <- true reachesSegments <- [] reachesSystems <- [] } by erik -> admins
+  when SetClientNetworkGatewayDevice { gatewayDevice <- fwf } on admins by erik
+  then emits GatewayDeviceSet
+}
+
+/// A team is formed with its members, who are people of their own (D-42).
+test TeamFormedWithMembers {
+  given AddPerson { name <- "Anna Berg" mail <- "anna.berg@example.com" } by erik -> anna
+  given AddPerson { name <- "Jonas Weber" } by erik -> jonas
+  when FormTeam { name <- "Platform" mail <- "platform@example.com" chat <- "#team-platform" members <- [anna, jonas] } by erik
+  then emits Team.Formed { name <- "Platform" }
+}
+
+/// A team's name is unique until it is disbanded; a disbanded team is frozen (D-42, D-13).
+test TeamNameIsUniqueUntilDisbanded {
+  given FormTeam { name <- "Network" members <- [] } by erik -> old
+  when FormTeam { name <- "NETWORK" members <- [] } by erik
+  then error Team.NameTaken
+  given DisbandTeam on old by erik
+  when SetTeamMembers { members <- [] } on old by erik
+  then error TeamDisbanded
+  when FormTeam { name <- "Network" members <- [] } by erik
+  then ok
+}
+
+/// A team isn't disbanded while it owns a system that isn't retired: refused, not reported (D-43, D-22).
+test TeamKeptWhileItOwnsSystems {
+  given FormTeam { name <- "Payments" members <- [] } by erik -> payments
+  given PlanSystem { name <- "Webshop" team <- payments confidentiality <- High integrity <- High availability <- High environment <- Production } by erik -> shop
+  when DisbandTeam on payments by erik
+  then error OwnsSystems
+  given ChangeSystemOwner { } on shop by erik
+  when DisbandTeam on payments by erik
+  then state Disbanded of payments
+}
+
+/// Every owned item names its team (D-43): a system, a host, an account.
+test ItemsNameTheirOwnerTeam {
+  given FormTeam { name <- "Platform" members <- [] } by erik -> platform
+  given PlanSystem { name <- "Reporting" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> reporting
+  when ChangeSystemOwner { team <- platform } on reporting by erik
+  then emits OwnerChanged { team <- platform }
+  when RegisterHost { name <- "app-fra1-01" kind <- Virtual team <- platform } by erik
+  then emits Host.Registered { team <- platform }
+}
+
+/// A person who has left is frozen (D-42).
+test PersonWhoLeftIsFrozen {
+  given AddPerson { name <- "Paul Richter" } by erik -> paul
+  given PersonLeaves on paul by erik
+  when ChangePerson { name <- "Paul Richter" phone <- "+49 69 1234-533" } on paul by erik
+  then error PersonLeft
 }

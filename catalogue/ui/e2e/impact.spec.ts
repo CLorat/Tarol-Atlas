@@ -17,7 +17,7 @@ test("a host's page opens what goes down with it: a sentence, the systems most c
         'Patching host app-fra1-01 affects 2 systems, 1 of them with an RTO under 4 h.',
     );
     await expect(systems(page)).toHaveText(['Webshop', 'Warehouse']);
-    await expect(page.locator('table.affected tbody tr').first()).toContainText('E-Commerce');
+    await expect(page.locator('table.affected tbody tr').first()).toContainText('Payments');
     await expect(page.getByRole('figure', { name: /takes with it/ })).toBeVisible();
     // the page is its URL: a reload shows the same
     await page.reload();
@@ -35,7 +35,7 @@ test('copy the link, or the sentence and the table as text', async ({ page, cont
     await page.getByRole('button', { name: 'Copy as text' }).click();
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text.split('\n')[0]).toBe('Patching host app-fra1-01 affects 2 systems, 1 of them with an RTO under 4 h.');
-    expect(text).toContain('Webshop\tDown\t1 h\tVery high\tE-Commerce\t');
+    expect(text).toContain('Webshop\tDown\t1 h\tVery high\tPayments\t');
 });
 
 test("what a list's rows shown take down: the hosts in the database segment", async ({ page }) => {
@@ -66,4 +66,17 @@ test("a system, a framework's major and a line between sites have their own sent
     await page.getByRole('link', { name: 'VPN Hamburg – Frankfurt', exact: true }).click();
     await page.getByRole('link', { name: 'What is affected?' }).click();
     await expect(summary(page)).toHaveText(/^Losing the connection VPN Hamburg – Frankfurt affects/);
+});
+
+test('a firewall alone affects nothing while its HA partner stays up; the pair does (D-38, D-39)', async ({ page }) => {
+    await page.goto('/#/network-devices');
+    await page.getByRole('link', { name: 'fw-fra-1', exact: true }).click();
+    await page.getByRole('link', { name: 'What is affected?' }).click();
+    await expect(summary(page)).toHaveText('Losing network device fw-fra-1 affects no system.');
+
+    await page.goto('/#/network-devices');
+    await choose(page, 'HA group', 'fw-fra');
+    await page.getByRole('link', { name: 'What is affected?' }).click();
+    await expect(summary(page)).toHaveText(/^Losing the 2 rows of Network devices affects \d+ systems/);
+    await expect(page.locator('table.affected tbody tr').filter({ hasText: 'Webshop' })).toContainText('Loses a link');
 });

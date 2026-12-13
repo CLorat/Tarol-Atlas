@@ -1,7 +1,7 @@
 {
   "events": {
     "Landscape/account.changed": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "kind",
@@ -19,8 +19,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -31,7 +31,7 @@
       ]
     },
     "Landscape/account.created": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "name",
@@ -54,8 +54,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -114,7 +114,7 @@
       ]
     },
     "Landscape/certificate.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "subject",
@@ -137,8 +137,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         }
       ]
@@ -154,7 +154,7 @@
       ]
     },
     "Landscape/certificate.registered": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "subject",
@@ -187,8 +187,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         }
       ]
@@ -213,7 +213,7 @@
       "fields": []
     },
     "Landscape/client_network.added": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "name",
@@ -271,8 +271,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -283,7 +283,7 @@
       ]
     },
     "Landscape/client_network.changed": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "trust",
@@ -316,13 +316,23 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/client_network.gateway_device_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "gatewayDevice",
+          "type": "NetworkDevice?",
           "pii": false
         }
       ]
@@ -372,7 +382,7 @@
       "fields": []
     },
     "Landscape/compliance_regime.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "description",
@@ -380,14 +390,14 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         }
       ]
     },
     "Landscape/compliance_regime.registered": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -400,8 +410,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         }
       ]
@@ -713,8 +723,67 @@
         }
       ]
     },
-    "Landscape/host.changed": {
+    "Landscape/ha_group.changed": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "mode",
+          "type": "HaMode",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/ha_group.dissolved": {
       "version": 1,
+      "fields": []
+    },
+    "Landscape/ha_group.formed": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "name",
+          "type": "HaGroupName",
+          "pii": false
+        },
+        {
+          "name": "mode",
+          "type": "HaMode",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/ha_group.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "HaGroupName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/host.changed": {
+      "version": 2,
       "fields": [
         {
           "name": "kind",
@@ -732,8 +801,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -758,7 +827,7 @@
       ]
     },
     "Landscape/host.registered": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -781,8 +850,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -823,7 +892,7 @@
       ]
     },
     "Landscape/identity_provider.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "product",
@@ -851,8 +920,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -878,7 +947,7 @@
       ]
     },
     "Landscape/identity_provider.registered": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -926,8 +995,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1105,7 +1174,7 @@
       ]
     },
     "Landscape/maintenance_window.added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -1148,8 +1217,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1160,7 +1229,7 @@
       ]
     },
     "Landscape/maintenance_window.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "frequency",
@@ -1198,8 +1267,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1223,8 +1292,231 @@
       "version": 1,
       "fields": []
     },
-    "Landscape/segment.added": {
+    "Landscape/network_device.changed": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "product",
+          "type": "ProductName?",
+          "pii": false
+        },
+        {
+          "name": "operatingSystem",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "osVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/network_device.decommissioned": {
       "version": 1,
+      "fields": []
+    },
+    "Landscape/network_device.ha_group_joined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "haGroup",
+          "type": "HaGroup?",
+          "pii": false
+        },
+        {
+          "name": "haRole",
+          "type": "HaRole?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/network_device.management_segment_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "managementSegment",
+          "type": "Segment?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/network_device.patch_window_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "patchWindow",
+          "type": "MaintenanceWindow?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/network_device.registered": {
+      "version": 2,
+      "fields": [
+        {
+          "name": "name",
+          "type": "DeviceName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceKind",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "product",
+          "type": "ProductName?",
+          "pii": false
+        },
+        {
+          "name": "operatingSystem",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "osVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/network_device.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "DeviceName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/network_device.segments_separated": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "separates",
+          "type": "List<Segment>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/network_device.site_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/network_device.support_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "supportBy",
+          "type": "Vendor?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/person.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "PersonName",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
+          "pii": false
+        },
+        {
+          "name": "login",
+          "type": "LoginName?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/person.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "PersonName",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
+          "pii": false
+        },
+        {
+          "name": "login",
+          "type": "LoginName?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/person.left": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/segment.added": {
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -1252,8 +1544,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1264,7 +1556,7 @@
       ]
     },
     "Landscape/segment.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "trust",
@@ -1287,8 +1579,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1491,6 +1783,21 @@
         }
       ]
     },
+    "Landscape/site_connection.devices_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "siteDevice",
+          "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
+          "name": "peerDevice",
+          "type": "NetworkDevice?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/site_connection.ended": {
       "version": 1,
       "fields": []
@@ -1506,7 +1813,7 @@
       ]
     },
     "Landscape/site.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "kind",
@@ -1524,8 +1831,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1540,7 +1847,7 @@
       "fields": []
     },
     "Landscape/site.opened": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -1563,8 +1870,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1670,17 +1977,17 @@
       ]
     },
     "Landscape/software_system.owner_changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         }
       ]
     },
     "Landscape/software_system.planned": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "name",
@@ -1688,8 +1995,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1776,6 +2083,110 @@
       "version": 1,
       "fields": []
     },
+    "Landscape/team.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "chat",
+          "type": "ChatChannel?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "onCall",
+          "type": "OnCallNote?",
+          "pii": false
+        },
+        {
+          "name": "onCallSchedule",
+          "type": "Url?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/team.disbanded": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/team.formed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "TeamName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "chat",
+          "type": "ChatChannel?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "onCall",
+          "type": "OnCallNote?",
+          "pii": false
+        },
+        {
+          "name": "onCallSchedule",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "members",
+          "type": "List<Person>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/team.members_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "members",
+          "type": "List<Person>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/team.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "TeamName",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/vendor.certifications_set": {
       "version": 1,
       "fields": [
@@ -1787,7 +2198,7 @@
       ]
     },
     "Landscape/vendor.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "roles",
@@ -1795,8 +2206,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1856,7 +2267,7 @@
       "fields": []
     },
     "Landscape/vendor.registered": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -1869,8 +2280,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1907,7 +2318,7 @@
   },
   "lists": {
     "Landscape/Accounts": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -1930,8 +2341,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -1972,6 +2383,12 @@
           "copied": "identityProvider.name from IdentityProviders"
         },
         {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
           "name": "certificatesAccountsWhere",
           "type": "Bool",
           "pii": false,
@@ -1980,7 +2397,7 @@
       ]
     },
     "Landscape/Certificates": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "subject",
@@ -2008,8 +2425,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -2024,6 +2441,12 @@
           "pii": false
         },
         {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
           "name": "accounts",
           "type": "List<AccountName>",
           "pii": false,
@@ -2032,7 +2455,7 @@
       ]
     },
     "Landscape/ClientNetworks": {
-      "version": 2,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -2093,8 +2516,13 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "gatewayDevice",
+          "type": "NetworkDevice?",
           "pii": false
         },
         {
@@ -2125,6 +2553,18 @@
           "type": "VendorName",
           "pii": false,
           "copied": "provider.name from Vendors"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "gatewayDeviceName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "gatewayDevice.name from NetworkDevices"
         }
       ]
     },
@@ -2265,8 +2705,45 @@
         }
       ]
     },
+    "Landscape/HaGroups": {
+      "version": 2,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HaGroupName",
+          "pii": false
+        },
+        {
+          "name": "mode",
+          "type": "HaMode",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "HaGroupState",
+          "pii": false
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "members",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count NetworkDevices by haGroup where state == Active"
+        }
+      ]
+    },
     "Landscape/Hosts": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "name",
@@ -2289,8 +2766,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -2318,6 +2795,12 @@
           "type": "FrameworkName",
           "pii": false,
           "copied": "operatingSystem.name from Frameworks"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
         },
         {
           "name": "siteName",
@@ -2382,7 +2865,7 @@
       ]
     },
     "Landscape/IdentityProviders": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -2432,8 +2915,8 @@
           "column": "uuid[]"
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -2446,6 +2929,12 @@
           "type": "SiteName",
           "pii": false,
           "copied": "site.name from Sites"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
         }
       ]
     },
@@ -2601,7 +3090,7 @@
       ]
     },
     "Landscape/MaintenanceWindows": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -2644,14 +3133,20 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
           "name": "state",
           "type": "MaintenanceWindowState",
           "pii": false
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
         },
         {
           "name": "hosts",
@@ -2661,8 +3156,190 @@
         }
       ]
     },
-    "Landscape/Regimes": {
+    "Landscape/NetworkDevices": {
+      "version": 2,
+      "columns": [
+        {
+          "name": "name",
+          "type": "DeviceName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceKind",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "product",
+          "type": "ProductName?",
+          "pii": false
+        },
+        {
+          "name": "operatingSystem",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "osVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "managementSegment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
+          "name": "patchWindow",
+          "type": "MaintenanceWindow?",
+          "pii": false
+        },
+        {
+          "name": "supportBy",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "haGroup",
+          "type": "HaGroup?",
+          "pii": false
+        },
+        {
+          "name": "haRole",
+          "type": "HaRole?",
+          "pii": false
+        },
+        {
+          "name": "separates",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "NetworkDeviceState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "operatingSystemName",
+          "type": "FrameworkName",
+          "pii": false,
+          "copied": "operatingSystem.name from Frameworks"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
+          "name": "managementSegmentName",
+          "type": "SegmentName",
+          "pii": false,
+          "copied": "managementSegment.name from Segments"
+        },
+        {
+          "name": "patchWindowName",
+          "type": "WindowName",
+          "pii": false,
+          "copied": "patchWindow.name from MaintenanceWindows"
+        },
+        {
+          "name": "supportName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "supportBy.name from Vendors"
+        },
+        {
+          "name": "haGroupName",
+          "type": "HaGroupName",
+          "pii": false,
+          "copied": "haGroup.name from HaGroups"
+        },
+        {
+          "name": "haGroupsMembersWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "dissolveHaGroupNoActiveMembersWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        }
+      ]
+    },
+    "Landscape/People": {
       "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "PersonName",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
+          "pii": false
+        },
+        {
+          "name": "login",
+          "type": "LoginName?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "PersonState",
+          "pii": false
+        },
+        {
+          "name": "identityProviderName",
+          "type": "IdentityProviderName",
+          "pii": false,
+          "copied": "identityProvider.name from IdentityProviders"
+        }
+      ]
+    },
+    "Landscape/Regimes": {
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -2670,8 +3347,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -2683,6 +3360,12 @@
           "name": "state",
           "type": "ComplianceRegimeState",
           "pii": false
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
         },
         {
           "name": "systems",
@@ -2744,7 +3427,7 @@
       ]
     },
     "Landscape/Segments": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -2773,8 +3456,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -2787,6 +3470,12 @@
           "type": "SiteName",
           "pii": false,
           "copied": "site.name from Sites"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
         },
         {
           "name": "hosts",
@@ -2865,7 +3554,7 @@
       ]
     },
     "Landscape/SiteConnections": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -2913,6 +3602,16 @@
           "pii": false
         },
         {
+          "name": "siteDevice",
+          "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
+          "name": "peerDevice",
+          "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
           "name": "state",
           "type": "SiteConnectionState",
           "pii": false
@@ -2934,11 +3633,23 @@
           "type": "VendorName",
           "pii": false,
           "copied": "provider.name from Vendors"
+        },
+        {
+          "name": "siteDeviceName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "siteDevice.name from NetworkDevices"
+        },
+        {
+          "name": "peerDeviceName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "peerDevice.name from NetworkDevices"
         }
       ]
     },
     "Landscape/Sites": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -2961,8 +3672,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -2977,6 +3688,12 @@
           "copied": "provider.name from Vendors"
         },
         {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
           "name": "hosts",
           "type": "Int",
           "pii": false,
@@ -2985,7 +3702,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 6,
+      "version": 7,
       "columns": [
         {
           "name": "name",
@@ -2993,8 +3710,8 @@
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -3061,6 +3778,12 @@
           "pii": false
         },
         {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
           "name": "vendorName",
           "type": "VendorName",
           "pii": false,
@@ -3079,6 +3802,12 @@
           "derived": "state != Retired"
         },
         {
+          "name": "teamsSystemsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        },
+        {
           "name": "vendorsMakesSystemsWhere",
           "type": "Bool",
           "pii": false,
@@ -3089,11 +3818,69 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Retired"
+        },
+        {
+          "name": "disbandTeamOwnsNoSystemsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        }
+      ]
+    },
+    "Landscape/Teams": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "TeamName",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "chat",
+          "type": "ChatChannel?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "onCall",
+          "type": "OnCallNote?",
+          "pii": false
+        },
+        {
+          "name": "onCallSchedule",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "members",
+          "type": "List<Person>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "TeamState",
+          "pii": false
+        },
+        {
+          "name": "systems",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Systems by team where state != Retired"
         }
       ]
     },
     "Landscape/Vendors": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -3107,8 +3894,8 @@
           "column": "int[]"
         },
         {
-          "name": "owner",
-          "type": "Owner?",
+          "name": "team",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -3136,6 +3923,12 @@
           "name": "state",
           "type": "VendorState",
           "pii": false
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
         },
         {
           "name": "makesSystems",

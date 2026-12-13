@@ -3,7 +3,8 @@ namespace Landscape;
 
 public partial class Certificate
 {
-    public sealed record Registered(CertificateSubject Subject, CertificateKind Kind, Option<IssuerName> Issuer, Option<SerialNumber> Serial, DateOnly Expires, Renewal Renewal, Option<Owner> Owner) : Event;
+    [EventType("certificate.registered", 2)]
+    public sealed record Registered(CertificateSubject Subject, CertificateKind Kind, Option<IssuerName> Issuer, Option<SerialNumber> Serial, DateOnly Expires, Renewal Renewal, Option<Id<Team>> Team) : Event;
     private void On(Registered e)
     {
         Subject = e.Subject;
@@ -12,18 +13,19 @@ public partial class Certificate
         Serial = e.Serial;
         Expires = e.Expires;
         Renewal = e.Renewal;
-        Owner = e.Owner;
+        Team = e.Team;
         State = CertificateState.Active;
     }
 
-    public sealed record Changed(CertificateSubject Subject, CertificateKind Kind, Option<IssuerName> Issuer, Renewal Renewal, Option<Owner> Owner) : Event;
+    [EventType("certificate.changed", 2)]
+    public sealed record Changed(CertificateSubject Subject, CertificateKind Kind, Option<IssuerName> Issuer, Renewal Renewal, Option<Id<Team>> Team) : Event;
     private void On(Changed e)
     {
         Subject = e.Subject;
         Kind = e.Kind;
         Issuer = e.Issuer;
         Renewal = e.Renewal;
-        Owner = e.Owner;
+        Team = e.Team;
     }
 
     public sealed record Renewed(Option<SerialNumber> Serial, DateOnly Expires) : Event;

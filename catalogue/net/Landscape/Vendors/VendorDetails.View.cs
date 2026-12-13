@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A vendor with its contract, the systems and components it makes or provides, and the systems it supports.</summary>
 [Endpoint("GET /api/vendors/{vendor}")]
-public sealed record VendorDetails(Guid Id, VendorName Name, IReadOnlyList<VendorRole> Roles, Option<Owner> Owner, Option<Contact> Contact, Option<SupportTerms> Support, Option<Url> Website, Option<ContractId> ContractId, Option<DateOnly> ContractEnds, Option<NoticePeriod> Notice, Option<ServiceLevel> Sla, bool Dpa, IReadOnlyList<Certification> Certifications, VendorState State) : IView<Vendor, VendorDetails>
+public sealed record VendorDetails(Guid Id, VendorName Name, IReadOnlyList<VendorRole> Roles, Option<Id<Team>> Team, Option<Contact> Contact, Option<SupportTerms> Support, Option<Url> Website, Option<ContractId> ContractId, Option<DateOnly> ContractEnds, Option<NoticePeriod> Notice, Option<ServiceLevel> Sla, bool Dpa, IReadOnlyList<Certification> Certifications, VendorState State) : IView<Vendor, VendorDetails>
 {
-    public static VendorDetails From(Vendor vendor) => new(vendor.Id.Value, vendor.Name, vendor.Roles, vendor.Owner, vendor.Contact, vendor.Support, vendor.Website, vendor.ContractId, vendor.ContractEnds, vendor.Notice, vendor.Sla, vendor.Dpa, vendor.Certifications, vendor.State);
+    public static VendorDetails From(Vendor vendor) => new(vendor.Id.Value, vendor.Name, vendor.Roles, vendor.Team, vendor.Contact, vendor.Support, vendor.Website, vendor.ContractId, vendor.ContractEnds, vendor.Notice, vendor.Sla, vendor.Dpa, vendor.Certifications, vendor.State);
 }

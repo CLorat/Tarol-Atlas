@@ -6,6 +6,8 @@ import { componentRows, majorRows, type Snapshot } from './landscape';
 const today = '2026-12-12';
 const on = (c: ReturnType<typeof component>, h: string): ReturnType<typeof component> => ({ ...c, host: hostId(h) });
 const snapshot: Snapshot = {
+    teams: [],
+    people: [],
     interfaces: [],
     systems: [system('shop', 'Webshop'), system('erp', 'ERP')],
     components: [
@@ -35,6 +37,8 @@ const snapshot: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
     segments: [],
     hosts: [

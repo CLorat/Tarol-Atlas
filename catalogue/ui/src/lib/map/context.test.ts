@@ -7,6 +7,8 @@ import { layOut, PORT_SIZE, portId } from './elk-layout';
 
 // Webshop: web → api (https), api → db (sql), api → Payments/pay (https); Warehouse/wms → api (https)
 const s: Snapshot = {
+    teams: [],
+    people: [],
     interfaces: [
         offered('api', 'https'),
         offered('api', 'metrics'),
@@ -25,6 +27,8 @@ const s: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
     segments: [],
     hosts: [],

@@ -7,25 +7,29 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name (unique), owner?, description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name (unique), owner team? (D-43), description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
 | **Framework** | name, category, website?, majors (version + end of support?) | none | Register, Rename, AddMajor, SetEndOfSupport, RemoveMajor |
-| **Account** (D-15) | name (unique), kind (service, API), system?, identity provider? (D-33), owner?, description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
-| **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner?, installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
-| **Vendor** (D-17) | name (unique), roles, owner?, contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
-| **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner?, description?, site? (D-24), segment? (D-25), patch window? (D-32) | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost; AssignHostSite, ClearHostSite, AssignHostSegment, ClearHostSegment |
-| **Site** (D-24) | name (unique, released when closed), kind (data centre, office, cloud region), location?, provider? (a vendor), owner?, description? | Active → Closed (frozen), once no active host is at it | Open, Rename, Change, Close |
-| **SiteConnection** (D-24) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
-| **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
-| **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, identity provider? (D-33), reaches (segments, systems), provider?, clients?, owner?, description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
-| **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen), once no active sign-in goes through it | Register, Rename, Change, SetFederation, Retire |
+| **Account** (D-15) | name (unique), kind (service, API), system?, identity provider? (D-33), owner team? (D-43), description?, credential?, certificate?, rotation days?, rotated on? | Active ⇄ Disabled | Create, Rename, Change, SetCredential, RotateCredential, Disable, Enable |
+| **Certificate** (D-16) | subject, kind (server, client, signing, authority), issuer?, serial?, expires, renewal (manual, automatic), owner team? (D-43), installed on (components) | Active → Withdrawn | Register, Change, Renew, SetInstallations, Withdraw |
+| **Vendor** (D-17) | name (unique), roles, owner team? (D-43), contact?, support?, website?, contract (id, ends, notice period, SLA), DPA, certifications | Active ⇄ Former | Register, Rename, Change, SetContract, SetDataProcessingAgreement, SetCertifications, End, Resume |
+| **Host** (D-23) | name (unique, released when decommissioned), kind (physical, virtual, cloud, appliance), operating system? (a framework and its major, D-4), owner team? (D-43), description?, site? (D-24), segment? (D-25), patch window? (D-32) | Active → Decommissioned (frozen), once no active component runs on it | Register, Rename, Change, Decommission; a component's AssignComponentHost, ClearComponentHost; AssignHostSite, ClearHostSite, AssignHostSegment, ClearHostSegment |
+| **Site** (D-24) | name (unique, released when closed), kind (data centre, office, cloud region), location?, provider? (a vendor), owner team? (D-43), description? | Active → Closed (frozen), once no active host is at it | Open, Rename, Change, Close |
+| **SiteConnection** (D-24; end devices D-38) | name (unique, released when ended), kind (site-to-site VPN, MPLS, leased line, cloud interconnect), site, peer (two different sites), provider?, bandwidth? (Mbit/s), redundant, contract id?, contract ends?, description? | Active → Ended (frozen) | Add, Rename, Change, End |
+| **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner team? (D-43), description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
+| **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, identity provider? (D-33), reaches (segments, systems), provider?, clients?, owner team? (D-43), description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
+| **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner team? (D-43), description? | Active → Retired (frozen), once no active sign-in goes through it | Register, Rename, Change, SetFederation, Retire |
 | **SignIn** (D-31) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
-| **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner?, description? | Active → Retired (frozen) | Register, Rename, Change, SetFederation, Retire |
-| **MaintenanceWindow** (D-32, shown as "Patch window") | name (unique, released when retired), frequency (weekly, monthly, quarterly), weekday, week of the month?, days after?, start, hours, time zone, owner?, description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostPatchWindow, ClearHostPatchWindow |
-| **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner? | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
+| **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner team? (D-43), description? | Active → Retired (frozen) | Register, Rename, Change, SetFederation, Retire |
+| **MaintenanceWindow** (D-32, shown as "Patch window") | name (unique, released when retired), frequency (weekly, monthly, quarterly), weekday, week of the month?, days after?, start, hours, time zone, owner team? (D-43), description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostPatchWindow, ClearHostPatchWindow |
+| **NetworkDevice** (D-38) | name (unique, released when decommissioned), kind (firewall, core switch, access switch), vendor?, product?, operating system? (a framework and its major, D-4), owner team? (D-43), description?, site?, management segment?, patch window?, supported by? (a vendor), HA group? and role?, separated segments (a firewall's) | Active → Decommissioned (frozen) | Register, Rename, Change, AssignSite, AssignManagementSegment, AssignPatchWindow, SetSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, Decommission |
+| **HaGroup** (D-39) | name (unique, released when dissolved), mode (active/passive, active/active, cluster, stack), owner team? (D-43), description? | Active → Dissolved (frozen), once no active device is a member | Form, Rename, Change, Dissolve |
+| **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner team? (D-43) | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
 | **DataRetention** (D-37) | system, data category (its key), kind (fixed months or until the purpose ends), months?, basis?, note?, deletion (automatic, manual, not deleted) | New → Recorded ⇄ Cleared | SetDataRetention, ChangeDataRetention, ClearDataRetention |
+| **Team** (D-42) | name (unique, released when disbanded), description?, mail?, chat?, phone?, on-call note?, on-call schedule (address)?, members (people) | Active → Disbanded (frozen), once it owns no system that isn't retired | Form, Rename, Change, SetMembers, Disband |
+| **Person** (D-42) | name, mail?, phone?, identity provider? (D-29), login? | Active → Left (frozen) | Add, Change, Leaves |
 
 A system names its vendor (makes or provides it) and the vendors that support it (`SetSystemVendors`), a component its
 vendor (`SetComponentVendor`) and its host (`AssignComponentHost`, `ClearComponentHost`), a host its site (`AssignHostSite`,
@@ -660,8 +664,11 @@ D-32's "What goes down"). The model has nothing new: the page reads the snapshot
   client network's clients lose what it reaches (D-26); an identity provider leaves no sign-in where it is the way in (D-31)
   and cuts the links that authenticate with its accounts (D-33); a framework's major takes down its users and, for an
   operating system, what runs on the hosts with it (patching restarts them); a system its components; a component itself.
-  A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items the model gains later (network
-  devices) plug in with what they take down or cut.
+  A network device (D-38): a firewall cuts the active links between two segments it separates, unless another active member
+  of its HA group (D-39) stays up; the devices of all starts are taken together, so an HA pair is down only when both are
+  (a patch window takes its firewalls too, so "both members in one window" shows here). A switch cuts nothing yet: what is
+  plugged into it isn't recorded. A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items
+  the model gains later plug in with what they take down, cut or switch off.
 * **Where.** "What is affected?" beside every generated detail of those items (ScreenApp's `asides`; a link per major on
   a framework's page), at the top of a system's page, and over a list's rows shown (`?list=hosts&…&show=impact`, by
   ListScreen's own rule, as "Show on map").
@@ -670,9 +677,87 @@ D-32's "What goes down"). The model has nothing new: the page reads the snapshot
   through, its RTO, RPO, C, I, A and owner, the most critical first (the strictest RTO, then the highest availability need),
   then the chain on a small map (the map's graph with a `focus` set). The URL is the page (`?impact=host:<id>&impact=…`);
   "Copy link" and "Copy as text" (the sentence and a tab-separated table) share it. Shown, never reported (D-22).
-Tests: `impact.test.ts` (every start kind, the chain, a redundant line, a kind registered later, the order; the link
-direction, the order and the other-line rule each failed it once), `e2e/impact.spec.ts` (from a host's page, a list's rows,
-a system, a framework's major, a line; copy; the order failed it once) and an accessibility check **[verified]**.
+Tests: `impact.test.ts` (every start kind, the chain, a redundant line, a firewall and its HA partner, a kind registered
+later, the order; the link direction, the order, the other-line rule and the HA rule each failed it once), `e2e/impact.spec.ts` (from a host's page, a list's rows,
+a system, a framework's major, a line, a firewall alone and its HA pair; copy; the order failed it once) and an accessibility check **[verified]**.
+
+**D-38 A network device is its own item; a firewall says which segments it separates** (owner, 2026-12-13, ADR-006 E-31,
+P-12: "Firewall also if they act as HA. Same switches, I guess core switches and 'normal', and how they are connected?").
+* **A network device** is a firewall, a core switch or an access switch (a wireless controller, VPN gateway and router come
+  with their steps): a name (unique, case ignored, given up when decommissioned, D-13), its maker and product, its operating
+  system as a framework major (D-4, so the Network devices list shows its end of support as the Hosts list does), its site
+  (D-24, open), the segment it is managed from (D-25, active), its patch window (D-32, active), the vendor supporting it
+  under contract (D-17; a separate command, `SetDeviceSupport`, because a command reads one aggregate of a type,
+  Tarol-Language 4), its HA group and role (D-39), and, for a firewall, the segments it separates (`SetFirewallSegments`,
+  refused for any other kind: `NetworkDevice.NotAFirewall`; the ids of a list are not checked). Its kind doesn't change:
+  another kind is another device. Placement has no "clear" commands yet: a device is moved, not unplaced.
+* **The required openings (D-28) name what they pass**: the active firewalls that separate the source's or the target's
+  segment, and for a client network the device it arrives at (instead of the firewalls of its gateway segment); the members
+  of one HA group are one entry, "fw-fra (Active/passive)". An opening through a firewall with none recorded still says
+  "Yes"; the Required openings page filters by firewall, and a device's row counts the openings that pass it.
+* **What ends on a device**: a site connection names the firewall it ends on at its site and at its peer
+  (`SetSiteConnectionDevices`; not checked to exist or be active: two references to one aggregate type, Tarol-Language 4),
+  a client network the device its clients arrive at (`SetClientNetworkGatewayDevice`, checked to exist). The Site
+  connections list (version 2) and the Client networks list (version 3) carry them; a device's page lists both.
+* Not built in this step: a device's page doesn't list the openings through it (a generated page can't show a computed
+  list; the device's row counts them and the Required openings page filters by firewall); patch windows don't yet count
+  network devices in "what goes down".
+
+**D-39 An HA group is its own item** (same request). "The firewall" a flow passes is often a pair; the pair has a name of
+its own that openings, connections and people use ("fw-fra"), so it is an aggregate, not a field on the device: a name
+(unique, released when dissolved), its mode (active/passive, active/active, cluster, a switch stack or virtual chassis),
+an owner and a description. A device joins one group in a role (active, passive, member; `JoinHaGroup` refuses a dissolved
+group) and leaves it; a group is dissolved once no active device is a member (`HaGroup.MembersInGroup`, counted in the
+Network devices list). Whether the active members share one patch window or one site is a column of the HA groups list,
+never a finding (D-22).
+Tests: `NetworkDeviceNameIsUniqueUntilDecommissioned`, `NetworkDeviceOsVersionNeedsOs`, `NetworkDeviceIsPlaced`,
+`NetworkDeviceNotInARetiredWindow`, `FirewallsFormAnHaPair`, `ActiveMemberKeepsHaGroup`, `OnlyAFirewallSeparatesSegments`,
+`ConnectionsEndOnFirewalls`; each guard, the frozen state and the name's release failed them once when reversed or removed
+**[verified]**. The seed has a FortiGate pair at each site (fw-fra, fw-ham, fw-muc; Munich's FortiOS 7.0 is out of
+support; Hamburg's members share the window "Firewall A"), the VPN Hamburg – Frankfurt ending on fw-ham-1 and fw-fra-1,
+and the client networks arriving at fw-fra-1.
+
+**D-42 Teams and people are their own items; a team names its members** (owner, 2026-12-13, ADR-006 P-4: "teams, with people
+as members"; P-1, P-2: owners and operations first). The questions: "who owns this?", "whom do I call?", "what is mine?".
+* **A team** has a name (unique until it is disbanded), a description, how to reach it (a shared mailbox, a chat channel, a
+  phone number), how it is on call (a note in words, and the address of the rota where one is kept), and its members.
+  Disbanded, it is history and frozen; it is disbanded once it owns no system that isn't retired (`Team.OwnsSystems`,
+  asking the Systems list, D-58; what else it owns is not asked: one question per command).
+* **A person is an item of their own, not a record in the team** (as a link is, D-1): one person is in several teams (Anna
+  Berg in Platform and Security), and a person's page lists their teams (`related Teams by members`); a list of records
+  would be the team row's JSON only, without a filter or a reverse question. A person has a name, a mail address, a phone
+  number and, optionally, the account they sign in with: an identity provider (D-29) and a login name there. By that account
+  or their mail the catalogue will know who is signed in (My landscape, E-10). Left, they are frozen; the teams keep them
+  until their members are set again (the lists show active members only).
+* **Personal data:** a person's mail and phone are work contact data the catalogue exists to show; they are not marked
+  `pii` (which would seal them per subject and keep them out of the lists and the contact cards). Deleting a person who has
+  left is not possible yet (no deletion in the model; `retention` would delete the whole stream after a period).
+Tests: `TeamFormedWithMembers`, `TeamNameIsUniqueUntilDisbanded`, `TeamKeptWhileItOwnsSystems`, `PersonWhoLeftIsFrozen`;
+the guard, both frozen states and the name's release failed them once when reversed or removed **[verified]**. The seed has
+six teams (Platform, Network, Payments, CRM, Data & Analytics, Security) with fourteen people, two to three each; four sign
+in at AD corp or Entra ID.
+
+**D-43 Every owned item names its owner team, not an owner's name as text** (same decision). Systems, hosts, accounts,
+certificates, vendors, sites, segments, client networks, network devices, HA groups, patch windows, identity providers and
+compliance regimes had `owner: Owner?` (free text); each has `team: Team?` now, set where the text was set (the creating and
+changing commands, `ChangeSystemOwner` for a system), its list has the team's name as a copied column and a filter, and a
+team's page lists everything it owns (eleven `related` lists, one per kind; the app's Teams list counts them).
+* **Stored events:** every event that carried `owner` is one version up with `upcast from n { team <- null }`: a text owner
+  reads as no team; a name can't become a reference. The text is not kept: the seed's owners all mapped to teams
+  (Platform Team, IT Operations, the Database Team, Workplace IT, Logistics IT and the People Team to Platform; the Network
+  Team to Network; E-Commerce and Finance IT to Payments; Sales IT to CRM; the BI Team to Data & Analytics; IT and
+  Information Security and the data protection officer to Security), and a second owner field beside the team would leave
+  two answers to "who owns it?".
+* **A cost of the language:** an event upcasts from its previous version only. Account, ClientNetwork and the system's
+  Planned were at version 2 already; their version 1 upcasters (D-33, D-34) are gone, so a stored version 1 of those events
+  no longer reads [verified: the generated `*V1ToV2` classes are removed]. The catalogue's store is in memory and the seed
+  writes the current versions, so nothing breaks here; a persistent store would. Upstream suggestion Tarol-Language 14.
+* **In the app:** every list that had an owner shows the owner team (linked to its page) and has an "Owner team" facet
+  with "(no team)"; Accounts gained the column and the facet. The Teams list (members, mail, chat, phone, on call, and per
+  kind the items in use it owns) and the People list (teams, mail, phone, where they sign in) are in a menu group "Teams".
+Tests: `ItemsNameTheirOwnerTeam` (a system's owner, a host's team) and `EventJsonTests` for a stored owner text (account,
+client network, a system planned with an environment); the model test failed once when `ChangeSystemOwner` dropped the team
+**[verified]**.
 
 ## Upstream requests (`upstream/`)
 

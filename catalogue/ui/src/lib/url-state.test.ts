@@ -23,6 +23,8 @@ const t: Translate = Object.assign((id: string) => id, { has: () => true });
 const lists = definitions(t, '2026-12-11');
 const components = lists.components as unknown as ListDefinition<unknown>;
 const snapshot: Snapshot = {
+    teams: [],
+    people: [],
     interfaces: [],
     systems: [system('shop', 'Webshop'), system('erp', 'ERP'), system('old', 'Intranet', 'Retired')],
     components: [
@@ -43,6 +45,8 @@ const snapshot: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
     segments: [],
     hosts: [],

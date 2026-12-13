@@ -24,12 +24,16 @@
             'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11ZM9.5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
         SiteConnectionsScreen:
             'M3 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 6h5a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3',
+        NetworkDevicesScreen: 'M3 7h18v6H3ZM7 10h.01M11 10h.01M15 10h2M6 13v4M18 13v4M4 17h16',
         SegmentsScreen: 'M3 4h7v7H3ZM14 4h7v7h-7ZM3 15h7v5H3ZM14 15h7v5h-7ZM10 7.5h4M6.5 11v4M17.5 11v4',
         ClientNetworksScreen: 'M4 5h16v10H4ZM9 19h6M12 15v4M9.5 10a2.5 2.5 0 1 1 5 0v0M8.5 10h7',
         IdentityProvidersScreen:
             'M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6ZM10 11a2 2 0 1 0 4 0 2 2 0 1 0-4 0M9 16c.5-1.5 1.6-2.3 3-2.3s2.5.8 3 2.3',
         SignInsScreen: 'M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4',
         RegimesScreen: 'M6 3h9l4 4v14H6ZM15 3v4h4M9 12h7M9 16h7M9 8h3',
+        TeamsScreen:
+            'M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 20c0-3.3 2.7-5.5 6-5.5h6c3.3 0 6 2.2 6 5.5M4 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+        PeopleScreen: 'M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6',
         VendorsScreen: 'M4 21V5l8-2v18M12 9h8v12M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1',
     } as const;
 

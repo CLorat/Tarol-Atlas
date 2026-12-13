@@ -3,6 +3,7 @@ import {
     account,
     clientNetwork,
     component,
+    device,
     framework,
     host,
     hostId,
@@ -23,6 +24,16 @@ import type { Snapshot } from './landscape';
 // over the VPN with an account of the directory; reporting's ETL reads the database on its own host.
 const on = (c: ReturnType<typeof component>, h: string) => ({ ...c, host: hostId(h) });
 const snapshot: Snapshot = {
+    teams: [],
+    people: [],
+    // a firewall between the application and the database segments, and one in an HA pair between the DMZ and the application
+    networkDevices: [
+        device('fw-db', 'Firewall', { separates: ['app', 'db'], patchWindow: 'tue' }),
+        device('fw-1', 'Firewall', { separates: ['dmz', 'app'], haGroup: 'fw' }),
+        device('fw-2', 'Firewall', { separates: ['dmz', 'app'], haGroup: 'fw' }),
+        device('sw', 'CoreSwitch'),
+    ],
+    haGroups: [],
     interfaces: [],
     certificates: [],
     vendors: [],
@@ -41,7 +52,7 @@ const snapshot: Snapshot = {
         framework('net', '.NET', [['8', null]]),
     ],
     systems: [
-        system('shop', 'Webshop', 'Live', { recoveryTime: 'Hour1', availability: 'VeryHigh', owner: 'E-Commerce' }),
+        system('shop', 'Webshop', 'Live', { recoveryTime: 'Hour1', availability: 'VeryHigh', teamName: 'E-Commerce' }),
         system('crm', 'CRM', 'Live', { recoveryTime: 'Hours4', availability: 'High' }),
         system('wms', 'Warehouse', 'Live', { recoveryTime: 'Hours4', availability: 'VeryHigh' }),
         system('bi', 'Reporting', 'Live', { recoveryTime: 'Week1' }),
@@ -106,7 +117,25 @@ describe('what is affected (D-46)', () => {
     it('takes down what is at a site, in a segment or patched in a window', () => {
         expect(how({ kind: 'site', id: 'ham' })).toEqual([['Warehouse', 'down', ['Warehouse/gw']]]);
         expect(how({ kind: 'segment', id: 'dmz' })).toEqual([['Webshop', 'down', ['Webshop/web']]]);
-        expect(how({ kind: 'patchWindow', id: 'tue' })).toEqual([['Webshop', 'down', ['Webshop/web']]]);
+        // the window patches web-01, and the database firewall: the api loses its database
+        expect(how({ kind: 'patchWindow', id: 'tue' })).toEqual([
+            ['Webshop', 'down', ['Webshop/web']],
+            ['Warehouse', 'needs', ['CRM/api → CRM/db']],
+            ['CRM', 'cut', ['CRM/api → CRM/db']],
+        ]);
+    });
+
+    it('a firewall cuts the links between the segments it separates, unless its HA partner stays up (D-38, D-39)', () => {
+        expect(how({ kind: 'networkDevice', id: 'fw-db' })).toEqual([
+            ['Webshop', 'needs', ['CRM/api → CRM/db']],
+            ['Warehouse', 'needs', ['CRM/api → CRM/db']],
+            ['CRM', 'cut', ['CRM/api → CRM/db']],
+        ]);
+        expect(how({ kind: 'networkDevice', id: 'fw-1' })).toEqual([]);
+        expect(how({ kind: 'networkDevice', id: 'fw-1' }, { kind: 'networkDevice', id: 'fw-2' })).toEqual([
+            ['Webshop', 'cut', ['Webshop/web → CRM/api']],
+        ]);
+        expect(of({ kind: 'networkDevice', id: 'sw' }).systems).toEqual([]);
     });
 
     it('an identity provider: no sign-in where it is the way in, and links with its accounts fail', () => {

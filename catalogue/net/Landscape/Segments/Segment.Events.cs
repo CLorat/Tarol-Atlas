@@ -3,7 +3,8 @@ namespace Landscape;
 
 public partial class Segment
 {
-    public sealed record Added(SegmentName Name, TrustLevel Trust, Option<VlanId> Vlan, IReadOnlyList<Cidr> Cidrs, Option<Id<Site>> Site, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("segment.added", 2)]
+    public sealed record Added(SegmentName Name, TrustLevel Trust, Option<VlanId> Vlan, IReadOnlyList<Cidr> Cidrs, Option<Id<Site>> Site, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Added e)
     {
         Name = e.Name;
@@ -11,7 +12,7 @@ public partial class Segment
         Vlan = e.Vlan;
         Cidrs = e.Cidrs;
         Site = e.Site;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         State = SegmentState.Active;
     }
@@ -19,14 +20,15 @@ public partial class Segment
     public sealed record Renamed(SegmentName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(TrustLevel Trust, Option<VlanId> Vlan, IReadOnlyList<Cidr> Cidrs, Option<Id<Site>> Site, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("segment.changed", 2)]
+    public sealed record Changed(TrustLevel Trust, Option<VlanId> Vlan, IReadOnlyList<Cidr> Cidrs, Option<Id<Site>> Site, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Trust = e.Trust;
         Vlan = e.Vlan;
         Cidrs = e.Cidrs;
         Site = e.Site;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
     }
 

@@ -25,7 +25,7 @@ public sealed class LandscapeModelTests
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new PutSystemLive(shop), Actor.User("erik"));
@@ -42,7 +42,7 @@ public sealed class LandscapeModelTests
     public async Task NoRetiringBeforeLive()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new StartRetiringSystem(softwareSystem), Actor.User("erik"));
@@ -57,7 +57,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new PutSystemLive(softwareSystem), Actor.User("erik"));
@@ -75,7 +75,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new PutSystemLive(shop), Actor.User("erik"));
@@ -98,7 +98,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new PutSystemLive(shop), Actor.User("erik"));
@@ -122,7 +122,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -140,7 +140,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -156,7 +156,7 @@ public sealed class LandscapeModelTests
     public async Task SameNameAgainIsNoChange()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new RenameSystem(softwareSystem, new SystemName("ERP")), Actor.User("erik"));
@@ -169,7 +169,7 @@ public sealed class LandscapeModelTests
     public async Task DocumentationLinkedOnce()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new LinkSystemDocumentation(softwareSystem, "Wiki", new Url("https://wiki.example.org/erp")), Actor.User("erik"));
@@ -217,7 +217,7 @@ public sealed class LandscapeModelTests
     public async Task LinkOncePerSourceInterfaceAndKind()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
@@ -241,7 +241,7 @@ public sealed class LandscapeModelTests
     public async Task RemovedLinkIsAddedAgain()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
@@ -267,7 +267,7 @@ public sealed class LandscapeModelTests
     public async Task RemovedLinkIsNotChanged()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
@@ -293,7 +293,7 @@ public sealed class LandscapeModelTests
     public async Task NoSelfLink()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -312,7 +312,7 @@ public sealed class LandscapeModelTests
     public async Task DecommissionedComponentIsNotChanged()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Archive"), Option.None, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(archive, new ComponentName("archive-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
@@ -333,7 +333,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new RegisterFramework(new FrameworkName(".NET"), FrameworkCategory.Runtime, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterFramework: {outcome1.Result}");
         var dotnet = (Id<Framework>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome2 = await test.When(new PlanSystem(Option.None, new SystemName("CRM"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
         var crm = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AddComponent(crm, new ComponentName("crm-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -351,7 +351,7 @@ public sealed class LandscapeModelTests
     public async Task SystemClassified()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("CRM"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
@@ -366,7 +366,7 @@ public sealed class LandscapeModelTests
     public async Task SameClassificationIsNoChange()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("CRM"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new ClassifySystem(softwareSystem, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
@@ -381,7 +381,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -397,7 +397,7 @@ public sealed class LandscapeModelTests
     public async Task ComponentAssessed()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Archive"), Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(archive, new ComponentName("archive-share"), ComponentKind.Share, Option.None), Actor.User("erik"));
@@ -414,7 +414,7 @@ public sealed class LandscapeModelTests
     public async Task AssessmentNeedsAReason()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Archive"), Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(archive, new ComponentName("archive-share"), ComponentKind.Share, Option.None), Actor.User("erik"));
@@ -430,7 +430,7 @@ public sealed class LandscapeModelTests
     public async Task AssessmentRemovedWithoutReason()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Archive"), Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(archive, new ComponentName("archive-share"), ComponentKind.Share, Option.None), Actor.User("erik"));
@@ -449,7 +449,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -467,13 +467,13 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(intranet), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
-        var outcome3 = await test.When(new PlanSystem(new SystemName("Portal"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome3 = await test.When(new PlanSystem(Option.None, new SystemName("Portal"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given PlanSystem: {outcome3.Result}");
         var portal = (Id<SoftwareSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddComponent(portal, new ComponentName("portal-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
@@ -489,7 +489,7 @@ public sealed class LandscapeModelTests
     public async Task ComponentInRetiringSystem()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Archive"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new PutSystemLive(archive), Actor.User("erik"));
@@ -506,10 +506,10 @@ public sealed class LandscapeModelTests
     public async Task SystemNameIsUnique()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PlanSystem(new SystemName("webshop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome2 = await test.When(new PlanSystem(Option.None, new SystemName("webshop"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(SoftwareSystemErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
     }
@@ -521,13 +521,13 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var old = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(old), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
-        var outcome3 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome3 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NameTaken");
         Assert.Equal(SoftwareSystemErrors.NameTaken, Assert.IsType<Error>(violation3).Code);
     }
@@ -537,10 +537,10 @@ public sealed class LandscapeModelTests
     public async Task ComponentNameIsUniqueInItsSystem()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome2 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
         var erp = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -559,7 +559,7 @@ public sealed class LandscapeModelTests
     public async Task DecommissionedComponentFreesItsName()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -590,10 +590,10 @@ public sealed class LandscapeModelTests
     public async Task LinkRecordsInterfaceAndAuthentication()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new CreateAccount(shop, Option.None, new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new CreateAccount(shop, Option.None, Option.None, new AccountName("svc-shop-api"), AccountKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given CreateAccount: {outcome2.Result}");
         var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
@@ -617,10 +617,10 @@ public sealed class LandscapeModelTests
     public async Task AccountNameIsUnique()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new CreateAccount(Option.None, Option.None, new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new CreateAccount(Option.None, Option.None, Option.None, new AccountName("svc-shop-api"), AccountKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given CreateAccount: {outcome1.Result}");
         var account = (Id<Account>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new CreateAccount(Option.None, Option.None, new AccountName("SVC-Shop-API"), AccountKind.Api, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new CreateAccount(Option.None, Option.None, Option.None, new AccountName("SVC-Shop-API"), AccountKind.Api, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(AccountErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
     }
@@ -630,10 +630,10 @@ public sealed class LandscapeModelTests
     public async Task CertificateCredentialNamesItsCertificate()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterCertificate(new CertificateSubject("CN=svc-erp-batch"), CertificateKind.Client, Option.None, Option.None, new DateOnly(2027, 6, 30), Renewal.Manual, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterCertificate(Option.None, new CertificateSubject("CN=svc-erp-batch"), CertificateKind.Client, Option.None, Option.None, new DateOnly(2027, 6, 30), Renewal.Manual), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterCertificate: {outcome1.Result}");
         var cert = (Id<Certificate>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new CreateAccount(Option.None, Option.None, new AccountName("svc-erp-batch"), AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new CreateAccount(Option.None, Option.None, Option.None, new AccountName("svc-erp-batch"), AccountKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given CreateAccount: {outcome2.Result}");
         var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new SetAccountCredential(account, Option.None, Credential.Certificate, Option.None), Actor.User("erik"));
@@ -653,7 +653,7 @@ public sealed class LandscapeModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new CreateAccount(Option.None, Option.None, new AccountName("svc-crm-api"), AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new CreateAccount(Option.None, Option.None, Option.None, new AccountName("svc-crm-api"), AccountKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given CreateAccount: {outcome1.Result}");
         var account = (Id<Account>)outcome1.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
@@ -677,7 +677,7 @@ public sealed class LandscapeModelTests
     public async Task RenewalExpiresLater()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterCertificate(new CertificateSubject("shop.example.com"), CertificateKind.Server, Option.None, Option.None, new DateOnly(2027, 3, 1), Renewal.Automatic, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterCertificate(Option.None, new CertificateSubject("shop.example.com"), CertificateKind.Server, Option.None, Option.None, new DateOnly(2027, 3, 1), Renewal.Automatic), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterCertificate: {outcome1.Result}");
         var cert = (Id<Certificate>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new RenewCertificate(cert, Option.None, new DateOnly(2027, 2, 1)), Actor.User("erik"));
@@ -693,13 +693,13 @@ public sealed class LandscapeModelTests
     public async Task WithdrawnCertificateIsNotInstalled()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var web = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterCertificate(new CertificateSubject("shop.example.com"), CertificateKind.Server, Option.None, Option.None, new DateOnly(2027, 3, 1), Renewal.Automatic, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterCertificate(Option.None, new CertificateSubject("shop.example.com"), CertificateKind.Server, Option.None, Option.None, new DateOnly(2027, 3, 1), Renewal.Automatic), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterCertificate: {outcome3.Result}");
         var cert = (Id<Certificate>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new WithdrawCertificate(cert), Actor.User("erik"));
@@ -714,10 +714,10 @@ public sealed class LandscapeModelTests
     public async Task VendorNameIsUniqueAndAFormerVendorIsHistory()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterVendor(new VendorName("Payflow"), new VendorRole[] { VendorRole.SaasProvider }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterVendor(Option.None, new VendorName("Payflow"), new VendorRole[] { VendorRole.SaasProvider }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterVendor: {outcome1.Result}");
         var payflow = (Id<Vendor>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterVendor(new VendorName("PAYFLOW"), new VendorRole[] { }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterVendor(Option.None, new VendorName("PAYFLOW"), new VendorRole[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(VendorErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
         var outcome3 = await test.When(new EndVendor(payflow), Actor.User("erik"));
@@ -732,13 +732,13 @@ public sealed class LandscapeModelTests
     public async Task SystemNamesItsVendors()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterVendor(new VendorName("Oracle"), new VendorRole[] { VendorRole.Maker }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterVendor(Option.None, new VendorName("Oracle"), new VendorRole[] { VendorRole.Maker }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterVendor: {outcome1.Result}");
         var oracle = (Id<Vendor>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterVendor(new VendorName("Rhein IT"), new VendorRole[] { VendorRole.Support, VendorRole.Hosting }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterVendor(Option.None, new VendorName("Rhein IT"), new VendorRole[] { VendorRole.Support, VendorRole.Hosting }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RegisterVendor: {outcome2.Result}");
         var rhein = (Id<Vendor>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome3 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given PlanSystem: {outcome3.Result}");
         var erp = (Id<SoftwareSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new SetSystemVendors(erp, oracle, new Id<Vendor>[] { rhein }), Actor.User("erik"));
@@ -751,7 +751,7 @@ public sealed class LandscapeModelTests
     public async Task InterfaceNameIsUniquePerComponent()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Shop"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -776,7 +776,7 @@ public sealed class LandscapeModelTests
     public async Task NoInterfaceOnADecommissionedComponent()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Shop"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -794,7 +794,7 @@ public sealed class LandscapeModelTests
     public async Task LinkTargetIsTheInterfacesComponent()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Shop"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
@@ -816,7 +816,7 @@ public sealed class LandscapeModelTests
     public async Task RemovedInterface()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Shop"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Shop"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -844,16 +844,16 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterHost: {outcome1.Result}");
         var old = (Id<Host>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterHost(Option.None, new HostName("APP-FRA1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("APP-FRA1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(HostErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
         await asked.CatchUp();
         var outcome3 = await test.When(new DecommissionHost(old), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given DecommissionHost: {outcome3.Result}");
-        var outcome4 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"{outcome4.Result}");
     }
 
@@ -862,7 +862,7 @@ public sealed class LandscapeModelTests
     public async Task HostOsVersionNeedsOs()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterHost(Option.None, new HostName("db-fra1-01"), HostKind.Physical, new MajorVersion("2022"), Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("db-fra1-01"), HostKind.Physical, new MajorVersion("2022"), Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.TryGetValue(out Violation? violation1), "expected the error OsVersionWithoutOs");
         Assert.Contains(Assert.IsType<Invalid>(violation1).Errors, error => error.Code == HostErrors.OsVersionWithoutOs);
     }
@@ -875,7 +875,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new RegisterFramework(new FrameworkName("Ubuntu"), FrameworkCategory.OperatingSystem, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterFramework: {outcome1.Result}");
         var ubuntu = (Id<Framework>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterHost(ubuntu, new HostName("app-fra1-01"), HostKind.Virtual, new MajorVersion("24.04"), Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterHost(Option.None, ubuntu, new HostName("app-fra1-01"), HostKind.Virtual, new MajorVersion("24.04"), Option.None), Actor.User("erik"));
         var host = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
         var registered2 = Assert.Single(outcome2.Events.OfType<Host.Registered>());
         Assert.Equal("24.04", registered2.OsVersion.GetValueOrThrow().Value);
@@ -886,16 +886,16 @@ public sealed class LandscapeModelTests
     public async Task ComponentRunsOnAHost()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var first = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-02"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-02"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given RegisterHost: {outcome4.Result}");
         var second = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new AssignComponentHost(api, first), Actor.User("erik"));
@@ -916,13 +916,13 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var old = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -940,13 +940,13 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
         var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AssignComponentHost(api, vm), Actor.User("erik"));
@@ -964,7 +964,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -973,7 +973,7 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
         var db = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given RegisterHost: {outcome4.Result}");
         var vm = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new AssignComponentHost(api, vm), Actor.User("erik"));
@@ -999,16 +999,16 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var old = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("FRANKFURT DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("FRANKFURT DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(SiteErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
         await asked.CatchUp();
         var outcome3 = await test.When(new CloseSite(old), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given CloseSite: {outcome3.Result}");
-        var outcome4 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"{outcome4.Result}");
     }
 
@@ -1017,13 +1017,13 @@ public sealed class LandscapeModelTests
     public async Task HostIsAtASite()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var muc = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AssignHostSite(vm, fra), Actor.User("erik"));
@@ -1043,13 +1043,13 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var muc = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome2 = await test.When(new CloseSite(muc), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given CloseSite: {outcome2.Result}");
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-muc-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-muc-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AssignHostSite(vm, muc), Actor.User("erik"));
@@ -1064,10 +1064,10 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RegisterHost: {outcome2.Result}");
         var vm = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AssignHostSite(vm, fra), Actor.User("erik"));
@@ -1085,16 +1085,16 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var muc = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var app = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new RegisterHost(Option.None, new HostName("db-fra1-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("db-fra1-01"), HostKind.Physical, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given RegisterHost: {outcome4.Result}");
         var db = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new AssignHostSite(app, fra), Actor.User("erik"));
@@ -1118,13 +1118,13 @@ public sealed class LandscapeModelTests
     public async Task SiteConnectionJoinsTwoSites()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterVendor(new VendorName("Telekabel"), new VendorRole[] { VendorRole.Carrier }, Option.None, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterVendor(Option.None, new VendorName("Telekabel"), new VendorRole[] { VendorRole.Carrier }, Option.None, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterVendor: {outcome1.Result}");
         var carrier = (Id<Vendor>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var fra = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given OpenSite: {outcome3.Result}");
         var muc = (Id<Site>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddSiteConnection(muc, carrier, new SiteConnectionName("MPLS Munich"), SiteConnectionKind.Mpls, fra, new Bandwidth(500), true, Option.None, null, Option.None), Actor.User("erik"));
@@ -1138,7 +1138,7 @@ public sealed class LandscapeModelTests
     public async Task SiteConnectionNeedsTwoSites()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddSiteConnection(fra, Option.None, new SiteConnectionName("Loop"), SiteConnectionKind.LeasedLine, fra, Option.None, false, Option.None, null, Option.None), Actor.User("erik"));
@@ -1153,10 +1153,10 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var muc = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -1172,10 +1172,10 @@ public sealed class LandscapeModelTests
     public async Task EndedSiteConnectionIsFrozen()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var muc = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AddSiteConnection(muc, Option.None, new SiteConnectionName("VPN Munich"), SiteConnectionKind.SiteToSiteVpn, fra, Option.None, false, Option.None, null, Option.None), Actor.User("erik"));
@@ -1197,16 +1197,16 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new AddSegment(Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, new VlanId(110), new Cidr[] { new Cidr("10.10.110.0/24") }, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, new VlanId(110), new Cidr[] { new Cidr("10.10.110.0/24") }, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
         var old = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("dmz"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("dmz"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(SegmentErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
         await asked.CatchUp();
         var outcome3 = await test.When(new RetireSegment(old), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RetireSegment: {outcome3.Result}");
-        var outcome4 = await test.When(new AddSegment(Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { new Cidr("2001:db8:110::/64") }, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { new Cidr("2001:db8:110::/64") }, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"{outcome4.Result}");
     }
 
@@ -1215,13 +1215,13 @@ public sealed class LandscapeModelTests
     public async Task HostSitsInASegment()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new AddSegment(Option.None, new SegmentName("Application"), TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("Application"), TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
         var app = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("Database"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("Database"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
         var db = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AssignHostSegment(vm, app), Actor.User("erik"));
@@ -1241,13 +1241,13 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new AddSegment(Option.None, new SegmentName("Old DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("Old DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
         var old = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome2 = await test.When(new RetireSegment(old), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSegment: {outcome2.Result}");
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AssignHostSegment(vm, old), Actor.User("erik"));
@@ -1262,13 +1262,13 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new AddSegment(Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
         var dmz = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("DMZ 2"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("DMZ 2"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
         var dmz2 = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AssignHostSegment(vm, dmz), Actor.User("erik"));
@@ -1282,7 +1282,7 @@ public sealed class LandscapeModelTests
         await asked.CatchUp();
         var outcome7 = await test.When(new RetireSegment(dmz), Actor.User("erik"));
         Assert.Equal(SegmentState.Retired, test.Load(dmz).State);
-        var outcome8 = await test.When(new ChangeSegment(dmz, Option.None, TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome8 = await test.When(new ChangeSegment(dmz, Option.None, Option.None, TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error SegmentRetired");
         Assert.Equal(SegmentErrors.SegmentRetired, Assert.IsType<Error>(violation8).Code);
     }
@@ -1292,16 +1292,16 @@ public sealed class LandscapeModelTests
     public async Task ClientNetworkArrivesAtAGateway()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddSegment(fra, new SegmentName("FRA Management"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new AddSegment(Option.None, fra, new SegmentName("FRA Management"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
         var mgmt = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddSegment(fra, new SegmentName("FRA Database"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddSegment(Option.None, fra, new SegmentName("FRA Database"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
         var db = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddClientNetwork(Option.None, fra, mgmt, Option.None, new ClientNetworkName("Admins"), TrustLevel.Internal, new Cidr[] { new Cidr("10.40.0.0/24") }, true, new Id<Segment>[] { mgmt, db }, new Id<SoftwareSystem>[] { }, new ClientCount(12), Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddClientNetwork(Option.None, Option.None, fra, mgmt, Option.None, new ClientNetworkName("Admins"), TrustLevel.Internal, new Cidr[] { new Cidr("10.40.0.0/24") }, true, new Id<Segment>[] { mgmt, db }, new Id<SoftwareSystem>[] { }, new ClientCount(12), Option.None), Actor.User("erik"));
         var clientNetwork = (Id<ClientNetwork>)outcome4.Result.GetValueOrThrow().StreamId;
         var added4 = Assert.Single(outcome4.Events.OfType<ClientNetwork.Added>());
         Assert.Equal(12, added4.Clients.GetValueOrThrow().Value);
@@ -1312,16 +1312,16 @@ public sealed class LandscapeModelTests
     public async Task ClientNetworkNameIsUniqueUntilRetired()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("FRA DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("FRA DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
         var dmz = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddClientNetwork(Option.None, fra, dmz, Option.None, new ClientNetworkName("Partner"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddClientNetwork(Option.None, Option.None, fra, dmz, Option.None, new ClientNetworkName("Partner"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddClientNetwork: {outcome3.Result}");
         var old = (Id<ClientNetwork>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddClientNetwork(Option.None, fra, dmz, Option.None, new ClientNetworkName("PARTNER"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddClientNetwork(Option.None, Option.None, fra, dmz, Option.None, new ClientNetworkName("PARTNER"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error NameTaken");
         Assert.Equal(ClientNetworkErrors.NameTaken, Assert.IsType<Error>(violation4).Code);
         var outcome5 = await test.When(new RetireClientNetwork(old), Actor.User("erik"));
@@ -1329,7 +1329,7 @@ public sealed class LandscapeModelTests
         var outcome6 = await test.When(new SetClientNetworkReach(old, new Id<Segment>[] { dmz }, new Id<SoftwareSystem>[] { }), Actor.User("erik"));
         Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error ClientNetworkRetired");
         Assert.Equal(ClientNetworkErrors.ClientNetworkRetired, Assert.IsType<Error>(violation6).Code);
-        var outcome7 = await test.When(new AddClientNetwork(Option.None, fra, dmz, Option.None, new ClientNetworkName("Partner"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome7 = await test.When(new AddClientNetwork(Option.None, Option.None, fra, dmz, Option.None, new ClientNetworkName("Partner"), TrustLevel.Untrusted, new Cidr[] { }, false, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome7.Result.IsSuccess, $"{outcome7.Result}");
     }
 
@@ -1340,16 +1340,16 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Munich office"), SiteKind.Office, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var muc = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome2 = await test.When(new CloseSite(muc), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given CloseSite: {outcome2.Result}");
-        var outcome3 = await test.When(new AddSegment(Option.None, new SegmentName("MUC LAN"), TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("MUC LAN"), TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
         var lan = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddClientNetwork(Option.None, muc, lan, Option.None, new ClientNetworkName("Sales"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddClientNetwork(Option.None, Option.None, muc, lan, Option.None, new ClientNetworkName("Sales"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SiteClosed");
         Assert.Equal(ClientNetworkErrors.SiteClosed, Assert.IsType<Error>(violation4).Code);
     }
@@ -1361,22 +1361,22 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("FRA DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("FRA DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
         var dmz = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddSegment(Option.None, new SegmentName("Old DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("Old DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
         var old = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome4 = await test.When(new RetireSegment(old), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given RetireSegment: {outcome4.Result}");
-        var outcome5 = await test.When(new AddClientNetwork(Option.None, fra, old, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome5 = await test.When(new AddClientNetwork(Option.None, Option.None, fra, old, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SegmentRetired");
         Assert.Equal(ClientNetworkErrors.SegmentRetired, Assert.IsType<Error>(violation5).Code);
-        var outcome6 = await test.When(new AddClientNetwork(Option.None, fra, dmz, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome6 = await test.When(new AddClientNetwork(Option.None, Option.None, fra, dmz, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome6.Result.IsSuccess, $"given AddClientNetwork: {outcome6.Result}");
         var field = (Id<ClientNetwork>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new MoveClientNetworkGateway(field, fra, old), Actor.User("erik"));
@@ -1391,7 +1391,7 @@ public sealed class LandscapeModelTests
     public async Task InterfaceExposure()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -1411,7 +1411,7 @@ public sealed class LandscapeModelTests
     public async Task RemovedInterfaceKeepsItsExposure()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
@@ -1432,7 +1432,7 @@ public sealed class LandscapeModelTests
     public async Task SystemHasRecoveryObjectives()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new SetSystemRecoveryObjectives(shop, RecoveryObjective.Hour1, RecoveryObjective.Minutes15, new RecoveryReason("Orders stop")), Actor.User("erik"));
@@ -1450,7 +1450,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -1466,16 +1466,16 @@ public sealed class LandscapeModelTests
     public async Task PatchWindowScheduleIsReadable()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new AddMaintenanceWindow(new WindowName("Tuesday night"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("Tuesday night"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None), Actor.User("erik"));
         var added1 = Assert.Single(outcome1.Events.OfType<MaintenanceWindow.Added>());
         Assert.Equal(4, added1.Hours.Value);
-        var outcome2 = await test.When(new AddMaintenanceWindow(new WindowName("Weekly, second week"), WindowFrequency.Weekly, Weekday.Tuesday, MonthWeek.Second, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("Weekly, second week"), WindowFrequency.Weekly, Weekday.Tuesday, MonthWeek.Second, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error WeeklyHasNoWeek");
         Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == MaintenanceWindowErrors.WeeklyHasNoWeek);
-        var outcome3 = await test.When(new AddMaintenanceWindow(new WindowName("Monthly, no week"), WindowFrequency.Monthly, Weekday.Tuesday, null, Option.None, new ClockTime("06:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("Monthly, no week"), WindowFrequency.Monthly, Weekday.Tuesday, null, Option.None, new ClockTime("06:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error WeekNeeded");
         Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == MaintenanceWindowErrors.WeekNeeded);
-        var outcome4 = await test.When(new AddMaintenanceWindow(new WindowName("After Patch Tuesday"), WindowFrequency.Monthly, Weekday.Tuesday, MonthWeek.Second, new DayOffset(4), new ClockTime("06:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("After Patch Tuesday"), WindowFrequency.Monthly, Weekday.Tuesday, MonthWeek.Second, new DayOffset(4), new ClockTime("06:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None), Actor.User("erik"));
         var added4 = Assert.Single(outcome4.Events.OfType<MaintenanceWindow.Added>());
         Assert.Equal(4, added4.OffsetDays.GetValueOrThrow().Value);
     }
@@ -1485,13 +1485,13 @@ public sealed class LandscapeModelTests
     public async Task HostIsPatchedInAWindow()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new AddMaintenanceWindow(new WindowName("Tuesday night"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("Tuesday night"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome1.Result}");
         var tue = (Id<MaintenanceWindow>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddMaintenanceWindow(new WindowName("Quarterly"), WindowFrequency.Quarterly, Weekday.Saturday, MonthWeek.First, Option.None, new ClockTime("06:00"), new WindowHours(8), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("Quarterly"), WindowFrequency.Quarterly, Weekday.Saturday, MonthWeek.First, Option.None, new ClockTime("06:00"), new WindowHours(8), new TimeZoneName("Europe/Berlin"), Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome2.Result}");
         var q = (Id<MaintenanceWindow>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AssignHostPatchWindow(vm, tue), Actor.User("erik"));
@@ -1511,13 +1511,13 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new AddMaintenanceWindow(new WindowName("Old window"), WindowFrequency.Weekly, Weekday.Sunday, null, Option.None, new ClockTime("02:00"), new WindowHours(2), new TimeZoneName("UTC"), Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("Old window"), WindowFrequency.Weekly, Weekday.Sunday, null, Option.None, new ClockTime("02:00"), new WindowHours(2), new TimeZoneName("UTC"), Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome1.Result}");
         var old = (Id<MaintenanceWindow>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome2 = await test.When(new RetireMaintenanceWindow(old), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireMaintenanceWindow: {outcome2.Result}");
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AssignHostPatchWindow(vm, old), Actor.User("erik"));
@@ -1532,13 +1532,13 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<HostsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new AddMaintenanceWindow(new WindowName("Tuesday night"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("Tuesday night"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome1.Result}");
         var tue = (Id<MaintenanceWindow>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddMaintenanceWindow(new WindowName("Wednesday night"), WindowFrequency.Weekly, Weekday.Wednesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("Wednesday night"), WindowFrequency.Weekly, Weekday.Wednesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome2.Result}");
         var wed = (Id<MaintenanceWindow>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterHost(Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("web-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterHost: {outcome3.Result}");
         var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AssignHostPatchWindow(vm, tue), Actor.User("erik"));
@@ -1552,10 +1552,10 @@ public sealed class LandscapeModelTests
         await asked.CatchUp();
         var outcome7 = await test.When(new RetireMaintenanceWindow(tue), Actor.User("erik"));
         Assert.Equal(MaintenanceWindowState.Retired, test.Load(tue).State);
-        var outcome8 = await test.When(new ChangeMaintenanceWindow(tue, WindowFrequency.Weekly, Weekday.Monday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("UTC"), Option.None, Option.None), Actor.User("erik"));
+        var outcome8 = await test.When(new ChangeMaintenanceWindow(tue, Option.None, WindowFrequency.Weekly, Weekday.Monday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("UTC"), Option.None), Actor.User("erik"));
         Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error WindowRetired");
         Assert.Equal(MaintenanceWindowErrors.WindowRetired, Assert.IsType<Error>(violation8).Code);
-        var outcome9 = await test.When(new AddMaintenanceWindow(new WindowName("tuesday NIGHT"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("23:00"), new WindowHours(2), new TimeZoneName("UTC"), Option.None, Option.None), Actor.User("erik"));
+        var outcome9 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("tuesday NIGHT"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("23:00"), new WindowHours(2), new TimeZoneName("UTC"), Option.None), Actor.User("erik"));
         Assert.True(outcome9.Result.IsSuccess, $"{outcome9.Result}");
     }
 
@@ -1564,13 +1564,13 @@ public sealed class LandscapeModelTests
     public async Task IdentityProviderRunsAtASiteOrInTheCloud()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterIdentityProvider(fra, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, new IdentityDomain("corp.example.com"), false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, fra, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, new IdentityDomain("corp.example.com"), false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
         var ad = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { ad }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { ad }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         var identityProvider = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
         var registered3 = Assert.Single(outcome3.Events.OfType<IdentityProvider.Registered>());
         Assert.Equal(IdentityProviderKind.EntraId, registered3.Kind);
@@ -1581,19 +1581,19 @@ public sealed class LandscapeModelTests
     public async Task NoCloudIdentityProviderAtASite()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterIdentityProvider(fra, new IdentityProviderName("Okta"), IdentityProviderKind.OtherIdp, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, fra, new IdentityProviderName("Okta"), IdentityProviderKind.OtherIdp, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error CloudAtSite");
         Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == IdentityProviderErrors.CloudAtSite);
-        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Okta"), IdentityProviderKind.OtherIdp, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Okta"), IdentityProviderKind.OtherIdp, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
         var okta = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new ChangeIdentityProvider(okta, fra, Option.None, Option.None, true, true, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new ChangeIdentityProvider(okta, Option.None, fra, Option.None, Option.None, true, true, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error CloudAtSite");
         Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == IdentityProviderErrors.CloudAtSite);
-        var outcome5 = await test.When(new ChangeIdentityProvider(okta, fra, Option.None, Option.None, false, true, Option.None, Option.None), Actor.User("erik"));
+        var outcome5 = await test.When(new ChangeIdentityProvider(okta, Option.None, fra, Option.None, Option.None, false, true, Option.None), Actor.User("erik"));
         var changed5 = Assert.Single(outcome5.Events.OfType<IdentityProvider.Changed>());
         Assert.Equal(fra, changed5.Site);
     }
@@ -1605,10 +1605,10 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<SignInsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Archive users"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Archive users"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome1.Result}");
         var old = (Id<IdentityProvider>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("ARCHIVE USERS"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("ARCHIVE USERS"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(IdentityProviderErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
         await asked.CatchUp();
@@ -1617,7 +1617,7 @@ public sealed class LandscapeModelTests
         var outcome4 = await test.When(new SetIdentityProviderFederation(old, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }), Actor.User("erik"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error IdentityProviderRetired");
         Assert.Equal(IdentityProviderErrors.IdentityProviderRetired, Assert.IsType<Error>(violation4).Code);
-        var outcome5 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Archive users"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome5 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Archive users"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome5.Result.IsSuccess, $"{outcome5.Result}");
     }
 
@@ -1626,13 +1626,13 @@ public sealed class LandscapeModelTests
     public async Task IdentityProviderFederation()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome1.Result}");
         var ad = (Id<IdentityProvider>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
         var entra = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Customer login"), IdentityProviderKind.OtherIdp, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Customer login"), IdentityProviderKind.OtherIdp, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
         var customers = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new SetIdentityProviderFederation(entra, new Id<IdentityProvider>[] { ad }, new Id<IdentityProvider>[] { }), Actor.User("erik"));
@@ -1646,13 +1646,13 @@ public sealed class LandscapeModelTests
     public async Task SystemHasTwoWaysIn()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
         var entra = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Shop customers"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Shop customers"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
         var own = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddSignIn(shop, entra, UserGroup.Staff, SignInProtocol.Oidc, true, false, Provisioning.DirectoryGroups, Option.None), Actor.User("erik"));
@@ -1670,10 +1670,10 @@ public sealed class LandscapeModelTests
     public async Task SignInIsUniqueUntilRemoved()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("CRM"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var crm = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
         var entra = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AddSignIn(crm, entra, UserGroup.Staff, SignInProtocol.Saml, true, false, null, Option.None), Actor.User("erik"));
@@ -1698,13 +1698,13 @@ public sealed class LandscapeModelTests
     public async Task LocalPasswordOnlyWithOwnStore()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
         var ad = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("ERP users"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("ERP users"), IdentityProviderKind.Local, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
         var own = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddSignIn(erp, ad, UserGroup.Staff, SignInProtocol.LocalPassword, false, false, null, Option.None), Actor.User("erik"));
@@ -1727,13 +1727,13 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var old = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome2 = await test.When(new RetireSystem(old), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
-        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
         var ad = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddSignIn(old, ad, UserGroup.Staff, SignInProtocol.Kerberos, true, false, null, Option.None), Actor.User("erik"));
@@ -1748,10 +1748,10 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<SignInsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Portal"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Portal"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var portal = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Old ADFS"), IdentityProviderKind.OtherIdp, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Old ADFS"), IdentityProviderKind.OtherIdp, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
         var adfs = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -1769,10 +1769,10 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<SignInsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Portal"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Portal"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var portal = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Old ADFS"), IdentityProviderKind.OtherIdp, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Old ADFS"), IdentityProviderKind.OtherIdp, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
         var adfs = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AddSignIn(portal, adfs, UserGroup.Staff, SignInProtocol.Saml, true, false, null, Option.None), Actor.User("erik"));
@@ -1794,16 +1794,16 @@ public sealed class LandscapeModelTests
     public async Task AccountInAnIdentityProvider()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("AD corp"), IdentityProviderKind.ActiveDirectory, Option.None, Option.None, false, false, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome1.Result}");
         var ad = (Id<IdentityProvider>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome2.Result}");
         var entra = (Id<IdentityProvider>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new CreateAccount(Option.None, ad, new AccountName("svc-shop-api"), AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new CreateAccount(Option.None, ad, Option.None, new AccountName("svc-shop-api"), AccountKind.Service, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given CreateAccount: {outcome3.Result}");
         var svc = (Id<Account>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new ChangeAccount(svc, Option.None, entra, AccountKind.Service, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new ChangeAccount(svc, Option.None, entra, Option.None, AccountKind.Service, Option.None), Actor.User("erik"));
         var changed4 = Assert.Single(outcome4.Events.OfType<Account.Changed>());
         Assert.Equal(entra, changed4.IdentityProvider);
     }
@@ -1813,16 +1813,16 @@ public sealed class LandscapeModelTests
     public async Task ClientNetworkSignsInThroughAProvider()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new OpenSite(Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
         var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddSegment(Option.None, new SegmentName("FRA DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome2 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("FRA DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
         var dmz = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterIdentityProvider(Option.None, Option.None, new IdentityProviderName("Entra ID"), IdentityProviderKind.EntraId, Option.None, Option.None, true, true, new Id<IdentityProvider>[] { }, new Id<IdentityProvider>[] { }, Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given RegisterIdentityProvider: {outcome3.Result}");
         var entra = (Id<IdentityProvider>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddClientNetwork(entra, fra, dmz, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None, Option.None), Actor.User("erik"));
+        var outcome4 = await test.When(new AddClientNetwork(Option.None, entra, fra, dmz, Option.None, new ClientNetworkName("Field staff"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None), Actor.User("erik"));
         var clientNetwork = (Id<ClientNetwork>)outcome4.Result.GetValueOrThrow().StreamId;
         var added4 = Assert.Single(outcome4.Events.OfType<ClientNetwork.Added>());
         Assert.Equal(entra, added4.IdentityProvider);
@@ -1833,7 +1833,7 @@ public sealed class LandscapeModelTests
     public async Task SystemHasEnvironment()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("CRM Test"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.QaTest), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("CRM Test"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.QaTest), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var crm = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new ChangeSystemEnvironment(crm, EnvironmentKind.Development), Actor.User("erik"));
@@ -1850,7 +1850,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -1866,10 +1866,10 @@ public sealed class LandscapeModelTests
     public async Task SystemHoldsData()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterRegime(new RegimeName("GDPR"), Option.None, new Owner("Data Protection Officer")), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterRegime(Option.None, new RegimeName("GDPR"), Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterRegime: {outcome1.Result}");
         var gdpr = (Id<ComplianceRegime>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome2 = await test.When(new PlanSystem(Option.None, new SystemName("CRM"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
         var crm = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new DescribeSystemData(crm, DataClassification.Confidential, new DataCategory[] { DataCategory.PersonalData }, new Id<ComplianceRegime>[] { gdpr }), Actor.User("erik"));
@@ -1886,7 +1886,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -1902,12 +1902,12 @@ public sealed class LandscapeModelTests
     public async Task RegimeNameIsUnique()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterRegime(new RegimeName("PCI DSS"), Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterRegime(Option.None, new RegimeName("PCI DSS"), Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterRegime: {outcome1.Result}");
         var pci = (Id<ComplianceRegime>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new RetireRegime(pci), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireRegime: {outcome2.Result}");
-        var outcome3 = await test.When(new RegisterRegime(new RegimeName("pci dss"), Option.None, Option.None), Actor.User("erik"));
+        var outcome3 = await test.When(new RegisterRegime(Option.None, new RegimeName("pci dss"), Option.None), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NameTaken");
         Assert.Equal(ComplianceRegimeErrors.NameTaken, Assert.IsType<Error>(violation3).Code);
     }
@@ -1917,12 +1917,12 @@ public sealed class LandscapeModelTests
     public async Task RetiredRegimeIsFrozen()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new RegisterRegime(new RegimeName("NIS2"), Option.None, Option.None), Actor.User("erik"));
+        var outcome1 = await test.When(new RegisterRegime(Option.None, new RegimeName("NIS2"), Option.None), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given RegisterRegime: {outcome1.Result}");
         var nis2 = (Id<ComplianceRegime>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new RetireRegime(nis2), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given RetireRegime: {outcome2.Result}");
-        var outcome3 = await test.When(new ChangeRegime(nis2, Option.None, new Owner("CISO")), Actor.User("erik"));
+        var outcome3 = await test.When(new ChangeRegime(nis2, Option.None, new Description("NIS2 essential entity")), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error RegimeRetired");
         Assert.Equal(ComplianceRegimeErrors.RegimeRetired, Assert.IsType<Error>(violation3).Code);
         var outcome4 = await test.When(new RenameRegime(nis2, new RegimeName("NIS-2")), Actor.User("erik"));
@@ -1935,7 +1935,7 @@ public sealed class LandscapeModelTests
     public async Task SystemKeepsDataForAPeriod()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("CRM"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var crm = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new SetDataRetention(crm, DataCategory.PersonalData, RetentionKind.Fixed, new RetentionMonths(36), new RetentionBasis("Contract plus limitation"), Option.None, Deletion.Automatic), Actor.User("erik"));
@@ -1964,7 +1964,7 @@ public sealed class LandscapeModelTests
     public async Task RetentionNeedsItsPeriod()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var outcome1 = await test.When(new PlanSystem(new SystemName("HR"), Option.None, Option.None, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("HR"), Option.None, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var hr = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new SetDataRetention(hr, DataCategory.SpecialPersonalData, RetentionKind.Fixed, Option.None, Option.None, Option.None, Deletion.Manual), Actor.User("erik"));
@@ -1982,7 +1982,7 @@ public sealed class LandscapeModelTests
         var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
         test.WithServices(asked.Services);
-        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("Intranet"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -1991,5 +1991,312 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new SetDataRetention(intranet, DataCategory.Credentials, RetentionKind.Fixed, new RetentionMonths(1), Option.None, Option.None, Deletion.Automatic), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
         Assert.Equal(DataRetentionErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A network device's name is unique until it is decommissioned; a decommissioned device is frozen (D-38, D-13).</summary>
+    [Fact]
+    public async Task NetworkDeviceNameIsUniqueUntilDecommissioned()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome1.Result}");
+        var old = (Id<NetworkDevice>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("FW-FRA-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(NetworkDeviceErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+        var outcome3 = await test.When(new DecommissionNetworkDevice(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DecommissionNetworkDevice: {outcome3.Result}");
+        var outcome4 = await test.When(new RenameNetworkDevice(old, new DeviceName("fw-fra-9")), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error DeviceDecommissioned");
+        Assert.Equal(NetworkDeviceErrors.DeviceDecommissioned, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"{outcome5.Result}");
+    }
+
+    /// <summary>A device's OS version needs its operating system (D-38, D-4).</summary>
+    [Fact]
+    public async Task NetworkDeviceOsVersionNeedsOs()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, new MajorVersion("7"), Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.TryGetValue(out Violation? violation1), "expected the error OsVersionWithoutOs");
+        Assert.Contains(Assert.IsType<Invalid>(violation1).Errors, error => error.Code == NetworkDeviceErrors.OsVersionWithoutOs);
+    }
+
+    /// <summary>A device is placed at an open site, managed from an active segment and patched in an active window (D-38).</summary>
+    [Fact]
+    public async Task NetworkDeviceIsPlaced()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Old DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var old = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new CloseSite(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given CloseSite: {outcome3.Result}");
+        var outcome4 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("FRA Management"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSegment: {outcome4.Result}");
+        var mgmt = (Id<Segment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("Old Management"), TrustLevel.Restricted, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSegment: {outcome5.Result}");
+        var gone = (Id<Segment>)outcome5.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome6 = await test.When(new RetireSegment(gone), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RetireSegment: {outcome6.Result}");
+        var outcome7 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome7.Result}");
+        var fw = (Id<NetworkDevice>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new AssignDeviceSite(fw, old), Actor.User("erik"));
+        Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error SiteClosed");
+        Assert.Equal(NetworkDeviceErrors.SiteClosed, Assert.IsType<Error>(violation8).Code);
+        var outcome9 = await test.When(new AssignDeviceSite(fw, fra), Actor.User("erik"));
+        var siteAssigned9 = Assert.Single(outcome9.Events.OfType<NetworkDevice.SiteAssigned>());
+        var outcome10 = await test.When(new AssignDeviceManagementSegment(fw, gone), Actor.User("erik"));
+        Assert.True(outcome10.Result.TryGetValue(out Violation? violation10), "expected the error SegmentRetired");
+        Assert.Equal(NetworkDeviceErrors.SegmentRetired, Assert.IsType<Error>(violation10).Code);
+        var outcome11 = await test.When(new AssignDeviceManagementSegment(fw, mgmt), Actor.User("erik"));
+        var managementSegmentAssigned11 = Assert.Single(outcome11.Events.OfType<NetworkDevice.ManagementSegmentAssigned>());
+    }
+
+    /// <summary>A device in a retired patch window is refused (D-38, D-32).</summary>
+    [Fact]
+    public async Task NetworkDeviceNotInARetiredWindow()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<HostsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new AddMaintenanceWindow(Option.None, new WindowName("Old window"), WindowFrequency.Weekly, Weekday.Tuesday, null, Option.None, new ClockTime("22:00"), new WindowHours(4), new TimeZoneName("Europe/Berlin"), Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddMaintenanceWindow: {outcome1.Result}");
+        var old = (Id<MaintenanceWindow>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new RetireMaintenanceWindow(old), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireMaintenanceWindow: {outcome2.Result}");
+        var outcome3 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome3.Result}");
+        var fw = (Id<NetworkDevice>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignDevicePatchWindow(fw, old), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error WindowRetired");
+        Assert.Equal(NetworkDeviceErrors.WindowRetired, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>Two firewalls form an active/passive pair; a dissolved group gets no member (D-39).</summary>
+    [Fact]
+    public async Task FirewallsFormAnHaPair()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<NetworkDevicesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new FormHaGroup(Option.None, new HaGroupName("fw-fra"), HaMode.ActivePassive, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormHaGroup: {outcome1.Result}");
+        var pair = (Id<HaGroup>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome2.Result}");
+        var one = (Id<NetworkDevice>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-2"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome3.Result}");
+        var two = (Id<NetworkDevice>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new JoinHaGroup(one, pair, HaRole.Active), Actor.User("erik"));
+        var haGroupJoined4 = Assert.Single(outcome4.Events.OfType<NetworkDevice.HaGroupJoined>());
+        Assert.Equal(HaRole.Active, haGroupJoined4.HaRole);
+        var outcome5 = await test.When(new JoinHaGroup(two, pair, HaRole.Passive), Actor.User("erik"));
+        var haGroupJoined5 = Assert.Single(outcome5.Events.OfType<NetworkDevice.HaGroupJoined>());
+        Assert.Equal(HaRole.Passive, haGroupJoined5.HaRole);
+        var outcome6 = await test.When(new LeaveHaGroup(two), Actor.User("erik"));
+        var haGroupJoined6 = Assert.Single(outcome6.Events.OfType<NetworkDevice.HaGroupJoined>());
+        var outcome7 = await test.When(new FormHaGroup(Option.None, new HaGroupName("fw-old"), HaMode.Cluster, Option.None), Actor.User("erik"));
+        Assert.True(outcome7.Result.IsSuccess, $"given FormHaGroup: {outcome7.Result}");
+        var old = (Id<HaGroup>)outcome7.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome8 = await test.When(new DissolveHaGroup(old), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"given DissolveHaGroup: {outcome8.Result}");
+        var outcome9 = await test.When(new JoinHaGroup(two, old, HaRole.Member), Actor.User("erik"));
+        Assert.True(outcome9.Result.TryGetValue(out Violation? violation9), "expected the error GroupDissolved");
+        Assert.Equal(NetworkDeviceErrors.GroupDissolved, Assert.IsType<Error>(violation9).Code);
+    }
+
+    /// <summary>An HA group is not dissolved while an active device is a member: refused, not reported (D-39, D-22).</summary>
+    [Fact]
+    public async Task ActiveMemberKeepsHaGroup()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<NetworkDevicesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new FormHaGroup(Option.None, new HaGroupName("fw-fra"), HaMode.ActivePassive, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormHaGroup: {outcome1.Result}");
+        var pair = (Id<HaGroup>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome2.Result}");
+        var one = (Id<NetworkDevice>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new JoinHaGroup(one, pair, HaRole.Active), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given JoinHaGroup: {outcome3.Result}");
+        await asked.CatchUp();
+        var outcome4 = await test.When(new DissolveHaGroup(pair), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error MembersInGroup");
+        Assert.Equal(HaGroupErrors.MembersInGroup, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new LeaveHaGroup(one), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given LeaveHaGroup: {outcome5.Result}");
+        await asked.CatchUp();
+        var outcome6 = await test.When(new DissolveHaGroup(pair), Actor.User("erik"));
+        Assert.Equal(HaGroupState.Dissolved, test.Load(pair).State);
+    }
+
+    /// <summary>Only a firewall separates segments (D-38).</summary>
+    [Fact]
+    public async Task OnlyAFirewallSeparatesSegments()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddSegment: {outcome1.Result}");
+        var dmz = (Id<Segment>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("App"), TrustLevel.Internal, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSegment: {outcome2.Result}");
+        var app = (Id<Segment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome3.Result}");
+        var fw = (Id<NetworkDevice>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("core-sw-fra-1"), DeviceKind.CoreSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome4.Result}");
+        var sw = (Id<NetworkDevice>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new SetFirewallSegments(fw, new Id<Segment>[] { dmz, app }), Actor.User("erik"));
+        var segmentsSeparated5 = Assert.Single(outcome5.Events.OfType<NetworkDevice.SegmentsSeparated>());
+        var outcome6 = await test.When(new SetFirewallSegments(sw, new Id<Segment>[] { dmz, app }), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error NotAFirewall");
+        Assert.Equal(NetworkDeviceErrors.NotAFirewall, Assert.IsType<Error>(violation6).Code);
+    }
+
+    /// <summary>A site connection ends on a firewall at each site; a client network arrives at one (D-38).</summary>
+    [Fact]
+    public async Task ConnectionsEndOnFirewalls()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Frankfurt DC"), SiteKind.DataCentre, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given OpenSite: {outcome1.Result}");
+        var fra = (Id<Site>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(Option.None, Option.None, new SiteName("Hamburg warehouse"), SiteKind.Office, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSegment(Option.None, Option.None, new SegmentName("DMZ"), TrustLevel.Dmz, Option.None, new Cidr[] { }, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
+        var dmz = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome4.Result}");
+        var fwf = (Id<NetworkDevice>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-ham-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome5.Result}");
+        var fwh = (Id<NetworkDevice>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSiteConnection(ham, Option.None, new SiteConnectionName("VPN Hamburg"), SiteConnectionKind.SiteToSiteVpn, fra, Option.None, false, Option.None, null, Option.None), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddSiteConnection: {outcome6.Result}");
+        var vpn = (Id<SiteConnection>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new SetSiteConnectionDevices(vpn, fwh, fwf), Actor.User("erik"));
+        var devicesSet7 = Assert.Single(outcome7.Events.OfType<SiteConnection.DevicesSet>());
+        var outcome8 = await test.When(new AddClientNetwork(Option.None, Option.None, fra, dmz, Option.None, new ClientNetworkName("Admins"), TrustLevel.Internal, new Cidr[] { }, true, new Id<Segment>[] { }, new Id<SoftwareSystem>[] { }, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome8.Result.IsSuccess, $"given AddClientNetwork: {outcome8.Result}");
+        var admins = (Id<ClientNetwork>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new SetClientNetworkGatewayDevice(admins, fwf), Actor.User("erik"));
+        var gatewayDeviceSet9 = Assert.Single(outcome9.Events.OfType<ClientNetwork.GatewayDeviceSet>());
+    }
+
+    /// <summary>A team is formed with its members, who are people of their own (D-42).</summary>
+    [Fact]
+    public async Task TeamFormedWithMembers()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new AddPerson(Option.None, new PersonName("Anna Berg"), new MailAddress("anna.berg@example.com"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var anna = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddPerson(Option.None, new PersonName("Jonas Weber"), Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddPerson: {outcome2.Result}");
+        var jonas = (Id<Person>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new FormTeam(new TeamName("Platform"), Option.None, new MailAddress("platform@example.com"), new ChatChannel("#team-platform"), Option.None, Option.None, Option.None, new Id<Person>[] { anna, jonas }), Actor.User("erik"));
+        var team = (Id<Team>)outcome3.Result.GetValueOrThrow().StreamId;
+        var formed3 = Assert.Single(outcome3.Events.OfType<Team.Formed>());
+        Assert.Equal("Platform", formed3.Name.Value);
+    }
+
+    /// <summary>A team's name is unique until it is disbanded; a disbanded team is frozen (D-42, D-13).</summary>
+    [Fact]
+    public async Task TeamNameIsUniqueUntilDisbanded()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SystemsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new FormTeam(new TeamName("Network"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var old = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("NETWORK"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
+        Assert.Equal(TeamErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
+        await asked.CatchUp();
+        var outcome3 = await test.When(new DisbandTeam(old), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DisbandTeam: {outcome3.Result}");
+        var outcome4 = await test.When(new SetTeamMembers(old, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error TeamDisbanded");
+        Assert.Equal(TeamErrors.TeamDisbanded, Assert.IsType<Error>(violation4).Code);
+        var outcome5 = await test.When(new FormTeam(new TeamName("Network"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"{outcome5.Result}");
+    }
+
+    /// <summary>A team isn't disbanded while it owns a system that isn't retired: refused, not reported (D-43, D-22).</summary>
+    [Fact]
+    public async Task TeamKeptWhileItOwnsSystems()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SystemsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new FormTeam(new TeamName("Payments"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var payments = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(payments, new SystemName("Webshop"), Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var shop = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new DisbandTeam(payments), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error OwnsSystems");
+        Assert.Equal(TeamErrors.OwnsSystems, Assert.IsType<Error>(violation3).Code);
+        var outcome4 = await test.When(new ChangeSystemOwner(shop, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ChangeSystemOwner: {outcome4.Result}");
+        await asked.CatchUp();
+        var outcome5 = await test.When(new DisbandTeam(payments), Actor.User("erik"));
+        Assert.Equal(TeamState.Disbanded, test.Load(payments).State);
+    }
+
+    /// <summary>Every owned item names its team (D-43): a system, a host, an account.</summary>
+    [Fact]
+    public async Task ItemsNameTheirOwnerTeam()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new FormTeam(new TeamName("Platform"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var platform = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(Option.None, new SystemName("Reporting"), Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var reporting = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ChangeSystemOwner(reporting, platform), Actor.User("erik"));
+        var ownerChanged3 = Assert.Single(outcome3.Events.OfType<SoftwareSystem.OwnerChanged>());
+        Assert.Equal(platform, ownerChanged3.Team);
+        var outcome4 = await test.When(new RegisterHost(platform, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
+        var host = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var registered4 = Assert.Single(outcome4.Events.OfType<Host.Registered>());
+        Assert.Equal(platform, registered4.Team);
+    }
+
+    /// <summary>A person who has left is frozen (D-42).</summary>
+    [Fact]
+    public async Task PersonWhoLeftIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new AddPerson(Option.None, new PersonName("Paul Richter"), Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var paul = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PersonLeaves(paul), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PersonLeaves: {outcome2.Result}");
+        var outcome3 = await test.When(new ChangePerson(paul, Option.None, new PersonName("Paul Richter"), Option.None, new PhoneNumber("+49 69 1234-533"), Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error PersonLeft");
+        Assert.Equal(PersonErrors.PersonLeft, Assert.IsType<Error>(violation3).Code);
     }
 }

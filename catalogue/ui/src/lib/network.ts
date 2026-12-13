@@ -32,7 +32,9 @@ export interface SiteRow {
     readonly location: string;
     /** The provider's name (a vendor); empty for the organisation's own. */
     readonly provider: string;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: SiteState;
     /** Active hosts at it, sorted. */
     readonly hosts: readonly string[];
@@ -65,6 +67,9 @@ export interface SiteConnectionRow {
     readonly systemIds: readonly string[];
     /** The other active connections between the same two sites, sorted: what is left when this one is down. */
     readonly otherPaths: readonly string[];
+    /** The firewalls it ends on at its site and at its peer (D-38), by name; empty when not recorded. */
+    readonly siteDevice: string;
+    readonly peerDevice: string;
 }
 
 /** Where each active component runs: its system and its host's site (none when either is unknown or gone). */
@@ -94,7 +99,8 @@ export function siteRows(s: Snapshot): SiteRow[] {
             kind: site.kind,
             location: site.location ?? '',
             provider: site.providerName ?? '',
-            owner: site.owner ?? '',
+            owner: site.teamName ?? '',
+            ownerId: site.team,
             state: site.state,
             hosts: sorted(s.hosts.filter((h) => h.site === site.id && h.state === 'Active').map((h) => h.name)),
             systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
@@ -145,6 +151,8 @@ export function siteConnectionRows(s: Snapshot): SiteConnectionRow[] {
             systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
             systemIds,
             otherPaths: sorted(active.filter((o) => o.id !== c.id && pair(o.site, o.peer) === own).map((o) => o.name)),
+            siteDevice: c.siteDeviceName ?? '',
+            peerDevice: c.peerDeviceName ?? '',
         };
     });
 }
@@ -209,7 +217,9 @@ export interface SegmentRow {
     readonly cidrs: readonly string[];
     readonly site: string;
     readonly siteId: string | null;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: SegmentState;
     /** Active hosts in it, sorted. */
     readonly hosts: readonly string[];
@@ -242,7 +252,8 @@ export function segmentRows(s: Snapshot): SegmentRow[] {
             cidrs: x.cidrs,
             site: x.site ? (x.siteName ?? siteNames.get(x.site) ?? '') : '',
             siteId: x.site,
-            owner: x.owner ?? '',
+            owner: x.teamName ?? '',
+            ownerId: x.team,
             state: x.state,
             hosts: sorted(s.hosts.filter((h) => h.segment === x.id && h.state === 'Active').map((h) => h.name)),
             systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
@@ -304,7 +315,9 @@ export interface ClientNetworkRow {
     readonly identityProviderId: string | null;
     readonly clients: number | null;
     readonly provider: string;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: ClientNetworkState;
     /** What it names: segments and systems, by name. */
     readonly reachesSegments: readonly string[];
@@ -314,6 +327,8 @@ export interface ClientNetworkRow {
     readonly systemIds: readonly string[];
     /** The highest protection need among what it may reach (any of C, I, A); `null` when it reaches nothing. */
     readonly highest: ProtectionNeed | null;
+    /** The firewall or VPN gateway its clients arrive at (D-38), by name; empty when not recorded. */
+    readonly gatewayDevice: string;
     /** The components of very high need it may reach (C, I or A), as `System/component`, sorted. */
     readonly veryHigh: readonly string[];
 }
@@ -352,7 +367,9 @@ export function clientNetworkRows(s: Snapshot): ClientNetworkRow[] {
             identityProviderId: n.identityProvider,
             clients: n.clients,
             provider: n.providerName ?? '',
-            owner: n.owner ?? '',
+            gatewayDevice: n.gatewayDeviceName ?? '',
+            owner: n.teamName ?? '',
+            ownerId: n.team,
             state: n.state,
             reachesSegments: sorted(n.reachesSegments.map((x) => segmentNames.get(x) ?? x)),
             reachesSystems: sorted(n.reachesSystems.map((x) => systemNames.get(x) ?? x)),

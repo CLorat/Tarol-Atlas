@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A patch window with its hosts.</summary>
 [Endpoint("GET /api/maintenance-windows/{maintenanceWindow}")]
-public sealed record MaintenanceWindowDetails(Guid Id, WindowName Name, WindowFrequency Frequency, Weekday Weekday, Option<MonthWeek> Week, Option<DayOffset> OffsetDays, ClockTime Start, WindowHours Hours, TimeZoneName TimeZone, Option<Owner> Owner, Option<Description> Description, MaintenanceWindowState State) : IView<MaintenanceWindow, MaintenanceWindowDetails>
+public sealed record MaintenanceWindowDetails(Guid Id, WindowName Name, WindowFrequency Frequency, Weekday Weekday, Option<MonthWeek> Week, Option<DayOffset> OffsetDays, ClockTime Start, WindowHours Hours, TimeZoneName TimeZone, Option<Id<Team>> Team, Option<Description> Description, MaintenanceWindowState State) : IView<MaintenanceWindow, MaintenanceWindowDetails>
 {
-    public static MaintenanceWindowDetails From(MaintenanceWindow maintenanceWindow) => new(maintenanceWindow.Id.Value, maintenanceWindow.Name, maintenanceWindow.Frequency, maintenanceWindow.Weekday, maintenanceWindow.Week, maintenanceWindow.OffsetDays, maintenanceWindow.Start, maintenanceWindow.Hours, maintenanceWindow.TimeZone, maintenanceWindow.Owner, maintenanceWindow.Description, maintenanceWindow.State);
+    public static MaintenanceWindowDetails From(MaintenanceWindow maintenanceWindow) => new(maintenanceWindow.Id.Value, maintenanceWindow.Name, maintenanceWindow.Frequency, maintenanceWindow.Weekday, maintenanceWindow.Week, maintenanceWindow.OffsetDays, maintenanceWindow.Start, maintenanceWindow.Hours, maintenanceWindow.TimeZone, maintenanceWindow.Team, maintenanceWindow.Description, maintenanceWindow.State);
 }

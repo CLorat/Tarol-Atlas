@@ -27,6 +27,8 @@ const on = (c: ReturnType<typeof component>, h: string): ReturnType<typeof compo
 const at = (h: ReturnType<typeof host>, s: string): ReturnType<typeof host> => ({ ...h, site: s });
 // Frankfurt runs the WMS; Hamburg the scanner gateway, which calls the WMS; Munich only a host whose component is gone.
 const snapshot: Snapshot = {
+    teams: [],
+    people: [],
     systems: [system('wms', 'Warehouse'), system('erp', 'ERP')],
     components: [
         on(component('api', 'wms', 'Service'), 'app-fra'),
@@ -64,6 +66,8 @@ const snapshot: Snapshot = {
     signIns: [],
     maintenanceWindows: [],
     regimes: [],
+    networkDevices: [],
+    haGroups: [],
     retentions: [],
     segments: [],
     siteConnections: [

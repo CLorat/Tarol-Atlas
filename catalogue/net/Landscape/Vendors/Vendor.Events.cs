@@ -3,12 +3,13 @@ namespace Landscape;
 
 public partial class Vendor
 {
-    public sealed record Registered(VendorName Name, IReadOnlyList<VendorRole> Roles, Option<Owner> Owner, Option<Contact> Contact, Option<SupportTerms> Support, Option<Url> Website) : Event;
+    [EventType("vendor.registered", 2)]
+    public sealed record Registered(VendorName Name, IReadOnlyList<VendorRole> Roles, Option<Id<Team>> Team, Option<Contact> Contact, Option<SupportTerms> Support, Option<Url> Website) : Event;
     private void On(Registered e)
     {
         Name = e.Name;
         Roles = e.Roles;
-        Owner = e.Owner;
+        Team = e.Team;
         Contact = e.Contact;
         Support = e.Support;
         Website = e.Website;
@@ -18,11 +19,12 @@ public partial class Vendor
     public sealed record Renamed(VendorName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(IReadOnlyList<VendorRole> Roles, Option<Owner> Owner, Option<Contact> Contact, Option<SupportTerms> Support, Option<Url> Website) : Event;
+    [EventType("vendor.changed", 2)]
+    public sealed record Changed(IReadOnlyList<VendorRole> Roles, Option<Id<Team>> Team, Option<Contact> Contact, Option<SupportTerms> Support, Option<Url> Website) : Event;
     private void On(Changed e)
     {
         Roles = e.Roles;
-        Owner = e.Owner;
+        Team = e.Team;
         Contact = e.Contact;
         Support = e.Support;
         Website = e.Website;

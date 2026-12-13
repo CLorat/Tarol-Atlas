@@ -151,6 +151,8 @@
         snapshot={s}
         file="remote-access"
     />{/snippet}
+{#snippet teamList(s: Snapshot)}<LandscapeList definition={lists.teams} snapshot={s} file="teams" />{/snippet}
+{#snippet personList(s: Snapshot)}<LandscapeList definition={lists.people} snapshot={s} file="people" />{/snippet}
 {#snippet identityProviderList(s: Snapshot)}<LandscapeList
         definition={lists.identityProviders}
         snapshot={s}
@@ -173,9 +175,19 @@
 {#snippet hosts()}{@render list(hostList, 'hosts')}{/snippet}
 {#snippet sites()}{@render list(siteList, 'sites')}{/snippet}
 {#snippet siteConnections()}{@render list(siteConnectionList, 'siteConnections')}{/snippet}
+{#snippet deviceList(s: Snapshot)}<LandscapeList
+        definition={lists.networkDevices}
+        snapshot={s}
+        file="network-devices"
+    />{/snippet}
+{#snippet haGroupList(s: Snapshot)}<LandscapeList definition={lists.haGroups} snapshot={s} file="ha-groups" />{/snippet}
+{#snippet networkDevices()}{@render list(deviceList, 'networkDevices')}{/snippet}
+{#snippet haGroups()}{@render list(haGroupList, 'haGroups')}{/snippet}
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
 {#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
+{#snippet teams()}{@render list(teamList, 'teams')}{/snippet}
+{#snippet people()}{@render list(personList, 'people')}{/snippet}
 {#snippet signIns()}{@render list(signInList, 'signIns')}{/snippet}
 {#snippet stores()}{@render list(storeList)}{/snippet}
 {#snippet retentionList(s: Snapshot)}<LandscapeList
@@ -239,6 +251,7 @@
         v,
     )}{/snippet}
 {#snippet patchWindowAside(v: Readonly<Record<string, unknown>>)}{@render affected('patchWindow', v)}{/snippet}
+{#snippet networkDeviceAside(v: Readonly<Record<string, unknown>>)}{@render affected('networkDevice', v)}{/snippet}
 <!-- a framework: one link per major -->
 {#snippet frameworkAside(v: Readonly<Record<string, unknown>>)}
     <ul class="affected-link">
@@ -356,8 +369,11 @@
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
+{#snippet networkDevicesIcon()}<NavIcon name="NetworkDevicesScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
 {#snippet identityProvidersIcon()}<NavIcon name="IdentityProvidersScreen" />{/snippet}
+{#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
+{#snippet peopleIcon()}<NavIcon name="PeopleScreen" />{/snippet}
 {#snippet signInsIcon()}<NavIcon name="SignInsScreen" />{/snippet}
 {#snippet regimesIcon()}<NavIcon name="RegimesScreen" />{/snippet}
 
@@ -397,8 +413,12 @@
         segments,
         clientNetworks,
         identityProviders,
+        teams,
+        people,
         signIns,
         maintenanceWindows: patchWindows,
+        networkDevices,
+        haGroups,
     }}
     asides={{
         hostDetails: hostAside,
@@ -409,6 +429,7 @@
         clientNetworkDetails: clientNetworkAside,
         identityProviderDetails: identityProviderAside,
         maintenanceWindowDetails: patchWindowAside,
+        networkDeviceDetails: networkDeviceAside,
         frameworkDetails: frameworkAside,
     }}
     inputs={{
@@ -417,6 +438,7 @@
         site: sitePicker,
         peer: sitePicker,
         segment: segmentPicker,
+        managementSegment: segmentPicker,
         patchWindow: patchWindowPicker,
     }}
     navGroups={{
@@ -437,8 +459,11 @@
         SitesScreen: sitesIcon,
         SiteConnectionsScreen: siteConnectionsIcon,
         SegmentsScreen: segmentsIcon,
+        NetworkDevicesScreen: networkDevicesIcon,
         ClientNetworksScreen: clientNetworksIcon,
         IdentityProvidersScreen: identityProvidersIcon,
+        TeamsScreen: teamsIcon,
+        PeopleScreen: peopleIcon,
         SignInsScreen: signInsIcon,
         RegimesScreen: regimesIcon,
     }}

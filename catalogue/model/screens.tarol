@@ -1,7 +1,7 @@
 context Landscape
 
 // The menu: the landscape first, then what runs it, then who supplies it.
-navigation order "Landscape", "Operations", "Identity", "Network", "Parties", "Compliance"
+navigation order "Landscape", "Operations", "Identity", "Network", "Teams", "Parties", "Compliance"
 
 screen SystemsScreen {
   route "/systems"
@@ -110,7 +110,7 @@ screen SiteConnectionsScreen {
   navigation group "Network"
   shows SiteConnections, SiteConnectionDetails
   tab "active" SiteConnections where state = Active en "Active" de "Aktiv"
-  actions AddSiteConnection, RenameSiteConnection, ChangeSiteConnection, EndSiteConnection
+  actions AddSiteConnection, RenameSiteConnection, ChangeSiteConnection, SetSiteConnectionDevices, EndSiteConnection
 }
 
 screen SegmentsScreen {
@@ -128,8 +128,37 @@ screen ClientNetworksScreen {
   navigation group "Network"
   shows ClientNetworks, ClientNetworkDetails
   tab "active" ClientNetworks where state = Active en "In use" de "In Verwendung"
-  actions AddClientNetwork, RenameClientNetwork, ChangeClientNetwork, MoveClientNetworkGateway, SetClientNetworkReach,
+  actions AddClientNetwork, RenameClientNetwork, ChangeClientNetwork, MoveClientNetworkGateway, SetClientNetworkReach, SetClientNetworkGatewayDevice,
     RetireClientNetwork
+}
+
+// Who owns what (D-42, D-43): the teams with their members, and the people in them.
+screen TeamsScreen {
+  route "/teams"
+  title en "Teams" de "Teams"
+  navigation group "Teams" en "Teams" de "Teams"
+  shows Teams, TeamDetails
+  tab "active" Teams where state = Active en "Active" de "Aktiv"
+  actions FormTeam, RenameTeam, ChangeTeam, SetTeamMembers, DisbandTeam
+}
+
+screen PeopleScreen {
+  route "/people"
+  title en "People" de "Personen"
+  navigation group "Teams"
+  shows People, PersonDetails
+  actions AddPerson, ChangePerson, PersonLeaves
+}
+
+screen NetworkDevicesScreen {
+  route "/network-devices"
+  title en "Network devices" de "Netzwerkgeräte"
+  navigation group "Network"
+  shows NetworkDevices, NetworkDeviceDetails, HaGroups, HaGroupDetails
+  tab "firewalls" NetworkDevices where kind = Firewall en "Firewalls" de "Firewalls"
+  actions RegisterNetworkDevice, RenameNetworkDevice, ChangeNetworkDevice, AssignDeviceSite, AssignDeviceManagementSegment,
+    AssignDevicePatchWindow, SetDeviceSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, DecommissionNetworkDevice,
+    FormHaGroup, RenameHaGroup, ChangeHaGroup, DissolveHaGroup
 }
 
 screen VendorsScreen {
