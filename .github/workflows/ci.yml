@@ -162,12 +162,15 @@ jobs:
           docker compose down
           docker compose up -d
           wait_for http://127.0.0.1:8080/api/me
+          # grep reads files, never a pipe: under pipefail, grep -q quitting early fails the writer with SIGPIPE
           for _ in $(seq 60); do
-            curl -sf "http://127.0.0.1:8080/api/issues?limit=200" | grep -q 'Kept across a new container' && break
+            curl -sf "http://127.0.0.1:8080/api/issues?limit=200" -o /tmp/issues.json || true
+            grep -q 'Kept across a new container' /tmp/issues.json && break
             sleep 1
           done
-          curl -sf "http://127.0.0.1:8080/api/issues?limit=200" | grep -q 'Kept across a new container'
-          docker compose logs atlas | grep -q 'The store holds data; the seed /app/seed/organisation.json is not loaded'
+          grep -q 'Kept across a new container' /tmp/issues.json
+          docker compose logs --no-color atlas > /tmp/atlas.log
+          grep -q 'The store holds data; the seed /app/seed/organisation.json is not loaded' /tmp/atlas.log
           test "$(curl -sf "http://127.0.0.1:8080/api/scopes?limit=10" | jq '.items | length')" = 1
       - if: always()
         working-directory: deploy/atlas
