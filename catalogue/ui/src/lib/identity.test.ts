@@ -36,6 +36,7 @@ const snapshot: Snapshot = {
         clientNetwork('Gone', 'Internal', true, {}, { identityProvider: 'entra', state: 'Retired' }),
     ],
     maintenanceWindows: [],
+    notes: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],

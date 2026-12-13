@@ -34,7 +34,7 @@ screen ComponentsScreen {
   // Reachable from the internet (D-27); the app's Exposed page adds partners and what each exposed interface sits in.
   tab "internet" Interfaces where exposure = Internet en "From the internet" de "Aus dem Internet"
   actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, AssessComponent, UseFramework, DropFramework,
-    SetComponentVendor, AssignComponentHost, ClearComponentHost, AssignComponentSubsystem, ClearComponentSubsystem, AddInterface, ChangeInterface, SetInterfaceExposure,
+    SetComponentVendor, LinkComponentDocumentation, UnlinkComponentDocumentation, AssignComponentHost, ClearComponentHost, AssignComponentSubsystem, ClearComponentSubsystem, AddInterface, ChangeInterface, SetInterfaceExposure,
     RemoveInterface,
     AddLink, ChangeLink, RemoveLink, PlanComponentDecommission, DecommissionComponent
 }

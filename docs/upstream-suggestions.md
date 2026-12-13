@@ -411,3 +411,8 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     kind. The catalogue derives the area from the kind and asks the quantity every time. Suggestion: settings of a map type
     (`setting groupedByDefault: Map<DeviceType, Bool> = { … }`), readable in rules and exported to the client, and a form
     default that is an expression over the other inputs (`quantity = if groupedByDefault(kind) then … else 1`).
+21. **A model test can't give a `Guid` input.** A note is pinned to any item by its id (`about: Guid`, catalogue D-47). In a
+    test, `about <- "0190…"` is written as a C# string and `about <- erp` (a given's alias) as `Id<SoftwareSystem>`; neither
+    compiles, and `tarol check` passes both [verified]. The catalogue tests notes in hand-written C# (`NoteTests`).
+    Suggestion: convert a given's alias to its `Guid` (`erp.Value`) for a `Guid` input, and a text literal with `Guid.Parse`;
+    or let `tarol check` refuse what can't be generated (as 12, 15 and 18).

@@ -84,7 +84,7 @@ test('CSV holds exactly the rows shown', async ({ page }) => {
     const text = (await readFile(await file.path(), 'utf8')).replace(/^\uFEFF/, '');
     const lines = text.trimEnd().split('\r\n');
     expect(lines[0]).toBe(
-        'System,Name,Kind,Confidentiality,Integrity,Availability,Serves systems,Own assessment,Engine,Remote access,Used by',
+        'System,Name,Kind,Confidentiality,Integrity,Availability,Serves systems,Own assessment,Engine,Remote access,Used by,Note',
     );
     expect(lines).toHaveLength(shown + 1);
     for (const line of lines.slice(1)) expect(line).toContain('File share');

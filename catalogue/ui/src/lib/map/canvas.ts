@@ -66,7 +66,12 @@ export interface Look {
 }
 
 /** The look of the landscape map and a system's context: lifecycle, kind and protection needs (ADR-005 V1, V2). */
-export function systemLook(graph: LandscapeGraph, colourBy: ColourBy, t: Translate): Look {
+export function systemLook(
+    graph: LandscapeGraph,
+    colourBy: ColourBy,
+    t: Translate,
+    noted: ReadonlySet<string> = new Set(),
+): Look {
     const systems = new Map(graph.systems.map((x) => [x.id, x]));
     const groups = new Map(graph.systems.flatMap((x) => (x.groups ?? []).map((g) => [g.id, g] as const)));
     const components = new Map<string, { c: MapComponent; x: MapSystem }>(
@@ -79,7 +84,10 @@ export function systemLook(graph: LandscapeGraph, colourBy: ColourBy, t: Transla
             if (g) return g.collapsed ? t('map.components', { count: g.total }) : '';
             const x = systems.get(id);
             if (!x) return '';
-            const state = t(`state.SoftwareSystem.${x.state}`);
+            // a pinned note (D-47) is marked after the state
+            const state = noted.has(id)
+                ? `${t(`state.SoftwareSystem.${x.state}`)} · 📌 ${t('map.noted')}`
+                : t(`state.SoftwareSystem.${x.state}`);
             return x.collapsed || x.components.length === 0
                 ? `${state} · ${t('map.components', { count: x.total })}`
                 : state;
@@ -96,11 +104,6 @@ export function systemLook(graph: LandscapeGraph, colourBy: ColourBy, t: Transla
                     : t(`enum.DeviceType.${m.c.device.type}`);
             return m?.c.kind ? t(`enum.ComponentKind.${m.c.kind}`) : '';
         },
-        // a group of devices: its count on the box (D-62)
-        boxTag: (id) => {
-            const d = components.get(id)?.c.device;
-            return d && d.quantity > 1 ? `×${String(d.quantity)}` : undefined;
-        },
         boxColour: (id) => {
             const m = components.get(id);
             return m ? componentColour(colourBy, m.c, m.x) : 'none';
@@ -110,6 +113,13 @@ export function systemLook(graph: LandscapeGraph, colourBy: ColourBy, t: Transla
                 .map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`)
                 .join(', '),
         arrowUp: () => false,
+        // a pinned note (D-47), and a group of devices' count (D-62)
+        boxTag: (id) => {
+            const d = components.get(id)?.c.device;
+            const count = d && d.quantity > 1 ? `×${String(d.quantity)}` : undefined;
+            const pin = noted.has(id) ? '📌' : undefined;
+            return pin && count ? `${pin} ${count}` : (pin ?? count);
+        },
     };
 }
 

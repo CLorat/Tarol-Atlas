@@ -504,6 +504,36 @@
         }
       ]
     },
+    "Landscape/component.documentation_linked": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "target",
+          "type": "LinkTarget",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "pii": false
+        },
+        {
+          "name": "url",
+          "type": "Url",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/component.documentation_unlinked": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "url",
+          "type": "Url",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/component.framework_dropped": {
       "version": 1,
       "fields": [
@@ -1749,6 +1779,55 @@
         }
       ]
     },
+    "Landscape/note.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "text",
+          "type": "NoteText",
+          "pii": false
+        },
+        {
+          "name": "author",
+          "type": "User",
+          "pii": false
+        },
+        {
+          "name": "at",
+          "type": "DateTime",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/note.pinned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "about",
+          "type": "Guid",
+          "pii": false
+        },
+        {
+          "name": "text",
+          "type": "NoteText",
+          "pii": false
+        },
+        {
+          "name": "author",
+          "type": "User",
+          "pii": false
+        },
+        {
+          "name": "at",
+          "type": "DateTime",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/note.unpinned": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/person.added": {
       "version": 1,
       "fields": [
@@ -2327,6 +2406,11 @@
     "Landscape/software_system.documentation_linked": {
       "version": 1,
       "fields": [
+        {
+          "name": "target",
+          "type": "LinkTarget",
+          "pii": false
+        },
         {
           "name": "title",
           "type": "String",
@@ -3282,7 +3366,7 @@
       ]
     },
     "Landscape/Components": {
-      "version": 10,
+      "version": 11,
       "columns": [
         {
           "name": "name",
@@ -3326,6 +3410,12 @@
           "pii": false,
           "column": "uuid[]",
           "derived": "map(frameworks, u => u.framework)"
+        },
+        {
+          "name": "documentation",
+          "type": "List<DocLink>",
+          "pii": false,
+          "column": "json"
         },
         {
           "name": "confidentiality",
@@ -4295,6 +4385,36 @@
         }
       ]
     },
+    "Landscape/Notes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "about",
+          "type": "Guid",
+          "pii": false
+        },
+        {
+          "name": "text",
+          "type": "NoteText",
+          "pii": false
+        },
+        {
+          "name": "author",
+          "type": "User",
+          "pii": false
+        },
+        {
+          "name": "at",
+          "type": "DateTime",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "NoteState",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/People": {
       "version": 1,
       "columns": [
@@ -4824,7 +4944,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 10,
+      "version": 11,
       "columns": [
         {
           "name": "name",
@@ -4835,6 +4955,12 @@
           "name": "team",
           "type": "Team?",
           "pii": false
+        },
+        {
+          "name": "documentation",
+          "type": "List<DocLink>",
+          "pii": false,
+          "column": "json"
         },
         {
           "name": "goLiveOn",

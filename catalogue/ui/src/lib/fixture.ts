@@ -45,6 +45,7 @@ export const component = (
     kind,
     frameworks: uses.map(([framework, major]) => ({ framework: fw(framework), major })),
     usesFrameworks: uses.map(([framework]) => framework),
+    documentation: [],
     confidentiality: null,
     integrity: null,
     availability: null,
@@ -121,6 +122,7 @@ export const system = (
     id,
     name,
     team: null,
+    documentation: [],
     goLiveOn: null,
     sunsetOn: null,
     retireOn: null,
@@ -400,6 +402,7 @@ export const emptySnapshot: Snapshot = {
     subsystems: [],
     teams: [],
     people: [],
+    notes: [],
     reviewCampaigns: [],
 };
 
