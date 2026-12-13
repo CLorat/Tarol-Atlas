@@ -290,6 +290,17 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     (`security = Wpa2Personal`) showed every SSID until the list got a `security` filter (catalogue D-41). Suggestion: a
     dev-mode warning for a tab key no filter has, or a tab compares the row's field of that name when no filter does.
 
+35. **No timeline.** The roadmap (catalogue D-54, ADR-006 E-7) wants quarters across with dated entries; tarol-components
+    has `Calendar` (days, weeks, a month) but nothing over quarters or years. The catalogue draws its own
+    (`RoadmapTimeline.svelte`, domain UI as the map, ADR-005 O-7) over the rows its Roadmap list shows (`LandscapeList`'s
+    `above`, with `listRows`). Suggestion: a `Timeline` of dated entries over periods (quarters, months), with "earlier" and
+    "later" buckets, a marked current period and the same tone as `Calendar`'s entries.
+36. **No word from ScreenActions after a change.** E-8 wants the step that usually follows right after a system goes into
+    sunset ("3 systems still depend on it. Add a retirement date?"). `CommandForm` has `onsuccess`, `ScreenActions` passes
+    none on, so the catalogue derives the suggestion from the system's state on its page (`lifecycle.ts`) and opens the form
+    with `start(…)`. That works, but a notice right after the change (and `start` chained from it) needs
+    `ScreenActions`' `onsuccess(request, created)`. Suggestion: pass it on.
+
 ## Tarol-Language
 
 1. **A guard can't read an optional reference's state.** `reads Host at input.host` with `host: Host?` checks that the id
@@ -357,8 +368,17 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     before (`AccountCreatedV1ToV2`) [verified]: a stored version 1 no longer reads. The catalogue's Account, ClientNetwork and
     the system's Planned lost theirs when the owner became a team (catalogue D-43); its store is in memory. Suggestion: keep
     every `upcast from n` and generate the chain (v1 → v2 → v3), and let the lock refuse dropping one.
-15. **A model test can't give a `Guid` input.** A note is pinned to any item by its id (`about: Guid`, catalogue D-47). In a
+15. **A creation can't start a child aggregate in its commit.** A system should arrive with its default subsystem ("(core)",
+    ADR-006 E-34), so that every component can name one from the start. `PlanSystem` creates one aggregate; a reaction to
+    `SoftwareSystem.Planned` runs after the commit through an outbox worker, so a component added right after planning would
+    find none, and a seed run before the host's workers start would have to drive the outbox itself. The catalogue made the
+    subsystem optional instead, the core being "no subsystem" (D-67). Suggestion: `emits Subsystem.Added { system <- this … }`
+    on a creating command, a second stream written in the same commit, or a reaction that runs in the commit (`reactsTo …
+    inline`). Also, a test that names the target as an input (`given AssignComponentSubsystem { component <- batch … }` instead
+    of `on batch`) passes `tarol check` and stops `tarol generate` with a stack trace (`… has no input component`) [verified,
+    0.1.0-preview.25]; a diagnostic at the test line would say so (as 12).
+16. **A model test can't give a `Guid` input.** A note is pinned to any item by its id (`about: Guid`, catalogue D-47). In a
     test, `about <- "0190…"` is written as a C# string and `about <- erp` (a given's alias) as `Id<SoftwareSystem>`; neither
     compiles, and `tarol check` passes both [verified]. The catalogue tests notes in hand-written C# (`NoteTests`).
     Suggestion: convert a given's alias to its `Guid` (`erp.Value`) for a `Guid` input, and a text literal with `Guid.Parse`;
-    or let `tarol check` refuse what can't be generated (as 12).
+    or let `tarol check` refuse what can't be generated (as 12 and 15).

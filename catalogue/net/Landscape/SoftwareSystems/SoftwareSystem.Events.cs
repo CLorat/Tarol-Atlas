@@ -35,11 +35,29 @@ public partial class SoftwareSystem
         Availability = e.Availability;
     }
 
-    public sealed record WentLive : Event;
-    private void On(WentLive e) => State = SoftwareSystemState.Live;
+    [EventType("software_system.went_live", 2)]
+    public sealed record WentLive(Option<DateOnly> LiveSince) : Event;
+    private void On(WentLive e)
+    {
+        LiveSince = e.LiveSince;
+        State = SoftwareSystemState.Live;
+    }
 
-    public sealed record RetirementStarted : Event;
-    private void On(RetirementStarted e) => State = SoftwareSystemState.Retiring;
+    [EventType("software_system.retirement_started", 2)]
+    public sealed record RetirementStarted(Option<DateOnly> SunsetSince) : Event;
+    private void On(RetirementStarted e)
+    {
+        SunsetSince = e.SunsetSince;
+        State = SoftwareSystemState.Retiring;
+    }
+
+    public sealed record DatesPlanned(Option<DateOnly> GoLiveOn, Option<DateOnly> SunsetOn, Option<DateOnly> RetireOn) : Event;
+    private void On(DatesPlanned e)
+    {
+        GoLiveOn = e.GoLiveOn;
+        SunsetOn = e.SunsetOn;
+        RetireOn = e.RetireOn;
+    }
 
     public sealed record Retired : Event;
     private void On(Retired e) => State = SoftwareSystemState.Retired;

@@ -17,6 +17,8 @@
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
+    import { roadmapList, type RoadmapRow } from './lib/roadmap';
+    import RoadmapTimeline from './lib/RoadmapTimeline.svelte';
     import NavIcon from './lib/NavIcon.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
@@ -37,6 +39,8 @@
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today, new Date());
+    // the roadmap (E-7, D-54): its own list, the timeline above it shows the same rows
+    const roadmap = roadmapList(t, today);
     // values on the generated pages as the catalogue's lists and CSV write them (S-13): English, dates as
     // yyyy-mm-dd (en-CA writes them so, and numbers as en does), times on a 24-hour clock
     const locale = 'en-CA';
@@ -211,6 +215,14 @@
         file="retention"
     />{/snippet}
 {#snippet retention()}{@render list(retentionList)}{/snippet}
+{#snippet roadmapTimeline(rows: readonly RoadmapRow[])}<RoadmapTimeline {rows} {today} {t} />{/snippet}
+{#snippet roadmapList_(s: Snapshot)}<LandscapeList
+        definition={roadmap}
+        snapshot={s}
+        file="roadmap"
+        above={roadmapTimeline}
+    />{/snippet}
+{#snippet roadmapPage()}{@render list(roadmapList_)}{/snippet}
 {#snippet exposedList(s: Snapshot)}<LandscapeList definition={lists.exposed} snapshot={s} file="exposed" />{/snippet}
 {#snippet exposed()}{@render list(exposedList)}{/snippet}
 {#snippet openingList(s: Snapshot)}<LandscapeList
@@ -369,7 +381,7 @@
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
     to: string,
-    icon: 'map' | 'due' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention',
+    icon: 'map' | 'due' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention' | 'roadmap',
     label: string,
 )}
     <li>
@@ -430,6 +442,7 @@
     home="/map"
     routes={{
         '/map': map,
+        '/roadmap': roadmapPage,
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,
@@ -523,6 +536,7 @@
         {@render entry('/map', 'map', t('app.map'))}
         <!-- what comes due (D-51), right under the map: the owners' to-do list -->
         {@render entry('/due', 'due', lists.due.title)}
+        {@render entry('/roadmap', 'roadmap', roadmap.title)}
     {/snippet}
     {#snippet actions()}
         <SearchBox
