@@ -366,6 +366,13 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     the dialog's title even while it's closed, and a test reading a cell's text gets it too (the catalogue reads the cell's
     link). Suggestion: `Dialog` renders its content only while open, or the cell slot offers a place outside the cell for
     overlays.
+44. **No tree list.** ADR-007 (O-1) shows business areas, their processes and sub-processes as a tree, each row with its
+    owner and counts. ListScreen shows flat rows. Suggestion: a `TreeList` (or `parent` on a ListScreen) that indents rows
+    by a parent column, collapses a branch with its count ("Line haul +3"), and keeps search and filters, showing the
+    ancestors of a match.
+45. **No matrix view.** ADR-007 (O-5) shows a process's needed assets against the teams that own them, so "who owns each
+    piece of Line haul" is one look. Suggestion: a `Matrix` over two columns of a list's rows (rows by one, columns by the
+    other) with a cell slot, sticky headers and CSV, usable for any "A against B" question.
 
 ## Tarol-Language
 
@@ -483,3 +490,19 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     cards the catalogue exists for. Suggestion: `retention 365 d in Left`, counted from entering the state and stopped when
     a command leaves it, with the deletion recorded in the audit (who, when, which stream) and the unique keys it held
     released. The catalogue keeps people who have left, frozen, meanwhile.
+24. **No list over pairs that keeps missing rows.** A requirement's coverage (ADR-007 O-11) lists every asset in its
+    scope with its assessment, and an asset without one reads "not assessed". A list projects one aggregate's events, so
+    the assets that were never assessed can't be rows of the Assessment list, and a scope stored as fields of another
+    aggregate (asset kind plus a filter) can't drive a list's filter. The catalogue would compute it in the browser from
+    two lists. Suggestion: a list of pairs over two aggregates joined by a rule (`list Coverage of Requirement × Room where
+    matches(requirement, room) left Assessment by (requirement, room)`), or at least a list filter that reads its
+    condition from a referenced aggregate's fields.
+25. **No calendar months or years.** A vehicle inspection is due every 12 months, a driver's periodic training every 5
+    years (ADR-007 O-10). `days(365)` drifts by a day in a leap year and isn't what a person enters; `cannot-say.md` lists
+    months as "not filed". Suggestion: `months(n)` and `years(n)` on `Date` (end of month clamped), a value type for a
+    period entered as a number and a unit, and a form input for it.
+26. **No field mastered elsewhere.** Head counts, training holders and fleet counts come from HR and fleet management
+    (ADR-007 O-14); people in Atlas should see them but not change them, and should see where and as of when they came.
+    Today that takes a role of its own with its own commands and a hand-written "as of" in the UI. Suggestion: `sourced
+    from <name>` on fields, so only commands of an importing role may set them, the generated forms leave them out, and
+    views show the source and the day of the last import beside the value.

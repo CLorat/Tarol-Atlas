@@ -137,6 +137,12 @@ One feature at a time, each in one or two PRs into `main`; every merge deploys t
 who operate, plan and review a landscape: an impact page, contact cards, a due inbox, my landscape, review campaigns, a
 roadmap, plans (what-if), reports (`docs/adr/006-landscape-work.md`). Nothing is built until the owner decides P-1 … P-8.
 
+**Next: an organisation-driven landscape (ADR-007, proposed 2026-12-13).** A thinking phase on putting the business process
+at the centre: business areas (Transport, Warehousing; HR, Fleet garage, Facility, IT) with processes that need assets
+(roles, systems, physical assets, devices, rooms), one owner team per asset, "fitted in" links that never move ownership,
+and regulations as requirements with a scope shown as coverage lists (`docs/adr/007-organisation-driven-landscape.md`).
+It supersedes most of ADR-006 E-30 (PR #78). Nothing is built until the owner answers Q-1 … Q-14.
+
 ## Known gaps
 
 * **Not built (by the brief, designed as extension points in `docs/extensions.md`):** live status (GLPI, Prometheus,
