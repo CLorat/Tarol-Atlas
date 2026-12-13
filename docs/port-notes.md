@@ -174,3 +174,11 @@ an element holds.
 | — | "Data suggests" where the confidentiality is lower than the data, "Personal data outside production" | shown, not reported (catalogue D-22) |
 | no retention | a retention per system and data category: months or until the purpose ends, basis, deletion (catalogue D-37); the Retention page and its CSV | the owner's "special compliance data with data retention"; the record of processing activities |
 | an element of kind `firewall`, `switch`, `router`, `vpn`, `gateway` (`network/<id>.atlas`), `redundancy active-passive / active-active / cluster`, `rule … device fw-core` | a network device (firewall, core or access switch) with its HA group (active/passive, active/active, cluster, stack); a firewall separates segments, and the required openings name the firewall or pair a flow passes (catalogue D-38, D-39) | the HA pair is an item of its own because openings and connections name it; no rule base, so a firewall is named by the segments it separates, not by its rules |
+
+## The catalogue's subsystems (ADR-006 E-34, 2026-12-13)
+
+The prototype has no layer between a system and its elements.
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| none: a system's elements are one flat set | a subsystem is its own item in a system (catalogue D-66); a component belongs to at most one, or to the system's core, "(core)" (D-67) | the owner's "a bit like a bounded context, basically a layer down" |
