@@ -1108,7 +1108,9 @@ systems; Webshop and ERP confirmed, HR "not mine", the rest waiting.
 file holds (people, teams, systems, components or hosts, in the order they name each other: a team its people, a system its
 team, a component its system and host), gives a CSV file or pastes one, and maps its columns; the app guesses each field's
 column from the headers (the field, its English or German label from the model, or a usual alias: `Anwendung`, `Owner`,
-`C`/`I`/`A`, `Hostname`), and a choice is changed by hand.
+`C`/`I`/`A`, `Hostname`), and a choice is changed by hand. The German labels are written out in `plan.ts` (`germanFields`,
+`germanChoices`) rather than read from the generated German messages, which share a module with the English texts the
+main chunk loads (it would carry the whole German table, about 50 kB); `plan.test.ts` checks them against the model.
 * **CSV as exported:** the separator is the one of `,`, `;` and tab that the header line uses most (a German Excel writes
   `;`); quoted fields may hold the separator, doubled quotes and line breaks; a byte order mark, CRLF and blank lines are
   read (`import/csv.ts`).

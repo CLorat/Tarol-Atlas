@@ -3,7 +3,17 @@ import type { PeopleRow } from '../api';
 import { component, emptySnapshot, host, system, team } from '../fixture';
 import type { Snapshot } from '../landscape';
 import { parseCsv } from './csv';
-import { guessMapping, planImport, readChoice, type ImportKind } from './plan';
+import { de } from '../tarol/messages';
+import {
+    fieldsOf,
+    germanChoices,
+    germanFields,
+    guessMapping,
+    importKinds,
+    planImport,
+    readChoice,
+    type ImportKind,
+} from './plan';
 
 const person = (id: string, name: string, more: Partial<PeopleRow> = {}): PeopleRow => ({
     id,
@@ -54,6 +64,27 @@ describe('mapping columns', () => {
             environment: 4,
         });
         expect(guessMapping('hosts', ['Hostname', 'Type', 'hostname'])).toMatchObject({ name: 0, kind: 1 });
+    });
+});
+
+describe("the model's German labels", () => {
+    it('are the ones the import reads, for every field and choice it offers', () => {
+        const aggregate = {
+            people: 'Person',
+            teams: 'Team',
+            systems: 'SoftwareSystem',
+            components: 'Component',
+            hosts: 'Host',
+        };
+        for (const kind of importKinds) {
+            for (const f of fieldsOf(kind)) {
+                const label = de[`field.${aggregate[kind]}.${f.key}`];
+                if (label) expect(germanFields[f.key] ?? []).toContain(label);
+                if (f.type.kind === 'choice') {
+                    for (const v of f.type.values) expect(germanChoices[v]).toBe(de[`enum.${f.type.enum}.${v}`]);
+                }
+            }
+        }
     });
 });
 

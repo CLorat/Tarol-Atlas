@@ -5,7 +5,7 @@
 import { check, type Rule } from '@clorat/tarol-svelte';
 import { rules } from '../api';
 import type { Snapshot } from '../landscape';
-import { de, en } from '../tarol/messages';
+import { en } from '../tarol/messages';
 import type { Table } from './csv';
 
 /** The kinds a file can bring, in the order they depend on each other: a team names its people, a system its team. */
@@ -287,6 +287,36 @@ const kinds: Readonly<Record<ImportKind, KindDefinition>> = {
     },
 };
 
+// The model's German labels of the fields and choices a file can bring, so a German Excel's headers and cells are read.
+// Written out here and not taken from the generated German messages: those share a module with the English texts the main
+// chunk loads, and taking one label would put the whole German table into it. plan.test.ts checks them against the model.
+export const germanFields: Readonly<Record<string, readonly string[]>> = {
+    name: ['Name', 'Hostname'],
+    description: ['Beschreibung'],
+    mail: ['E-Mail'],
+    phone: ['Telefon'],
+    login: ['Anmeldename'],
+    chat: ['Chat'],
+};
+export const germanChoices: Readonly<Record<string, string>> = {
+    Normal: 'Normal',
+    High: 'Hoch',
+    VeryHigh: 'Sehr hoch',
+    Production: 'Produktion',
+    QaTest: 'QS/Test',
+    Development: 'Entwicklung',
+    Webapp: 'Web-Anwendung',
+    Service: 'Dienst (API, Worker, Batch)',
+    Database: 'Datenbank',
+    Share: 'Dateifreigabe',
+    Queue: 'Queue',
+    External: 'Extern (SaaS, Partner-API)',
+    Physical: 'Physischer Server',
+    Virtual: 'Virtuelle Maschine',
+    Cloud: 'Cloud-Instanz',
+    Appliance: 'Appliance',
+};
+
 /** The fields a kind's file can fill, naming fields first. */
 export function fieldsOf(kind: ImportKind): readonly ImportField[] {
     return kinds[kind].fields;
@@ -310,7 +340,7 @@ export function guessMapping(kind: ImportKind, headers: readonly string[]): Reco
     const used = new Set<number>();
     const mapping: Record<string, number | null> = {};
     for (const f of kinds[kind].fields) {
-        const names = [f.key, fieldLabel(kind, f.key, en), fieldLabel(kind, f.key, de), ...(f.aliases ?? [])]
+        const names = [f.key, fieldLabel(kind, f.key, en), ...(germanFields[f.key] ?? []), ...(f.aliases ?? [])]
             .filter((n): n is string => n !== undefined)
             .map(fold);
         const at = folded.findIndex((h, i) => !used.has(i) && names.includes(h));
@@ -324,9 +354,7 @@ export function guessMapping(kind: ImportKind, headers: readonly string[]): Reco
 export function readChoice(field: Extract<ImportField['type'], { kind: 'choice' }>, cell: string): string | null {
     const c = fold(cell);
     for (const v of field.values) {
-        const labels = [v, en[`enum.${field.enum}.${v}`], de[`enum.${field.enum}.${v}`]].filter(
-            (x): x is string => x !== undefined,
-        );
+        const labels = [v, en[`enum.${field.enum}.${v}`], germanChoices[v]].filter((x): x is string => x !== undefined);
         if (labels.some((l) => fold(l) === c)) return v;
     }
     const alias = Object.entries(field.aliases ?? {}).find(([a]) => fold(a) === c);
