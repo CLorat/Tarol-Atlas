@@ -13,7 +13,7 @@ test('hosts: the operating system and its support, the components on each, filte
     page,
 }) => {
     await page.goto('/#/hosts');
-    await expect(rows(page)).toHaveCount(14);
+    await expect(rows(page)).toHaveCount(17);
     await expect(row(page, 'app-fra1-01')).toContainText('Ubuntu 24.04');
     await expect(row(page, 'app-fra1-01')).toContainText('Warehouse/wms-api');
     // the archive's Ubuntu 20.04 is out of support: the major's end of support, as on the Frameworks list
@@ -34,7 +34,7 @@ test('hosts: the operating system and its support, the components on each, filte
 
     // CSV holds the rows shown
     await queryBar(page).fill('kind:physical-server');
-    expect(await column(page, 1)).toEqual(['db-fra1-01', 'ora-fra1-01']);
+    expect(await column(page, 1)).toEqual(['db-fra1-01', 'ora-fra1-01', 'scada-ham-01']);
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download CSV' }).click();
     const file = await download;
@@ -46,7 +46,7 @@ test('hosts: the operating system and its support, the components on each, filte
     expect(lines[0]).toBe(
         'Name,Kind,Operating system,OS support,End of support,Components,Runs,Systems,Environment,Patch window,Next window,Strictest RTO,Site,Segment,Switch,Owner team,State',
     );
-    expect(lines.slice(1).map((l) => l.split(',')[0])).toEqual(['db-fra1-01', 'ora-fra1-01']);
+    expect(lines.slice(1).map((l) => l.split(',')[0])).toEqual(['db-fra1-01', 'ora-fra1-01', 'scada-ham-01']);
 });
 
 test("a host's page lists the components that run on it", async ({ page }) => {

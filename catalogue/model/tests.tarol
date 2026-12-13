@@ -101,8 +101,8 @@ test LinkOncePerSourceInterfaceAndKind {
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddLink { source <- api interface <- dbAt kind <- ReadsWrites } by erik
-  when AddLink { source <- api interface <- dbAt kind <- ReadsWrites } by erik
+  given AddLink { sourceComponent <- api interface <- dbAt kind <- ReadsWrites } by erik
+  when AddLink { sourceComponent <- api interface <- dbAt kind <- ReadsWrites } by erik
   then error "LinkState.NotAllowed"
 }
 
@@ -112,9 +112,9 @@ test RemovedLinkIsAddedAgain {
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddLink { source <- api interface <- dbAt kind <- Reads } by erik
-  given RemoveLink { source <- api interface <- dbAt kind <- Reads } by erik
-  when AddLink { source <- api interface <- dbAt kind <- Reads purpose <- "orders" } by erik
+  given AddLink { sourceComponent <- api interface <- dbAt kind <- Reads } by erik
+  given RemoveLink { sourceComponent <- api interface <- dbAt kind <- Reads } by erik
+  when AddLink { sourceComponent <- api interface <- dbAt kind <- Reads purpose <- "orders" } by erik
   then emits LinkAdded { purpose <- "orders" }
 }
 
@@ -124,9 +124,9 @@ test RemovedLinkIsNotChanged {
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  given AddLink { source <- api interface <- dbAt kind <- Reads } by erik
-  given RemoveLink { source <- api interface <- dbAt kind <- Reads } by erik
-  when ChangeLink { source <- api interface <- dbAt kind <- Reads purpose <- "orders" } by erik
+  given AddLink { sourceComponent <- api interface <- dbAt kind <- Reads } by erik
+  given RemoveLink { sourceComponent <- api interface <- dbAt kind <- Reads } by erik
+  when ChangeLink { sourceComponent <- api interface <- dbAt kind <- Reads purpose <- "orders" } by erik
   then error LinkRemoved
 }
 
@@ -135,7 +135,7 @@ test NoSelfLink {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddInterface { component <- api name <- "api" protocol <- "HTTPS" port <- 443 transport <- Tcp } by erik -> apiAt
-  when AddLink { source <- api interface <- apiAt kind <- Calls } by erik
+  when AddLink { sourceComponent <- api interface <- apiAt kind <- Calls } by erik
   then error SelfLink
 }
 
@@ -282,8 +282,8 @@ test LinkRecordsInterfaceAndAuthentication {
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> dbAt
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
-  when AddLink { source <- api interface <- dbAt kind <- ReadsWrites authentication <- ServiceAccount account <- account } by erik
-  then emits LinkAdded { target <- db authentication <- ServiceAccount account <- account }
+  when AddLink { sourceComponent <- api interface <- dbAt kind <- ReadsWrites authentication <- ServiceAccount account <- account } by erik
+  then emits LinkAdded { targetComponent <- db authentication <- ServiceAccount account <- account }
 }
 
 /// An account is named once, whatever the case (D-15).
@@ -380,8 +380,8 @@ test LinkTargetIsTheInterfacesComponent {
   given AddComponent { system <- shop name <- "shop-web" kind <- Webapp } by erik -> web
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> sql
-  when AddLink { source <- web interface <- sql kind <- Reads } by erik
-  then emits LinkAdded { target <- db }
+  when AddLink { sourceComponent <- web interface <- sql kind <- Reads } by erik
+  then emits LinkAdded { targetComponent <- db }
 }
 
 /// A removed interface takes no new link (D-18).
@@ -390,9 +390,9 @@ test RemovedInterface {
   given AddComponent { system <- shop name <- "shop-api" kind <- Service } by erik -> api
   given AddComponent { system <- shop name <- "shop-db" kind <- Database } by erik -> db
   given AddInterface { component <- db name <- "sql" protocol <- "PostgreSQL" port <- 5432 transport <- Tcp } by erik -> sql
-  given AddLink { source <- api interface <- sql kind <- Reads } by erik
+  given AddLink { sourceComponent <- api interface <- sql kind <- Reads } by erik
   given RemoveInterface on sql by erik
-  when AddLink { source <- api interface <- sql kind <- Writes } by erik
+  when AddLink { sourceComponent <- api interface <- sql kind <- Writes } by erik
   then error InterfaceNotActive
 }
 
@@ -1405,4 +1405,123 @@ test ClosingACampaignLapsesItsWaitingReviews {
   then emits nothing
   when LapseSystemReview { campaign <- second } on shop by erik
   then emits ReviewLapsed
+}
+
+/// A device or device group's name is unique until it is decommissioned; a decommissioned one is frozen (D-62, D-13).
+test DeviceNameIsUniqueUntilDecommissioned {
+  given RegisterDevice { name <- "Temperature loggers, hall 3" kind <- Sensor quantity <- 120 } by erik -> old
+  when RegisterDevice { name <- "temperature loggers, HALL 3" kind <- Sensor quantity <- 1 } by erik
+  then error Device.NameTaken
+  given DecommissionDevice on old by erik
+  when RenameDevice { name <- "Old loggers" } on old by erik
+  then error Device.DeviceDecommissioned
+  when RegisterDevice { name <- "Temperature loggers, hall 3" kind <- Sensor quantity <- 140 } by erik
+  then ok
+}
+
+/// A firmware version needs its firmware, a framework (D-62, D-4).
+test DeviceFirmwareVersionNeedsFirmware {
+  when RegisterDevice { name <- "PLC line 3" kind <- Plc quantity <- 6 firmwareVersion <- "2" } by erik
+  then error FirmwareVersionWithoutFirmware
+  given RegisterFramework { name <- "SIMATIC S7-1500 firmware" category <- OperatingSystem } by erik -> s7
+  when RegisterDevice { name <- "PLC line 3" kind <- Plc quantity <- 6 firmware <- s7 firmwareVersion <- "2" } by erik
+  then emits Device.Registered { quantity <- 6 }
+}
+
+/// A group is counted; one device is a single item, more a group; the same count again records nothing (D-62).
+test DeviceGroupIsCounted {
+  given RegisterDevice { name <- "Badge readers" kind <- BadgeReader quantity <- 30 } by erik -> readers
+  when CountDevices { quantity <- 32 } on readers by erik
+  then emits Counted { quantity <- 32 }
+  when CountDevices { quantity <- 32 } on readers by erik
+  then emits nothing
+}
+
+/// A device is placed at an open site, in an active segment and patch window, and belongs to a system not retired (D-62).
+test DeviceIsPlaced {
+  given OpenSite { name <- "Munich office" kind <- Office } by erik -> muc
+  given OpenSite { name <- "Old office" kind <- Office } by erik -> old
+  given CloseSite on old by erik
+  given AddSegment { name <- "OT line 3" trust <- Restricted cidrs <- [] } by erik -> ot
+  given AddSegment { name <- "Old OT" trust <- Restricted cidrs <- [] } by erik -> oldOt
+  given RetireSegment on oldOt by erik
+  given AddMaintenanceWindow { name <- "Old window" frequency <- Weekly weekday <- Tuesday start <- "22:00" hours <- 4 timeZone <- "Europe/Berlin" } by erik -> window
+  given RetireMaintenanceWindow on window by erik
+  given RegisterDevice { name <- "Printer MUC 2.14" kind <- Printer quantity <- 1 } by erik -> printer
+  when PlaceDevice { site <- muc location <- "Floor 2" } on printer by erik
+  then emits Placed { location <- "Floor 2" }
+  when PlaceDevice { site <- old } on printer by erik
+  then error Device.SiteClosed
+  when AssignDeviceSegment { segment <- oldOt } on printer by erik
+  then error Device.SegmentRetired
+  when AssignDeviceSegment { segment <- ot } on printer by erik
+  then ok
+  when AssignDeviceWindow { patchWindow <- window } on printer by erik
+  then error Device.WindowRetired
+  when ClearDevicePlace on printer by erik
+  then emits Placed { location <- "Floor 2" }
+  when ClearDevicePlace on printer by erik
+  then emits nothing
+}
+
+/// A device belongs to a system, not a retired one (D-62).
+test DeviceNotInARetiredSystem {
+  given PlanSystem { name <- "Printing" confidentiality <- Normal integrity <- Normal availability <- High environment <- Production } by erik -> printing
+  given PlanSystem { name <- "Old line" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> line
+  given RetireSystem on line by erik
+  given RegisterDevice { name <- "Printer MUC 2.14" kind <- Printer quantity <- 1 } by erik -> printer
+  when AssignDeviceSystem { system <- line } on printer by erik
+  then error Device.SystemRetired
+  when AssignDeviceSystem { system <- printing } on printer by erik
+  then emits SystemAssigned { system <- printing }
+  when ClearDeviceSystem on printer by erik
+  then ok
+}
+
+/// A device offers interfaces, each name once per device; a decommissioned device offers none, and a device is
+/// decommissioned only once its interfaces are removed (D-63).
+test DeviceOffersInterfaces {
+  given RegisterDevice { name <- "PLC line 3" kind <- Plc quantity <- 6 } by erik -> plc
+  given RegisterDevice { name <- "HMI line 3" kind <- Hmi quantity <- 4 } by erik -> hmi
+  given AddDeviceInterface { device <- plc name <- "modbus" protocol <- "Modbus/TCP" port <- 502 transport <- Tcp } by erik -> modbus
+  when AddDeviceInterface { device <- hmi name <- "modbus" protocol <- "Modbus/TCP" port <- 502 transport <- Tcp } by erik
+  then ok
+  when AddDeviceInterface { device <- plc name <- "MODBUS" protocol <- "Modbus/TCP" port <- 502 transport <- Tcp } by erik
+  then error InterfaceNameTaken
+  when DecommissionDevice on plc by erik
+  then error InterfacesOffered
+  given RemoveInterface on modbus by erik
+  when DecommissionDevice on plc by erik
+  then state Decommissioned of plc
+  when AddDeviceInterface { device <- plc name <- "opcua" protocol <- "OPC UA" port <- 4840 transport <- Tcp } by erik
+  then error InterfaceOfDecommissionedDevice
+}
+
+/// A component needs a device, and a device a component: a link starts or ends at either (D-63).
+test LinksStartOrEndAtADevice {
+  given PlanSystem { name <- "Production line 3" confidentiality <- Normal integrity <- High availability <- VeryHigh environment <- Production } by erik -> line
+  given AddComponent { system <- line name <- "scada-server" kind <- Service } by erik -> scada
+  given AddInterface { component <- scada name <- "opcua" protocol <- "OPC UA" port <- 4840 transport <- Tcp } by erik -> scadaAt
+  given RegisterDevice { name <- "PLC line 3" kind <- Plc quantity <- 6 } by erik -> plc
+  given AddDeviceInterface { device <- plc name <- "modbus" protocol <- "Modbus/TCP" port <- 502 transport <- Tcp } by erik -> plcAt
+  when AddLink { sourceComponent <- scada interface <- plcAt kind <- Reads } by erik
+  then emits LinkAdded { targetDevice <- plc }
+  when AddLink { sourceDevice <- plc interface <- scadaAt kind <- Writes } by erik
+  then emits LinkAdded { targetComponent <- scada }
+  when AddLink { sourceDevice <- plc interface <- scadaAt kind <- Writes } by erik
+  then error "LinkState.NotAllowed"
+}
+
+/// A link has exactly one source, a component or a device, and no device needs itself (D-63).
+test LinkHasOneSource {
+  given PlanSystem { name <- "Production line 3" confidentiality <- Normal integrity <- High availability <- VeryHigh environment <- Production } by erik -> line
+  given AddComponent { system <- line name <- "scada-server" kind <- Service } by erik -> scada
+  given RegisterDevice { name <- "PLC line 3" kind <- Plc quantity <- 6 } by erik -> plc
+  given AddDeviceInterface { device <- plc name <- "modbus" protocol <- "Modbus/TCP" port <- 502 transport <- Tcp } by erik -> plcAt
+  when AddLink { sourceComponent <- scada sourceDevice <- plc interface <- plcAt kind <- Reads } by erik
+  then error OneSource
+  when AddLink { interface <- plcAt kind <- Reads } by erik
+  then error OneSource
+  when AddLink { sourceDevice <- plc interface <- plcAt kind <- Calls } by erik
+  then error SelfLink
 }

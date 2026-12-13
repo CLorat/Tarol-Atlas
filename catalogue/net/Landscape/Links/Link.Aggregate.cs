@@ -2,14 +2,22 @@
 namespace Landscape;
 
 /// <summary>
-/// "Component source needs component target, at its interface": the flow a firewall rule opens (D-18). Its id is derived
-/// from source, interface and kind, so the same link is always the same stream: a duplicate can't exist, and a removed link
-/// comes back as itself. The interface says the protocol, port and transport; `target` is the interface's component.
+/// "Source needs target, at its interface": the flow a firewall rule opens (D-18). Either end is a component or a device
+/// (D-63): `source` and `target` are the ends' ids, `sourceComponent` or `sourceDevice` and `targetComponent` or
+/// `targetDevice` name them. Its id is derived from source, interface and kind, so the same link is always the same stream:
+/// a duplicate can't exist, and a removed link comes back as itself. The interface says the protocol, port and transport;
+/// the target is what offers the interface.
 /// </summary>
 public partial class Link : AggregateRoot<Link>
 {
-    public Id<Component> Source { get; private set; }
-    public Id<Component> Target { get; private set; }
+    /// <summary>The source end's id, a component's or a device's (D-63).</summary>
+    public Guid Source { get; private set; }
+    /// <summary>The target end's id: what offers the interface.</summary>
+    public Guid Target { get; private set; }
+    public Option<Id<Component>> SourceComponent { get; private set; }
+    public Option<Id<Device>> SourceDevice { get; private set; }
+    public Option<Id<Component>> TargetComponent { get; private set; }
+    public Option<Id<Device>> TargetDevice { get; private set; }
     public Id<Interface> Interface { get; private set; }
     public LinkKind Kind { get; private set; }
     public Option<Purpose> Purpose { get; private set; }
@@ -19,10 +27,10 @@ public partial class Link : AggregateRoot<Link>
     public LinkState State { get; private set; }
 
     /// <summary>The stream id of Link for its key: the same key gives the same stream on every device.</summary>
-    public static Id<Link> IdOf(Id<Component> source, Id<Interface> @interface, LinkKind kind) => Id<Link>.Derive("link", source.Value, @interface.Value, kind.ToString());
+    public static Id<Link> IdOf(Guid source, Id<Interface> @interface, LinkKind kind) => Id<Link>.Derive("link", source, @interface.Value, kind.ToString());
 
     /// <summary>Begins Link for its key (a command that loads it or starts it).</summary>
-    public static Link Begin(Id<Component> source, Id<Interface> @interface, LinkKind kind)
+    public static Link Begin(Guid source, Id<Interface> @interface, LinkKind kind)
     {
         var link = new Link(IdOf(source, @interface, kind));
         link.Raise(new Started(source, @interface, kind));
@@ -30,19 +38,23 @@ public partial class Link : AggregateRoot<Link>
     }
 
     /// <summary>
-    /// Source needs the component of an active interface: the interface names the target, so the two can't disagree. Source and
-    /// interface must exist ([Read]). Adding an active link again is refused (LinkState.NotAllowed); a removed one becomes
-    /// active again, with its history.
+    /// Source needs what offers an active interface: the interface names the target, so the two can't disagree. The source is
+    /// a component or a device (D-63), exactly one; it and the interface must exist ([Read]). Adding an active link again is
+    /// refused (LinkState.NotAllowed); a removed one becomes active again, with its history.
     /// </summary>
-    public Result AddLink(Id<Component> source, Option<Purpose> purpose, Authentication? authentication, Option<Id<Account>> account, Interface @interface)
+    public Result AddLink(Option<Id<Component>> sourceComponent, Option<Id<Device>> sourceDevice, Option<Purpose> purpose, Authentication? authentication, Option<Id<Account>> account, Interface @interface)
     {
         if (State.RequireTransitionTo(LinkState.Active).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (source == @interface.Component) return Error.Conflict(LinkErrors.SelfLink);
+        if (!(sourceComponent.IsSome && sourceDevice.IsNone || sourceComponent.IsNone && sourceDevice.IsSome)) return Invalid.Field("sourceComponent", LinkErrors.OneSource);
+        if (LandscapeRules.EndOf(sourceComponent, sourceDevice) == @interface.OfferedBy) return Error.Conflict(LinkErrors.SelfLink);
         if (@interface.State != InterfaceState.Active) return Error.Conflict(LinkErrors.InterfaceNotActive);
-        return Raise(new LinkAdded(@interface.Component, purpose, authentication.ToOption(), account));
+        return Raise(new LinkAdded(@interface.OfferedBy, sourceComponent, sourceDevice, @interface.Component, @interface.Device, purpose, authentication.ToOption(), account));
     }
 
-    /// <summary>Where it attaches stays: another interface is another link (remove this one, add that one).</summary>
+    /// <summary>
+    /// Where it attaches stays: another interface is another link (remove this one, add that one). The link is found by its
+    /// source (a component or a device), interface and kind.
+    /// </summary>
     public Result ChangeLink(Option<Purpose> purpose, Authentication? authentication, Option<Id<Account>> account)
     {
         if (State is LinkState.Removed) return Error.Conflict(LinkErrors.LinkRemoved);

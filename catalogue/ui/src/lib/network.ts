@@ -457,7 +457,7 @@ export function exposedRows(s: Snapshot): ExposedRow[] {
     const siteNames = new Map(s.sites.map((x) => [x.id, x.name]));
     const activeComponents = new Set([...components.values()].filter((c) => c.state === 'Active').map((c) => c.id));
     return s.interfaces.flatMap((i) => {
-        const c = components.get(i.component);
+        const c = components.get(i.offeredBy);
         if (i.state !== 'Active' || !i.exposure || i.exposure === 'Internal' || c?.state !== 'Active') return [];
         const h = c.hostId ? hosts.get(c.hostId) : undefined;
         const x = h?.segment ? segments.get(h.segment) : undefined;

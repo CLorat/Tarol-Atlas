@@ -747,6 +747,160 @@
       "version": 1,
       "fields": []
     },
+    "Landscape/device.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "firmware",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "firmwareVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.counted": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "quantity",
+          "type": "DeviceQuantity",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.decommissioned": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/device.patch_window_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "patchWindow",
+          "type": "MaintenanceWindow?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.placed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "location",
+          "type": "DeviceLocation?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.registered": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "DeviceItemName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceType",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "firmware",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "firmwareVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "quantity",
+          "type": "DeviceQuantity",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "DeviceItemName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.segment_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "segment",
+          "type": "Segment?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/device.system_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/framework.major_added": {
       "version": 1,
       "fields": [
@@ -1145,11 +1299,21 @@
       ]
     },
     "Landscape/interface.interface_added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
+          "name": "offeredBy",
+          "type": "Guid",
+          "pii": false
+        },
+        {
           "name": "component",
-          "type": "Component",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "device",
+          "type": "Device?",
           "pii": false
         },
         {
@@ -1219,11 +1383,31 @@
       "fields": []
     },
     "Landscape/link.link_added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "target",
-          "type": "Component",
+          "type": "Guid",
+          "pii": false
+        },
+        {
+          "name": "sourceComponent",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "sourceDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "targetComponent",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "targetDevice",
+          "type": "Device?",
           "pii": false
         },
         {
@@ -1268,11 +1452,11 @@
       "fields": []
     },
     "Landscape/link.started": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "source",
-          "type": "Component",
+          "type": "Guid",
           "pii": false
         },
         {
@@ -3293,6 +3477,135 @@
         }
       ]
     },
+    "Landscape/Devices": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "DeviceItemName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceType",
+          "pii": false
+        },
+        {
+          "name": "area",
+          "type": "DeviceArea",
+          "pii": false,
+          "derived": "if kind == Printer then Printing else if (kind == BadgeReader) or (kind == Iot) then DeviceArea.Iot else if kind == Other then DeviceArea.Other else Ot"
+        },
+        {
+          "name": "quantity",
+          "type": "DeviceQuantity",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "firmware",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "firmwareVersion",
+          "type": "MajorVersion?",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "SoftwareSystem?",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "location",
+          "type": "DeviceLocation?",
+          "pii": false
+        },
+        {
+          "name": "segment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
+          "name": "patchWindow",
+          "type": "MaintenanceWindow?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DeviceState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "firmwareName",
+          "type": "FrameworkName",
+          "pii": false,
+          "copied": "firmware.name from Frameworks"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from Systems"
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
+          "name": "segmentName",
+          "type": "SegmentName",
+          "pii": false,
+          "copied": "segment.name from Segments"
+        },
+        {
+          "name": "patchWindowName",
+          "type": "WindowName",
+          "pii": false,
+          "copied": "patchWindow.name from MaintenanceWindows"
+        },
+        {
+          "name": "interfaces",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Interfaces by device where state == Active"
+        }
+      ]
+    },
     "Landscape/Frameworks": {
       "version": 2,
       "columns": [
@@ -3564,7 +3877,7 @@
       ]
     },
     "Landscape/Interfaces": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -3572,8 +3885,18 @@
           "pii": false
         },
         {
+          "name": "offeredBy",
+          "type": "Guid",
+          "pii": false
+        },
+        {
           "name": "component",
-          "type": "Component",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "device",
+          "type": "Device?",
           "pii": false
         },
         {
@@ -3612,20 +3935,58 @@
           "type": "SystemName",
           "pii": false,
           "copied": "component.systemName from Components"
+        },
+        {
+          "name": "deviceName",
+          "type": "DeviceItemName",
+          "pii": false,
+          "copied": "device.name from Devices"
+        },
+        {
+          "name": "devicesInterfacesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "decommissionDeviceNoActiveInterfacesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         }
       ]
     },
     "Landscape/Links": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "source",
-          "type": "Component",
+          "type": "Guid",
+          "pii": false
+        },
+        {
+          "name": "sourceComponent",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "sourceDevice",
+          "type": "Device?",
           "pii": false
         },
         {
           "name": "target",
-          "type": "Component",
+          "type": "Guid",
+          "pii": false
+        },
+        {
+          "name": "targetComponent",
+          "type": "Component?",
+          "pii": false
+        },
+        {
+          "name": "targetDevice",
+          "type": "Device?",
           "pii": false
         },
         {
@@ -3662,25 +4023,37 @@
           "name": "sourceName",
           "type": "ComponentName",
           "pii": false,
-          "copied": "source.name from Components"
+          "copied": "sourceComponent.name from Components"
         },
         {
           "name": "sourceSystem",
           "type": "SystemName",
           "pii": false,
-          "copied": "source.systemName from Components"
+          "copied": "sourceComponent.systemName from Components"
+        },
+        {
+          "name": "sourceDeviceName",
+          "type": "DeviceItemName",
+          "pii": false,
+          "copied": "sourceDevice.name from Devices"
         },
         {
           "name": "targetName",
           "type": "ComponentName",
           "pii": false,
-          "copied": "target.name from Components"
+          "copied": "targetComponent.name from Components"
         },
         {
           "name": "targetSystem",
           "type": "SystemName",
           "pii": false,
-          "copied": "target.systemName from Components"
+          "copied": "targetComponent.systemName from Components"
+        },
+        {
+          "name": "targetDeviceName",
+          "type": "DeviceItemName",
+          "pii": false,
+          "copied": "targetDevice.name from Devices"
         },
         {
           "name": "interfaceName",
