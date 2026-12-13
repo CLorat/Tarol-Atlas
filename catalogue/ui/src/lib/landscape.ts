@@ -25,6 +25,7 @@ import type {
     MaintenanceWindowsRow,
     NetworkDevicesRow,
     NotesRow,
+    BackupsRow,
     PeopleRow,
     ProtectionNeed,
     RecoveryObjective,
@@ -71,6 +72,8 @@ export interface Snapshot {
     readonly maintenanceWindows: readonly MaintenanceWindowsRow[];
     /** Notes pinned to items, pinned and unpinned (D-47). */
     readonly notes: readonly NotesRow[];
+    /** Backups of systems and components (D-48). */
+    readonly backups: readonly BackupsRow[];
     /** The compliance regimes systems fall under (D-36). */
     readonly regimes: readonly RegimesRow[];
     /** How long each system keeps each category of its data (D-37); cleared ones too, by their state. */

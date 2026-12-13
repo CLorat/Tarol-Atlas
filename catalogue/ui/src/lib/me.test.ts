@@ -63,6 +63,7 @@ const snapshot: Snapshot = {
     subsystems: [],
     devices: [],
     notes: [],
+    backups: [],
 };
 
 describe('who is signed in (D-45)', () => {

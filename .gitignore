@@ -258,6 +258,8 @@ Generated_Code/
 # because we have git ;-)
 _UpgradeReport_Files/
 Backup*/
+# the catalogue's generated Backup aggregate (D-48) is code, not a Visual Studio backup
+!catalogue/net/Landscape/Backups/
 UpgradeLog*.XML
 UpgradeLog*.htm
 ServiceFabricBackup/

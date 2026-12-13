@@ -27,6 +27,10 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     /// <summary>Its recovery point objective, RPO (D-30): how much data, as time before the failure, it may lose.</summary>
     public Option<RecoveryObjective> RecoveryPoint { get; private set; }
     public Option<RecoveryReason> RecoveryReason { get; private set; }
+    /// <summary>The site it fails over to (D-48), how that site stands by, and how the system is redundant; none: not recorded.</summary>
+    public Option<Id<Site>> DrSite { get; private set; }
+    public Option<Standby> Standby { get; private set; }
+    public Option<Redundancy> Redundancy { get; private set; }
     /// <summary>
     /// Which copy it is (D-34): production, QA/test or development. Required; a system stored before it was recorded is
     /// production (the upcast of Planned).
@@ -233,5 +237,15 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
         return Raise(new DataDescribed(dataClassification.ToOption(), dataCategories, regimes));
+    }
+
+    /// <summary>
+    /// Its DR site, how the site stands by, and its redundancy (D-48); none: not recorded. The site must exist ([Read]); that it
+    /// is open isn't checked (an optional reference's state can't be read, upstream Tarol-Language 1).
+    /// </summary>
+    public Result SetSystemContinuity(Option<Id<Site>> drSite, Standby? standby, Redundancy? redundancy)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        return Raise(new ContinuitySet(drSite, standby.ToOption(), redundancy.ToOption()));
     }
 }
