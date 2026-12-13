@@ -62,6 +62,10 @@ public enum DataClassification { Public, Internal, Confidential, StrictlyConfide
 [JsonConverter(typeof(JsonStringEnumConverter<DataCategory>))]
 public enum DataCategory { PersonalData, SpecialPersonalData, MinorsData, FinancialData, PaymentCardData, Credentials, TradeSecrets }
 
+/// <summary>How two network devices are connected (D-40).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DeviceLinkKind>))]
+public enum DeviceLinkKind { Uplink, PortChannel, StackLink, HaSync, InterSiteTrunk }
+
 /// <summary>
 /// Which copy of the landscape a system is (D-34): the one the business runs on, one to test changes in, or one to build them
 /// in. A label per system, not a copy of its components and hosts (ADR-006 E-28, reduced by the owner 2026-12-12).

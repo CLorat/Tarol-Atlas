@@ -29,6 +29,7 @@ const s: Snapshot = {
     notes: [],
     regimes: [],
     networkDevices: [],
+    deviceConnections: [],
     haGroups: [],
     retentions: [],
     segments: [],

@@ -86,6 +86,9 @@ export const access = {
   changeDataRetention: {
     editor: "always"
   },
+  changeDeviceConnection: {
+    editor: "always"
+  },
   changeHaGroup: {
     editor: "always"
   },
@@ -177,6 +180,12 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  connectDevices: {
+    editor: "always"
+  },
+  connectHostToSwitch: {
+    editor: "always"
+  },
   createAccount: {
     editor: "always"
   },
@@ -202,10 +211,21 @@ export const access = {
   describeSystemData: {
     editor: "always"
   },
+  deviceConnectionDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  deviceConnections: {
+    viewer: "always",
+    editor: "always"
+  },
   disableAccount: {
     editor: "always"
   },
   disbandTeam: {
+    editor: "always"
+  },
+  disconnectHostFromSwitch: {
     editor: "always"
   },
   dissolveHaGroup: {
@@ -369,6 +389,9 @@ export const access = {
     editor: "always"
   },
   registerVendor: {
+    editor: "always"
+  },
+  removeDeviceConnection: {
     editor: "always"
   },
   removeInterface: {

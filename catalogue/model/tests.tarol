@@ -995,7 +995,7 @@ test NetworkDeviceNameIsUniqueUntilDecommissioned {
   then error NetworkDevice.NameTaken
   given DecommissionNetworkDevice on old by erik
   when RenameNetworkDevice { name <- "fw-fra-9" } on old by erik
-  then error DeviceDecommissioned
+  then error NetworkDevice.DeviceDecommissioned
   when RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik
   then ok
 }
@@ -1088,6 +1088,48 @@ test ConnectionsEndOnFirewalls {
   given AddClientNetwork { name <- "Admins" trust <- Internal pool <- [] site <- fra segment <- dmz mfa <- true reachesSegments <- [] reachesSystems <- [] } by erik -> admins
   when SetClientNetworkGatewayDevice { gatewayDevice <- fwf } on admins by erik
   then emits GatewayDeviceSet
+}
+
+/// An access switch uplinks to a core switch; a connection joins two different devices, from an active one (D-40).
+test AccessSwitchUplinksToCore {
+  given RegisterNetworkDevice { name <- "core-sw-fra-1" kind <- CoreSwitch } by erik -> core
+  given RegisterNetworkDevice { name <- "acc-sw-fra-1" kind <- AccessSwitch } by erik -> acc
+  when ConnectDevices { device <- acc peer <- core kind <- PortChannel speed <- 20000 redundant <- true } by erik
+  then emits DeviceConnection.Connected { speed <- 20000 }
+  when ConnectDevices { device <- acc peer <- acc kind <- Uplink redundant <- false } by erik
+  then error SameDevice
+  given DecommissionNetworkDevice on acc by erik
+  when ConnectDevices { device <- acc peer <- core kind <- Uplink redundant <- false } by erik
+  then error DeviceConnection.DeviceDecommissioned
+}
+
+/// A removed connection is history: it is frozen (D-40).
+test RemovedDeviceConnectionIsFrozen {
+  given RegisterNetworkDevice { name <- "core-sw-fra-1" kind <- CoreSwitch } by erik -> core
+  given RegisterNetworkDevice { name <- "acc-sw-fra-1" kind <- AccessSwitch } by erik -> acc
+  given ConnectDevices { device <- acc peer <- core kind <- Uplink redundant <- false } by erik -> cable
+  given RemoveDeviceConnection on cable by erik
+  when ChangeDeviceConnection { kind <- PortChannel redundant <- true } on cable by erik
+  then error ConnectionRemoved
+}
+
+/// A host is connected to an active switch, never to a firewall (D-40).
+test HostIsConnectedToASwitch {
+  given RegisterNetworkDevice { name <- "acc-sw-fra-1" kind <- AccessSwitch } by erik -> acc
+  given RegisterNetworkDevice { name <- "fw-fra-1" kind <- Firewall } by erik -> fw
+  given RegisterNetworkDevice { name <- "acc-sw-old" kind <- AccessSwitch } by erik -> old
+  given DecommissionNetworkDevice on old by erik
+  given RegisterHost { name <- "app-fra1-01" kind <- Virtual } by erik -> vm
+  when ConnectHostToSwitch { connectedTo <- acc } on vm by erik
+  then emits SwitchAssigned
+  when ConnectHostToSwitch { connectedTo <- fw } on vm by erik
+  then error NotASwitch
+  when ConnectHostToSwitch { connectedTo <- old } on vm by erik
+  then error Host.DeviceDecommissioned
+  when DisconnectHostFromSwitch on vm by erik
+  then emits SwitchAssigned
+  when DisconnectHostFromSwitch on vm by erik
+  then emits nothing
 }
 
 /// A team is formed with its members, who are people of their own (D-42).
