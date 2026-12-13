@@ -71,6 +71,7 @@ describe('what goes down in a window (D-32)', () => {
     const snapshot: Snapshot = {
         teams: [],
         people: [],
+        reviewCampaigns: [],
         interfaces: [],
         accounts: [],
         certificates: [],

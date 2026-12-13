@@ -43,6 +43,8 @@ export type MaintenanceWindowId = Id<'MaintenanceWindow'>;
 export type NetworkDeviceId = Id<'NetworkDevice'>;
 /** The id of a Person (a UUID string). */
 export type PersonId = Id<'Person'>;
+/** The id of a ReviewCampaign (a UUID string). */
+export type ReviewCampaignId = Id<'ReviewCampaign'>;
 /** The id of a Segment (a UUID string). */
 export type SegmentId = Id<'Segment'>;
 /** The id of a SignIn (a UUID string). */
@@ -297,6 +299,8 @@ export type Authentication = "ApiAccount" | "ServiceAccount" | "UserDelegation" 
 
 export type Bandwidth = number;
 
+export type CampaignName = string;
+
 export interface CertificateDetails {
   id: string;
   subject: CertificateSubject;
@@ -456,6 +460,10 @@ export interface ChangeRegime {
   description: Description | null;
 }
 
+export interface ChangeReviewCampaignDue {
+  due: string;
+}
+
 export interface ChangeSegment {
   team: IdOfTeam | null;
   site: IdOfSite | null;
@@ -538,6 +546,7 @@ export interface ClassifySystem {
   confidentiality: ProtectionNeed;
   integrity: ProtectionNeed;
   availability: ProtectionNeed;
+  reason: ReviewReason | null;
 }
 
 export type ClearComponentHost = object;
@@ -606,6 +615,8 @@ export interface ClientNetworksRow {
 
 export type ClockTime = string;
 
+export type CloseReviewCampaign = object;
+
 export type CloseSite = object;
 
 export type ComplianceRegimeState = "Active" | "Retired";
@@ -663,6 +674,8 @@ export interface ComponentsRow {
   hostName?: string;
 }
 
+export type ConfirmSystemReview = object;
+
 export interface ConnectDevices {
   device: IdOfNetworkDevice;
   peer: IdOfNetworkDevice;
@@ -711,6 +724,10 @@ export interface DataRetentionDetails {
 export type DataRetentionState = "New" | "Recorded" | "Cleared";
 
 export type DayOffset = number;
+
+export interface DeclineSystemReview {
+  reason: ReviewReason;
+}
 
 export type DecommissionComponent = object;
 
@@ -939,6 +956,8 @@ export type IdOfMaintenanceWindow = MaintenanceWindowId;
 export type IdOfNetworkDevice = NetworkDeviceId;
 
 export type IdOfPerson = PersonId;
+
+export type IdOfReviewCampaign = ReviewCampaignId;
 
 export type IdOfSegment = SegmentId;
 
@@ -1495,6 +1514,40 @@ export type RetireSystem = object;
 
 export type RetireWirelessNetwork = object;
 
+export interface ReviewCampaignDetails {
+  id: string;
+  name: CampaignName;
+  team: IdOfTeam;
+  due: string;
+  scopeEnvironment: EnvironmentKind | null;
+  scopeTeam: IdOfTeam | null;
+  systems: IdOfSoftwareSystem[];
+  startedOn: string;
+  state: ReviewCampaignState;
+}
+
+export type ReviewCampaignState = "Open" | "Closed";
+
+export interface ReviewCampaignsRow {
+  id: string;
+  name: string;
+  team: string;
+  startedOn: string;
+  due: string;
+  scopeEnvironment: EnvironmentKind | null;
+  scopeTeam: string | null;
+  state: ReviewCampaignState;
+  teamName?: string;
+  scopeTeamName?: string;
+  pending?: number;
+  confirmed?: number;
+  notMine?: number;
+}
+
+export type ReviewReason = string;
+
+export type ReviewStatus = "Pending" | "Confirmed" | "NotMine" | "Lapsed";
+
 export interface RotateAccountCredential {
   rotatedOn: string;
 }
@@ -1757,6 +1810,15 @@ export interface StartRetiringSystem {
   startedOn: string;
 }
 
+export interface StartReviewCampaign {
+  team: IdOfTeam;
+  name: CampaignName;
+  due: string;
+  scopeEnvironment: EnvironmentKind | null;
+  scopeTeam: IdOfTeam | null;
+  systems: IdOfSoftwareSystem[];
+}
+
 export interface SubsystemDetails {
   id: string;
   system: IdOfSoftwareSystem;
@@ -1808,6 +1870,16 @@ export interface SystemDetails {
   retireOn: string | null;
   liveSince: string | null;
   sunsetSince: string | null;
+  reviewCampaign: IdOfReviewCampaign | null;
+  underReview: boolean;
+  confirmedInReview: boolean;
+  declinedInReview: boolean;
+  reviewStatus: ReviewStatus | null;
+  lastReviewedOn: string | null;
+  lastReviewedBy: string | null;
+  declinedBy: string | null;
+  declineReason: ReviewReason | null;
+  classificationReason: ReviewReason | null;
   state: SoftwareSystemState;
 }
 
@@ -1822,6 +1894,14 @@ export interface SystemsRow {
   retireOn: string | null;
   liveSince: string | null;
   sunsetSince: string | null;
+  reviewCampaign: string | null;
+  underReview: boolean;
+  confirmedInReview: boolean;
+  declinedInReview: boolean;
+  reviewStatus: ReviewStatus | null;
+  lastReviewedOn: string | null;
+  lastReviewedBy: string | null;
+  declineReason: string | null;
   environment: EnvironmentKind;
   dataClassification: DataClassification | null;
   dataCategories: DataCategory[];
@@ -2267,6 +2347,12 @@ export type ChangeRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" |
 /** The input of ChangeRegime. */
 export type ChangeRegimeInput = { readonly complianceRegime: ComplianceRegimeId } & ChangeRegime;
 
+/** The codes ChangeReviewCampaignDue answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeReviewCampaignDueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ReviewCampaign.CampaignClosed" | "ReviewCampaign.NameTaken" | "ReviewCampaign.NotFound" | "Stream.VersionConflict";
+
+/** The input of ChangeReviewCampaignDue. */
+export type ChangeReviewCampaignDueInput = { readonly reviewCampaign: ReviewCampaignId } & ChangeReviewCampaignDue;
+
 /** The codes ChangeSegment answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NameTaken" | "Segment.NotFound" | "Segment.SegmentRetired" | "Site.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -2328,7 +2414,7 @@ export type ChangeWirelessNetworkCode = "Auth.Forbidden" | "Idempotency.Duplicat
 export type ChangeWirelessNetworkInput = { readonly wirelessNetwork: WirelessNetworkId } & ChangeWirelessNetwork;
 
 /** The codes ClassifySystem answers with, as the backend declares them (x-tarol-errors). */
-export type ClassifySystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+export type ClassifySystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.ReasonRequired" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
 /** The input of ClassifySystem. */
 export type ClassifySystemInput = { readonly softwareSystem: SoftwareSystemId } & ClassifySystem;
@@ -2407,6 +2493,12 @@ export type ClientNetworksQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes CloseReviewCampaign answers with, as the backend declares them (x-tarol-errors). */
+export type CloseReviewCampaignCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ReviewCampaign.CampaignClosed" | "ReviewCampaign.NameTaken" | "ReviewCampaign.NotFound" | "ReviewCampaignState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of CloseReviewCampaign. */
+export type CloseReviewCampaignInput = { readonly reviewCampaign: ReviewCampaignId } & CloseReviewCampaign;
+
 /** The codes CloseSite answers with, as the backend declares them (x-tarol-errors). */
 export type CloseSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Site.HostsAtSite" | "Site.NameTaken" | "Site.NotFound" | "Site.SiteClosed" | "SiteState.NotAllowed" | "Stream.VersionConflict";
 
@@ -2449,6 +2541,12 @@ export type ComponentsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes ConfirmSystemReview answers with, as the backend declares them (x-tarol-errors). */
+export type ConfirmSystemReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.NotUnderReview" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of ConfirmSystemReview. */
+export type ConfirmSystemReviewInput = { readonly softwareSystem: SoftwareSystemId } & ConfirmSystemReview;
+
 /** The codes ConnectDevices answers with, as the backend declares them (x-tarol-errors). */
 export type ConnectDevicesCode = "Auth.Forbidden" | "DeviceConnection.DeviceDecommissioned" | "DeviceConnection.SameDevice" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkDevice.NotFound" | "Stream.VersionConflict";
 
@@ -2469,6 +2567,12 @@ export type CreateAccountInput = CreateAccount;
 
 /** The codes DataRetentionDetails answers with, as the backend declares them (x-tarol-errors). */
 export type DataRetentionDetailsCode = "Auth.Forbidden" | "DataRetention.NotFound";
+
+/** The codes DeclineSystemReview answers with, as the backend declares them (x-tarol-errors). */
+export type DeclineSystemReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.NotUnderReview" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of DeclineSystemReview. */
+export type DeclineSystemReviewInput = { readonly softwareSystem: SoftwareSystemId } & DeclineSystemReview;
 
 /** The codes DecommissionComponent answers with, as the backend declares them (x-tarol-errors). */
 export type DecommissionComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "ComponentState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -3213,6 +3317,28 @@ export type RetireWirelessNetworkCode = "Auth.Forbidden" | "Idempotency.Duplicat
 /** The input of RetireWirelessNetwork. */
 export type RetireWirelessNetworkInput = { readonly wirelessNetwork: WirelessNetworkId } & RetireWirelessNetwork;
 
+/** The codes ReviewCampaignDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ReviewCampaignDetailsCode = "Auth.Forbidden" | "ReviewCampaign.NotFound";
+
+/** The codes ReviewCampaigns answers with, as the backend declares them (x-tarol-errors). */
+export type ReviewCampaignsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of ReviewCampaigns. */
+export type ReviewCampaignsQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Open" | "Closed" | undefined;
+  /** The order (default Due); the id breaks ties */
+  readonly sort?: "Name" | "Due" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes RotateAccountCredential answers with, as the backend declares them (x-tarol-errors). */
 export type RotateAccountCredentialCode = "Account.AccountDisabled" | "Account.NameTaken" | "Account.NotFound" | "Account.RotationInFuture" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -3471,6 +3597,12 @@ export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 /** The input of StartRetiringSystem. */
 export type StartRetiringSystemInput = { readonly softwareSystem: SoftwareSystemId } & StartRetiringSystem;
 
+/** The codes StartReviewCampaign answers with, as the backend declares them (x-tarol-errors). */
+export type StartReviewCampaignCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ReviewCampaign.NameTaken" | "ReviewCampaign.NoSystems" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of StartReviewCampaign. */
+export type StartReviewCampaignInput = StartReviewCampaign;
+
 /** The codes SubsystemDetails answers with, as the backend declares them (x-tarol-errors). */
 export type SubsystemDetailsCode = "Auth.Forbidden" | "Subsystem.NotFound";
 
@@ -3531,6 +3663,10 @@ export type SystemsQuery = {
   readonly supportBy?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Planned" | "Live" | "Retiring" | "Retired" | undefined;
+  /** Equal to the row's review_campaign; absent: any */
+  readonly reviewCampaign?: string | undefined;
+  /** Equal to the row's review_status; absent: any */
+  readonly reviewStatus?: "Pending" | "Confirmed" | "NotMine" | "Lapsed" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -3744,6 +3880,8 @@ export const shapes = {
     RecoveryObjective: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
     Renewal: ["Manual", "Automatic"],
     RetentionKind: ["Fixed", "UntilPurposeEnds"],
+    ReviewCampaignState: ["Open", "Closed"],
+    ReviewStatus: ["Pending", "Confirmed", "NotMine", "Lapsed"],
     SegmentState: ["Active", "Retired"],
     SignInProtocol: ["Oidc", "Saml", "Kerberos", "LdapBind", "LocalPassword"],
     SignInState: ["Active", "Removed"],
@@ -4843,6 +4981,20 @@ export const shapes = {
         },
       },
     },
+    changeReviewCampaignDue: {
+      kind: "change",
+      params: {
+        reviewCampaign: {
+          type: "id",
+          id: "ReviewCampaign",
+        },
+      },
+      fields: {
+        due: {
+          type: "date",
+        },
+      },
+    },
     changeSegment: {
       kind: "change",
       params: {
@@ -5163,6 +5315,10 @@ export const shapes = {
           type: "enum",
           enum: "ProtectionNeed",
         },
+        reason: {
+          type: "text",
+          nullable: true,
+        },
       },
     },
     clearComponentHost: {
@@ -5229,12 +5385,32 @@ export const shapes = {
       },
       fields: {},
     },
+    closeReviewCampaign: {
+      kind: "change",
+      params: {
+        reviewCampaign: {
+          type: "id",
+          id: "ReviewCampaign",
+        },
+      },
+      fields: {},
+    },
     closeSite: {
       kind: "change",
       params: {
         site: {
           type: "id",
           id: "Site",
+        },
+      },
+      fields: {},
+    },
+    confirmSystemReview: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
         },
       },
       fields: {},
@@ -5316,6 +5492,20 @@ export const shapes = {
         description: {
           type: "text",
           nullable: true,
+        },
+      },
+    },
+    declineSystemReview: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        reason: {
+          type: "text",
         },
       },
     },
@@ -6905,6 +7095,39 @@ export const shapes = {
       fields: {
         startedOn: {
           type: "date",
+        },
+      },
+    },
+    startReviewCampaign: {
+      kind: "creation",
+      params: {},
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        due: {
+          type: "date",
+        },
+        scopeEnvironment: {
+          type: "enum",
+          enum: "EnvironmentKind",
+          nullable: true,
+        },
+        scopeTeam: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SoftwareSystem",
+          },
         },
       },
     },
@@ -9297,6 +9520,120 @@ export const shapes = {
       },
       sort: ["SystemName"],
     },
+    reviewCampaignDetails: {
+      kind: "view",
+      params: {
+        reviewCampaign: {
+          type: "id",
+          id: "ReviewCampaign",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        team: {
+          type: "id",
+          id: "Team",
+        },
+        due: {
+          type: "date",
+        },
+        scopeEnvironment: {
+          type: "enum",
+          enum: "EnvironmentKind",
+          nullable: true,
+        },
+        scopeTeam: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SoftwareSystem",
+          },
+        },
+        startedOn: {
+          type: "date",
+        },
+        state: {
+          type: "enum",
+          enum: "ReviewCampaignState",
+        },
+      },
+    },
+    reviewCampaigns: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        team: {
+          type: "uuid",
+        },
+        startedOn: {
+          type: "date",
+        },
+        due: {
+          type: "date",
+        },
+        scopeEnvironment: {
+          type: "enum",
+          enum: "EnvironmentKind",
+          nullable: true,
+        },
+        scopeTeam: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ReviewCampaignState",
+        },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
+        scopeTeamName: {
+          type: "text",
+          optional: true,
+        },
+        pending: {
+          type: "integer",
+          optional: true,
+        },
+        confirmed: {
+          type: "integer",
+          optional: true,
+        },
+        notMine: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Open", "Closed"],
+          optional: true,
+        },
+      },
+      sort: ["Name", "Due"],
+    },
     segmentDetails: {
       kind: "view",
       params: {
@@ -10061,6 +10398,45 @@ export const shapes = {
           type: "date",
           nullable: true,
         },
+        reviewCampaign: {
+          type: "id",
+          id: "ReviewCampaign",
+          nullable: true,
+        },
+        underReview: {
+          type: "boolean",
+        },
+        confirmedInReview: {
+          type: "boolean",
+        },
+        declinedInReview: {
+          type: "boolean",
+        },
+        reviewStatus: {
+          type: "enum",
+          enum: "ReviewStatus",
+          nullable: true,
+        },
+        lastReviewedOn: {
+          type: "date",
+          nullable: true,
+        },
+        lastReviewedBy: {
+          type: "text",
+          nullable: true,
+        },
+        declinedBy: {
+          type: "text",
+          nullable: true,
+        },
+        declineReason: {
+          type: "text",
+          nullable: true,
+        },
+        classificationReason: {
+          type: "text",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "SoftwareSystemState",
@@ -10099,6 +10475,36 @@ export const shapes = {
         },
         sunsetSince: {
           type: "date",
+          nullable: true,
+        },
+        reviewCampaign: {
+          type: "uuid",
+          nullable: true,
+        },
+        underReview: {
+          type: "boolean",
+        },
+        confirmedInReview: {
+          type: "boolean",
+        },
+        declinedInReview: {
+          type: "boolean",
+        },
+        reviewStatus: {
+          type: "enum",
+          enum: "ReviewStatus",
+          nullable: true,
+        },
+        lastReviewedOn: {
+          type: "date",
+          nullable: true,
+        },
+        lastReviewedBy: {
+          type: "text",
+          nullable: true,
+        },
+        declineReason: {
+          type: "text",
           nullable: true,
         },
         environment: {
@@ -10260,6 +10666,15 @@ export const shapes = {
         state: {
           type: "enum",
           values: ["Planned", "Live", "Retiring", "Retired"],
+          optional: true,
+        },
+        reviewCampaign: {
+          type: "uuid",
+          optional: true,
+        },
+        reviewStatus: {
+          type: "enum",
+          values: ["Pending", "Confirmed", "NotMine", "Lapsed"],
           optional: true,
         },
       },
@@ -10954,6 +11369,8 @@ export const requests = {
   changePerson: ({ person, ...body }: ChangePersonInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/change-person`, body }),
   /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
   changeRegime: ({ complianceRegime, ...body }: ChangeRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/change-regime`, body }),
+  /** POST /api/review-campaigns/{reviewCampaign}/change-review-campaign-due */
+  changeReviewCampaignDue: ({ reviewCampaign, ...body }: ChangeReviewCampaignDueInput): ChangeRequest => ({ method: 'POST', path: `/api/review-campaigns/${enc(reviewCampaign)}/change-review-campaign-due`, body }),
   /** POST /api/segments/{segment}/change-segment */
   changeSegment: ({ segment, ...body }: ChangeSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/change-segment`, body }),
   /** POST /api/sign-ins/{signIn}/change-sign-in */
@@ -10992,12 +11409,16 @@ export const requests = {
   clientNetworkDetails: ({ clientNetwork }: { readonly clientNetwork: ClientNetworkId }): ReadRequest => ({ path: `/api/client-networks/${enc(clientNetwork)}`, subject: clientNetwork, stream: "ClientNetwork" }),
   /** GET /api/client-networks */
   clientNetworks: (query: ClientNetworksQuery = {}): ReadRequest => ({ path: `/api/client-networks`, query }),
+  /** POST /api/review-campaigns/{reviewCampaign}/close-review-campaign */
+  closeReviewCampaign: ({ reviewCampaign, ...body }: CloseReviewCampaignInput): ChangeRequest => ({ method: 'POST', path: `/api/review-campaigns/${enc(reviewCampaign)}/close-review-campaign`, body }),
   /** POST /api/sites/{site}/close-site */
   closeSite: ({ site, ...body }: CloseSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/close-site`, body }),
   /** GET /api/components/{component} */
   componentDetails: ({ component }: { readonly component: ComponentId }): ReadRequest => ({ path: `/api/components/${enc(component)}`, subject: component, stream: "Component" }),
   /** GET /api/components */
   components: (query: ComponentsQuery = {}): ReadRequest => ({ path: `/api/components`, query }),
+  /** POST /api/software-systems/{softwareSystem}/confirm-system-review */
+  confirmSystemReview: ({ softwareSystem, ...body }: ConfirmSystemReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/confirm-system-review`, body }),
   /** POST /api/device-connections */
   connectDevices: (body: ConnectDevicesInput): ChangeRequest<Created<DeviceConnectionId>> => ({ method: 'POST', path: `/api/device-connections`, body }),
   /** POST /api/hosts/{host}/connect-host-to-switch */
@@ -11006,6 +11427,8 @@ export const requests = {
   createAccount: (body: CreateAccountInput): ChangeRequest<Created<AccountId>> => ({ method: 'POST', path: `/api/accounts`, body }),
   /** GET /api/data-retentions/{dataRetention} */
   dataRetentionDetails: ({ dataRetention }: { readonly dataRetention: DataRetentionId }): ReadRequest => ({ path: `/api/data-retentions/${enc(dataRetention)}`, subject: dataRetention, stream: "DataRetention" }),
+  /** POST /api/software-systems/{softwareSystem}/decline-system-review */
+  declineSystemReview: ({ softwareSystem, ...body }: DeclineSystemReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/decline-system-review`, body }),
   /** POST /api/components/{component}/decommission-component */
   decommissionComponent: ({ component, ...body }: DecommissionComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/decommission-component`, body }),
   /** POST /api/hosts/{host}/decommission-host */
@@ -11190,6 +11613,10 @@ export const requests = {
   retireSystem: ({ softwareSystem, ...body }: RetireSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/retire-system`, body }),
   /** POST /api/wireless-networks/{wirelessNetwork}/retire-wireless-network */
   retireWirelessNetwork: ({ wirelessNetwork, ...body }: RetireWirelessNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/wireless-networks/${enc(wirelessNetwork)}/retire-wireless-network`, body }),
+  /** GET /api/review-campaigns/{reviewCampaign} */
+  reviewCampaignDetails: ({ reviewCampaign }: { readonly reviewCampaign: ReviewCampaignId }): ReadRequest => ({ path: `/api/review-campaigns/${enc(reviewCampaign)}`, subject: reviewCampaign, stream: "ReviewCampaign" }),
+  /** GET /api/review-campaigns */
+  reviewCampaigns: (query: ReviewCampaignsQuery = {}): ReadRequest => ({ path: `/api/review-campaigns`, query }),
   /** POST /api/accounts/{account}/rotate-account-credential */
   rotateAccountCredential: ({ account, ...body }: RotateAccountCredentialInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/rotate-account-credential`, body }),
   /** GET /api/segments/{segment} */
@@ -11252,6 +11679,8 @@ export const requests = {
   sites: (query: SitesQuery = {}): ReadRequest => ({ path: `/api/sites`, query }),
   /** POST /api/software-systems/{softwareSystem}/start-retiring-system */
   startRetiringSystem: ({ softwareSystem, ...body }: StartRetiringSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/start-retiring-system`, body }),
+  /** POST /api/review-campaigns */
+  startReviewCampaign: (body: StartReviewCampaignInput): ChangeRequest<Created<ReviewCampaignId>> => ({ method: 'POST', path: `/api/review-campaigns`, body }),
   /** GET /api/subsystems/{subsystem} */
   subsystemDetails: ({ subsystem }: { readonly subsystem: SubsystemId }): ReadRequest => ({ path: `/api/subsystems/${enc(subsystem)}`, subject: subsystem, stream: "Subsystem" }),
   /** GET /api/subsystems */
@@ -11494,6 +11923,9 @@ export const rules = {
   changeRegime: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  changeReviewCampaignDue: {
+    "due": [{"rule":"Required","code":"Required"}],
+  },
   changeSegment: {
     "trust": [{"rule":"Required","code":"Required"}],
     "vlan": [{"rule":"Range","code":"Range","min":1,"max":4094}],
@@ -11548,6 +11980,7 @@ export const rules = {
     "confidentiality": [{"rule":"Required","code":"Required"}],
     "integrity": [{"rule":"Required","code":"Required"}],
     "availability": [{"rule":"Required","code":"Required"}],
+    "reason": [{"rule":"Length","code":"Length","min":1,"max":500}],
   },
   clearDataRetention: {
     "system": [{"rule":"Required","code":"Required"}],
@@ -11569,6 +12002,9 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
     "kind": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  declineSystemReview: {
+    "reason": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}],
   },
   describeComponent: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -11811,6 +12247,12 @@ export const rules = {
   startRetiringSystem: {
     "startedOn": [{"rule":"Required","code":"Required"}],
   },
+  startReviewCampaign: {
+    "team": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "due": [{"rule":"Required","code":"Required"}],
+    "systems": [{"rule":"Required","code":"Required"}],
+  },
   unlinkSystemDocumentation: {
     "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
@@ -11867,6 +12309,7 @@ export const errors = {
   changeNetworkDevice: ["Auth.Forbidden", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.OsVersionWithoutOs", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   changePerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Person.NotFound", "Person.PersonLeft", "Stream.VersionConflict"],
   changeRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeReviewCampaignDue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ReviewCampaign.CampaignClosed", "ReviewCampaign.NameTaken", "ReviewCampaign.NotFound", "Stream.VersionConflict"],
   changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   changeSignIn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SignIn.NotFound", "SignIn.PasswordNotLocal", "SignIn.SignInExists", "SignIn.SignInRemoved", "Stream.VersionConflict"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
@@ -11877,7 +12320,7 @@ export const errors = {
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   changeWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict", "Team.NotFound", "WirelessNetwork.EnterpriseNeedsIdentityProvider", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired"],
-  classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.ReasonRequired", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearComponentSubsystem: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearDataRetention: ["Auth.Forbidden", "DataRetention.NotFound", "DataRetentionState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -11886,13 +12329,16 @@ export const errors = {
   clearHostSite: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clientNetworkDetails: ["Auth.Forbidden", "ClientNetwork.NotFound"],
   clientNetworks: ["Auth.Forbidden", "Projection.Building"],
+  closeReviewCampaign: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ReviewCampaign.CampaignClosed", "ReviewCampaign.NameTaken", "ReviewCampaign.NotFound", "ReviewCampaignState.NotAllowed", "Stream.VersionConflict"],
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Site.HostsAtSite", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "SiteState.NotAllowed", "Stream.VersionConflict"],
   componentDetails: ["Auth.Forbidden", "Component.NotFound"],
   components: ["Auth.Forbidden", "Projection.Building"],
+  confirmSystemReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.NotUnderReview", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   connectDevices: ["Auth.Forbidden", "DeviceConnection.DeviceDecommissioned", "DeviceConnection.SameDevice", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NotFound", "Stream.VersionConflict"],
   connectHostToSwitch: ["Auth.Forbidden", "Host.DeviceDecommissioned", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotASwitch", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.NotFound", "Stream.VersionConflict"],
   createAccount: ["Account.NameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "SoftwareSystem.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   dataRetentionDetails: ["Auth.Forbidden", "DataRetention.NotFound"],
+  declineSystemReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.NotUnderReview", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   decommissionComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "ComponentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   decommissionHost: ["Auth.Forbidden", "Host.ComponentsOnHost", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   decommissionNetworkDevice: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDeviceState.NotAllowed", "Stream.VersionConflict"],
@@ -11985,6 +12431,8 @@ export const errors = {
   retireSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Subsystem.ComponentsInSubsystem", "Subsystem.NameTakenInSystem", "Subsystem.NotFound", "Subsystem.SubsystemRetired", "SubsystemState.NotAllowed"],
   retireSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "SoftwareSystem.ComponentsActive", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   retireWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired", "WirelessNetworkState.NotAllowed"],
+  reviewCampaignDetails: ["Auth.Forbidden", "ReviewCampaign.NotFound"],
+  reviewCampaigns: ["Auth.Forbidden", "Projection.Building"],
   rotateAccountCredential: ["Account.AccountDisabled", "Account.NameTaken", "Account.NotFound", "Account.RotationInFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   segmentDetails: ["Auth.Forbidden", "Segment.NotFound"],
   segments: ["Auth.Forbidden", "Projection.Building"],
@@ -12016,6 +12464,7 @@ export const errors = {
   siteDetails: ["Auth.Forbidden", "Site.NotFound"],
   sites: ["Auth.Forbidden", "Projection.Building"],
   startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DateInFuture", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  startReviewCampaign: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ReviewCampaign.NameTaken", "ReviewCampaign.NoSystems", "Stream.VersionConflict", "Team.NotFound"],
   subsystemDetails: ["Auth.Forbidden", "Subsystem.NotFound"],
   subsystems: ["Auth.Forbidden", "Projection.Building"],
   systemDetails: ["Auth.Forbidden", "SoftwareSystem.NotFound"],
@@ -12146,6 +12595,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
       changeRegime: (input: ChangeRegimeInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRegimeCode>> =>
         client.change(requests.changeRegime(input), options) as Promise<Result<undefined, ChangeRegimeCode>>,
+      /** POST /api/review-campaigns/{reviewCampaign}/change-review-campaign-due */
+      changeReviewCampaignDue: (input: ChangeReviewCampaignDueInput, options?: ChangeOptions): Promise<Result<undefined, ChangeReviewCampaignDueCode>> =>
+        client.change(requests.changeReviewCampaignDue(input), options) as Promise<Result<undefined, ChangeReviewCampaignDueCode>>,
       /** POST /api/segments/{segment}/change-segment */
       changeSegment: (input: ChangeSegmentInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSegmentCode>> =>
         client.change(requests.changeSegment(input), options) as Promise<Result<undefined, ChangeSegmentCode>>,
@@ -12197,9 +12649,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/hosts/{host}/clear-host-site */
       clearHostSite: (input: ClearHostSiteInput, options?: ChangeOptions): Promise<Result<undefined, ClearHostSiteCode>> =>
         client.change(requests.clearHostSite(input), options) as Promise<Result<undefined, ClearHostSiteCode>>,
+      /** POST /api/review-campaigns/{reviewCampaign}/close-review-campaign */
+      closeReviewCampaign: (input: CloseReviewCampaignInput, options?: ChangeOptions): Promise<Result<undefined, CloseReviewCampaignCode>> =>
+        client.change(requests.closeReviewCampaign(input), options) as Promise<Result<undefined, CloseReviewCampaignCode>>,
       /** POST /api/sites/{site}/close-site */
       closeSite: (input: CloseSiteInput, options?: ChangeOptions): Promise<Result<undefined, CloseSiteCode>> =>
         client.change(requests.closeSite(input), options) as Promise<Result<undefined, CloseSiteCode>>,
+      /** POST /api/software-systems/{softwareSystem}/confirm-system-review */
+      confirmSystemReview: (input: ConfirmSystemReviewInput, options?: ChangeOptions): Promise<Result<undefined, ConfirmSystemReviewCode>> =>
+        client.change(requests.confirmSystemReview(input), options) as Promise<Result<undefined, ConfirmSystemReviewCode>>,
       /** POST /api/device-connections */
       connectDevices: (input: ConnectDevicesInput, options?: ChangeOptions): Promise<Result<Created<DeviceConnectionId>, ConnectDevicesCode>> =>
         client.change<Created<DeviceConnectionId>>(requests.connectDevices(input), options) as Promise<Result<Created<DeviceConnectionId>, ConnectDevicesCode>>,
@@ -12209,6 +12667,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/accounts */
       createAccount: (input: CreateAccountInput, options?: ChangeOptions): Promise<Result<Created<AccountId>, CreateAccountCode>> =>
         client.change<Created<AccountId>>(requests.createAccount(input), options) as Promise<Result<Created<AccountId>, CreateAccountCode>>,
+      /** POST /api/software-systems/{softwareSystem}/decline-system-review */
+      declineSystemReview: (input: DeclineSystemReviewInput, options?: ChangeOptions): Promise<Result<undefined, DeclineSystemReviewCode>> =>
+        client.change(requests.declineSystemReview(input), options) as Promise<Result<undefined, DeclineSystemReviewCode>>,
       /** POST /api/components/{component}/decommission-component */
       decommissionComponent: (input: DecommissionComponentInput, options?: ChangeOptions): Promise<Result<undefined, DecommissionComponentCode>> =>
         client.change(requests.decommissionComponent(input), options) as Promise<Result<undefined, DecommissionComponentCode>>,
@@ -12485,6 +12946,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/start-retiring-system */
       startRetiringSystem: (input: StartRetiringSystemInput, options?: ChangeOptions): Promise<Result<undefined, StartRetiringSystemCode>> =>
         client.change(requests.startRetiringSystem(input), options) as Promise<Result<undefined, StartRetiringSystemCode>>,
+      /** POST /api/review-campaigns */
+      startReviewCampaign: (input: StartReviewCampaignInput, options?: ChangeOptions): Promise<Result<Created<ReviewCampaignId>, StartReviewCampaignCode>> =>
+        client.change<Created<ReviewCampaignId>>(requests.startReviewCampaign(input), options) as Promise<Result<Created<ReviewCampaignId>, StartReviewCampaignCode>>,
       /** POST /api/software-systems/{softwareSystem}/unlink-system-documentation */
       unlinkSystemDocumentation: (input: UnlinkSystemDocumentationInput, options?: ChangeOptions): Promise<Result<undefined, UnlinkSystemDocumentationCode>> =>
         client.change(requests.unlinkSystemDocumentation(input), options) as Promise<Result<undefined, UnlinkSystemDocumentationCode>>,
@@ -12655,6 +13119,16 @@ export function tarol(client: TarolClient) {
       retentions: (query?: RetentionsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RetentionsRow>, RetentionsCode>> => {
         const r = requests.retentions(query);
         return client.read<Page<RetentionsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RetentionsRow>, RetentionsCode>>;
+      },
+      /** GET /api/review-campaigns/{reviewCampaign} */
+      reviewCampaignDetails: (p: { readonly reviewCampaign: ReviewCampaignId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ReviewCampaignDetails, ReviewCampaignDetailsCode>> => {
+        const r = requests.reviewCampaignDetails(p);
+        return client.read<ReviewCampaignDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ReviewCampaignDetails, ReviewCampaignDetailsCode>>;
+      },
+      /** GET /api/review-campaigns */
+      reviewCampaigns: (query?: ReviewCampaignsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ReviewCampaignsRow>, ReviewCampaignsCode>> => {
+        const r = requests.reviewCampaigns(query);
+        return client.read<Page<ReviewCampaignsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ReviewCampaignsRow>, ReviewCampaignsCode>>;
       },
       /** GET /api/segments/{segment} */
       segmentDetails: (p: { readonly segment: SegmentId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SegmentDetails, SegmentDetailsCode>> => {

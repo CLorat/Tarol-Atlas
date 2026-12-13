@@ -468,5 +468,9 @@
     { "name": "svc-reporting-portal", "team": "Data & Analytics", "kind": "Service", "system": "Reporting", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-08-01" },
     { "name": "svc-archive-web", "team": "Payments", "kind": "Service", "system": "Document Archive", "identity-provider": "AD corp", "credential": "Password" },
     { "name": "svc-legacy-sso", "team": "Platform", "kind": "Service", "system": "Legacy Intranet", "identity-provider": "AD corp", "credential": "Password", "state": "Disabled" }
+  ],
+  "review-campaigns": [
+    { "name": "Yearly review 2027", "team": "Security", "due": "2027-03-31", "scope-environment": "Production",
+      "confirmed": ["Webshop", "ERP"], "not-mine": { "HR": "People data is reviewed with the works council; the People team answers it." } }
   ]
 }

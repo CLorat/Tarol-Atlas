@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { component, inPart, link, offered, subsystem, system } from './fixture';
+import { component, emptySnapshot, inPart, link, offered, subsystem, system } from './fixture';
 import { impactOf } from './impact';
 import { componentRows, type Snapshot } from './landscape';
 import { definitions, linkRows } from './lists';
@@ -8,6 +8,7 @@ import { core, partLabel, partsLabel, partsOf, partsTouched, rollup, subsystemRo
 // The ERP is split into Finance and HR; its database is in the core. The CRM isn't split. Finance's batch writes the
 // database; HR's payroll too. The CRM's api reads the ERP's database: so the ERP's very high integrity reaches it.
 const snapshot = (): Snapshot => ({
+    ...emptySnapshot,
     systems: [
         system('erp', 'ERP', 'Live', {
             integrity: 'VeryHigh',

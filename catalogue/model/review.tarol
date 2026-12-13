@@ -1,0 +1,132 @@
+context Landscape
+
+value CampaignName: String (length 1..100) en "Name" de "Name"
+/// Why a classification changed during a review, or why a system isn't the reviewer's (D-57).
+value ReviewReason: String (length 1..500) en "Reason" de "Begründung"
+
+/// Where a system stands in its latest review (D-57).
+enum ReviewStatus:
+  Pending en "Waiting for review" de "Wartet auf Prüfung",
+  Confirmed en "Still right" de "Stimmt noch",
+  NotMine en "Not mine" de "Nicht meins",
+  Lapsed en "Not reviewed" de "Nicht geprüft"
+
+/// A review campaign (D-56, ADR-006 E-11): security asks the owners to confirm their systems by a due date ("Yearly review
+/// 2027: all live systems"). Its systems are fixed when it starts: the app picks them by its scope (live systems, optionally
+/// of one environment or one owner) and the campaign keeps the list. Starting it puts each of them under review, closing it
+/// ends the review of those not yet answered (fan-outs over the list in the event).
+aggregate ReviewCampaign {
+  name: CampaignName
+  /// The team that runs it (D-43): security, usually.
+  team: Team
+  due: Date
+  /// What it covers, as the person chose it: an environment and an owner team, both optional (all live systems).
+  scopeEnvironment: EnvironmentKind?
+  scopeTeam: Team?
+  systems: List<SoftwareSystem>
+  /// The day it started: what changed in its systems from then on is "what changed during the review".
+  startedOn: Date
+
+  searchable title name
+
+  states en "State" de "Status"
+    Open initial en "Open" de "Offen",
+    Closed en "Closed" de "Abgeschlossen"
+
+  /// A name names one campaign, whatever its case (D-13).
+  unique name ignoring case raises NameTaken
+
+  event Started en "Campaign started" de "Kampagne gestartet" {
+    name: CampaignName
+    team: Team
+    due: Date
+    scopeEnvironment: EnvironmentKind?
+    scopeTeam: Team?
+    systems: List<SoftwareSystem>
+    startedOn: Date
+    -> Open
+  }
+  event DueChanged en "Due date changed" de "Fälligkeit geändert" { due: Date }
+  event Closed en "Campaign closed" de "Kampagne abgeschlossen" { systems: List<SoftwareSystem>  -> Closed }
+
+  frozen in Closed raises CampaignClosed
+  error NameTaken conflict en "Another campaign has this name." de "Eine andere Kampagne hat diesen Namen."
+  error CampaignClosed conflict en "The campaign is closed." de "Die Kampagne ist abgeschlossen."
+  error NoSystems invalid en "A campaign reviews at least one system." de "Eine Kampagne prüft mindestens ein System."
+}
+
+/// A new campaign over the systems its scope picks (the app lists the live systems of the environment and team chosen).
+command StartReviewCampaign creates ReviewCampaign {
+  label en "Start review campaign" de "Prüfkampagne starten"
+  name: CampaignName
+  team: Team
+  due: Date
+  scopeEnvironment: EnvironmentKind?
+  scopeTeam: Team?
+  systems: List<SoftwareSystem>
+  reads Team at input.team
+  guard someSystems: count(input.systems) > 0 raises NoSystems at systems
+  emits Started from input { startedOn <- today }
+}
+
+command ChangeReviewCampaignDue on ReviewCampaign {
+  label en "Change due date" de "Fälligkeit ändern"
+  due: Date
+  skip when due == input.due
+  emits DueChanged from input
+}
+
+/// The campaign ends; the systems not yet answered are marked "not reviewed".
+command CloseReviewCampaign on ReviewCampaign {
+  label en "Close campaign" de "Kampagne abschließen"
+  transitions Open -> Closed
+  emits Closed { systems <- systems }
+}
+
+/// A campaign with its systems.
+view ReviewCampaignDetails of ReviewCampaign {
+  shows all
+  title name
+  related Systems by reviewCampaign en "Systems" de "Systeme"
+}
+
+/// Every campaign, with how many of its systems are answered (rollups of the Systems list).
+list ReviewCampaigns of ReviewCampaign version 1 {
+  columns name sort, team, team.name, startedOn, due sort default, scopeEnvironment, scopeTeam, scopeTeam.name, state,
+    count Systems by reviewCampaign where underReview as pending en "Waiting" de "Offen",
+    count Systems by reviewCampaign where confirmedInReview as confirmed en "Still right" de "Stimmt noch",
+    count Systems by reviewCampaign where declinedInReview as notMine en "Not mine" de "Nicht meins"
+  filter team, state
+}
+
+/// A system of a starting campaign is under review (D-57), once per campaign.
+command PutSystemUnderReview on SoftwareSystem internal {
+  campaign: ReviewCampaign
+  reactsTo ReviewCampaign.Started for each s in event.systems { softwareSystem <- s  campaign <- event.stream }
+  // a redelivered start, or one the seed ran before the worker, doesn't reopen an answered review
+  skip when reviewCampaign != null and reviewCampaign == input.campaign
+  emits ReviewStarted { reviewCampaign <- input.campaign  underReview <- true  confirmedInReview <- false  declinedInReview <- false  reviewStatus <- Pending }
+}
+
+/// A closing campaign ends the review of its systems still waiting.
+command LapseSystemReview on SoftwareSystem internal {
+  campaign: ReviewCampaign
+  reactsTo ReviewCampaign.Closed for each s in event.systems { softwareSystem <- s  campaign <- event.stream }
+  skip when not underReview or not (reviewCampaign != null and reviewCampaign == input.campaign)
+  emits ReviewLapsed { underReview <- false  reviewStatus <- Lapsed }
+}
+
+/// "Still right": the reviewer confirms the system as it stands now (D-57), after any fix made in place.
+command ConfirmSystemReview on SoftwareSystem {
+  label en "Still right" de "Stimmt noch"
+  guard underReview: underReview raises NotUnderReview
+  emits ReviewConfirmed { underReview <- false  confirmedInReview <- true  reviewStatus <- Confirmed  lastReviewedOn <- today  lastReviewedBy <- currentUser }
+}
+
+/// "Not mine": the reviewer hands the system back, saying why (D-57).
+command DeclineSystemReview on SoftwareSystem {
+  label en "Not mine" de "Nicht meins"
+  reason: ReviewReason
+  guard underReview: underReview raises NotUnderReview
+  emits ReviewDeclined { underReview <- false  declinedInReview <- true  reviewStatus <- NotMine  declinedBy <- currentUser  declineReason <- input.reason }
+}

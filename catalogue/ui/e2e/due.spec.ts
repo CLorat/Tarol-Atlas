@@ -18,7 +18,9 @@ test('due: one page by date, each line with what, when, whose and what to do', a
     await expect(net6).toContainText('days ago');
     await expect(rows(page).filter({ hasText: 'Patch window Tuesday night' })).toContainText('Prepare patching');
     // the menu has it right under the map
-    await expect(page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Due' })).toBeVisible();
+    await expect(
+        page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Due', exact: true }),
+    ).toBeVisible();
 });
 
 test('due: the next 30 days, in the URL; by kind and by owner team', async ({ page }) => {
