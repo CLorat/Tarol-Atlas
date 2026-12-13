@@ -613,6 +613,9 @@ no command and no rule.
   frozen host). The landscape reloads once at the end. `bulk.ts` (pure: options, outcome, summary, the run),
   `BulkEdit.svelte`, the selection in `LandscapeList.svelte`.
 Selection is opt-in so that a list's cells keep their accessible names and columns when not selecting.
+The Due inbox's and the open questions' list definitions (`todo-lists.ts`, with `due.ts` and `questions.ts`) and the bulk
+bar (`BulkEdit.svelte`, `bulk.ts`) load in chunks of their own when first needed, as the map and the reports do: the main
+chunk went from 493.9 kB to 473.0 kB (Vite's build, 2026-12-13) **[verified]**.
 Tests: `bulk.test.ts` (outcomes from a success, a refusal and a field error; the summary; the run in order; the summary
 taking every outcome as a success failed it once), `e2e/edit.spec.ts` (a value changed in its row; three components moved
 to another host and back in bulk; two systems set to Development in bulk, the retired one refused with the model's
