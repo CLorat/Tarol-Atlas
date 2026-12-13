@@ -186,6 +186,20 @@ test('the network devices and HA groups', async ({ page }) => {
     await audit(page, 'HA groups');
 });
 
+test('a review campaign, review due and the start form', async ({ page }) => {
+    await page.goto('/#/reviews');
+    await page.getByRole('link', { name: 'Yearly review 2027', exact: true }).click();
+    await expect(page.getByRole('table', { name: 'Progress per team' })).toBeVisible();
+    await audit(page, 'campaign');
+    await page.goto('/#/review-due');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'review due');
+    await page.goto('/#/reviews');
+    await page.getByRole('button', { name: 'Start review campaign' }).click();
+    await expect(page.getByRole('dialog', { name: 'Start review campaign' })).toBeVisible();
+    await audit(page, 'start a campaign');
+});
+
 test("an owner team's contact card", async ({ page }) => {
     await page.goto('/#/systems');
     await page.getByRole('button', { name: 'How to reach Payments' }).first().click();

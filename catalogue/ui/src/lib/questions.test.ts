@@ -56,6 +56,7 @@ const snapshot: Snapshot = {
     retentions: [],
     teams: [],
     people: [],
+    reviewCampaigns: [],
     networkDevices: [],
     haGroups: [],
     deviceConnections: [],

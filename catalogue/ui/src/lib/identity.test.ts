@@ -9,6 +9,7 @@ import type { Snapshot } from './landscape';
 const snapshot: Snapshot = {
     teams: [],
     people: [],
+    reviewCampaigns: [],
     systems: [
         system('shop', 'Webshop'),
         system('archive', 'Document Archive'),
