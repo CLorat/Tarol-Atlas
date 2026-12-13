@@ -12,13 +12,14 @@
         protectionReport,
         questionsReport,
         roadmapReport,
+        systemSheet,
         type Report,
     } from './reports';
     import ReportView from './ReportView.svelte';
 
     interface Props {
         kind: ReportKind;
-        /** A campaign's id, for `review`. */
+        /** A campaign's id for `review`, a system's for `system`. */
         id?: string;
         snapshot: Snapshot;
         today: string;
@@ -32,6 +33,7 @@
         review: () => campaignReport(snapshot, t, id, today),
         roadmap: () => roadmapReport(snapshot, t, today),
         questions: () => questionsReport(snapshot, t, today),
+        system: () => systemSheet(snapshot, t, id),
     };
     const report = $derived(make[kind]());
 </script>

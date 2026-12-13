@@ -74,3 +74,17 @@ test('the open questions per team are to-dos, one line each', async ({ page }) =
     await expect(all.getByRole('row', { name: /^Data & Analytics Review Reporting\b/ }).first()).toBeVisible();
     await expect(table(page, 'Open questions per owner team').getByRole('row', { name: /^Payments/ })).toBeVisible();
 });
+
+test("a system's sheet opens from its page and holds it on one page", async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('link', { name: 'Webshop', exact: true }).first().click();
+    await page.getByRole('link', { name: 'System sheet' }).click();
+    await expect(page.getByRole('heading', { name: 'System sheet: Webshop', level: 1 })).toBeVisible();
+    await expect(facts(page)).toContainText(/Owner team\s*Payments/);
+    await expect(table(page, 'Components').getByRole('row', { name: /^shop-db/ })).toContainText('Frankfurt DC');
+    await expect(
+        table(page, 'Links')
+            .getByRole('row', { name: /^Uses Webshop\/shop-api/ })
+            .first(),
+    ).toBeVisible();
+});

@@ -286,6 +286,10 @@
 {#snippet roadmapReportPage()}{@render ready(roadmapReport_)}{/snippet}
 {#snippet questionsReport_(s: Snapshot)}{@render reportPage('questions', s, '')}{/snippet}
 {#snippet questionsReportPage()}{@render ready(questionsReport_)}{/snippet}
+{#snippet systemSheetPage(params: Readonly<Record<string, string>>)}
+    {#snippet page(s: Snapshot)}{@render reportPage('system', s, params['id'] ?? '')}{/snippet}
+    {@render ready(page)}
+{/snippet}
 {#snippet reviewReportPage(params: Readonly<Record<string, string>>)}
     {#snippet page(s: Snapshot)}{@render reportPage('review', s, params['id'] ?? '')}{/snippet}
     {@render ready(page)}
@@ -611,6 +615,7 @@
         '/reports/roadmap': roadmapReportPage,
         '/reports/questions': questionsReportPage,
         '/reports/review/:id': reviewReportPage,
+        '/reports/system/:id': systemSheetPage,
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,

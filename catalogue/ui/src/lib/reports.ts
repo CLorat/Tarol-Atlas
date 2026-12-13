@@ -452,3 +452,171 @@ export function questionsReport(s: Snapshot, t: Translate, today: string): Repor
         notes: [],
     };
 }
+
+/**
+ * A system sheet: one system on one page, for its owners and its reviewers. Its facts (owner, environment, needs, data,
+ * objectives, review, planned dates), its active components with their hosts, its active links both ways, how users sign
+ * in, its accounts and its retention rules.
+ */
+export function systemSheet(s: Snapshot, t: Translate, id: string): Report | null {
+    const x = s.systems.find((y) => y.id === id);
+    if (!x) return null;
+    const label = (type: string, v: string | null | undefined): string => (v ? t(`enum.${type}.${v}`) : '');
+    const team = x.team ? (s.teams.find((y) => y.id === x.team)?.name ?? '') : '';
+    const regimes = new Map(s.regimes.map((r) => [r.id, r.name]));
+    const hosts = new Map(s.hosts.map((h) => [h.id, h]));
+    const subsystems = new Map(s.subsystems.map((y) => [y.id, y.name]));
+    const frameworks = new Map(s.frameworks.map((f) => [f.id, f.name]));
+    const own = s.components
+        .filter((c) => c.system === id && c.state === 'Active')
+        .sort((a, b) => byText(a.name, b.name));
+    const ownIds = new Set(own.map((c) => c.id));
+    const end = (component: string | null, name?: string, system?: string, device?: string): string =>
+        component ? `${system ?? ''}/${name ?? component}` : (device ?? '');
+    const links = s.links
+        .filter((l) => l.state === 'Active')
+        .flatMap((l) => {
+            const out = l.sourceComponent !== null && ownIds.has(l.sourceComponent);
+            const into = l.targetComponent !== null && ownIds.has(l.targetComponent);
+            if (!out && !into) return [];
+            return [
+                [
+                    out ? t('report.sheet.uses') : t('report.sheet.usedBy'),
+                    end(l.sourceComponent, l.sourceName, l.sourceSystem, l.sourceDeviceName),
+                    end(l.targetComponent, l.targetName, l.targetSystem, l.targetDeviceName),
+                    label('LinkKind', l.kind),
+                    label('Authentication', l.authentication),
+                    l.purpose ?? '',
+                ],
+            ];
+        })
+        .sort(
+            (a, b) =>
+                byText(a[0] ?? '', b[0] ?? '') || byText(a[1] ?? '', b[1] ?? '') || byText(a[2] ?? '', b[2] ?? ''),
+        );
+    const planned = [
+        x.goLiveOn ? `${t('roadmap.kind.goLive')} ${x.goLiveOn}` : '',
+        x.sunsetOn ? `${t('roadmap.kind.sunset')} ${x.sunsetOn}` : '',
+        x.retireOn ? `${t('roadmap.kind.retire')} ${x.retireOn}` : '',
+    ].filter(Boolean);
+    return {
+        key: 'system',
+        title: t('report.sheet.title', { name: x.name }),
+        lead: t('report.sheet.lead'),
+        facts: [
+            { label: t('col.team'), value: team || t('report.noTeam') },
+            { label: t('col.environment'), value: label('EnvironmentKind', x.environment) },
+            { label: t('report.sheet.state'), value: t(`state.SoftwareSystem.${x.state}`) },
+            { label: t('col.confidentiality'), value: label('ProtectionNeed', x.confidentiality) },
+            { label: t('report.i'), value: label('ProtectionNeed', x.integrity) },
+            { label: t('report.a'), value: label('ProtectionNeed', x.availability) },
+            {
+                label: t('col.classification'),
+                value: x.dataClassification
+                    ? label('DataClassification', x.dataClassification)
+                    : t('report.notClassified'),
+            },
+            {
+                label: t('col.regimes'),
+                value:
+                    x.regimes
+                        .map((r) => regimes.get(r) ?? r)
+                        .sort(byText)
+                        .join(', ') || '—',
+            },
+            {
+                label: t('col.rto'),
+                value: x.recoveryTime ? label('RecoveryObjective', x.recoveryTime) : t('report.continuity.none'),
+            },
+            {
+                label: t('col.rpo'),
+                value: x.recoveryPoint ? label('RecoveryObjective', x.recoveryPoint) : t('report.continuity.none'),
+            },
+            { label: t('report.sheet.reviewed'), value: x.lastReviewedOn ?? t('report.sheet.never') },
+            { label: t('report.sheet.planned'), value: planned.join(' · ') || '—' },
+        ],
+        tables: [
+            {
+                key: 'system-components',
+                title: t('col.components'),
+                headers: [
+                    t('col.name'),
+                    t('col.kind'),
+                    t('col.subsystem'),
+                    t('col.host'),
+                    t('col.site'),
+                    t('col.frameworks'),
+                ],
+                rows: own.map((c) => {
+                    const h = c.host ? hosts.get(c.host) : undefined;
+                    return [
+                        c.name,
+                        label('ComponentKind', c.kind),
+                        c.subsystem ? (subsystems.get(c.subsystem) ?? '') : '',
+                        h?.name ?? '',
+                        h?.siteName ?? '',
+                        c.frameworks
+                            .map((f) => `${frameworks.get(f.framework) ?? f.framework} ${f.major}`)
+                            .sort(byText)
+                            .join(', '),
+                    ];
+                }),
+            },
+            {
+                key: 'system-links',
+                title: t('report.sheet.links'),
+                headers: [
+                    t('report.sheet.direction'),
+                    t('col.from'),
+                    t('col.to'),
+                    t('col.kind'),
+                    t('col.authentication'),
+                    t('col.purpose'),
+                ],
+                rows: links,
+            },
+            {
+                key: 'system-sign-ins',
+                title: t('report.sheet.signIns'),
+                headers: [t('col.identityProvider'), t('col.users'), t('col.protocol'), t('col.sso'), t('col.mfa')],
+                rows: s.signIns
+                    .filter((y) => y.system === id && y.state === 'Active')
+                    .map((y) => [
+                        y.identityProviderName ?? '',
+                        label('UserGroup', y.users),
+                        label('SignInProtocol', y.protocol),
+                        yes(t, y.sso),
+                        yes(t, y.mfa),
+                    ]),
+            },
+            {
+                key: 'system-accounts',
+                title: t('col.accounts'),
+                headers: [t('col.name'), t('col.kind'), t('col.credential'), t('report.sheet.rotatedOn')],
+                rows: s.accounts
+                    .filter((a) => a.system === id && a.state === 'Active')
+                    .sort((a, b) => byText(a.name, b.name))
+                    .map((a) => [
+                        a.name,
+                        label('AccountKind', a.kind),
+                        label('Credential', a.credential),
+                        a.rotatedOn ?? '',
+                    ]),
+            },
+            {
+                key: 'system-retention',
+                title: t('report.sheet.retention'),
+                headers: [t('col.dataCategory'), t('col.kind'), t('report.sheet.months'), t('col.retentionBasis')],
+                rows: s.retentions
+                    .filter((r) => r.system === id && r.state !== 'Cleared')
+                    .map((r) => [
+                        label('DataCategory', r.category),
+                        label('RetentionKind', r.kind),
+                        r.months === null ? '' : String(r.months),
+                        r.basis ?? '',
+                    ]),
+            },
+        ],
+        notes: [],
+    };
+}

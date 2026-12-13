@@ -11,6 +11,7 @@ import {
     quarterPlus,
     questionsReport,
     roadmapReport,
+    systemSheet,
     tableCsv,
     type Report,
 } from './reports';
@@ -220,5 +221,24 @@ describe('open questions per team', () => {
     it('counts them per team', () => {
         const platform = table(r, 'questions-by-team').rows.find((x) => x[0] === 'Platform');
         expect(platform?.slice(3, 5)).toEqual(['1', '1']);
+    });
+});
+
+describe('system sheet', () => {
+    it('shows one system with its active components, their hosts and sites, and its facts', () => {
+        const r = systemSheet(s, t, 'erp');
+        expect(r?.title).toBe('System sheet: ERP');
+        expect(r && fact(r, 'Owner team')).toBe('Payments');
+        expect(r && fact(r, 'RTO')).toBe('4 h');
+        expect(r && fact(r, 'Last confirmed')).toBe('never');
+        // the decommissioned erp-old is left out
+        expect(r && table(r, 'system-components').rows.map((x) => [x[0], x[3], x[4]])).toEqual([
+            ['erp-app', 'db-1', 'Frankfurt'],
+            ['erp-dr', 'ham-1', 'Hamburg'],
+        ]);
+    });
+
+    it('is nothing for an unknown system', () => {
+        expect(systemSheet(s, t, 'nope')).toBeNull();
     });
 });
