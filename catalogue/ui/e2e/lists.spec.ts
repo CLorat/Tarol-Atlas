@@ -130,7 +130,7 @@ test('certificates: soonest expiry first, where each is installed', async ({ pag
 
 test('vendors: notice dates, data processing agreements, what they make and support', async ({ page }) => {
     await page.goto('/#/vendors');
-    await expect(rows(page)).toHaveCount(9);
+    await expect(rows(page)).toHaveCount(10);
     await expect(rows(page).filter({ hasText: 'Rhein IT Services' })).toContainText('2026-12-31 (1m)');
     // the Vendors list's rollups: systems it supports, systems and components it makes or provides
     await expect(rows(page).filter({ hasText: 'Rhein IT Services' })).toContainText('CRM, ERP, Warehouse');
@@ -138,6 +138,7 @@ test('vendors: notice dates, data processing agreements, what they make and supp
     await expect(rows(page).filter({ hasText: 'Nordwerk Software' })).toContainText('ERP');
     await choose(page, 'DPA', 'No');
     expect(await column(page, 1)).toEqual([
+        'Cisco',
         'Fortinet',
         'Kundenwerk',
         'Mainhaus Colocation',

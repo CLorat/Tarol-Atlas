@@ -87,6 +87,7 @@ describe('what goes down in a window (D-32)', () => {
         backups: [],
         regimes: [],
         networkDevices: [],
+        deviceConnections: [],
         haGroups: [],
         retentions: [],
         systems: [

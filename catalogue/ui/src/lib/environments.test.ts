@@ -42,6 +42,7 @@ const snapshot: Snapshot = {
     backups: [],
     regimes: [],
     networkDevices: [],
+    deviceConnections: [],
     haGroups: [],
     retentions: [],
     signIns: [],

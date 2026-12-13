@@ -4,6 +4,7 @@ import {
     clientNetwork,
     component,
     device,
+    deviceConnection,
     framework,
     host,
     hostId,
@@ -33,6 +34,7 @@ const snapshot: Snapshot = {
         device('fw-2', 'Firewall', { separates: ['dmz', 'app'], haGroup: 'fw' }),
         device('sw', 'CoreSwitch'),
     ],
+    deviceConnections: [],
     haGroups: [],
     interfaces: [],
     certificates: [],
@@ -138,6 +140,28 @@ describe('what is affected (D-46)', () => {
             ['Webshop', 'cut', ['Webshop/web → CRM/api']],
         ]);
         expect(of({ kind: 'networkDevice', id: 'sw' }).systems).toEqual([]);
+    });
+
+    it('a switch takes down what runs on the hosts that lose connectivity with it (D-40)', () => {
+        // wms-01 hangs on an access switch with a single uplink to sw; db-01 on sw itself
+        const wired: Snapshot = {
+            ...snapshot,
+            networkDevices: [...snapshot.networkDevices, device('acc', 'AccessSwitch')],
+            deviceConnections: [deviceConnection('acc', 'sw')],
+            hosts: snapshot.hosts.map((h) =>
+                h.id === 'wms-01' ? { ...h, connectedTo: 'acc' } : h.id === 'db-01' ? { ...h, connectedTo: 'sw' } : h,
+            ),
+        };
+        const down = (id: string) =>
+            impactOf(wired, [{ kind: 'networkDevice', id }])
+                .systems.filter((x) => x.how === 'down')
+                .map((x) => [x.name, x.through]);
+        expect(down('sw')).toEqual([
+            ['Warehouse', ['Warehouse/gw']],
+            ['CRM', ['CRM/db']],
+            ['Reporting', ['Reporting/etl']],
+        ]);
+        expect(down('acc')).toEqual([['Warehouse', ['Warehouse/gw']]]);
     });
 
     it('an identity provider: no sign-in where it is the way in, and links with its accounts fail', () => {
