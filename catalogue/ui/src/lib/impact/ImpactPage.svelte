@@ -13,6 +13,7 @@
     import type { ListDefinition, Lists } from '../lists';
     import { emptyView, landscapeGraph } from '../map/landscape-graph';
     import SystemContext from '../map/SystemContext.svelte';
+    import TeamCard from '../TeamCard.svelte';
     import { readState } from '../url-state';
 
     interface Props {
@@ -150,7 +151,14 @@
                         <td class="need-{x.confidentiality}">{need(x.confidentiality)}</td>
                         <td class="need-{x.integrity}">{need(x.integrity)}</td>
                         <td class="need-{x.availability}">{need(x.availability)}</td>
-                        <td>{x.owner}</td>
+                        <td>
+                            {#if x.ownerId}<TeamCard
+                                    team={x.ownerId}
+                                    {snapshot}
+                                    {t}
+                                    fallback={x.owner}
+                                />{:else}{x.owner}{/if}
+                        </td>
                         <td class="through">{x.through.join(', ')}</td>
                     </tr>
                 {/each}
