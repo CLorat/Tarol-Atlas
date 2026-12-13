@@ -223,6 +223,8 @@ export interface AffectedSystem {
     readonly id: string;
     readonly name: string;
     readonly owner: string;
+    /** The owner team's id, for its contact card (D-44). */
+    readonly ownerId: string | null;
     readonly confidentiality: ProtectionNeed;
     readonly integrity: ProtectionNeed;
     readonly availability: ProtectionNeed;
@@ -313,6 +315,7 @@ export function impactOf(s: Snapshot, starts: readonly Start[]): Impact {
             id,
             name: x?.name ?? id,
             owner: x?.teamName ?? '',
+            ownerId: x?.team ?? null,
             confidentiality: x?.confidentiality ?? 'Normal',
             integrity: x?.integrity ?? 'Normal',
             availability: x?.availability ?? 'Normal',
