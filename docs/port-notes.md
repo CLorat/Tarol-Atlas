@@ -177,6 +177,12 @@ an element holds.
 | `runs-on` chains (a VM on a host, a host on a switch?) and the impact walk over connections (`Impact.cs`) | a device connection between network devices and a host's switch; "what loses connectivity if a device fails" walks devices to hosts, components and systems (catalogue D-40) | the catalogue keeps network wiring apart from application links; the walk is a column per device, not a finding |
 | no wireless networks | a wireless network (SSID): purpose, security (enterprise through an identity provider, a shared password, or open with a captive portal), the segment its clients drop into, the sites it is broadcast at, its controller, and what it may reach like a client network (catalogue D-41) | the owner's "add wireless like your proposal"; no access points, no RF planning; a shared password or an open network is a column, never a finding |
 
+## "What is affected?" (catalogue D-46, ADR-006 E-1, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| impact on the map: isolate an element with what depends on it | a page of its own from any item (host, site, line, segment, client network, identity provider, framework major, patch window, system, component, a list's rows): every affected system with how, RTO, C/I/A and owner, the most critical first, a sentence, the chain on a small map, copy and share | the owner's "answer in a minute": the question comes from an item, and the answer goes into a ticket or a chat |
+
 ## The catalogue's teams (ADR-006 P-4, 2026-12-13)
 
 | Prototype | Catalogue | Why |

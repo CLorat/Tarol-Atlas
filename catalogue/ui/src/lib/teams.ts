@@ -139,3 +139,46 @@ export function personRows(s: Snapshot): PersonRow[] {
         state: p.state,
     }));
 }
+
+/** A member on a team's contact card. */
+export interface CardMember {
+    readonly id: string;
+    readonly name: string;
+    readonly mail: string;
+    readonly phone: string;
+}
+
+/** A team's contact card (D-44): how to reach it, how it is on call, and its active members. */
+export interface TeamCard {
+    readonly id: string;
+    readonly name: string;
+    readonly mail: string;
+    readonly chat: string;
+    readonly phone: string;
+    readonly onCall: string;
+    readonly onCallSchedule: string;
+    readonly members: readonly CardMember[];
+}
+
+/** The contact card of a team, or `undefined` when the snapshot doesn't know it. */
+export function teamCard(s: Snapshot, id: string): TeamCard | undefined {
+    const x = s.teams.find((t) => t.id === id);
+    if (!x) return undefined;
+    const people = new Map(s.people.map((p) => [p.id, p]));
+    const members = x.members
+        .flatMap((m) => {
+            const p = people.get(m);
+            return p?.state === 'Active' ? [{ id: p.id, name: p.name, mail: p.mail ?? '', phone: p.phone ?? '' }] : [];
+        })
+        .sort((a, b) => byText(a.name, b.name));
+    return {
+        id: x.id,
+        name: x.name,
+        mail: x.mail ?? '',
+        chat: x.chat ?? '',
+        phone: x.phone ?? '',
+        onCall: x.onCall ?? '',
+        onCallSchedule: x.onCallSchedule ?? '',
+        members,
+    };
+}

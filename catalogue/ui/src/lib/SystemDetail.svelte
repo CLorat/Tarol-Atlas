@@ -18,7 +18,9 @@
     import { componentRows, needRank, type HeldData, type Need, type Objective, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
     import { noSignIn, systemSignIns } from './identity';
+    import TeamCard from './TeamCard.svelte';
     import { fieldEnums } from './tarol/messages';
+    import ImpactLink from './impact/ImpactLink.svelte';
     import { isolationQuery } from './url-state';
     import type { Direction } from './map/landscape-graph';
 
@@ -135,12 +137,11 @@
             <span class="sep environment">{t('col.environment')}: {t(`enum.EnvironmentKind.${d.environment}`)}</span>
             {#if d.team}<span class="sep">
                     {t('detail.owner')}:
-                    <a href="#/teams/{d.team}">
-                        {snapshot.teams.find((x) => x.id === d.team)?.name ?? row?.teamName ?? ''}
-                    </a>
+                    <TeamCard team={d.team} {snapshot} {t} fallback={row?.teamName ?? ''} />
                 </span>{/if}
         {/snippet}
         {#snippet actions()}
+            <ImpactLink starts={[{ kind: 'system', id }]} />
             <!-- the model's changes of a system (SystemsScreen), each with its form -->
             <ScreenActions read="systemDetails" {id} view={details} />
         {/snippet}

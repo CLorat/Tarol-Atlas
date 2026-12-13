@@ -57,6 +57,7 @@ export interface Outage {
     readonly devices: readonly string[];
     /** Active hosts connected to the failed or a cut-off device, by name. */
     readonly hosts: readonly string[];
+    readonly hostIds: readonly string[];
     /** Their active components, as `System/component`. */
     readonly components: readonly string[];
     readonly systems: readonly string[];
@@ -134,6 +135,7 @@ export function whenDown(s: Snapshot, failed: string): Outage {
     return {
         devices: sorted(cut.map((d) => d.name)),
         hosts: sorted(hosts.map((h) => h.name)),
+        hostIds: sorted(hosts.map((h) => h.id)),
         components: sorted(components.map((c) => `${systemNames.get(c.system) ?? c.system}/${c.name}`)),
         systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
         systemIds,
@@ -190,7 +192,7 @@ export function deviceRows(s: Snapshot, today: string): DeviceRow[] {
             outage:
                 d.state === 'Active'
                     ? whenDown(s, d.id)
-                    : { devices: [], hosts: [], components: [], systems: [], systemIds: [] },
+                    : { devices: [], hosts: [], hostIds: [], components: [], systems: [], systemIds: [] },
             owner: d.teamName ?? '',
             ownerId: d.team,
             state: d.state,

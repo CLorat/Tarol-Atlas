@@ -70,6 +70,7 @@ import {
     type SiteRow,
 } from './network';
 import type { TableColumn, TableFilter, Tone } from './table';
+import type { Start } from './impact';
 import {
     impactRows,
     systemWindows,
@@ -96,6 +97,8 @@ export interface ListDefinition<T> {
     readonly read?: string;
     /** The systems a row stands on, for "Show on map"; absent: the list has no place on the system map. */
     readonly systemsOf?: (row: T) => readonly string[];
+    /** The items a row stands for, for "What is affected?" over the rows shown (D-46); absent: the list offers none. */
+    readonly startsOf?: (row: T) => readonly Start[];
 }
 
 type Dimension = 'confidentiality' | 'integrity' | 'availability';
@@ -355,6 +358,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         text: (r) => r.owner,
         sortBy: (r) => r.owner || '\uffff',
         href: (r) => (r.ownerId ? `#/teams/${r.ownerId}` : undefined),
+        team: (r) => r.ownerId,
     });
     const ownerFilter = <R extends Owned>(): TableFilter<R> => ({
         key: 'team',
@@ -440,6 +444,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         },
         sort: 'name',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'system', id: r.id }],
         columns: [
             {
                 key: 'name',
@@ -592,6 +597,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: componentRows,
         sort: 'system',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'component', id: r.id }],
         columns: [
             {
                 key: 'system',
@@ -703,6 +709,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: (s) => majorRows(s, today),
         sort: 'support',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'major', id: r.id }],
         columns: [
             {
                 key: 'framework',
@@ -760,6 +767,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         },
         sort: 'confidentiality',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'component', id: r.id }],
         columns: [
             { key: 'system', header: t('col.system'), text: (r) => r.system, sortBy: (r) => `${r.system}/${r.name}` },
             {
@@ -1147,6 +1155,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: (s) => hostRows(s, today),
         sort: 'name',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'host', id: r.id }],
         columns: [
             {
                 key: 'name',
@@ -1285,6 +1294,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: siteRows,
         sort: 'name',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'site', id: r.id }],
         columns: [
             {
                 key: 'name',
@@ -1341,6 +1351,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: siteConnectionRows,
         sort: 'name',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'siteConnection', id: r.id }],
         columns: [
             {
                 key: 'name',
@@ -1437,6 +1448,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: segmentRows,
         sort: 'name',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'segment', id: r.id }],
         columns: [
             {
                 key: 'name',
@@ -1517,6 +1529,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: clientNetworkRows,
         sort: 'name',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'clientNetwork', id: r.id }],
         columns: [
             {
                 key: 'name',
@@ -1875,6 +1888,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: (s) => windowRows(s, now),
         sort: 'next',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'patchWindow', id: r.id }],
         columns: [
             {
                 key: 'name',
@@ -1968,9 +1982,11 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 tone: (r) => (r.how === 'down' ? 'warn' : undefined),
             },
             { key: 'through', header: t('col.through'), text: (r) => list(r.through), wrap: true },
+            ownerColumn(),
             objectiveColumn<ImpactRow>('rto', t('col.rto'), (r) => r.rto),
         ],
         filters: [
+            ownerFilter(),
             { key: 'window', label: t('col.patchWindow'), values: (r) => [r.window] },
             { key: 'how', label: t('col.how'), values: (r) => [r.how], textOf: (v) => t(`window.how.${v}`) },
             { key: 'system', label: t('col.system'), values: (r) => [r.system] },
@@ -2036,6 +2052,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: identityProviderRows,
         sort: 'name',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'identityProvider', id: r.id }],
         columns: [
             {
                 key: 'name',
@@ -2315,6 +2332,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         rows: (s) => deviceRows(s, today),
         sort: 'name',
         rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'networkDevice', id: r.id }],
         columns: [
             {
                 key: 'name',

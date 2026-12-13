@@ -216,6 +216,9 @@ export interface ImpactRow {
     readonly through: readonly string[];
     readonly rto: RecoveryObjective | null;
     readonly next: Occurrence | null;
+    /** The system's owner team (D-43): whom to tell, with its contact card (D-44). */
+    readonly owner: string;
+    readonly ownerId: string | null;
 }
 
 /** The impact rows of every active window. */
@@ -234,6 +237,8 @@ export function impactRows(s: Snapshot, now: Date): ImpactRow[] {
                 through,
                 rto: systems.get(systemId)?.recoveryTime ?? null,
                 next: w.next,
+                owner: systems.get(systemId)?.teamName ?? '',
+                ownerId: systems.get(systemId)?.team ?? null,
             });
             const name = (id: string): string => systems.get(id)?.name ?? id;
             return [

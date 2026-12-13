@@ -277,7 +277,15 @@ small and documented until they are released; 26–29 wait for a release (M3) an
 32. **A custom input gets a field error as its code.** In an `inputs` snippet, `form.error(path)` is the code
     (`SiteConnection.SameSite`), where the generated fields show its text [verified]. `SitePicker.svelte` translates it with
     `getMessages()`. Suggestion: `form.error` gives the text, or the snippet gets the translated error.
-33. **A tab over `rows` with no filter of its key does nothing, silently.** ListScreen keeps a tab's rows through the filter
+33. **A generated detail has no place at its top for an app's link.** "What is affected?" (catalogue D-46) belongs next to an
+    item's heading and actions; ScreenApp's overrides offer `asides` (beside the fields), `values` and whole `pages`. The
+    catalogue puts the link in an aside of every detail it starts from. Suggestion: an override per view for the header
+    (`headers` or `actions`: a snippet next to the screen's actions, given the view).
+34. **No popover in tarol-design.** The catalogue's contact cards (catalogue D-44) open from a small button next to an owner
+    team, in list cells, on detail pages and in the map's selection: a native `popover` with the team's contact, on-call
+    and members, placed below the button by hand on `toggle` (`TeamCard.svelte`). Suggestion: a `Popover` (trigger, anchored
+    placement, light dismiss, focus return) in tarol-design, and a cell or value slot for it in ListScreen and ScreenDetail.
+35. **A tab over `rows` with no filter of its key does nothing, silently.** ListScreen keeps a tab's rows through the filter
     of the same key [verified, 0.1.0-preview.25, `list-rows.js` `tabRows`]; the Wireless list's tab "WPA2 shared password"
     (`security = Wpa2Personal`) showed every SSID until the list got a `security` filter (catalogue D-41). Suggestion: a
     dev-mode warning for a tab key no filter has, or a tab compares the row's field of that name when no filter does.
