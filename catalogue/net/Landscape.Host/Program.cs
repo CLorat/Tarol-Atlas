@@ -17,7 +17,7 @@ var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new 
     .UseInMemoryReadModels()
     .AddProjections(p => p.AddModules())
     // the history of every item: each event of the four aggregates, field by field (in memory like the store)
-    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>())
+    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>().Add<Subsystem>())
     .UseInMemoryAudit()
     // one search box over the landscape: the model's searchable aggregates (LandscapeSearch), in memory like the store
     .AddSearch(s => s.AddLandscape())

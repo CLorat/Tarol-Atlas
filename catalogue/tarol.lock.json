@@ -564,6 +564,16 @@
         }
       ]
     },
+    "Landscape/component.subsystem_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "subsystem",
+          "type": "Subsystem?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/component.vendor_set": {
       "version": 1,
       "fields": [
@@ -2167,6 +2177,60 @@
       "version": 1,
       "fields": []
     },
+    "Landscape/subsystem.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "SubsystemName",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/subsystem.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/subsystem.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SubsystemName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/subsystem.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/team.changed": {
       "version": 1,
       "fields": [
@@ -2812,7 +2876,7 @@
       ]
     },
     "Landscape/Components": {
-      "version": 8,
+      "version": 9,
       "columns": [
         {
           "name": "name",
@@ -2822,6 +2886,11 @@
         {
           "name": "system",
           "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "subsystem",
+          "type": "Subsystem?",
           "pii": false
         },
         {
@@ -2890,6 +2959,12 @@
           "copied": "system.state from Systems"
         },
         {
+          "name": "subsystemName",
+          "type": "SubsystemName",
+          "pii": false,
+          "copied": "subsystem.name from Subsystems"
+        },
+        {
           "name": "hostName",
           "type": "HostName",
           "pii": false,
@@ -2897,6 +2972,12 @@
         },
         {
           "name": "hostsComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "subsystemsComponentsWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -2915,6 +2996,12 @@
         },
         {
           "name": "decommissionHostNoActiveComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "retireSubsystemNoActiveComponentsWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -4007,8 +4094,62 @@
         }
       ]
     },
+    "Landscape/Subsystems": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SubsystemName",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SubsystemState",
+          "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from Systems"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "components",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Components by subsystem where state == Active"
+        },
+        {
+          "name": "systemsSubsystemsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        }
+      ]
+    },
     "Landscape/Systems": {
-      "version": 7,
+      "version": 8,
       "columns": [
         {
           "name": "name",
@@ -4100,6 +4241,12 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Components by system where state == Active"
+        },
+        {
+          "name": "subsystems",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Subsystems by system where state == Active"
         },
         {
           "name": "regimesSystemsWhere",

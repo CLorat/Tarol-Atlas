@@ -357,3 +357,12 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     before (`AccountCreatedV1ToV2`) [verified]: a stored version 1 no longer reads. The catalogue's Account, ClientNetwork and
     the system's Planned lost theirs when the owner became a team (catalogue D-43); its store is in memory. Suggestion: keep
     every `upcast from n` and generate the chain (v1 → v2 → v3), and let the lock refuse dropping one.
+15. **A creation can't start a child aggregate in its commit.** A system should arrive with its default subsystem ("(core)",
+    ADR-006 E-34), so that every component can name one from the start. `PlanSystem` creates one aggregate; a reaction to
+    `SoftwareSystem.Planned` runs after the commit through an outbox worker, so a component added right after planning would
+    find none, and a seed run before the host's workers start would have to drive the outbox itself. The catalogue made the
+    subsystem optional instead, the core being "no subsystem" (D-67). Suggestion: `emits Subsystem.Added { system <- this … }`
+    on a creating command, a second stream written in the same commit, or a reaction that runs in the commit (`reactsTo …
+    inline`). Also, a test that names the target as an input (`given AssignComponentSubsystem { component <- batch … }` instead
+    of `on batch`) passes `tarol check` and stops `tarol generate` with a stack trace (`… has no input component`) [verified,
+    0.1.0-preview.25]; a diagnostic at the test line would say so (as 12).

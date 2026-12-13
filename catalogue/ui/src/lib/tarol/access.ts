@@ -39,6 +39,9 @@ export const access = {
   addSiteConnection: {
     editor: "always"
   },
+  addSubsystem: {
+    editor: "always"
+  },
   addWirelessNetwork: {
     editor: "always"
   },
@@ -46,6 +49,9 @@ export const access = {
     editor: "always"
   },
   assignComponentHost: {
+    editor: "always"
+  },
+  assignComponentSubsystem: {
     editor: "always"
   },
   assignDeviceManagementSegment: {
@@ -131,6 +137,9 @@ export const access = {
   changeSiteConnection: {
     editor: "always"
   },
+  changeSubsystem: {
+    editor: "always"
+  },
   changeSystemEnvironment: {
     editor: "always"
   },
@@ -150,6 +159,9 @@ export const access = {
     editor: "always"
   },
   clearComponentHost: {
+    editor: "always"
+  },
+  clearComponentSubsystem: {
     editor: "always"
   },
   clearDataRetention: {
@@ -437,6 +449,9 @@ export const access = {
   renameSiteConnection: {
     editor: "always"
   },
+  renameSubsystem: {
+    editor: "always"
+  },
   renameSystem: {
     editor: "always"
   },
@@ -472,6 +487,9 @@ export const access = {
     editor: "always"
   },
   retireSegment: {
+    editor: "always"
+  },
+  retireSubsystem: {
     editor: "always"
   },
   retireSystem: {
@@ -579,6 +597,14 @@ export const access = {
     editor: "always"
   },
   startRetiringSystem: {
+    editor: "always"
+  },
+  subsystemDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  subsystems: {
+    viewer: "always",
     editor: "always"
   },
   systemDetails: {
