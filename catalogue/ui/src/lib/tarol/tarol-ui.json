@@ -293,6 +293,89 @@
       }
     },
     {
+      "name": "ProcessesScreen",
+      "context": "Landscape",
+      "route": "/processes",
+      "title": "screen.ProcessesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Processes",
+          "request": "processes",
+          "aggregate": "BusinessProcess",
+          "route": "/processes",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.ProcessesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "ProcessDetails",
+          "request": "processDetails",
+          "aggregate": "BusinessProcess",
+          "route": "/processes/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "DefineProcess",
+          "request": "defineProcess",
+          "label": "command.DefineProcess",
+          "aggregate": "BusinessProcess",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameProcess",
+          "request": "renameProcess",
+          "label": "command.RenameProcess",
+          "aggregate": "BusinessProcess",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeProcess",
+          "request": "changeProcess",
+          "label": "command.ChangeProcess",
+          "aggregate": "BusinessProcess",
+          "kind": "change"
+        },
+        {
+          "operation": "ClassifyProcess",
+          "request": "classifyProcess",
+          "label": "command.ClassifyProcess",
+          "aggregate": "BusinessProcess",
+          "kind": "change"
+        },
+        {
+          "operation": "SetProcessSystems",
+          "request": "setProcessSystems",
+          "label": "command.SetProcessSystems",
+          "aggregate": "BusinessProcess",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireProcess",
+          "request": "retireProcess",
+          "label": "command.RetireProcess",
+          "aggregate": "BusinessProcess",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Landscape"
+      }
+    },
+    {
       "name": "ComponentsScreen",
       "context": "Landscape",
       "route": "/components",
@@ -3036,6 +3119,39 @@
         }
       ]
     },
+    "processDetails": {
+      "kind": "view",
+      "aggregate": "BusinessProcess",
+      "title": "name",
+      "references": {
+        "team": "Team"
+      }
+    },
+    "processes": {
+      "kind": "list",
+      "aggregate": "BusinessProcess",
+      "columns": [
+        "name",
+        "team",
+        "teamName",
+        "hours",
+        "confidentiality",
+        "integrity",
+        "availability",
+        "recoveryTime",
+        "recoveryPoint",
+        "uses",
+        "systems",
+        "state"
+      ],
+      "references": {
+        "systems": "SoftwareSystem",
+        "team": "Team"
+      },
+      "copies": {
+        "teamName": "team"
+      }
+    },
     "regimeDetails": {
       "kind": "view",
       "aggregate": "ComplianceRegime",
@@ -3392,6 +3508,11 @@
           "request": "subsystems",
           "column": "system",
           "label": "related.SystemDetails.Subsystems"
+        },
+        {
+          "request": "processes",
+          "column": "systems",
+          "label": "related.SystemDetails.Processes"
         }
       ]
     },
@@ -3464,6 +3585,11 @@
           "request": "subsystems",
           "column": "team",
           "label": "related.TeamDetails.Subsystems"
+        },
+        {
+          "request": "processes",
+          "column": "team",
+          "label": "related.TeamDetails.Processes"
         },
         {
           "request": "hosts",
@@ -3677,6 +3803,10 @@
       "list": "accounts",
       "label": "name"
     },
+    "BusinessProcess": {
+      "list": "processes",
+      "label": "name"
+    },
     "Certificate": {
       "list": "certificates",
       "label": "subject"
@@ -3850,6 +3980,9 @@
     "changeNote": {
       "text": "multiline"
     },
+    "changeProcess": {
+      "description": "multiline"
+    },
     "changeRegime": {
       "description": "multiline"
     },
@@ -3879,6 +4012,9 @@
       "description": "multiline"
     },
     "createAccount": {
+      "description": "multiline"
+    },
+    "defineProcess": {
       "description": "multiline"
     },
     "describeComponent": {
@@ -3937,6 +4073,9 @@
     },
     "createAccount": {
       "Account.NameTaken": "name"
+    },
+    "defineProcess": {
+      "BusinessProcess.NameTaken": "name"
     },
     "formHaGroup": {
       "HaGroup.NameTaken": "name"
@@ -3997,6 +4136,9 @@
     },
     "renameNetworkDevice": {
       "NetworkDevice.NameTaken": "name"
+    },
+    "renameProcess": {
+      "BusinessProcess.NameTaken": "name"
     },
     "renameRegime": {
       "ComplianceRegime.NameTaken": "name"
@@ -4169,6 +4311,9 @@
     "changePerson": {
       "editor": "always"
     },
+    "changeProcess": {
+      "editor": "always"
+    },
     "changeRegime": {
       "editor": "always"
     },
@@ -4203,6 +4348,9 @@
       "editor": "always"
     },
     "changeWirelessNetwork": {
+      "editor": "always"
+    },
+    "classifyProcess": {
       "editor": "always"
     },
     "classifySystem": {
@@ -4295,6 +4443,9 @@
       "editor": "always"
     },
     "decommissionNetworkDevice": {
+      "editor": "always"
+    },
+    "defineProcess": {
       "editor": "always"
     },
     "describeComponent": {
@@ -4477,6 +4628,14 @@
     "planSystemDates": {
       "editor": "always"
     },
+    "processDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "processes": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "putSystemLive": {
       "editor": "always"
     },
@@ -4557,6 +4716,9 @@
     "renameNetworkDevice": {
       "editor": "always"
     },
+    "renameProcess": {
+      "editor": "always"
+    },
     "renameRegime": {
       "editor": "always"
     },
@@ -4601,6 +4763,9 @@
       "editor": "always"
     },
     "retireMaintenanceWindow": {
+      "editor": "always"
+    },
+    "retireProcess": {
       "editor": "always"
     },
     "retireRegime": {
@@ -4671,6 +4836,9 @@
       "editor": "always"
     },
     "setInterfaceExposure": {
+      "editor": "always"
+    },
+    "setProcessSystems": {
       "editor": "always"
     },
     "setSiteConnectionDevices": {
@@ -4788,6 +4956,7 @@
   },
   "search": {
     "account": "Account",
+    "business_process": "BusinessProcess",
     "certificate": "Certificate",
     "client_network": "ClientNetwork",
     "compliance_regime": "ComplianceRegime",

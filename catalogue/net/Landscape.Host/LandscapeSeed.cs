@@ -12,7 +12,7 @@ namespace Landscape.Hosting;
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: people and teams, vendors with their
 /// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives, typed links, sign-ins and subsystems, components with their subsystems, interfaces, typed links, hosts and frameworks, certificates and where they
-/// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, devices with their subsystems and interfaces (D-62, D-63, D-68), then the links, each at an interface of its target (a component's or a device's). Every step is an event
+/// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, devices with their subsystems and interfaces (D-62, D-63, D-68), business processes on their systems (D-78), then the links, each at an interface of its target (a component's or a device's). Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
 public static class LandscapeSeed
@@ -567,6 +567,32 @@ public static class LandscapeSeed
             }
             if (x.TryGetProperty("needs", out var list))
                 foreach (var n in list.EnumerateArray()) deviceNeeds.Add((device, n, name));
+        }
+
+        // business processes (D-78) on the systems and subsystems they run on
+        foreach (var x in root.GetProperty("processes").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var process = (Id<BusinessProcess>)await Create(new DefineProcess(Text(x, "team", t => TeamOf(t, name)), V(ProcessName.Create(name)),
+                Text(x, "description", v => V(Description.Create(v))), Text(x, "hours", v => V(OperatingHours.Create(v))),
+                Need(x, "c"), Need(x, "i"), Need(x, "a")), name);
+            if (x.TryGetProperty("recovery", out var recovery))
+                await Change(new ClassifyProcess(process, Need(x, "c"), Need(x, "i"), Need(x, "a"), Objective(recovery, "rto"), Objective(recovery, "rpo")), name);
+            var uses = new List<ProcessUse>();
+            foreach (var u in x.GetProperty("uses").EnumerateArray())
+            {
+                var on = u.GetProperty("system").GetString()!;
+                if (!systems.TryGetValue(on, out var system)) throw new InvalidOperationException($"{name}: unknown system {on}");
+                Option<Id<Subsystem>> part = Option.None;
+                if (u.TryGetProperty("subsystem", out var sub))
+                {
+                    if (!partsOf.TryGetValue(on, out var parts) || !parts.TryGetValue(sub.GetString()!, out var found))
+                        throw new InvalidOperationException($"{name}: unknown subsystem {on}/{sub.GetString()}");
+                    part = found;
+                }
+                uses.Add(new ProcessUse(system, part, Enumerated<Reliance>(u, "reliance") ?? Reliance.Needed));
+            }
+            await Change(new SetProcessSystems(process, uses), name);
         }
 
         foreach (var (source, n, where) in needs) await AddNeed(source, Option.None, n, where);

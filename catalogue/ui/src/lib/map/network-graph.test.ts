@@ -72,6 +72,7 @@ const snapshot: Snapshot = {
     wirelessNetworks: [],
     haGroups: [],
     subsystems: [],
+    processes: [],
     retentions: [],
     segments: [
         segment('data', 'Restricted', { vlan: 130 }),

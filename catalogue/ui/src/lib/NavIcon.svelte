@@ -25,6 +25,8 @@
         ComponentsScreen: 'M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9',
         // a system's box with its parts inside
         SubsystemsScreen: 'M3 3h18v18H3ZM6 6h5v5H6ZM13 6h5v5h-5ZM6 13h12v5H6Z',
+        // steps in a row: a process
+        ProcessesScreen: 'M3 9h5v6H3ZM10 9h5v6h-5ZM17 9h4v6h-4ZM8 12h2M15 12h2',
         FrameworksScreen: 'M12 3 21 8l-9 5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5',
         AccountsScreen: 'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21c0-4 3.6-7 8-7s8 3 8 7',
         CertificatesScreen: 'M8 9a4 4 0 1 0 8 0 4 4 0 1 0-8 0M9.5 12.2 8 21l4-2 4 2-1.5-8.8',

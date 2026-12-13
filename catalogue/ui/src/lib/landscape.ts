@@ -36,6 +36,7 @@ import type {
     SitesRow,
     SoftwareSystemState,
     SubsystemsRow,
+    ProcessesRow,
     SystemsRow,
     TeamsRow,
     ReviewCampaignsRow,
@@ -87,6 +88,8 @@ export interface Snapshot {
     readonly reviewCampaigns: readonly ReviewCampaignsRow[];
     /** The bounded parts of systems (D-66); a component names at most one (D-67). */
     readonly subsystems: readonly SubsystemsRow[];
+    /** What the business does with its systems (D-78): processes and the systems they run on. */
+    readonly processes: readonly ProcessesRow[];
 }
 
 /** One end of a link, as a list shows it. */

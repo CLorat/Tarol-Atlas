@@ -122,6 +122,13 @@ public enum HaRole { Active, Passive, Member }
 [JsonConverter(typeof(JsonStringEnumConverter<LinkTarget>))]
 public enum LinkTarget { Runbook, Monitoring, Logs, Tickets, Repository, Documentation, Other }
 
+/// <summary>
+/// How much a process depends on a system (P-23): it stops when a needed one goes down, and is impaired when only a helpful
+/// one does.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Reliance>))]
+public enum Reliance { Needed, Helpful }
+
 /// <summary>How long a system keeps one category of its data (D-37): a number of months, or until the purpose ends.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<RetentionKind>))]
 public enum RetentionKind { Fixed, UntilPurposeEnds }
@@ -174,6 +181,9 @@ public sealed partial record FrameworkUse(Id<Framework> Framework, MajorVersion 
 
 /// <summary>A major of a framework, the unit that support is given for.</summary>
 public sealed partial record Major(MajorVersion Version, Option<DateOnly> EndOfSupport) : IValidatable;
+
+/// <summary>A system a process runs on (D-78), optionally narrowed to one of its subsystems (P-22); one entry per subsystem it uses.</summary>
+public sealed partial record ProcessUse(Id<SoftwareSystem> System, Option<Id<Subsystem>> Subsystem, Reliance Reliance) : IValidatable;
 
 /// <summary>
 /// A typed link of a system or a component (D-47): its runbook, monitoring dashboard, logs, ticket queue, repository,

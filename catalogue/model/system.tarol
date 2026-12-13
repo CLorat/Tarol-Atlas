@@ -279,6 +279,7 @@ view SystemDetails of SoftwareSystem {
   title name
   related SignIns by system en "Sign-in" de "Anmeldung"
   related Subsystems by system en "Subsystems" de "Teilsysteme"
+  related Processes by systems en "Processes" de "Prozesse"
 }
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).

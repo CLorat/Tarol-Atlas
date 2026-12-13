@@ -124,6 +124,7 @@ test("the navigation: the overview first, then the model's screens in their grou
     await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([
         'Systems',
         'Subsystems',
+        'Processes',
         'Components',
         'Frameworks',
         'Databases and shares',

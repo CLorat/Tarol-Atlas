@@ -56,6 +56,7 @@ const snapshot: Snapshot = {
     wirelessNetworks: [],
     haGroups: [],
     subsystems: [],
+    processes: [],
     retentions: [
         kept('crm', 'PersonalData'),
         kept('shop', 'PaymentCardData', { kind: 'UntilPurposeEnds', months: null, note: 'Until the order ships' }),

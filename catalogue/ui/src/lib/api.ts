@@ -13,6 +13,8 @@ export interface ReadRequest {
 
 /** The id of a Account (a UUID string). */
 export type AccountId = Id<'Account'>;
+/** The id of a BusinessProcess (a UUID string). */
+export type BusinessProcessId = Id<'BusinessProcess'>;
 /** The id of a Certificate (a UUID string). */
 export type CertificateId = Id<'Certificate'>;
 /** The id of a ClientNetwork (a UUID string). */
@@ -330,6 +332,8 @@ export type Authentication = "ApiAccount" | "ServiceAccount" | "UserDelegation" 
 
 export type Bandwidth = number;
 
+export type BusinessProcessState = "Active" | "Retired";
+
 export type CampaignName = string;
 
 export interface CertificateDetails {
@@ -500,6 +504,12 @@ export interface ChangePerson {
   login: LoginName | null;
 }
 
+export interface ChangeProcess {
+  team: IdOfTeam | null;
+  description: Description | null;
+  hours: OperatingHours | null;
+}
+
 export interface ChangeRegime {
   team: IdOfTeam | null;
   description: Description | null;
@@ -586,6 +596,14 @@ export interface ChangeWirelessNetwork {
 export type ChatChannel = string;
 
 export type Cidr = string;
+
+export interface ClassifyProcess {
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
+  recoveryTime: RecoveryObjective | null;
+  recoveryPoint: RecoveryObjective | null;
+}
 
 export interface ClassifySystem {
   confidentiality: ProtectionNeed;
@@ -797,6 +815,16 @@ export type DecommissionDevice = object;
 export type DecommissionHost = object;
 
 export type DecommissionNetworkDevice = object;
+
+export interface DefineProcess {
+  team: IdOfTeam | null;
+  name: ProcessName;
+  description: Description | null;
+  hours: OperatingHours | null;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
+}
 
 export type Deletion = "Automatic" | "Manual" | "NotDeleted";
 
@@ -1397,6 +1425,8 @@ export interface OpenSite {
   description: Description | null;
 }
 
+export type OperatingHours = string;
+
 export interface PeopleRow {
   id: string;
   name: string;
@@ -1463,6 +1493,45 @@ export interface PlanSystemDates {
 export type Port = number;
 
 export type PortNote = string;
+
+export interface ProcessDetails {
+  id: string;
+  name: ProcessName;
+  team: IdOfTeam | null;
+  description: Description | null;
+  hours: OperatingHours | null;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
+  recoveryTime: RecoveryObjective | null;
+  recoveryPoint: RecoveryObjective | null;
+  uses: ProcessUse[];
+  state: BusinessProcessState;
+}
+
+export type ProcessName = string;
+
+export interface ProcessUse {
+  system: IdOfSoftwareSystem;
+  subsystem: IdOfSubsystem | null;
+  reliance: Reliance;
+}
+
+export interface ProcessesRow {
+  id: string;
+  name: string;
+  team: string | null;
+  hours: string | null;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
+  recoveryTime: RecoveryObjective | null;
+  recoveryPoint: RecoveryObjective | null;
+  uses: ProcessUse[];
+  state: BusinessProcessState;
+  systems: string[];
+  teamName?: string;
+}
 
 export type ProductName = string;
 
@@ -1579,6 +1648,8 @@ export interface RegisterVendor {
   website: Url | null;
 }
 
+export type Reliance = "Needed" | "Helpful";
+
 export type RemoveDeviceConnection = object;
 
 export type RemoveInterface = object;
@@ -1634,6 +1705,10 @@ export interface RenameMaintenanceWindow {
 
 export interface RenameNetworkDevice {
   name: DeviceName;
+}
+
+export interface RenameProcess {
+  name: ProcessName;
 }
 
 export interface RenameRegime {
@@ -1707,6 +1782,8 @@ export type RetireClientNetwork = object;
 export type RetireIdentityProvider = object;
 
 export type RetireMaintenanceWindow = object;
+
+export type RetireProcess = object;
 
 export type RetireRegime = object;
 
@@ -1849,6 +1926,10 @@ export interface SetIdentityProviderFederation {
 
 export interface SetInterfaceExposure {
   exposure: Exposure | null;
+}
+
+export interface SetProcessSystems {
+  uses: ProcessUse[];
 }
 
 export interface SetSiteConnectionDevices {
@@ -2594,6 +2675,12 @@ export type ChangePersonCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 /** The input of ChangePerson. */
 export type ChangePersonInput = { readonly person: PersonId } & ChangePerson;
 
+/** The codes ChangeProcess answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeProcessCode = "Auth.Forbidden" | "BusinessProcess.NameTaken" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeProcess. */
+export type ChangeProcessInput = { readonly businessProcess: BusinessProcessId } & ChangeProcess;
+
 /** The codes ChangeRegime answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "ComplianceRegime.NotFound" | "ComplianceRegime.RegimeRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -2665,6 +2752,12 @@ export type ChangeWirelessNetworkCode = "Auth.Forbidden" | "Idempotency.Duplicat
 
 /** The input of ChangeWirelessNetwork. */
 export type ChangeWirelessNetworkInput = { readonly wirelessNetwork: WirelessNetworkId } & ChangeWirelessNetwork;
+
+/** The codes ClassifyProcess answers with, as the backend declares them (x-tarol-errors). */
+export type ClassifyProcessCode = "Auth.Forbidden" | "BusinessProcess.NameTaken" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClassifyProcess. */
+export type ClassifyProcessInput = { readonly businessProcess: BusinessProcessId } & ClassifyProcess;
 
 /** The codes ClassifySystem answers with, as the backend declares them (x-tarol-errors). */
 export type ClassifySystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.ReasonRequired" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
@@ -2886,6 +2979,12 @@ export type DecommissionNetworkDeviceCode = "Auth.Forbidden" | "Idempotency.Dupl
 
 /** The input of DecommissionNetworkDevice. */
 export type DecommissionNetworkDeviceInput = { readonly networkDevice: NetworkDeviceId } & DecommissionNetworkDevice;
+
+/** The codes DefineProcess answers with, as the backend declares them (x-tarol-errors). */
+export type DefineProcessCode = "Auth.Forbidden" | "BusinessProcess.NameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of DefineProcess. */
+export type DefineProcessInput = DefineProcess;
 
 /** The codes DescribeComponent answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeComponentCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -3411,6 +3510,38 @@ export type PlanSystemDatesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 /** The input of PlanSystemDates. */
 export type PlanSystemDatesInput = { readonly softwareSystem: SoftwareSystemId } & PlanSystemDates;
 
+/** The codes ProcessDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ProcessDetailsCode = "Auth.Forbidden" | "BusinessProcess.NotFound";
+
+/** The codes Processes answers with, as the backend declares them (x-tarol-errors). */
+export type ProcessesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Processes. */
+export type ProcessesQuery = {
+  /** Equal to the row's team; absent: any */
+  readonly team?: string | undefined;
+  /** A value (repeat the key for more) in the row's systems; absent: any */
+  readonly systems?: readonly string[] | undefined;
+  /** Equal to the row's confidentiality; absent: any */
+  readonly confidentiality?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's integrity; absent: any */
+  readonly integrity?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's availability; absent: any */
+  readonly availability?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's recovery_time; absent: any */
+  readonly recoveryTime?: "Minutes15" | "Hour1" | "Hours4" | "Hours8" | "Day1" | "Days3" | "Week1" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes PutSystemLive answers with, as the backend declares them (x-tarol-errors). */
 export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.DateInFuture" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
@@ -3577,6 +3708,12 @@ export type RenameNetworkDeviceCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 /** The input of RenameNetworkDevice. */
 export type RenameNetworkDeviceInput = { readonly networkDevice: NetworkDeviceId } & RenameNetworkDevice;
 
+/** The codes RenameProcess answers with, as the backend declares them (x-tarol-errors). */
+export type RenameProcessCode = "Auth.Forbidden" | "BusinessProcess.NameTaken" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameProcess. */
+export type RenameProcessInput = { readonly businessProcess: BusinessProcessId } & RenameProcess;
+
 /** The codes RenameRegime answers with, as the backend declares them (x-tarol-errors). */
 export type RenameRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "ComplianceRegime.NotFound" | "ComplianceRegime.RegimeRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -3685,6 +3822,12 @@ export type RetireMaintenanceWindowCode = "Auth.Forbidden" | "Idempotency.Duplic
 
 /** The input of RetireMaintenanceWindow. */
 export type RetireMaintenanceWindowInput = { readonly maintenanceWindow: MaintenanceWindowId } & RetireMaintenanceWindow;
+
+/** The codes RetireProcess answers with, as the backend declares them (x-tarol-errors). */
+export type RetireProcessCode = "Auth.Forbidden" | "BusinessProcess.NameTaken" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "BusinessProcessState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireProcess. */
+export type RetireProcessInput = { readonly businessProcess: BusinessProcessId } & RetireProcess;
 
 /** The codes RetireRegime answers with, as the backend declares them (x-tarol-errors). */
 export type RetireRegimeCode = "Auth.Forbidden" | "ComplianceRegime.NameTaken" | "ComplianceRegime.NotFound" | "ComplianceRegime.RegimeRetired" | "ComplianceRegimeState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -3841,6 +3984,12 @@ export type SetInterfaceExposureCode = "Auth.Forbidden" | "Idempotency.Duplicate
 
 /** The input of SetInterfaceExposure. */
 export type SetInterfaceExposureInput = { readonly interface: InterfaceId } & SetInterfaceExposure;
+
+/** The codes SetProcessSystems answers with, as the backend declares them (x-tarol-errors). */
+export type SetProcessSystemsCode = "Auth.Forbidden" | "BusinessProcess.NameTaken" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetProcessSystems. */
+export type SetProcessSystemsInput = { readonly businessProcess: BusinessProcessId } & SetProcessSystems;
 
 /** The codes SetSiteConnectionDevices answers with, as the backend declares them (x-tarol-errors). */
 export type SetSiteConnectionDevicesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteConnection.ConnectionEnded" | "SiteConnection.NameTaken" | "SiteConnection.NotFound" | "Stream.VersionConflict";
@@ -4255,6 +4404,7 @@ export const shapes = {
     AccountState: ["Active", "Disabled"],
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
     Authentication: ["ApiAccount", "ServiceAccount", "UserDelegation", "Anonymous"],
+    BusinessProcessState: ["Active", "Retired"],
     CertificateKind: ["Server", "Client", "Signing", "Authority"],
     CertificateState: ["Active", "Withdrawn"],
     ClientNetworkState: ["Active", "Retired"],
@@ -4294,6 +4444,7 @@ export const shapes = {
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
     Provisioning: ["Scim", "DirectoryGroups", "SelfService", "Manual"],
     RecoveryObjective: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
+    Reliance: ["Needed", "Helpful"],
     Renewal: ["Manual", "Automatic"],
     RetentionKind: ["Fixed", "UntilPurposeEnds"],
     ReviewCampaignState: ["Open", "Closed"],
@@ -5535,6 +5686,30 @@ export const shapes = {
         },
       },
     },
+    changeProcess: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        hours: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeRegime: {
       kind: "change",
       params: {
@@ -5868,6 +6043,39 @@ export const shapes = {
         },
       },
     },
+    classifyProcess: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        recoveryTime: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+        recoveryPoint: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+      },
+    },
     classifySystem: {
       kind: "change",
       params: {
@@ -6186,6 +6394,40 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    defineProcess: {
+      kind: "creation",
+      params: {},
+      fields: {
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        hours: {
+          type: "text",
+          nullable: true,
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+      },
     },
     describeComponent: {
       kind: "change",
@@ -7168,6 +7410,20 @@ export const shapes = {
         },
       },
     },
+    renameProcess: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameRegime: {
       kind: "change",
       params: {
@@ -7348,6 +7604,16 @@ export const shapes = {
         maintenanceWindow: {
           type: "id",
           id: "MaintenanceWindow",
+        },
+      },
+      fields: {},
+    },
+    retireProcess: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
         },
       },
       fields: {},
@@ -7653,6 +7919,39 @@ export const shapes = {
           type: "enum",
           enum: "Exposure",
           nullable: true,
+        },
+      },
+    },
+    setProcessSystems: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        uses: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "ProcessUse",
+            fields: {
+              system: {
+                type: "id",
+                id: "SoftwareSystem",
+              },
+              subsystem: {
+                type: "id",
+                id: "Subsystem",
+                nullable: true,
+              },
+              reliance: {
+                type: "enum",
+                enum: "Reliance",
+              },
+            },
+          },
         },
       },
     },
@@ -10602,6 +10901,201 @@ export const shapes = {
         },
       },
     },
+    processDetails: {
+      kind: "view",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        team: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        hours: {
+          type: "text",
+          nullable: true,
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        recoveryTime: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+        recoveryPoint: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+        uses: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "ProcessUse",
+            fields: {
+              system: {
+                type: "id",
+                id: "SoftwareSystem",
+              },
+              subsystem: {
+                type: "id",
+                id: "Subsystem",
+                nullable: true,
+              },
+              reliance: {
+                type: "enum",
+                enum: "Reliance",
+              },
+            },
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "BusinessProcessState",
+        },
+      },
+    },
+    processes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        team: {
+          type: "uuid",
+          nullable: true,
+        },
+        hours: {
+          type: "text",
+          nullable: true,
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        recoveryTime: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+        recoveryPoint: {
+          type: "enum",
+          enum: "RecoveryObjective",
+          nullable: true,
+        },
+        uses: {
+          type: "list",
+          of: {
+            type: "record",
+            record: "ProcessUse",
+            fields: {
+              system: {
+                type: "id",
+                id: "SoftwareSystem",
+              },
+              subsystem: {
+                type: "id",
+                id: "Subsystem",
+                nullable: true,
+              },
+              reliance: {
+                type: "enum",
+                enum: "Reliance",
+              },
+            },
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "BusinessProcessState",
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        teamName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        team: {
+          type: "uuid",
+          optional: true,
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        confidentiality: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        integrity: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        availability: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        recoveryTime: {
+          type: "enum",
+          values: ["Minutes15", "Hour1", "Hours4", "Hours8", "Day1", "Days3", "Week1"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     regimeDetails: {
       kind: "view",
       params: {
@@ -12634,6 +13128,8 @@ export const requests = {
   changeNote: ({ note, ...body }: ChangeNoteInput): ChangeRequest => ({ method: 'POST', path: `/api/notes/${enc(note)}/change-note`, body }),
   /** POST /api/persons/{person}/change-person */
   changePerson: ({ person, ...body }: ChangePersonInput): ChangeRequest => ({ method: 'POST', path: `/api/persons/${enc(person)}/change-person`, body }),
+  /** POST /api/business-processes/{businessProcess}/change-process */
+  changeProcess: ({ businessProcess, ...body }: ChangeProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/change-process`, body }),
   /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
   changeRegime: ({ complianceRegime, ...body }: ChangeRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/change-regime`, body }),
   /** POST /api/review-campaigns/{reviewCampaign}/change-review-campaign-due */
@@ -12658,6 +13154,8 @@ export const requests = {
   changeVendor: ({ vendor, ...body }: ChangeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor`, body }),
   /** POST /api/wireless-networks/{wirelessNetwork}/change-wireless-network */
   changeWirelessNetwork: ({ wirelessNetwork, ...body }: ChangeWirelessNetworkInput): ChangeRequest => ({ method: 'POST', path: `/api/wireless-networks/${enc(wirelessNetwork)}/change-wireless-network`, body }),
+  /** POST /api/business-processes/{businessProcess}/classify-process */
+  classifyProcess: ({ businessProcess, ...body }: ClassifyProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/classify-process`, body }),
   /** POST /api/software-systems/{softwareSystem}/classify-system */
   classifySystem: ({ softwareSystem, ...body }: ClassifySystemInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/classify-system`, body }),
   /** POST /api/components/{component}/clear-component-host */
@@ -12716,6 +13214,8 @@ export const requests = {
   decommissionHost: ({ host, ...body }: DecommissionHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/decommission-host`, body }),
   /** POST /api/network-devices/{networkDevice}/decommission-network-device */
   decommissionNetworkDevice: ({ networkDevice, ...body }: DecommissionNetworkDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/decommission-network-device`, body }),
+  /** POST /api/business-processes */
+  defineProcess: (body: DefineProcessInput): ChangeRequest<Created<BusinessProcessId>> => ({ method: 'POST', path: `/api/business-processes`, body }),
   /** POST /api/components/{component}/describe-component */
   describeComponent: ({ component, ...body }: DescribeComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/describe-component`, body }),
   /** POST /api/software-systems/{softwareSystem}/describe-system */
@@ -12820,6 +13320,10 @@ export const requests = {
   planSystem: (body: PlanSystemInput): ChangeRequest<Created<SoftwareSystemId>> => ({ method: 'POST', path: `/api/software-systems`, body }),
   /** POST /api/software-systems/{softwareSystem}/plan-system-dates */
   planSystemDates: ({ softwareSystem, ...body }: PlanSystemDatesInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/plan-system-dates`, body }),
+  /** GET /api/business-processes/{businessProcess} */
+  processDetails: ({ businessProcess }: { readonly businessProcess: BusinessProcessId }): ReadRequest => ({ path: `/api/business-processes/${enc(businessProcess)}`, subject: businessProcess, stream: "BusinessProcess" }),
+  /** GET /api/processes */
+  processes: (query: ProcessesQuery = {}): ReadRequest => ({ path: `/api/processes`, query }),
   /** POST /api/software-systems/{softwareSystem}/put-system-live */
   putSystemLive: ({ softwareSystem, ...body }: PutSystemLiveInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/put-system-live`, body }),
   /** GET /api/compliance-regimes/{complianceRegime} */
@@ -12872,6 +13376,8 @@ export const requests = {
   renameMaintenanceWindow: ({ maintenanceWindow, ...body }: RenameMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/rename-maintenance-window`, body }),
   /** POST /api/network-devices/{networkDevice}/rename-network-device */
   renameNetworkDevice: ({ networkDevice, ...body }: RenameNetworkDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/network-devices/${enc(networkDevice)}/rename-network-device`, body }),
+  /** POST /api/business-processes/{businessProcess}/rename-process */
+  renameProcess: ({ businessProcess, ...body }: RenameProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/rename-process`, body }),
   /** POST /api/compliance-regimes/{complianceRegime}/rename-regime */
   renameRegime: ({ complianceRegime, ...body }: RenameRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/rename-regime`, body }),
   /** POST /api/segments/{segment}/rename-segment */
@@ -12902,6 +13408,8 @@ export const requests = {
   retireIdentityProvider: ({ identityProvider, ...body }: RetireIdentityProviderInput): ChangeRequest => ({ method: 'POST', path: `/api/identity-providers/${enc(identityProvider)}/retire-identity-provider`, body }),
   /** POST /api/maintenance-windows/{maintenanceWindow}/retire-maintenance-window */
   retireMaintenanceWindow: ({ maintenanceWindow, ...body }: RetireMaintenanceWindowInput): ChangeRequest => ({ method: 'POST', path: `/api/maintenance-windows/${enc(maintenanceWindow)}/retire-maintenance-window`, body }),
+  /** POST /api/business-processes/{businessProcess}/retire-process */
+  retireProcess: ({ businessProcess, ...body }: RetireProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/retire-process`, body }),
   /** POST /api/compliance-regimes/{complianceRegime}/retire-regime */
   retireRegime: ({ complianceRegime, ...body }: RetireRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/compliance-regimes/${enc(complianceRegime)}/retire-regime`, body }),
   /** POST /api/segments/{segment}/retire-segment */
@@ -12946,6 +13454,8 @@ export const requests = {
   setIdentityProviderFederation: ({ identityProvider, ...body }: SetIdentityProviderFederationInput): ChangeRequest => ({ method: 'POST', path: `/api/identity-providers/${enc(identityProvider)}/set-identity-provider-federation`, body }),
   /** POST /api/interfaces/{interface}/set-interface-exposure */
   setInterfaceExposure: ({ interface: interface_, ...body }: SetInterfaceExposureInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/set-interface-exposure`, body }),
+  /** POST /api/business-processes/{businessProcess}/set-process-systems */
+  setProcessSystems: ({ businessProcess, ...body }: SetProcessSystemsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-systems`, body }),
   /** POST /api/site-connections/{siteConnection}/set-site-connection-devices */
   setSiteConnectionDevices: ({ siteConnection, ...body }: SetSiteConnectionDevicesInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/set-site-connection-devices`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-recovery-objectives */
@@ -13248,6 +13758,10 @@ export const rules = {
     "phone": [{"rule":"Length","code":"Length","min":3,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[+0-9][0-9 ()/-]*$"}],
     "login": [{"rule":"Length","code":"Length","min":1,"max":200}],
   },
+  changeProcess: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "hours": [{"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   changeRegime: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -13304,6 +13818,11 @@ export const rules = {
     "trust": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  classifyProcess: {
+    "confidentiality": [{"rule":"Required","code":"Required"}],
+    "integrity": [{"rule":"Required","code":"Required"}],
+    "availability": [{"rule":"Required","code":"Required"}],
+  },
   classifySystem: {
     "confidentiality": [{"rule":"Required","code":"Required"}],
     "integrity": [{"rule":"Required","code":"Required"}],
@@ -13336,6 +13855,14 @@ export const rules = {
   },
   declineSystemReview: {
     "reason": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}],
+  },
+  defineProcess: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "hours": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "confidentiality": [{"rule":"Required","code":"Required"}],
+    "integrity": [{"rule":"Required","code":"Required"}],
+    "availability": [{"rule":"Required","code":"Required"}],
   },
   describeComponent: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -13508,6 +14035,9 @@ export const rules = {
   renameNetworkDevice: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
   },
+  renameProcess: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameRegime: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -13574,6 +14104,11 @@ export const rules = {
   setIdentityProviderFederation: {
     "syncedFrom": [{"rule":"Required","code":"Required"}],
     "trusts": [{"rule":"Required","code":"Required"}],
+  },
+  setProcessSystems: {
+    "uses": [{"rule":"Required","code":"Required"}],
+    "uses[].system": [{"rule":"Required","code":"Required"}],
+    "uses[].reliance": [{"rule":"Required","code":"Required"}],
   },
   setSystemRecoveryObjectives: {
     "recoveryReason": [{"rule":"Length","code":"Length","min":1,"max":500}],
@@ -13673,6 +14208,7 @@ export const errors = {
   changeNetworkDevice: ["Auth.Forbidden", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDevice.OsVersionWithoutOs", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   changeNote: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Note.NotFound", "Note.NoteUnpinned", "Stream.VersionConflict"],
   changePerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Person.NotFound", "Person.PersonLeft", "Stream.VersionConflict"],
+  changeProcess: ["Auth.Forbidden", "BusinessProcess.NameTaken", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeReviewCampaignDue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ReviewCampaign.CampaignClosed", "ReviewCampaign.NameTaken", "ReviewCampaign.NotFound", "Stream.VersionConflict"],
   changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
@@ -13685,6 +14221,7 @@ export const errors = {
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NameTaken", "Vendor.NotFound", "Vendor.VendorFormer"],
   changeWirelessNetwork: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.NotFound", "Stream.VersionConflict", "Team.NotFound", "WirelessNetwork.EnterpriseNeedsIdentityProvider", "WirelessNetwork.NotFound", "WirelessNetwork.SsidTaken", "WirelessNetwork.WirelessRetired"],
+  classifyProcess: ["Auth.Forbidden", "BusinessProcess.NameTaken", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   classifySystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.ReasonRequired", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   clearComponentHost: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clearComponentSubsystem: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -13714,6 +14251,7 @@ export const errors = {
   decommissionDevice: ["Auth.Forbidden", "Device.DeviceDecommissioned", "Device.InterfacesOffered", "Device.NameTaken", "Device.NotFound", "DeviceState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   decommissionHost: ["Auth.Forbidden", "Host.ComponentsOnHost", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   decommissionNetworkDevice: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "NetworkDeviceState.NotAllowed", "Stream.VersionConflict"],
+  defineProcess: ["Auth.Forbidden", "BusinessProcess.NameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   describeComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   describeSystemData: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
@@ -13766,6 +14304,8 @@ export const errors = {
   planHostDecommission: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict", "Team.NotFound"],
   planSystemDates: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DatesOutOfOrder", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  processDetails: ["Auth.Forbidden", "BusinessProcess.NotFound"],
+  processes: ["Auth.Forbidden", "Projection.Building"],
   putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DateInFuture", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   regimeDetails: ["Auth.Forbidden", "ComplianceRegime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
@@ -13792,6 +14332,7 @@ export const errors = {
   renameIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Stream.VersionConflict"],
   renameMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "Stream.VersionConflict"],
   renameNetworkDevice: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotFound", "Stream.VersionConflict"],
+  renameProcess: ["Auth.Forbidden", "BusinessProcess.NameTaken", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Site.NotFound", "Site.SiteClosed", "Stream.VersionConflict"],
@@ -13807,6 +14348,7 @@ export const errors = {
   retireClientNetwork: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireIdentityProvider: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "IdentityProvider.SignInsThrough", "IdentityProviderState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireMaintenanceWindow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "MaintenanceWindow.HostsInWindow", "MaintenanceWindow.NameTaken", "MaintenanceWindow.NotFound", "MaintenanceWindow.WindowRetired", "MaintenanceWindowState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
+  retireProcess: ["Auth.Forbidden", "BusinessProcess.NameTaken", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireRegime: ["Auth.Forbidden", "ComplianceRegime.NameTaken", "ComplianceRegime.NotFound", "ComplianceRegime.RegimeRetired", "ComplianceRegimeState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Segment.HostsInSegment", "Segment.NameTaken", "Segment.NotFound", "Segment.SegmentRetired", "SegmentState.NotAllowed", "Stream.VersionConflict"],
   retireSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Subsystem.ComponentsInSubsystem", "Subsystem.NameTakenInSystem", "Subsystem.NotFound", "Subsystem.SubsystemRetired", "SubsystemState.NotAllowed"],
@@ -13829,6 +14371,7 @@ export const errors = {
   setFirewallSegments: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkDevice.DeviceDecommissioned", "NetworkDevice.NameTaken", "NetworkDevice.NotAFirewall", "NetworkDevice.NotFound", "Stream.VersionConflict"],
   setIdentityProviderFederation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "IdentityProvider.IdentityProviderRetired", "IdentityProvider.NameTaken", "IdentityProvider.NotFound", "Stream.VersionConflict"],
   setInterfaceExposure: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
+  setProcessSystems: ["Auth.Forbidden", "BusinessProcess.NameTaken", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setSiteConnectionDevices: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
   setSystemRecoveryObjectives: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
@@ -13996,6 +14539,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/persons/{person}/change-person */
       changePerson: (input: ChangePersonInput, options?: ChangeOptions): Promise<Result<undefined, ChangePersonCode>> =>
         client.change(requests.changePerson(input), options) as Promise<Result<undefined, ChangePersonCode>>,
+      /** POST /api/business-processes/{businessProcess}/change-process */
+      changeProcess: (input: ChangeProcessInput, options?: ChangeOptions): Promise<Result<undefined, ChangeProcessCode>> =>
+        client.change(requests.changeProcess(input), options) as Promise<Result<undefined, ChangeProcessCode>>,
       /** POST /api/compliance-regimes/{complianceRegime}/change-regime */
       changeRegime: (input: ChangeRegimeInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRegimeCode>> =>
         client.change(requests.changeRegime(input), options) as Promise<Result<undefined, ChangeRegimeCode>>,
@@ -14032,6 +14578,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/wireless-networks/{wirelessNetwork}/change-wireless-network */
       changeWirelessNetwork: (input: ChangeWirelessNetworkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeWirelessNetworkCode>> =>
         client.change(requests.changeWirelessNetwork(input), options) as Promise<Result<undefined, ChangeWirelessNetworkCode>>,
+      /** POST /api/business-processes/{businessProcess}/classify-process */
+      classifyProcess: (input: ClassifyProcessInput, options?: ChangeOptions): Promise<Result<undefined, ClassifyProcessCode>> =>
+        client.change(requests.classifyProcess(input), options) as Promise<Result<undefined, ClassifyProcessCode>>,
       /** POST /api/software-systems/{softwareSystem}/classify-system */
       classifySystem: (input: ClassifySystemInput, options?: ChangeOptions): Promise<Result<undefined, ClassifySystemCode>> =>
         client.change(requests.classifySystem(input), options) as Promise<Result<undefined, ClassifySystemCode>>,
@@ -14104,6 +14653,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/network-devices/{networkDevice}/decommission-network-device */
       decommissionNetworkDevice: (input: DecommissionNetworkDeviceInput, options?: ChangeOptions): Promise<Result<undefined, DecommissionNetworkDeviceCode>> =>
         client.change(requests.decommissionNetworkDevice(input), options) as Promise<Result<undefined, DecommissionNetworkDeviceCode>>,
+      /** POST /api/business-processes */
+      defineProcess: (input: DefineProcessInput, options?: ChangeOptions): Promise<Result<Created<BusinessProcessId>, DefineProcessCode>> =>
+        client.change<Created<BusinessProcessId>>(requests.defineProcess(input), options) as Promise<Result<Created<BusinessProcessId>, DefineProcessCode>>,
       /** POST /api/components/{component}/describe-component */
       describeComponent: (input: DescribeComponentInput, options?: ChangeOptions): Promise<Result<undefined, DescribeComponentCode>> =>
         client.change(requests.describeComponent(input), options) as Promise<Result<undefined, DescribeComponentCode>>,
@@ -14260,6 +14812,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/network-devices/{networkDevice}/rename-network-device */
       renameNetworkDevice: (input: RenameNetworkDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RenameNetworkDeviceCode>> =>
         client.change(requests.renameNetworkDevice(input), options) as Promise<Result<undefined, RenameNetworkDeviceCode>>,
+      /** POST /api/business-processes/{businessProcess}/rename-process */
+      renameProcess: (input: RenameProcessInput, options?: ChangeOptions): Promise<Result<undefined, RenameProcessCode>> =>
+        client.change(requests.renameProcess(input), options) as Promise<Result<undefined, RenameProcessCode>>,
       /** POST /api/compliance-regimes/{complianceRegime}/rename-regime */
       renameRegime: (input: RenameRegimeInput, options?: ChangeOptions): Promise<Result<undefined, RenameRegimeCode>> =>
         client.change(requests.renameRegime(input), options) as Promise<Result<undefined, RenameRegimeCode>>,
@@ -14302,6 +14857,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/maintenance-windows/{maintenanceWindow}/retire-maintenance-window */
       retireMaintenanceWindow: (input: RetireMaintenanceWindowInput, options?: ChangeOptions): Promise<Result<undefined, RetireMaintenanceWindowCode>> =>
         client.change(requests.retireMaintenanceWindow(input), options) as Promise<Result<undefined, RetireMaintenanceWindowCode>>,
+      /** POST /api/business-processes/{businessProcess}/retire-process */
+      retireProcess: (input: RetireProcessInput, options?: ChangeOptions): Promise<Result<undefined, RetireProcessCode>> =>
+        client.change(requests.retireProcess(input), options) as Promise<Result<undefined, RetireProcessCode>>,
       /** POST /api/compliance-regimes/{complianceRegime}/retire-regime */
       retireRegime: (input: RetireRegimeInput, options?: ChangeOptions): Promise<Result<undefined, RetireRegimeCode>> =>
         client.change(requests.retireRegime(input), options) as Promise<Result<undefined, RetireRegimeCode>>,
@@ -14356,6 +14914,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/interfaces/{interface}/set-interface-exposure */
       setInterfaceExposure: (input: SetInterfaceExposureInput, options?: ChangeOptions): Promise<Result<undefined, SetInterfaceExposureCode>> =>
         client.change(requests.setInterfaceExposure(input), options) as Promise<Result<undefined, SetInterfaceExposureCode>>,
+      /** POST /api/business-processes/{businessProcess}/set-process-systems */
+      setProcessSystems: (input: SetProcessSystemsInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessSystemsCode>> =>
+        client.change(requests.setProcessSystems(input), options) as Promise<Result<undefined, SetProcessSystemsCode>>,
       /** POST /api/site-connections/{siteConnection}/set-site-connection-devices */
       setSiteConnectionDevices: (input: SetSiteConnectionDevicesInput, options?: ChangeOptions): Promise<Result<undefined, SetSiteConnectionDevicesCode>> =>
         client.change(requests.setSiteConnectionDevices(input), options) as Promise<Result<undefined, SetSiteConnectionDevicesCode>>,
@@ -14570,6 +15131,16 @@ export function tarol(client: TarolClient) {
       personDetails: (p: { readonly person: PersonId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<PersonDetails, PersonDetailsCode>> => {
         const r = requests.personDetails(p);
         return client.read<PersonDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<PersonDetails, PersonDetailsCode>>;
+      },
+      /** GET /api/business-processes/{businessProcess} */
+      processDetails: (p: { readonly businessProcess: BusinessProcessId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ProcessDetails, ProcessDetailsCode>> => {
+        const r = requests.processDetails(p);
+        return client.read<ProcessDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ProcessDetails, ProcessDetailsCode>>;
+      },
+      /** GET /api/processes */
+      processes: (query?: ProcessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ProcessesRow>, ProcessesCode>> => {
+        const r = requests.processes(query);
+        return client.read<Page<ProcessesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ProcessesRow>, ProcessesCode>>;
       },
       /** GET /api/compliance-regimes/{complianceRegime} */
       regimeDetails: (p: { readonly complianceRegime: ComplianceRegimeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RegimeDetails, RegimeDetailsCode>> => {

@@ -1,0 +1,145 @@
+context Landscape
+
+/// A business process's name: `Order to cash`, `Pick and ship`, `Payroll`.
+value ProcessName: String (length 1..100) en "Name" de "Name"
+/// When the process runs, as people say it: `24x7`, `Mon–Fri 6–22`, `monthly, the last 3 working days`.
+value OperatingHours: String (length 1..100) en "Hours" de "Betriebszeiten"
+
+/// How much a process depends on a system (P-23): it stops when a needed one goes down, and is impaired when only a helpful
+/// one does.
+enum Reliance: Needed en "Needed" de "Benötigt", Helpful en "Helpful" de "Hilfreich"
+
+/// A system a process runs on (D-78), optionally narrowed to one of its subsystems (P-22); one entry per subsystem it uses.
+record ProcessUse {
+  system: SoftwareSystem
+  subsystem: Subsystem?
+  reliance: Reliance
+}
+
+/// What the business does with its systems (ADR-006 E-30, D-78): "Order to cash" runs on the Webshop's Checkout, the
+/// Integration Platform and the ERP's Finance. Its protection needs and recovery objectives are the business's, as the
+/// prototype's `process` has them; the systems it runs on show what their processes ask (P-21).
+aggregate BusinessProcess {
+  name: ProcessName
+  /// The team that owns it (D-43).
+  team: Team?
+  description: Description?
+  hours: OperatingHours?
+  confidentiality: ProtectionNeed
+  integrity: ProtectionNeed
+  availability: ProtectionNeed
+  recoveryTime: RecoveryObjective?
+  recoveryPoint: RecoveryObjective?
+  uses: List<ProcessUse>
+  /// The systems it runs on, whatever the subsystem: the Processes list's column a system's page lists its processes by.
+  derived systems: List<SoftwareSystem> = map(uses, u => u.system)
+
+  /// Global search (D-54): its name finds it.
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Abgelöst"
+
+  /// A name names one process, whatever its case; a retired process gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" {
+    name: ProcessName
+    team: Team?
+    description: Description?
+    hours: OperatingHours?
+    confidentiality: ProtectionNeed
+    integrity: ProtectionNeed
+    availability: ProtectionNeed
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: ProcessName }
+  event Changed en "Changed" de "Geändert" {
+    team: Team?
+    description: Description?
+    hours: OperatingHours?
+  }
+  event Classified en "Classified" de "Eingestuft" {
+    confidentiality: ProtectionNeed
+    integrity: ProtectionNeed
+    availability: ProtectionNeed
+    recoveryTime: RecoveryObjective?
+    recoveryPoint: RecoveryObjective?
+  }
+  event SystemsSet en "Systems set" de "Systeme gesetzt" { uses: List<ProcessUse> }
+  event Retired en "Retired" de "Abgelöst" { -> Retired }
+
+  frozen in Retired raises ProcessRetired
+  error NameTaken conflict en "Another process has this name." de "Ein anderer Prozess hat diesen Namen."
+  error ProcessRetired conflict en "The process is retired; it can't be changed." de "Der Prozess ist abgelöst und kann nicht mehr geändert werden."
+}
+
+/// A new process with its owner team and protection needs; its systems follow (SetProcessSystems).
+command DefineProcess creates BusinessProcess {
+  label en "Define process" de "Prozess anlegen"
+  name: ProcessName
+  team: Team?
+  description: Description?
+  hours: OperatingHours?
+  confidentiality: ProtectionNeed
+  integrity: ProtectionNeed
+  availability: ProtectionNeed
+  reads Team at input.team
+  emits Defined from input
+}
+
+command RenameProcess on BusinessProcess {
+  label en "Rename process" de "Prozess umbenennen"
+  name: ProcessName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its team, description and hours.
+command ChangeProcess on BusinessProcess {
+  label en "Change process" de "Prozess ändern"
+  team: Team?
+  description: Description?
+  hours: OperatingHours?
+  reads Team at input.team
+  emits Changed from input
+}
+
+/// What a breach or an outage of it costs: its protection needs and recovery objectives, judged together.
+command ClassifyProcess on BusinessProcess {
+  label en "Classify process" de "Prozess einstufen"
+  confidentiality: ProtectionNeed
+  integrity: ProtectionNeed
+  availability: ProtectionNeed
+  recoveryTime: RecoveryObjective?
+  recoveryPoint: RecoveryObjective?
+  emits Classified from input
+}
+
+/// The systems it runs on, each optionally narrowed to a subsystem, needed or helpful. The references are stored unchecked:
+/// `reads` takes one id, not a list (as a system's `supportBy`); the app offers only active systems and their subsystems.
+command SetProcessSystems on BusinessProcess {
+  label en "Set systems" de "Systeme festlegen"
+  uses: List<ProcessUse>
+  emits SystemsSet from input
+}
+
+command RetireProcess on BusinessProcess {
+  label en "Retire process" de "Prozess ablösen"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+/// A process with the systems it runs on.
+view ProcessDetails of BusinessProcess {
+  shows all
+  title name
+}
+
+/// Every process with its owner team, needs, objectives and the systems it runs on.
+list Processes of BusinessProcess version 1 {
+  columns name sort default, team, team.name, hours, confidentiality, integrity, availability, recoveryTime, recoveryPoint, uses,
+    systems, state
+  filter team, systems, confidentiality, integrity, availability, recoveryTime, state
+}

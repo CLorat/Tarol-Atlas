@@ -3216,4 +3216,56 @@ public sealed class LandscapeModelTests
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SubsystemNotActive");
         Assert.Equal(DeviceErrors.SubsystemNotActive, Assert.IsType<Error>(violation5).Code);
     }
+
+    /// <summary>A process names one process, whatever its case, until it is retired (D-78, D-13).</summary>
+    [Fact]
+    public async Task ProcessNameIsUniqueUntilRetired()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new DefineProcess(Option.None, new ProcessName("Order to cash"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineProcess: {outcome1.Result}");
+        var otc = (Id<BusinessProcess>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireProcess(otc), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireProcess: {outcome2.Result}");
+        var outcome3 = await test.When(new DefineProcess(Option.None, new ProcessName("order to cash"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineProcess: {outcome3.Result}");
+        var businessProcess = (Id<BusinessProcess>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineProcess(Option.None, new ProcessName("Order to Cash"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error NameTaken");
+        Assert.Equal(BusinessProcessErrors.NameTaken, Assert.IsType<Error>(violation4).Code);
+    }
+
+    /// <summary>A process runs on systems, each optionally narrowed to a subsystem, needed or helpful (D-78).</summary>
+    [Fact]
+    public async Task ProcessRunsOnSystems()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(Option.None, new SystemName("ERP"), Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSubsystem(erp, Option.None, new SubsystemName("Finance"), Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSubsystem: {outcome2.Result}");
+        var finance = (Id<Subsystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineProcess(Option.None, new ProcessName("Order to cash"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineProcess: {outcome3.Result}");
+        var otc = (Id<BusinessProcess>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetProcessSystems(otc, new ProcessUse[] { }), Actor.User("erik"));
+        var systemsSet4 = Assert.Single(outcome4.Events.OfType<BusinessProcess.SystemsSet>());
+        Assert.Equal(new ProcessUse[] { }, systemsSet4.Uses);
+    }
+
+    /// <summary>A retired process is frozen (D-78).</summary>
+    [Fact]
+    public async Task RetiredProcessIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new DefineProcess(Option.None, new ProcessName("Payroll"), Option.None, Option.None, ProtectionNeed.VeryHigh, ProtectionNeed.High, ProtectionNeed.Normal), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineProcess: {outcome1.Result}");
+        var payroll = (Id<BusinessProcess>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireProcess(payroll), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireProcess: {outcome2.Result}");
+        var outcome3 = await test.When(new ClassifyProcess(payroll, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, null, null), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ProcessRetired");
+        Assert.Equal(BusinessProcessErrors.ProcessRetired, Assert.IsType<Error>(violation3).Code);
+    }
 }

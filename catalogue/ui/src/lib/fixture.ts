@@ -398,6 +398,7 @@ export const emptySnapshot: Snapshot = {
     wirelessNetworks: [],
     haGroups: [],
     subsystems: [],
+    processes: [],
     teams: [],
     people: [],
     notes: [],

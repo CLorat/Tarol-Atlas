@@ -43,6 +43,7 @@ const snapshot: Snapshot = {
     wirelessNetworks: [],
     haGroups: [],
     subsystems: [],
+    processes: [],
     retentions: [],
     identityProviders: [
         identityProvider('ad', 'ActiveDirectory', { name: 'AD corp', site: 'fra' }),

@@ -295,6 +295,89 @@ export const screens = [
     }
   },
   {
+    name: "ProcessesScreen",
+    context: "Landscape",
+    route: "/processes",
+    title: "screen.ProcessesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Processes",
+        request: "processes",
+        aggregate: "BusinessProcess",
+        route: "/processes",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.ProcessesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ProcessDetails",
+        request: "processDetails",
+        aggregate: "BusinessProcess",
+        route: "/processes/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineProcess",
+        request: "defineProcess",
+        label: "command.DefineProcess",
+        aggregate: "BusinessProcess",
+        kind: "create"
+      },
+      {
+        operation: "RenameProcess",
+        request: "renameProcess",
+        label: "command.RenameProcess",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "ChangeProcess",
+        request: "changeProcess",
+        label: "command.ChangeProcess",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "ClassifyProcess",
+        request: "classifyProcess",
+        label: "command.ClassifyProcess",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "SetProcessSystems",
+        request: "setProcessSystems",
+        label: "command.SetProcessSystems",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "RetireProcess",
+        request: "retireProcess",
+        label: "command.RetireProcess",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Landscape"
+    }
+  },
+  {
     name: "ComponentsScreen",
     context: "Landscape",
     route: "/components",
@@ -3057,6 +3140,39 @@ export const reads = {
       }
     ]
   },
+  processDetails: {
+    kind: "view",
+    aggregate: "BusinessProcess",
+    title: "name",
+    references: {
+      team: "Team"
+    }
+  },
+  processes: {
+    kind: "list",
+    aggregate: "BusinessProcess",
+    columns: [
+      "name",
+      "team",
+      "teamName",
+      "hours",
+      "confidentiality",
+      "integrity",
+      "availability",
+      "recoveryTime",
+      "recoveryPoint",
+      "uses",
+      "systems",
+      "state"
+    ],
+    references: {
+      systems: "SoftwareSystem",
+      team: "Team"
+    },
+    copies: {
+      teamName: "team"
+    }
+  },
   regimeDetails: {
     kind: "view",
     aggregate: "ComplianceRegime",
@@ -3413,6 +3529,11 @@ export const reads = {
         request: "subsystems",
         column: "system",
         label: "related.SystemDetails.Subsystems"
+      },
+      {
+        request: "processes",
+        column: "systems",
+        label: "related.SystemDetails.Processes"
       }
     ]
   },
@@ -3485,6 +3606,11 @@ export const reads = {
         request: "subsystems",
         column: "team",
         label: "related.TeamDetails.Subsystems"
+      },
+      {
+        request: "processes",
+        column: "team",
+        label: "related.TeamDetails.Processes"
       },
       {
         request: "hosts",
@@ -3700,6 +3826,10 @@ export const pickers = {
     list: "accounts",
     label: "name"
   },
+  BusinessProcess: {
+    list: "processes",
+    label: "name"
+  },
   Certificate: {
     list: "certificates",
     label: "subject"
@@ -3875,6 +4005,9 @@ export const hints = {
   changeNote: {
     text: "multiline"
   },
+  changeProcess: {
+    description: "multiline"
+  },
   changeRegime: {
     description: "multiline"
   },
@@ -3904,6 +4037,9 @@ export const hints = {
     description: "multiline"
   },
   createAccount: {
+    description: "multiline"
+  },
+  defineProcess: {
     description: "multiline"
   },
   describeComponent: {
@@ -3965,6 +4101,9 @@ export const errorFields = {
   createAccount: {
     "Account.NameTaken": "name"
   },
+  defineProcess: {
+    "BusinessProcess.NameTaken": "name"
+  },
   formHaGroup: {
     "HaGroup.NameTaken": "name"
   },
@@ -4025,6 +4164,9 @@ export const errorFields = {
   renameNetworkDevice: {
     "NetworkDevice.NameTaken": "name"
   },
+  renameProcess: {
+    "BusinessProcess.NameTaken": "name"
+  },
   renameRegime: {
     "ComplianceRegime.NameTaken": "name"
   },
@@ -4060,6 +4202,7 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 /** Per search document type (a hit's `type` from GET /search): the aggregate whose detail opens it, at the route of its view in `screens`. */
 export const search: Readonly<Record<string, string>> = {
   account: "Account",
+  business_process: "BusinessProcess",
   certificate: "Certificate",
   client_network: "ClientNetwork",
   compliance_regime: "ComplianceRegime",

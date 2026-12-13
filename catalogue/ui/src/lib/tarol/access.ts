@@ -143,6 +143,9 @@ export const access = {
   changePerson: {
     editor: "always"
   },
+  changeProcess: {
+    editor: "always"
+  },
   changeRegime: {
     editor: "always"
   },
@@ -177,6 +180,9 @@ export const access = {
     editor: "always"
   },
   changeWirelessNetwork: {
+    editor: "always"
+  },
+  classifyProcess: {
     editor: "always"
   },
   classifySystem: {
@@ -269,6 +275,9 @@ export const access = {
     editor: "always"
   },
   decommissionNetworkDevice: {
+    editor: "always"
+  },
+  defineProcess: {
     editor: "always"
   },
   describeComponent: {
@@ -451,6 +460,14 @@ export const access = {
   planSystemDates: {
     editor: "always"
   },
+  processDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  processes: {
+    viewer: "always",
+    editor: "always"
+  },
   putSystemLive: {
     editor: "always"
   },
@@ -531,6 +548,9 @@ export const access = {
   renameNetworkDevice: {
     editor: "always"
   },
+  renameProcess: {
+    editor: "always"
+  },
   renameRegime: {
     editor: "always"
   },
@@ -575,6 +595,9 @@ export const access = {
     editor: "always"
   },
   retireMaintenanceWindow: {
+    editor: "always"
+  },
+  retireProcess: {
     editor: "always"
   },
   retireRegime: {
@@ -645,6 +668,9 @@ export const access = {
     editor: "always"
   },
   setInterfaceExposure: {
+    editor: "always"
+  },
+  setProcessSystems: {
     editor: "always"
   },
   setSiteConnectionDevices: {

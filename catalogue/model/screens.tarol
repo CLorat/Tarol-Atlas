@@ -24,6 +24,15 @@ screen SubsystemsScreen {
   actions AddSubsystem, RenameSubsystem, ChangeSubsystem, RetireSubsystem
 }
 
+screen ProcessesScreen {
+  route "/processes"
+  title en "Processes" de "Prozesse"
+  navigation group "Landscape"
+  shows Processes, ProcessDetails
+  tab "active" Processes where state = Active en "Active" de "Aktiv"
+  actions DefineProcess, RenameProcess, ChangeProcess, ClassifyProcess, SetProcessSystems, RetireProcess
+}
+
 screen ComponentsScreen {
   route "/components"
   title en "Components" de "Komponenten"

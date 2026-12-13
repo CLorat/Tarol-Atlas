@@ -194,6 +194,12 @@
     />{/snippet}
 {#snippet systems()}{@render list(systemList, 'systems')}{/snippet}
 {#snippet subsystems()}{@render list(subsystemList, 'subsystems')}{/snippet}
+{#snippet processList(s: Snapshot)}<LandscapeList
+        definition={lists.processes}
+        snapshot={s}
+        file="processes"
+    />{/snippet}
+{#snippet processes()}{@render list(processList, 'processes')}{/snippet}
 {#snippet components()}{@render list(componentList, 'components')}{/snippet}
 {#snippet links()}{@render list(linkList, 'links')}{/snippet}
 {#snippet majors()}{@render list(majorList, 'frameworks')}{/snippet}
@@ -513,6 +519,7 @@
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
 {#snippet subsystemsIcon()}<NavIcon name="SubsystemsScreen" />{/snippet}
+{#snippet processesIcon()}<NavIcon name="ProcessesScreen" />{/snippet}
 {#snippet frameworksIcon()}<NavIcon name="FrameworksScreen" />{/snippet}
 {#snippet accountsIcon()}<NavIcon name="AccountsScreen" />{/snippet}
 {#snippet certificatesIcon()}<NavIcon name="CertificatesScreen" />{/snippet}
@@ -567,6 +574,7 @@
     pages={{
         systems,
         subsystems,
+        processes,
         components,
         links,
         frameworks: majors,
@@ -627,6 +635,7 @@
         SystemsScreen: systemsIcon,
         ComponentsScreen: componentsIcon,
         SubsystemsScreen: subsystemsIcon,
+        ProcessesScreen: processesIcon,
         FrameworksScreen: frameworksIcon,
         AccountsScreen: accountsIcon,
         CertificatesScreen: certificatesIcon,

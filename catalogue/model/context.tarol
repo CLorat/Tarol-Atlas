@@ -4,6 +4,7 @@ context Landscape {
   routePrefix "/api"
   term System "What the business talks about (\"Webshop\"); owned by a team, has a lifecycle"
   term Subsystem "A bounded part of a system, like a bounded context: the ERP's Finance, Logistics and HR; a component belongs to at most one"
+  term BusinessProcess "What the business does with its systems (\"Order to cash\"): an owner team, needs, hours and the systems it runs on"
   term Component "A deployable part of exactly one system: a web app, a service, a database, a share, a queue or an external API"
   term Framework "A technology a component relies on, versioned by its majors (.NET 8, Java 21, PostgreSQL 16)"
   term Link "Component A needs component B at one of its interfaces: the flow a firewall rule opens; it says nothing about where A and B run"

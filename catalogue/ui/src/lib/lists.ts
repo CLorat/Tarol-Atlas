@@ -41,6 +41,7 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
+import { processRows, type ProcessRow } from './processes';
 import { core, partLabel, subsystemNames, subsystemRows, type SubsystemRow } from './subsystems';
 import { deviceRows, haGroupRows, type DeviceRow, type HaGroupRow } from './devices';
 import { periodText, retentionRows, type RetentionRow } from './retention';
@@ -162,6 +163,7 @@ export type SystemListRow = SystemRow & { readonly windows: SystemWindows; reado
 export interface Lists {
     readonly systems: ListDefinition<SystemListRow>;
     readonly subsystems: ListDefinition<SubsystemRow>;
+    readonly processes: ListDefinition<ProcessRow>;
     readonly components: ListDefinition<ComponentRow>;
     readonly majors: ListDefinition<MajorRow>;
     readonly stores: ListDefinition<RemoteStoreRow>;
@@ -622,6 +624,67 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         href: (r) => (r.subsystemId ? `#/subsystems/${r.subsystemId}` : undefined),
     };
     // the Subsystems list (D-66): each with its system, team and the strictest needs of its components (D-68)
+    // the business processes (D-78): what each runs on, needed first ("Webshop / Checkout"), the helpful ones marked
+    const processes: ListDefinition<ProcessRow> = {
+        key: 'processes',
+        title: t('list.processes'),
+        read: 'processes',
+        systemsOf: (r) => r.runsOn.map((p) => p.systemId),
+        rows: processRows,
+        sort: 'name',
+        rowKey: (r) => r.id,
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/processes/${r.id}`,
+            },
+            ownerColumn<ProcessRow>(),
+            { key: 'hours', header: t('col.hours'), text: (r) => r.hours },
+            needColumn<ProcessRow>('confidentiality', t('col.confidentiality'), (r) => r.confidentiality),
+            needColumn<ProcessRow>('integrity', t('col.integrity'), (r) => r.integrity),
+            needColumn<ProcessRow>('availability', t('col.availability'), (r) => r.availability),
+            objectiveColumn<ProcessRow>('rto', t('col.rto'), (r) => r.rto),
+            objectiveColumn<ProcessRow>('rpo', t('col.rpo'), (r) => r.rpo),
+            {
+                key: 'runsOn',
+                header: t('col.runsOn'),
+                text: (r) =>
+                    list(
+                        r.runsOn.map((p) =>
+                            p.reliance === 'Needed' ? p.label : t('process.helpful', { part: p.label }),
+                        ),
+                    ),
+                sortBy: (r) => r.runsOn.length,
+                sortFirst: 'descending',
+                wrap: true,
+            },
+            {
+                key: 'state',
+                header: t('field.BusinessProcess.state'),
+                text: (r) => t(`state.BusinessProcess.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Retired' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            ownerFilter<ProcessRow>(),
+            { key: 'system', label: t('col.system'), values: (r) => [...r.systems] },
+            ...(['confidentiality', 'integrity', 'availability'] as const).map((d) =>
+                needFilter<ProcessRow>(d, t(`col.${d}`), (r) => r[d]),
+            ),
+            objectiveFilter<ProcessRow>('rto', t('col.rto'), (r) => r.rto),
+            {
+                key: 'state',
+                label: t('field.BusinessProcess.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.BusinessProcess.${v}`),
+            },
+        ],
+    };
+
     const subsystems: ListDefinition<SubsystemRow> = {
         key: 'subsystems',
         title: t('list.subsystems'),
@@ -2906,6 +2969,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
     return {
         systems,
         subsystems,
+        processes,
         components,
         majors,
         stores,

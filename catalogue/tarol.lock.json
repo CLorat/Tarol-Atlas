@@ -113,6 +113,120 @@
         }
       ]
     },
+    "Landscape/business_process.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "hours",
+          "type": "OperatingHours?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/business_process.classified": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "confidentiality",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "recoveryTime",
+          "type": "RecoveryObjective?",
+          "pii": false
+        },
+        {
+          "name": "recoveryPoint",
+          "type": "RecoveryObjective?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/business_process.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ProcessName",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "hours",
+          "type": "OperatingHours?",
+          "pii": false
+        },
+        {
+          "name": "confidentiality",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/business_process.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ProcessName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/business_process.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/business_process.systems_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "uses",
+          "type": "List<ProcessUse>",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/certificate.changed": {
       "version": 2,
       "fields": [
@@ -4474,6 +4588,75 @@
           "type": "IdentityProviderName",
           "pii": false,
           "copied": "identityProvider.name from IdentityProviders"
+        }
+      ]
+    },
+    "Landscape/Processes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ProcessName",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "hours",
+          "type": "OperatingHours?",
+          "pii": false
+        },
+        {
+          "name": "confidentiality",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "recoveryTime",
+          "type": "RecoveryObjective?",
+          "pii": false
+        },
+        {
+          "name": "recoveryPoint",
+          "type": "RecoveryObjective?",
+          "pii": false
+        },
+        {
+          "name": "uses",
+          "type": "List<ProcessUse>",
+          "pii": false,
+          "column": "json"
+        },
+        {
+          "name": "systems",
+          "type": "List<SoftwareSystem>",
+          "pii": false,
+          "column": "uuid[]",
+          "derived": "map(uses, u => u.system)"
+        },
+        {
+          "name": "state",
+          "type": "BusinessProcessState",
+          "pii": false
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
         }
       ]
     },

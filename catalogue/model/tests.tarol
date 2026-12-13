@@ -1582,3 +1582,29 @@ test RetiredSubsystemGetsNoDevice {
   when AssignDeviceSubsystem { subsystem <- old } on plcs by erik
   then error Device.SubsystemNotActive
 }
+
+/// A process names one process, whatever its case, until it is retired (D-78, D-13).
+test ProcessNameIsUniqueUntilRetired {
+  given DefineProcess { name <- "Order to cash" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> otc
+  given RetireProcess on otc by erik
+  given DefineProcess { name <- "order to cash" confidentiality <- High integrity <- High availability <- High } by erik
+  when DefineProcess { name <- "Order to Cash" confidentiality <- Normal integrity <- Normal availability <- Normal } by erik
+  then error BusinessProcess.NameTaken
+}
+
+/// A process runs on systems, each optionally narrowed to a subsystem, needed or helpful (D-78).
+test ProcessRunsOnSystems {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "Finance" } by erik -> finance
+  given DefineProcess { name <- "Order to cash" confidentiality <- High integrity <- High availability <- VeryHigh } by erik -> otc
+  when SetProcessSystems { uses <- [] } on otc by erik
+  then emits SystemsSet { uses <- [] }
+}
+
+/// A retired process is frozen (D-78).
+test RetiredProcessIsFrozen {
+  given DefineProcess { name <- "Payroll" confidentiality <- VeryHigh integrity <- High availability <- Normal } by erik -> payroll
+  given RetireProcess on payroll by erik
+  when ClassifyProcess { confidentiality <- High integrity <- High availability <- High } on payroll by erik
+  then error BusinessProcess.ProcessRetired
+}
