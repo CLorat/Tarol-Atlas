@@ -3,12 +3,23 @@
 # this script and wrote .env (ATLAS_IMAGE_TAG and the rest). Reads the GitHub user and the job's GITHUB_TOKEN (packages: read,
 # valid only while the job runs) from stdin, one per line, and logs docker in to GHCR only for the pull (D-16).
 #
-#   printf '%s\n%s\n' "$GITHUB_ACTOR" "$GITHUB_TOKEN" | deploy.sh
+#   printf '%s\n%s\n' "$GITHUB_ACTOR" "$GITHUB_TOKEN" | deploy.sh [--reset]
+#
+# --reset (only from a deploy started by hand with reset=true, never on a push): after the usual dump, the stack goes down
+# and the database volume is removed, so Atlas starts on an empty store and loads the seed (D-15). .db-password is kept, so
+# the new database gets the same password. Refused when the database isn't running or the dump fails: no reset without a
+# backup.
 #
 # Before an upgrade it dumps the database to backups/ (the last 10 are kept); afterwards it waits until Atlas is healthy and
 # checks that the store holds at least the events it held before.
 set -euo pipefail
 cd "$(dirname "$0")"
+reset=false
+case "${1:-}" in
+  '') ;;
+  --reset) reset=true ;;
+  *) echo "usage: deploy.sh [--reset]" >&2; exit 2 ;;
+esac
 umask 077
 IFS= read -r user
 IFS= read -r token
@@ -42,6 +53,14 @@ if [[ -n "$(docker compose ps -q --status running postgres 2>/dev/null)" ]]; the
   echo "backup: $dump ($(du -h "$dump" | cut -f1))"
   ls -1t backups/*.dump | tail -n +11 | xargs -r rm --
   before=$(events)
+fi
+
+if [[ "$reset" == true ]]; then
+  [[ -n "${dump:-}" && -s "$dump" ]] || { echo "reset refused: no backup was taken (is the database running?)" >&2; exit 1; }
+  echo "reset: $before events kept in $dump; removing the database volume"
+  docker compose down
+  docker volume rm atlas-staging_atlas-db >/dev/null
+  before=0
 fi
 
 docker compose pull --quiet

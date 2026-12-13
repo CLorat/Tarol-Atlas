@@ -164,8 +164,12 @@ cd /opt/atlas && docker compose stop atlas
 docker compose exec -T postgres pg_restore -U atlas -d atlas --clean --if-exists < backups/atlas-<time>.dump && docker compose start atlas
 ```
 
-**Start again from the seed**: `docker compose down && docker volume rm atlas-staging_atlas-db`, then run *Deploy* with the
-current tag; the empty database gets the seed. Take a dump first if anything entered should be kept.
+**Start again from the seed**: *Actions → Deploy → Run workflow* on `main` with the current tag and **reset** ticked.
+`deploy.sh --reset` dumps the database as on every deploy, then runs `docker compose down`, removes the volume
+`atlas-staging_atlas-db` (`.db-password` stays) and starts again: the empty store gets the seed, and the log shows "0 before,
+N after". It refuses when the database isn't running or the dump fails, and a deploy after a push never resets (the input
+exists only when the workflow is started by hand). Everything entered is gone; the dump in `backups/` is the way back
+(restore above). `deploy/staging/deploy.test.sh` checks this against a fake docker (CI's repository job).
 
 **`.db-password` lost**: the deploy stops with "the database volume exists but … .db-password is missing". The running
 database container still has it: `docker exec atlas-staging-postgres-1 printenv POSTGRES_PASSWORD > .db-password && chmod

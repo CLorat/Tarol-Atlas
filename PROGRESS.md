@@ -20,7 +20,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 5b | **Persistence**: PostgreSQL when configured, the container image, the seed into an empty store only (D-15) | done (#90, #91) |
 | 5c | **The test site**: Atlas with PostgreSQL at atlas.lorat.eu from `main`, the first cycle at legacy.atlas.lorat.eu from `legacy/v1`; a backup and an event count around each deploy (D-16) | done (#92, #93) |
 | 6′ | **Regimes**: standards, laws (GDPR, ADR, …), guidelines and industry schemes with their clauses as data; processes name the regimes they fall under; the scope statement lists them (D-17) | done (#94, #95) |
-| K2 | **Leadership and planning (6.2, 9.3, 7.4)**: objectives with their due day, management reviews, the communication matrix; overdue ones in Due (D-18) | in review |
+| K2 | **Leadership and planning (6.2, 9.3, 7.4)**: objectives with their due day, management reviews, the communication matrix; overdue ones in Due (D-18) | done (#96) |
 
 ### Step 1, what it gives [verified]
 
@@ -127,6 +127,11 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   fails.
 * Caddy's own routing with real certificates, and the VM, are [unverified] until the first deploy; the order is legacy/v1's
   deploy first (deploy/README.md).
+* Later, for the owner's "reset it" after step 6′: *Deploy* run by hand with **reset** dumps the database, removes its volume
+  and starts on the seed. `deploy/staging/deploy.test.sh` (fake docker, in CI) checks that only `--reset` removes the volume,
+  only after the dump, never when the dump fails or the database isn't running, and that `.db-password` stays; it fails when
+  the guard is removed or the reset is always on [verified]. That a push deploy logs "reset: false" is [unverified] until the
+  next merge.
 
 ### Step 6′, regimes (D-17) [verified]
 

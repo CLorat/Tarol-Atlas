@@ -17,6 +17,11 @@ on:
         description: 'Image tag to deploy, e.g. sha-<full commit> of main (rollback: an earlier one; see GHCR for the tags)'
         required: true
         type: string
+      reset:
+        description: 'Reset: back up the database, then start on an empty store with the seed (everything entered is gone; the dump stays in /opt/atlas/backups)'
+        required: false
+        default: false
+        type: boolean
 
 permissions: {}
 
@@ -79,7 +84,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
-        run: printf '%s\n%s\n' "$ACTOR" "$GITHUB_TOKEN" | ssh staging /opt/atlas/deploy.sh
+          # only a deploy started by hand can reset; called from CI after a push, event_name is the caller's (push) and the
+          # input doesn't exist
+          RESET: ${{ github.event_name == 'workflow_dispatch' && inputs.reset == true }}
+        run: |
+          args=()
+          [[ "$RESET" == true ]] && args=(--reset)
+          echo "reset: $RESET"
+          printf '%s\n%s\n' "$ACTOR" "$GITHUB_TOKEN" | ssh staging /opt/atlas/deploy.sh "${args[@]}"
       - name: Health check through the proxy (TLS, the lock, both apps, the old name's redirect)
         env:
           AUTH_USER: ${{ secrets.STAGING_BASIC_AUTH_USER }}
