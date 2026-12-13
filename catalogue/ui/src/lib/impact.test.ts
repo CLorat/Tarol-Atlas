@@ -35,6 +35,7 @@ const snapshot: Snapshot = {
         device('sw', 'CoreSwitch'),
     ],
     deviceConnections: [],
+    wirelessNetworks: [],
     haGroups: [],
     interfaces: [],
     certificates: [],

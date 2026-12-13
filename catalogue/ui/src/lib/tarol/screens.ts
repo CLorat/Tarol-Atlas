@@ -1229,6 +1229,103 @@ export const screens = [
     }
   },
   {
+    name: "WirelessNetworksScreen",
+    context: "Landscape",
+    route: "/wireless",
+    title: "screen.WirelessNetworksScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "WirelessNetworks",
+        request: "wirelessNetworks",
+        aggregate: "WirelessNetwork",
+        route: "/wireless",
+        tabs: [
+          {
+            key: "shared",
+            label: "tab.WirelessNetworksScreen.shared",
+            query: {
+              security: "Wpa2Personal"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "WirelessNetworkDetails",
+        request: "wirelessNetworkDetails",
+        aggregate: "WirelessNetwork",
+        route: "/wireless/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddWirelessNetwork",
+        request: "addWirelessNetwork",
+        label: "command.AddWirelessNetwork",
+        aggregate: "WirelessNetwork",
+        kind: "create"
+      },
+      {
+        operation: "RenameWirelessNetwork",
+        request: "renameWirelessNetwork",
+        label: "command.RenameWirelessNetwork",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "ChangeWirelessNetwork",
+        request: "changeWirelessNetwork",
+        label: "command.ChangeWirelessNetwork",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "MoveWirelessNetwork",
+        request: "moveWirelessNetwork",
+        label: "command.MoveWirelessNetwork",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "SetWirelessSites",
+        request: "setWirelessSites",
+        label: "command.SetWirelessSites",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "SetWirelessReach",
+        request: "setWirelessReach",
+        label: "command.SetWirelessReach",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "SetWirelessController",
+        request: "setWirelessController",
+        label: "command.SetWirelessController",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "RetireWirelessNetwork",
+        request: "retireWirelessNetwork",
+        label: "command.RetireWirelessNetwork",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    }
+  },
+  {
     name: "NetworkDevicesScreen",
     context: "Landscape",
     route: "/network-devices",
@@ -2582,6 +2679,11 @@ export const reads = {
         request: "clientNetworks",
         column: "segment",
         label: "related.SegmentDetails.ClientNetworks.segment"
+      },
+      {
+        request: "wirelessNetworks",
+        column: "segment",
+        label: "related.SegmentDetails.WirelessNetworks"
       }
     ]
   },
@@ -2846,6 +2948,11 @@ export const reads = {
         label: "related.TeamDetails.ClientNetworks"
       },
       {
+        request: "wirelessNetworks",
+        column: "team",
+        label: "related.TeamDetails.WirelessNetworks"
+      },
+      {
         request: "networkDevices",
         column: "team",
         label: "related.TeamDetails.NetworkDevices"
@@ -2949,6 +3056,62 @@ export const reads = {
     copies: {
       teamName: "team"
     }
+  },
+  wirelessNetworkDetails: {
+    kind: "view",
+    aggregate: "WirelessNetwork",
+    title: "ssid",
+    references: {
+      cloudController: "Vendor",
+      controller: "NetworkDevice",
+      identityProvider: "IdentityProvider",
+      reachesSegments: "Segment",
+      reachesSystems: "SoftwareSystem",
+      segment: "Segment",
+      sites: "Site",
+      team: "Team"
+    }
+  },
+  wirelessNetworks: {
+    kind: "list",
+    aggregate: "WirelessNetwork",
+    columns: [
+      "ssid",
+      "purpose",
+      "security",
+      "identityProvider",
+      "identityProviderName",
+      "segment",
+      "segmentName",
+      "trust",
+      "sites",
+      "controller",
+      "controllerName",
+      "cloudController",
+      "cloudControllerName",
+      "reachesSegments",
+      "reachesSystems",
+      "team",
+      "teamName",
+      "state"
+    ],
+    references: {
+      cloudController: "Vendor",
+      controller: "NetworkDevice",
+      identityProvider: "IdentityProvider",
+      reachesSegments: "Segment",
+      reachesSystems: "SoftwareSystem",
+      segment: "Segment",
+      sites: "Site",
+      team: "Team"
+    },
+    copies: {
+      cloudControllerName: "cloudController",
+      controllerName: "controller",
+      identityProviderName: "identityProvider",
+      segmentName: "segment",
+      teamName: "team"
+    }
   }
 } as const;
 
@@ -3049,6 +3212,10 @@ export const pickers = {
   Vendor: {
     list: "vendors",
     label: "name"
+  },
+  WirelessNetwork: {
+    list: "wirelessNetworks",
+    label: "ssid"
   }
 } as const;
 
@@ -3073,6 +3240,9 @@ export const hints = {
     description: "multiline"
   },
   addSiteConnection: {
+    description: "multiline"
+  },
+  addWirelessNetwork: {
     description: "multiline"
   },
   changeAccount: {
@@ -3123,6 +3293,9 @@ export const hints = {
   changeTeam: {
     description: "multiline",
     onCall: "multiline"
+  },
+  changeWirelessNetwork: {
+    description: "multiline"
   },
   connectDevices: {
     description: "multiline"
@@ -3179,6 +3352,9 @@ export const errorFields = {
   },
   addSiteConnection: {
     "SiteConnection.NameTaken": "name"
+  },
+  addWirelessNetwork: {
+    "WirelessNetwork.SsidTaken": "ssid"
   },
   createAccount: {
     "Account.NameTaken": "name"
@@ -3257,6 +3433,9 @@ export const errorFields = {
   },
   renameVendor: {
     "Vendor.NameTaken": "name"
+  },
+  renameWirelessNetwork: {
+    "WirelessNetwork.SsidTaken": "ssid"
   }
 } as const;
 
@@ -3283,5 +3462,6 @@ export const search: Readonly<Record<string, string>> = {
   site_connection: "SiteConnection",
   software_system: "SoftwareSystem",
   team: "Team",
-  vendor: "Vendor"
+  vendor: "Vendor",
+  wireless_network: "WirelessNetwork"
 };
