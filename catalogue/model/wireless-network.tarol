@@ -1,0 +1,184 @@
+context Landscape
+
+/// An SSID as clients see it: `Corp`, `Guest`, `IoT`.
+value Ssid: String (length 1..32) en "SSID" de "SSID"
+
+/// What a wireless network is for (D-41).
+enum WirelessPurpose:
+  Corporate en "Corporate" de "Unternehmen",
+  Guest en "Guest" de "Gäste",
+  Iot en "IoT" de "IoT",
+  Production en "Production / OT" de "Produktion / OT"
+
+/// How its clients authenticate (D-41): through an identity provider (802.1X), with a shared password, or not at all.
+enum WirelessSecurity:
+  Wpa3Enterprise en "WPA3-Enterprise (802.1X)" de "WPA3-Enterprise (802.1X)",
+  Wpa2Enterprise en "WPA2-Enterprise (802.1X)" de "WPA2-Enterprise (802.1X)",
+  Wpa3Personal en "WPA3-Personal (shared password)" de "WPA3-Personal (gemeinsames Passwort)",
+  Wpa2Personal en "WPA2-Personal (shared password)" de "WPA2-Personal (gemeinsames Passwort)",
+  OpenCaptivePortal en "Open with a captive portal" de "Offen mit Captive Portal"
+
+/// A wireless network, an SSID (D-41; owner, 2026-12-13: "Yes, add wireless like your proposal"): its purpose, its
+/// security (an enterprise SSID signs its clients in through an identity provider, D-29), the segment its clients drop
+/// into (D-25) with its trust level, the sites it is broadcast at, its controller (a wireless controller, or a cloud
+/// vendor), and the segments and systems its clients may reach. Like a client network (D-26), its reach answers "what can
+/// the guest Wi-Fi reach?". No access points, no RF planning.
+aggregate WirelessNetwork {
+  ssid: Ssid
+  purpose: WirelessPurpose
+  security: WirelessSecurity
+  /// Who signs its clients in (802.1X through RADIUS), for an enterprise SSID.
+  identityProvider: IdentityProvider?
+  /// The segment its clients drop into.
+  segment: Segment
+  trust: TrustLevel
+  sites: List<Site>
+  /// Its controller: a wireless controller (D-38), or a cloud vendor.
+  controller: NetworkDevice?
+  cloudController: Vendor?
+  reachesSegments: List<Segment>
+  reachesSystems: List<SoftwareSystem>
+  owner: Owner?
+  description: Description?
+
+  /// Global search (D-54): its SSID finds it.
+  searchable title ssid, purpose weight D
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Abgelöst"
+
+  /// An SSID names one wireless network, whatever its case; a retired one gives it up (D-13).
+  unique ssid ignoring case raises SsidTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    ssid: Ssid
+    purpose: WirelessPurpose
+    security: WirelessSecurity
+    identityProvider: IdentityProvider?
+    segment: Segment
+    trust: TrustLevel
+    sites: List<Site>
+    reachesSegments: List<Segment>
+    reachesSystems: List<SoftwareSystem>
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { ssid: Ssid }
+  event Changed en "Changed" de "Geändert" {
+    purpose: WirelessPurpose
+    security: WirelessSecurity
+    identityProvider: IdentityProvider?
+    trust: TrustLevel
+    owner: Owner?
+    description: Description?
+  }
+  event SegmentMoved en "Segment moved" de "Segment verschoben" { segment: Segment }
+  event SitesSet en "Sites set" de "Standorte festgelegt" { sites: List<Site> }
+  event ReachSet en "Reach set" de "Erreichbarkeit festgelegt" { reachesSegments: List<Segment>  reachesSystems: List<SoftwareSystem> }
+  event ControllerSet en "Controller set" de "Controller festgelegt" { controller: NetworkDevice?  cloudController: Vendor? }
+  event Retired en "Retired" de "Abgelöst" { -> Retired }
+
+  frozen in Retired raises WirelessRetired
+  error SsidTaken conflict en "Another wireless network has this SSID." de "Ein anderes WLAN hat diese SSID."
+  error WirelessRetired conflict en "The wireless network is retired; it can't be changed." de "Das WLAN ist abgelöst und kann nicht mehr geändert werden."
+  error SegmentRetired conflict en "The segment is retired; no wireless network drops into it." de "Das Segment ist abgelöst; kein WLAN mündet mehr darin."
+  error EnterpriseNeedsIdentityProvider invalid en "An enterprise SSID signs its clients in through an identity provider; name it." de "Ein Enterprise-WLAN meldet seine Clients über einen Identitätsanbieter an; nennen Sie ihn."
+}
+
+/// A new SSID, dropping into an active segment. An enterprise SSID names its identity provider.
+command AddWirelessNetwork creates WirelessNetwork {
+  label en "Add wireless network" de "WLAN anlegen"
+  ssid: Ssid
+  purpose: WirelessPurpose
+  security: WirelessSecurity
+  identityProvider: IdentityProvider?
+  segment: Segment
+  trust: TrustLevel
+  sites: List<Site>
+  reachesSegments: List<Segment>
+  reachesSystems: List<SoftwareSystem>
+  owner: Owner?
+  description: Description?
+  reads Segment at input.segment
+  reads IdentityProvider at input.identityProvider
+  guard enterprise: (input.security != Wpa3Enterprise and input.security != Wpa2Enterprise) or input.identityProvider != null raises EnterpriseNeedsIdentityProvider at identityProvider
+  guard segmentActive: Segment.state == Segment.Active raises SegmentRetired
+  emits Added from input
+}
+
+command RenameWirelessNetwork on WirelessNetwork {
+  label en "Rename wireless network" de "WLAN umbenennen"
+  ssid: Ssid
+  skip when ssid == input.ssid
+  emits Renamed from input
+}
+
+/// Its purpose, security, identity provider, trust level, owner and description.
+command ChangeWirelessNetwork on WirelessNetwork {
+  label en "Change wireless network" de "WLAN ändern"
+  purpose: WirelessPurpose
+  security: WirelessSecurity
+  identityProvider: IdentityProvider?
+  trust: TrustLevel
+  owner: Owner?
+  description: Description?
+  reads IdentityProvider at input.identityProvider
+  guard enterprise: (input.security != Wpa3Enterprise and input.security != Wpa2Enterprise) or input.identityProvider != null raises EnterpriseNeedsIdentityProvider at identityProvider
+  emits Changed from input
+}
+
+/// The segment its clients drop into from now on, an active one.
+command MoveWirelessNetwork on WirelessNetwork {
+  label en "Move to segment" de "In Segment verschieben"
+  segment: Segment
+  reads Segment at input.segment
+  guard segmentActive: Segment.state == Segment.Active raises SegmentRetired
+  emits SegmentMoved from input
+}
+
+/// The sites it is broadcast at (the ids of a list are not checked).
+command SetWirelessSites on WirelessNetwork {
+  label en "Set sites" de "Standorte festlegen"
+  sites: List<Site>
+  emits SitesSet from input
+}
+
+/// What its clients may reach: segments and systems (the ids of a list are not checked).
+command SetWirelessReach on WirelessNetwork {
+  label en "Set reach" de "Erreichbarkeit festlegen"
+  reachesSegments: List<Segment>
+  reachesSystems: List<SoftwareSystem>
+  emits ReachSet from input
+}
+
+/// Its controller: a wireless controller (D-38), a cloud vendor, or neither when not known. Both must exist; that the device
+/// is an active wireless controller is not checked (a guard can't read an optional reference, Tarol-Language 1).
+command SetWirelessController on WirelessNetwork {
+  label en "Set controller" de "Controller festlegen"
+  controller: NetworkDevice?
+  cloudController: Vendor?
+  reads NetworkDevice at input.controller
+  reads Vendor at input.cloudController
+  emits ControllerSet from input
+}
+
+/// The SSID is switched off; it is history.
+command RetireWirelessNetwork on WirelessNetwork {
+  label en "Retire wireless network" de "WLAN ablösen"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view WirelessNetworkDetails of WirelessNetwork {
+  shows all
+  title ssid
+}
+
+/// Every wireless network, with its segment's, identity provider's and controller's names.
+list WirelessNetworks of WirelessNetwork version 1 {
+  columns ssid sort default, purpose, security, identityProvider, identityProvider.name, segment, segment.name, trust, sites,
+    controller, controller.name, cloudController, cloudController.name, reachesSegments, reachesSystems, owner, state
+  filter purpose, security, identityProvider, segment, trust, sites, controller, state
+}

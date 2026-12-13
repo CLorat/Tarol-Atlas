@@ -1117,3 +1117,40 @@ test HostIsConnectedToASwitch {
   when DisconnectHostFromSwitch on vm by erik
   then emits nothing
 }
+
+/// A corporate SSID drops into a segment and signs its clients in through an identity provider (D-41).
+test CorporateSsidSignsInThroughAnIdentityProvider {
+  given AddSegment { name <- "Corporate WLAN" trust <- Internal cidrs <- [] } by erik -> wlan
+  given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
+  when AddWirelessNetwork { ssid <- "Corp" purpose <- Corporate security <- Wpa3Enterprise segment <- wlan trust <- Internal sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik
+  then error EnterpriseNeedsIdentityProvider
+  when AddWirelessNetwork { ssid <- "Corp" purpose <- Corporate security <- Wpa3Enterprise identityProvider <- entra segment <- wlan trust <- Internal sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik
+  then emits WirelessNetwork.Added { security <- Wpa3Enterprise }
+}
+
+/// A guest SSID with a captive portal needs no identity provider; an SSID is unique until retired, then frozen (D-41).
+test GuestSsidIsUniqueUntilRetired {
+  given AddSegment { name <- "Guest WLAN" trust <- Untrusted cidrs <- [] } by erik -> guest
+  given AddWirelessNetwork { ssid <- "Guest" purpose <- Guest security <- OpenCaptivePortal segment <- guest trust <- Untrusted sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik -> old
+  when AddWirelessNetwork { ssid <- "GUEST" purpose <- Guest security <- Wpa2Personal segment <- guest trust <- Untrusted sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik
+  then error SsidTaken
+  given RetireWirelessNetwork on old by erik
+  when SetWirelessReach { reachesSegments <- [guest] reachesSystems <- [] } on old by erik
+  then error WirelessRetired
+  when AddWirelessNetwork { ssid <- "Guest" purpose <- Guest security <- OpenCaptivePortal segment <- guest trust <- Untrusted sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik
+  then ok
+}
+
+/// An SSID drops into an active segment, also when it moves; a change to enterprise security names the provider (D-41).
+test SsidDropsIntoAnActiveSegment {
+  given AddSegment { name <- "IoT WLAN" trust <- Untrusted cidrs <- [] } by erik -> iot
+  given AddSegment { name <- "Old WLAN" trust <- Untrusted cidrs <- [] } by erik -> old
+  given RetireSegment on old by erik
+  when AddWirelessNetwork { ssid <- "IoT" purpose <- Iot security <- Wpa2Personal segment <- old trust <- Untrusted sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik
+  then error WirelessNetwork.SegmentRetired
+  given AddWirelessNetwork { ssid <- "IoT" purpose <- Iot security <- Wpa2Personal segment <- iot trust <- Untrusted sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik -> wifi
+  when MoveWirelessNetwork { segment <- old } on wifi by erik
+  then error WirelessNetwork.SegmentRetired
+  when ChangeWirelessNetwork { purpose <- Iot security <- Wpa2Enterprise trust <- Untrusted } on wifi by erik
+  then error EnterpriseNeedsIdentityProvider
+}

@@ -107,6 +107,7 @@ view SegmentDetails of Segment {
   related Hosts by segment en "Hosts" de "Hosts"
   related ClientNetworks by reachesSegments en "Reached by client networks" de "Erreichbar aus Client-Netzen"
   related ClientNetworks by segment en "Client networks arriving here" de "Hier ankommende Client-Netze"
+  related WirelessNetworks by segment en "Wireless networks dropping in here" de "Hier mündende WLANs"
 }
 
 /// Every segment, with its site and the number of active hosts in it (a rollup of the Hosts list).

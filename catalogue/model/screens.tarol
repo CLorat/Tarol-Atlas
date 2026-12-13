@@ -133,6 +133,16 @@ screen ClientNetworksScreen {
     RetireClientNetwork
 }
 
+screen WirelessNetworksScreen {
+  route "/wireless"
+  title en "Wireless" de "WLAN"
+  navigation group "Network"
+  shows WirelessNetworks, WirelessNetworkDetails
+  tab "shared" WirelessNetworks where security = Wpa2Personal en "WPA2 shared password" de "WPA2 mit gemeinsamem Passwort"
+  actions AddWirelessNetwork, RenameWirelessNetwork, ChangeWirelessNetwork, MoveWirelessNetwork, SetWirelessSites,
+    SetWirelessReach, SetWirelessController, RetireWirelessNetwork
+}
+
 screen NetworkDevicesScreen {
   route "/network-devices"
   title en "Network devices" de "Netzwerkgeräte"
