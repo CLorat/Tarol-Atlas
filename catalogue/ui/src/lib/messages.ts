@@ -416,6 +416,8 @@ export const appEn: Readonly<Record<string, string>> = {
     'map.hide': 'Hide its system',
     'map.collapse': 'Collapse its system',
     'map.expand': 'Expand its system',
+    'map.collapsePart': 'Collapse the subsystem',
+    'map.expandPart': 'Expand the subsystem',
     'map.keys':
         'Drag or use the arrow keys to move, the wheel or + and − to zoom, 0 to fit, Escape to clear the selection.',
     'map.legend': 'Legend',
