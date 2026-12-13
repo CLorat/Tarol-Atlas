@@ -719,4 +719,176 @@ public sealed class AtlasModelTests
         var regimesSet5 = Assert.Single(outcome5.Events.OfType<BusinessProcess.RegimesSet>());
         Assert.Equal(new Id<Regime>[] { tapa }, regimesSet5.Regimes);
     }
+
+    [Fact]
+    public async Task AnObjectiveNeedsAnActiveOwner()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new DisbandTeam(compliance), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DisbandTeam: {outcome2.Result}");
+        var outcome3 = await test.When(new SetObjective(compliance, new ObjectiveTitle("On-time delivery"), Option.None, Option.None, Option.None, Option.None, new DateOnly(2027, 6, 30), new Id<Regime>[] { }, new Id<BusinessProcess>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ObjectiveOwnerDisbanded");
+        Assert.Equal(ObjectiveErrors.ObjectiveOwnerDisbanded, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task AnOpenObjectiveIsDueAfterItsDay()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new SetObjective(compliance, new ObjectiveTitle("On-time delivery"), Option.None, Option.None, Option.None, Option.None, new DateOnly(2027, 6, 30), new Id<Regime>[] { }, new Id<BusinessProcess>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given SetObjective: {outcome2.Result}");
+        var objective = (Id<Objective>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<ObjectiveDueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(ObjectiveDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 6, 30, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = objective.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "objective-due");
+        var rows2 = ProjectionTest<ObjectiveDueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(ObjectiveDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 7, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = objective.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "objective-due");
+    }
+
+    [Fact]
+    public async Task AnEvaluatedObjectiveIsNotDueAndStays()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new SetObjective(compliance, new ObjectiveTitle("On-time delivery"), Option.None, Option.None, Option.None, Option.None, new DateOnly(2027, 6, 30), new Id<Regime>[] { }, new Id<BusinessProcess>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given SetObjective: {outcome2.Result}");
+        var objective = (Id<Objective>)outcome2.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2027, 7, 2, 9, 0, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new AchieveObjective(objective, new Description("97.4 % in the second quarter")), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AchieveObjective: {outcome3.Result}");
+        var rows1 = ProjectionTest<ObjectiveDueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(ObjectiveDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 7, 3, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = objective.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "objective-due");
+    }
+
+    [Fact]
+    public async Task AnEvaluatedObjectiveIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new SetObjective(compliance, new ObjectiveTitle("On-time delivery"), Option.None, Option.None, Option.None, Option.None, new DateOnly(2027, 6, 30), new Id<Regime>[] { }, new Id<BusinessProcess>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given SetObjective: {outcome2.Result}");
+        var objective = (Id<Objective>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new MissObjective(objective, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given MissObjective: {outcome3.Result}");
+        var outcome4 = await test.When(new ChangeObjective(objective, new ObjectiveTitle("On-time delivery"), Option.None, Option.None, Option.None, Option.None, new DateOnly(2027, 12, 31), new Id<Regime>[] { }, new Id<BusinessProcess>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ObjectiveClosed");
+        Assert.Equal(ObjectiveErrors.ObjectiveClosed, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task AReviewIsNotHeldAhead()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanManagementReview(henrike, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanManagementReview: {outcome2.Result}");
+        var review = (Id<ManagementReview>)outcome2.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new HoldManagementReview(review, new DateOnly(2026, 12, 14), new Id<Person>[] { }, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error HeldInTheFuture");
+        Assert.Equal(ManagementReviewErrors.HeldInTheFuture, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task APlannedReviewIsDueAfterItsDay()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanManagementReview(henrike, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanManagementReview: {outcome2.Result}");
+        var review = (Id<ManagementReview>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<ManagementReviewDueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(ManagementReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 3, 19, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = review.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "management-review-due");
+        var rows2 = ProjectionTest<ManagementReviewDueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(ManagementReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 3, 20, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = review.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "management-review-due");
+    }
+
+    [Fact]
+    public async Task AHeldReviewIsNotDue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanManagementReview(henrike, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanManagementReview: {outcome2.Result}");
+        var review = (Id<ManagementReview>)outcome2.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2027, 3, 19, 16, 0, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new HoldManagementReview(review, new DateOnly(2027, 3, 19), new Id<Person>[] { henrike }, Option.None, new Description("Objectives for 2027 confirmed."), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given HoldManagementReview: {outcome3.Result}");
+        var rows1 = ProjectionTest<ManagementReviewDueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(ManagementReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 3, 25, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = review.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "management-review-due");
+    }
+
+    [Fact]
+    public async Task AReviewNeedsAnActiveChair()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
+        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PersonLeaves(henrike), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PersonLeaves: {outcome2.Result}");
+        var outcome3 = await test.When(new PlanManagementReview(henrike, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ChairLeft");
+        Assert.Equal(ManagementReviewErrors.ChairLeft, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task ACommunicationNeedsAnActiveOwner()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new DisbandTeam(compliance), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DisbandTeam: {outcome2.Result}");
+        var outcome3 = await test.When(new AddCommunication(compliance, new CommunicationSubject("Policy changes"), new CommunicationAudience("All employees"), new CommunicationTiming("On every change"), new CommunicationChannel("Intranet"), new Id<Regime>[] { }, new Id<BusinessProcess>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error CommunicationOwnerDisbanded");
+        Assert.Equal(CommunicationErrors.CommunicationOwnerDisbanded, Assert.IsType<Error>(violation3).Code);
+    }
 }

@@ -12,6 +12,30 @@ export const findings = {
       "title",
       "approved"
     ]
+  },
+  "objective-due": {
+    context: "Atlas",
+    aggregate: "Objective",
+    severities: [
+      "warning"
+    ],
+    message: "finding.objective-due",
+    values: [
+      "title",
+      "due"
+    ]
+  },
+  "management-review-due": {
+    context: "Atlas",
+    aggregate: "ManagementReview",
+    severities: [
+      "warning"
+    ],
+    message: "finding.management-review-due",
+    values: [
+      "title",
+      "planned"
+    ]
   }
 } as const;
 

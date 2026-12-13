@@ -11,7 +11,7 @@ namespace Atlas.Hosting;
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
 /// description, people, teams with their lead and members, sites with their owner team, the regimes with their clauses, business areas, their processes and
-/// the issues that touch them, the interested parties and their requirements, the scope, the policies and the roles (taken over from legacy/v1's
+/// the issues that touch them, the interested parties and their requirements, the scope, the policies and the roles, the objectives, management reviews and communication (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
 /// </summary>
@@ -121,14 +121,18 @@ public static class AtlasSeed
         Id<BusinessArea> AreaOf(string name, string where)
             => areas.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown business area {name}");
 
+        var processes = new Dictionary<string, Id<BusinessProcess>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("processes").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
-            await Create(new DefineProcess(AreaOf(x.GetProperty("area").GetString()!, name), TeamOf(x.GetProperty("owner").GetString()!, name),
+            processes[name] = (Id<BusinessProcess>)await Create(new DefineProcess(AreaOf(x.GetProperty("area").GetString()!, name), TeamOf(x.GetProperty("owner").GetString()!, name),
                 V(ProcessName.Create(name)), Text(x, "description", v => V(Description.Create(v))), Text(x, "inputs", v => V(ProcessInputs.Create(v))),
                 Text(x, "outputs", v => V(ProcessOutputs.Create(v))), Text(x, "boundary", v => V(ProcessBoundary.Create(v))),
                 Strings(x, "sites", v => SiteOf(v, name)), Strings(x, "regimes", v => RegimeOf(v, name))), name);
         }
+
+        Id<BusinessProcess> ProcessOf(string name, string where)
+            => processes.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown process {name}");
 
         foreach (var x in root.GetProperty("issues").EnumerateArray())
         {
@@ -206,6 +210,38 @@ public static class AtlasSeed
             var team = Text(x, "team", v => TeamOf(v, name));
             if (person.IsSome || team.IsSome)
                 await Change(new FillRole(id, person, team, Text(x, "deputy", v => PersonOf(v, name))), name);
+        }
+
+        // steering (D-18, the DQS whitepaper's K2): objectives, management reviews (held when the file gives the day), communication
+        foreach (var x in Items(root, "objectives"))
+        {
+            var title = x.GetProperty("title").GetString()!;
+            await Create(new SetObjective(TeamOf(x.GetProperty("owner").GetString()!, title), V(ObjectiveTitle.Create(title)),
+                Text(x, "description", v => V(Description.Create(v))), Text(x, "measure", v => V(ObjectiveMeasure.Create(v))),
+                Text(x, "target", v => V(ObjectiveTarget.Create(v))), Text(x, "plan", v => V(RoleText.Create(v))),
+                Day(x, "due-on") ?? throw new InvalidOperationException($"{title}: due-on missing"),
+                Strings(x, "regimes", v => RegimeOf(v, title)), Strings(x, "processes", v => ProcessOf(v, title))), title);
+        }
+
+        foreach (var x in Items(root, "management-reviews"))
+        {
+            var title = x.GetProperty("title").GetString()!;
+            var id = (Id<ManagementReview>)await Create(new PlanManagementReview(PersonOf(x.GetProperty("chair").GetString()!, title),
+                V(ReviewTitle.Create(title)), Day(x, "planned-on") ?? throw new InvalidOperationException($"{title}: planned-on missing"),
+                Strings(x, "regimes", v => RegimeOf(v, title))), title);
+            if (Day(x, "held-on") is { } heldOn)
+                await Change(new HoldManagementReview(id, heldOn, Strings(x, "attendees", v => PersonOf(v, title)),
+                    Text(x, "inputs", v => V(Description.Create(v))), Text(x, "decisions", v => V(Description.Create(v))),
+                    Text(x, "actions", v => V(Description.Create(v)))), title);
+        }
+
+        foreach (var x in Items(root, "communication"))
+        {
+            var subject = x.GetProperty("subject").GetString()!;
+            await Create(new AddCommunication(TeamOf(x.GetProperty("owner").GetString()!, subject), V(CommunicationSubject.Create(subject)),
+                V(CommunicationAudience.Create(x.GetProperty("audience").GetString()!)), V(CommunicationTiming.Create(x.GetProperty("timing").GetString()!)),
+                V(CommunicationChannel.Create(x.GetProperty("channel").GetString()!)), Strings(x, "regimes", v => RegimeOf(v, subject)),
+                Strings(x, "processes", v => ProcessOf(v, subject))), subject);
         }
     }
 

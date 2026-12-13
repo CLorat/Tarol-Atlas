@@ -65,6 +65,16 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** generate `Option.None` for `null`, as for an optional input that is left out; or refuse `null` in `check`.
 * **Meanwhile:** the tests leave optional inputs out instead of setting them to `null`.
 
+### 31. A field named `result` hides the `Result` type
+
+* **Met in:** step K2 (D-18, `result: Description?` on `Objective`).
+* **What happens:** `tarol check` accepts the field; the generated aggregate gets a property `Result` that hides the
+  `Result` type in its own methods, and `Result.Success(…)` no longer builds (CS1061 on `Option<Description>`)
+  **[verified]** (`@clorat/tarol` 0.1.0-preview.25).
+* **Suggestion:** write `global::Tarol…Result` in generated code, or let `check` refuse field names that clash with types
+  the generated code uses.
+* **Meanwhile:** the field is `outcome`.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

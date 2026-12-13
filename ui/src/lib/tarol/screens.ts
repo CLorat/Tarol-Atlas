@@ -916,6 +916,227 @@ export const screens = [
     }
   },
   {
+    name: "ObjectivesScreen",
+    context: "Atlas",
+    route: "/objectives",
+    title: "screen.ObjectivesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Objectives",
+        request: "objectives",
+        aggregate: "Objective",
+        route: "/objectives",
+        tabs: [
+          {
+            key: "open",
+            label: "tab.ObjectivesScreen.open",
+            query: {
+              state: "Open"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ObjectiveDetails",
+        request: "objectiveDetails",
+        aggregate: "Objective",
+        route: "/objectives/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "SetObjective",
+        request: "setObjective",
+        label: "command.SetObjective",
+        aggregate: "Objective",
+        kind: "create"
+      },
+      {
+        operation: "ChangeObjective",
+        request: "changeObjective",
+        label: "command.ChangeObjective",
+        aggregate: "Objective",
+        kind: "change"
+      },
+      {
+        operation: "ChangeObjectiveOwner",
+        request: "changeObjectiveOwner",
+        label: "command.ChangeObjectiveOwner",
+        aggregate: "Objective",
+        kind: "change"
+      },
+      {
+        operation: "AchieveObjective",
+        request: "achieveObjective",
+        label: "command.AchieveObjective",
+        aggregate: "Objective",
+        kind: "change"
+      },
+      {
+        operation: "MissObjective",
+        request: "missObjective",
+        label: "command.MissObjective",
+        aggregate: "Objective",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Leadership"
+    }
+  },
+  {
+    name: "ManagementReviewsScreen",
+    context: "Atlas",
+    route: "/management-reviews",
+    title: "screen.ManagementReviewsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "ManagementReviews",
+        request: "managementReviews",
+        aggregate: "ManagementReview",
+        route: "/management-reviews",
+        tabs: [
+          {
+            key: "planned",
+            label: "tab.ManagementReviewsScreen.planned",
+            query: {
+              state: "Planned"
+            }
+          },
+          {
+            key: "held",
+            label: "tab.ManagementReviewsScreen.held",
+            query: {
+              state: "Held"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ManagementReviewDetails",
+        request: "managementReviewDetails",
+        aggregate: "ManagementReview",
+        route: "/management-reviews/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "PlanManagementReview",
+        request: "planManagementReview",
+        label: "command.PlanManagementReview",
+        aggregate: "ManagementReview",
+        kind: "create"
+      },
+      {
+        operation: "ReplanManagementReview",
+        request: "replanManagementReview",
+        label: "command.ReplanManagementReview",
+        aggregate: "ManagementReview",
+        kind: "change"
+      },
+      {
+        operation: "HoldManagementReview",
+        request: "holdManagementReview",
+        label: "command.HoldManagementReview",
+        aggregate: "ManagementReview",
+        kind: "change"
+      },
+      {
+        operation: "CancelManagementReview",
+        request: "cancelManagementReview",
+        label: "command.CancelManagementReview",
+        aggregate: "ManagementReview",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Leadership"
+    }
+  },
+  {
+    name: "CommunicationScreen",
+    context: "Atlas",
+    route: "/communication",
+    title: "screen.CommunicationScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Communications",
+        request: "communications",
+        aggregate: "Communication",
+        route: "/communication",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.CommunicationScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "CommunicationDetails",
+        request: "communicationDetails",
+        aggregate: "Communication",
+        route: "/communication/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddCommunication",
+        request: "addCommunication",
+        label: "command.AddCommunication",
+        aggregate: "Communication",
+        kind: "create"
+      },
+      {
+        operation: "ChangeCommunication",
+        request: "changeCommunication",
+        label: "command.ChangeCommunication",
+        aggregate: "Communication",
+        kind: "change"
+      },
+      {
+        operation: "ChangeCommunicationOwner",
+        request: "changeCommunicationOwner",
+        label: "command.ChangeCommunicationOwner",
+        aggregate: "Communication",
+        kind: "change"
+      },
+      {
+        operation: "RetireCommunication",
+        request: "retireCommunication",
+        label: "command.RetireCommunication",
+        aggregate: "Communication",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Leadership"
+    }
+  },
+  {
     name: "OrganisationScreen",
     context: "Atlas",
     route: "/organisation",
@@ -1298,6 +1519,39 @@ export const reads = {
       regimeName: "regime"
     }
   },
+  communicationDetails: {
+    kind: "view",
+    aggregate: "Communication",
+    title: "subject",
+    references: {
+      owner: "Team",
+      processes: "BusinessProcess",
+      regimes: "Regime"
+    }
+  },
+  communications: {
+    kind: "list",
+    aggregate: "Communication",
+    columns: [
+      "subject",
+      "audience",
+      "timing",
+      "owner",
+      "ownerName",
+      "channel",
+      "regimes",
+      "processes",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      processes: "BusinessProcess",
+      regimes: "Regime"
+    },
+    copies: {
+      ownerName: "owner"
+    }
+  },
   interestedParties: {
     kind: "list",
     aggregate: "InterestedParty",
@@ -1363,6 +1617,36 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  managementReviewDetails: {
+    kind: "view",
+    aggregate: "ManagementReview",
+    title: "title",
+    references: {
+      attendees: "Person",
+      chair: "Person",
+      regimes: "Regime"
+    }
+  },
+  managementReviews: {
+    kind: "list",
+    aggregate: "ManagementReview",
+    columns: [
+      "title",
+      "plannedOn",
+      "heldOn",
+      "chair",
+      "chairName",
+      "regimes",
+      "state"
+    ],
+    references: {
+      chair: "Person",
+      regimes: "Regime"
+    },
+    copies: {
+      chairName: "chair"
+    }
+  },
   managementRoleDetails: {
     kind: "view",
     aggregate: "ManagementRole",
@@ -1398,6 +1682,38 @@ export const reads = {
       deputyName: "deputy",
       personName: "person",
       teamName: "team"
+    }
+  },
+  objectiveDetails: {
+    kind: "view",
+    aggregate: "Objective",
+    title: "title",
+    references: {
+      owner: "Team",
+      processes: "BusinessProcess",
+      regimes: "Regime"
+    }
+  },
+  objectives: {
+    kind: "list",
+    aggregate: "Objective",
+    columns: [
+      "title",
+      "owner",
+      "ownerName",
+      "target",
+      "dueOn",
+      "regimes",
+      "processes",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      processes: "BusinessProcess",
+      regimes: "Regime"
+    },
+    copies: {
+      ownerName: "owner"
     }
   },
   organisationDetails: {
@@ -1752,6 +2068,10 @@ export const pickers = {
     list: "clauses",
     label: "title"
   },
+  Communication: {
+    list: "communications",
+    label: "subject"
+  },
   InterestedParty: {
     list: "interestedParties",
     label: "name"
@@ -1760,9 +2080,17 @@ export const pickers = {
     list: "issues",
     label: "title"
   },
+  ManagementReview: {
+    list: "managementReviews",
+    label: "title"
+  },
   ManagementRole: {
     list: "managementRoles",
     label: "name"
+  },
+  Objective: {
+    list: "objectives",
+    label: "title"
   },
   Person: {
     list: "people",
@@ -1796,6 +2124,9 @@ export const pickers = {
 
 /** Widget hints per command input that the OpenAPI document can't say (`multiline`: a long text). */
 export const hints = {
+  achieveObjective: {
+    outcome: "multiline"
+  },
   addInterestedParty: {
     description: "multiline"
   },
@@ -1816,6 +2147,10 @@ export const hints = {
   },
   changeIssue: {
     description: "multiline"
+  },
+  changeObjective: {
+    description: "multiline",
+    plan: "multiline"
   },
   changePolicy: {
     description: "multiline"
@@ -1867,6 +2202,14 @@ export const hints = {
     description: "multiline",
     onCall: "multiline"
   },
+  holdManagementReview: {
+    inputs: "multiline",
+    decisions: "multiline",
+    actions: "multiline"
+  },
+  missObjective: {
+    outcome: "multiline"
+  },
   openSite: {
     description: "multiline"
   },
@@ -1878,6 +2221,10 @@ export const hints = {
   },
   recordRequirement: {
     description: "multiline"
+  },
+  setObjective: {
+    description: "multiline",
+    plan: "multiline"
   },
   setScope: {
     statement: "multiline"
@@ -1916,6 +2263,9 @@ export const errorFields = {
   openSite: {
     "Site.SiteNameTaken": "name"
   },
+  planManagementReview: {
+    "ManagementReview.ReviewTitleTaken": "title"
+  },
   renameBusinessArea: {
     "BusinessArea.AreaNameTaken": "name"
   },
@@ -1944,9 +2294,12 @@ export const search: Readonly<Record<string, string>> = {
   business_area: "BusinessArea",
   business_process: "BusinessProcess",
   clause: "Clause",
+  communication: "Communication",
   interested_party: "InterestedParty",
   issue: "Issue",
+  management_review: "ManagementReview",
   management_role: "ManagementRole",
+  objective: "Objective",
   person: "Person",
   policy: "Policy",
   regime: "Regime",

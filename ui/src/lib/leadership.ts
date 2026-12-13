@@ -1,5 +1,6 @@
 // What is due and to do in leadership (ISO/IEC 27001 5.2, 5.3), from the server's due list and the policies and roles (pure,
-// so it is tested without a server). The server decides what is due (the model's rule policy-review-due, D-13); the app
+// so it is tested without a server). The server decides what is due (the model's rules policy-review-due, D-13, and
+// objective-due and management-review-due, D-18); the app
 // only shows it, as due, never as a finding.
 import type { ManagementRolesRow, PoliciesRow, TarolFindingsRow } from './api';
 
@@ -12,7 +13,11 @@ export interface DueItem {
     readonly values: Readonly<Record<string, string>>;
 }
 
-const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = { Policy: '/policies' };
+const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
+    Policy: '/policies',
+    Objective: '/objectives',
+    ManagementReview: '/management-reviews',
+};
 
 /** The due list as the server answers it, each with the page of its item; the server's order (errors first) stays. */
 export function due(rows: readonly TarolFindingsRow[]): readonly DueItem[] {

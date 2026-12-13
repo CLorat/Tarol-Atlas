@@ -262,6 +262,95 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/communication.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "subject",
+          "type": "CommunicationSubject",
+          "pii": false
+        },
+        {
+          "name": "audience",
+          "type": "CommunicationAudience",
+          "pii": false
+        },
+        {
+          "name": "timing",
+          "type": "CommunicationTiming",
+          "pii": false
+        },
+        {
+          "name": "channel",
+          "type": "CommunicationChannel",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false
+        },
+        {
+          "name": "processes",
+          "type": "List<BusinessProcess>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/communication.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "subject",
+          "type": "CommunicationSubject",
+          "pii": false
+        },
+        {
+          "name": "audience",
+          "type": "CommunicationAudience",
+          "pii": false
+        },
+        {
+          "name": "timing",
+          "type": "CommunicationTiming",
+          "pii": false
+        },
+        {
+          "name": "channel",
+          "type": "CommunicationChannel",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false
+        },
+        {
+          "name": "processes",
+          "type": "List<BusinessProcess>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/communication.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/communication.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/interested_party.added": {
       "version": 1,
       "fields": [
@@ -440,6 +529,85 @@
         }
       ]
     },
+    "Atlas/management_review.cancelled": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/management_review.held": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "heldOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "attendees",
+          "type": "List<Person>",
+          "pii": false
+        },
+        {
+          "name": "inputs",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "decisions",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "actions",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/management_review.planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "title",
+          "type": "ReviewTitle",
+          "pii": false
+        },
+        {
+          "name": "plannedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "chair",
+          "type": "Person",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/management_review.replanned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "plannedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "chair",
+          "type": "Person",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/management_role.changed": {
       "version": 2,
       "fields": [
@@ -513,6 +681,131 @@
     "Atlas/management_role.retired": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/objective.achieved": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "outcome",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/objective.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "title",
+          "type": "ObjectiveTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "measure",
+          "type": "ObjectiveMeasure?",
+          "pii": false
+        },
+        {
+          "name": "target",
+          "type": "ObjectiveTarget?",
+          "pii": false
+        },
+        {
+          "name": "plan",
+          "type": "RoleText?",
+          "pii": false
+        },
+        {
+          "name": "dueOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false
+        },
+        {
+          "name": "processes",
+          "type": "List<BusinessProcess>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/objective.missed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "outcome",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/objective.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/objective.set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "ObjectiveTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "measure",
+          "type": "ObjectiveMeasure?",
+          "pii": false
+        },
+        {
+          "name": "target",
+          "type": "ObjectiveTarget?",
+          "pii": false
+        },
+        {
+          "name": "plan",
+          "type": "RoleText?",
+          "pii": false
+        },
+        {
+          "name": "dueOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false
+        },
+        {
+          "name": "processes",
+          "type": "List<BusinessProcess>",
+          "pii": false
+        }
+      ]
     },
     "Atlas/organisation.described": {
       "version": 1,
@@ -1416,6 +1709,59 @@
         }
       ]
     },
+    "Atlas/Communications": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "CommunicationSubject",
+          "pii": false
+        },
+        {
+          "name": "audience",
+          "type": "CommunicationAudience",
+          "pii": false
+        },
+        {
+          "name": "timing",
+          "type": "CommunicationTiming",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "channel",
+          "type": "CommunicationChannel",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "processes",
+          "type": "List<BusinessProcess>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "CommunicationState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        }
+      ]
+    },
     "Atlas/InterestedParties": {
       "version": 1,
       "columns": [
@@ -1501,6 +1847,48 @@
         }
       ]
     },
+    "Atlas/ManagementReviews": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "title",
+          "type": "ReviewTitle",
+          "pii": false
+        },
+        {
+          "name": "plannedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "heldOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "chair",
+          "type": "Person",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ManagementReviewState",
+          "pii": false
+        },
+        {
+          "name": "chairName",
+          "type": "PersonName",
+          "pii": false,
+          "copied": "chair.name from People"
+        }
+      ]
+    },
     "Atlas/ManagementRoles": {
       "version": 2,
       "columns": [
@@ -1552,6 +1940,54 @@
           "type": "PersonName",
           "pii": false,
           "copied": "deputy.name from People"
+        }
+      ]
+    },
+    "Atlas/Objectives": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "title",
+          "type": "ObjectiveTitle",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "target",
+          "type": "ObjectiveTarget?",
+          "pii": false
+        },
+        {
+          "name": "dueOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "processes",
+          "type": "List<BusinessProcess>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ObjectiveState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
         }
       ]
     },
@@ -1952,6 +2388,58 @@
     }
   },
   "findings": {
+    "Atlas/management-review-due": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "ManagementReviewState",
+          "pii": false
+        },
+        {
+          "name": "plannedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "ReviewTitle",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == ManagementReview.Planned"
+        }
+      ]
+    },
+    "Atlas/objective-due": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "ObjectiveState",
+          "pii": false
+        },
+        {
+          "name": "dueOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "ObjectiveTitle",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "o.state == Objective.Open"
+        }
+      ]
+    },
     "Atlas/policy-review-due": {
       "version": 1,
       "columns": [

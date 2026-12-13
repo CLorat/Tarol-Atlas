@@ -32,6 +32,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.scopes': 'Scopes',
     'overview.policies': 'Policies in force',
     'overview.roles': 'Roles',
+    'overview.objectives': 'Open objectives',
     'overview.sites': 'Open sites',
     'overview.teams': 'Teams',
     'overview.people': 'People',
@@ -95,4 +96,6 @@ export const appEn: Readonly<Record<string, string>> = {
     'due.loading': 'Loading what is due…',
     'due.none': 'Nothing is due.',
     'due.policy-review-due': 'Review {title}: approved on {approved}, the review is due',
+    'due.objective-due': 'Evaluate {title}: it was due on {due}',
+    'due.management-review-due': 'Hold {title}: it was planned for {planned}',
 };
