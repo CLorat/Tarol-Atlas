@@ -98,6 +98,13 @@ around inside the frameworks.
    0.1.0-preview.25). Suggestion: `name` and `email` from the principal's claims (`name`/`preferred_username`, `email`), each
    `null` without one, so an app needn't read the token itself. The UI already reads both when they arrive (`me.ts`); the
    catalogue writes no endpoint of its own meanwhile. Related to 6 (Zitadel's access tokens carry neither).
+14. **A view read carries no `Tarol-Position`.** A list read answers with the position it holds (`Tarol-Position`), and
+    `Tarol-Read-After` makes a read wait for one. A view (an aggregate's details) answers with its `ETag` only [verified,
+    `/api/persons/{id}` against `/api/people`, 0.1.0-preview.25]. The catalogue's import (catalogue D-71) reads an item's
+    details just before changing it, to find one changed by someone else since its preview; it then reads the lists again,
+    and they may not hold that change yet, with nothing to wait for. The catalogue lays the details' values over the list's
+    for that item meanwhile. Suggestion: the stream's last position on a view read, so a client can read the lists after
+    what it saw.
 
 ## Tarol-Svelte
 
@@ -329,6 +336,16 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     request and an empty history [verified by reading, 0.1.0-preview.25, `history.svelte.js` `chunkTargets`]. The catalogue
     passes one placeholder target its read leaves out (`ActivityFeed.svelte`). Suggestion: `targets` returning `'all'` (or
     `[]` with an `all: true` option) reads once without `target`; live messages then match every subject.
+39. **The generated client and screens load as one block.** The catalogue's main chunk is 481 kB minified (93 kB gzip) with
+    its rarely opened pages already in chunks of their own (catalogue PR #79), against a 500 kB budget the build enforces.
+    By its source map [verified, 2026-12-13]: the generated `api.ts` 149 kB (`shapes`, `requests`, `rules`, `limits`,
+    `errors` and the typed queries for all 40-odd aggregates), the generated `tarol/screens.ts` 62 kB, the generated
+    `tarol/messages.ts` 56 kB (English only), the app's list definitions 67 kB and its texts 32 kB; the pages themselves
+    are 1–3 kB each. ScreenApp takes `api={{ requests, rules, shapes }}` and `app` whole at start, so none of that can
+    wait. Suggestion: tarol-codegen and Tarol-Language write the client and the screen manifest per screen (or per
+    aggregate) as modules ScreenApp loads when a route first needs them (`api: () => import('./api/accounts')`), with
+    the navigation's titles and icons kept in the start chunk; a dead export (`errors`, `limits` of reads never made)
+    left to tree-shaking rather than gathered into objects.
 
 ## Tarol-Language
 

@@ -227,4 +227,33 @@ describe('applying a plan', () => {
         expect(reads).toHaveLength(2);
         expect((await readDescriptions('people', ['p'], io)).size).toBe(0);
     });
+
+    it('re-reads a matched item first: one changed since the preview is not overwritten, and the run stops there', async () => {
+        const host = 'web-01' as HostId;
+        const path = requests.hostDetails({ host }).path;
+        const view = { kind: 'Virtual', team: 'payments', description: null, operatingSystem: null, osVersion: null };
+        const changed = (n: number) =>
+            line(
+                n,
+                'changed',
+                { name: 'web-01', team: 'platform' },
+                {
+                    id: 'web-01',
+                    changes: [change('team')],
+                    expected: { team: 'payments' },
+                },
+            );
+        // as the preview showed it: applied
+        const same = fake({ [path]: view });
+        expect(await applyPlan('hosts', [changed(2)], same.io, 'x')).toEqual([
+            { line: 2, status: 'done', id: 'web-01' },
+        ]);
+        // someone moved it to Network in between: that line says so, nothing is sent, the rest waits
+        const moved = fake({ [path]: { ...view, team: 'network' } });
+        expect(await applyPlan('hosts', [changed(2), changed(3)], moved.io, 'x')).toEqual([
+            { line: 2, status: 'stale', id: 'web-01', fields: ['team'], current: { team: 'network' } },
+            { line: 3, status: 'skipped' },
+        ]);
+        expect(moved.sent).toEqual([]);
+    });
 });

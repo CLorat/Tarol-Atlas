@@ -44,6 +44,9 @@ export interface PlannedLine {
     /** The line's values by field, the empty cells left out (an empty cell keeps what is there). */
     readonly values: Readonly<Record<string, Value>>;
     readonly changes: readonly FieldChange[];
+    /** For a matched item, the values the preview compared each changing field with (D-71: apply checks they still hold);
+     * a description not read yet is left out. */
+    readonly expected?: Readonly<Record<string, Value>>;
     readonly errors: readonly LineError[];
 }
 
@@ -380,6 +383,9 @@ export interface PlanOptions {
     /** The matched items' descriptions, read from their details (the lists carry none): a description is compared with
      * them; one not read yet counts as a change, from "?". */
     readonly descriptions?: ReadonlyMap<string, string | null>;
+    /** Values read from items' details after the lists were (an item someone changed since, D-71): they take the place of
+     * the list's values for those items, until the lists catch up. */
+    readonly fresher?: ReadonlyMap<string, Readonly<Record<string, Value>>>;
 }
 
 /**
@@ -399,6 +405,7 @@ export function planImport(
         options.show ??
         ((_: ImportField, v: Value) => (v === null || typeof v === 'string' ? (v ?? '') : v.join(', ')));
     const descriptions = options.descriptions ?? new Map<string, string | null>();
+    const fresher = options.fresher ?? new Map<string, Readonly<Record<string, Value>>>();
     const def = kinds[kind];
     const existing = new Map(def.existing(s).map((e) => [e.key, e]));
     const seen = new Set<string>();
@@ -432,7 +439,8 @@ export function planImport(
             }
         }
         const key = def.keyOf(values);
-        const match = key === null ? undefined : existing.get(key);
+        const listed = key === null ? undefined : existing.get(key);
+        const match = listed ? { ...listed, current: { ...listed.current, ...fresher.get(listed.id) } } : undefined;
         for (const f of def.fields) {
             const missing = values[f.key] === undefined && !errors.some((e) => e.field === f.key);
             if (missing && (f.need === 'always' || (f.need === 'new' && !match)))
@@ -441,6 +449,7 @@ export function planImport(
         if (key !== null && seen.has(key)) errors.push({ field: null, code: 'duplicate' });
         if (key !== null) seen.add(key);
         const changes: FieldChange[] = [];
+        const expected: Record<string, Value> = {};
         if (match) {
             for (const f of def.fields) {
                 const to = values[f.key];
@@ -453,7 +462,10 @@ export function planImport(
                 }
                 if (!known) continue;
                 const from = (f.key === 'description' ? descriptions.get(match.id) : match.current[f.key]) ?? null;
-                if (!same(from, to)) changes.push({ field: f.key, from: show(f, from), to: show(f, to) });
+                if (!same(from, to)) {
+                    changes.push({ field: f.key, from: show(f, from), to: show(f, to) });
+                    expected[f.key] = from;
+                }
             }
         }
         const status = errors.length > 0 ? 'error' : !match ? 'new' : changes.length > 0 ? 'changed' : 'unchanged';
@@ -461,7 +473,7 @@ export function planImport(
             line: row.line,
             status,
             name: def.nameOf(values, s) || (row.cells[mapping['name'] ?? -1] ?? ''),
-            ...(match ? { id: match.id } : {}),
+            ...(match ? { id: match.id, expected } : {}),
             values,
             changes,
             errors,

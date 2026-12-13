@@ -1217,6 +1217,8 @@ column from the headers (the field, its English or German label from the model, 
 `C`/`I`/`A`, `Hostname`), and a choice is changed by hand. The German labels are written out in `plan.ts` (`germanFields`,
 `germanChoices`) rather than read from the generated German messages, which share a module with the English texts the
 main chunk loads (it would carry the whole German table, about 50 kB); `plan.test.ts` checks them against the model.
+That once took the main chunk to 503 kB with CI green, since Vite only warns at 500 kB: the build now fails when any chunk
+passes 500 kB (`budget()` in `vite.config.ts`), which it did once on that commit **[verified]**.
 * **CSV as exported:** the separator is the one of `,`, `;` and tab that the header line uses most (a German Excel writes
   `;`); quoted fields may hold the separator, doubled quotes and line breaks; a byte order mark, CRLF and blank lines are
   read (`import/csv.ts`).
@@ -1251,6 +1253,14 @@ is a command with its actor and time (ADR-005), and a draft that holds staged ev
   once (`ChangePerson`, `ChangeTeam`, `ChangeHost`) take what the line doesn't give from the item's details, read just
   before, so an import never clears what the file doesn't name (an empty cell keeps, D-70). `ClassifySystem` gets the
   reason "Imported from <file>", which a system under review requires (D-57).
+* **An item changed since the preview is not overwritten** (the parent session's addition, 2026-12-13). The preview keeps,
+  for each changing field of a matched line, the value it showed. Before a changed line runs, its item's details are read
+  and compared; a field that no longer holds that value makes the line "Changed since the preview: <fields>", sends
+  nothing for it and stops the run like a refusal. The landscape is read again, and the values the details gave take the
+  place of the lists' for that item, because the lists may not hold the other change yet: a view read carries no
+  `Tarol-Position` a list read could wait for (upstream Tarol-Net 14). The preview then shows the change from what is
+  there now, and the file can be applied again. New lines are not checked this way: a name taken in between is refused by
+  the backend (unique names), except a person's, whose name is not unique.
 * **Each change is in the item's history** with the person who applied it; nothing marks it as imported beyond that reason.
 * **The first refusal stops the run.** That line shows the backend's message and the request's reference; the lines after
   it show "Not applied"; the lines before it stay applied (no rollback across aggregates). The file can be applied again
@@ -1260,7 +1270,11 @@ Tests: `apply.test.ts` (what a new and a changed line send, what is left out, th
 details, a component placed on its host, a team's members only when changed, the descriptions read), `e2e/import.spec.ts`
 (an editor applies two lines, they read "Applied" and then "Unchanged", the People list shows the change; a viewer can't
 apply); the stop, the details carried over and the count of lines to apply each failed a test once when broken
-**[verified]**. Creating a host, a system and a component on the new host in the running app, and a changed host keeping
+**[verified]**; the stale check: `apply.test.ts` (as shown: applied; changed in between: not sent, the run stops),
+`plan.test.ts` (what the preview showed, the details' values over the list's), `e2e/import.spec.ts` (Paul Richter's phone
+changed through the API while the preview is open: "Changed since the preview: Phone", the preview then from the new
+number); it failed the unit and the browser test once when switched off **[verified]**. Creating a host, a system and a
+component on the new host in the running app, and a changed host keeping
 its operating system and owner team, were checked by hand **[verified]**.
 
 **D-73 Excel workbooks (.xlsx) are read without a library** (the parent session's brief: "add XLSX only if you can do it
