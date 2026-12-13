@@ -1263,6 +1263,29 @@ apply); the stop, the details carried over and the count of lines to apply each 
 **[verified]**. Creating a host, a system and a component on the new host in the running app, and a changed host keeping
 its operating system and owner team, were checked by hand **[verified]**.
 
+**D-73 Excel workbooks (.xlsx) are read without a library** (the parent session's brief: "add XLSX only if you can do it
+without a heavy dependency; measure it"). Measured on 2026-12-13, each bundled and minified (esbuild 0.24, browser, ESM):
+
+| Reader | Minified | gzip | Notes |
+|---|---|---|---|
+| SheetJS `xlsx` 0.18.5 (npm) | 338 kB | 113 kB | the npm release is outdated: known advisories (prototype pollution, ReDoS), the fixed versions are published off npm only |
+| `read-excel-file` 5 | 40 kB | 10.5 kB | reads values and dates; a dependency to keep up to date |
+| own `import/xlsx.ts` | 3.1 kB | 1.5 kB | the browser's `DecompressionStream('deflate-raw')` inflates the zip's parts; the XML is scanned for its elements |
+
+So the catalogue reads .xlsx itself: the zip's central directory, the workbook's sheets and their files
+(`workbook.xml` and its relationships), the shared strings and each sheet's cells (shared and inline strings, numbers as
+written, booleans as TRUE/FALSE, a formula's last value). A sheet is a table as a CSV's: its first row with a value is the
+header, the rows below are the lines with **Excel's own row numbers** (an empty row skipped, so "line 4" is row 4 in
+Excel). A workbook with several sheets takes the first with lines below its header, and the page offers the others.
+Not read: dates and number formats (the import's fields are texts and choices; a date stays Excel's serial number),
+merged cells, the old binary `.xls` (refused with "save it as .xlsx or CSV first"), and zip64 files (over 4 GB). The page
+tells a zip from a CSV by its first bytes (`PK`), not by the file name. The module is in the import page's chunk, not the
+main one.
+Tests: `xlsx.test.ts` against workbooks written by LibreOffice (shared strings) and openpyxl (inline strings, two sheets,
+an empty row, a line break, a boolean, a number) in `import/fixtures/`; `e2e/import.spec.ts` (an openpyxl workbook: the
+hosts sheet taken, Excel's row numbers, a boolean refused as a kind, the other sheet chosen; an `.xls` refused); the shared
+strings and the row numbers each failed a test once when broken **[verified]**.
+
 **D-72 What is wrong with a line is a column of the preview, not a finding** (D-22). Each cell is checked with the rules
 the backend declares for the command's field (`rules` from the OpenAPI document, `check` from tarol-svelte), so a cell
 the backend would refuse reads the same code: `Length`, `Pattern`, `Email`. The import's own codes: `Required` (a field

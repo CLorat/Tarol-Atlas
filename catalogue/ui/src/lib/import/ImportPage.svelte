@@ -12,6 +12,7 @@
     import { applyPlan, readDescriptions, type Io, type Outcome } from './apply';
     import type { Snapshot } from '../landscape';
     import { parseCsv, type Table } from './csv';
+    import { isZip, readXlsx, type Sheet } from './xlsx';
     import {
         fieldLabel,
         fieldsOf,
@@ -39,7 +40,11 @@
     let kind = $state<ImportKind>('systems');
     let text = $state('');
     let fileName = $state<string | undefined>(undefined);
-    const table: Table = $derived(parseCsv(text));
+    // a workbook's sheets (D-73), when the file was one; else the CSV text (a file's or pasted)
+    let sheets = $state<readonly Sheet[]>([]);
+    let sheet = $state(0);
+    let unreadable = $state<string | undefined>(undefined);
+    const table: Table = $derived(sheets.length > 0 ? (sheets[sheet]?.table ?? parseCsv('')) : parseCsv(text));
     let chosen = $state<Record<string, number | null>>({});
     // a field's column: the one chosen, else the guess from the headers (a new file or kind guesses again)
     const guessed = $derived(guessMapping(kind, table.headers));
@@ -120,7 +125,34 @@
         fileName = file.name;
         chosen = {};
         outcomes = new Map();
-        text = await file.text();
+        unreadable = undefined;
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (isZip(bytes)) {
+            try {
+                const read = await readXlsx(bytes);
+                // the first sheet with lines below its header, else the first
+                sheet = Math.max(
+                    0,
+                    read.findIndex((x) => x.table.rows.length > 0),
+                );
+                sheets = read;
+                text = '';
+            } catch {
+                sheets = [];
+                text = '';
+                unreadable = file.name;
+            }
+            return;
+        }
+        // the old binary Excel format starts with an OLE header: say so rather than read it as text
+        if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) {
+            sheets = [];
+            text = '';
+            unreadable = file.name;
+            return;
+        }
+        sheets = [];
+        text = new TextDecoder().decode(bytes);
     }
 
     const errorText = (e: LineError): string =>
@@ -188,9 +220,26 @@
         />
         <label class="file">
             <span>{t('import.file')}</span>
-            <input type="file" accept=".csv,text/csv,text/plain" onchange={(e) => void read(e)} />
+            <input
+                type="file"
+                accept=".csv,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onchange={(e) => void read(e)}
+            />
         </label>
+        {#if sheets.length > 1}
+            <Select
+                label={t('import.sheet')}
+                options={sheets.map((x, i) => ({ value: String(i), label: x.name }))}
+                value={String(sheet)}
+                onchange={(e: Event) => {
+                    sheet = Number((e.currentTarget as HTMLSelectElement).value);
+                    chosen = {};
+                    outcomes = new Map();
+                }}
+            />
+        {/if}
     </div>
+    {#if unreadable}<p class="refused" role="alert">{t('import.unreadable', { file: unreadable })}</p>{/if}
     <label class="paste">
         <span>{t('import.paste')}</span>
         <textarea
@@ -200,6 +249,8 @@
                 (v) => {
                     text = v;
                     fileName = undefined;
+                    sheets = [];
+                    unreadable = undefined;
                     outcomes = new Map();
                 }
             }></textarea>

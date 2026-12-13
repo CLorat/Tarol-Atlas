@@ -219,7 +219,7 @@ The prototype reads its landscape from YAML files and has no import.
 
 | Prototype | Catalogue | Why |
 |---|---|---|
-| none: items are written in YAML | a CSV file of one kind (people, teams, systems, components, hosts) is mapped, matched by name and previewed line by line (catalogue D-70, D-72) | the owner's "spreadsheet import early" (ADR-006 P-7): real landscapes start in Excel |
+| none: items are written in YAML | a CSV file or an Excel workbook (.xlsx) of one kind (people, teams, systems, components, hosts) is mapped, matched by name, previewed line by line and applied as the person's own edits (catalogue D-70 … D-73) | the owner's "spreadsheet import early" (ADR-006 P-7): real landscapes start in Excel |
 
 ## Backups, DR site and redundancy (catalogue D-48, ADR-006 E-26, 2026-12-13)
 
