@@ -33,6 +33,7 @@ const s: Snapshot = {
     deviceConnections: [],
     wirelessNetworks: [],
     haGroups: [],
+    subsystems: [],
     retentions: [],
     segments: [],
     hosts: [],

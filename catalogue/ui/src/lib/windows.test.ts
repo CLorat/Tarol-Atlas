@@ -90,6 +90,7 @@ describe('what goes down in a window (D-32)', () => {
         deviceConnections: [],
         wirelessNetworks: [],
         haGroups: [],
+        subsystems: [],
         retentions: [],
         systems: [
             system('shop', 'Webshop', 'Live', { recoveryTime: 'Hour1' }),

@@ -14,6 +14,7 @@
     import { emptyView, landscapeGraph } from '../map/landscape-graph';
     import SystemContext from '../map/SystemContext.svelte';
     import LinkButtons from '../items/LinkButtons.svelte';
+    import { partsLabel } from '../subsystems';
     import TeamCard from '../TeamCard.svelte';
     import { readState } from '../url-state';
 
@@ -84,7 +85,7 @@
     async function copy(kind: 'link' | 'text'): Promise<void> {
         const row = (x: AffectedSystem): string =>
             [
-                x.name,
+                partsLabel(x.name, x.subsystems),
                 t(`impact.how.${x.how}`),
                 objective(x.rto),
                 need(x.availability),
@@ -148,7 +149,12 @@
             <tbody>
                 {#each impact.systems as x (x.id)}
                     <tr>
-                        <th scope="row"><a href="#/systems/{x.id}">{x.name}</a></th>
+                        <!-- the system, and the subsystems of it that are hit: "ERP / Finance, HR" (D-67) -->
+                        <th scope="row">
+                            <a href="#/systems/{x.id}">{x.name}</a>{#if x.subsystems.length > 0}<span class="parts">
+                                    {` / ${x.subsystems.join(', ')}`}
+                                </span>{/if}
+                        </th>
                         <td class="how-{x.how}">{t(`impact.how.${x.how}`)}</td>
                         <td class:strict={underFourHours(x.rto)}>{objective(x.rto)}</td>
                         <td>{objective(x.rpo)}</td>
@@ -178,6 +184,9 @@
 {/if}
 
 <style>
+    .parts {
+        font-weight: normal;
+    }
     .summary {
         font-size: 1.15rem;
         font-weight: 600;

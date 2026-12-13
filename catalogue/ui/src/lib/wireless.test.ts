@@ -55,6 +55,7 @@ const s: Snapshot = {
     people: [],
     notes: [],
     backups: [],
+    subsystems: [],
 };
 
 describe('wireless networks (D-41)', () => {

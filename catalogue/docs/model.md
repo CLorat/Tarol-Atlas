@@ -957,6 +957,29 @@ splits the ERP (Finance, Logistics, HR; its database in the core), the Webshop (
 the core), the CRM (Sales, Service; its database in the core) and the Integration Platform (Broker, Adapters); the other
 systems are all core. Four components were added so that every part has one: `erp-stock`, `erp-payroll`, `shop-accounts` and
 `crm-service-desk`.
+In the app (step 2): a system's page groups its components by subsystem, each group headed with its team, its number of
+active components and its strictest C/I/A, the core last as "(core)"; a system without subsystems has one group, its core,
+so every system's page has the same shape. A retired subsystem shows there only while a component still names it. The
+Subsystems page lists each subsystem with its system, team, active components and the rollup of its active components: the
+strictest C/I/A (their effective needs, D-11), RTO and RPO (D-30) and every data category they hold (D-35). Components has
+a Subsystem column and both Components and Links a Subsystem facet whose values name the system, "ERP / Finance" and
+"ERP / (core)" (a subsystem's name alone repeats across systems); a link is in a subsystem when either end is. "What is
+affected?" (D-46) and "What goes down" (D-32) name the subsystems hit, "ERP / Finance, HR, (core)": those whose components
+go down or are cut off, or need what does; a system that isn't split is named alone. A component is placed with a picker
+that names each active subsystem with its system. A team's page and the Teams list count its subsystems (D-43).
+Tests: `subsystems.test.ts` (the rollup, the grouping, the parts hit, the facets; each failed once with the strictest
+objective, the core's order or its condition reversed) and `subsystems.spec.ts` on the seeded host **[verified]**.
+
+**D-69 On the map a split system holds its subsystems as boxes, each collapsing on its own** (ADR-006 E-34). A system with
+a subsystem draws a dashed box per subsystem and one for its core, "(core)", each with its components inside (ELK lays them
+out as containers in the system's container); a system that isn't split draws its components as before, since a box
+"(core)" that is the whole system would add nothing. A subsystem or the core is selected like a system: "Collapse the
+subsystem" turns it into one box with its count ("Finance +3"), its arrows merged to the box and the links inside it no
+longer drawn; a link between two parts of one system is drawn between their boxes. Collapsing the system wins over its
+subsystems. Isolating a subsystem starts from its components. An empty subsystem, or one isolation doesn't reach, is not
+drawn. The selection names it "ERP / Finance" and opens the subsystem's page (the system's for the core).
+Tests: `landscape-graph.test.ts` (the groups, the merged arrows, isolation, the nested layout; the collapse's merging and the
+isolation from a subsystem each failed once when removed) and the map test of `subsystems.spec.ts` **[verified]**.
 
 **D-54 Planned dates: a system's go-live, sunset and retirement, a component's and a host's decommission** (owner,
 2026-12-13: "implement your recommendations", ADR-006 E-7, P-5: "a roadmap first, no what-if plans yet"). The questions:
