@@ -13,8 +13,8 @@ deployed nowhere yet (D-8).
 | ADR-007 | organisation-driven landscape (business areas, processes, assets, owners, requirements) | in review (branch `claude/adr-007-organisation`) |
 | 1 | **Skeleton**: the model at the root, the generated backend, the host with sign-in and seed, the web app (ScreenApp, overview, search), CI; Organisation, sites, teams, people | done (#84) |
 | 2 | **Business domain (4.1)**: business areas (core / supporting / management, owner team, description), core first with their value-creating processes (D-6, D-9); internal and external issues (D-10); the process landscape | done (#85) |
-| 3 | **Interested parties (4.2)** and their requirements: source, reference, addressed by the ISMS, where they apply (D-11) | in review |
-| 4 | Scopes (4.3), chosen from business areas and sites; the printable scope statement | planned |
+| 3 | **Interested parties (4.2)** and their requirements: source, reference, addressed by the ISMS, where they apply (D-11) | done (#86) |
+| 4 | **Scopes (4.3)** per management system, chosen from business areas and sites, with exclusions, interfaces and dependencies; the printable scope statement (D-12) | in review |
 | 5 | Policies and roles (5.2, 5.3); policies past review in a Due list; the plan for processes and assets, requirements, risk | planned |
 
 ### Step 1, what it gives [verified]
@@ -56,6 +56,20 @@ deployed nowhere yet (D-8).
 * `pnpm e2e`: 21 tests; new: the overview's context figures and to-dos, a party with its requirements, the ISMS tab, a
   business area's requirements, the refusal to drop a party with requirements, axe on the requirements list and a requirement.
 * Screenshots: interested parties and requirements added; the overview renewed.
+
+### Step 4, what it gives [verified]
+
+* The model: `Scope` (`model/scope.tarol`) with business areas and sites in scope, left-out areas and sites with reasons,
+  interfaces and dependencies; screen Scopes in the Context menu; business area, site and team pages list their scopes. The
+  seed sets two: *ISMS Nordwind* (ISO/IEC 27001; Facility undecided on purpose) and *GDP warehousing and transport*.
+* `dotnet test --solution net/Atlas.slnx`: 29 tests. "A left-out area is not taken in" fails once on purpose when the generated
+  check is inverted (`ALeftOutAreaIsNotTakenIn`, and `AnAreaInScopeIsNotLeftOut` whose setup it blocks), and passes restored.
+* `pnpm verify`: 13 unit tests. The undecided rule and the rule "an ISMS takes in only addressed requirements" each fail once
+  on purpose, and pass restored. Main chunk 105 kB, framework 166 kB (minified).
+* `pnpm e2e`: 27 tests; new: the overview's scope figure and undecided to-do, the statement (in, out with reasons,
+  undecided, interfaces, requirements taken in), a GDP scope's requirements, the print layout, the refusal to leave out an
+  area in scope, axe on the statement.
+* Screenshots: scopes and the scope statement added.
 
 ## Kept from the first cycle
 

@@ -1,0 +1,220 @@
+context Atlas
+
+/// A scope's name: `ISMS Nordwind`, `GDP warehousing`.
+value ScopeName: String (length 1..150) en "Name" de "Name"
+/// Why something is outside the scope: `Maintenance contracted out; the garage holds no customer data`.
+value ExclusionReason: String (length 1..500) en "Reason" de "Begründung"
+/// Who or what is on the other side of an interface: `Subcontracted carriers`, `Cloud TMS provider`.
+value Counterpart: String (length 1..150) en "With" de "Mit"
+
+/// The management system standard a scope is set for (D-12).
+enum ManagementStandard:
+  Iso27001 en "ISO/IEC 27001 (information security)" de "ISO/IEC 27001 (Informationssicherheit)",
+  Iso9001 en "ISO 9001 (quality)" de "ISO 9001 (Qualität)",
+  Iso14001 en "ISO 14001 (environment)" de "ISO 14001 (Umwelt)",
+  Iso45001 en "ISO 45001 (occupational health and safety)" de "ISO 45001 (Arbeitsschutz)",
+  Gdp en "EU GDP (good distribution practice)" de "EU-GDP (Gute Vertriebspraxis)",
+  Other en "Other" de "Sonstige"
+
+/// What crosses a scope's boundary (ISO/IEC 27001 4.3 c): an interface (information or goods are exchanged) or a dependency
+/// (the scope relies on it).
+enum InterfaceKind:
+  Interface en "Interface" de "Schnittstelle",
+  Dependency en "Dependency" de "Abhängigkeit"
+
+/// A business area left out of a scope, and why.
+record ExcludedArea {
+  area: BusinessArea en "Business area" de "Geschäftsbereich"
+  reason: ExclusionReason
+}
+/// A site left out of a scope, and why.
+record ExcludedSite {
+  site: Site en "Site" de "Standort"
+  reason: ExclusionReason
+}
+/// An interface or dependency at a scope's boundary.
+record ScopeInterface {
+  kind: InterfaceKind en "Kind" de "Art"
+  counterpart: Counterpart
+  description: Description?
+}
+
+/// The scope of a management system (D-12, ISO/IEC 27001 4.3): the business areas and sites it covers, those it leaves out
+/// and why, and what crosses its boundary. Every active business area and open site is either in or out of a scope; one
+/// that is neither is a to-do of the scope's owner.
+aggregate Scope {
+  owner: Team
+  name: ScopeName
+  standard: ManagementStandard
+  statement: Description? en "Scope statement" de "Geltungsbereichserklärung"
+  areas: List<BusinessArea> en "Business areas in scope" de "Geschäftsbereiche im Geltungsbereich"
+  sites: List<Site> en "Sites in scope" de "Standorte im Geltungsbereich"
+  excludedAreas: List<ExcludedArea> en "Business areas left out" de "Ausgeschlossene Geschäftsbereiche"
+  excludedSites: List<ExcludedSite> en "Sites left out" de "Ausgeschlossene Standorte"
+  interfaces: List<ScopeInterface> en "Interfaces and dependencies" de "Schnittstellen und Abhängigkeiten"
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Withdrawn en "Withdrawn" de "Zurückgezogen"
+
+  unique name ignoring case raises ScopeNameTaken released in Withdrawn
+
+  event Set en "Set" de "Festgelegt" {
+    owner: Team
+    name: ScopeName
+    standard: ManagementStandard
+    statement: Description?
+    -> Active
+  }
+  event Changed en "Changed" de "Geändert" {
+    name: ScopeName
+    standard: ManagementStandard
+    statement: Description?
+  }
+  event BoundarySet en "Boundary set" de "Abgrenzung festgelegt" {
+    areas: List<BusinessArea>
+    sites: List<Site>
+  }
+  event AreaExcluded en "Business area left out" de "Geschäftsbereich ausgeschlossen" {
+    area: BusinessArea
+    reason: ExclusionReason
+    add excludedAreas { area <- event.area  reason <- event.reason }
+  }
+  event AreaExclusionRemoved en "Exclusion of a business area removed" de "Ausschluss eines Geschäftsbereichs aufgehoben" {
+    area: BusinessArea
+    remove excludedAreas where x => x.area == event.area
+  }
+  event SiteExcluded en "Site left out" de "Standort ausgeschlossen" {
+    site: Site
+    reason: ExclusionReason
+    add excludedSites { site <- event.site  reason <- event.reason }
+  }
+  event SiteExclusionRemoved en "Exclusion of a site removed" de "Ausschluss eines Standorts aufgehoben" {
+    site: Site
+    remove excludedSites where x => x.site == event.site
+  }
+  event InterfaceAdded en "Interface added" de "Schnittstelle aufgenommen" {
+    kind: InterfaceKind
+    counterpart: Counterpart
+    description: Description?
+    add interfaces { kind <- event.kind  counterpart <- event.counterpart  description <- event.description }
+  }
+  event InterfaceRemoved en "Interface removed" de "Schnittstelle entfernt" {
+    counterpart: Counterpart
+    remove interfaces where x => x.counterpart == event.counterpart
+  }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Withdrawn en "Withdrawn" de "Zurückgezogen" { -> Withdrawn }
+
+  frozen in Withdrawn raises ScopeWithdrawn
+  error ScopeNameTaken conflict en "Another scope has this name." de "Ein anderer Geltungsbereich hat diesen Namen."
+  error ScopeWithdrawn conflict en "The scope is withdrawn; it can't be changed." de "Der Geltungsbereich ist zurückgezogen und kann nicht mehr geändert werden."
+  error ScopeOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error AlreadyLeftOut conflict en "Something chosen is already left out of the scope; take it in only after removing its exclusion." de "Etwas Gewähltes ist bereits ausgeschlossen; bitte zuerst den Ausschluss aufheben."
+  error AlreadyInScope conflict en "It is in the scope; take it out of the scope first." de "Es liegt im Geltungsbereich; bitte zuerst herausnehmen."
+  error AlreadyExcluded conflict en "It is already left out." de "Es ist bereits ausgeschlossen."
+  error InterfaceExists conflict en "The scope already has an interface with this counterpart." de "Der Geltungsbereich hat bereits eine Schnittstelle mit diesem Gegenüber."
+}
+
+command SetScope creates Scope {
+  label en "Set a scope" de "Geltungsbereich festlegen"
+  owner: Team
+  name: ScopeName
+  standard: ManagementStandard
+  statement: Description?
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises ScopeOwnerDisbanded
+  emits Set from input
+}
+
+command ChangeScope on Scope {
+  label en "Change" de "Ändern"
+  name: ScopeName
+  standard: ManagementStandard
+  statement: Description?
+  emits Changed from input
+}
+
+/// The business areas and sites the scope covers; none of them may be left out at the same time.
+command SetScopeBoundary on Scope {
+  label en "Set what is in scope" de "Abgrenzung festlegen"
+  areas: List<BusinessArea>
+  sites: List<Site>
+  guard areasNotLeftOut: not any(input.areas, a => any(excludedAreas, x => x.area == a)) raises AlreadyLeftOut
+  guard sitesNotLeftOut: not any(input.sites, s => any(excludedSites, x => x.site == s)) raises AlreadyLeftOut
+  emits BoundarySet from input
+}
+
+command ExcludeArea on Scope {
+  label en "Leave out a business area" de "Geschäftsbereich ausschließen"
+  area: BusinessArea en "Business area" de "Geschäftsbereich"
+  reason: ExclusionReason
+  guard notInScope: not any(areas, a => a == input.area) raises AlreadyInScope
+  guard notYetExcluded: not any(excludedAreas, x => x.area == input.area) raises AlreadyExcluded
+  emits AreaExcluded from input
+}
+
+command RemoveAreaExclusion on Scope {
+  label en "Remove a business area's exclusion" de "Ausschluss eines Geschäftsbereichs aufheben"
+  area: BusinessArea en "Business area" de "Geschäftsbereich"
+  emits AreaExclusionRemoved from input
+}
+
+command ExcludeSite on Scope {
+  label en "Leave out a site" de "Standort ausschließen"
+  site: Site en "Site" de "Standort"
+  reason: ExclusionReason
+  guard notInScope: not any(sites, s => s == input.site) raises AlreadyInScope
+  guard notYetExcluded: not any(excludedSites, x => x.site == input.site) raises AlreadyExcluded
+  emits SiteExcluded from input
+}
+
+command RemoveSiteExclusion on Scope {
+  label en "Remove a site's exclusion" de "Ausschluss eines Standorts aufheben"
+  site: Site en "Site" de "Standort"
+  emits SiteExclusionRemoved from input
+}
+
+command AddScopeInterface on Scope {
+  label en "Add an interface or dependency" de "Schnittstelle oder Abhängigkeit aufnehmen"
+  kind: InterfaceKind
+  counterpart: Counterpart
+  description: Description?
+  guard newCounterpart: not any(interfaces, x => x.counterpart == input.counterpart) raises InterfaceExists
+  emits InterfaceAdded from input
+}
+
+command RemoveScopeInterface on Scope {
+  label en "Remove an interface" de "Schnittstelle entfernen"
+  counterpart: Counterpart
+  emits InterfaceRemoved from input
+}
+
+command ChangeScopeOwner on Scope {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises ScopeOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command WithdrawScope on Scope {
+  label en "Withdraw" de "Zurückziehen"
+  transitions Active -> Withdrawn
+  emits Withdrawn { }
+}
+
+view ScopeDetails of Scope {
+  shows all
+  title name
+}
+
+/// Every scope with its standard, owner, the business areas and sites it covers and those it leaves out (an active area or
+/// open site in neither is undecided: a to-do on the overview).
+list Scopes of Scope version 1 {
+  columns name sort default, standard, owner, owner.name, areas, sites, excludedAreas, excludedSites, state
+  filter standard, owner, areas, sites, state
+}

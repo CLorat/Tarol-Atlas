@@ -53,3 +53,14 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   in its own state).
 * **Suggestion:** the tab in the route (`#/processes?tab=core`, or `/processes/core`), so a figure or a to-do can open it.
 * **Meanwhile:** the figure links to the list, whose tab the reader picks.
+
+### 49. A link from a generated detail page, and a print layout
+
+* **Met in:** step 4 (the scope statement, D-12).
+* **What happens:** `ScreenApp` (0.1.0-preview.25) takes the app's own routes, navigation entries and icons, but nothing for a
+  generated detail page: the scope's page can't link its statement **[verified by reading]** (`ScreenAppProps`). `AppShell` has
+  no print styles: a printed page carries the header and the menu **[verified]** (print emulation before the app's rule).
+* **Suggestion:** a per-view slot (`asides={{ ScopeDetails: snippet }}` with the record) for links and summaries beside a detail;
+  `@media print` in `AppShell` that leaves the main content alone.
+* **Meanwhile:** a *Scope statements* entry in the Context menu lists the statements; `app.css` hides the header and the
+  menu when printing.

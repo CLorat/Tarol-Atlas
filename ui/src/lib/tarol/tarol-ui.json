@@ -460,6 +460,124 @@
       }
     },
     {
+      "name": "ScopesScreen",
+      "context": "Atlas",
+      "route": "/scopes",
+      "title": "screen.ScopesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Scopes",
+          "request": "scopes",
+          "aggregate": "Scope",
+          "route": "/scopes",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.ScopesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "ScopeDetails",
+          "request": "scopeDetails",
+          "aggregate": "Scope",
+          "route": "/scopes/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "SetScope",
+          "request": "setScope",
+          "label": "command.SetScope",
+          "aggregate": "Scope",
+          "kind": "create"
+        },
+        {
+          "operation": "ChangeScope",
+          "request": "changeScope",
+          "label": "command.ChangeScope",
+          "aggregate": "Scope",
+          "kind": "change"
+        },
+        {
+          "operation": "SetScopeBoundary",
+          "request": "setScopeBoundary",
+          "label": "command.SetScopeBoundary",
+          "aggregate": "Scope",
+          "kind": "change"
+        },
+        {
+          "operation": "ExcludeArea",
+          "request": "excludeArea",
+          "label": "command.ExcludeArea",
+          "aggregate": "Scope",
+          "kind": "change"
+        },
+        {
+          "operation": "RemoveAreaExclusion",
+          "request": "removeAreaExclusion",
+          "label": "command.RemoveAreaExclusion",
+          "aggregate": "Scope",
+          "kind": "change"
+        },
+        {
+          "operation": "ExcludeSite",
+          "request": "excludeSite",
+          "label": "command.ExcludeSite",
+          "aggregate": "Scope",
+          "kind": "change"
+        },
+        {
+          "operation": "RemoveSiteExclusion",
+          "request": "removeSiteExclusion",
+          "label": "command.RemoveSiteExclusion",
+          "aggregate": "Scope",
+          "kind": "change"
+        },
+        {
+          "operation": "AddScopeInterface",
+          "request": "addScopeInterface",
+          "label": "command.AddScopeInterface",
+          "aggregate": "Scope",
+          "kind": "change"
+        },
+        {
+          "operation": "RemoveScopeInterface",
+          "request": "removeScopeInterface",
+          "label": "command.RemoveScopeInterface",
+          "aggregate": "Scope",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeScopeOwner",
+          "request": "changeScopeOwner",
+          "label": "command.ChangeScopeOwner",
+          "aggregate": "Scope",
+          "kind": "change"
+        },
+        {
+          "operation": "WithdrawScope",
+          "request": "withdrawScope",
+          "label": "command.WithdrawScope",
+          "aggregate": "Scope",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Context"
+      }
+    },
+    {
       "name": "OrganisationScreen",
       "context": "Atlas",
       "route": "/organisation",
@@ -730,6 +848,11 @@
           "request": "requirements",
           "column": "areas",
           "label": "related.BusinessAreaDetails.Requirements"
+        },
+        {
+          "request": "scopes",
+          "column": "areas",
+          "label": "related.BusinessAreaDetails.Scopes"
         }
       ]
     },
@@ -923,6 +1046,39 @@
         "partyName": "party"
       }
     },
+    "scopeDetails": {
+      "kind": "view",
+      "aggregate": "Scope",
+      "title": "name",
+      "references": {
+        "areas": "BusinessArea",
+        "owner": "Team",
+        "sites": "Site"
+      }
+    },
+    "scopes": {
+      "kind": "list",
+      "aggregate": "Scope",
+      "columns": [
+        "name",
+        "standard",
+        "owner",
+        "ownerName",
+        "areas",
+        "sites",
+        "excludedAreas",
+        "excludedSites",
+        "state"
+      ],
+      "references": {
+        "areas": "BusinessArea",
+        "owner": "Team",
+        "sites": "Site"
+      },
+      "copies": {
+        "ownerName": "owner"
+      }
+    },
     "siteDetails": {
       "kind": "view",
       "aggregate": "Site",
@@ -945,6 +1101,11 @@
           "request": "requirements",
           "column": "sites",
           "label": "related.SiteDetails.Requirements"
+        },
+        {
+          "request": "scopes",
+          "column": "sites",
+          "label": "related.SiteDetails.Scopes"
         }
       ]
     },
@@ -1004,6 +1165,11 @@
           "request": "requirements",
           "column": "owner",
           "label": "related.TeamDetails.Requirements"
+        },
+        {
+          "request": "scopes",
+          "column": "owner",
+          "label": "related.TeamDetails.Scopes"
         }
       ]
     },
@@ -1057,6 +1223,10 @@
       "list": "requirements",
       "label": "title"
     },
+    "Scope": {
+      "list": "scopes",
+      "label": "name"
+    },
     "Site": {
       "list": "sites",
       "label": "name"
@@ -1070,6 +1240,9 @@
     "addInterestedParty": {
       "description": "multiline"
     },
+    "addScopeInterface": {
+      "description": "multiline"
+    },
     "changeBusinessArea": {
       "description": "multiline"
     },
@@ -1081,6 +1254,9 @@
     },
     "changeRequirement": {
       "description": "multiline"
+    },
+    "changeScope": {
+      "statement": "multiline"
     },
     "changeSite": {
       "description": "multiline"
@@ -1117,11 +1293,17 @@
     },
     "recordRequirement": {
       "description": "multiline"
+    },
+    "setScope": {
+      "statement": "multiline"
     }
   },
   "errorFields": {
     "addInterestedParty": {
       "InterestedParty.PartyNameTaken": "name"
+    },
+    "changeScope": {
+      "Scope.ScopeNameTaken": "name"
     },
     "establishBusinessArea": {
       "BusinessArea.AreaNameTaken": "name"
@@ -1143,6 +1325,9 @@
     },
     "renameTeam": {
       "Team.NameTaken": "name"
+    },
+    "setScope": {
+      "Scope.ScopeNameTaken": "name"
     }
   },
   "access": {
@@ -1150,6 +1335,9 @@
       "editor": "always"
     },
     "addPerson": {
+      "editor": "always"
+    },
+    "addScopeInterface": {
       "editor": "always"
     },
     "businessAreaDetails": {
@@ -1198,6 +1386,12 @@
     "changeRequirementOwner": {
       "editor": "always"
     },
+    "changeScope": {
+      "editor": "always"
+    },
+    "changeScopeOwner": {
+      "editor": "always"
+    },
     "changeSite": {
       "editor": "always"
     },
@@ -1226,6 +1420,12 @@
       "editor": "always"
     },
     "establishBusinessArea": {
+      "editor": "always"
+    },
+    "excludeArea": {
+      "editor": "always"
+    },
+    "excludeSite": {
       "editor": "always"
     },
     "formTeam": {
@@ -1274,6 +1474,15 @@
     "recordRequirement": {
       "editor": "always"
     },
+    "removeAreaExclusion": {
+      "editor": "always"
+    },
+    "removeScopeInterface": {
+      "editor": "always"
+    },
+    "removeSiteExclusion": {
+      "editor": "always"
+    },
     "renameBusinessArea": {
       "editor": "always"
     },
@@ -1312,7 +1521,21 @@
     "reviewIssue": {
       "editor": "always"
     },
+    "scopeDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "scopes": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "setProcessSites": {
+      "editor": "always"
+    },
+    "setScope": {
+      "editor": "always"
+    },
+    "setScopeBoundary": {
       "editor": "always"
     },
     "setTeamMembers": {
@@ -1336,6 +1559,9 @@
     },
     "withdrawRequirement": {
       "editor": "always"
+    },
+    "withdrawScope": {
+      "editor": "always"
     }
   },
   "search": {
@@ -1345,6 +1571,7 @@
     "issue": "Issue",
     "person": "Person",
     "requirement": "Requirement",
+    "scope": "Scope",
     "site": "Site",
     "team": "Team"
   }

@@ -732,5 +732,125 @@
         "Transport"
       ]
     }
+  ],
+  "scopes": [
+    {
+      "name": "ISMS Nordwind",
+      "standard": "Iso27001",
+      "owner": "Compliance",
+      "statement": "The information security management system of Nordwind Logistik GmbH covers road transport (line haul, regional distribution, dispatch, dangerous goods) and contract warehousing for retail and pharma customers, with the management, HR, IT and purchasing processes they rely on, at the head office in Hamburg, the Hamburg warehouse and the depots in Bremen and Frankfurt.",
+      "areas": [
+        "Transport",
+        "Warehousing",
+        "Management",
+        "HR",
+        "IT",
+        "Purchasing"
+      ],
+      "sites": [
+        "HAM",
+        "HAM-2",
+        "BRE",
+        "FRA"
+      ],
+      "excluded-areas": [
+        {
+          "area": "Fleet garage",
+          "reason": "Vehicle maintenance is done to the manufacturers' specifications; the garage handles no customer or order data. Its telematics interface is covered as a dependency."
+        }
+      ],
+      "excluded-sites": [
+        {
+          "site": "HAM-W",
+          "reason": "The workshop hosts the fleet garage only; it has no network connection to the head office."
+        }
+      ],
+      "interfaces": [
+        {
+          "kind": "Interface",
+          "counterpart": "Subcontracted carriers",
+          "description": "Tour orders and delivery status, through the carrier portal."
+        },
+        {
+          "kind": "Interface",
+          "counterpart": "Pharma customers",
+          "description": "Orders, stock and temperature records (EDI)."
+        },
+        {
+          "kind": "Dependency",
+          "counterpart": "Cloud TMS provider",
+          "description": "The transport management system runs as a service; the provider's ISO 27001 certificate is checked yearly."
+        },
+        {
+          "kind": "Dependency",
+          "counterpart": "Fleet garage",
+          "description": "Roadworthy vehicles and the telematics units fitted in them."
+        }
+      ]
+    },
+    {
+      "name": "GDP warehousing and transport",
+      "standard": "Gdp",
+      "owner": "Warehousing",
+      "statement": "Storage and temperature-controlled transport of medicines for pharma customers from the Hamburg warehouse.",
+      "areas": [
+        "Warehousing",
+        "Transport"
+      ],
+      "sites": [
+        "HAM-2"
+      ],
+      "excluded-areas": [
+        {
+          "area": "HR",
+          "reason": "Not part of storing or carrying medicines."
+        },
+        {
+          "area": "Fleet garage",
+          "reason": "Not part of storing or carrying medicines."
+        },
+        {
+          "area": "Facility",
+          "reason": "Not part of storing or carrying medicines."
+        },
+        {
+          "area": "IT",
+          "reason": "Not part of storing or carrying medicines."
+        },
+        {
+          "area": "Purchasing",
+          "reason": "Not part of storing or carrying medicines."
+        },
+        {
+          "area": "Management",
+          "reason": "Not part of storing or carrying medicines."
+        }
+      ],
+      "excluded-sites": [
+        {
+          "site": "HAM",
+          "reason": "No medicines are stored or handled here."
+        },
+        {
+          "site": "HAM-W",
+          "reason": "No medicines are stored or handled here."
+        },
+        {
+          "site": "BRE",
+          "reason": "No medicines are stored or handled here."
+        },
+        {
+          "site": "FRA",
+          "reason": "No medicines are stored or handled here."
+        }
+      ],
+      "interfaces": [
+        {
+          "kind": "Dependency",
+          "counterpart": "Calibrated temperature loggers",
+          "description": "Calibration certificates kept by Facility."
+        }
+      ]
+    }
   ]
 }

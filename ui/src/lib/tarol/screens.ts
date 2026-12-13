@@ -462,6 +462,124 @@ export const screens = [
     }
   },
   {
+    name: "ScopesScreen",
+    context: "Atlas",
+    route: "/scopes",
+    title: "screen.ScopesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Scopes",
+        request: "scopes",
+        aggregate: "Scope",
+        route: "/scopes",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.ScopesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ScopeDetails",
+        request: "scopeDetails",
+        aggregate: "Scope",
+        route: "/scopes/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "SetScope",
+        request: "setScope",
+        label: "command.SetScope",
+        aggregate: "Scope",
+        kind: "create"
+      },
+      {
+        operation: "ChangeScope",
+        request: "changeScope",
+        label: "command.ChangeScope",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "SetScopeBoundary",
+        request: "setScopeBoundary",
+        label: "command.SetScopeBoundary",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "ExcludeArea",
+        request: "excludeArea",
+        label: "command.ExcludeArea",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "RemoveAreaExclusion",
+        request: "removeAreaExclusion",
+        label: "command.RemoveAreaExclusion",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "ExcludeSite",
+        request: "excludeSite",
+        label: "command.ExcludeSite",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "RemoveSiteExclusion",
+        request: "removeSiteExclusion",
+        label: "command.RemoveSiteExclusion",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "AddScopeInterface",
+        request: "addScopeInterface",
+        label: "command.AddScopeInterface",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "RemoveScopeInterface",
+        request: "removeScopeInterface",
+        label: "command.RemoveScopeInterface",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "ChangeScopeOwner",
+        request: "changeScopeOwner",
+        label: "command.ChangeScopeOwner",
+        aggregate: "Scope",
+        kind: "change"
+      },
+      {
+        operation: "WithdrawScope",
+        request: "withdrawScope",
+        label: "command.WithdrawScope",
+        aggregate: "Scope",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Context"
+    }
+  },
+  {
     name: "OrganisationScreen",
     context: "Atlas",
     route: "/organisation",
@@ -751,6 +869,11 @@ export const reads = {
         request: "requirements",
         column: "areas",
         label: "related.BusinessAreaDetails.Requirements"
+      },
+      {
+        request: "scopes",
+        column: "areas",
+        label: "related.BusinessAreaDetails.Scopes"
       }
     ]
   },
@@ -944,6 +1067,39 @@ export const reads = {
       partyName: "party"
     }
   },
+  scopeDetails: {
+    kind: "view",
+    aggregate: "Scope",
+    title: "name",
+    references: {
+      areas: "BusinessArea",
+      owner: "Team",
+      sites: "Site"
+    }
+  },
+  scopes: {
+    kind: "list",
+    aggregate: "Scope",
+    columns: [
+      "name",
+      "standard",
+      "owner",
+      "ownerName",
+      "areas",
+      "sites",
+      "excludedAreas",
+      "excludedSites",
+      "state"
+    ],
+    references: {
+      areas: "BusinessArea",
+      owner: "Team",
+      sites: "Site"
+    },
+    copies: {
+      ownerName: "owner"
+    }
+  },
   siteDetails: {
     kind: "view",
     aggregate: "Site",
@@ -966,6 +1122,11 @@ export const reads = {
         request: "requirements",
         column: "sites",
         label: "related.SiteDetails.Requirements"
+      },
+      {
+        request: "scopes",
+        column: "sites",
+        label: "related.SiteDetails.Scopes"
       }
     ]
   },
@@ -1025,6 +1186,11 @@ export const reads = {
         request: "requirements",
         column: "owner",
         label: "related.TeamDetails.Requirements"
+      },
+      {
+        request: "scopes",
+        column: "owner",
+        label: "related.TeamDetails.Scopes"
       }
     ]
   },
@@ -1080,6 +1246,10 @@ export const pickers = {
     list: "requirements",
     label: "title"
   },
+  Scope: {
+    list: "scopes",
+    label: "name"
+  },
   Site: {
     list: "sites",
     label: "name"
@@ -1095,6 +1265,9 @@ export const hints = {
   addInterestedParty: {
     description: "multiline"
   },
+  addScopeInterface: {
+    description: "multiline"
+  },
   changeBusinessArea: {
     description: "multiline"
   },
@@ -1106,6 +1279,9 @@ export const hints = {
   },
   changeRequirement: {
     description: "multiline"
+  },
+  changeScope: {
+    statement: "multiline"
   },
   changeSite: {
     description: "multiline"
@@ -1142,6 +1318,9 @@ export const hints = {
   },
   recordRequirement: {
     description: "multiline"
+  },
+  setScope: {
+    statement: "multiline"
   }
 } as const;
 
@@ -1149,6 +1328,9 @@ export const hints = {
 export const errorFields = {
   addInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
+  },
+  changeScope: {
+    "Scope.ScopeNameTaken": "name"
   },
   establishBusinessArea: {
     "BusinessArea.AreaNameTaken": "name"
@@ -1170,6 +1352,9 @@ export const errorFields = {
   },
   renameTeam: {
     "Team.NameTaken": "name"
+  },
+  setScope: {
+    "Scope.ScopeNameTaken": "name"
   }
 } as const;
 
@@ -1184,6 +1369,7 @@ export const search: Readonly<Record<string, string>> = {
   issue: "Issue",
   person: "Person",
   requirement: "Requirement",
+  scope: "Scope",
   site: "Site",
   team: "Team"
 };

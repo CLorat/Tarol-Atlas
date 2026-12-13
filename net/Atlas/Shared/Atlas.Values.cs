@@ -23,6 +23,26 @@ public enum PartyKind { Customer, Authority, Employees, WorksCouncil, Supplier, 
 [JsonConverter(typeof(JsonStringEnumConverter<RequirementSource>))]
 public enum RequirementSource { Law, Contract, Standard, Other }
 
+/// <summary>The management system standard a scope is set for (D-12).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ManagementStandard>))]
+public enum ManagementStandard { Iso27001, Iso9001, Iso14001, Iso45001, Gdp, Other }
+
+/// <summary>
+/// What crosses a scope's boundary (ISO/IEC 27001 4.3 c): an interface (information or goods are exchanged) or a dependency
+/// (the scope relies on it).
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<InterfaceKind>))]
+public enum InterfaceKind { Interface, Dependency }
+
 /// <summary>What a site is for. A site may be several; its main use counts.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<SiteKind>))]
 public enum SiteKind { HeadOffice, Depot, Warehouse, CrossDock, Workshop, Office, DataCentre, Other }
+
+/// <summary>A business area left out of a scope, and why.</summary>
+public sealed partial record ExcludedArea(Id<BusinessArea> Area, ExclusionReason Reason) : IValidatable;
+
+/// <summary>A site left out of a scope, and why.</summary>
+public sealed partial record ExcludedSite(Id<Site> Site, ExclusionReason Reason) : IValidatable;
+
+/// <summary>An interface or dependency at a scope's boundary.</summary>
+public sealed partial record ScopeInterface(InterfaceKind Kind, Counterpart Counterpart, Option<Description> Description) : IValidatable;

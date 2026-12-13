@@ -54,3 +54,10 @@ test('a requirement', async ({ page }) => {
     ).toBeVisible();
     await audit(page, 'requirement');
 });
+
+test('a scope statement', async ({ page }) => {
+    await page.goto('/#/scope-statements');
+    await page.getByRole('link', { name: 'ISMS Nordwind', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Scope statement: ISMS Nordwind', level: 1 })).toBeVisible();
+    await audit(page, 'scope statement');
+});
