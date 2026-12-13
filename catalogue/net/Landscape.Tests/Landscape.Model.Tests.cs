@@ -28,9 +28,9 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PutSystemLive(shop), Actor.User("erik"));
+        var outcome2 = await test.When(new PutSystemLive(shop, new DateOnly(2020, 1, 6)), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
-        var outcome3 = await test.When(new StartRetiringSystem(shop), Actor.User("erik"));
+        var outcome3 = await test.When(new StartRetiringSystem(shop, new DateOnly(2020, 2, 3)), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given StartRetiringSystem: {outcome3.Result}");
         await asked.CatchUp();
         var outcome4 = await test.When(new RetireSystem(shop), Actor.User("erik"));
@@ -45,7 +45,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new StartRetiringSystem(softwareSystem), Actor.User("erik"));
+        var outcome2 = await test.When(new StartRetiringSystem(softwareSystem, new DateOnly(2020, 2, 3)), Actor.User("erik"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error SoftwareSystemState.NotAllowed");
         Assert.Equal("SoftwareSystemState.NotAllowed", Assert.IsType<Error>(violation2).Code);
     }
@@ -60,7 +60,7 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var softwareSystem = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PutSystemLive(softwareSystem), Actor.User("erik"));
+        var outcome2 = await test.When(new PutSystemLive(softwareSystem, new DateOnly(2020, 1, 6)), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
         await asked.CatchUp();
         var outcome3 = await test.When(new RetireSystem(softwareSystem), Actor.User("erik"));
@@ -78,9 +78,9 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PutSystemLive(shop), Actor.User("erik"));
+        var outcome2 = await test.When(new PutSystemLive(shop, new DateOnly(2020, 1, 6)), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
-        var outcome3 = await test.When(new StartRetiringSystem(shop), Actor.User("erik"));
+        var outcome3 = await test.When(new StartRetiringSystem(shop, new DateOnly(2020, 2, 3)), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given StartRetiringSystem: {outcome3.Result}");
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
@@ -101,9 +101,9 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PutSystemLive(shop), Actor.User("erik"));
+        var outcome2 = await test.When(new PutSystemLive(shop, new DateOnly(2020, 1, 6)), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
-        var outcome3 = await test.When(new StartRetiringSystem(shop), Actor.User("erik"));
+        var outcome3 = await test.When(new StartRetiringSystem(shop, new DateOnly(2020, 2, 3)), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given StartRetiringSystem: {outcome3.Result}");
         var outcome4 = await test.When(new AddComponent(shop, new ComponentName("shop-db"), ComponentKind.Database, Option.None), Actor.User("erik"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
@@ -492,9 +492,9 @@ public sealed class LandscapeModelTests
         var outcome1 = await test.When(new PlanSystem(new SystemName("Archive"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
         Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
         var archive = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PutSystemLive(archive), Actor.User("erik"));
+        var outcome2 = await test.When(new PutSystemLive(archive, new DateOnly(2020, 1, 6)), Actor.User("erik"));
         Assert.True(outcome2.Result.IsSuccess, $"given PutSystemLive: {outcome2.Result}");
-        var outcome3 = await test.When(new StartRetiringSystem(archive), Actor.User("erik"));
+        var outcome3 = await test.When(new StartRetiringSystem(archive, new DateOnly(2020, 2, 3)), Actor.User("erik"));
         Assert.True(outcome3.Result.IsSuccess, $"given StartRetiringSystem: {outcome3.Result}");
         var outcome4 = await test.When(new AddComponent(archive, new ComponentName("archive-web"), ComponentKind.Webapp, Option.None), Actor.User("erik"));
         var component = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
@@ -1991,5 +1991,86 @@ public sealed class LandscapeModelTests
         var outcome3 = await test.When(new SetDataRetention(intranet, DataCategory.Credentials, RetentionKind.Fixed, new RetentionMonths(1), Option.None, Option.None, Deletion.Automatic), Actor.User("erik"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
         Assert.Equal(DataRetentionErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A system's planned dates follow its lifecycle: go-live, then sunset, then retirement (D-54); each may be empty.</summary>
+    [Fact]
+    public async Task PlannedDatesFollowTheLifecycle()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("New CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var crm = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystemDates(crm, new DateOnly(2027, 6, 1), new DateOnly(2027, 3, 1), null), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error DatesOutOfOrder");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == SoftwareSystemErrors.DatesOutOfOrder);
+        var outcome3 = await test.When(new PlanSystemDates(crm, new DateOnly(2027, 6, 1), null, new DateOnly(2027, 1, 1)), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error DatesOutOfOrder");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == SoftwareSystemErrors.DatesOutOfOrder);
+        var outcome4 = await test.When(new PlanSystemDates(crm, null, new DateOnly(2030, 1, 1), new DateOnly(2029, 12, 31)), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error DatesOutOfOrder");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == SoftwareSystemErrors.DatesOutOfOrder);
+        var outcome5 = await test.When(new PlanSystemDates(crm, new DateOnly(2027, 6, 1), new DateOnly(2031, 1, 1), new DateOnly(2031, 12, 31)), Actor.User("erik"));
+        var datesPlanned5 = Assert.Single(outcome5.Events.OfType<SoftwareSystem.DatesPlanned>());
+        Assert.Equal(new DateOnly(2027, 6, 1), datesPlanned5.GoLiveOn.GetValueOrThrow());
+        var outcome6 = await test.When(new PlanSystemDates(crm, null, null, new DateOnly(2031, 12, 31)), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"{outcome6.Result}");
+    }
+
+    /// <summary>Going live and starting the sunset record the day they happened, never a day ahead (D-55).</summary>
+    [Fact]
+    public async Task LifecycleStepsRecordTheirDay()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new PutSystemLive(shop, new DateOnly(2026, 12, 2)), Actor.User("erik"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error DateInFuture");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == SoftwareSystemErrors.DateInFuture);
+        test.At(new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new PutSystemLive(shop, new DateOnly(2026, 11, 30)), Actor.User("erik"));
+        var wentLive3 = Assert.Single(outcome3.Events.OfType<SoftwareSystem.WentLive>());
+        Assert.Equal(new DateOnly(2026, 11, 30), wentLive3.LiveSince.GetValueOrThrow());
+        test.At(new DateTimeOffset(2026, 12, 1, 11, 0, 0, TimeSpan.Zero));
+        var outcome4 = await test.When(new StartRetiringSystem(shop, new DateOnly(2026, 12, 5)), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error DateInFuture");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == SoftwareSystemErrors.DateInFuture);
+        test.At(new DateTimeOffset(2026, 12, 1, 11, 0, 0, TimeSpan.Zero));
+        var outcome5 = await test.When(new StartRetiringSystem(shop, new DateOnly(2026, 12, 1)), Actor.User("erik"));
+        var retirementStarted5 = Assert.Single(outcome5.Events.OfType<SoftwareSystem.RetirementStarted>());
+        Assert.Equal(new DateOnly(2026, 12, 1), retirementStarted5.SunsetSince.GetValueOrThrow());
+    }
+
+    /// <summary>A component and a host get a planned decommission date; a decommissioned host takes none (frozen).</summary>
+    [Fact]
+    public async Task DecommissionDatesArePlanned()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Webshop"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var shop = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddComponent(shop, new ComponentName("shop-api"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddComponent: {outcome2.Result}");
+        var api = (Id<Component>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new PlanComponentDecommission(api, new DateOnly(2027, 9, 30)), Actor.User("erik"));
+        var decommissionPlanned3 = Assert.Single(outcome3.Events.OfType<Component.DecommissionPlanned>());
+        Assert.Equal(new DateOnly(2027, 9, 30), decommissionPlanned3.DecommissionOn.GetValueOrThrow());
+        var outcome4 = await test.When(new RegisterHost(Option.None, new HostName("app-fra1-09"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RegisterHost: {outcome4.Result}");
+        var vm = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new PlanHostDecommission(vm, new DateOnly(2027, 3, 31)), Actor.User("erik"));
+        var decommissionPlanned5 = Assert.Single(outcome5.Events.OfType<Host.DecommissionPlanned>());
+        Assert.Equal(new DateOnly(2027, 3, 31), decommissionPlanned5.DecommissionOn.GetValueOrThrow());
+        await asked.CatchUp();
+        var outcome6 = await test.When(new DecommissionHost(vm), Actor.User("erik"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DecommissionHost: {outcome6.Result}");
+        var outcome7 = await test.When(new PlanHostDecommission(vm, new DateOnly(2027, 6, 30)), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error HostDecommissioned");
+        Assert.Equal(HostErrors.HostDecommissioned, Assert.IsType<Error>(violation7).Code);
     }
 }

@@ -34,6 +34,15 @@ aggregate SoftwareSystem {
   dataClassification: DataClassification?
   dataCategories: List<DataCategory>
   regimes: List<ComplianceRegime>
+  /// Its planned dates (D-54): when it goes live, when its sunset starts and when it is retired. A date that passes without
+  /// the step is shown as overdue on the roadmap, never reported (D-22).
+  goLiveOn: Date?
+  sunsetOn: Date?
+  retireOn: Date?
+  /// When it went live and when its sunset started, as the person who made the step said (D-55); empty for a step recorded
+  /// before the date was asked.
+  liveSince: Date?
+  sunsetSince: Date?
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name
@@ -62,8 +71,9 @@ aggregate SoftwareSystem {
   event OwnerChanged { owner: Owner? }
   event Described { description: Description? }
   event Classified { confidentiality: ProtectionNeed  integrity: ProtectionNeed  availability: ProtectionNeed }
-  event WentLive { -> Live }
-  event RetirementStarted { -> Retiring }
+  event WentLive version 2 { liveSince: Date?  upcast from 1 { }  -> Live }
+  event RetirementStarted version 2 { sunsetSince: Date?  upcast from 1 { }  -> Retiring }
+  event DatesPlanned en "Dates planned" de "Termine geplant" { goLiveOn: Date?  sunsetOn: Date?  retireOn: Date? }
   event Retired { -> Retired }
   event DocumentationLinked {
     title: String
@@ -91,6 +101,8 @@ aggregate SoftwareSystem {
   error SystemRetired conflict en "The system is retired; it can't be changed." de "Das System ist abgelöst und kann nicht mehr geändert werden."
   error ComponentsActive conflict en "Components of the system are still active; decommission them first." de "Komponenten des Systems sind noch aktiv; nehmen Sie sie zuerst außer Betrieb."
   error NameTaken conflict en "Another system has this name." de "Ein anderes System hat diesen Namen."
+  error DatesOutOfOrder invalid en "The dates follow the lifecycle: go-live, then sunset, then retirement." de "Die Termine folgen dem Lebenszyklus: Inbetriebnahme, dann Auslaufen, dann Ablösung."
+  error DateInFuture invalid en "A step is recorded on the day it happened, not ahead." de "Ein Schritt wird an dem Tag erfasst, an dem er geschah, nicht im Voraus."
   error DocumentationLinkExists conflict en "The system already links to this address." de "Das System verweist schon auf diese Adresse."
 }
 
@@ -131,17 +143,35 @@ command ClassifySystem on SoftwareSystem {
   emits Classified from input
 }
 
+/// The system went live on the day given (D-55): today or earlier, never ahead.
 command PutSystemLive on SoftwareSystem {
+  wentLiveOn: Date
   transitions Planned -> Live
-  emits WentLive { }
+  guard notAhead: input.wentLiveOn <= today raises DateInFuture at wentLiveOn
+  emits WentLive { liveSince <- input.wentLiveOn }
 }
 
 /// Sunset (owner, 2026-12-10): the system keeps running and keeps everything, but nothing new should depend on it; it is
 /// retired once its components are decommissioned.
+/// Its sunset started on the day given (D-55); the app then offers a retirement date and names the systems that still depend on it.
 command StartRetiringSystem on SoftwareSystem {
   label en "Start sunset" de "Auslaufen lassen"
+  startedOn: Date
   transitions Live -> Retiring
-  emits RetirementStarted { }
+  guard notAhead: input.startedOn <= today raises DateInFuture at startedOn
+  emits RetirementStarted { sunsetSince <- input.startedOn }
+}
+
+/// The dates the system is planned to go live, start its sunset and be retired (D-54), set together; each may be empty.
+/// They follow the lifecycle where two are given. A date already passed is allowed: the roadmap shows it as overdue.
+command PlanSystemDates on SoftwareSystem {
+  label en "Plan dates" de "Termine planen"
+  goLiveOn: Date?
+  sunsetOn: Date?
+  retireOn: Date?
+  guard sunsetAfterGoLive: input.goLiveOn == null or input.sunsetOn == null or input.goLiveOn <= input.sunsetOn raises DatesOutOfOrder at sunsetOn
+  guard retireLast: (input.sunsetOn == null or input.retireOn == null or input.sunsetOn <= input.retireOn) and (input.goLiveOn == null or input.retireOn == null or input.goLiveOn <= input.retireOn) raises DatesOutOfOrder at retireOn
+  emits DatesPlanned from input
 }
 
 /// A system in sunset is switched off, or a plan is dropped (D-20): a live system goes through sunset first, and it is retired
@@ -214,8 +244,9 @@ view SystemDetails of SoftwareSystem {
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
-list Systems of SoftwareSystem version 6 {
-  columns name sort default, owner, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
+/// Version 7: its planned and actual dates (D-54, D-55).
+list Systems of SoftwareSystem version 7 {
+  columns name sort default, owner, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten"
   filter environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
 }

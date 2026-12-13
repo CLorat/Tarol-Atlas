@@ -500,6 +500,7 @@ export interface ComponentDetails {
   assessmentReason: AssessmentReason | null;
   vendor: IdOfVendor | null;
   host: IdOfHost | null;
+  decommissionOn: string | null;
   state: ComponentState;
 }
 
@@ -521,6 +522,7 @@ export interface ComponentsRow {
   integrity: ProtectionNeed | null;
   availability: ProtectionNeed | null;
   assessmentReason: string | null;
+  decommissionOn: string | null;
   state: ComponentState;
   usesFrameworks: string[];
   hostsComponentsWhere: boolean;
@@ -647,6 +649,7 @@ export interface HostDetails {
   site: IdOfSite | null;
   segment: IdOfSegment | null;
   patchWindow: IdOfMaintenanceWindow | null;
+  decommissionOn: string | null;
   state: HostState;
 }
 
@@ -666,6 +669,7 @@ export interface HostsRow {
   site: string | null;
   segment: string | null;
   patchWindow: string | null;
+  decommissionOn: string | null;
   state: HostState;
   maintenanceWindowsHostsWhere: boolean;
   segmentsHostsWhere: boolean;
@@ -887,6 +891,14 @@ export interface OpenSite {
 
 export type Owner = string;
 
+export interface PlanComponentDecommission {
+  decommissionOn: string | null;
+}
+
+export interface PlanHostDecommission {
+  decommissionOn: string | null;
+}
+
 export interface PlanSystem {
   name: SystemName;
   owner: Owner | null;
@@ -895,6 +907,12 @@ export interface PlanSystem {
   integrity: ProtectionNeed;
   availability: ProtectionNeed;
   environment: EnvironmentKind;
+}
+
+export interface PlanSystemDates {
+  goLiveOn: string | null;
+  sunsetOn: string | null;
+  retireOn: string | null;
 }
 
 export type Port = number;
@@ -907,7 +925,9 @@ export type Provisioning = "Scim" | "DirectoryGroups" | "SelfService" | "Manual"
 
 export type Purpose = string;
 
-export type PutSystemLive = object;
+export interface PutSystemLive {
+  wentLiveOn: string;
+}
 
 export type RecoveryObjective = "Minutes15" | "Hour1" | "Hours4" | "Hours8" | "Day1" | "Days3" | "Week1";
 
@@ -1307,7 +1327,9 @@ export interface SitesRow {
 
 export type SoftwareSystemState = "Planned" | "Live" | "Retiring" | "Retired";
 
-export type StartRetiringSystem = object;
+export interface StartRetiringSystem {
+  startedOn: string;
+}
 
 export type SupportTerms = string;
 
@@ -1329,6 +1351,11 @@ export interface SystemDetails {
   dataClassification: DataClassification | null;
   dataCategories: DataCategory[];
   regimes: IdOfComplianceRegime[];
+  goLiveOn: string | null;
+  sunsetOn: string | null;
+  retireOn: string | null;
+  liveSince: string | null;
+  sunsetSince: string | null;
   state: SoftwareSystemState;
 }
 
@@ -1338,6 +1365,11 @@ export interface SystemsRow {
   id: string;
   name: string;
   owner: string | null;
+  goLiveOn: string | null;
+  sunsetOn: string | null;
+  retireOn: string | null;
+  liveSince: string | null;
+  sunsetSince: string | null;
   environment: EnvironmentKind;
   dataClassification: DataClassification | null;
   dataCategories: DataCategory[];
@@ -2043,14 +2075,32 @@ export type OpenSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idem
 /** The input of OpenSite. */
 export type OpenSiteInput = OpenSite;
 
+/** The codes PlanComponentDecommission answers with, as the backend declares them (x-tarol-errors). */
+export type PlanComponentDecommissionCode = "Auth.Forbidden" | "Component.ComponentDecommissioned" | "Component.NameTakenInSystem" | "Component.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PlanComponentDecommission. */
+export type PlanComponentDecommissionInput = { readonly component: ComponentId } & PlanComponentDecommission;
+
+/** The codes PlanHostDecommission answers with, as the backend declares them (x-tarol-errors). */
+export type PlanHostDecommissionCode = "Auth.Forbidden" | "Host.HostDecommissioned" | "Host.NameTaken" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PlanHostDecommission. */
+export type PlanHostDecommissionInput = { readonly host: HostId } & PlanHostDecommission;
+
 /** The codes PlanSystem answers with, as the backend declares them (x-tarol-errors). */
 export type PlanSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "Stream.VersionConflict";
 
 /** The input of PlanSystem. */
 export type PlanSystemInput = PlanSystem;
 
+/** The codes PlanSystemDates answers with, as the backend declares them (x-tarol-errors). */
+export type PlanSystemDatesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.DatesOutOfOrder" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of PlanSystemDates. */
+export type PlanSystemDatesInput = { readonly softwareSystem: SoftwareSystemId } & PlanSystemDates;
+
 /** The codes PutSystemLive answers with, as the backend declares them (x-tarol-errors). */
-export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type PutSystemLiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.DateInFuture" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of PutSystemLive. */
 export type PutSystemLiveInput = { readonly softwareSystem: SoftwareSystemId } & PutSystemLive;
@@ -2483,7 +2533,7 @@ export type SitesQuery = {
 };
 
 /** The codes StartRetiringSystem answers with, as the backend declares them (x-tarol-errors). */
-export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
+export type StartRetiringSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.DateInFuture" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "SoftwareSystemState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of StartRetiringSystem. */
 export type StartRetiringSystemInput = { readonly softwareSystem: SoftwareSystemId } & StartRetiringSystem;
@@ -3998,6 +4048,36 @@ export const shapes = {
         },
       },
     },
+    planComponentDecommission: {
+      kind: "change",
+      params: {
+        component: {
+          type: "id",
+          id: "Component",
+        },
+      },
+      fields: {
+        decommissionOn: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
+    planHostDecommission: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        decommissionOn: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
     planSystem: {
       kind: "creation",
       params: {},
@@ -4031,6 +4111,29 @@ export const shapes = {
         },
       },
     },
+    planSystemDates: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        goLiveOn: {
+          type: "date",
+          nullable: true,
+        },
+        sunsetOn: {
+          type: "date",
+          nullable: true,
+        },
+        retireOn: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
     putSystemLive: {
       kind: "change",
       params: {
@@ -4039,7 +4142,11 @@ export const shapes = {
           id: "SoftwareSystem",
         },
       },
-      fields: {},
+      fields: {
+        wentLiveOn: {
+          type: "date",
+        },
+      },
     },
     registerCertificate: {
       kind: "creation",
@@ -4849,7 +4956,11 @@ export const shapes = {
           id: "SoftwareSystem",
         },
       },
-      fields: {},
+      fields: {
+        startedOn: {
+          type: "date",
+        },
+      },
     },
     unlinkSystemDocumentation: {
       kind: "change",
@@ -5442,6 +5553,10 @@ export const shapes = {
           id: "Host",
           nullable: true,
         },
+        decommissionOn: {
+          type: "date",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ComponentState",
@@ -5506,6 +5621,10 @@ export const shapes = {
         },
         assessmentReason: {
           type: "text",
+          nullable: true,
+        },
+        decommissionOn: {
+          type: "date",
           nullable: true,
         },
         state: {
@@ -5762,6 +5881,10 @@ export const shapes = {
           id: "MaintenanceWindow",
           nullable: true,
         },
+        decommissionOn: {
+          type: "date",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
@@ -5804,6 +5927,10 @@ export const shapes = {
         },
         patchWindow: {
           type: "uuid",
+          nullable: true,
+        },
+        decommissionOn: {
+          type: "date",
           nullable: true,
         },
         state: {
@@ -7180,6 +7307,26 @@ export const shapes = {
             id: "ComplianceRegime",
           },
         },
+        goLiveOn: {
+          type: "date",
+          nullable: true,
+        },
+        sunsetOn: {
+          type: "date",
+          nullable: true,
+        },
+        retireOn: {
+          type: "date",
+          nullable: true,
+        },
+        liveSince: {
+          type: "date",
+          nullable: true,
+        },
+        sunsetSince: {
+          type: "date",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "SoftwareSystemState",
@@ -7198,6 +7345,26 @@ export const shapes = {
         },
         owner: {
           type: "text",
+          nullable: true,
+        },
+        goLiveOn: {
+          type: "date",
+          nullable: true,
+        },
+        sunsetOn: {
+          type: "date",
+          nullable: true,
+        },
+        retireOn: {
+          type: "date",
+          nullable: true,
+        },
+        liveSince: {
+          type: "date",
+          nullable: true,
+        },
+        sunsetSince: {
+          type: "date",
           nullable: true,
         },
         environment: {
@@ -7770,8 +7937,14 @@ export const requests = {
   moveComponent: ({ component, ...body }: MoveComponentInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/move-component`, body }),
   /** POST /api/sites */
   openSite: (body: OpenSiteInput): ChangeRequest<Created<SiteId>> => ({ method: 'POST', path: `/api/sites`, body }),
+  /** POST /api/components/{component}/plan-component-decommission */
+  planComponentDecommission: ({ component, ...body }: PlanComponentDecommissionInput): ChangeRequest => ({ method: 'POST', path: `/api/components/${enc(component)}/plan-component-decommission`, body }),
+  /** POST /api/hosts/{host}/plan-host-decommission */
+  planHostDecommission: ({ host, ...body }: PlanHostDecommissionInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/plan-host-decommission`, body }),
   /** POST /api/software-systems */
   planSystem: (body: PlanSystemInput): ChangeRequest<Created<SoftwareSystemId>> => ({ method: 'POST', path: `/api/software-systems`, body }),
+  /** POST /api/software-systems/{softwareSystem}/plan-system-dates */
+  planSystemDates: ({ softwareSystem, ...body }: PlanSystemDatesInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/plan-system-dates`, body }),
   /** POST /api/software-systems/{softwareSystem}/put-system-live */
   putSystemLive: ({ softwareSystem, ...body }: PutSystemLiveInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/put-system-live`, body }),
   /** GET /api/compliance-regimes/{complianceRegime} */
@@ -8167,6 +8340,9 @@ export const rules = {
     "availability": [{"rule":"Required","code":"Required"}],
     "environment": [{"rule":"Required","code":"Required"}],
   },
+  putSystemLive: {
+    "wentLiveOn": [{"rule":"Required","code":"Required"}],
+  },
   registerCertificate: {
     "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":300}],
     "kind": [{"rule":"Required","code":"Required"}],
@@ -8311,6 +8487,9 @@ export const rules = {
     "notice": [{"rule":"Length","code":"Length","min":2,"max":6}, {"rule":"Pattern","code":"Pattern","pattern":"^[0-9]+[dwmy]$"}],
     "sla": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  startRetiringSystem: {
+    "startedOn": [{"rule":"Required","code":"Required"}],
+  },
   unlinkSystemDocumentation: {
     "url": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
@@ -8402,8 +8581,11 @@ export const errors = {
   moveClientNetworkGateway: ["Auth.Forbidden", "ClientNetwork.ClientNetworkRetired", "ClientNetwork.NameTaken", "ClientNetwork.NotFound", "ClientNetwork.SegmentRetired", "ClientNetwork.SiteClosed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Site.NotFound", "Stream.VersionConflict"],
   moveComponent: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Component.SystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NotFound", "Stream.VersionConflict"],
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NameTaken", "Stream.VersionConflict", "Vendor.NotFound"],
+  planComponentDecommission: ["Auth.Forbidden", "Component.ComponentDecommissioned", "Component.NameTakenInSystem", "Component.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  planHostDecommission: ["Auth.Forbidden", "Host.HostDecommissioned", "Host.NameTaken", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   planSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "Stream.VersionConflict"],
-  putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  planSystemDates: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DatesOutOfOrder", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  putSystemLive: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DateInFuture", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   regimeDetails: ["Auth.Forbidden", "ComplianceRegime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
   registerCertificate: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -8460,7 +8642,7 @@ export const errors = {
   siteConnections: ["Auth.Forbidden", "Projection.Building"],
   siteDetails: ["Auth.Forbidden", "Site.NotFound"],
   sites: ["Auth.Forbidden", "Projection.Building"],
-  startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
+  startRetiringSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.DateInFuture", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "SoftwareSystemState.NotAllowed", "Stream.VersionConflict"],
   systemDetails: ["Auth.Forbidden", "SoftwareSystem.NotFound"],
   systems: ["Auth.Forbidden", "Projection.Building"],
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
@@ -8639,9 +8821,18 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites */
       openSite: (input: OpenSiteInput, options?: ChangeOptions): Promise<Result<Created<SiteId>, OpenSiteCode>> =>
         client.change<Created<SiteId>>(requests.openSite(input), options) as Promise<Result<Created<SiteId>, OpenSiteCode>>,
+      /** POST /api/components/{component}/plan-component-decommission */
+      planComponentDecommission: (input: PlanComponentDecommissionInput, options?: ChangeOptions): Promise<Result<undefined, PlanComponentDecommissionCode>> =>
+        client.change(requests.planComponentDecommission(input), options) as Promise<Result<undefined, PlanComponentDecommissionCode>>,
+      /** POST /api/hosts/{host}/plan-host-decommission */
+      planHostDecommission: (input: PlanHostDecommissionInput, options?: ChangeOptions): Promise<Result<undefined, PlanHostDecommissionCode>> =>
+        client.change(requests.planHostDecommission(input), options) as Promise<Result<undefined, PlanHostDecommissionCode>>,
       /** POST /api/software-systems */
       planSystem: (input: PlanSystemInput, options?: ChangeOptions): Promise<Result<Created<SoftwareSystemId>, PlanSystemCode>> =>
         client.change<Created<SoftwareSystemId>>(requests.planSystem(input), options) as Promise<Result<Created<SoftwareSystemId>, PlanSystemCode>>,
+      /** POST /api/software-systems/{softwareSystem}/plan-system-dates */
+      planSystemDates: (input: PlanSystemDatesInput, options?: ChangeOptions): Promise<Result<undefined, PlanSystemDatesCode>> =>
+        client.change(requests.planSystemDates(input), options) as Promise<Result<undefined, PlanSystemDatesCode>>,
       /** POST /api/software-systems/{softwareSystem}/put-system-live */
       putSystemLive: (input: PutSystemLiveInput, options?: ChangeOptions): Promise<Result<undefined, PutSystemLiveCode>> =>
         client.change(requests.putSystemLive(input), options) as Promise<Result<undefined, PutSystemLiveCode>>,

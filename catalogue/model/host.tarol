@@ -27,6 +27,8 @@ aggregate Host {
   segment: Segment?
   /// The patch window it is patched and restarted in (D-32): at most one; none where it isn't agreed.
   patchWindow: MaintenanceWindow?
+  /// When it is planned to be switched off (D-54); shown on the roadmap, overdue once passed while it is still active.
+  decommissionOn: Date?
 
   /// Global search (D-54): its name finds it, from one search box over the landscape.
   searchable title name, kind weight D
@@ -56,6 +58,7 @@ aggregate Host {
     description: Description?
   }
   event Decommissioned { -> Decommissioned }
+  event DecommissionPlanned en "Decommission planned" de "Stilllegung geplant" { decommissionOn: Date? }
   event SiteAssigned { site: Site? }
   event SegmentAssigned { segment: Segment? }
   event PatchWindowAssigned en "Patch window assigned" de "Patch-Fenster zugeordnet" { patchWindow: MaintenanceWindow? }
@@ -154,6 +157,13 @@ command ClearHostPatchWindow on Host {
   emits PatchWindowAssigned { patchWindow <- null }
 }
 
+/// When it is planned to be switched off (D-54); empty: no date.
+command PlanHostDecommission on Host {
+  label en "Plan decommission" de "Stilllegung planen"
+  decommissionOn: Date?
+  emits DecommissionPlanned from input
+}
+
 /// A host with the components that run on it.
 view HostDetails of Host {
   shows all
@@ -165,9 +175,10 @@ view HostDetails of Host {
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
 /// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
 /// Version 4: its patch window and the window's name (D-32); RetireMaintenanceWindow counts a window's active hosts here.
-list Hosts of Host version 4 {
+/// Version 5: the planned decommission date (D-54).
+list Hosts of Host version 5 {
   columns name sort default, kind, operatingSystem, operatingSystem.name, osVersion, owner, site, site.name, segment,
-    segment.name, patchWindow, patchWindow.name, state,
+    segment.name, patchWindow, patchWindow.name, decommissionOn, state,
     count Components by host where state == Active as components en "Components" de "Komponenten"
   filter kind, operatingSystem, site, segment, patchWindow, state
 }

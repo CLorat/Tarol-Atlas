@@ -23,6 +23,8 @@ public partial class Host : AggregateRoot<Host>
     public Option<Id<Segment>> Segment { get; private set; }
     /// <summary>The patch window it is patched and restarted in (D-32): at most one; none where it isn't agreed.</summary>
     public Option<Id<MaintenanceWindow>> PatchWindow { get; private set; }
+    /// <summary>When it is planned to be switched off (D-54); shown on the roadmap, overdue once passed while it is still active.</summary>
+    public Option<DateOnly> DecommissionOn { get; private set; }
     public HostState State { get; private set; }
 
     /// <summary>
@@ -110,5 +112,12 @@ public partial class Host : AggregateRoot<Host>
         if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
         if (PatchWindow.IsNone) return Result.Success();
         return Raise(new PatchWindowAssigned(default));
+    }
+
+    /// <summary>When it is planned to be switched off (D-54); empty: no date.</summary>
+    public Result PlanHostDecommission(DateOnly? decommissionOn)
+    {
+        if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
+        return Raise(new DecommissionPlanned(decommissionOn.ToOption()));
     }
 }

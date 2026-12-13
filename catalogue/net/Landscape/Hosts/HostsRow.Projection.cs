@@ -6,15 +6,17 @@ namespace Landscape;
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
 /// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
 /// Version 4: its patch window and the window's name (D-32); RetireMaintenanceWindow counts a window's active hosts here.
+/// Version 5: the planned decommission date (D-54).
 /// </summary>
-[Projection("hosts", Version = 4)]
-public sealed partial record HostsRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? OperatingSystem, string? OsVersion, string? Owner, Guid? Site, Guid? Segment, Guid? PatchWindow, HostState State)
+[Projection("hosts", Version = 5)]
+public sealed partial record HostsRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? OperatingSystem, string? OsVersion, string? Owner, Guid? Site, Guid? Segment, Guid? PatchWindow, DateOnly? DecommissionOn, HostState State)
 {
-    public static HostsRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, null, null, null, null, null, HostState.Active);
+    public static HostsRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, null, null, null, null, null, null, HostState.Active);
     public HostsRow When(Host.Registered e) => this with { Name = e.Name.Value, Kind = e.Kind, OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), OsVersion = e.OsVersion.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = HostState.Active };
     public HostsRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public HostsRow When(Host.Changed e) => this with { Kind = e.Kind, OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), OsVersion = e.OsVersion.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable() };
     public HostsRow When(Host.Decommissioned e) => this with { State = HostState.Decommissioned };
+    public HostsRow When(Host.DecommissionPlanned e) => this with { DecommissionOn = e.DecommissionOn.ToNullable() };
     public HostsRow When(Host.SiteAssigned e) => this with { Site = e.Site.Map(static v => v.Value).ToNullable() };
     public HostsRow When(Host.SegmentAssigned e) => this with { Segment = e.Segment.Map(static v => v.Value).ToNullable() };
     public HostsRow When(Host.PatchWindowAssigned e) => this with { PatchWindow = e.PatchWindow.Map(static v => v.Value).ToNullable() };
@@ -57,6 +59,7 @@ public enum HostsSort { Name }
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
 /// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
 /// Version 4: its patch window and the window's name (D-32); RetireMaintenanceWindow counts a window's active hosts here.
+/// Version 5: the planned decommission date (D-54).
 /// </summary>
 [Endpoint("GET /api/hosts")]
 public sealed record Hosts(HostKind? Kind, Guid? OperatingSystem, Guid? Site, Guid? Segment, Guid? PatchWindow, HostState? State, HostsSort Sort = HostsSort.Name) : IQuery<HostsRow>;

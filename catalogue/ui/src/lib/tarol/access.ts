@@ -247,7 +247,16 @@ export const access = {
   openSite: {
     editor: "always"
   },
+  planComponentDecommission: {
+    editor: "always"
+  },
+  planHostDecommission: {
+    editor: "always"
+  },
   planSystem: {
+    editor: "always"
+  },
+  planSystemDates: {
     editor: "always"
   },
   putSystemLive: {

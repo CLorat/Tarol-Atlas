@@ -158,6 +158,7 @@ public static class LandscapeSeed
                 Kind: Enum.Parse<HostKind>(h.GetProperty("kind").GetString()!), OsVersion: os.Map(o => o.Major),
                 Owner: Text(h, "owner", x => V(Owner.Create(x))), Description: Text(h, "description", x => V(Description.Create(x)))), name);
             hosts[name] = id;
+            if (Day(h, "decommission-on") is { } hostEnds) await Change(new PlanHostDecommission(id, hostEnds), name);
             if (h.TryGetProperty("site", out var site)) await Change(new AssignHostSite(id, SiteOf(site.GetString()!, name)), name);
             if (h.TryGetProperty("segment", out var segment))
             {
@@ -185,14 +186,17 @@ public static class LandscapeSeed
         // "System/component:interface"
         var interfaces = new Dictionary<string, Id<Interface>>(StringComparer.Ordinal);
         var needs = new List<(Id<Component> Source, JsonElement Need, string Where)>();
-        var lifecycles = new List<(Id<SoftwareSystem> System, string? State, string Name)>();
+        var lifecycles = new List<(Id<SoftwareSystem> System, string? State, string Name, JsonElement Item)>();
         var systems = new Dictionary<string, Id<SoftwareSystem>>(StringComparer.Ordinal);
         foreach (var s in root.GetProperty("systems").EnumerateArray())
         {
             var name = s.GetProperty("name").GetString()!;
             var system = (Id<SoftwareSystem>)await Create(new PlanSystem(V(SystemName.Create(name)), Text(s, "owner", v => V(Owner.Create(v))),
                 Text(s, "description", v => V(Description.Create(v))), Need(s, "c"), Need(s, "i"), Need(s, "a"), EnvironmentOf(s, name)), name);
-            lifecycles.Add((system, s.GetProperty("state").GetString(), name));
+            lifecycles.Add((system, s.GetProperty("state").GetString(), name, s));
+            // its planned dates (D-54), before its lifecycle steps: a retired system is frozen
+            if (s.TryGetProperty("plan", out var plan))
+                await Change(new PlanSystemDates(system, Day(plan, "go-live"), Day(plan, "sunset"), Day(plan, "retire")), name);
             systems[name] = system;
             if (s.TryGetProperty("vendor", out _) || s.TryGetProperty("support-by", out _))
             {
@@ -244,6 +248,7 @@ public static class LandscapeSeed
                 var component = (Id<Component>)await Create(new AddComponent(system, V(ComponentName.Create(cname)),
                     Enum.Parse<ComponentKind>(c.GetProperty("kind").GetString()!), Text(c, "description", v => V(Description.Create(v)))), where);
                 components[where] = component;
+                if (Day(c, "decommission-on") is { } componentEnds) await Change(new PlanComponentDecommission(component, componentEnds), where);
                 if (c.TryGetProperty("interfaces", out var offered))
                 {
                     foreach (var i in offered.EnumerateArray())
@@ -326,11 +331,13 @@ public static class LandscapeSeed
         }
 
         // the lifecycle last: a retired system gets no new components (D-12), so its components are added while it is planned
-        foreach (var (system, state, name) in lifecycles)
+        foreach (var (system, state, name, item) in lifecycles)
         {
-            // a live system is retired through sunset (D-20)
-            if (state is "Live" or "Retiring" or "Retired") await Change(new PutSystemLive(system), name);
-            if (state is "Retiring" or "Retired") await Change(new StartRetiringSystem(system), name);
+            // a live system is retired through sunset (D-20); each step on the day the file gives (D-55)
+            if (state is "Live" or "Retiring" or "Retired")
+                await Change(new PutSystemLive(system, Day(item, "live-since") ?? throw new InvalidOperationException($"{name}: no live-since")), name);
+            if (state is "Retiring" or "Retired")
+                await Change(new StartRetiringSystem(system, Day(item, "sunset-since") ?? throw new InvalidOperationException($"{name}: no sunset-since")), name);
             if (state is "Retired")
             {
                 // a system is retired once none of its components is active (D-21)

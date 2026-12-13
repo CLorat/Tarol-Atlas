@@ -31,6 +31,9 @@ public partial class Host
     public sealed record Decommissioned : Event;
     private void On(Decommissioned e) => State = HostState.Decommissioned;
 
+    public sealed record DecommissionPlanned(Option<DateOnly> DecommissionOn) : Event;
+    private void On(DecommissionPlanned e) => DecommissionOn = e.DecommissionOn;
+
     public sealed record SiteAssigned(Option<Id<Site>> Site) : Event;
     private void On(SiteAssigned e) => Site = e.Site;
 

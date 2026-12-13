@@ -13,3 +13,27 @@ public sealed class SoftwareSystemPlannedV1ToV2 : IEventUpcaster
         payload["environment"] = System.Text.Json.Nodes.JsonValue.Create("Production");
     }
 }
+
+/// <summary>WentLive as version 1 stored it, read as version 2.</summary>
+[Upcasts<SoftwareSystem>]
+public sealed class SoftwareSystemWentLiveV1ToV2 : IEventUpcaster
+{
+    public EventType From => new("software_system.went_live", 1);
+    public EventType Into => new("software_system.went_live", 2);
+
+    public void Upcast(System.Text.Json.Nodes.JsonObject payload)
+    {
+    }
+}
+
+/// <summary>RetirementStarted as version 1 stored it, read as version 2.</summary>
+[Upcasts<SoftwareSystem>]
+public sealed class SoftwareSystemRetirementStartedV1ToV2 : IEventUpcaster
+{
+    public EventType From => new("software_system.retirement_started", 1);
+    public EventType Into => new("software_system.retirement_started", 2);
+
+    public void Upcast(System.Text.Json.Nodes.JsonObject payload)
+    {
+    }
+}

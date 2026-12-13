@@ -91,6 +91,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "PlanSystemDates",
+        request: "planSystemDates",
+        label: "command.PlanSystemDates",
+        aggregate: "SoftwareSystem",
+        kind: "change"
+      },
+      {
         operation: "LinkSystemDocumentation",
         request: "linkSystemDocumentation",
         label: "command.LinkSystemDocumentation",
@@ -337,6 +344,13 @@ export const screens = [
         kind: "create"
       },
       {
+        operation: "PlanComponentDecommission",
+        request: "planComponentDecommission",
+        label: "command.PlanComponentDecommission",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
         operation: "DecommissionComponent",
         request: "decommissionComponent",
         label: "command.DecommissionComponent",
@@ -469,6 +483,13 @@ export const screens = [
         operation: "ChangeHost",
         request: "changeHost",
         label: "command.ChangeHost",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "PlanHostDecommission",
+        request: "planHostDecommission",
+        label: "command.PlanHostDecommission",
         aggregate: "Host",
         kind: "change"
       },
@@ -1586,6 +1607,7 @@ export const reads = {
       "integrity",
       "availability",
       "assessmentReason",
+      "decommissionOn",
       "state"
     ],
     references: {
@@ -1683,6 +1705,7 @@ export const reads = {
       "segmentName",
       "patchWindow",
       "patchWindowName",
+      "decommissionOn",
       "state",
       "components"
     ],
@@ -2113,6 +2136,11 @@ export const reads = {
     columns: [
       "name",
       "owner",
+      "goLiveOn",
+      "sunsetOn",
+      "retireOn",
+      "liveSince",
+      "sunsetSince",
       "environment",
       "dataClassification",
       "dataCategories",

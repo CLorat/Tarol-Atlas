@@ -26,11 +26,11 @@
     { "name": "db-fra1-01", "kind": "Physical", "os": "Ubuntu 24.04", "owner": "Database Team", "description": "PostgreSQL and the search index's storage.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
     { "name": "erp-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
     { "name": "ora-fra1-01", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "owner": "Database Team", "description": "Oracle, licensed per core.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "win-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Sales IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "After Patch Tuesday" },
+    { "name": "win-fra1-01", "kind": "Virtual", "decommission-on": "2027-09-30", "os": "Windows Server 2019", "owner": "Sales IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "After Patch Tuesday" },
     { "name": "sql-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Database Team", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
     { "name": "int-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
     { "name": "nas-fra1-01", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
+    { "name": "arch-fra1-01", "kind": "Virtual", "decommission-on": "2026-12-31", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
     { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night" },
     { "name": "test-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Test systems, refreshed from production copies.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
     { "name": "dev-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Development sandboxes.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
@@ -105,7 +105,7 @@
   ],
   "systems": [
     {
-      "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "live-since": "2019-04-01", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["PersonalData", "PaymentCardData"], "regimes": ["GDPR", "PCI DSS", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "PersonalData", "note": "the customer account is closed, then 30 days for returns", "basis": "GDPR Art. 6(1)(b), contract", "deletion": "Automatic" },
         { "category": "PaymentCardData", "months": 1, "basis": "PCI DSS 3.2: tokens only, the card number stays with Payflow", "deletion": "Automatic" }
@@ -136,7 +136,7 @@
       ]
     },
     {
-      "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "environment": "production",
+      "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "live-since": "2016-01-15", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["FinancialData", "PersonalData"], "regimes": ["GDPR", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "FinancialData", "months": 120, "basis": "HGB §257, AO §147: books and vouchers ten years", "deletion": "Manual" },
         { "category": "PersonalData", "months": 120, "basis": "HGB §257: invoices name the customer", "deletion": "Manual" }
@@ -160,7 +160,7 @@
       ]
     },
     {
-      "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
+      "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "live-since": "2018-09-03", "plan": { "sunset": "2027-09-01", "retire": "2028-03-31" }, "environment": "production",
       "data": { "classification": "Confidential", "categories": ["PersonalData"], "regimes": ["GDPR"], "retention": [
         { "category": "PersonalData", "months": 36, "basis": "BGB §195: the limitation period after the last order", "deletion": "Manual" }
       ] },
@@ -170,16 +170,16 @@
       "recovery": { "rto": "1h", "rpo": "1h", "reason": "The call centre answers customers from it." },
       "vendor": "Kundenwerk", "support-by": ["Rhein IT Services"],
       "components": [
-        { "name": "crm-web", "kind": "Webapp", "host": "win-fra1-01", "frameworks": [".NET 6"],
+        { "name": "crm-web", "kind": "Webapp", "decommission-on": "2027-08-31", "host": "win-fra1-01", "frameworks": [".NET 6"],
           "needs": [{ "target": "CRM/crm-api", "interface": "https", "kind": "Calls", "authentication": "UserDelegation" },
                     { "target": "Legacy Intranet/legacy-sso", "interface": "https", "kind": "Calls", "purpose": "staff login", "authentication": "UserDelegation" }] },
-        { "name": "crm-api", "kind": "Service", "host": "win-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"],
+        { "name": "crm-api", "kind": "Service", "decommission-on": "2027-08-31", "host": "win-fra1-01", "interfaces": [{ "name": "https", "protocol": "HTTPS", "port": 443, "transport": "tcp" }], "frameworks": [".NET 6"],
           "needs": [{ "target": "CRM/crm-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-crm-api" }] },
         { "name": "crm-db", "kind": "Database", "host": "sql-fra1-01", "interfaces": [{ "name": "sql", "protocol": "TDS", "port": 1433, "transport": "tcp" }], "frameworks": ["SQL Server 2019"] }
       ]
     },
     {
-      "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "environment": "production",
+      "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "live-since": "2020-02-10", "environment": "production",
       "data": { "classification": "Internal", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The warehouse PCs and scanners, signed in to the domain."}
@@ -200,7 +200,7 @@
       ]
     },
     {
-      "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "live-since": "2021-05-17", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["PersonalData", "Credentials"], "regimes": ["GDPR", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "Credentials", "months": 3, "basis": "Rotated every quarter", "deletion": "Automatic" }
       ] },
@@ -217,7 +217,7 @@
       ]
     },
     {
-      "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "production",
+      "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2017-11-06", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["FinancialData"], "regimes": [], "retention": [
         { "category": "FinancialData", "months": 24, "basis": "Two years of figures for comparison; the books stay in the ERP", "deletion": "Automatic" }
       ] },
@@ -237,7 +237,7 @@
       ]
     },
     {
-      "name": "HR", "owner": "People Team", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
+      "name": "HR", "owner": "People Team", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "live-since": "2022-01-03", "environment": "production",
       "data": { "classification": "StrictlyConfidential", "categories": ["PersonalData", "SpecialPersonalData"], "regimes": ["GDPR"], "retention": [
         { "category": "PersonalData", "months": 36, "basis": "BGB §195 after the employment ends", "deletion": "Manual" },
         { "category": "SpecialPersonalData", "months": 12, "basis": "Sick notes: until the year's payroll is closed", "deletion": "Manual" }
@@ -251,7 +251,7 @@
       ]
     },
     {
-      "name": "CRM Test", "owner": "Sales IT", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "name": "CRM Test", "owner": "Sales IT", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2018-08-01", "plan": { "sunset": "2027-09-01", "retire": "2028-03-31" }, "environment": "qa-test",
       "data": { "classification": "Confidential", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "description": "Acceptance tests of CRM releases, loaded each quarter from a copy of the production database.",
       "components": [
@@ -261,7 +261,7 @@
       ]
     },
     {
-      "name": "Webshop Test", "owner": "E-Commerce", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "name": "Webshop Test", "owner": "E-Commerce", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2019-03-01", "environment": "qa-test",
       "data": { "classification": "Internal", "categories": [], "regimes": [] },
       "description": "Release tests of the shop with generated orders.",
       "components": [
@@ -274,7 +274,7 @@
       ]
     },
     {
-      "name": "Reporting Dev", "owner": "BI Team", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "development",
+      "name": "Reporting Dev", "owner": "BI Team", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2024-02-05", "plan": { "retire": "2027-02-26" }, "environment": "development",
       "data": { "classification": "Internal", "categories": [], "regimes": [] },
       "description": "Where new reports are built.",
       "components": [
@@ -283,7 +283,7 @@
       ]
     },
     {
-      "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring", "environment": "production",
+      "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring", "live-since": "2012-07-02", "sunset-since": "2026-03-02", "plan": { "retire": "2026-11-30" }, "environment": "production",
       "data": { "classification": "StrictlyConfidential", "categories": ["FinancialData", "PersonalData", "TradeSecrets"], "regimes": ["GDPR"], "retention": [
         { "category": "FinancialData", "months": 120, "basis": "HGB §257, AO §147", "deletion": "Manual" },
         { "category": "PersonalData", "months": 120, "basis": "HGB §257", "deletion": "Manual" },
@@ -296,7 +296,7 @@
       "vendor": "Archivium", "support-by": ["Archivium"],
       "description": "Replaced by the ERP's own archive in 2027.",
       "components": [
-        { "name": "archive-web", "kind": "Webapp", "host": "arch-fra1-01", "frameworks": ["Java 8"],
+        { "name": "archive-web", "kind": "Webapp", "decommission-on": "2026-10-30", "host": "arch-fra1-01", "frameworks": ["Java 8"],
           "needs": [{ "target": "Document Archive/archive-db", "interface": "sql", "kind": "ReadsWrites", "authentication": "ServiceAccount", "account": "svc-archive-web" },
                     { "target": "Document Archive/archive-share", "interface": "smb", "kind": "Reads", "authentication": "ServiceAccount", "account": "svc-archive-web" }] },
         { "name": "archive-share", "kind": "Share", "host": "nas-fra1-01", "interfaces": [{ "name": "smb", "protocol": "SMB", "port": 445, "transport": "tcp" }], "cia": { "a": "normal" }, "cia-reason": "ERP mounts it for the nightly import only; a day without it delays the import, nothing else." },
@@ -304,7 +304,7 @@
       ]
     },
     {
-      "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired", "environment": "production",
+      "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired", "live-since": "2009-10-01", "sunset-since": "2025-06-02", "environment": "production",
       "data": { "classification": "Internal", "categories": ["Credentials"], "regimes": [] },
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"}
