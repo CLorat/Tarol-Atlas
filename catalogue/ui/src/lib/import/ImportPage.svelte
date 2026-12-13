@@ -12,6 +12,7 @@
     import { applyPlan, readDescriptions, type Io, type Outcome } from './apply';
     import type { Snapshot } from '../landscape';
     import { parseCsv, type Table } from './csv';
+    import { isZip, readXlsx, type Sheet } from './xlsx';
     import {
         fieldLabel,
         fieldsOf,
@@ -31,15 +32,21 @@
         t: Translate;
         /** Whether the person may apply it (the editor role). */
         canEdit: boolean;
+        /** Reads the landscape again: after a line whose item changed since the preview (D-71), the preview is refreshed. */
+        refresh: () => void;
     }
-    const { snapshot, t, canEdit }: Props = $props();
+    const { snapshot, t, canEdit, refresh }: Props = $props();
     const client = getTarol().client;
     const io: Io = { change: (r) => client.change(r), read: (p) => client.read(p) };
 
     let kind = $state<ImportKind>('systems');
     let text = $state('');
     let fileName = $state<string | undefined>(undefined);
-    const table: Table = $derived(parseCsv(text));
+    // a workbook's sheets (D-73), when the file was one; else the CSV text (a file's or pasted)
+    let sheets = $state<readonly Sheet[]>([]);
+    let sheet = $state(0);
+    let unreadable = $state<string | undefined>(undefined);
+    const table: Table = $derived(sheets.length > 0 ? (sheets[sheet]?.table ?? parseCsv('')) : parseCsv(text));
     let chosen = $state<Record<string, number | null>>({});
     // a field's column: the one chosen, else the guess from the headers (a new file or kind guesses again)
     const guessed = $derived(guessMapping(kind, table.headers));
@@ -65,8 +72,12 @@
     };
     // the matched items' descriptions, read from their details (the lists carry none), to compare a description cell with
     let descriptions = $state(new Map<string, string | null>());
+    // values read from an item's details during a run, newer than the lists (D-71)
+    let fresher = $state(new Map<string, Readonly<Record<string, Value>>>());
     const plan = $derived(
-        table.headers.length > 0 ? planImport(kind, table, mapping, snapshot, { show, descriptions }) : undefined,
+        table.headers.length > 0
+            ? planImport(kind, table, mapping, snapshot, { show, descriptions, fresher })
+            : undefined,
     );
     $effect(() => {
         const missing = (plan?.lines ?? [])
@@ -86,24 +97,34 @@
         if (!plan || running) return;
         running = true;
         outcomes = new Map();
+        fresher = new Map();
         try {
             await applyPlan(kind, plan.lines, io, t('import.reason', { file: fileName ?? t('import.pasted') }), (o) => {
                 outcomes = new Map([...outcomes, [o.line, o]]);
             });
-            // the app reads the landscape again after every change (App.svelte), so the lines done read as unchanged
+            // the app reads the landscape again after every change (App.svelte), so the lines done read as unchanged; an
+            // item changed by someone else since the preview is read again here, so the preview shows what is there now
             descriptions = new Map();
+            // the lists may not hold the other change yet: what the item's details said takes their place for it
+            const stale = [...outcomes.values()].find((o) => o.status === 'stale');
+            if (stale) {
+                fresher = new Map([...fresher, [stale.id, stale.current]]);
+                refresh();
+            }
         } finally {
             running = false;
         }
     }
     const done = $derived([...outcomes.values()].filter((o) => o.status === 'done').length);
-    const refusal = $derived([...outcomes.values()].find((o) => o.status === 'refused'));
+    const refusal = $derived([...outcomes.values()].find((o) => o.status === 'refused' || o.status === 'stale'));
     const outcomeText = (o: Outcome | undefined): string =>
         !o
             ? ''
             : o.status === 'refused'
               ? t('import.result.refused', { why: t(o.code) })
-              : t(`import.result.${o.status}`);
+              : o.status === 'stale'
+                ? t('import.result.stale', { fields: o.fields.map(label).join(', ') })
+                : t(`import.result.${o.status}`);
 
     const kindOptions = $derived(importKinds.map((k) => ({ value: k, label: t(`import.kind.${k}`) })));
     const columnOptions = $derived([
@@ -120,7 +141,35 @@
         fileName = file.name;
         chosen = {};
         outcomes = new Map();
-        text = await file.text();
+        fresher = new Map();
+        unreadable = undefined;
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (isZip(bytes)) {
+            try {
+                const read = await readXlsx(bytes);
+                // the first sheet with lines below its header, else the first
+                sheet = Math.max(
+                    0,
+                    read.findIndex((x) => x.table.rows.length > 0),
+                );
+                sheets = read;
+                text = '';
+            } catch {
+                sheets = [];
+                text = '';
+                unreadable = file.name;
+            }
+            return;
+        }
+        // the old binary Excel format starts with an OLE header: say so rather than read it as text
+        if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) {
+            sheets = [];
+            text = '';
+            unreadable = file.name;
+            return;
+        }
+        sheets = [];
+        text = new TextDecoder().decode(bytes);
     }
 
     const errorText = (e: LineError): string =>
@@ -183,14 +232,33 @@
                 kind = (e.currentTarget as HTMLSelectElement).value as ImportKind;
                 chosen = {};
                 outcomes = new Map();
+                fresher = new Map();
                 descriptions = new Map();
             }}
         />
         <label class="file">
             <span>{t('import.file')}</span>
-            <input type="file" accept=".csv,text/csv,text/plain" onchange={(e) => void read(e)} />
+            <input
+                type="file"
+                accept=".csv,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onchange={(e) => void read(e)}
+            />
         </label>
+        {#if sheets.length > 1}
+            <Select
+                label={t('import.sheet')}
+                options={sheets.map((x, i) => ({ value: String(i), label: x.name }))}
+                value={String(sheet)}
+                onchange={(e: Event) => {
+                    sheet = Number((e.currentTarget as HTMLSelectElement).value);
+                    chosen = {};
+                    outcomes = new Map();
+                    fresher = new Map();
+                }}
+            />
+        {/if}
     </div>
+    {#if unreadable}<p class="refused" role="alert">{t('import.unreadable', { file: unreadable })}</p>{/if}
     <label class="paste">
         <span>{t('import.paste')}</span>
         <textarea
@@ -200,7 +268,10 @@
                 (v) => {
                     text = v;
                     fileName = undefined;
+                    sheets = [];
+                    unreadable = undefined;
                     outcomes = new Map();
+                    fresher = new Map();
                 }
             }></textarea>
     </label>
@@ -286,7 +357,8 @@
                             line: String(refusal.line),
                             why: outcomeText(refusal),
                         })}
-                        {#if refusal.requestId}{t('import.reference', {
+                        {#if refusal.status === 'stale'}{t('import.refreshed')}{/if}
+                        {#if refusal.status === 'refused' && refusal.requestId}{t('import.reference', {
                                 id: refusal.requestId,
                             })}{/if}
                     {:else}

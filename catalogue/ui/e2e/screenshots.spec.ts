@@ -25,6 +25,7 @@ for (const [path, name] of [
     ['#/certificates', 'certificates'],
     ['#/vendors', 'vendors'],
     ['#/hosts', 'hosts'],
+    ['#/devices', 'devices'],
     ['#/sites', 'sites'],
     ['#/site-connections', 'site-connections'],
     ['#/segments', 'segments'],
@@ -39,6 +40,7 @@ for (const [path, name] of [
     ['#/network-devices/ha-groups', 'ha-groups'],
     ['#/openings', 'required-openings'],
     ['#/patch-windows', 'patch-windows'],
+    ['#/backups', 'backups'],
     ['#/patch-impact', 'what-goes-down'],
     ['#/patch-calendar', 'upcoming-windows'],
     ['#/regimes', 'regimes'],
@@ -194,6 +196,21 @@ test("a host and the choice of a component's host", async ({ page }) => {
     await form.screenshot({ path: join(out, 'form-assign-host.png') });
 });
 
+test('reports: protection need and compliance, and a review result printed (E-13)', async ({ page }) => {
+    await page.goto('/#/reports/protection');
+    await expect(page.locator('table').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'report-protection.png'), fullPage: true });
+    await page.goto('/#/reports');
+    await page.getByRole('link', { name: 'Review result: Yearly review 2027' }).click();
+    await expect(page.locator('table').first()).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+    await page.screenshot({ path: join(out, 'report-review-print.png'), fullPage: true });
+    await page.goto('/#/reports/questions');
+    await expect(page.locator('table').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'report-questions.png'), fullPage: true });
+    await page.emulateMedia({ media: 'screen' });
+});
+
 test('activity: who changed what, narrowed to a system (E-14)', async ({ page }) => {
     await page.goto('/#/activity');
     await page.getByRole('combobox', { name: 'System', exact: true }).selectOption({ label: 'Webshop' });
@@ -249,7 +266,7 @@ test('a review campaign, review due and the start form (E-11)', async ({ page })
 
 test('importing a spreadsheet: systems from a German Excel export, previewed', async ({ page }) => {
     await page.goto('/#/import');
-    await page.getByLabel('CSV file').setInputFiles({
+    await page.getByLabel('CSV or Excel file').setInputFiles({
         name: 'systeme.csv',
         mimeType: 'text/csv',
         buffer: Buffer.from(

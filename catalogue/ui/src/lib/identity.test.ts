@@ -37,11 +37,13 @@ const snapshot: Snapshot = {
     ],
     maintenanceWindows: [],
     notes: [],
+    backups: [],
     regimes: [],
     networkDevices: [],
     deviceConnections: [],
     wirelessNetworks: [],
     haGroups: [],
+    devices: [],
     subsystems: [],
     retentions: [],
     identityProviders: [

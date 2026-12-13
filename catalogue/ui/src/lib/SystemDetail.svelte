@@ -29,6 +29,8 @@
     import LinkButtons from './items/LinkButtons.svelte';
     import NotesPanel from './items/NotesPanel.svelte';
     import { pinnedNotes } from './notes';
+    import { backupRows, systemContinuity } from './continuity';
+    import { systemOperations } from './operations';
     import { isolationQuery } from './url-state';
     import type { Direction } from './map/landscape-graph';
 
@@ -41,13 +43,23 @@
     }
     const { id, snapshot, t, canEdit }: Props = $props();
     const notes = $derived(pinnedNotes(snapshot).get(id) ?? []);
+    const today = new Date().toISOString().slice(0, 10);
+    // its backups and its components' (D-48), and its DR site by name
+    const ownBackups = $derived(backupRows(snapshot, today).filter((b) => b.systemId === id && b.state === 'Active'));
+    const continuity = $derived(systemContinuity(snapshot, today).get(id));
+    const operations = $derived(systemOperations(snapshot).get(id));
+    const recorded = (v: string | boolean | null | undefined): string =>
+        v === null || v === undefined || v === ''
+            ? t('recovery.notAgreed')
+            : typeof v === 'boolean'
+              ? t(v ? 'flag.yes' : 'flag.no')
+              : v;
 
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
     const rows = $derived(componentRows(snapshot).filter((r) => r.systemId === id));
     // its components by subsystem, the core last (D-67): one shape for every system
     const parts = $derived(partsOf(snapshot, id, rows));
-    const today = new Date().toISOString().slice(0, 10);
     const vendorNames = $derived(new Map(snapshot.vendors.map((v) => [v.id, v.name])));
     const row = $derived(snapshot.systems.find((x) => x.id === id));
     const accounts = $derived(accountRows(snapshot).filter((a) => a.systemId === id));
@@ -303,6 +315,28 @@
                 <dd>{objective(d.recoveryTime)}</dd>
                 <dt>{t('field.SoftwareSystem.recoveryPoint')}</dt>
                 <dd>{objective(d.recoveryPoint)}</dd>
+                <dt>{t('col.drSite')}</dt>
+                <dd>
+                    {#if d.drSite}{continuity?.drSite}{#if d.standby}
+                            ({t(`enum.Standby.${d.standby}`)}){/if}{:else}{t('recovery.notAgreed')}{/if}
+                </dd>
+                <dt>{t('col.redundancy')}</dt>
+                <dd>{d.redundancy ? t(`enum.Redundancy.${d.redundancy}`) : t('recovery.notAgreed')}</dd>
+                <dt>{t('col.backups')}</dt>
+                <dd>
+                    {#if ownBackups.length === 0}{t('detail.none')}{:else}
+                        <ul class="backups">
+                            {#each ownBackups as b (b.id)}
+                                <li>
+                                    <a href="#/backups/{b.id}">{b.of}: {b.scope}</a>,
+                                    {t(`enum.BackupFrequency.${b.frequency}`)}, {b.where} ·
+                                    {t('col.restoreTest')}: {b.lastRestoreTest ?? t('restore.never')}
+                                    {#if b.tooRare}· <strong>{t('col.rpoGap')}</strong>{/if}
+                                </li>
+                            {/each}
+                        </ul>
+                    {/if}
+                </dd>
                 {#if d.recoveryReason}
                     <dt>{t('field.SoftwareSystem.recoveryReason')}</dt>
                     <dd>{d.recoveryReason}</dd>
@@ -348,6 +382,34 @@
                     </tbody>
                 </table>
             {/if}
+
+            <h2>{t('detail.operations')}</h2>
+            <dl class="cia">
+                <dt>{t('col.monitoring')}</dt>
+                <dd>
+                    {#if operations?.monitoringUrl}<a
+                            href={operations.monitoringUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {operations.monitoringTool || operations.monitoringUrl}
+                        </a>{:else}{recorded(operations?.monitoringTool)}{/if}
+                </dd>
+                <dt>{t('col.centralLogging')}</dt>
+                <dd>{recorded(operations?.centralLogging)}</dd>
+                <dt>{t('col.siem')}</dt>
+                <dd>{recorded(operations?.siem)}</dd>
+                <dt>{t('col.alertTeam')}</dt>
+                <dd>{recorded(operations?.alertTeam)}</dd>
+                <dt>{t('col.supportHours')}</dt>
+                <dd>{recorded(operations?.supportHours ? t(`enum.SupportHours.${operations.supportHours}`) : null)}</dd>
+                <dt>{t('field.SoftwareSystem.osPatchedBy')}</dt>
+                <dd>{recorded(operations?.osPatchedBy)}</dd>
+                <dt>{t('field.SoftwareSystem.middlewarePatchedBy')}</dt>
+                <dd>{recorded(operations?.middlewarePatchedBy)}</dd>
+                <dt>{t('field.SoftwareSystem.applicationPatchedBy')}</dt>
+                <dd>{recorded(operations?.applicationPatchedBy)}</dd>
+            </dl>
 
             <h2>{t('detail.components')}</h2>
             <table class="components">
@@ -550,6 +612,10 @@
     .need-VeryHigh {
         color: var(--t-color-danger);
         font-weight: var(--t-weight-medium);
+    }
+    .backups {
+        margin: 0;
+        padding-inline-start: var(--t-space-4);
     }
     .components {
         border-collapse: collapse;

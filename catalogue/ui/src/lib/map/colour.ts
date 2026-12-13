@@ -9,6 +9,7 @@ const kinds: readonly ComponentKind[] = ['Webapp', 'Service', 'Database', 'Share
 const states: readonly SoftwareSystemState[] = ['Planned', 'Live', 'Retiring', 'Retired'];
 const needs: readonly ProtectionNeed[] = ['Normal', 'High', 'VeryHigh'];
 const kindVar = (k: ComponentKind): string => `var(--atlas-kind-${k.toLowerCase()})`;
+const deviceVar = 'var(--atlas-kind-device)';
 const stateVar = (s: SoftwareSystemState): string => `var(--atlas-state-${s.toLowerCase()})`;
 const needVar = (n: ProtectionNeed): string =>
     `var(--atlas-cia-${n === 'VeryHigh' ? 'very-high' : n === 'High' ? 'high' : 'normal'})`;
@@ -20,14 +21,19 @@ export interface LegendEntry {
 }
 
 export function legend(by: ColourBy): readonly LegendEntry[] {
-    if (by === 'kind') return kinds.map((k) => ({ text: `enum.ComponentKind.${k}`, colour: kindVar(k) }));
+    if (by === 'kind')
+        return [
+            ...kinds.map((k) => ({ text: `enum.ComponentKind.${k}`, colour: kindVar(k) })),
+            // a device (D-62) is no component kind
+            { text: 'list.devices', colour: deviceVar },
+        ];
     if (by === 'lifecycle') return states.map((s) => ({ text: `state.SoftwareSystem.${s}`, colour: stateVar(s) }));
     return needs.map((n) => ({ text: `enum.ProtectionNeed.${n}`, colour: needVar(n) }));
 }
 
 /** A component's colour; its system's lifecycle when coloured by lifecycle (a component has none of its own). */
 export function componentColour(by: ColourBy, c: MapComponent, system: MapSystem): string {
-    if (by === 'kind') return kindVar(c.kind);
+    if (by === 'kind') return c.kind ? kindVar(c.kind) : deviceVar;
     if (by === 'lifecycle') return stateVar(system.state);
     return needVar(c[by]);
 }

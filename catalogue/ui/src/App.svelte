@@ -18,18 +18,14 @@
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
     import { roadmapList, type RoadmapRow } from './lib/roadmap';
-    import RoadmapTimeline from './lib/RoadmapTimeline.svelte';
-    import ActivityPage from './lib/ActivityPage.svelte';
-    import CampaignDetail from './lib/CampaignDetail.svelte';
+    import type { ReportKind } from './lib/report-kind';
     import { reviewDueList } from './lib/reviews';
     import ScopeSystems from './lib/ScopeSystems.svelte';
     import NavIcon from './lib/NavIcon.svelte';
-    import OpenQuestions from './lib/OpenQuestions.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
-    import MyLandscape from './lib/MyLandscape.svelte';
     import { partLabel } from './lib/subsystems';
     import TeamCard from './lib/TeamCard.svelte';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
@@ -210,6 +206,8 @@
     />{/snippet}
 {#snippet haGroupList(s: Snapshot)}<LandscapeList definition={lists.haGroups} snapshot={s} file="ha-groups" />{/snippet}
 {#snippet networkDevices()}{@render list(deviceList, 'networkDevices')}{/snippet}
+{#snippet deviceItemList(s: Snapshot)}<LandscapeList definition={lists.devices} snapshot={s} file="devices" />{/snippet}
+{#snippet devices()}{@render list(deviceItemList, 'devices')}{/snippet}
 {#snippet connectionList(s: Snapshot)}<LandscapeList
         definition={lists.deviceConnections}
         snapshot={s}
@@ -232,7 +230,15 @@
         file="open-questions"
     />{/snippet}
 {#snippet questionsListPage()}{@render list(questionsList)}{/snippet}
-{#snippet questionsOverview(s: Snapshot)}<OpenQuestions snapshot={s} {t} list={lists.questions} />{/snippet}
+<!-- the pages below each load in a chunk of their own when first opened, as the map and the import do: the main chunk
+     keeps under its 500 kB budget (vite.config.ts) -->
+{#snippet questionsOverview(s: Snapshot)}
+    {#await import('./lib/OpenQuestions.svelte') then { default: OpenQuestions }}<OpenQuestions
+            snapshot={s}
+            {t}
+            list={lists.questions}
+        />{/await}
+{/snippet}
 {#snippet questionsPage()}{@render ready(questionsOverview)}{/snippet}
 {#snippet dueList(s: Snapshot)}<LandscapeList definition={lists.due} snapshot={s} file="due" />{/snippet}
 {#snippet due()}{@render list(dueList)}{/snippet}
@@ -242,7 +248,13 @@
         file="retention"
     />{/snippet}
 {#snippet retention()}{@render list(retentionList)}{/snippet}
-{#snippet roadmapTimeline(rows: readonly RoadmapRow[])}<RoadmapTimeline {rows} {today} {t} />{/snippet}
+{#snippet roadmapTimeline(rows: readonly RoadmapRow[])}
+    {#await import('./lib/RoadmapTimeline.svelte') then { default: RoadmapTimeline }}<RoadmapTimeline
+            {rows}
+            {today}
+            {t}
+        />{/await}
+{/snippet}
 {#snippet roadmapList_(s: Snapshot)}<LandscapeList
         definition={roadmap}
         snapshot={s}
@@ -252,11 +264,45 @@
 {#snippet roadmapPage()}{@render list(roadmapList_)}{/snippet}
 {#snippet reviewDueList_(s: Snapshot)}<LandscapeList definition={reviewDue} snapshot={s} file="review-due" />{/snippet}
 {#snippet reviewDuePage()}{@render list(reviewDueList_)}{/snippet}
+<!-- reports to print or attach (E-13, D-74), each in a chunk of its own with the report functions (bundle budget) -->
+{#snippet reportsIndex_(s: Snapshot)}
+    {#await import('./lib/ReportsIndex.svelte') then { default: ReportsIndex }}<ReportsIndex snapshot={s} {t} />{/await}
+{/snippet}
+{#snippet reportsIndex()}{@render ready(reportsIndex_)}{/snippet}
+{#snippet reportPage(kind: ReportKind, s: Snapshot, id: string)}
+    {#await import('./lib/ReportPage.svelte') then { default: ReportPage }}<ReportPage
+            {kind}
+            {id}
+            snapshot={s}
+            {today}
+            {t}
+        />{/await}
+{/snippet}
+{#snippet protectionReport_(s: Snapshot)}{@render reportPage('protection', s, '')}{/snippet}
+{#snippet protectionReportPage()}{@render ready(protectionReport_)}{/snippet}
+{#snippet continuityReport_(s: Snapshot)}{@render reportPage('continuity', s, '')}{/snippet}
+{#snippet continuityReportPage()}{@render ready(continuityReport_)}{/snippet}
+{#snippet roadmapReport_(s: Snapshot)}{@render reportPage('roadmap', s, '')}{/snippet}
+{#snippet roadmapReportPage()}{@render ready(roadmapReport_)}{/snippet}
+{#snippet questionsReport_(s: Snapshot)}{@render reportPage('questions', s, '')}{/snippet}
+{#snippet questionsReportPage()}{@render ready(questionsReport_)}{/snippet}
+{#snippet reviewReportPage(params: Readonly<Record<string, string>>)}
+    {#snippet page(s: Snapshot)}{@render reportPage('review', s, params['id'] ?? '')}{/snippet}
+    {@render ready(page)}
+{/snippet}
 <!-- who changed what (E-14, D-58) -->
-{#snippet activityPage_(s: Snapshot)}<ActivityPage snapshot={s} {t} />{/snippet}
+{#snippet activityPage_(s: Snapshot)}
+    {#await import('./lib/ActivityPage.svelte') then { default: ActivityPage }}<ActivityPage snapshot={s} {t} />{/await}
+{/snippet}
 {#snippet activityPage()}{@render ready(activityPage_)}{/snippet}
 {#snippet campaign(params: Readonly<Record<string, string>>)}
-    {#snippet page(s: Snapshot)}<CampaignDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
+    {#snippet page(s: Snapshot)}
+        {#await import('./lib/CampaignDetail.svelte') then { default: CampaignDetail }}<CampaignDetail
+                id={params['id'] ?? ''}
+                snapshot={s}
+                {t}
+            />{/await}
+    {/snippet}
     {@render ready(page)}
 {/snippet}
 <!-- a review campaign's systems: the live systems its scope picks (D-56) -->
@@ -277,6 +323,8 @@
         file="patch-windows"
     />{/snippet}
 {#snippet patchWindows()}{@render list(patchWindowList, 'maintenanceWindows')}{/snippet}
+{#snippet backupList(s: Snapshot)}<LandscapeList definition={lists.backups} snapshot={s} file="backups" />{/snippet}
+{#snippet backups()}{@render list(backupList, 'backups')}{/snippet}
 {#snippet patchImpactList(s: Snapshot)}<LandscapeList
         definition={lists.patchImpact}
         snapshot={s}
@@ -292,13 +340,15 @@
 <!-- the map and the network view in a chunk of their own, loaded when the map opens (the main chunk stays under 500 kB) -->
 <!-- My landscape (D-45): the start page, for the person signed in or the one in the URL -->
 {#snippet mePage(params: Readonly<Record<string, string>>)}
-    {#snippet page(s: Snapshot)}<MyLandscape
-            snapshot={s}
-            {t}
-            me={signedIn}
-            person={params['person']}
-            {today}
-        />{/snippet}
+    {#snippet page(s: Snapshot)}
+        {#await import('./lib/MyLandscape.svelte') then { default: MyLandscape }}<MyLandscape
+                snapshot={s}
+                {t}
+                me={signedIn}
+                person={params['person']}
+                {today}
+            />{/await}
+    {/snippet}
     {@render ready(page)}
 {/snippet}
 {#snippet mapPage(s: Snapshot)}
@@ -320,6 +370,7 @@
             snapshot={s}
             {t}
             canEdit={roles.includes('editor')}
+            refresh={() => void reload()}
         />{/await}
 {/snippet}
 {#snippet importScreen()}{@render ready(importPage)}{/snippet}
@@ -342,6 +393,7 @@
     )}{/snippet}
 {#snippet patchWindowAside(v: Readonly<Record<string, unknown>>)}{@render affected('patchWindow', v)}{/snippet}
 {#snippet networkDeviceAside(v: Readonly<Record<string, unknown>>)}{@render affected('networkDevice', v)}{/snippet}
+{#snippet deviceAside(v: Readonly<Record<string, unknown>>)}{@render affected('device', v)}{/snippet}
 <!-- a framework: one link per major, then its notes -->
 {#snippet frameworkAside(v: Readonly<Record<string, unknown>>)}
     <ul class="affected-link">
@@ -468,7 +520,8 @@
         | 'roadmap'
         | 'reviewDue'
         | 'import'
-        | 'activity',
+        | 'activity'
+        | 'reports',
     label: string,
 )}
     <li>
@@ -485,7 +538,7 @@
         '/review-due',
         'reviewDue',
         reviewDue.title,
-    )}{/snippet}
+    )}{@render entry('/reports', 'reports', t('report.title'))}{/snippet}
 {#snippet reviewsIcon()}<NavIcon name="ReviewsScreen" />{/snippet}
 {#snippet landscapeNav()}{@render entry('/stores', 'stores', lists.stores.title)}{@render entry(
         '/import',
@@ -519,6 +572,7 @@
 {#snippet vendorsIcon()}<NavIcon name="VendorsScreen" />{/snippet}
 {#snippet hostsIcon()}<NavIcon name="HostsScreen" />{/snippet}
 {#snippet patchWindowsIcon()}<NavIcon name="MaintenanceWindowsScreen" />{/snippet}
+{#snippet backupsIcon()}<NavIcon name="BackupsScreen" />{/snippet}
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet siteConnectionsIcon()}<NavIcon name="SiteConnectionsScreen" />{/snippet}
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
@@ -551,6 +605,12 @@
         '/review-due': reviewDuePage,
         '/reviews/:id': campaign,
         '/activity': activityPage,
+        '/reports': reportsIndex,
+        '/reports/protection': protectionReportPage,
+        '/reports/continuity': continuityReportPage,
+        '/reports/roadmap': roadmapReportPage,
+        '/reports/questions': questionsReportPage,
+        '/reports/review/:id': reviewReportPage,
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,
@@ -584,7 +644,9 @@
         people,
         signIns,
         maintenanceWindows: patchWindows,
+        backups,
         networkDevices,
+        devices,
         haGroups,
         deviceConnections,
     }}
@@ -598,6 +660,7 @@
         identityProviderDetails: identityProviderAside,
         maintenanceWindowDetails: patchWindowAside,
         networkDeviceDetails: networkDeviceAside,
+        deviceDetails: deviceAside,
         frameworkDetails: frameworkAside,
         vendorDetails: vendorAside,
         accountDetails: accountAside,
@@ -633,6 +696,7 @@
         VendorsScreen: vendorsIcon,
         HostsScreen: hostsIcon,
         MaintenanceWindowsScreen: patchWindowsIcon,
+        BackupsScreen: backupsIcon,
         SitesScreen: sitesIcon,
         SiteConnectionsScreen: siteConnectionsIcon,
         SegmentsScreen: segmentsIcon,

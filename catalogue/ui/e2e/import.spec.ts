@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { join } from 'node:path';
 import { choose } from './filters';
 
 // Importing a spreadsheet (D-70, D-72) on the seeded example landscape: a German Excel export of systems (semicolons,
@@ -19,7 +20,7 @@ async function upload(page: Page): Promise<void> {
     await page.goto('/#/import');
     await page.getByLabel('The file holds').selectOption({ label: 'Systems' });
     await page
-        .getByLabel('CSV file')
+        .getByLabel('CSV or Excel file')
         .setInputFiles({ name: 'systeme.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
 }
 
@@ -86,4 +87,65 @@ test('a viewer sees the preview but cannot apply it', async ({ page }) => {
     await expect(page.locator('#import-summary')).toContainText('1 new');
     await expect(page.getByRole('button', { name: /^Apply/ })).toHaveCount(0);
     await expect(page.getByText('Applying an import needs the editor role.')).toBeVisible();
+});
+
+// Someone else changes an item while the preview sits open (D-71): its line is not overwritten, the preview refreshes.
+test('a line whose item changed since the preview is not applied; the preview then shows what is there', async ({
+    page,
+}) => {
+    await page.goto('/#/import');
+    await page.getByLabel('The file holds').selectOption({ label: 'People' });
+    await page.getByLabel('Or paste the file here').fill('name,phone\nPaul Richter,+49 69 1234-541\n');
+    await expect(row(page, 'Paul Richter')).toContainText('Phone: — → +49 69 1234-541');
+    // in another tab, someone gives Paul a phone number of their own
+    await page.evaluate(async () => {
+        const people = (await (await fetch('/api/people?limit=100')).json()) as {
+            items: { id: string; name: string; mail: string | null }[];
+        };
+        const paul = people.items.find((p) => p.name === 'Paul Richter');
+        if (!paul) throw new Error('no Paul Richter in the seed');
+        const r = await fetch(`/api/persons/${paul.id}/change-person`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+            body: JSON.stringify({
+                name: 'Paul Richter',
+                mail: paul.mail,
+                phone: '+49 69 1234-549',
+                login: null,
+                identityProvider: null,
+            }),
+        });
+        if (!r.ok) throw new Error(`change-person: ${String(r.status)}`);
+    });
+    await page.getByRole('button', { name: 'Apply 1 lines' }).click();
+    await expect(page.getByRole('status')).toContainText('Changed since the preview: Phone');
+    await expect(page.getByRole('status')).toContainText('The preview now shows what is there');
+    // refreshed: the change the file would make now starts from the other number
+    await expect(row(page, 'Paul Richter')).toContainText('Phone: +49 69 1234-549 → +49 69 1234-541');
+});
+
+// An Excel workbook (D-73), as openpyxl writes it: a notes sheet first, the hosts on the second.
+test('an Excel workbook: its sheet with lines is taken, another can be chosen; an old .xls is refused', async ({
+    page,
+}) => {
+    await page.goto('/#/import');
+    await page.getByLabel('The file holds').selectOption({ label: 'Hosts' });
+    await page
+        .getByLabel('CSV or Excel file')
+        .setInputFiles(join(import.meta.dirname, '../src/lib/import/fixtures/openpyxl-hosts.xlsx'));
+    await expect(page.getByRole('combobox', { name: 'Sheet', exact: true })).toHaveValue('1');
+    await expect(page.getByText('3 lines and 4 columns read from openpyxl-hosts.xlsx.')).toBeVisible();
+    await expect(row(page, 'web-01')).toContainText('New');
+    // Excel's own row numbers: the empty row 3 is skipped
+    await expect(row(page, 'db-01').getByRole('gridcell').first()).toHaveText('4');
+    await expect(row(page, 'app-02')).toContainText('Kind "TRUE" is not one of the choices');
+    await page.getByRole('combobox', { name: 'Sheet', exact: true }).selectOption({ label: 'Notes' });
+    await expect(page.getByText('0 lines and 1 columns read from openpyxl-hosts.xlsx.')).toBeVisible();
+
+    await page.getByLabel('CSV or Excel file').setInputFiles({
+        name: 'old.xls',
+        mimeType: 'application/vnd.ms-excel',
+        buffer: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]),
+    });
+    await expect(page.getByRole('alert')).toContainText("old.xls can't be read");
 });

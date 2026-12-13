@@ -122,6 +122,9 @@ describe('planning a file', () => {
             ['new', 'Old ERP', null],
         ]);
         expect(p.lines[0]?.changes).toEqual([{ field: 'confidentiality', from: 'Normal', to: 'High' }]);
+        // what the preview showed, for apply to check it still holds (D-71)
+        expect(p.lines[0]?.expected).toEqual({ confidentiality: 'Normal' });
+        expect(p.lines[1]?.expected).toBeUndefined();
         expect(p.lines[1]?.values).toEqual({
             name: 'ERP-x',
             team: 'payments',
@@ -190,5 +193,12 @@ describe('planning a file', () => {
         expect(same.lines[0]?.status).toBe('unchanged');
         const other = planImport('systems', table, mapping, snapshot, { descriptions: new Map([['erp', null]]) });
         expect(other.lines[0]?.changes).toEqual([{ field: 'description', from: '', to: 'The ERP' }]);
+    });
+
+    it("takes values read from an item's details over the list's, for an item changed since the lists were read", () => {
+        const table = parseCsv('name,team\nERP,Payments\n'); // the list says Payments already
+        const mapping = guessMapping('systems', table.headers);
+        const p = planImport('systems', table, mapping, snapshot, { fresher: new Map([['erp', { team: 'old' }]]) });
+        expect(p.lines[0]?.expected).toEqual({ team: 'old' });
     });
 });

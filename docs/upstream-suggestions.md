@@ -98,6 +98,13 @@ around inside the frameworks.
    0.1.0-preview.25). Suggestion: `name` and `email` from the principal's claims (`name`/`preferred_username`, `email`), each
    `null` without one, so an app needn't read the token itself. The UI already reads both when they arrive (`me.ts`); the
    catalogue writes no endpoint of its own meanwhile. Related to 6 (Zitadel's access tokens carry neither).
+14. **A view read carries no `Tarol-Position`.** A list read answers with the position it holds (`Tarol-Position`), and
+    `Tarol-Read-After` makes a read wait for one. A view (an aggregate's details) answers with its `ETag` only [verified,
+    `/api/persons/{id}` against `/api/people`, 0.1.0-preview.25]. The catalogue's import (catalogue D-71) reads an item's
+    details just before changing it, to find one changed by someone else since its preview; it then reads the lists again,
+    and they may not hold that change yet, with nothing to wait for. The catalogue lays the details' values over the list's
+    for that item meanwhile. Suggestion: the stream's last position on a view read, so a client can read the lists after
+    what it saw.
 
 ## Tarol-Svelte
 
@@ -329,18 +336,33 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     request and an empty history [verified by reading, 0.1.0-preview.25, `history.svelte.js` `chunkTargets`]. The catalogue
     passes one placeholder target its read leaves out (`ActivityFeed.svelte`). Suggestion: `targets` returning `'all'` (or
     `[]` with an `all: true` option) reads once without `target`; live messages then match every subject.
-39. **ListScreen has no row selection or bulk command.** The catalogue's bulk edit (catalogue D-53) adds a "Select rows"
+39. **The generated client and screens load as one block.** The catalogue's main chunk is 481 kB minified (93 kB gzip) with
+    its rarely opened pages already in chunks of their own (catalogue PR #79), against a 500 kB budget the build enforces.
+    By its source map [verified, 2026-12-13]: the generated `api.ts` 149 kB (`shapes`, `requests`, `rules`, `limits`,
+    `errors` and the typed queries for all 40-odd aggregates), the generated `tarol/screens.ts` 62 kB, the generated
+    `tarol/messages.ts` 56 kB (English only), the app's list definitions 67 kB and its texts 32 kB; the pages themselves
+    are 1–3 kB each. ScreenApp takes `api={{ requests, rules, shapes }}` and `app` whole at start, so none of that can
+    wait. Suggestion: tarol-codegen and Tarol-Language write the client and the screen manifest per screen (or per
+    aggregate) as modules ScreenApp loads when a route first needs them (`api: () => import('./api/accounts')`), with
+    the navigation's titles and icons kept in the start chunk; a dead export (`errors`, `limits` of reads never made)
+    left to tree-shaking rather than gathered into objects.
+40. **No print styles, no report layout.** A report (catalogue D-74, ADR-006 E-13) is a page to print or attach. `AppShell`
+    prints its header and menu around it [verified, print emulation], and tarol-components has no layout for a printable
+    page of facts and tables. The catalogue hides the shell in its own `@media print` (`ReportView.svelte`, by the shell's
+    class names). Suggestion: `AppShell` prints only its main area, and a `Report` component (title, "as of", facts,
+    tables with CSV, notes) with print styles.
+41. **ListScreen has no row selection or bulk command.** The catalogue's bulk edit (catalogue D-53) adds a "Select rows"
     mode, a checkbox in each row's first cell, "Select all shown" (over `listRows`, suggestion 25) and a bar that runs one
     command per selected row and sums up what changed and what was refused (`LandscapeList.svelte`, `BulkEdit.svelte`,
     `bulk.ts`). Suggestion: `selectable` on ListScreen (the selection as a bindable set of ids, the checkbox column with
     accessible names from the row's title) and a `bulk` action of a screen's command with one input, run per row with the
     model's checks, the outcomes summed up with the refusals' messages.
-40. **No edit of a cell or a detail's field in place.** A list cell or a generated detail's value can't open the command
+42. **No edit of a cell or a detail's field in place.** A list cell or a generated detail's value can't open the command
     that changes it. The catalogue puts a compact button after the value that opens `CommandForm` in a `Dialog`, with the
     row's id and current value (`from`) filled in (`RowFix.svelte`, catalogue D-52, D-53). Suggestion: in the screen model,
     `edit <field> by <Command>` on a list column or a view field; ListScreen and ScreenDetail then show the button and the
     form.
-41. **A closed Dialog's content counts in its cell's text.** The row's form lives in the cell, so the cell's text includes
+43. **A closed Dialog's content counts in its cell's text.** The row's form lives in the cell, so the cell's text includes
     the dialog's title even while it's closed, and a test reading a cell's text gets it too (the catalogue reads the cell's
     link). Suggestion: `Dialog` renders its content only while open, or the cell slot offers a place outside the cell for
     overlays.

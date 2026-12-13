@@ -153,6 +153,15 @@ test('the retention page and the retentions list (D-37)', async ({ page }) => {
     await audit(page, 'retentions');
 });
 
+test('a report and the reports page', async ({ page }) => {
+    await page.goto('/#/reports/protection');
+    await expect(page.locator('table').first()).toBeVisible();
+    await audit(page, 'report-protection');
+    await page.goto('/#/reports');
+    await expect(page.getByRole('link', { name: 'Continuity' })).toBeVisible();
+    await audit(page, 'reports');
+});
+
 test('the activity feed with its filters', async ({ page }) => {
     await page.goto('/#/activity');
     await expect(page.getByRole('list', { name: 'Changes', exact: true }).locator(':scope > li').first()).toBeVisible();
@@ -253,7 +262,7 @@ test('edit in place and bulk edit (D-53)', async ({ page }) => {
 
 test('importing a spreadsheet, with its preview (D-70)', async ({ page }) => {
     await page.goto('/#/import');
-    await page.getByLabel('CSV file').setInputFiles({
+    await page.getByLabel('CSV or Excel file').setInputFiles({
         name: 'systems.csv',
         mimeType: 'text/csv',
         buffer: Buffer.from('name,team,environment\nERP,Platform,\nBilling,Nobody,prod\n'),

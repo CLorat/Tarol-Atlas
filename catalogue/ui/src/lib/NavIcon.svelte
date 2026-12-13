@@ -19,6 +19,7 @@
         roadmap: 'M3 5h8M6 12h10M9 19h12M3 3v4M11 3v4M6 10v4M16 10v4M9 17v4M21 17v4',
         reviewDue: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 8v4l2.5 2.5M4 4l2 2M20 4l-2 2',
         activity: 'M3 12h4l3-8 4 16 3-8h4',
+        reports: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7M9 8h3',
         ReviewsScreen: 'M9 4h6v3H9ZM7 5H5v16h14V5h-2M8.5 12l2 2 4-4M8.5 17h7',
         calendar: 'M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2',
         SystemsScreen: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.01M7 17h.01',
@@ -29,6 +30,8 @@
         AccountsScreen: 'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21c0-4 3.6-7 8-7s8 3 8 7',
         CertificatesScreen: 'M8 9a4 4 0 1 0 8 0 4 4 0 1 0-8 0M9.5 12.2 8 21l4-2 4 2-1.5-8.8',
         MaintenanceWindowsScreen: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 8v4l3 2M19 3l2 2M5 3 3 5',
+        BackupsScreen:
+            'M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 7v5c0 1.7 3.6 3 8 3M20 7v3M4 12v5c0 1.7 3.6 3 8 3M17 14v6M14 17l3 3 3-3',
         HostsScreen: 'M7 7h10v10H7ZM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
         SitesScreen:
             'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11ZM9.5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',

@@ -85,6 +85,7 @@ view SubsystemDetails of Subsystem {
   shows all
   title name
   related Components by subsystem en "Components" de "Komponenten"
+  related Devices by subsystem en "Devices" de "Geräte"
 }
 
 /// Every subsystem, with its system and the number of its active components (a rollup of the Components list).
@@ -92,4 +93,23 @@ list Subsystems of Subsystem version 1 {
   columns name sort default, system, system.name, team, team.name, description, state,
     count Components by subsystem where state == Active as components en "Components" de "Komponenten"
   filter system, systemName, team, state
+}
+
+/// The subsystem a device belongs to from now on, not a retired one (D-68). A device in a system takes a subsystem of that
+/// system; a device in none joins the subsystem's system with it.
+command AssignDeviceSubsystem on Device {
+  label en "Place in subsystem" de "Teilsystem zuordnen"
+  subsystem: Subsystem
+  reads Subsystem at input.subsystem
+  guard sameSystem: system == null or Subsystem.system == system raises Device.SubsystemOfOtherSystem
+  guard subsystemActive: Subsystem.state == Subsystem.Active raises Device.SubsystemNotActive
+  emits SystemAssigned when system == null { system <- Subsystem.system }
+  emits SubsystemAssigned from input
+}
+
+/// It belongs to its system's core from now on, to no subsystem.
+command ClearDeviceSubsystem on Device {
+  label en "Move to the core" de "In den Kern verschieben"
+  skip when subsystem == null
+  emits SubsystemAssigned { subsystem <- null }
 }
