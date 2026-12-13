@@ -532,6 +532,38 @@ retentions (ten years of books in the ERP and the archive, sick notes for a year
 Webshop, the Webshop's customer accounts until they are closed); the Warehouse, the Integration Platform and CRM Test hold
 personal data without one.
 
+**D-50 Due dates and gaps are to-do lists a person opens, not warnings the app raises** (owner, 2026-12-13, ADR-006 P-3:
+"due dates and gaps, as to-do lists without severity"; "implement your recommendations"). D-22 stands: the catalogue has no
+findings. A to-do list is a page someone opens and reads top to bottom: what comes due and when, what is incomplete. So
+* no severity, no colour that means "bad", no badge or count in the menu or header, no code per kind of line, nothing that
+  turns red by itself; an item's date or a protection need may order a list, and a passed date reads "12 days ago";
+* every line says what to do ("Renew", "Rotate", "Plan migration") and links to where it is done;
+* the lists are computed where they are shown, from what the landscape says, like every other page; nothing is stored,
+  acknowledged or dismissed. A line goes away when the landscape changes (renewed, rotated, migrated, filled in).
+
+**D-51 The Due inbox** (ADR-006 E-4, theme 2). One page (`#/due`, in the menu right under the map), sorted by date, what has
+passed first. A line: when (the date, a patch window's wall-clock time, and "in 12 days" or "3 days ago"), what, what to do,
+its owner team (D-43), and what it concerns, linked to the item's page. It covers what is in use:
+* an active certificate's expiry: "Renew" (its team; the components it is installed on);
+* an active account's next rotation, rotated on plus its rotation days: "Rotate" (its team; its system);
+* a framework or operating system major's end of support, where active components or active hosts use it: "Plan migration"
+  (the teams of their systems and of the hosts; the components and hosts);
+* an active vendor's last day to give notice, the contract's end minus the notice period (`noticeBy`, as the Vendors list):
+  "Renew or give notice" (its team; what it makes or supports);
+* an active patch window's next coming (D-32): "Prepare patching" (its team; its hosts).
+Not covered, because the model has no date for them: a retention's review (D-37 records a period, not a review date), and
+restore tests (backups aren't modelled yet; they join the inbox when they are). Filters: "Within" the next 30, 90 or 365
+days or later (what has passed is in every horizon), kind, and "Owner team" (D-43, as on every list); the filters are in the
+URL like every list. "Mine" needs the signed-in person: teams name their people (D-42), but who is signed in is mapped to a
+person by My landscape (E-10), so until then the owner-team filter is the way to one's own lines. The computation is
+`dueItems(snapshot, today)` in `ui/src/lib/due.ts`; each line carries its teams' ids, and `dueFor(items, teamIds)` gives My
+landscape its "Due for me".
+Tests: `due.test.ts` (the order, the owners and concerns, what is left out, the horizons, "due for me"; the active filter,
+the horizon rule and the teams' names each failed it once), `e2e/due.spec.ts` (the horizon filter failed it once when broken) and an axe check
+**[verified]**. The e2e assertions hold on any date: .NET 6 has passed, the weekly window always comes within a week. The system's page now loads in a chunk of its own, like the
+map, and the framework packages build into a chunk of their own (Vite's code-splitting groups), so the app's chunk stays
+well below Vite's 500 kB warning.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
