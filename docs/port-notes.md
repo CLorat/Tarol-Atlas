@@ -180,3 +180,4 @@ an element holds.
 | Prototype | Catalogue | Why |
 |---|---|---|
 | `owner` as text on elements, systems and vendors | an owner team on every owned item, teams with their contact and on-call, people as members (catalogue D-42, D-43) | the owner's P-4 ("teams, with people as members"); "whom do I call?" needs the team's contact, not a name |
+| no owner's view; the start page is the landscape | My landscape as the start page: the signed-in person's teams, what they own, the changes by others, a place for what is due (catalogue D-45) | ADR-006 E-10 and P-1: owners and operations are the main users |

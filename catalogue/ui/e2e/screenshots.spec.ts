@@ -54,7 +54,7 @@ test('network view', async ({ page }) => {
 });
 
 test('map', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     await expect(page.locator('g.component').first()).toBeVisible();
     await page.screenshot({ path: join(out, 'map.png') });
 });
@@ -65,7 +65,7 @@ for (const [system, name] of [
     ['Webshop', 'system-webshop'],
 ] as const) {
     test(`detail ${system}`, async ({ page }) => {
-        await page.goto('/');
+        await page.goto('/#/map');
         await page.locator('g.system', { hasText: system }).first().locator('text.title').click();
         await page.getByRole('link', { name: 'Open its page' }).click();
         await expect(page.getByRole('heading', { name: system, level: 1 })).toBeVisible();
@@ -141,7 +141,7 @@ test("a list's rows on the map: the systems with very high availability", async 
 test('what needs a component: the ERP database and everything that needs it, from its system page', async ({
     page,
 }) => {
-    await page.goto('/');
+    await page.goto('/#/map');
     await page.locator('g.system', { hasText: 'ERP' }).first().locator('text.title').click();
     await page.getByRole('link', { name: 'Open its page' }).click();
     await page.getByRole('link', { name: 'What needs erp-db, on the map' }).click();
@@ -177,4 +177,11 @@ test("an owner team's contact card on the systems list", async ({ page }) => {
     await page.getByRole('button', { name: 'How to reach Payments' }).first().click();
     await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
     await page.screenshot({ path: join(out, 'contact-card.png') });
+});
+
+test("my landscape: Anna Berg's teams, what they own and the changes by others", async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('Show the landscape of').selectOption({ label: 'Anna Berg' });
+    await expect(page.getByRole('heading', { name: 'My landscape: Anna Berg', level: 1 })).toBeVisible();
+    await page.screenshot({ path: join(out, 'my-landscape.png') });
 });

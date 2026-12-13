@@ -171,3 +171,10 @@ test("an owner team's contact card", async ({ page }) => {
     await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
     await audit(page, 'contact card');
 });
+
+test('my landscape', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('Show the landscape of').selectOption({ label: 'Anna Berg' });
+    await expect(page.getByRole('heading', { name: 'My landscape: Anna Berg', level: 1 })).toBeVisible();
+    await audit(page, 'my landscape');
+});

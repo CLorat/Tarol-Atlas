@@ -16,8 +16,11 @@ var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new 
     .UseInMemoryStore()
     .UseInMemoryReadModels()
     .AddProjections(p => p.AddModules())
-    // the history of every item: each event of the four aggregates, field by field (in memory like the store)
-    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>())
+    // the history of every item, field by field (in memory like the store): the landscape's, and what teams own (My landscape,
+    // D-45, reads the changes to a team's items) and the teams and people themselves
+    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>()
+        .Add<Landscape.Host>().Add<Site>().Add<Segment>().Add<ClientNetwork>().Add<NetworkDevice>().Add<HaGroup>().Add<MaintenanceWindow>()
+        .Add<IdentityProvider>().Add<ComplianceRegime>().Add<Team>().Add<Person>())
     .UseInMemoryAudit()
     // one search box over the landscape: the model's searchable aggregates (LandscapeSearch), in memory like the store
     .AddSearch(s => s.AddLandscape())
