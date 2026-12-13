@@ -28,6 +28,7 @@
     import NotesPanel from './items/NotesPanel.svelte';
     import { pinnedNotes } from './notes';
     import { backupRows, systemContinuity } from './continuity';
+    import { systemOperations } from './operations';
     import { isolationQuery } from './url-state';
     import type { Direction } from './map/landscape-graph';
 
@@ -44,6 +45,13 @@
     // its backups and its components' (D-48), and its DR site by name
     const ownBackups = $derived(backupRows(snapshot, today).filter((b) => b.systemId === id && b.state === 'Active'));
     const continuity = $derived(systemContinuity(snapshot, today).get(id));
+    const operations = $derived(systemOperations(snapshot).get(id));
+    const recorded = (v: string | boolean | null | undefined): string =>
+        v === null || v === undefined || v === ''
+            ? t('recovery.notAgreed')
+            : typeof v === 'boolean'
+              ? t(v ? 'flag.yes' : 'flag.no')
+              : v;
 
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
@@ -339,6 +347,34 @@
                     </tbody>
                 </table>
             {/if}
+
+            <h2>{t('detail.operations')}</h2>
+            <dl class="cia">
+                <dt>{t('col.monitoring')}</dt>
+                <dd>
+                    {#if operations?.monitoringUrl}<a
+                            href={operations.monitoringUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {operations.monitoringTool || operations.monitoringUrl}
+                        </a>{:else}{recorded(operations?.monitoringTool)}{/if}
+                </dd>
+                <dt>{t('col.centralLogging')}</dt>
+                <dd>{recorded(operations?.centralLogging)}</dd>
+                <dt>{t('col.siem')}</dt>
+                <dd>{recorded(operations?.siem)}</dd>
+                <dt>{t('col.alertTeam')}</dt>
+                <dd>{recorded(operations?.alertTeam)}</dd>
+                <dt>{t('col.supportHours')}</dt>
+                <dd>{recorded(operations?.supportHours ? t(`enum.SupportHours.${operations.supportHours}`) : null)}</dd>
+                <dt>{t('field.SoftwareSystem.osPatchedBy')}</dt>
+                <dd>{recorded(operations?.osPatchedBy)}</dd>
+                <dt>{t('field.SoftwareSystem.middlewarePatchedBy')}</dt>
+                <dd>{recorded(operations?.middlewarePatchedBy)}</dd>
+                <dt>{t('field.SoftwareSystem.applicationPatchedBy')}</dt>
+                <dd>{recorded(operations?.applicationPatchedBy)}</dd>
+            </dl>
 
             <h2>{t('detail.components')}</h2>
             <table class="components">

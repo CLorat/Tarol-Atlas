@@ -223,6 +223,7 @@
   "systems": [
     {
       "name": "Webshop", "team": "Payments", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "live-since": "2019-04-01", "environment": "production",
+      "operations": { "monitoring": "Grafana", "monitoring-url": "https://grafana.example.org/d/shop", "logging": true, "siem": true, "alerts": "Payments", "support": "AroundTheClock", "os-by": "Platform", "middleware-by": "Platform", "application-by": "Payments" },
       "continuity": { "dr-site": "Offenbach DC", "standby": "Warm", "redundancy": "ActiveActive" },
       "data": { "classification": "Confidential", "categories": ["PersonalData", "PaymentCardData"], "regimes": ["GDPR", "PCI DSS", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "PersonalData", "note": "the customer account is closed, then 30 days for returns", "basis": "GDPR Art. 6(1)(b), contract", "deletion": "Automatic" },
@@ -269,6 +270,7 @@
     },
     {
       "name": "ERP", "team": "Payments", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "live-since": "2016-01-15", "environment": "production",
+      "operations": { "monitoring": "Zabbix", "monitoring-url": "https://zabbix.example.org/erp", "logging": true, "siem": true, "alerts": "Payments", "support": "Extended", "os-by": "Platform", "middleware-by": "Platform", "application-by": "Payments" },
       "continuity": { "dr-site": "Offenbach DC", "standby": "Cold", "redundancy": "ActivePassive" },
       "documentation": [
         { "kind": "Runbook", "title": "ERP runbook", "url": "https://wiki.example.org/erp/runbook" },
@@ -307,6 +309,7 @@
     },
     {
       "name": "CRM", "team": "CRM", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "live-since": "2018-09-03", "plan": { "sunset": "2027-09-01", "retire": "2028-03-31" }, "environment": "production",
+      "operations": { "logging": true, "siem": false, "alerts": "CRM", "support": "BusinessHours", "os-by": "Platform", "application-by": "CRM" },
       "continuity": { "redundancy": "NoRedundancy" },
       "documentation": [
         { "kind": "Monitoring", "title": "Grafana: CRM", "url": "https://grafana.example.org/d/crm" }
@@ -336,6 +339,7 @@
     },
     {
       "name": "Warehouse", "team": "Platform", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "live-since": "2020-02-10", "environment": "production",
+      "operations": { "monitoring": "Grafana", "monitoring-url": "https://grafana.example.org/d/wms", "logging": true, "siem": false, "alerts": "Platform", "support": "Extended", "os-by": "Platform" },
       "continuity": { "redundancy": "NoRedundancy" },
       "data": { "classification": "Internal", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "sign-ins": [
@@ -359,6 +363,7 @@
     },
     {
       "name": "Integration Platform", "team": "Platform", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "live-since": "2021-05-17", "environment": "production",
+      "operations": { "monitoring": "Grafana", "monitoring-url": "https://grafana.example.org/d/integration", "logging": true, "siem": true, "alerts": "Platform", "support": "AroundTheClock", "os-by": "Platform", "middleware-by": "Platform", "application-by": "Platform" },
       "continuity": { "dr-site": "Offenbach DC", "standby": "Warm", "redundancy": "ActivePassive" },
       "documentation": [
         { "kind": "Runbook", "title": "Broker runbook", "url": "https://wiki.example.org/integration/runbook" },
@@ -385,6 +390,7 @@
     },
     {
       "name": "Reporting", "team": "Data & Analytics", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "live-since": "2017-11-06", "environment": "production",
+      "operations": { "monitoring": "Zabbix", "logging": false, "siem": false, "alerts": "Data & Analytics", "support": "BusinessHours", "application-by": "Data & Analytics" },
       "data": { "classification": "Confidential", "categories": ["FinancialData"], "regimes": [], "retention": [
         { "category": "FinancialData", "months": 24, "basis": "Two years of figures for comparison; the books stay in the ERP", "deletion": "Automatic" }
       ] },

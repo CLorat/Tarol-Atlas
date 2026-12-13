@@ -33,6 +33,16 @@ aggregate SoftwareSystem {
   drSite: Site?
   standby: Standby?
   redundancy: Redundancy?
+  /// How it is operated (D-49): monitoring, central logging and SIEM, whom alerts go to, support hours, who patches what.
+  monitoringTool: ToolName?
+  monitoringUrl: Url?
+  centralLogging: Bool?
+  siem: Bool?
+  alertTeam: Team?
+  supportHours: SupportHours?
+  osPatchedBy: Team?
+  middlewarePatchedBy: Team?
+  applicationPatchedBy: Team?
   /// Which copy it is (D-34): production, QA/test or development. Required; a system stored before it was recorded is
   /// production (the upcast of Planned).
   environment: EnvironmentKind
@@ -127,6 +137,17 @@ aggregate SoftwareSystem {
     drSite: Site?
     standby: Standby?
     redundancy: Redundancy?
+  }
+  event OperationsSet en "Operations set" de "Betrieb gesetzt" {
+    monitoringTool: ToolName?
+    monitoringUrl: Url?
+    centralLogging: Bool?
+    siem: Bool?
+    alertTeam: Team?
+    supportHours: SupportHours?
+    osPatchedBy: Team?
+    middlewarePatchedBy: Team?
+    applicationPatchedBy: Team?
   }
   event DocumentationUnlinked {
     url: Url
@@ -306,10 +327,13 @@ view SystemDetails of SoftwareSystem {
 /// Version 7: its team (D-43). Version 8: the number of its active subsystems (D-66). Version 9: its planned and actual dates
 /// (D-54, D-55). Version 10: its latest review (D-57). Version 11: its typed links
 /// (D-47), for the impact page's buttons. Version 12: its DR site, standby and redundancy (D-48).
-list Systems of SoftwareSystem version 12 {
-  columns name sort default, team, team.name, documentation, drSite, drSite.name, standby, redundancy, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, reviewCampaign, underReview,
+/// Version 13: how it is operated (D-49).
+list Systems of SoftwareSystem version 13 {
+  columns name sort default, team, team.name, documentation, drSite, drSite.name, standby, redundancy,
+    monitoringTool, monitoringUrl, centralLogging, siem, alertTeam, supportHours, osPatchedBy, middlewarePatchedBy,
+    applicationPatchedBy, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, reviewCampaign, underReview,
     confirmedInReview, declinedInReview, reviewStatus, lastReviewedOn, lastReviewedBy, declineReason, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten",
     count Subsystems by system where state == Active as subsystems en "Subsystems" de "Teilsysteme"
-  filter standby, redundancy, team, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state, reviewCampaign, reviewStatus
+  filter standby, redundancy, supportHours, alertTeam, team, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state, reviewCampaign, reviewStatus
 }

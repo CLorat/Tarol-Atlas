@@ -226,3 +226,9 @@ The prototype reads its landscape from YAML files and has no import.
 | Prototype | Catalogue | Why |
 |---|---|---|
 | no backups; a process's `rto`/`rpo` only | backups of a system or a component (what, where, how often, how long, last restore test), a system's DR site with its standby, its redundancy; gaps as columns against RTO and RPO | the rest of continuity the owner asked for; columns, not findings (D-22) |
+
+## Operations (catalogue D-49, ADR-006 E-27, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| no operations data beyond an owner | per system: monitoring tool and link, central logging, SIEM, the team alerts go to, support hours, the teams that patch OS, middleware and application; "live, not monitored" and "RTO under 4 h, business-hours support" as columns | operations the owner asked for; columns, not findings (D-22) |

@@ -31,6 +31,16 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     public Option<Id<Site>> DrSite { get; private set; }
     public Option<Standby> Standby { get; private set; }
     public Option<Redundancy> Redundancy { get; private set; }
+    /// <summary>How it is operated (D-49): monitoring, central logging and SIEM, whom alerts go to, support hours, who patches what.</summary>
+    public Option<ToolName> MonitoringTool { get; private set; }
+    public Option<Url> MonitoringUrl { get; private set; }
+    public Option<bool> CentralLogging { get; private set; }
+    public Option<bool> Siem { get; private set; }
+    public Option<Id<Team>> AlertTeam { get; private set; }
+    public Option<SupportHours> SupportHours { get; private set; }
+    public Option<Id<Team>> OsPatchedBy { get; private set; }
+    public Option<Id<Team>> MiddlewarePatchedBy { get; private set; }
+    public Option<Id<Team>> ApplicationPatchedBy { get; private set; }
     /// <summary>
     /// Which copy it is (D-34): production, QA/test or development. Required; a system stored before it was recorded is
     /// production (the upcast of Planned).
@@ -70,6 +80,18 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     /// <summary>Why its protection needs were last changed; required during a review (D-57).</summary>
     public Option<ReviewReason> ClassificationReason { get; private set; }
     public SoftwareSystemState State { get; private set; }
+
+    /// <summary>
+    /// How a system is operated (D-49): its monitoring (the tool and a link to the dashboard), whether its logs are collected
+    /// centrally and reach the SIEM, the team alerts go to, its support hours, and the teams that patch its operating systems,
+    /// middleware and application. Empty: not recorded. The teams are not checked to exist: a command reads one aggregate of a
+    /// type (upstream Tarol-Language 4), and these are four.
+    /// </summary>
+    public Result SetSystemOperations(Option<ToolName> monitoringTool, Option<Url> monitoringUrl, bool? centralLogging, bool? siem, Option<Id<Team>> alertTeam, SupportHours? supportHours, Option<Id<Team>> osPatchedBy, Option<Id<Team>> middlewarePatchedBy, Option<Id<Team>> applicationPatchedBy)
+    {
+        if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
+        return Raise(new OperationsSet(monitoringTool, monitoringUrl, centralLogging.ToOption(), siem.ToOption(), alertTeam, supportHours.ToOption(), osPatchedBy, middlewarePatchedBy, applicationPatchedBy));
+    }
 
     /// <summary>A system of a starting campaign is under review (D-57), once per campaign.</summary>
     public Result PutSystemUnderReview(Id<ReviewCampaign> campaign)

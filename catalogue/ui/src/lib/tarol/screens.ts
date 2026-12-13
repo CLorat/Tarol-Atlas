@@ -209,6 +209,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetSystemOperations",
+        request: "setSystemOperations",
+        label: "command.SetSystemOperations",
+        aggregate: "SoftwareSystem",
+        kind: "change"
+      },
+      {
         operation: "ChangeSystemEnvironment",
         request: "changeSystemEnvironment",
         label: "command.ChangeSystemEnvironment",
@@ -3511,7 +3518,11 @@ export const reads = {
     aggregate: "SoftwareSystem",
     title: "name",
     references: {
+      alertTeam: "Team",
+      applicationPatchedBy: "Team",
       drSite: "Site",
+      middlewarePatchedBy: "Team",
+      osPatchedBy: "Team",
       regimes: "ComplianceRegime",
       reviewCampaign: "ReviewCampaign",
       supportBy: "Vendor",
@@ -3547,6 +3558,15 @@ export const reads = {
       "drSiteName",
       "standby",
       "redundancy",
+      "monitoringTool",
+      "monitoringUrl",
+      "centralLogging",
+      "siem",
+      "alertTeam",
+      "supportHours",
+      "osPatchedBy",
+      "middlewarePatchedBy",
+      "applicationPatchedBy",
       "goLiveOn",
       "sunsetOn",
       "retireOn",
@@ -3577,7 +3597,11 @@ export const reads = {
       "subsystems"
     ],
     references: {
+      alertTeam: "Team",
+      applicationPatchedBy: "Team",
       drSite: "Site",
+      middlewarePatchedBy: "Team",
+      osPatchedBy: "Team",
       regimes: "ComplianceRegime",
       reviewCampaign: "ReviewCampaign",
       supportBy: "Vendor",

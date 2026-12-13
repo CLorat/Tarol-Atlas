@@ -12,7 +12,7 @@ screen SystemsScreen {
   tab "retiring" Systems where state = Retiring en "Sunset" de "Auslaufend"
   actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
     StartRetiringSystem, RetireSystem, PlanSystemDates, ConfirmSystemReview, DeclineSystemReview, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors,
-    SetSystemRecoveryObjectives, SetSystemContinuity, ChangeSystemEnvironment, DescribeSystemData
+    SetSystemRecoveryObjectives, SetSystemContinuity, SetSystemOperations, ChangeSystemEnvironment, DescribeSystemData
 }
 
 screen SubsystemsScreen {
