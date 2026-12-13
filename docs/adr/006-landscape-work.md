@@ -228,6 +228,21 @@ owner, a description and a lifecycle; components belong to one subsystem of thei
 * A subsystem has no protection needs of its own: it shows the strictest of its members, and the system's needs flow down
   as before. Business processes (E-30) will attach to the **system**, the overarching one, not to subsystems.
 
+**E-30 Capabilities, processes and users: what the business does with its systems** (owner, 2026-12-13, with subsystems:
+"the system is the overarching one, where we also put processes in"). Proposed, to be refined by P-20 … P-25:
+* **A business process** ("Order to cash", "Payroll", "Pick and ship") is its own item: an owner team, its operating hours,
+  protection needs (C/I/A) and recovery objectives (RTO, RPO) as the prototype's `process` has them, and the systems it runs
+  on, each optionally narrowed to the subsystems it uses ("ERP / Finance").
+* **A business capability** ("Sell online", "Manage stock", "Pay staff") is what the business is able to do: a name, an
+  owner team, a description, and the processes that realise it. The systems that support a capability are those of its
+  processes.
+* **A user group** ("Call centre agents", "Online customers", "Partner support") has a kind (staff, customers, partners),
+  a rough count and the systems it uses; "who uses this" is a column on a system, not a search.
+* **The questions as lists and columns (D-22, no findings):** "which processes stop if X goes down" (the impact page names
+  the processes of the affected systems, most critical first); "which systems support capability Y" (a capability's page
+  and a column); "who uses this" (a system's user groups and the users they count); a process's needs beside the system's
+  own ("Processes ask: High"), not a red flag.
+
 ### 2.4 Everyday ease
 
 **E-15 Edit where you look.** Change a field right in a list row or on the detail page, without a separate form. Bulk
@@ -325,4 +340,10 @@ Each feature is built like the hosts feature: one or two PRs, merged when green,
 | P-12 | Network devices and wireless (E-31, E-32) | **decided (owner, 2026-12-13): build both**: firewalls also as HA groups, core and access switches and how they are connected, wireless networks as proposed; no access points or RF planning | |
 | P-13 | OT devices, printers and IoT (E-33) | **decided (owner, 2026-12-13): devices, a hybrid of component and host**: "I actually like devices. They are a hybrid of components and hosts. We are in prototyping, so breaking changes are fine: better to work towards an ideal product and an ideal user experience." OT devices are grouped, not listed one by one ("Temperature loggers, hall 3, 120 units"); printers may be listed one by one; links start or end at a device (catalogue D-62, D-63) | |
 | P-14 | Subsystems (E-34) and their name | **decided (owner, 2026-12-13)**: build them ("At some point we need subsystems that lay a system out into sub-parts … in the application context, a bit like a bounded context, basically a layer down. And the system is the overarching one, where we also put processes in."); the name: "ok, we go with Subsystem". Breaking changes are fine while prototyping ("better to work towards an ideal product and an ideal user experience"). Processes (E-30) attach to the system | |
+| P-20 | Capabilities (E-30): a flat list or a map with levels? | a flat list; two levels (domain → capability, e.g. "Sales" → "Sell online"); any depth | **two levels**: a capability names an optional parent of the top level. Capability maps are drawn as L1 and L2 almost everywhere; deeper levels are rarely kept up to date. Depth can grow later without breaking the two levels |
+| P-21 | Do a process's protection needs flow down to its systems? | yes, as the prototype does (the system's own needs are raised, a lower own need keeps a reason); shown only (a "Processes ask" column beside the system's own needs); no needs on processes | **shown first, flowing later**: a column "Processes ask" (the highest C/I/A, RTO and RPO of the system's processes) beside its own classification, with a filter for "asks more than recorded". Today every system is classified by hand (D-8); letting processes raise them silently would change many needs at once. Flowing down, as the prototype does, can follow once the processes are recorded and the differences reviewed |
+| P-22 | Where does a process attach? | systems only; systems, optionally narrowed to subsystems; subsystems only | **systems, optionally narrowed to subsystems**, as the owner said: the system is the overarching level. "Order to cash" runs on the Webshop (Checkout), the ERP (Finance) and the Integration Platform; a process on a whole system names no subsystem |
+| P-23 | When is a process stopped by an outage? | when any of its systems (or named subsystems) is affected; only when one marked "needed" is; never computed, only listed | **when any of them is affected**, with each system marked needed (default) or helpful: a process stops when a needed one goes down, and is "impaired" when only a helpful one does. The impact page lists the processes under the systems, most critical first |
+| P-24 | User groups: their own items, or a count on each system? | own items (kind, rough count, team, the systems they use); a users count and kind per system; per sign-in (D-31) | **own items**: "Call centre agents, about 120" uses the CRM and the ERP; the same group on two systems is one fact, and a group's page answers "what do they need". Counts stay rough (a number, no ranges) |
+| P-25 | Order of the steps | processes first; capabilities first; user groups first | **processes, then capabilities, then user groups**: processes answer the operator's "what stops" (theme 1); capabilities build on them; user groups are the smallest step |
 | P-8 | Anything missing from this list that the tool must do? | | |

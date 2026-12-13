@@ -446,3 +446,10 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     cards the catalogue exists for. Suggestion: `retention 365 d in Left`, counted from entering the state and stopped when
     a command leaves it, with the deletion recorded in the audit (who, when, which stream) and the unique keys it held
     released. The catalogue keeps people who have left, frozen, meanwhile.
+23. **A guard asks one list.** RetireSubsystem (catalogue D-66) should refuse while an active component or an active device
+    belongs to the subsystem (D-68). `guard g: not any(Components where subsystem == this and state == Active)` is the one
+    list question a command may ask (D-58); a second guard over the Devices list is refused: "RetireSubsystem: its guards ask 2 reverse
+    questions …; a command asks one before it decides" [verified, 0.1.0-preview.25]. So a
+    subsystem with only active devices can be retired, and its devices keep naming it. The same holds for RetireSystem
+    (components only, D-21) now that devices belong to systems. Suggestion: several `not any(L where …)` guards per command,
+    each its own question, or `not any(Components where …) and not any(Devices where …)` in one guard.
