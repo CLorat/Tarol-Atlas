@@ -8,6 +8,7 @@
   (`?list=…&show=map`), it fades every system no row of that list stands on.
 -->
 <script lang="ts">
+    import TeamCard from '../TeamCard.svelte';
     import { getScreenContext, listRows } from '@clorat/tarol-components';
     import { Button, Checkbox, Select, TextField, type Translate } from '@clorat/tarol-design';
     import { untrack } from 'svelte';
@@ -104,6 +105,8 @@
         const c = components.get(selected);
         return x ? { id: selected, system: x, component: c } : undefined;
     });
+    // the chosen box's system's owner team, for its contact card (D-44)
+    const chosenTeam = $derived(chosen ? snapshot.systems.find((x) => x.id === chosen.system.id)?.team : undefined);
     const without = (set: ReadonlySet<string>, id: string): Set<string> => new Set([...set].filter((v) => v !== id));
     const isolate = (id: string): void => {
         view = { ...view, isolate: { id, hops: hops === 'all' ? Infinity : Number(hops), direction: follow } };
@@ -275,6 +278,9 @@
             <a href={chosen.component ? `#/components/${chosen.component.id}` : `#/systems/${chosen.system.id}`}>
                 {t('map.open')}
             </a>
+            {#if chosenTeam}<span class="owner">
+                    {t('col.team')}: <TeamCard team={chosenTeam} {snapshot} {t} />
+                </span>{/if}
             <Select
                 label={t('map.hops')}
                 options={[
