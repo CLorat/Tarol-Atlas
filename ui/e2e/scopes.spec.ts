@@ -50,12 +50,16 @@ test('a scope is set for no standard: its regimes come from its processes, the s
     await openStatement(page, 'Nordwind Logistik');
     // D-17: every regime an active process in scope falls under, named at the top and listed with those processes
     const regimes = page.getByRole('region', { name: 'Regimes and the processes under them' });
-    await expect(regimes.getByRole('listitem')).toHaveCount(5);
+    await expect(regimes.getByRole('listitem')).toHaveCount(10);
     await expect(regimes.getByRole('listitem').filter({ hasText: 'TAPA FSR 2023' })).toContainText(
         'Inbound goods, Management system, Picking and outbound, Storage and cold chain',
     );
     await expect(regimes.getByRole('listitem').filter({ hasText: 'TAPA TSR 2023' })).toContainText(
         'Line haul, Management system',
+    );
+    // laws are regimes too: ADR covers the dangerous goods transport and the drivers' qualification
+    await expect(regimes.getByRole('listitem').filter({ hasText: 'ADR 2025' })).toContainText(
+        'Dangerous goods transport, Hiring and qualification',
     );
     const requirements = page.getByRole('region', { name: 'Requirements taken in' });
     await expect(requirements.getByRole('heading', { level: 3 })).toHaveText([

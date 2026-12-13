@@ -76,7 +76,15 @@ test('an issue raised without a review date becomes a to-do', async ({ page }) =
 test('a regime shows its clauses and the processes that fall under it', async ({ page }) => {
     await page.goto('/#/regimes');
     const rows = page.locator('table[role=grid] tbody tr:not([aria-hidden])');
+    await expect(rows).toHaveCount(10);
+    await page.getByRole('tab', { name: 'Laws' }).click();
     await expect(rows).toHaveCount(5);
+    await page.getByRole('link', { name: 'GDPR', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Clauses and controls' })).toContainText('Security of processing');
+    await expect(page.getByRole('region', { name: 'Asked for by' })).toContainText(
+        'Protect personal data by appropriate technical and organisational measures',
+    );
+    await page.goto('/#/regimes');
     await page.getByRole('link', { name: 'ISO/IEC 27001:2022', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'ISO/IEC 27001:2022', level: 1 })).toBeVisible();
     const clauses = page.getByRole('region', { name: 'Clauses and controls' });
