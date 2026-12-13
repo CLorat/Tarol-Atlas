@@ -179,3 +179,10 @@ an element holds.
 | Prototype | Catalogue | Why |
 |---|---|---|
 | impact on the map: isolate an element with what depends on it | a page of its own from any item (host, site, line, segment, client network, identity provider, framework major, patch window, system, component, a list's rows): every affected system with how, RTO, C/I/A and owner, the most critical first, a sentence, the chain on a small map, copy and share | the owner's "answer in a minute": the question comes from an item, and the answer goes into a ticket or a chat |
+
+## Typed links and notes (catalogue D-47, ADR-006 E-3, E-5, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| `meta` with free keys on any element (`runbook: …`, `docs: …`) | typed links (runbook, monitoring dashboard, logs, ticket queue, repository, documentation, other) on systems and components, as buttons | a type puts the runbook first and lets the impact page offer it |
+| comments in the source file | notes pinned to any item, with author and date, on its page, in lists and on the map | the catalogue has no source file; a note is for the next person who looks |
