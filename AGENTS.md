@@ -9,7 +9,7 @@ processes need (roles, applications, vehicles, devices, facilities, information)
 apply (ISO 27001, driver qualification, vehicle inspection, …). IT is one supplier of assets among others.
 
 This `main` is the **second product cycle**, started on 2026-12-13 from an empty tree. The first cycle (an IT landscape
-catalogue) is frozen on the branch **`legacy/v1`**, and the test site keeps deploying from it. Read `PROGRESS.md` (where the
+catalogue) is frozen on the branch **`legacy/v1`**; the test site shows both (`deploy/README.md`). Read `PROGRESS.md` (where the
 work stands) and `docs/adr/` first; ADR-007 (organisation-driven landscape) is the starting point.
 
 ## How the work goes

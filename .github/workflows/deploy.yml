@@ -1,7 +1,9 @@
 name: Deploy
 
-# Deploys an image tag of both apps to the test site: the catalogue at the domain, Atlas as legacy at legacy.<domain> (docs/adr/004-test-deployment.md, deploy/README.md).
-# Called by CI after a push to main published the images; run it by hand with an earlier tag to roll back.
+# Deploys an image of the new product to the test site (D-16, deploy/README.md): the proxy, Atlas and its PostgreSQL in
+# /opt/atlas on the VM; atlas.<domain> serves Atlas, legacy.<domain> legacy/v1's catalogue (its own stack and deploy).
+# Called by CI after a push to main published the image; run it by hand with an earlier tag to roll back (the database
+# stays as it is: events are upcast, never rewritten, so an older image reads it only if no event changed since).
 on:
   workflow_call:
     inputs:
@@ -12,13 +14,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Image tag to deploy, e.g. sha-<full commit> (rollback: an earlier one; see GHCR for the tags)'
+        description: 'Image tag to deploy, e.g. sha-<full commit> of main (rollback: an earlier one; see GHCR for the tags)'
         required: true
         type: string
 
 permissions: {}
 
 concurrency:
+  # one deploy at a time on the VM, legacy/v1's included (same group)
   group: deploy-staging
   cancel-in-progress: false
 
@@ -26,13 +29,13 @@ jobs:
   deploy:
     name: deploy to staging
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     environment:
       name: staging
       url: https://${{ vars.STAGING_DOMAIN || 'atlas.lorat.eu' }}
     permissions:
       contents: read
-      packages: read # the VM pulls the images with this job's token, valid only while the job runs
+      packages: read # the VM pulls the image with this job's token, valid only while the job runs
     env:
       TAG: ${{ inputs.tag }}
       DOMAIN: ${{ vars.STAGING_DOMAIN || 'atlas.lorat.eu' }}
@@ -69,10 +72,10 @@ jobs:
           AUTH_HASH: ${{ secrets.STAGING_BASIC_AUTH_HASH }}
         run: |
           scp deploy/staging/compose.yml deploy/staging/Caddyfile deploy/staging/deploy.sh staging:/opt/atlas/
-          # single quotes: compose would read the $ of the bcrypt hash as variables
-          printf "ATLAS_TAG=%s\nATLAS_DOMAIN=%s\nBASIC_AUTH_USER=%s\nBASIC_AUTH_HASH='%s'\n" \
+          # single quotes: compose would read the $ of the bcrypt hash as variables; deploy.sh adds ATLAS_DB_PASSWORD
+          printf "ATLAS_IMAGE_TAG=%s\nATLAS_DOMAIN=%s\nBASIC_AUTH_USER=%s\nBASIC_AUTH_HASH='%s'\n" \
             "$TAG" "$DOMAIN" "$AUTH_USER" "$AUTH_HASH" | ssh staging 'umask 077 && cat > /opt/atlas/.env'
-      - name: Pull and start
+      - name: Back up, pull, start, and wait until Atlas is healthy and kept its data
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
@@ -81,35 +84,7 @@ jobs:
         env:
           AUTH_USER: ${{ secrets.STAGING_BASIC_AUTH_USER }}
           AUTH_PASSWORD: ${{ secrets.STAGING_BASIC_AUTH_PASSWORD }}
-        run: |
-          netrc="$(mktemp)"
-          trap 'rm -f "$netrc"' EXIT
-          for host in "$DOMAIN" "legacy.$DOMAIN"; do
-            printf 'machine %s login %s password %s\n' "$host" "$AUTH_USER" "$AUTH_PASSWORD" >> "$netrc"
-          done
-          # the catalogue at the domain, the Atlas server as legacy (ADR-005 M7)
-          catalogue_url="https://$DOMAIN/api/me"
-          legacy_url="https://legacy.$DOMAIN/health/ready"
-          # curl prints 000 and fails while Caddy starts or gets its certificates: keep retrying (the step runs with bash -e)
-          check() { curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$@" || true; }
-          for i in $(seq 24); do
-            catalogue=$(check --netrc-file "$netrc" "$catalogue_url")
-            legacy=$(check --netrc-file "$netrc" "$legacy_url")
-            echo "attempt $i: catalogue $catalogue, legacy $legacy"
-            [[ "$catalogue" == 200 && "$legacy" == 200 ]] && break
-            sleep 5
-          done
-          [[ "$catalogue" == 200 && "$legacy" == 200 ]] || { echo "::error::the test site did not answer after the deploy"; exit 1; }
-          # the lock is on: without the password both apps answer 401
-          for url in "$catalogue_url" "$legacy_url"; do
-            code=$(check "$url")
-            [[ "$code" == 401 ]] || { echo "::error::$url answered $code without a password"; exit 1; }
-          done
-          # the catalogue's old name redirects to the domain, keeping the path and query
-          moved=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 10 "https://catalogue.$DOMAIN/api/me?x=1" || true)
-          [[ "$moved" == "308 https://$DOMAIN/api/me?x=1" ]] || {
-            echo "::error::https://catalogue.$DOMAIN answered '$moved', not a permanent redirect to https://$DOMAIN"; exit 1; }
-          echo "Deployed $TAG: the catalogue at https://$DOMAIN, Atlas as legacy at https://legacy.$DOMAIN" >> "$GITHUB_STEP_SUMMARY"
+        run: deploy/staging/check.sh "$DOMAIN"
       - name: Remove the key
         if: always()
         run: rm -f ~/.ssh/id_ed25519

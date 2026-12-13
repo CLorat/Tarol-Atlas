@@ -5,7 +5,7 @@ How the work on Tarol Atlas stands. Updated with every step; if a session is int
 ## Cycle 2: organisation-driven (since 2026-12-13)
 
 Built like an ISMS starts (ISO/IEC 27001 clauses 4 and 5), with the business domain first (D-6), one small PR per step,
-deployed nowhere yet (D-8; the image exists since D-15, unpublished).
+deployed to the test site after every merge to `main` since step 5c (D-16).
 
 | Step | What | State |
 |---|---|---|
@@ -17,7 +17,8 @@ deployed nowhere yet (D-8; the image exists since D-15, unpublished).
 | 4 | **Scopes (4.3)** per management system, chosen from business areas and sites, with exclusions, interfaces and dependencies; the printable scope statement (D-12) | done (#87) |
 | 5 | **Policies and roles (5.2, 5.3)**; policies past review in the Due list (D-13); the plan for what comes next ([docs/plan.md](docs/plan.md)) | done (#88) |
 | 5′ | **The owner's correction**: integrated scopes, standards as requirements, policies and roles linked to requirements (D-14) | done (#89) |
-| 5b | **Persistence**: PostgreSQL when configured, the container image, the seed into an empty store only (D-15) | in review |
+| 5b | **Persistence**: PostgreSQL when configured, the container image, the seed into an empty store only (D-15) | done (#90, #91) |
+| 5c | **The test site**: Atlas with PostgreSQL at atlas.lorat.eu from `main`, the first cycle at legacy.atlas.lorat.eu from `legacy/v1`; a backup and an event count around each deploy (D-16) | in review (with legacy/v1 #92) |
 
 ### Step 1, what it gives [verified]
 
@@ -111,6 +112,20 @@ deployed nowhere yet (D-8; the image exists since D-15, unpublished).
   before `docker compose down` is there after `up`. The full image (with GitHub Packages) is built in CI only.
 * A first start on an empty database logs one retried `fail` from the audit host (Tarol-Net 15).
 
+### Step 5c, the test site (D-16) [verified locally; the VM unverified]
+
+* CI on a push to `main`: the image the `container image` job tested is published as `sha-<commit>` and `main`, then
+  `deploy.yml` deploys it (`deploy/staging`, `deploy/README.md`). YAML parses; the jobs run only after the merge.
+* `deploy.sh` on Docker here (GHCR login and pull stubbed, Caddy replaced by a placeholder, since Docker Hub refused the
+  image): the first deploy makes `.db-password` (0600), seeds 107 events and waits until Atlas is healthy; the second dumps
+  the database first (`pg_restore -l` lists 31 tables of data) and finds 107 before and after. Without `.db-password` but
+  with the volume it stops with the message. With the event count raised on purpose before the upgrade it fails ("the store
+  lost events: 108 before, 107 after").
+* `check.sh` against a stand-in for Caddy (host names, basic auth, the redirect) passes; with a 301 instead of the 308 it
+  fails.
+* Caddy's own routing with real certificates, and the VM, are [unverified] until the first deploy; the order is legacy/v1's
+  deploy first (deploy/README.md).
+
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
 
@@ -119,5 +134,4 @@ comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent'
 What this cycle takes over from `legacy/v1`, and why: [docs/legacy.md](docs/legacy.md). Decisions: [docs/decisions.md](docs/decisions.md).
 Framework gaps: [docs/upstream-suggestions.md](docs/upstream-suggestions.md).
 
-* `deploy/` and `.github/workflows/deploy.yml`: the test site's stack. Deploys run from `legacy/v1` until this cycle has
-  something to show.
+* `deploy/` and `.github/workflows/deploy.yml`: the test site's stack, now for this cycle (D-16).
