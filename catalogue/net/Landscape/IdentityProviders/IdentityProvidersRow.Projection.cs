@@ -2,22 +2,24 @@
 namespace Landscape;
 
 /// <summary>Every identity provider, with the name of its site.</summary>
-[Projection("identity-providers", Version = 1)]
-public sealed partial record IdentityProvidersRow(Guid Id, [Sort] string Name, IdentityProviderKind Kind, string? Product, string? Domain, Guid? Site, bool Cloud, bool Mfa, Guid[] SyncedFrom, Guid[] Trusts, string? Owner, IdentityProviderState State)
+[Projection("identity-providers", Version = 2)]
+public sealed partial record IdentityProvidersRow(Guid Id, [Sort] string Name, IdentityProviderKind Kind, string? Product, string? Domain, Guid? Site, bool Cloud, bool Mfa, Guid[] SyncedFrom, Guid[] Trusts, Guid? Team, IdentityProviderState State)
 {
     public static IdentityProvidersRow Empty(RecordedEvent r) => new(r.StreamId, "", IdentityProviderKind.ActiveDirectory, null, null, null, default, default, [], [], null, IdentityProviderState.Active);
-    public IdentityProvidersRow When(IdentityProvider.Registered e) => this with { Name = e.Name.Value, Kind = e.Kind, Product = e.Product.Map(static v => v.Value).ToNullable(), Domain = e.Domain.Map(static v => v.Value).ToNullable(), Site = e.Site.Map(static v => v.Value).ToNullable(), Cloud = e.Cloud, Mfa = e.Mfa, SyncedFrom = [.. e.SyncedFrom.Select(static v => v.Value)], Trusts = [.. e.Trusts.Select(static v => v.Value)], Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = IdentityProviderState.Active };
+    public IdentityProvidersRow When(IdentityProvider.Registered e) => this with { Name = e.Name.Value, Kind = e.Kind, Product = e.Product.Map(static v => v.Value).ToNullable(), Domain = e.Domain.Map(static v => v.Value).ToNullable(), Site = e.Site.Map(static v => v.Value).ToNullable(), Cloud = e.Cloud, Mfa = e.Mfa, SyncedFrom = [.. e.SyncedFrom.Select(static v => v.Value)], Trusts = [.. e.Trusts.Select(static v => v.Value)], Team = e.Team.Map(static v => v.Value).ToNullable(), State = IdentityProviderState.Active };
     public IdentityProvidersRow When(IdentityProvider.Renamed e) => this with { Name = e.Name.Value };
-    public IdentityProvidersRow When(IdentityProvider.Changed e) => this with { Product = e.Product.Map(static v => v.Value).ToNullable(), Domain = e.Domain.Map(static v => v.Value).ToNullable(), Site = e.Site.Map(static v => v.Value).ToNullable(), Cloud = e.Cloud, Mfa = e.Mfa, Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public IdentityProvidersRow When(IdentityProvider.Changed e) => this with { Product = e.Product.Map(static v => v.Value).ToNullable(), Domain = e.Domain.Map(static v => v.Value).ToNullable(), Site = e.Site.Map(static v => v.Value).ToNullable(), Cloud = e.Cloud, Mfa = e.Mfa, Team = e.Team.Map(static v => v.Value).ToNullable() };
     public IdentityProvidersRow When(IdentityProvider.FederationSet e) => this with { SyncedFrom = [.. e.SyncedFrom.Select(static v => v.Value)], Trusts = [.. e.Trusts.Select(static v => v.Value)] };
     public IdentityProvidersRow When(IdentityProvider.Retired e) => this with { State = IdentityProviderState.Retired };
 
     [From<SitesRow>(nameof(Site), nameof(SitesRow.Name))]
     public string SiteName { get; init; } = "";
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 }
 
 public enum IdentityProvidersSort { Name }
 
 /// <summary>Every identity provider, with the name of its site.</summary>
 [Endpoint("GET /api/identity-providers")]
-public sealed record IdentityProviders(IdentityProviderKind? Kind, Guid? Site, bool? Cloud, bool? Mfa, Guid[]? SyncedFrom, Guid[]? Trusts, IdentityProviderState? State, IdentityProvidersSort Sort = IdentityProvidersSort.Name) : IQuery<IdentityProvidersRow>;
+public sealed record IdentityProviders(Guid? Team, IdentityProviderKind? Kind, Guid? Site, bool? Cloud, bool? Mfa, Guid[]? SyncedFrom, Guid[]? Trusts, IdentityProviderState? State, IdentityProvidersSort Sort = IdentityProvidersSort.Name) : IQuery<IdentityProvidersRow>;

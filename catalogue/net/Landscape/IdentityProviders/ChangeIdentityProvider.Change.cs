@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>Its product, domain, where it runs, MFA, owner and description.</summary>
 [Endpoint("POST /api/identity-providers/{identityProvider}/change-identity-provider")]
-public sealed partial record ChangeIdentityProvider(Id<IdentityProvider> IdentityProvider, [Read] Option<Id<Site>> Site, Option<IdentityProduct> Product, Option<IdentityDomain> Domain, bool Cloud, bool Mfa, Option<Owner> Owner, Option<Description> Description) : IChange<IdentityProvider>, IValidatable
+public sealed partial record ChangeIdentityProvider(Id<IdentityProvider> IdentityProvider, [Read] Option<Id<Team>> Team, [Read] Option<Id<Site>> Site, Option<IdentityProduct> Product, Option<IdentityDomain> Domain, bool Cloud, bool Mfa, Option<Description> Description) : IChange<IdentityProvider>, IValidatable
 {
-    public Result Execute(IdentityProvider identityProvider, ChangeContext context) => identityProvider.ChangeIdentityProvider(Product, Domain, Site, Cloud, Mfa, Owner, Description);
+    public Result Execute(IdentityProvider identityProvider, ChangeContext context) => identityProvider.ChangeIdentityProvider(Product, Domain, Site, Cloud, Mfa, Team, Description);
 }

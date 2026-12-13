@@ -15,7 +15,8 @@ public partial class Host : AggregateRoot<Host>
     /// <summary>The operating system: a framework (D-4), with the major it runs.</summary>
     public Option<Id<Framework>> OperatingSystem { get; private set; }
     public Option<MajorVersion> OsVersion { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     /// <summary>The site it is at (D-24): at most one; none where it isn't known.</summary>
     public Option<Id<Site>> Site { get; private set; }
@@ -29,11 +30,11 @@ public partial class Host : AggregateRoot<Host>
     /// A new host. Its operating system must exist ([Read]); that the framework is an operating system and has this major is not
     /// checked (a read optional reference has no fields to read).
     /// </summary>
-    public static Result<Host> RegisterHost(HostName name, HostKind kind, Option<Id<Framework>> operatingSystem, Option<MajorVersion> osVersion, Option<Owner> owner, Option<Description> description, DateTimeOffset now)
+    public static Result<Host> RegisterHost(HostName name, HostKind kind, Option<Id<Framework>> operatingSystem, Option<MajorVersion> osVersion, Option<Id<Team>> team, Option<Description> description, DateTimeOffset now)
     {
         if (!(osVersion.IsNone || operatingSystem.IsSome)) return Invalid.Field("osVersion", HostErrors.OsVersionWithoutOs);
         var host = new Host(Id<Host>.New(now));
-        host.Raise(new Registered(name, kind, operatingSystem, osVersion, owner, description));
+        host.Raise(new Registered(name, kind, operatingSystem, osVersion, team, description));
         return host;
     }
 
@@ -45,11 +46,11 @@ public partial class Host : AggregateRoot<Host>
     }
 
     /// <summary>Its kind, operating system, owner and description; a reinstall with another operating system is a change, not a new host.</summary>
-    public Result ChangeHost(HostKind kind, Option<Id<Framework>> operatingSystem, Option<MajorVersion> osVersion, Option<Owner> owner, Option<Description> description)
+    public Result ChangeHost(HostKind kind, Option<Id<Framework>> operatingSystem, Option<MajorVersion> osVersion, Option<Id<Team>> team, Option<Description> description)
     {
         if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
         if (!(osVersion.IsNone || operatingSystem.IsSome)) return Invalid.Field("osVersion", HostErrors.OsVersionWithoutOs);
-        return Raise(new Changed(kind, operatingSystem, osVersion, owner, description));
+        return Raise(new Changed(kind, operatingSystem, osVersion, team, description));
     }
 
     /// <summary>

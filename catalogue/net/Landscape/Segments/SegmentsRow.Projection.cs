@@ -2,17 +2,19 @@
 namespace Landscape;
 
 /// <summary>Every segment, with its site and the number of active hosts in it (a rollup of the Hosts list).</summary>
-[Projection("segments", Version = 1)]
-public sealed partial record SegmentsRow(Guid Id, [Sort] string Name, TrustLevel Trust, int? Vlan, string[] Cidrs, Guid? Site, string? Owner, SegmentState State)
+[Projection("segments", Version = 2)]
+public sealed partial record SegmentsRow(Guid Id, [Sort] string Name, TrustLevel Trust, int? Vlan, string[] Cidrs, Guid? Site, Guid? Team, SegmentState State)
 {
     public static SegmentsRow Empty(RecordedEvent r) => new(r.StreamId, "", TrustLevel.Untrusted, null, [], null, null, SegmentState.Active);
-    public SegmentsRow When(Segment.Added e) => this with { Name = e.Name.Value, Trust = e.Trust, Vlan = e.Vlan.Map(static v => v.Value).ToNullable(), Cidrs = [.. e.Cidrs.Select(static v => v.Value)], Site = e.Site.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = SegmentState.Active };
+    public SegmentsRow When(Segment.Added e) => this with { Name = e.Name.Value, Trust = e.Trust, Vlan = e.Vlan.Map(static v => v.Value).ToNullable(), Cidrs = [.. e.Cidrs.Select(static v => v.Value)], Site = e.Site.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable(), State = SegmentState.Active };
     public SegmentsRow When(Segment.Renamed e) => this with { Name = e.Name.Value };
-    public SegmentsRow When(Segment.Changed e) => this with { Trust = e.Trust, Vlan = e.Vlan.Map(static v => v.Value).ToNullable(), Cidrs = [.. e.Cidrs.Select(static v => v.Value)], Site = e.Site.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public SegmentsRow When(Segment.Changed e) => this with { Trust = e.Trust, Vlan = e.Vlan.Map(static v => v.Value).ToNullable(), Cidrs = [.. e.Cidrs.Select(static v => v.Value)], Site = e.Site.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable() };
     public SegmentsRow When(Segment.Retired e) => this with { State = SegmentState.Retired };
 
     [From<SitesRow>(nameof(Site), nameof(SitesRow.Name))]
     public string SiteName { get; init; } = "";
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 
     [Count<HostsRow>(nameof(HostsRow.Segment), Where = nameof(HostsRow.SegmentsHostsWhere))]
     public int Hosts { get; init; }
@@ -22,4 +24,4 @@ public enum SegmentsSort { Name }
 
 /// <summary>Every segment, with its site and the number of active hosts in it (a rollup of the Hosts list).</summary>
 [Endpoint("GET /api/segments")]
-public sealed record Segments(TrustLevel? Trust, Guid? Site, SegmentState? State, SegmentsSort Sort = SegmentsSort.Name) : IQuery<SegmentsRow>;
+public sealed record Segments(Guid? Team, TrustLevel? Trust, Guid? Site, SegmentState? State, SegmentsSort Sort = SegmentsSort.Name) : IQuery<SegmentsRow>;

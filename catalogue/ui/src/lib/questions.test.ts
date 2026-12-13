@@ -10,7 +10,7 @@ const snapshot: Snapshot = {
     interfaces: [],
     systems: [
         system('shop', 'Webshop', 'Live', {
-            owner: 'E-Commerce',
+            team: 'payments',
             availability: 'VeryHigh',
             recoveryTime: 'Hour1',
             recoveryPoint: 'Minutes15',
@@ -54,6 +54,8 @@ const snapshot: Snapshot = {
     maintenanceWindows: [],
     regimes: [],
     retentions: [],
+    teams: [],
+    people: [],
     networkDevices: [],
     haGroups: [],
 };

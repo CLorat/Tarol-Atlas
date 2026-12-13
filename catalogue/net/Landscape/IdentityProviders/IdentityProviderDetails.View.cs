@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("GET /api/identity-providers/{identityProvider}")]
-public sealed record IdentityProviderDetails(Guid Id, IdentityProviderName Name, IdentityProviderKind Kind, Option<IdentityProduct> Product, Option<IdentityDomain> Domain, Option<Id<Site>> Site, bool Cloud, bool Mfa, IReadOnlyList<Id<IdentityProvider>> SyncedFrom, IReadOnlyList<Id<IdentityProvider>> Trusts, Option<Owner> Owner, Option<Description> Description, IdentityProviderState State) : IView<IdentityProvider, IdentityProviderDetails>
+public sealed record IdentityProviderDetails(Guid Id, IdentityProviderName Name, IdentityProviderKind Kind, Option<IdentityProduct> Product, Option<IdentityDomain> Domain, Option<Id<Site>> Site, bool Cloud, bool Mfa, IReadOnlyList<Id<IdentityProvider>> SyncedFrom, IReadOnlyList<Id<IdentityProvider>> Trusts, Option<Id<Team>> Team, Option<Description> Description, IdentityProviderState State) : IView<IdentityProvider, IdentityProviderDetails>
 {
-    public static IdentityProviderDetails From(IdentityProvider identityProvider) => new(identityProvider.Id.Value, identityProvider.Name, identityProvider.Kind, identityProvider.Product, identityProvider.Domain, identityProvider.Site, identityProvider.Cloud, identityProvider.Mfa, identityProvider.SyncedFrom, identityProvider.Trusts, identityProvider.Owner, identityProvider.Description, identityProvider.State);
+    public static IdentityProviderDetails From(IdentityProvider identityProvider) => new(identityProvider.Id.Value, identityProvider.Name, identityProvider.Kind, identityProvider.Product, identityProvider.Domain, identityProvider.Site, identityProvider.Cloud, identityProvider.Mfa, identityProvider.SyncedFrom, identityProvider.Trusts, identityProvider.Team, identityProvider.Description, identityProvider.State);
 }

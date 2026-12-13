@@ -21,7 +21,7 @@ test('due: one page by date, each line with what, when, whose and what to do', a
     await expect(page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Due' })).toBeVisible();
 });
 
-test('due: the next 30 days, in the URL; by kind and by owner', async ({ page }) => {
+test('due: the next 30 days, in the URL; by kind and by owner team', async ({ page }) => {
     await page.goto('/#/due');
     await expect(rows(page).first()).toBeVisible();
     const all = await rows(page).count();
@@ -39,6 +39,6 @@ test('due: the next 30 days, in the URL; by kind and by owner', async ({ page })
     await choose(page, 'Kind', 'Certificates');
     for (const action of await column(page, 3)) expect(action).toBe('Renew');
     await choose(page, 'Kind', 'All');
-    await choose(page, 'Whose', 'Platform Team');
-    for (const whose of await column(page, 4)) expect(whose).toContain('Platform Team');
+    await choose(page, 'Owner team', 'Platform');
+    for (const team of await column(page, 4)) expect(team).toContain('Platform');
 });

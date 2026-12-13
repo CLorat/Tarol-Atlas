@@ -3,15 +3,15 @@ namespace Landscape;
 
 /// <summary>
 /// Every client network, with its gateway's names and what it may reach.
-/// Version 3: the device its clients arrive at and its name (D-38).
+/// Version 3: the device its clients arrive at and its name (D-38). Version 4: the owner team (D-43).
 /// </summary>
-[Projection("client-networks", Version = 3)]
-public sealed partial record ClientNetworksRow(Guid Id, [Sort] string Name, TrustLevel Trust, string[] Pool, Guid Site, Guid Segment, bool Mfa, Guid? IdentityProvider, Guid[] ReachesSegments, Guid[] ReachesSystems, Guid? Provider, int? Clients, string? Owner, Guid? GatewayDevice, ClientNetworkState State)
+[Projection("client-networks", Version = 4)]
+public sealed partial record ClientNetworksRow(Guid Id, [Sort] string Name, TrustLevel Trust, string[] Pool, Guid Site, Guid Segment, bool Mfa, Guid? IdentityProvider, Guid[] ReachesSegments, Guid[] ReachesSystems, Guid? Provider, int? Clients, Guid? Team, Guid? GatewayDevice, ClientNetworkState State)
 {
     public static ClientNetworksRow Empty(RecordedEvent r) => new(r.StreamId, "", TrustLevel.Untrusted, [], default, default, default, null, [], [], null, null, null, null, ClientNetworkState.Active);
-    public ClientNetworksRow When(ClientNetwork.Added e) => this with { Name = e.Name.Value, Trust = e.Trust, Pool = [.. e.Pool.Select(static v => v.Value)], Site = e.Site.Value, Segment = e.Segment.Value, Mfa = e.Mfa, IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), ReachesSegments = [.. e.ReachesSegments.Select(static v => v.Value)], ReachesSystems = [.. e.ReachesSystems.Select(static v => v.Value)], Provider = e.Provider.Map(static v => v.Value).ToNullable(), Clients = e.Clients.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = ClientNetworkState.Active };
+    public ClientNetworksRow When(ClientNetwork.Added e) => this with { Name = e.Name.Value, Trust = e.Trust, Pool = [.. e.Pool.Select(static v => v.Value)], Site = e.Site.Value, Segment = e.Segment.Value, Mfa = e.Mfa, IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), ReachesSegments = [.. e.ReachesSegments.Select(static v => v.Value)], ReachesSystems = [.. e.ReachesSystems.Select(static v => v.Value)], Provider = e.Provider.Map(static v => v.Value).ToNullable(), Clients = e.Clients.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable(), State = ClientNetworkState.Active };
     public ClientNetworksRow When(ClientNetwork.Renamed e) => this with { Name = e.Name.Value };
-    public ClientNetworksRow When(ClientNetwork.Changed e) => this with { Trust = e.Trust, Pool = [.. e.Pool.Select(static v => v.Value)], Mfa = e.Mfa, IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), Provider = e.Provider.Map(static v => v.Value).ToNullable(), Clients = e.Clients.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public ClientNetworksRow When(ClientNetwork.Changed e) => this with { Trust = e.Trust, Pool = [.. e.Pool.Select(static v => v.Value)], Mfa = e.Mfa, IdentityProvider = e.IdentityProvider.Map(static v => v.Value).ToNullable(), Provider = e.Provider.Map(static v => v.Value).ToNullable(), Clients = e.Clients.Map(static v => v.Value).ToNullable(), Team = e.Team.Map(static v => v.Value).ToNullable() };
     public ClientNetworksRow When(ClientNetwork.GatewayMoved e) => this with { Site = e.Site.Value, Segment = e.Segment.Value };
     public ClientNetworksRow When(ClientNetwork.ReachSet e) => this with { ReachesSegments = [.. e.ReachesSegments.Select(static v => v.Value)], ReachesSystems = [.. e.ReachesSystems.Select(static v => v.Value)] };
     public ClientNetworksRow When(ClientNetwork.Retired e) => this with { State = ClientNetworkState.Retired };
@@ -25,6 +25,8 @@ public sealed partial record ClientNetworksRow(Guid Id, [Sort] string Name, Trus
     public string IdentityProviderName { get; init; } = "";
     [From<VendorsRow>(nameof(Provider), nameof(VendorsRow.Name))]
     public string ProviderName { get; init; } = "";
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
     [From<NetworkDevicesRow>(nameof(GatewayDevice), nameof(NetworkDevicesRow.Name))]
     public string GatewayDeviceName { get; init; } = "";
 }
@@ -33,7 +35,7 @@ public enum ClientNetworksSort { Name }
 
 /// <summary>
 /// Every client network, with its gateway's names and what it may reach.
-/// Version 3: the device its clients arrive at and its name (D-38).
+/// Version 3: the device its clients arrive at and its name (D-38). Version 4: the owner team (D-43).
 /// </summary>
 [Endpoint("GET /api/client-networks")]
-public sealed record ClientNetworks(TrustLevel? Trust, Guid? Site, Guid? Segment, bool? Mfa, Guid? IdentityProvider, Guid[]? ReachesSegments, Guid[]? ReachesSystems, Guid? GatewayDevice, ClientNetworkState? State, ClientNetworksSort Sort = ClientNetworksSort.Name) : IQuery<ClientNetworksRow>;
+public sealed record ClientNetworks(Guid? Team, TrustLevel? Trust, Guid? Site, Guid? Segment, bool? Mfa, Guid? IdentityProvider, Guid[]? ReachesSegments, Guid[]? ReachesSystems, Guid? GatewayDevice, ClientNetworkState? State, ClientNetworksSort Sort = ClientNetworksSort.Name) : IQuery<ClientNetworksRow>;

@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/ha-groups/{haGroup}/change-ha-group")]
-public sealed partial record ChangeHaGroup(Id<HaGroup> HaGroup, HaMode Mode, Option<Owner> Owner, Option<Description> Description) : IChange<HaGroup>, IValidatable
+public sealed partial record ChangeHaGroup(Id<HaGroup> HaGroup, [Read] Option<Id<Team>> Team, HaMode Mode, Option<Description> Description) : IChange<HaGroup>, IValidatable
 {
-    public Result Execute(HaGroup haGroup, ChangeContext context) => haGroup.ChangeHaGroup(Mode, Owner, Description);
+    public Result Execute(HaGroup haGroup, ChangeContext context) => haGroup.ChangeHaGroup(Mode, Team, Description);
 }

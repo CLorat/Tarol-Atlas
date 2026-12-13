@@ -8,6 +8,8 @@ const inside = (h: ReturnType<typeof host>, x: string): ReturnType<typeof host> 
 // web (DMZ) calls api and batch on one application host; api and batch read the database; the api calls a SaaS on no host;
 // a cache on the web host is called by the web on the same host
 const snapshot: Snapshot = {
+    teams: [],
+    people: [],
     systems: [system('shop', 'Webshop'), system('pay', 'Payments')],
     components: [
         on(component('web', 'shop', 'Webapp'), 'web-01'),

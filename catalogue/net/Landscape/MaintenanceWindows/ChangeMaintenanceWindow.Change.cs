@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>Its schedule, time zone, owner and description; the hosts in it keep it.</summary>
 [Endpoint("POST /api/maintenance-windows/{maintenanceWindow}/change-maintenance-window")]
-public sealed partial record ChangeMaintenanceWindow(Id<MaintenanceWindow> MaintenanceWindow, WindowFrequency Frequency, Weekday Weekday, MonthWeek? Week, Option<DayOffset> OffsetDays, ClockTime Start, WindowHours Hours, TimeZoneName TimeZone, Option<Owner> Owner, Option<Description> Description) : IChange<MaintenanceWindow>, IValidatable
+public sealed partial record ChangeMaintenanceWindow(Id<MaintenanceWindow> MaintenanceWindow, [Read] Option<Id<Team>> Team, WindowFrequency Frequency, Weekday Weekday, MonthWeek? Week, Option<DayOffset> OffsetDays, ClockTime Start, WindowHours Hours, TimeZoneName TimeZone, Option<Description> Description) : IChange<MaintenanceWindow>, IValidatable
 {
-    public Result Execute(MaintenanceWindow maintenanceWindow, ChangeContext context) => maintenanceWindow.ChangeMaintenanceWindow(Frequency, Weekday, Week, OffsetDays, Start, Hours, TimeZone, Owner, Description);
+    public Result Execute(MaintenanceWindow maintenanceWindow, ChangeContext context) => maintenanceWindow.ChangeMaintenanceWindow(Frequency, Weekday, Week, OffsetDays, Start, Hours, TimeZone, Team, Description);
 }

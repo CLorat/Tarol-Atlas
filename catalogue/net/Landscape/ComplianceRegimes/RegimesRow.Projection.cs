@@ -2,14 +2,17 @@
 namespace Landscape;
 
 /// <summary>Every regime, with the systems under it that are not retired.</summary>
-[Projection("regimes", Version = 1)]
-public sealed partial record RegimesRow(Guid Id, [Sort] string Name, string? Owner, string? Description, ComplianceRegimeState State)
+[Projection("regimes", Version = 2)]
+public sealed partial record RegimesRow(Guid Id, [Sort] string Name, Guid? Team, string? Description, ComplianceRegimeState State)
 {
     public static RegimesRow Empty(RecordedEvent r) => new(r.StreamId, "", null, null, ComplianceRegimeState.Active);
-    public RegimesRow When(ComplianceRegime.Registered e) => this with { Name = e.Name.Value, Owner = e.Owner.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable(), State = ComplianceRegimeState.Active };
+    public RegimesRow When(ComplianceRegime.Registered e) => this with { Name = e.Name.Value, Team = e.Team.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable(), State = ComplianceRegimeState.Active };
     public RegimesRow When(ComplianceRegime.Renamed e) => this with { Name = e.Name.Value };
-    public RegimesRow When(ComplianceRegime.Changed e) => this with { Owner = e.Owner.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };
+    public RegimesRow When(ComplianceRegime.Changed e) => this with { Team = e.Team.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };
     public RegimesRow When(ComplianceRegime.Retired e) => this with { State = ComplianceRegimeState.Retired };
+
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 
     [Collect<SystemsRow>(nameof(SystemsRow.Regimes), nameof(SystemsRow.Name), Where = nameof(SystemsRow.RegimesSystemsWhere))]
     public string[] Systems { get; init; } = [];
@@ -19,4 +22,4 @@ public enum RegimesSort { Name }
 
 /// <summary>Every regime, with the systems under it that are not retired.</summary>
 [Endpoint("GET /api/regimes")]
-public sealed record Regimes(ComplianceRegimeState? State, RegimesSort Sort = RegimesSort.Name) : IQuery<RegimesRow>;
+public sealed record Regimes(Guid? Team, ComplianceRegimeState? State, RegimesSort Sort = RegimesSort.Name) : IQuery<RegimesRow>;

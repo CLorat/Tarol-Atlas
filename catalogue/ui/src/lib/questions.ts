@@ -76,7 +76,7 @@ export function questionRows(s: Snapshot, today: string): QuestionRow[] {
     for (const x of s.systems) {
         if (x.state === 'Retired') continue;
         const base = { item: x.name, systems: [x.name], need: systemNeed(x.id), href: `#/systems/${x.id}` };
-        if (!x.owner)
+        if (!x.team)
             add({
                 ...base,
                 id: `systemOwner:${x.id}`,

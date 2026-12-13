@@ -1,7 +1,7 @@
 context Landscape
 
 // The menu: the landscape first, then what runs it, then who supplies it.
-navigation order "Landscape", "Operations", "Identity", "Network", "Parties", "Compliance"
+navigation order "Landscape", "Operations", "Identity", "Network", "Teams", "Parties", "Compliance"
 
 screen SystemsScreen {
   route "/systems"
@@ -130,6 +130,24 @@ screen ClientNetworksScreen {
   tab "active" ClientNetworks where state = Active en "In use" de "In Verwendung"
   actions AddClientNetwork, RenameClientNetwork, ChangeClientNetwork, MoveClientNetworkGateway, SetClientNetworkReach, SetClientNetworkGatewayDevice,
     RetireClientNetwork
+}
+
+// Who owns what (D-42, D-43): the teams with their members, and the people in them.
+screen TeamsScreen {
+  route "/teams"
+  title en "Teams" de "Teams"
+  navigation group "Teams" en "Teams" de "Teams"
+  shows Teams, TeamDetails
+  tab "active" Teams where state = Active en "Active" de "Aktiv"
+  actions FormTeam, RenameTeam, ChangeTeam, SetTeamMembers, DisbandTeam
+}
+
+screen PeopleScreen {
+  route "/people"
+  title en "People" de "Personen"
+  navigation group "Teams"
+  shows People, PersonDetails
+  actions AddPerson, ChangePerson, PersonLeaves
 }
 
 screen NetworkDevicesScreen {

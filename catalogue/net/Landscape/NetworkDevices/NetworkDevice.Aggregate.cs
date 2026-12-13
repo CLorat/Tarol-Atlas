@@ -19,7 +19,8 @@ public partial class NetworkDevice : AggregateRoot<NetworkDevice>
     /// <summary>Its operating system: a framework (D-4), with the major it runs (FortiOS 7, IOS XE 17).</summary>
     public Option<Id<Framework>> OperatingSystem { get; private set; }
     public Option<MajorVersion> OsVersion { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     public Option<Id<Site>> Site { get; private set; }
     /// <summary>The segment it is managed from (D-25).</summary>
@@ -34,11 +35,11 @@ public partial class NetworkDevice : AggregateRoot<NetworkDevice>
     public NetworkDeviceState State { get; private set; }
 
     /// <summary>A new device. Its maker and operating system must exist ([Read]); that the framework is an operating system is not checked.</summary>
-    public static Result<NetworkDevice> RegisterNetworkDevice(DeviceName name, DeviceKind kind, Option<Id<Vendor>> vendor, Option<ProductName> product, Option<Id<Framework>> operatingSystem, Option<MajorVersion> osVersion, Option<Owner> owner, Option<Description> description, DateTimeOffset now)
+    public static Result<NetworkDevice> RegisterNetworkDevice(DeviceName name, DeviceKind kind, Option<Id<Vendor>> vendor, Option<ProductName> product, Option<Id<Framework>> operatingSystem, Option<MajorVersion> osVersion, Option<Id<Team>> team, Option<Description> description, DateTimeOffset now)
     {
         if (!(osVersion.IsNone || operatingSystem.IsSome)) return Invalid.Field("osVersion", NetworkDeviceErrors.OsVersionWithoutOs);
         var networkDevice = new NetworkDevice(Id<NetworkDevice>.New(now));
-        networkDevice.Raise(new Registered(name, kind, vendor, product, operatingSystem, osVersion, owner, description));
+        networkDevice.Raise(new Registered(name, kind, vendor, product, operatingSystem, osVersion, team, description));
         return networkDevice;
     }
 
@@ -50,11 +51,11 @@ public partial class NetworkDevice : AggregateRoot<NetworkDevice>
     }
 
     /// <summary>Its maker, product, operating system, owner and description; a firewall stays a firewall (another kind is another device).</summary>
-    public Result ChangeNetworkDevice(Option<Id<Vendor>> vendor, Option<ProductName> product, Option<Id<Framework>> operatingSystem, Option<MajorVersion> osVersion, Option<Owner> owner, Option<Description> description)
+    public Result ChangeNetworkDevice(Option<Id<Vendor>> vendor, Option<ProductName> product, Option<Id<Framework>> operatingSystem, Option<MajorVersion> osVersion, Option<Id<Team>> team, Option<Description> description)
     {
         if (State is NetworkDeviceState.Decommissioned) return Error.Conflict(NetworkDeviceErrors.DeviceDecommissioned);
         if (!(osVersion.IsNone || operatingSystem.IsSome)) return Invalid.Field("osVersion", NetworkDeviceErrors.OsVersionWithoutOs);
-        return Raise(new Changed(vendor, product, operatingSystem, osVersion, owner, description));
+        return Raise(new Changed(vendor, product, operatingSystem, osVersion, team, description));
     }
 
     /// <summary>The site it is at from now on, not a closed one (D-24).</summary>
