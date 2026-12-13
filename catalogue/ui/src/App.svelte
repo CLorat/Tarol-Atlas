@@ -311,6 +311,7 @@
             snapshot={s}
             {t}
             canEdit={roles.includes('editor')}
+            refresh={() => void reload()}
         />{/await}
 {/snippet}
 {#snippet importScreen()}{@render ready(importPage)}{/snippet}

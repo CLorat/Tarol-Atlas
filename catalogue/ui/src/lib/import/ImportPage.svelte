@@ -31,8 +31,10 @@
         t: Translate;
         /** Whether the person may apply it (the editor role). */
         canEdit: boolean;
+        /** Reads the landscape again: after a line whose item changed since the preview (D-71), the preview is refreshed. */
+        refresh: () => void;
     }
-    const { snapshot, t, canEdit }: Props = $props();
+    const { snapshot, t, canEdit, refresh }: Props = $props();
     const client = getTarol().client;
     const io: Io = { change: (r) => client.change(r), read: (p) => client.read(p) };
 
@@ -65,8 +67,12 @@
     };
     // the matched items' descriptions, read from their details (the lists carry none), to compare a description cell with
     let descriptions = $state(new Map<string, string | null>());
+    // values read from an item's details during a run, newer than the lists (D-71)
+    let fresher = $state(new Map<string, Readonly<Record<string, Value>>>());
     const plan = $derived(
-        table.headers.length > 0 ? planImport(kind, table, mapping, snapshot, { show, descriptions }) : undefined,
+        table.headers.length > 0
+            ? planImport(kind, table, mapping, snapshot, { show, descriptions, fresher })
+            : undefined,
     );
     $effect(() => {
         const missing = (plan?.lines ?? [])
@@ -86,24 +92,34 @@
         if (!plan || running) return;
         running = true;
         outcomes = new Map();
+        fresher = new Map();
         try {
             await applyPlan(kind, plan.lines, io, t('import.reason', { file: fileName ?? t('import.pasted') }), (o) => {
                 outcomes = new Map([...outcomes, [o.line, o]]);
             });
-            // the app reads the landscape again after every change (App.svelte), so the lines done read as unchanged
+            // the app reads the landscape again after every change (App.svelte), so the lines done read as unchanged; an
+            // item changed by someone else since the preview is read again here, so the preview shows what is there now
             descriptions = new Map();
+            // the lists may not hold the other change yet: what the item's details said takes their place for it
+            const stale = [...outcomes.values()].find((o) => o.status === 'stale');
+            if (stale) {
+                fresher = new Map([...fresher, [stale.id, stale.current]]);
+                refresh();
+            }
         } finally {
             running = false;
         }
     }
     const done = $derived([...outcomes.values()].filter((o) => o.status === 'done').length);
-    const refusal = $derived([...outcomes.values()].find((o) => o.status === 'refused'));
+    const refusal = $derived([...outcomes.values()].find((o) => o.status === 'refused' || o.status === 'stale'));
     const outcomeText = (o: Outcome | undefined): string =>
         !o
             ? ''
             : o.status === 'refused'
               ? t('import.result.refused', { why: t(o.code) })
-              : t(`import.result.${o.status}`);
+              : o.status === 'stale'
+                ? t('import.result.stale', { fields: o.fields.map(label).join(', ') })
+                : t(`import.result.${o.status}`);
 
     const kindOptions = $derived(importKinds.map((k) => ({ value: k, label: t(`import.kind.${k}`) })));
     const columnOptions = $derived([
@@ -120,6 +136,7 @@
         fileName = file.name;
         chosen = {};
         outcomes = new Map();
+        fresher = new Map();
         text = await file.text();
     }
 
@@ -183,6 +200,7 @@
                 kind = (e.currentTarget as HTMLSelectElement).value as ImportKind;
                 chosen = {};
                 outcomes = new Map();
+                fresher = new Map();
                 descriptions = new Map();
             }}
         />
@@ -201,6 +219,7 @@
                     text = v;
                     fileName = undefined;
                     outcomes = new Map();
+                    fresher = new Map();
                 }
             }></textarea>
     </label>
@@ -286,7 +305,8 @@
                             line: String(refusal.line),
                             why: outcomeText(refusal),
                         })}
-                        {#if refusal.requestId}{t('import.reference', {
+                        {#if refusal.status === 'stale'}{t('import.refreshed')}{/if}
+                        {#if refusal.status === 'refused' && refusal.requestId}{t('import.reference', {
                                 id: refusal.requestId,
                             })}{/if}
                     {:else}

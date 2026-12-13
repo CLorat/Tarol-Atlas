@@ -422,6 +422,8 @@ export const appEn: Readonly<Record<string, string>> = {
     'import.result.done': 'Applied',
     'import.result.skipped': 'Not applied',
     'import.result.refused': 'Refused: {why}',
+    'import.result.stale': 'Changed since the preview: {fields}',
+    'import.refreshed': ' The preview now shows what is there; check it and apply again.',
     'import.applied': '{done} lines applied.',
     'import.stopped': '{done} lines applied; line {line} stopped the run ({why}). The lines after it were not applied.',
     'import.reference': ' Reference: {id}',

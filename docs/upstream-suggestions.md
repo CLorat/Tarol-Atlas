@@ -91,6 +91,13 @@ around inside the frameworks.
     sends one request per member and lets `changeHistory` merge the pages newest first (`maxTargets: 1`, the login as the
     target its read turns into `actor`). Correct, but a team of 12 is 12 requests per page. Suggestion: `actor` repeatable
     like `target` (at most 100), with the same keyset paging.
+14. **A view read carries no `Tarol-Position`.** A list read answers with the position it holds (`Tarol-Position`), and
+    `Tarol-Read-After` makes a read wait for one. A view (an aggregate's details) answers with its `ETag` only [verified,
+    `/api/persons/{id}` against `/api/people`, 0.1.0-preview.25]. The catalogue's import (catalogue D-71) reads an item's
+    details just before changing it, to find one changed by someone else since its preview; it then reads the lists again,
+    and they may not hold that change yet, with nothing to wait for. The catalogue lays the details' values over the list's
+    for that item meanwhile. Suggestion: the stream's last position on a view read, so a client can read the lists after
+    what it saw.
 
 ## Tarol-Svelte
 

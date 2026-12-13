@@ -42,7 +42,16 @@ export type Outcome =
           readonly code: string;
           readonly requestId?: string | undefined;
       }
-    | { readonly line: number; readonly status: 'skipped' };
+    | { readonly line: number; readonly status: 'skipped' }
+    /** The item changed since the preview was built: these fields no longer hold what the preview showed; `current` is
+     * what they hold now, read from the item's details (the lists may not have caught up yet). */
+    | {
+          readonly line: number;
+          readonly status: 'stale';
+          readonly id: string;
+          readonly fields: readonly string[];
+          readonly current: Readonly<Record<string, Value>>;
+      };
 
 // a line's values, read by type
 const str = (v: Readonly<Record<string, Value>>, k: string): string | undefined => {
@@ -265,9 +274,41 @@ async function applyLine(kind: ImportKind, l: PlannedLine, io: Io, reason: strin
     }
 }
 
+/** The path of an item's details, for each kind. */
+export function viewPath(kind: ImportKind, id: string): string {
+    return kind === 'people'
+        ? requests.personDetails({ person: id as PersonId }).path
+        : (detailPaths[kind]?.(id) ?? '');
+}
+
+// a value as the plan compares it: a list sorted, nothing as null
+const comparable = (v: unknown): Value =>
+    Array.isArray(v) ? [...(v as string[])].sort() : typeof v === 'string' ? v : null;
+const equal = (a: Value, b: Value): boolean =>
+    a === null || b === null || typeof a === 'string' || typeof b === 'string'
+        ? a === b
+        : a.length === b.length && a.every((x, i) => x === b[i]);
+
+/** The fields of a matched line whose current value differs from what the preview showed, and what they hold now, read
+ * from the item's details. */
+export async function staleFields(
+    kind: ImportKind,
+    l: PlannedLine,
+    io: Io,
+): Promise<{ fields: string[]; current: Record<string, Value> }> {
+    if (!l.id || !l.expected) return { fields: [], current: {} };
+    const view = await details<Record<string, unknown>>(io, viewPath(kind, l.id));
+    const current = Object.fromEntries(Object.keys(l.expected).map((f) => [f, comparable(view[f])]));
+    const fields = Object.entries(l.expected)
+        .filter(([field, was]) => !equal(current[field] ?? null, was))
+        .map(([field]) => field);
+    return { fields, current };
+}
+
 /**
  * Applies the new and changed lines in the order of the file, as `reason` (the file) says; unchanged lines and lines with
- * errors are left out. Stops at the first refusal: the lines after it are `skipped`. `progress` hears each line's outcome.
+ * errors are left out. Stops at the first refusal or the first line whose item changed since the preview (`stale`): the lines after it are
+ * `skipped`. `progress` hears each line's outcome.
  */
 export async function applyPlan(
     kind: ImportKind,
@@ -284,7 +325,19 @@ export async function applyPlan(
         if (stopped) o = { line: l.line, status: 'skipped' };
         else {
             try {
-                o = { line: l.line, status: 'done', id: await applyLine(kind, l, io, reason) };
+                // someone changed the item since the preview was built: say so rather than overwrite it (D-71)
+                const stale = await staleFields(kind, l, io);
+                o =
+                    stale.fields.length > 0
+                        ? {
+                              line: l.line,
+                              status: 'stale',
+                              id: l.id ?? '',
+                              fields: stale.fields,
+                              current: stale.current,
+                          }
+                        : { line: l.line, status: 'done', id: await applyLine(kind, l, io, reason) };
+                if (o.status === 'stale') stopped = true;
             } catch (e) {
                 if (!(e instanceof Refused)) throw e;
                 o = { line: l.line, status: 'refused', code: e.code, requestId: e.requestId };

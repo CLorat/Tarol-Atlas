@@ -87,3 +87,38 @@ test('a viewer sees the preview but cannot apply it', async ({ page }) => {
     await expect(page.getByRole('button', { name: /^Apply/ })).toHaveCount(0);
     await expect(page.getByText('Applying an import needs the editor role.')).toBeVisible();
 });
+
+// Someone else changes an item while the preview sits open (D-71): its line is not overwritten, the preview refreshes.
+test('a line whose item changed since the preview is not applied; the preview then shows what is there', async ({
+    page,
+}) => {
+    await page.goto('/#/import');
+    await page.getByLabel('The file holds').selectOption({ label: 'People' });
+    await page.getByLabel('Or paste the file here').fill('name,phone\nPaul Richter,+49 69 1234-541\n');
+    await expect(row(page, 'Paul Richter')).toContainText('Phone: — → +49 69 1234-541');
+    // in another tab, someone gives Paul a phone number of their own
+    await page.evaluate(async () => {
+        const people = (await (await fetch('/api/people?limit=100')).json()) as {
+            items: { id: string; name: string; mail: string | null }[];
+        };
+        const paul = people.items.find((p) => p.name === 'Paul Richter');
+        if (!paul) throw new Error('no Paul Richter in the seed');
+        const r = await fetch(`/api/persons/${paul.id}/change-person`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+            body: JSON.stringify({
+                name: 'Paul Richter',
+                mail: paul.mail,
+                phone: '+49 69 1234-549',
+                login: null,
+                identityProvider: null,
+            }),
+        });
+        if (!r.ok) throw new Error(`change-person: ${String(r.status)}`);
+    });
+    await page.getByRole('button', { name: 'Apply 1 lines' }).click();
+    await expect(page.getByRole('status')).toContainText('Changed since the preview: Phone');
+    await expect(page.getByRole('status')).toContainText('The preview now shows what is there');
+    // refreshed: the change the file would make now starts from the other number
+    await expect(row(page, 'Paul Richter')).toContainText('Phone: +49 69 1234-549 → +49 69 1234-541');
+});
