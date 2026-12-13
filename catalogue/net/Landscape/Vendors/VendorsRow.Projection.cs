@@ -2,18 +2,21 @@
 namespace Landscape;
 
 /// <summary>Every vendor, with what it makes or provides (systems not retired, active components) and the systems it supports.</summary>
-[Projection("vendors", Version = 2)]
-public sealed partial record VendorsRow(Guid Id, [Sort] string Name, VendorRole[] Roles, string? Owner, DateOnly? ContractEnds, string? Notice, bool Dpa, string[] Certifications, VendorState State)
+[Projection("vendors", Version = 3)]
+public sealed partial record VendorsRow(Guid Id, [Sort] string Name, VendorRole[] Roles, Guid? Team, DateOnly? ContractEnds, string? Notice, bool Dpa, string[] Certifications, VendorState State)
 {
     public static VendorsRow Empty(RecordedEvent r) => new(r.StreamId, "", [], null, null, null, default, [], VendorState.Active);
-    public VendorsRow When(Vendor.Registered e) => this with { Name = e.Name.Value, Roles = [.. e.Roles], Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = VendorState.Active };
+    public VendorsRow When(Vendor.Registered e) => this with { Name = e.Name.Value, Roles = [.. e.Roles], Team = e.Team.Map(static v => v.Value).ToNullable(), State = VendorState.Active };
     public VendorsRow When(Vendor.Renamed e) => this with { Name = e.Name.Value };
-    public VendorsRow When(Vendor.Changed e) => this with { Roles = [.. e.Roles], Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public VendorsRow When(Vendor.Changed e) => this with { Roles = [.. e.Roles], Team = e.Team.Map(static v => v.Value).ToNullable() };
     public VendorsRow When(Vendor.ContractSet e) => this with { ContractEnds = e.ContractEnds.ToNullable(), Notice = e.Notice.Map(static v => v.Value).ToNullable() };
     public VendorsRow When(Vendor.DataProcessingAgreementSet e) => this with { Dpa = e.Dpa };
     public VendorsRow When(Vendor.CertificationsSet e) => this with { Certifications = [.. e.Certifications.Select(static v => v.Value)] };
     public VendorsRow When(Vendor.Ended e) => this with { State = VendorState.Former };
     public VendorsRow When(Vendor.Resumed e) => this with { State = VendorState.Active };
+
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 
     [Collect<SystemsRow>(nameof(SystemsRow.Vendor), nameof(SystemsRow.Name), Where = nameof(SystemsRow.VendorsMakesSystemsWhere))]
     public string[] MakesSystems { get; init; } = [];
@@ -27,4 +30,4 @@ public enum VendorsSort { Name }
 
 /// <summary>Every vendor, with what it makes or provides (systems not retired, active components) and the systems it supports.</summary>
 [Endpoint("GET /api/vendors")]
-public sealed record Vendors(VendorRole[]? Roles, bool? Dpa, VendorState? State, VendorsSort Sort = VendorsSort.Name) : IQuery<VendorsRow>;
+public sealed record Vendors(Guid? Team, VendorRole[]? Roles, bool? Dpa, VendorState? State, VendorsSort Sort = VendorsSort.Name) : IQuery<VendorsRow>;

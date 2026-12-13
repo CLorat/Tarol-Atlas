@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/certificates/{certificate}/change-certificate")]
-public sealed partial record ChangeCertificate(Id<Certificate> Certificate, CertificateSubject Subject, CertificateKind Kind, Option<IssuerName> Issuer, Renewal Renewal, Option<Owner> Owner) : IChange<Certificate>, IValidatable
+public sealed partial record ChangeCertificate(Id<Certificate> Certificate, [Read] Option<Id<Team>> Team, CertificateSubject Subject, CertificateKind Kind, Option<IssuerName> Issuer, Renewal Renewal) : IChange<Certificate>, IValidatable
 {
-    public Result Execute(Certificate certificate, ChangeContext context) => certificate.ChangeCertificate(Subject, Kind, Issuer, Renewal, Owner);
+    public Result Execute(Certificate certificate, ChangeContext context) => certificate.ChangeCertificate(Subject, Kind, Issuer, Renewal, Team);
 }

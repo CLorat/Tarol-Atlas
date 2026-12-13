@@ -7,7 +7,8 @@ namespace Landscape;
 public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public SystemName Name { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     /// <summary>Protection needs: what a breach of confidentiality, integrity or availability of the system's data and service costs.</summary>
     public ProtectionNeed Confidentiality { get; private set; }
@@ -54,10 +55,10 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
     public SoftwareSystemState State { get; private set; }
 
     /// <summary>A new system starts as planned; an existing one is put live right after.</summary>
-    public static Result<SoftwareSystem> PlanSystem(SystemName name, Option<Owner> owner, Option<Description> description, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, EnvironmentKind environment, DateTimeOffset now)
+    public static Result<SoftwareSystem> PlanSystem(SystemName name, Option<Id<Team>> team, Option<Description> description, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, EnvironmentKind environment, DateTimeOffset now)
     {
         var softwareSystem = new SoftwareSystem(Id<SoftwareSystem>.New(now));
-        softwareSystem.Raise(new Planned(name, owner, description, confidentiality, integrity, availability, environment));
+        softwareSystem.Raise(new Planned(name, team, description, confidentiality, integrity, availability, environment));
         return softwareSystem;
     }
 
@@ -68,10 +69,10 @@ public partial class SoftwareSystem : AggregateRoot<SoftwareSystem>
         return Raise(new Renamed(name));
     }
 
-    public Result ChangeSystemOwner(Option<Owner> owner)
+    public Result ChangeSystemOwner(Option<Id<Team>> team)
     {
         if (State is SoftwareSystemState.Retired) return Error.Conflict(SoftwareSystemErrors.SystemRetired);
-        return Raise(new OwnerChanged(owner));
+        return Raise(new OwnerChanged(team));
     }
 
     public Result DescribeSystem(Option<Description> description)

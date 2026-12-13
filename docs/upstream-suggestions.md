@@ -351,3 +351,8 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     catalogue made it its own aggregate keyed by system and category (D-37). Suggestion: `upsert retention where r =>
     r.category == event.category { … }` as one statement, for the aggregate and the row. Also, `retention` is a keyword
     (`retention 3650 d`), so a field can't be called that; the parse error doesn't say so.
+14. **An event upcasts from its previous version only.** `event Created version 3 { … upcast from 1 { … } upcast from 2 { … } }`
+    is "version 3 upcasts from 2, not 1" [verified], and `tarol generate` then removes the version 1 upcaster it wrote
+    before (`AccountCreatedV1ToV2`) [verified]: a stored version 1 no longer reads. The catalogue's Account, ClientNetwork and
+    the system's Planned lost theirs when the owner became a team (catalogue D-43); its store is in memory. Suggestion: keep
+    every `upcast from n` and generate the chain (v1 → v2 → v3), and let the lock refuse dropping one.

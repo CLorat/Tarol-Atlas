@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A regime with the systems under it.</summary>
 [Endpoint("GET /api/compliance-regimes/{complianceRegime}")]
-public sealed record RegimeDetails(Guid Id, RegimeName Name, Option<Description> Description, Option<Owner> Owner, ComplianceRegimeState State) : IView<ComplianceRegime, RegimeDetails>
+public sealed record RegimeDetails(Guid Id, RegimeName Name, Option<Description> Description, Option<Id<Team>> Team, ComplianceRegimeState State) : IView<ComplianceRegime, RegimeDetails>
 {
-    public static RegimeDetails From(ComplianceRegime complianceRegime) => new(complianceRegime.Id.Value, complianceRegime.Name, complianceRegime.Description, complianceRegime.Owner, complianceRegime.State);
+    public static RegimeDetails From(ComplianceRegime complianceRegime) => new(complianceRegime.Id.Value, complianceRegime.Name, complianceRegime.Description, complianceRegime.Team, complianceRegime.State);
 }

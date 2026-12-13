@@ -1,6 +1,7 @@
 // Builders for the unit tests' snapshots (test-only; nothing in the app imports it).
 import type { Snapshot } from './landscape';
 import type {
+    TeamsRow,
     AccountsRow,
     CertificatesRow,
     ClientNetworksRow,
@@ -104,7 +105,7 @@ export const system = (
 ): SystemsRow => ({
     id,
     name,
-    owner: null,
+    team: null,
     goLiveOn: null,
     sunsetOn: null,
     retireOn: null,
@@ -123,6 +124,8 @@ export const system = (
     supportBy: [],
     state,
     regimesSystemsWhere: state !== 'Retired',
+    teamsSystemsWhere: state !== 'Retired',
+    disbandTeamOwnsNoSystemsWhere: state !== 'Retired',
     vendorsMakesSystemsWhere: state !== 'Retired',
     vendorsSupportsWhere: state !== 'Retired',
     ...more,
@@ -138,7 +141,7 @@ export const account = (
     kind,
     system,
     identityProvider: null,
-    owner: null,
+    team: null,
     credential: 'Password',
     certificate: null,
     rotationDays: null,
@@ -159,7 +162,7 @@ export const certificate = (
     issuer: null,
     expires,
     renewal: 'Manual',
-    owner: null,
+    team: null,
     installedOn,
     state: 'Active',
     ...more,
@@ -168,7 +171,7 @@ export const vendor = (id: string, roles: VendorsRow['roles'], more: Partial<Ven
     id,
     name: id,
     roles,
-    owner: null,
+    team: null,
     contractEnds: null,
     notice: null,
     dpa: false,
@@ -189,7 +192,7 @@ export const host = (
     kind: 'Virtual',
     operatingSystem: os ? os[0] : null,
     osVersion: os ? os[1] : null,
-    owner: null,
+    team: null,
     site: null,
     segment: null,
     patchWindow: null,
@@ -213,7 +216,7 @@ export const site = (id: string, kind: SitesRow['kind'] = 'DataCentre', more: Pa
     kind,
     location: null,
     provider: null,
-    owner: null,
+    team: null,
     state: 'Active',
     ...more,
 });
@@ -247,7 +250,7 @@ export const segment = (id: string, trust: SegmentsRow['trust'], more: Partial<S
     vlan: null,
     cidrs: [],
     site: null,
-    owner: null,
+    team: null,
     state: 'Active',
     ...more,
 });
@@ -271,7 +274,7 @@ export const clientNetwork = (
     reachesSystems: reaches.systems ?? [],
     provider: null,
     clients: null,
-    owner: null,
+    team: null,
     gatewayDevice: null,
     state: 'Active',
     ...more,
@@ -292,7 +295,7 @@ export const identityProvider = (
     mfa: false,
     syncedFrom: [],
     trusts: [],
-    owner: null,
+    team: null,
     state: 'Active',
     ...more,
 });
@@ -322,9 +325,21 @@ export const maintenanceWindow = (id: string, more: Partial<MaintenanceWindowsRo
     start: '22:00',
     hours: 4,
     timeZone: 'Europe/Berlin',
-    owner: null,
+    team: null,
     state: 'Active',
     ...more,
+});
+/** A team (D-42) named by its id. */
+export const team = (id: string): TeamsRow => ({
+    id,
+    name: id,
+    mail: null,
+    chat: null,
+    phone: null,
+    onCall: null,
+    onCallSchedule: null,
+    members: [],
+    state: 'Active',
 });
 /** A snapshot with no rows; a test spreads it and sets the lists it needs. */
 export const emptySnapshot: Snapshot = {
@@ -348,6 +363,8 @@ export const emptySnapshot: Snapshot = {
     retentions: [],
     networkDevices: [],
     haGroups: [],
+    teams: [],
+    people: [],
 };
 
 /** A network device (D-38) of a kind. */
@@ -363,7 +380,7 @@ export const device = (
     product: null,
     operatingSystem: null,
     osVersion: null,
-    owner: null,
+    team: null,
     site: null,
     managementSegment: null,
     patchWindow: null,
@@ -386,7 +403,7 @@ export const haGroup = (
     id,
     name: id,
     mode,
-    owner: null,
+    team: null,
     state: 'Active',
     ...more,
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { component, emptySnapshot, framework, host, hostId, link, system, vendor } from './fixture';
+import { component, emptySnapshot, framework, host, hostId, link, system, team, vendor } from './fixture';
 import { lifecycle } from './lifecycle';
 import type { Snapshot } from './landscape';
 import { quarterOf, quartersBetween, roadmapRows } from './roadmap';
@@ -7,21 +7,26 @@ import { quarterOf, quartersBetween, roadmapRows } from './roadmap';
 const today = '2026-12-13';
 const snapshot: Snapshot = {
     ...emptySnapshot,
+    teams: [
+        { ...team('sales'), name: 'Sales IT' },
+        { ...team('finance'), name: 'Finance IT' },
+        { ...team('shop'), name: 'E-Commerce' },
+    ],
     systems: [
         system('crm', 'CRM', 'Live', {
-            owner: 'Sales IT',
+            team: 'sales',
             sunsetOn: '2027-09-01',
             retireOn: '2028-03-31',
             availability: 'High',
         }),
-        system('new', 'New CRM', 'Planned', { owner: 'Sales IT', goLiveOn: '2026-11-02' }),
+        system('new', 'New CRM', 'Planned', { team: 'sales', goLiveOn: '2026-11-02' }),
         system('arch', 'Archive', 'Retiring', {
-            owner: 'Finance IT',
+            team: 'finance',
             retireOn: '2026-11-30',
             environment: 'Production',
         }),
         system('old', 'Intranet', 'Retired', { retireOn: '2025-06-30' }),
-        system('shop', 'Webshop', 'Live', { owner: 'E-Commerce', confidentiality: 'VeryHigh' }),
+        system('shop', 'Webshop', 'Live', { team: 'shop', confidentiality: 'VeryHigh' }),
         system('dev', 'Reporting Dev', 'Live', { environment: 'Development', retireOn: '2027-02-26' }),
     ],
     components: [
@@ -61,7 +66,7 @@ describe('roadmap', () => {
             kind: 'sunset',
             status: 'planned',
             quarter: '2027 Q3',
-            owners: ['Sales IT'],
+            teams: ['Sales IT'],
         });
         expect(byId.get('new/goLive')).toMatchObject({ status: 'overdue' });
         expect(byId.get('arch/retire')).toMatchObject({ status: 'overdue', quarter: '2026 Q4' });

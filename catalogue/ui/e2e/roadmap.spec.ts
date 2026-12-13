@@ -8,7 +8,7 @@ const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-h
 const row = (page: Page, change: string, subject: string) =>
     rows(page)
         .filter({ has: page.getByRole('gridcell', { name: change, exact: true }) })
-        .filter({ has: page.getByRole('gridcell', { name: subject, exact: true }) });
+        .filter({ has: page.getByRole('link', { name: subject, exact: true }) });
 const timeline = (page: Page) => page.getByRole('region', { name: 'The roadmap by quarter' });
 
 test('roadmap: dated changes by quarter, overdue ones marked, filters in step with the timeline, CSV', async ({
@@ -36,10 +36,10 @@ test('roadmap: dated changes by quarter, overdue ones marked, filters in step wi
     await expect(timeline(page)).not.toContainText('Document Archive');
     await expect(queryBar(page)).toHaveValue('environment:development');
 
-    // the query bar sets the chips in one step: the overdue changes of Sales IT
-    await queryBar(page).fill('status:overdue owner:sales-it');
+    // the query bar sets the chips in one step: the overdue changes of the CRM team
+    await queryBar(page).fill('status:overdue team:crm');
     await expect(chip(page, 'Status')).toHaveAccessibleName('Status: Overdue');
-    await expect(chip(page, 'Owner')).toHaveAccessibleName('Owner: Sales IT');
+    await expect(chip(page, 'Owner team')).toHaveAccessibleName('Owner team: CRM');
     await expect(chip(page, 'Environment')).toHaveAccessibleName('Environment');
     await expect(row(page, 'End of support', '.NET 6')).toBeVisible();
     for (const status of await rows(page).locator('td:nth-child(5)').allTextContents())
@@ -53,7 +53,7 @@ test('roadmap: dated changes by quarter, overdue ones marked, filters in step wi
         .replace(/^\uFEFF/, '')
         .trimEnd()
         .split('\r\n');
-    expect(lines[0]).toBe('Date,Quarter,Change,What,Status,Systems,Owner,Environment,Highest protection need');
+    expect(lines[0]).toBe('Date,Quarter,Change,What,Status,Systems,Owner team,Environment,Highest protection need');
     expect(lines).toHaveLength(shown + 1);
 });
 

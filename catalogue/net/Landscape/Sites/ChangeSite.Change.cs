@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>Its kind, location, provider, owner and description.</summary>
 [Endpoint("POST /api/sites/{site}/change-site")]
-public sealed partial record ChangeSite(Id<Site> Site, [Read] Option<Id<Vendor>> Provider, SiteKind Kind, Option<SiteLocation> Location, Option<Owner> Owner, Option<Description> Description) : IChange<Site>, IValidatable
+public sealed partial record ChangeSite(Id<Site> Site, [Read] Option<Id<Team>> Team, [Read] Option<Id<Vendor>> Provider, SiteKind Kind, Option<SiteLocation> Location, Option<Description> Description) : IChange<Site>, IValidatable
 {
-    public Result Execute(Site site, ChangeContext context) => site.ChangeSite(Kind, Location, Provider, Owner, Description);
+    public Result Execute(Site site, ChangeContext context) => site.ChangeSite(Kind, Location, Provider, Team, Description);
 }

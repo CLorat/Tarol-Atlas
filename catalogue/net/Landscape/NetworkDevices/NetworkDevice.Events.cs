@@ -3,7 +3,8 @@ namespace Landscape;
 
 public partial class NetworkDevice
 {
-    public sealed record Registered(DeviceName Name, DeviceKind Kind, Option<Id<Vendor>> Vendor, Option<ProductName> Product, Option<Id<Framework>> OperatingSystem, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("network_device.registered", 2)]
+    public sealed record Registered(DeviceName Name, DeviceKind Kind, Option<Id<Vendor>> Vendor, Option<ProductName> Product, Option<Id<Framework>> OperatingSystem, Option<MajorVersion> OsVersion, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Registered e)
     {
         Name = e.Name;
@@ -12,7 +13,7 @@ public partial class NetworkDevice
         Product = e.Product;
         OperatingSystem = e.OperatingSystem;
         OsVersion = e.OsVersion;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         State = NetworkDeviceState.Active;
     }
@@ -20,14 +21,15 @@ public partial class NetworkDevice
     public sealed record Renamed(DeviceName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(Option<Id<Vendor>> Vendor, Option<ProductName> Product, Option<Id<Framework>> OperatingSystem, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("network_device.changed", 2)]
+    public sealed record Changed(Option<Id<Vendor>> Vendor, Option<ProductName> Product, Option<Id<Framework>> OperatingSystem, Option<MajorVersion> OsVersion, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Vendor = e.Vendor;
         Product = e.Product;
         OperatingSystem = e.OperatingSystem;
         OsVersion = e.OsVersion;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
     }
 

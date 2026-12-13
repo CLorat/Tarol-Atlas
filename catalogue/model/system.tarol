@@ -9,7 +9,8 @@ record DocLink {
 /// What the business talks about. It owns its components; their state lives in their own streams.
 aggregate SoftwareSystem {
   name: SystemName
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
   /// Protection needs: what a breach of confidentiality, integrity or availability of the system's data and service costs.
   confidentiality: ProtectionNeed
@@ -56,19 +57,19 @@ aggregate SoftwareSystem {
   /// A name names one system, whatever its case, and stays taken when the system is retired: its history still uses it (D-13).
   unique name ignoring case raises NameTaken
 
-  event Planned version 2 {
+  event Planned version 3 {
     name: SystemName
-    owner: Owner?
+    team: Team?
     description: Description?
     confidentiality: ProtectionNeed
     integrity: ProtectionNeed
     availability: ProtectionNeed
     environment: EnvironmentKind
-    upcast from 1 { environment <- "Production" }
+    upcast from 2 { team <- null }
     -> Planned
   }
   event Renamed { name: SystemName }
-  event OwnerChanged { owner: Owner? }
+  event OwnerChanged version 2 { team: Team?  upcast from 1 { team <- null } }
   event Described { description: Description? }
   event Classified { confidentiality: ProtectionNeed  integrity: ProtectionNeed  availability: ProtectionNeed }
   event WentLive version 2 { liveSince: Date?  upcast from 1 { }  -> Live }
@@ -109,7 +110,8 @@ aggregate SoftwareSystem {
 /// A new system starts as planned; an existing one is put live right after.
 command PlanSystem creates SoftwareSystem {
   name: SystemName
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   confidentiality: ProtectionNeed
   integrity: ProtectionNeed
@@ -125,7 +127,8 @@ command RenameSystem on SoftwareSystem {
 }
 
 command ChangeSystemOwner on SoftwareSystem {
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   emits OwnerChanged from input
 }
 
@@ -244,9 +247,9 @@ view SystemDetails of SoftwareSystem {
 
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
-/// Version 7: its planned and actual dates (D-54, D-55).
-list Systems of SoftwareSystem version 7 {
-  columns name sort default, owner, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
+/// Version 7: its team (D-43). Version 8: its planned and actual dates (D-54, D-55).
+list Systems of SoftwareSystem version 8 {
+  columns name sort default, team, team.name, goLiveOn, sunsetOn, retireOn, liveSince, sunsetSince, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, vendor.name, supportBy, state,
     count Components by system where state == Active as components en "Components" de "Komponenten"
-  filter environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
+  filter team, environment, dataClassification, dataCategories, regimes, confidentiality, integrity, availability, recoveryTime, recoveryPoint, vendor, supportBy, state
 }

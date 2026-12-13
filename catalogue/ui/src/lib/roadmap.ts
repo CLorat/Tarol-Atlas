@@ -28,7 +28,8 @@ export interface RoadmapRow {
     /** The systems it concerns, by name and id; their owners, environments and highest protection need. */
     readonly systems: readonly string[];
     readonly systemIds: readonly string[];
-    readonly owners: readonly string[];
+    /** The owner teams (D-43) of the systems it concerns and, for a host or a vendor, its own. */
+    readonly teams: readonly string[];
     readonly environments: readonly EnvironmentKind[];
     readonly need: ProtectionNeed | null;
 }
@@ -55,6 +56,9 @@ export function quartersBetween(first: string, last: string): string[] {
 export function roadmapRows(s: Snapshot, today: string): RoadmapRow[] {
     const systems = new Map(s.systems.map((x) => [x.id, x]));
     const byName = new Map(s.systems.map((x) => [x.name, x]));
+    const teamNames = new Map(s.teams.map((t) => [t.id, t.name]));
+    const teamOf = (team: string | null): string => (team ? (teamNames.get(team) ?? '') : '');
+    const vendorTeams = new Map(s.vendors.map((v) => [v.id, v.team]));
     const rows: RoadmapRow[] = [];
     const add = (
         id: string,
@@ -64,7 +68,7 @@ export function roadmapRows(s: Snapshot, today: string): RoadmapRow[] {
         href: string,
         status: RoadmapStatus,
         about: readonly SystemsRow[],
-        owner?: string | null,
+        team?: string | null,
     ): void => {
         const highest = about
             .flatMap((x) => [x.confidentiality, x.integrity, x.availability])
@@ -79,7 +83,7 @@ export function roadmapRows(s: Snapshot, today: string): RoadmapRow[] {
             status,
             systems: sorted(about.map((x) => x.name)),
             systemIds: sorted(about.map((x) => x.id)),
-            owners: sorted([...about.map((x) => x.owner ?? ''), owner ?? ''].filter((o) => o !== '')),
+            teams: sorted([...about.map((x) => teamOf(x.team)), teamOf(team ?? null)].filter((o) => o !== '')),
             environments: sorted(about.map((x) => x.environment)),
             need: highest,
         });
@@ -130,7 +134,7 @@ export function roadmapRows(s: Snapshot, today: string): RoadmapRow[] {
             `#/hosts/${h.id}`,
             step(h.state === 'Decommissioned', h.decommissionOn),
             about,
-            h.owner,
+            h.team,
         );
     }
     // a major's end of support matters while something active uses it (a component, or a host running the operating system)
@@ -158,7 +162,7 @@ export function roadmapRows(s: Snapshot, today: string): RoadmapRow[] {
             `#/vendors/${v.id}`,
             v.contractEnds < today ? 'overdue' : 'planned',
             sorted(names).flatMap((n) => byName.get(n) ?? []),
-            v.owner,
+            vendorTeams.get(v.id) ?? null,
         );
     }
     return rows.sort((a, b) => byText(a.date, b.date) || byText(a.subject, b.subject));
@@ -191,7 +195,7 @@ export function roadmapList(t: Translate, today: string): ListDefinition<Roadmap
             tone: (r) => statusTone[r.status],
         },
         { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
-        { key: 'owners', header: t('col.owner'), text: (r) => list(r.owners), wrap: true },
+        { key: 'teams', header: t('col.team'), text: (r) => list(r.teams), wrap: true },
         { key: 'environments', header: t('col.environment'), text: (r) => list(r.environments.map(env)) },
         {
             key: 'need',
@@ -217,7 +221,7 @@ export function roadmapList(t: Translate, today: string): ListDefinition<Roadmap
                 values: (r) => [r.status],
                 textOf: (v) => t(`roadmap.status.${v}`),
             },
-            { key: 'owner', label: t('col.owner'), values: (r) => r.owners },
+            { key: 'team', label: t('col.team'), values: (r) => r.teams },
             { key: 'environment', label: t('col.environment'), values: (r) => r.environments, textOf: env },
             { key: 'need', label: t('col.roadmapNeed'), values: (r) => (r.need ? [r.need] : []), textOf: need },
             { key: 'system', label: t('col.systems'), values: (r) => r.systems },

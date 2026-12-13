@@ -154,6 +154,15 @@ test('the roadmap with its timeline', async ({ page }) => {
     await audit(page, 'roadmap');
 });
 
+test("the teams list and a team's page", async ({ page }) => {
+    await page.goto('/#/teams');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'teams');
+    await page.getByRole('link', { name: 'Payments', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Payments', level: 1 })).toBeVisible();
+    await audit(page, 'team');
+});
+
 test('the network devices and HA groups', async ({ page }) => {
     await page.goto('/#/network-devices');
     await expect(page.locator('tbody tr').first()).toBeVisible();

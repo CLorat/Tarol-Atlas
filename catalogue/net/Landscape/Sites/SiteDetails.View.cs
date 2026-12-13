@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A site with its hosts and its connections to other sites.</summary>
 [Endpoint("GET /api/sites/{site}")]
-public sealed record SiteDetails(Guid Id, SiteName Name, SiteKind Kind, Option<SiteLocation> Location, Option<Id<Vendor>> Provider, Option<Owner> Owner, Option<Description> Description, SiteState State) : IView<Site, SiteDetails>
+public sealed record SiteDetails(Guid Id, SiteName Name, SiteKind Kind, Option<SiteLocation> Location, Option<Id<Vendor>> Provider, Option<Id<Team>> Team, Option<Description> Description, SiteState State) : IView<Site, SiteDetails>
 {
-    public static SiteDetails From(Site site) => new(site.Id.Value, site.Name, site.Kind, site.Location, site.Provider, site.Owner, site.Description, site.State);
+    public static SiteDetails From(Site site) => new(site.Id.Value, site.Name, site.Kind, site.Location, site.Provider, site.Team, site.Description, site.State);
 }

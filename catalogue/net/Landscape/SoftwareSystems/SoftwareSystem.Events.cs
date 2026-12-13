@@ -3,12 +3,12 @@ namespace Landscape;
 
 public partial class SoftwareSystem
 {
-    [EventType("software_system.planned", 2)]
-    public sealed record Planned(SystemName Name, Option<Owner> Owner, Option<Description> Description, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, EnvironmentKind Environment) : Event;
+    [EventType("software_system.planned", 3)]
+    public sealed record Planned(SystemName Name, Option<Id<Team>> Team, Option<Description> Description, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, EnvironmentKind Environment) : Event;
     private void On(Planned e)
     {
         Name = e.Name;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         Confidentiality = e.Confidentiality;
         Integrity = e.Integrity;
@@ -20,8 +20,9 @@ public partial class SoftwareSystem
     public sealed record Renamed(SystemName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record OwnerChanged(Option<Owner> Owner) : Event;
-    private void On(OwnerChanged e) => Owner = e.Owner;
+    [EventType("software_system.owner_changed", 2)]
+    public sealed record OwnerChanged(Option<Id<Team>> Team) : Event;
+    private void On(OwnerChanged e) => Team = e.Team;
 
     public sealed record Described(Option<Description> Description) : Event;
     private void On(Described e) => Description = e.Description;

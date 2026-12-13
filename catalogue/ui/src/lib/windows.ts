@@ -167,6 +167,9 @@ export function windowImpacts(s: Snapshot): Map<string, WindowImpact> {
 }
 
 export interface WindowRow extends MaintenanceWindowsRow {
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
+    readonly owner: string;
+    readonly ownerId: string | null;
     /** The next coming (or the one running); null for an unknown time zone or a retired window. */
     readonly next: Occurrence | null;
     readonly impact: WindowImpact;
@@ -188,6 +191,8 @@ export function windowRows(s: Snapshot, now: Date): WindowRow[] {
     return s.maintenanceWindows.map((w) => {
         const impact = impacts.get(w.id) ?? { hosts: [], components: [], down: new Set(), needing: new Map() };
         return {
+            owner: w.teamName ?? '',
+            ownerId: w.team,
             ...w,
             next: w.state === 'Active' ? nextOccurrence(w, now) : null,
             impact,

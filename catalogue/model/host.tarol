@@ -19,7 +19,8 @@ aggregate Host {
   /// The operating system: a framework (D-4), with the major it runs.
   operatingSystem: Framework?
   osVersion: MajorVersion?
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
   /// The site it is at (D-24): at most one; none where it isn't known.
   site: Site?
@@ -40,22 +41,24 @@ aggregate Host {
   /// A name names one host, whatever its case; a decommissioned host gives its name up, so a rebuilt one can take it (D-13).
   unique name ignoring case raises NameTaken released in Decommissioned
 
-  event Registered {
+  event Registered version 2 {
     name: HostName
     kind: HostKind
     operatingSystem: Framework?
     osVersion: MajorVersion?
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
     -> Active
   }
   event Renamed { name: HostName }
-  event Changed {
+  event Changed version 2 {
     kind: HostKind
     operatingSystem: Framework?
     osVersion: MajorVersion?
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
   }
   event Decommissioned { -> Decommissioned }
   event DecommissionPlanned en "Decommission planned" de "Stilllegung geplant" { decommissionOn: Date? }
@@ -80,7 +83,8 @@ command RegisterHost creates Host {
   kind: HostKind
   operatingSystem: Framework?
   osVersion: MajorVersion?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Framework at input.operatingSystem
   guard osNamed: input.osVersion == null or input.operatingSystem != null raises OsVersionWithoutOs at osVersion
@@ -98,7 +102,8 @@ command ChangeHost on Host {
   kind: HostKind
   operatingSystem: Framework?
   osVersion: MajorVersion?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Framework at input.operatingSystem
   guard osNamed: input.osVersion == null or input.operatingSystem != null raises OsVersionWithoutOs at osVersion
@@ -175,10 +180,10 @@ view HostDetails of Host {
 /// Version 2: its site and the site's name (D-24); CloseSite counts a site's active hosts here.
 /// Version 3: its segment and the segment's name (D-25); RetireSegment counts a segment's active hosts here.
 /// Version 4: its patch window and the window's name (D-32); RetireMaintenanceWindow counts a window's active hosts here.
-/// Version 5: the planned decommission date (D-54).
-list Hosts of Host version 5 {
-  columns name sort default, kind, operatingSystem, operatingSystem.name, osVersion, owner, site, site.name, segment,
+/// Version 5: its team (D-43). Version 6: the planned decommission date (D-54).
+list Hosts of Host version 6 {
+  columns name sort default, kind, operatingSystem, operatingSystem.name, osVersion, team, team.name, site, site.name, segment,
     segment.name, patchWindow, patchWindow.name, decommissionOn, state,
     count Components by host where state == Active as components en "Components" de "Komponenten"
-  filter kind, operatingSystem, site, segment, patchWindow, state
+  filter team, kind, operatingSystem, site, segment, patchWindow, state
 }
