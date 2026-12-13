@@ -33,6 +33,8 @@ import type {
     SitesRow,
     SoftwareSystemState,
     SystemsRow,
+    TeamsRow,
+    PeopleRow,
     VendorsRow,
 } from './api';
 
@@ -71,6 +73,9 @@ export interface Snapshot {
     /** The cables between them: uplinks, port channels, stack and HA links (D-40). */
     readonly deviceConnections: readonly DeviceConnectionsRow[];
     readonly retentions: readonly RetentionsRow[];
+    /** Who owns what (D-42, D-43): the teams and their people. */
+    readonly teams: readonly TeamsRow[];
+    readonly people: readonly PeopleRow[];
 }
 
 /** One end of a link, as a list shows it. */
@@ -84,7 +89,9 @@ export interface Neighbour {
 export interface SystemRow {
     readonly id: string;
     readonly name: string;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly confidentiality: ProtectionNeed;
     readonly integrity: ProtectionNeed;
     readonly availability: ProtectionNeed;
@@ -320,7 +327,8 @@ export function systemRows(s: Snapshot): SystemRow[] {
         return {
             id: x.id,
             name: x.name,
-            owner: x.owner ?? '',
+            owner: x.teamName ?? '',
+            ownerId: x.team,
             confidentiality: x.confidentiality,
             integrity: x.integrity,
             availability: x.availability,

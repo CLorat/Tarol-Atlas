@@ -3,12 +3,13 @@ namespace Landscape;
 
 public partial class HaGroup
 {
-    public sealed record Formed(HaGroupName Name, HaMode Mode, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("ha_group.formed", 2)]
+    public sealed record Formed(HaGroupName Name, HaMode Mode, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Formed e)
     {
         Name = e.Name;
         Mode = e.Mode;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
         State = HaGroupState.Active;
     }
@@ -16,11 +17,12 @@ public partial class HaGroup
     public sealed record Renamed(HaGroupName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(HaMode Mode, Option<Owner> Owner, Option<Description> Description) : Event;
+    [EventType("ha_group.changed", 2)]
+    public sealed record Changed(HaMode Mode, Option<Id<Team>> Team, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Mode = e.Mode;
-        Owner = e.Owner;
+        Team = e.Team;
         Description = e.Description;
     }
 

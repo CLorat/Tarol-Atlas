@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A segment with its hosts.</summary>
 [Endpoint("GET /api/segments/{segment}")]
-public sealed record SegmentDetails(Guid Id, SegmentName Name, TrustLevel Trust, Option<VlanId> Vlan, IReadOnlyList<Cidr> Cidrs, Option<Id<Site>> Site, Option<Owner> Owner, Option<Description> Description, SegmentState State) : IView<Segment, SegmentDetails>
+public sealed record SegmentDetails(Guid Id, SegmentName Name, TrustLevel Trust, Option<VlanId> Vlan, IReadOnlyList<Cidr> Cidrs, Option<Id<Site>> Site, Option<Id<Team>> Team, Option<Description> Description, SegmentState State) : IView<Segment, SegmentDetails>
 {
-    public static SegmentDetails From(Segment segment) => new(segment.Id.Value, segment.Name, segment.Trust, segment.Vlan, segment.Cidrs, segment.Site, segment.Owner, segment.Description, segment.State);
+    public static SegmentDetails From(Segment segment) => new(segment.Id.Value, segment.Name, segment.Trust, segment.Vlan, segment.Cidrs, segment.Site, segment.Team, segment.Description, segment.State);
 }

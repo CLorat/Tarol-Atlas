@@ -49,7 +49,8 @@ aggregate MaintenanceWindow {
   start: ClockTime
   hours: WindowHours
   timeZone: TimeZoneName
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
 
   /// Global search (D-54): its name finds it.
@@ -62,7 +63,7 @@ aggregate MaintenanceWindow {
   /// A name names one window, whatever its case; a retired window gives its name up (D-13).
   unique name ignoring case raises NameTaken released in Retired
 
-  event Added {
+  event Added version 2 {
     name: WindowName
     frequency: WindowFrequency
     weekday: Weekday
@@ -71,12 +72,13 @@ aggregate MaintenanceWindow {
     start: ClockTime
     hours: WindowHours
     timeZone: TimeZoneName
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
     -> Active
   }
   event Renamed { name: WindowName }
-  event Changed {
+  event Changed version 2 {
     frequency: WindowFrequency
     weekday: Weekday
     week: MonthWeek?
@@ -84,8 +86,9 @@ aggregate MaintenanceWindow {
     start: ClockTime
     hours: WindowHours
     timeZone: TimeZoneName
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
   }
   event Retired { -> Retired }
 
@@ -108,7 +111,8 @@ command AddMaintenanceWindow creates MaintenanceWindow {
   start: ClockTime
   hours: WindowHours
   timeZone: TimeZoneName
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   guard weekNamed: input.frequency == Weekly or input.week != null raises WeekNeeded at week
   guard weeklyPlain: input.frequency != Weekly or (input.week == null and input.offsetDays == null) raises WeeklyHasNoWeek at week
@@ -132,7 +136,8 @@ command ChangeMaintenanceWindow on MaintenanceWindow {
   start: ClockTime
   hours: WindowHours
   timeZone: TimeZoneName
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   guard weekNamed: input.frequency == Weekly or input.week != null raises WeekNeeded at week
   guard weeklyPlain: input.frequency != Weekly or (input.week == null and input.offsetDays == null) raises WeeklyHasNoWeek at week
@@ -155,8 +160,8 @@ view MaintenanceWindowDetails of MaintenanceWindow {
 }
 
 /// Every patch window, with the number of active hosts in it (a rollup of the Hosts list).
-list MaintenanceWindows of MaintenanceWindow version 1 {
-  columns name sort default, frequency, weekday, week, offsetDays, start, hours, timeZone, owner, state,
+list MaintenanceWindows of MaintenanceWindow version 2 {
+  columns name sort default, frequency, weekday, week, offsetDays, start, hours, timeZone, team, team.name, state,
     count Hosts by patchWindow where state == Active as hosts en "Hosts" de "Hosts"
-  filter frequency, weekday, state
+  filter team, frequency, weekday, state
 }

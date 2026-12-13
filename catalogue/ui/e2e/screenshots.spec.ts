@@ -29,6 +29,8 @@ for (const [path, name] of [
     ['#/segments', 'segments'],
     ['#/client-networks', 'remote-access'],
     ['#/identity-providers', 'identity-providers'],
+    ['#/teams', 'teams'],
+    ['#/people', 'people'],
     ['#/sign-ins', 'sign-ins'],
     ['#/exposed', 'exposed'],
     ['#/network-devices', 'network-devices'],

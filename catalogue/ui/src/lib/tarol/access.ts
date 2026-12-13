@@ -27,6 +27,9 @@ export const access = {
   addMajor: {
     editor: "always"
   },
+  addPerson: {
+    editor: "always"
+  },
   addSegment: {
     editor: "always"
   },
@@ -107,6 +110,9 @@ export const access = {
   changeNetworkDevice: {
     editor: "always"
   },
+  changePerson: {
+    editor: "always"
+  },
   changeRegime: {
     editor: "always"
   },
@@ -126,6 +132,9 @@ export const access = {
     editor: "always"
   },
   changeSystemOwner: {
+    editor: "always"
+  },
+  changeTeam: {
     editor: "always"
   },
   changeVendor: {
@@ -210,6 +219,9 @@ export const access = {
   disableAccount: {
     editor: "always"
   },
+  disbandTeam: {
+    editor: "always"
+  },
   disconnectHostFromSwitch: {
     editor: "always"
   },
@@ -229,6 +241,9 @@ export const access = {
     editor: "always"
   },
   formHaGroup: {
+    editor: "always"
+  },
+  formTeam: {
     editor: "always"
   },
   frameworkDetails: {
@@ -311,6 +326,17 @@ export const access = {
     editor: "always"
   },
   openSite: {
+    editor: "always"
+  },
+  people: {
+    viewer: "always",
+    editor: "always"
+  },
+  personDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  personLeaves: {
     editor: "always"
   },
   planSystem: {
@@ -405,6 +431,9 @@ export const access = {
   renameSystem: {
     editor: "always"
   },
+  renameTeam: {
+    editor: "always"
+  },
   renameVendor: {
     editor: "always"
   },
@@ -492,6 +521,9 @@ export const access = {
   setSystemVendors: {
     editor: "always"
   },
+  setTeamMembers: {
+    editor: "always"
+  },
   setVendorCertifications: {
     editor: "always"
   },
@@ -530,6 +562,14 @@ export const access = {
     editor: "always"
   },
   systems: {
+    viewer: "always",
+    editor: "always"
+  },
+  teamDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  teams: {
     viewer: "always",
     editor: "always"
   },

@@ -45,7 +45,9 @@ export interface DeviceRow {
     readonly singleUplink: boolean;
     /** What loses connectivity if it fails (D-40). */
     readonly outage: Outage;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: NetworkDeviceState;
 }
 
@@ -73,7 +75,9 @@ export interface HaGroupRow {
     readonly sharesWindow: boolean;
     /** Two or more active members, all at one site. */
     readonly sharesSite: boolean;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: HaGroupState;
 }
 
@@ -179,7 +183,8 @@ export function deviceRows(s: Snapshot, today: string): DeviceRow[] {
                 d.state === 'Active'
                     ? whenDown(s, d.id)
                     : { devices: [], hosts: [], components: [], systems: [], systemIds: [] },
-            owner: d.owner ?? '',
+            owner: d.teamName ?? '',
+            ownerId: d.team,
             state: d.state,
         };
     });
@@ -202,7 +207,8 @@ export function haGroupRows(s: Snapshot): HaGroupRow[] {
             patchWindows: sorted(windows.filter((x) => x !== '')),
             sharesWindow: all(windows),
             sharesSite: all(sites),
-            owner: g.owner ?? '',
+            owner: g.teamName ?? '',
+            ownerId: g.team,
             state: g.state,
         };
     });

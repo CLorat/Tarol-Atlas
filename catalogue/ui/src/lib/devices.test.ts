@@ -18,6 +18,8 @@ import type { Snapshot } from './landscape';
 
 const today = '2026-12-13';
 const empty: Snapshot = {
+    teams: [],
+    people: [],
     systems: [],
     components: [],
     frameworks: [

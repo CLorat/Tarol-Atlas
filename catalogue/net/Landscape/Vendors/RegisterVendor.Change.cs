@@ -2,7 +2,7 @@
 namespace Landscape;
 
 [Endpoint("POST /api/vendors")]
-public sealed partial record RegisterVendor(VendorName Name, IReadOnlyList<VendorRole> Roles, Option<Owner> Owner, Option<Contact> Contact, Option<SupportTerms> Support, Option<Url> Website) : ICreation<Vendor>, IValidatable
+public sealed partial record RegisterVendor([Read] Option<Id<Team>> Team, VendorName Name, IReadOnlyList<VendorRole> Roles, Option<Contact> Contact, Option<SupportTerms> Support, Option<Url> Website) : ICreation<Vendor>, IValidatable
 {
-    public Result<Vendor> Execute(ChangeContext context) => Vendor.RegisterVendor(Name, Roles, Owner, Contact, Support, Website, context.Now);
+    public Result<Vendor> Execute(ChangeContext context) => Vendor.RegisterVendor(Name, Roles, Team, Contact, Support, Website, context.Now);
 }

@@ -9,7 +9,8 @@ aggregate Certificate {
   serial: SerialNumber?
   expires: Date
   renewal: Renewal
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   /// The components that present it (a server certificate) or hold it (a client certificate).
   installedOn: List<Component>
 
@@ -20,22 +21,24 @@ aggregate Certificate {
     Active initial en "Active" de "Aktiv",
     Withdrawn en "Withdrawn" de "Zurückgezogen"
 
-  event Registered {
+  event Registered version 2 {
     subject: CertificateSubject
     kind: CertificateKind
     issuer: IssuerName?
     serial: SerialNumber?
     expires: Date
     renewal: Renewal
-    owner: Owner?
+    team: Team?
+    upcast from 1 { team <- null }
     -> Active
   }
-  event Changed {
+  event Changed version 2 {
     subject: CertificateSubject
     kind: CertificateKind
     issuer: IssuerName?
     renewal: Renewal
-    owner: Owner?
+    team: Team?
+    upcast from 1 { team <- null }
   }
   event Renewed { serial: SerialNumber?  expires: Date }
   event InstallationsSet { installedOn: List<Component> }
@@ -53,7 +56,8 @@ command RegisterCertificate creates Certificate {
   serial: SerialNumber?
   expires: Date
   renewal: Renewal
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   emits Registered from input
 }
 
@@ -62,7 +66,8 @@ command ChangeCertificate on Certificate {
   kind: CertificateKind
   issuer: IssuerName?
   renewal: Renewal
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   emits Changed from input
 }
 
@@ -94,8 +99,8 @@ view CertificateDetails of Certificate {
 }
 
 /// Every certificate, the next to expire first, with the active accounts that authenticate with it.
-list Certificates of Certificate version 2 {
-  columns subject sort, kind, issuer, expires sort default, renewal, owner, installedOn, state,
+list Certificates of Certificate version 3 {
+  columns subject sort, kind, issuer, expires sort default, renewal, team, team.name, installedOn, state,
     collect Accounts.name by certificate where state == Active as accounts en "Accounts" de "Konten"
-  filter kind, renewal, installedOn, state
+  filter team, kind, renewal, installedOn, state
 }

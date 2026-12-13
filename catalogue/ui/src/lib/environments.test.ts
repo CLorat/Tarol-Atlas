@@ -10,6 +10,8 @@ import { networkGraph } from './map/network-graph';
 // two ends, so "only production" works on every list.
 const on = (c: ReturnType<typeof component>, h: string): ReturnType<typeof component> => ({ ...c, host: hostId(h) });
 const snapshot: Snapshot = {
+    teams: [],
+    people: [],
     interfaces: [],
     systems: [
         system('crm', 'CRM'),

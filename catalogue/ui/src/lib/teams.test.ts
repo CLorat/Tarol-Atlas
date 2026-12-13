@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { host, system } from './fixture';
+import type { Snapshot } from './landscape';
+import { ownedByTeam, personRows, teamRows } from './teams';
+import type { PeopleRow, TeamsRow } from './api';
+
+const team = (id: string, members: string[], more: Partial<TeamsRow> = {}): TeamsRow => ({
+    id,
+    name: id,
+    mail: null,
+    chat: null,
+    phone: null,
+    onCall: null,
+    onCallSchedule: null,
+    members,
+    state: 'Active',
+    ...more,
+});
+const person = (id: string, more: Partial<PeopleRow> = {}): PeopleRow => ({
+    id,
+    name: id,
+    mail: null,
+    phone: null,
+    identityProvider: null,
+    login: null,
+    state: 'Active',
+    ...more,
+});
+
+// Payments owns the webshop (live) and an old shop (retired) and a host; Platform owns another host; Anna left.
+const snapshot: Snapshot = {
+    teams: [team('payments', ['tobias', 'anna']), team('platform', ['anna', 'jonas'], { state: 'Disbanded' })],
+    people: [
+        person('tobias', { name: 'Tobias Lang' }),
+        person('anna', { name: 'Anna Berg', state: 'Left' }),
+        person('jonas'),
+    ],
+    systems: [
+        system('shop', 'Webshop', 'Live', { team: 'payments' }),
+        system('old', 'Old shop', 'Retired', { team: 'payments' }),
+        system('none', 'Nobody'),
+    ],
+    hosts: [host('web-01', null, 'Active', { team: 'payments' }), host('db-01', null, 'Active', { team: 'platform' })],
+    components: [],
+    frameworks: [],
+    interfaces: [],
+    links: [],
+    accounts: [],
+    certificates: [],
+    vendors: [],
+    sites: [],
+    siteConnections: [],
+    segments: [],
+    clientNetworks: [],
+    identityProviders: [],
+    signIns: [],
+    maintenanceWindows: [],
+    regimes: [],
+    retentions: [],
+    networkDevices: [],
+    haGroups: [],
+    deviceConnections: [],
+};
+
+describe('teams (D-42, D-43)', () => {
+    it('collects everything a team owns, also what is no longer in use', () => {
+        expect(
+            ownedByTeam(snapshot)
+                .get('payments')
+                ?.map((i) => [i.kind, i.name, i.active]),
+        ).toEqual([
+            ['systems', 'Old shop', false],
+            ['hosts', 'web-01', true],
+            ['systems', 'Webshop', true],
+        ]);
+    });
+
+    it('counts what is in use per kind, and names the active members', () => {
+        const rows = new Map(teamRows(snapshot).map((r) => [r.id, r]));
+        expect(rows.get('payments')?.counts).toMatchObject({ systems: 1, hosts: 1, accounts: 0 });
+        expect(rows.get('payments')?.members).toEqual(['Tobias Lang']);
+        expect(rows.get('platform')?.counts.hosts).toBe(1);
+    });
+
+    it("names a person's active teams", () => {
+        const rows = new Map(personRows(snapshot).map((r) => [r.id, r]));
+        expect(rows.get('anna')?.teams).toEqual(['payments']);
+        expect(rows.get('jonas')?.teams).toEqual([]);
+    });
+});

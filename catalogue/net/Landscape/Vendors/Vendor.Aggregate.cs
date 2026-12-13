@@ -12,7 +12,8 @@ public partial class Vendor : AggregateRoot<Vendor>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public VendorName Name { get; private set; }
     public IReadOnlyList<VendorRole> Roles { get; private set; } = [];
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Contact> Contact { get; private set; }
     public Option<SupportTerms> Support { get; private set; }
     public Option<Url> Website { get; private set; }
@@ -25,10 +26,10 @@ public partial class Vendor : AggregateRoot<Vendor>
     public IReadOnlyList<Certification> Certifications { get; private set; } = [];
     public VendorState State { get; private set; }
 
-    public static Result<Vendor> RegisterVendor(VendorName name, IReadOnlyList<VendorRole> roles, Option<Owner> owner, Option<Contact> contact, Option<SupportTerms> support, Option<Url> website, DateTimeOffset now)
+    public static Result<Vendor> RegisterVendor(VendorName name, IReadOnlyList<VendorRole> roles, Option<Id<Team>> team, Option<Contact> contact, Option<SupportTerms> support, Option<Url> website, DateTimeOffset now)
     {
         var vendor = new Vendor(Id<Vendor>.New(now));
-        vendor.Raise(new Registered(name, roles, owner, contact, support, website));
+        vendor.Raise(new Registered(name, roles, team, contact, support, website));
         return vendor;
     }
 
@@ -38,10 +39,10 @@ public partial class Vendor : AggregateRoot<Vendor>
         return Raise(new Renamed(name));
     }
 
-    public Result ChangeVendor(IReadOnlyList<VendorRole> roles, Option<Owner> owner, Option<Contact> contact, Option<SupportTerms> support, Option<Url> website)
+    public Result ChangeVendor(IReadOnlyList<VendorRole> roles, Option<Id<Team>> team, Option<Contact> contact, Option<SupportTerms> support, Option<Url> website)
     {
         if (State != VendorState.Active) return Error.Conflict(VendorErrors.VendorFormer);
-        return Raise(new Changed(roles, owner, contact, support, website));
+        return Raise(new Changed(roles, team, contact, support, website));
     }
 
     /// <summary>

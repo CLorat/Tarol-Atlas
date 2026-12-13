@@ -14,22 +14,23 @@ public partial class Certificate : AggregateRoot<Certificate>
     public Option<SerialNumber> Serial { get; private set; }
     public DateOnly Expires { get; private set; }
     public Renewal Renewal { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     /// <summary>The components that present it (a server certificate) or hold it (a client certificate).</summary>
     public IReadOnlyList<Id<Component>> InstalledOn { get; private set; } = [];
     public CertificateState State { get; private set; }
 
-    public static Result<Certificate> RegisterCertificate(CertificateSubject subject, CertificateKind kind, Option<IssuerName> issuer, Option<SerialNumber> serial, DateOnly expires, Renewal renewal, Option<Owner> owner, DateTimeOffset now)
+    public static Result<Certificate> RegisterCertificate(CertificateSubject subject, CertificateKind kind, Option<IssuerName> issuer, Option<SerialNumber> serial, DateOnly expires, Renewal renewal, Option<Id<Team>> team, DateTimeOffset now)
     {
         var certificate = new Certificate(Id<Certificate>.New(now));
-        certificate.Raise(new Registered(subject, kind, issuer, serial, expires, renewal, owner));
+        certificate.Raise(new Registered(subject, kind, issuer, serial, expires, renewal, team));
         return certificate;
     }
 
-    public Result ChangeCertificate(CertificateSubject subject, CertificateKind kind, Option<IssuerName> issuer, Renewal renewal, Option<Owner> owner)
+    public Result ChangeCertificate(CertificateSubject subject, CertificateKind kind, Option<IssuerName> issuer, Renewal renewal, Option<Id<Team>> team)
     {
         if (State is CertificateState.Withdrawn) return Error.Conflict(CertificateErrors.CertificateWithdrawn);
-        return Raise(new Changed(subject, kind, issuer, renewal, owner));
+        return Raise(new Changed(subject, kind, issuer, renewal, team));
     }
 
     /// <summary>The certificate was replaced by one that expires later, on the same components.</summary>
