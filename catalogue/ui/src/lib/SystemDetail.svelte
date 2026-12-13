@@ -20,6 +20,7 @@
     import { componentRows, needRank, type HeldData, type Need, type Objective, type Snapshot } from './landscape';
     import { accountRows, certificateRows } from './parties';
     import { noSignIn, systemSignIns } from './identity';
+    import TeamCard from './TeamCard.svelte';
     import { fieldEnums } from './tarol/messages';
     import ImpactLink from './impact/ImpactLink.svelte';
     import { isolationQuery } from './url-state';
@@ -149,9 +150,9 @@
                 />{/if}
             <span class="sep owner">
                 {t('detail.owner')}:
-                {#if d.team}<a href="#/teams/{d.team}">
-                        {snapshot.teams.find((x) => x.id === d.team)?.name ?? row?.teamName ?? ''}
-                    </a>{:else}{t('team.none')}{/if}
+                {#if d.team}<TeamCard team={d.team} {snapshot} {t} fallback={row?.teamName ?? ''} />{:else}{t(
+                        'team.none',
+                    )}{/if}
             </span>
             {#if d.state !== 'Retired'}<RowFix
                     fix={{ command: 'changeSystemOwner', ids: { softwareSystem: id }, from: { team: d.team } }}

@@ -2,9 +2,13 @@
 // snapshot like the other lists (landscape.ts says why). A device shows its operating system with its major's end of
 // support (as a host's, D-23), its HA group and role, what ends on it (site connections, client networks) and how many
 // required openings pass it (D-28). An HA group shows its members and whether they share one patch window or one site: a
-// column, never a finding (D-22). Pure functions, unit-tested in devices.test.ts.
+// column, never a finding (D-22). Since D-40 a device also shows its uplinks (an access switch on a single uplink is a column)
+// and what loses connectivity if it fails: the devices it cuts off from every firewall and core switch, the hosts on those
+// (and on itself), their components and systems, walked with the map's neighbourhood. Pure functions, unit-tested in
+// devices.test.ts.
 import type { DeviceKind, HaGroupState, HaMode, HaRole, NetworkDeviceState } from './api';
 import { support, type Snapshot, type Support } from './landscape';
+import { neighbourhood } from './map/landscape-graph';
 import { openingRows, type OpeningRow } from './openings';
 
 const byText = (a: string, b: string): number => a.localeCompare(b, 'en');
@@ -35,10 +39,29 @@ export interface DeviceRow {
     readonly endsHere: readonly string[];
     /** The required openings that pass it (alone or as a member of its HA group). */
     readonly openings: number;
+    /** The devices it uplinks to (uplinks and port channels from it), by name. */
+    readonly uplinks: readonly string[];
+    /** An access switch with one uplink device: it hangs on a single path. */
+    readonly singleUplink: boolean;
+    /** What loses connectivity if it fails (D-40). */
+    readonly outage: Outage;
     /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
     readonly ownerId: string | null;
     readonly state: NetworkDeviceState;
+}
+
+/** What loses connectivity when a device fails. */
+export interface Outage {
+    /** Other devices cut off from every firewall and core switch, by name. */
+    readonly devices: readonly string[];
+    /** Active hosts connected to the failed or a cut-off device, by name. */
+    readonly hosts: readonly string[];
+    readonly hostIds: readonly string[];
+    /** Their active components, as `System/component`. */
+    readonly components: readonly string[];
+    readonly systems: readonly string[];
+    readonly systemIds: readonly string[];
 }
 
 export interface HaGroupRow {
@@ -66,12 +89,65 @@ export function openingsByDevice(rows: readonly OpeningRow[]): Map<string, numbe
     return out;
 }
 
+const uplinkKinds = new Set(['Uplink', 'PortChannel']);
+
+/**
+ * What loses connectivity if `failed` fails (D-40): the active devices that, without it, reach no active firewall or core
+ * switch over the active connections, the active hosts connected to it or to them, their active components and systems.
+ */
+export function whenDown(s: Snapshot, failed: string): Outage {
+    const active = new Map(s.networkDevices.filter((d) => d.state === 'Active').map((d) => [d.id, d]));
+    const up = [...active.values()].filter((d) => d.id !== failed);
+    const edges = s.deviceConnections.filter(
+        (c) =>
+            c.state === 'Active' &&
+            c.device !== failed &&
+            c.peer !== failed &&
+            active.has(c.device) &&
+            active.has(c.peer),
+    );
+    const nodes = up.map((d) => ({ id: d.id, system: d.id }));
+    const reached = new Set<string>();
+    for (const root of up.filter((d) => d.kind === 'Firewall' || d.kind === 'CoreSwitch'))
+        if (!reached.has(root.id))
+            for (const id of neighbourhood(
+                nodes,
+                edges.map((c) => ({ source: c.device, target: c.peer })),
+                root.id,
+                Infinity,
+            ))
+                reached.add(id);
+    const cut = up.filter((d) => !reached.has(d.id));
+    const gone = new Set([failed, ...cut.map((d) => d.id)]);
+    const hosts = s.hosts.filter((h) => h.state === 'Active' && h.connectedTo !== null && gone.has(h.connectedTo));
+    const hostIds = new Set(hosts.map((h) => h.id));
+    const systemNames = new Map(s.systems.map((x) => [x.id, x.name]));
+    const components = s.components.filter((c) => c.state === 'Active' && c.host !== null && hostIds.has(c.host));
+    const systemIds = sorted(components.map((c) => c.system));
+    return {
+        devices: sorted(cut.map((d) => d.name)),
+        hosts: sorted(hosts.map((h) => h.name)),
+        hostIds: sorted(hosts.map((h) => h.id)),
+        components: sorted(components.map((c) => `${systemNames.get(c.system) ?? c.system}/${c.name}`)),
+        systems: sorted(systemIds.map((id) => systemNames.get(id) ?? id)),
+        systemIds,
+    };
+}
+
 /** Every network device, with its operating system's support on `today`, its group and what ends on and passes it. */
 export function deviceRows(s: Snapshot, today: string): DeviceRow[] {
     const frameworks = new Map(s.frameworks.map((f) => [f.id, f]));
     const segments = new Map(s.segments.map((x) => [x.id, x.name]));
     const groups = new Map(s.haGroups.map((g) => [g.id, g]));
     const passes = openingsByDevice(openingRows(s));
+    // the devices each one uplinks to, over active uplinks and port channels to active devices
+    const names = new Map(s.networkDevices.filter((d) => d.state === 'Active').map((d) => [d.id, d.name]));
+    const ups = new Map<string, Set<string>>();
+    for (const c of s.deviceConnections) {
+        const peer = names.get(c.peer);
+        if (c.state !== 'Active' || !uplinkKinds.has(c.kind) || !peer || !names.has(c.device)) continue;
+        ups.set(c.device, new Set([...(ups.get(c.device) ?? []), peer]));
+    }
     return s.networkDevices.map((d) => {
         const os = d.operatingSystem ? frameworks.get(d.operatingSystem) : undefined;
         const major = os?.majors.find((m) => m.version === d.osVersion);
@@ -103,6 +179,12 @@ export function deviceRows(s: Snapshot, today: string): DeviceRow[] {
                 ...s.clientNetworks.filter((n) => n.state === 'Active' && n.gatewayDevice === d.id).map((n) => n.name),
             ]),
             openings: passes.get(d.id) ?? 0,
+            uplinks: sorted(ups.get(d.id) ?? []),
+            singleUplink: d.kind === 'AccessSwitch' && (ups.get(d.id)?.size ?? 0) === 1,
+            outage:
+                d.state === 'Active'
+                    ? whenDown(s, d.id)
+                    : { devices: [], hosts: [], hostIds: [], components: [], systems: [], systemIds: [] },
             owner: d.teamName ?? '',
             ownerId: d.team,
             state: d.state,

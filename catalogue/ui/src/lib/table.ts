@@ -22,6 +22,8 @@ export interface TableColumn<T> extends Column<T> {
     href?(row: T): string | undefined;
     /** The command that changes the cell's value in place (D-53): the model's form for this row; absent: read only. */
     edit?(row: T): RowFix | undefined;
+    /** The cell is an owner team (D-43): its id, shown with its contact card (D-44); absent or null: text or link. */
+    team?(row: T): string | null;
 }
 
 /** A filter over rows in memory: the values a row has (a row may have several, e.g. its frameworks). */
