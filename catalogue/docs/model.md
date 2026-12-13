@@ -7,7 +7,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 
 | Aggregate | State | Lifecycle | Commands |
 |---|---|---|---|
-| **SoftwareSystem** (shown as "System") | name (unique), owner team? (D-43), description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
+| **SoftwareSystem** (shown as "System") | name (unique), owner team? (D-43), description?, environment (production, QA/test, development; D-34), data held (classification?, categories, regimes; D-35, D-36), protection needs (confidentiality, integrity, availability), recovery objectives (RTO?, RPO?, reason?; D-30), DR site?, standby?, redundancy? (D-48), documentation links | Planned → Live → Sunset (state `Retiring`, D-19) → Retired; a plan may be dropped (Planned → Retired), a live system retires through sunset (D-20), once none of its components is active (D-21) | Plan, Rename, ChangeOwner, Describe, Classify, ChangeEnvironment, DescribeData, SetRecoveryObjectives, PutLive, StartRetiring, Retire, Link/UnlinkDocumentation |
 | **Component** | system, name (unique in the system), kind, description?, frameworks (framework + major), own protection needs? and reason | Active → Decommissioned | Add, Rename, Describe, ChangeKind, Move, Assess, Use/DropFramework, Decommission |
 | **Interface** (D-18) | component, name (unique in the component), protocol, port?, transport?, description?, exposure? (D-27) | Active → Removed | AddInterface, ChangeInterface, SetInterfaceExposure, RemoveInterface |
 | **Link** | source, target (components), interface (of the target, D-18), kind, purpose?, authentication?, account?; id derived from source + interface + kind | New → Active ⇄ Removed | AddLink (finds or starts it by its key), ChangeLink, RemoveLink |
@@ -21,6 +21,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **Segment** (D-25) | name (unique, released when retired), trust level (untrusted, DMZ, internal, restricted), VLAN?, address ranges (CIDRs), site?, owner team? (D-43), description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostSegment, ClearHostSegment |
 | **ClientNetwork** (D-26) | name (unique, released when retired), trust level, address pool (CIDRs), gateway (site and segment), MFA, identity provider? (D-33), reaches (segments, systems), provider?, clients?, owner team? (D-43), description? | Active → Retired (frozen) | Add, Rename, Change, MoveGateway, SetReach, Retire |
 | **Note** (D-47) | about (any item's id), text, author, at | Pinned → Unpinned (frozen) | Pin, Change, Unpin |
+| **Backup** (D-48) | system? or component?, what, site? or vendor?, frequency, kept days?, last restore test?, description? | Active → Retired (frozen) | Add, Change, RecordRestoreTest, Retire |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner team? (D-43), description? | Active → Retired (frozen), once no active sign-in goes through it | Register, Rename, Change, SetFederation, Retire |
 | **SignIn** (D-31) | system, identity provider, users (staff, customers, partners), protocol (OIDC, SAML, Kerberos, LDAP bind, local password), SSO, MFA, provisioning? (SCIM, AD/Entra groups, self-registration, by hand), description?, local (copied from the provider's kind); unique per system, provider and users until removed | Active → Removed (frozen) | Add, Change, Remove |
 | **IdentityProvider** (D-29) | name (unique, released when retired), kind (Active Directory, Entra ID, other IdP, an application's own user store; fixed), product?, domain/tenant/issuer?, site? or cloud, MFA, takes users from (providers), trusts (providers), owner team? (D-43), description? | Active → Retired (frozen) | Register, Rename, Change, SetFederation, Retire |
@@ -779,6 +780,32 @@ client network, a system planned with an environment); the model test failed onc
 Tests: `ComponentHasTypedLinks` (model), `NoteTests` (C#: a model test can't give a `Guid`, upstream Tarol-Language 15),
 `notes.test.ts`, `e2e/links-notes.spec.ts`; the address guard, the frozen note, the unpinned filter and the links' order
 each failed once when reversed **[verified]**. The seed has links on four systems and two components and three notes.
+
+**D-48 Backups, the DR site and redundancy, set against the recovery objectives** (owner, 2026-12-13, ADR-006 §2.6 E-26,
+"the rest of continuity"; P-11).
+* **A backup** (`Backup`) backs up a system or one of its components, exactly one (`BackupOfNothing`), and is kept at a site
+  (D-24) or by a vendor (D-17, a cloud backup service), at least one (`BackupNowhere`): what it holds, how often it is taken
+  (continuous, every 15 min, hourly, every 4 h, daily, weekly, monthly), how many days it is kept, and the day a restore from
+  it was last tested (`RecordRestoreTest`). Active → Retired (frozen). The Backups page (Operations) lists them.
+* **A system's DR site and redundancy**: the site it fails over to, how that site stands by (hot, warm, cold) and how the
+  system is redundant (active/active, active/passive, none), set together by `SetSystemContinuity`; the site must exist, that
+  it is open isn't checked (an optional reference's state can't be read, upstream Tarol-Language 1). Systems list version 9.
+* **The gaps are columns** (`ui/src/lib/continuity.ts`; never findings, D-22):
+  * "Last restore test": a backup's, and per system the oldest of its and its components' backups, marked when older than
+    12 months or never recorded;
+  * "RPO stricter than backups": a backup taken less often than the RPO of what it backs up allows; a component's RPO is
+    the one it inherits (D-30), so a share mounted by a 15-minute system needs backups every 15 minutes;
+  * "No DR site for RTO under 4 h": an RTO of 15 min or 1 h and no DR site;
+  * the DR site with its standby, and the redundancy, as columns and filters on Systems; a system's page lists its DR site,
+    redundancy and backups.
+* `Weekly` is a member of two enums now (`WindowFrequency`, `BackupFrequency`): the patch window's guards name
+  `WindowFrequency.Weekly`.
+Tests: `BackupBacksUpOneThingSomewhere`, `BackupRestoreIsTested`, `SystemHasADrSite`; `continuity.test.ts`;
+`e2e/backups.spec.ts`. The "one of them" and "somewhere" guards, the frozen backup, the frequency comparison, the inherited
+RPO, the DR rule and the 12 months each failed them once when reversed **[verified]**. The seed adds Offenbach DC, the DR
+site of the Webshop (warm, active/active), the ERP (cold) and the Integration Platform (warm), and six backups with gaps: the
+CRM's database is never restore-tested and backed up daily for the Webshop's 15 min, the ERP database's last restore test is
+from August 2025, and the CRM (RTO 1 h) has no DR site.
 
 ## Upstream requests (`upstream/`)
 

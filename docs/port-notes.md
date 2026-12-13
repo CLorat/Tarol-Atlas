@@ -193,3 +193,9 @@ an element holds.
 | Prototype | Catalogue | Why |
 |---|---|---|
 | `owner` as text on elements, systems and vendors | an owner team on every owned item, teams with their contact and on-call, people as members (catalogue D-42, D-43) | the owner's P-4 ("teams, with people as members"); "whom do I call?" needs the team's contact, not a name |
+
+## Backups, DR site and redundancy (catalogue D-48, ADR-006 E-26, 2026-12-13)
+
+| Prototype | Catalogue | Why |
+|---|---|---|
+| no backups; a process's `rto`/`rpo` only | backups of a system or a component (what, where, how often, how long, last restore test), a system's DR site with its standby, its redundancy; gaps as columns against RTO and RPO | the rest of continuity the owner asked for; columns, not findings (D-22) |
