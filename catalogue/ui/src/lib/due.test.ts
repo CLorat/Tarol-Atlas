@@ -1,5 +1,7 @@
+import type { Translate } from '@clorat/tarol-design';
 import { describe, expect, it } from 'vitest';
-import { dueFor, dueItems, horizonsOf } from './due';
+import { dueFor, dueIn, dueItems, horizonsOf } from './due';
+import { appEn } from './messages';
 import {
     account,
     certificate,
@@ -123,6 +125,20 @@ describe('due', () => {
             'support:dotnet/6',
             'credential:svc-shop',
             'contract:Payflow',
+        ]);
+    });
+});
+
+describe('how far off a line is', () => {
+    const t: Translate = (key, params) =>
+        (appEn[key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => String(params?.[k] ?? ''));
+    it('says today, in days ahead and days ago', () => {
+        expect([0, 1, 3, -1, -2].map((d) => dueIn(t, d))).toEqual([
+            'today',
+            'in 1 day',
+            'in 3 days',
+            '1 day ago',
+            '2 days ago',
         ]);
     });
 });
