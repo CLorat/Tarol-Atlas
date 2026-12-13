@@ -1,6 +1,6 @@
 <!--
   One report (E-13, D-74): a clean page made to print or attach. On screen it sits in the app with "Print" and a CSV per
-  table; printed, the app's menu, header and these buttons are gone (the shell has no print styles, Tarol-Svelte 39) and
+  table; printed, the app's menu, header and these buttons are gone (the shell has no print styles, Tarol-Svelte 40) and
   the tables run across pages with their headers repeated.
 -->
 <script lang="ts">

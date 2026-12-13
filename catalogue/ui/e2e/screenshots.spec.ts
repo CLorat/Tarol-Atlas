@@ -25,6 +25,7 @@ for (const [path, name] of [
     ['#/certificates', 'certificates'],
     ['#/vendors', 'vendors'],
     ['#/hosts', 'hosts'],
+    ['#/devices', 'devices'],
     ['#/sites', 'sites'],
     ['#/site-connections', 'site-connections'],
     ['#/segments', 'segments'],
@@ -39,16 +40,24 @@ for (const [path, name] of [
     ['#/network-devices/ha-groups', 'ha-groups'],
     ['#/openings', 'required-openings'],
     ['#/patch-windows', 'patch-windows'],
+    ['#/backups', 'backups'],
     ['#/patch-impact', 'what-goes-down'],
     ['#/patch-calendar', 'upcoming-windows'],
     ['#/regimes', 'regimes'],
     ['#/retention', 'retention'],
     ['#/due', 'due'],
+    ['#/questions/list', 'open-questions-list'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);
     });
 }
+
+test('open questions', async ({ page }) => {
+    await page.goto('/#/questions');
+    await expect(page.getByRole('heading', { name: 'Open questions', level: 1 })).toBeVisible();
+    await page.screenshot({ path: join(out, 'open-questions.png') });
+});
 
 test('network view', async ({ page }) => {
     await page.goto('/?view=network#/map');
@@ -238,4 +247,24 @@ test('a review campaign, review due and the start form (E-11)', async ({ page })
     const form = page.getByRole('dialog', { name: 'Start review campaign' });
     await form.getByLabel('Scope environment').selectOption({ label: 'Production' });
     await form.screenshot({ path: join(out, 'form-start-review.png') });
+});
+
+test('importing a spreadsheet: systems from a German Excel export, previewed', async ({ page }) => {
+    await page.goto('/#/import');
+    await page.getByLabel('CSV or Excel file').setInputFiles({
+        name: 'systeme.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(
+            [
+                'Anwendung;Verantwortlich;Vertraulichkeit;Integrität;Verfügbarkeit;Umgebung;Beschreibung',
+                'ERP;Payments;;;;;',
+                'CRM;Platform;Hoch;;;;',
+                'Ticketing;Security;Hoch;Normal;Normal;Produktion;Service desk',
+                'Billing;Nobody;Normal;Normal;Sehr hoch;prod;',
+                'Intranet;Platform;Normal;Normal;Normal;QS/Test;',
+            ].join('\r\n'),
+        ),
+    });
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'import.png'), fullPage: true });
 });
