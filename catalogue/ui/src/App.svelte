@@ -20,9 +20,7 @@
     import { roadmapList, type RoadmapRow } from './lib/roadmap';
     import RoadmapTimeline from './lib/RoadmapTimeline.svelte';
     import ActivityPage from './lib/ActivityPage.svelte';
-    import ReportsIndex from './lib/ReportsIndex.svelte';
-    import ReportView from './lib/ReportView.svelte';
-    import { campaignReport, continuityReport, protectionReport, questionsReport, roadmapReport } from './lib/reports';
+    import type { ReportKind } from './lib/report-kind';
     import CampaignDetail from './lib/CampaignDetail.svelte';
     import { reviewDueList } from './lib/reviews';
     import ScopeSystems from './lib/ScopeSystems.svelte';
@@ -246,22 +244,30 @@
 {#snippet roadmapPage()}{@render list(roadmapList_)}{/snippet}
 {#snippet reviewDueList_(s: Snapshot)}<LandscapeList definition={reviewDue} snapshot={s} file="review-due" />{/snippet}
 {#snippet reviewDuePage()}{@render list(reviewDueList_)}{/snippet}
-<!-- reports to print or attach (E-13, D-74) -->
-{#snippet reportsIndex_(s: Snapshot)}<ReportsIndex snapshot={s} {t} />{/snippet}
+<!-- reports to print or attach (E-13, D-74), each in a chunk of its own with the report functions (bundle budget) -->
+{#snippet reportsIndex_(s: Snapshot)}
+    {#await import('./lib/ReportsIndex.svelte') then { default: ReportsIndex }}<ReportsIndex snapshot={s} {t} />{/await}
+{/snippet}
 {#snippet reportsIndex()}{@render ready(reportsIndex_)}{/snippet}
-{#snippet protectionReport_(s: Snapshot)}<ReportView report={protectionReport(s, t)} {today} {t} />{/snippet}
+{#snippet reportPage(kind: ReportKind, s: Snapshot, id: string)}
+    {#await import('./lib/ReportPage.svelte') then { default: ReportPage }}<ReportPage
+            {kind}
+            {id}
+            snapshot={s}
+            {today}
+            {t}
+        />{/await}
+{/snippet}
+{#snippet protectionReport_(s: Snapshot)}{@render reportPage('protection', s, '')}{/snippet}
 {#snippet protectionReportPage()}{@render ready(protectionReport_)}{/snippet}
-{#snippet continuityReport_(s: Snapshot)}<ReportView report={continuityReport(s, t)} {today} {t} />{/snippet}
+{#snippet continuityReport_(s: Snapshot)}{@render reportPage('continuity', s, '')}{/snippet}
 {#snippet continuityReportPage()}{@render ready(continuityReport_)}{/snippet}
-{#snippet roadmapReport_(s: Snapshot)}<ReportView report={roadmapReport(s, t, today)} {today} {t} />{/snippet}
+{#snippet roadmapReport_(s: Snapshot)}{@render reportPage('roadmap', s, '')}{/snippet}
 {#snippet roadmapReportPage()}{@render ready(roadmapReport_)}{/snippet}
-{#snippet questionsReport_(s: Snapshot)}<ReportView report={questionsReport(s, t, today)} {today} {t} />{/snippet}
+{#snippet questionsReport_(s: Snapshot)}{@render reportPage('questions', s, '')}{/snippet}
 {#snippet questionsReportPage()}{@render ready(questionsReport_)}{/snippet}
 {#snippet reviewReportPage(params: Readonly<Record<string, string>>)}
-    {#snippet page(s: Snapshot)}
-        {@const report = campaignReport(s, t, params['id'] ?? '', today)}
-        {#if report}<ReportView {report} {today} {t} />{:else}<p>{t('report.empty')}</p>{/if}
-    {/snippet}
+    {#snippet page(s: Snapshot)}{@render reportPage('review', s, params['id'] ?? '')}{/snippet}
     {@render ready(page)}
 {/snippet}
 <!-- who changed what (E-14, D-58) -->
