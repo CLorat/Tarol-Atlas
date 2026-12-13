@@ -2,14 +2,17 @@
 namespace Landscape;
 
 /// <summary>Every HA group, with the number of its active members (a rollup of the Network devices list).</summary>
-[Projection("ha-groups", Version = 1)]
-public sealed partial record HaGroupsRow(Guid Id, [Sort] string Name, HaMode Mode, string? Owner, HaGroupState State)
+[Projection("ha-groups", Version = 2)]
+public sealed partial record HaGroupsRow(Guid Id, [Sort] string Name, HaMode Mode, Guid? Team, HaGroupState State)
 {
     public static HaGroupsRow Empty(RecordedEvent r) => new(r.StreamId, "", HaMode.ActivePassive, null, HaGroupState.Active);
-    public HaGroupsRow When(HaGroup.Formed e) => this with { Name = e.Name.Value, Mode = e.Mode, Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = HaGroupState.Active };
+    public HaGroupsRow When(HaGroup.Formed e) => this with { Name = e.Name.Value, Mode = e.Mode, Team = e.Team.Map(static v => v.Value).ToNullable(), State = HaGroupState.Active };
     public HaGroupsRow When(HaGroup.Renamed e) => this with { Name = e.Name.Value };
-    public HaGroupsRow When(HaGroup.Changed e) => this with { Mode = e.Mode, Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public HaGroupsRow When(HaGroup.Changed e) => this with { Mode = e.Mode, Team = e.Team.Map(static v => v.Value).ToNullable() };
     public HaGroupsRow When(HaGroup.Dissolved e) => this with { State = HaGroupState.Dissolved };
+
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 
     [Count<NetworkDevicesRow>(nameof(NetworkDevicesRow.HaGroup), Where = nameof(NetworkDevicesRow.HaGroupsMembersWhere))]
     public int Members { get; init; }
@@ -19,4 +22,4 @@ public enum HaGroupsSort { Name }
 
 /// <summary>Every HA group, with the number of its active members (a rollup of the Network devices list).</summary>
 [Endpoint("GET /api/ha-groups")]
-public sealed record HaGroups(HaMode? Mode, HaGroupState? State, HaGroupsSort Sort = HaGroupsSort.Name) : IQuery<HaGroupsRow>;
+public sealed record HaGroups(Guid? Team, HaMode? Mode, HaGroupState? State, HaGroupsSort Sort = HaGroupsSort.Name) : IQuery<HaGroupsRow>;

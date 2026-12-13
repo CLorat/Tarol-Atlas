@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A new site. Its provider must exist ([Read]).</summary>
 [Endpoint("POST /api/sites")]
-public sealed partial record OpenSite([Read] Option<Id<Vendor>> Provider, SiteName Name, SiteKind Kind, Option<SiteLocation> Location, Option<Owner> Owner, Option<Description> Description) : ICreation<Site>, IValidatable
+public sealed partial record OpenSite([Read] Option<Id<Team>> Team, [Read] Option<Id<Vendor>> Provider, SiteName Name, SiteKind Kind, Option<SiteLocation> Location, Option<Description> Description) : ICreation<Site>, IValidatable
 {
-    public Result<Site> Execute(ChangeContext context) => Site.OpenSite(Name, Kind, Location, Provider, Owner, Description, context.Now);
+    public Result<Site> Execute(ChangeContext context) => Site.OpenSite(Name, Kind, Location, Provider, Team, Description, context.Now);
 }

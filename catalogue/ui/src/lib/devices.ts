@@ -35,7 +35,9 @@ export interface DeviceRow {
     readonly endsHere: readonly string[];
     /** The required openings that pass it (alone or as a member of its HA group). */
     readonly openings: number;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: NetworkDeviceState;
 }
 
@@ -51,7 +53,9 @@ export interface HaGroupRow {
     readonly sharesWindow: boolean;
     /** Two or more active members, all at one site. */
     readonly sharesSite: boolean;
+    /** The owner team (D-43): its name, empty when none is recorded, and its id. */
     readonly owner: string;
+    readonly ownerId: string | null;
     readonly state: HaGroupState;
 }
 
@@ -99,7 +103,8 @@ export function deviceRows(s: Snapshot, today: string): DeviceRow[] {
                 ...s.clientNetworks.filter((n) => n.state === 'Active' && n.gatewayDevice === d.id).map((n) => n.name),
             ]),
             openings: passes.get(d.id) ?? 0,
-            owner: d.owner ?? '',
+            owner: d.teamName ?? '',
+            ownerId: d.team,
             state: d.state,
         };
     });
@@ -122,7 +127,8 @@ export function haGroupRows(s: Snapshot): HaGroupRow[] {
             patchWindows: sorted(windows.filter((x) => x !== '')),
             sharesWindow: all(windows),
             sharesSite: all(sites),
-            owner: g.owner ?? '',
+            owner: g.teamName ?? '',
+            ownerId: g.team,
             state: g.state,
         };
     });

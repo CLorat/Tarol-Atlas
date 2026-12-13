@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A new device. Its maker and operating system must exist ([Read]); that the framework is an operating system is not checked.</summary>
 [Endpoint("POST /api/network-devices")]
-public sealed partial record RegisterNetworkDevice([Read] Option<Id<Vendor>> Vendor, [Read] Option<Id<Framework>> OperatingSystem, DeviceName Name, DeviceKind Kind, Option<ProductName> Product, Option<MajorVersion> OsVersion, Option<Owner> Owner, Option<Description> Description) : ICreation<NetworkDevice>, IValidatable
+public sealed partial record RegisterNetworkDevice([Read] Option<Id<Team>> Team, [Read] Option<Id<Vendor>> Vendor, [Read] Option<Id<Framework>> OperatingSystem, DeviceName Name, DeviceKind Kind, Option<ProductName> Product, Option<MajorVersion> OsVersion, Option<Description> Description) : ICreation<NetworkDevice>, IValidatable
 {
-    public Result<NetworkDevice> Execute(ChangeContext context) => NetworkDevice.RegisterNetworkDevice(Name, Kind, Vendor, Product, OperatingSystem, OsVersion, Owner, Description, context.Now);
+    public Result<NetworkDevice> Execute(ChangeContext context) => NetworkDevice.RegisterNetworkDevice(Name, Kind, Vendor, Product, OperatingSystem, OsVersion, Team, Description, context.Now);
 }

@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>An HA group with its members.</summary>
 [Endpoint("GET /api/ha-groups/{haGroup}")]
-public sealed record HaGroupDetails(Guid Id, HaGroupName Name, HaMode Mode, Option<Owner> Owner, Option<Description> Description, HaGroupState State) : IView<HaGroup, HaGroupDetails>
+public sealed record HaGroupDetails(Guid Id, HaGroupName Name, HaMode Mode, Option<Id<Team>> Team, Option<Description> Description, HaGroupState State) : IView<HaGroup, HaGroupDetails>
 {
-    public static HaGroupDetails From(HaGroup haGroup) => new(haGroup.Id.Value, haGroup.Name, haGroup.Mode, haGroup.Owner, haGroup.Description, haGroup.State);
+    public static HaGroupDetails From(HaGroup haGroup) => new(haGroup.Id.Value, haGroup.Name, haGroup.Mode, haGroup.Team, haGroup.Description, haGroup.State);
 }

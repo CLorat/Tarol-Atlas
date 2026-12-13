@@ -26,7 +26,8 @@ value RegimeName: String (length 1..100) en "Name" de "Name"
 aggregate ComplianceRegime {
   name: RegimeName
   description: Description?
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
 
   /// Global search (D-54): its name finds it.
   searchable title name
@@ -38,9 +39,9 @@ aggregate ComplianceRegime {
   /// A name names one regime, whatever its case; a retired one keeps it (D-13).
   unique name ignoring case raises NameTaken
 
-  event Registered { name: RegimeName  description: Description?  owner: Owner?  -> Active }
+  event Registered version 2 { name: RegimeName  description: Description?  team: Team? upcast from 1 { team <- null }  -> Active }
   event Renamed { name: RegimeName }
-  event Changed { description: Description?  owner: Owner? }
+  event Changed version 2 { description: Description?  team: Team?  upcast from 1 { team <- null } }
   event Retired { -> Retired }
 
   frozen in Retired raises RegimeRetired
@@ -52,7 +53,8 @@ command RegisterRegime creates ComplianceRegime {
   label en "Register regime" de "Regelwerk erfassen"
   name: RegimeName
   description: Description?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   emits Registered from input
 }
 
@@ -66,7 +68,8 @@ command RenameRegime on ComplianceRegime {
 command ChangeRegime on ComplianceRegime {
   label en "Change regime" de "Regelwerk ändern"
   description: Description?
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   emits Changed from input
 }
 
@@ -85,8 +88,8 @@ view RegimeDetails of ComplianceRegime {
 }
 
 /// Every regime, with the systems under it that are not retired.
-list Regimes of ComplianceRegime {
-  columns name sort default, owner, description, state,
+list Regimes of ComplianceRegime version 2 {
+  columns name sort default, team, team.name, description, state,
     collect Systems.name by regimes where state != Retired as systems en "Systems" de "Systeme"
-  filter state
+  filter team, state
 }

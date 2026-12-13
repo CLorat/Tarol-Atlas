@@ -3,7 +3,7 @@ namespace Landscape;
 
 /// <summary>A new segment. Its site must exist ([Read]).</summary>
 [Endpoint("POST /api/segments")]
-public sealed partial record AddSegment([Read] Option<Id<Site>> Site, SegmentName Name, TrustLevel Trust, Option<VlanId> Vlan, IReadOnlyList<Cidr> Cidrs, Option<Owner> Owner, Option<Description> Description) : ICreation<Segment>, IValidatable
+public sealed partial record AddSegment([Read] Option<Id<Team>> Team, [Read] Option<Id<Site>> Site, SegmentName Name, TrustLevel Trust, Option<VlanId> Vlan, IReadOnlyList<Cidr> Cidrs, Option<Description> Description) : ICreation<Segment>, IValidatable
 {
-    public Result<Segment> Execute(ChangeContext context) => Segment.AddSegment(Name, Trust, Vlan, Cidrs, Site, Owner, Description, context.Now);
+    public Result<Segment> Execute(ChangeContext context) => Segment.AddSegment(Name, Trust, Vlan, Cidrs, Site, Team, Description, context.Now);
 }

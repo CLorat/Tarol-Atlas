@@ -34,7 +34,8 @@ aggregate IdentityProvider {
   syncedFrom: List<IdentityProvider>
   /// The providers whose sign-ins it accepts (federation: Entra federated to ADFS, an IdP trusting Entra).
   trusts: List<IdentityProvider>
-  owner: Owner?
+  /// The team that owns it (D-43).
+  team: Team?
   description: Description?
 
   /// Global search (D-54): its name finds it.
@@ -47,7 +48,7 @@ aggregate IdentityProvider {
   /// A name names one identity provider, whatever its case; a retired one gives its name up (D-13).
   unique name ignoring case raises NameTaken released in Retired
 
-  event Registered {
+  event Registered version 2 {
     name: IdentityProviderName
     kind: IdentityProviderKind
     product: IdentityProduct?
@@ -57,19 +58,21 @@ aggregate IdentityProvider {
     mfa: Bool
     syncedFrom: List<IdentityProvider>
     trusts: List<IdentityProvider>
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
     -> Active
   }
   event Renamed { name: IdentityProviderName }
-  event Changed {
+  event Changed version 2 {
     product: IdentityProduct?
     domain: IdentityDomain?
     site: Site?
     cloud: Bool
     mfa: Bool
-    owner: Owner?
+    team: Team?
     description: Description?
+    upcast from 1 { team <- null }
   }
   event FederationSet { syncedFrom: List<IdentityProvider>  trusts: List<IdentityProvider> }
   event Retired { -> Retired }
@@ -94,7 +97,8 @@ command RegisterIdentityProvider creates IdentityProvider {
   mfa: Bool
   syncedFrom: List<IdentityProvider>
   trusts: List<IdentityProvider>
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Site at input.site
   guard cloudAtNoSite: not input.cloud or input.site == null raises CloudAtSite at site
@@ -114,7 +118,8 @@ command ChangeIdentityProvider on IdentityProvider {
   site: Site?
   cloud: Bool
   mfa: Bool
-  owner: Owner?
+  team: Team?
+  reads Team at input.team
   description: Description?
   reads Site at input.site
   guard cloudAtNoSite: not input.cloud or input.site == null raises CloudAtSite at site
@@ -148,7 +153,7 @@ view IdentityProviderDetails of IdentityProvider {
 }
 
 /// Every identity provider, with the name of its site.
-list IdentityProviders of IdentityProvider version 1 {
-  columns name sort default, kind, product, domain, site, site.name, cloud, mfa, syncedFrom, trusts, owner, state
-  filter kind, site, cloud, mfa, syncedFrom, trusts, state
+list IdentityProviders of IdentityProvider version 2 {
+  columns name sort default, kind, product, domain, site, site.name, cloud, mfa, syncedFrom, trusts, team, team.name, state
+  filter team, kind, site, cloud, mfa, syncedFrom, trusts, state
 }

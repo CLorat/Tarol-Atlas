@@ -1,5 +1,29 @@
 {
   "$comment": "Example landscape of a fictional retailer, seeded through the generated commands (PlanSystem, AddComponent, UseFramework, AddLink …). End-of-support dates are example data [unverified]. Protection needs as in the Atlas language (`cia`: normal, high, very-high). References: components by \"System/component\", frameworks and a host's operating system by \"Name major\", hosts and sites by name, vendors, accounts and certificates by name. The environment (`environment`: production, qa-test, development; D-34) is required. What a system holds (`data`: classification, special categories, compliance regimes by name; D-35, D-36) is example data, as is its retention per category (`retention`: `months`, or a `note` until the purpose ends; `basis`, `deletion`; D-37). Recovery objectives (`recovery`: rto, rpo as 15min, 1h, 4h, 8h, 1d, 3d, 1w) are example data, as are the patch windows (`maintenance-windows`; a host's `patch-window`). An interface is internal only unless its `exposure` says otherwise. Vendors, accounts and certificates are fictional; contract, expiry and rotation dates are example data around 2026-12-05.",
+  "people": [
+    {"name": "Anna Berg", "mail": "anna.berg@example.com", "phone": "+49 69 1234-511", "identity-provider": "AD corp", "login": "CORP\\aberg"},
+    {"name": "Jonas Weber", "mail": "jonas.weber@example.com", "phone": "+49 69 1234-512"},
+    {"name": "Mira Kovač", "mail": "mira.kovac@example.com", "phone": "+49 69 1234-513"},
+    {"name": "Lukas Brandt", "mail": "lukas.brandt@example.com", "phone": "+49 69 1234-521", "identity-provider": "AD corp", "login": "CORP\\lbrandt"},
+    {"name": "Sofia Neumann", "mail": "sofia.neumann@example.com", "phone": "+49 69 1234-522"},
+    {"name": "Tobias Lang", "mail": "tobias.lang@example.com", "phone": "+49 69 1234-531", "identity-provider": "Entra ID", "login": "tobias.lang@example.com"},
+    {"name": "Elif Yılmaz", "mail": "elif.yilmaz@example.com", "phone": "+49 69 1234-532"},
+    {"name": "Paul Richter", "mail": "paul.richter@example.com"},
+    {"name": "Hannah Fischer", "mail": "hannah.fischer@example.com", "phone": "+49 89 5550-141", "identity-provider": "Entra ID", "login": "hannah.fischer@example.com"},
+    {"name": "David Schulz", "mail": "david.schulz@example.com"},
+    {"name": "Lea Hoffmann", "mail": "lea.hoffmann@example.com", "phone": "+49 69 1234-551"},
+    {"name": "Noah Becker", "mail": "noah.becker@example.com"},
+    {"name": "Clara Wolf", "mail": "clara.wolf@example.com", "phone": "+49 69 1234-561", "identity-provider": "Entra ID", "login": "clara.wolf@example.com"},
+    {"name": "Felix Krüger", "mail": "felix.krueger@example.com", "phone": "+49 69 1234-562"}
+  ],
+  "teams": [
+    {"name": "Platform", "members": ["Anna Berg", "Jonas Weber", "Mira Kovač"], "mail": "platform@example.com", "chat": "#team-platform", "phone": "+49 69 1234-500", "on-call": "24×7 duty phone +49 171 5550-100; weekdays 7–19 the platform desk first.", "on-call-schedule": "https://oncall.example.com/schedules/platform", "description": "Hosts, operating systems, databases, the integration platform and the workplace basics."},
+    {"name": "Network", "members": ["Lukas Brandt", "Sofia Neumann"], "mail": "network@example.com", "chat": "#team-network", "phone": "+49 69 1234-520", "on-call": "Weekdays 7–19; nights and weekends the carrier's NOC first, then the duty phone +49 171 5550-120.", "description": "Sites, lines, segments, firewalls and remote access."},
+    {"name": "Payments", "members": ["Tobias Lang", "Elif Yılmaz", "Paul Richter"], "mail": "payments@example.com", "chat": "#team-payments", "phone": "+49 69 1234-530", "on-call": "The shop is 24×7: duty phone +49 171 5550-130.", "on-call-schedule": "https://oncall.example.com/schedules/payments", "description": "The webshop, checkout and payment, and the ERP's finance side."},
+    {"name": "CRM", "members": ["Hannah Fischer", "David Schulz"], "mail": "crm@example.com", "chat": "#team-crm", "on-call": "Business hours only (Mon–Fri 8–18).", "description": "The CRM and the sales tools."},
+    {"name": "Data & Analytics", "members": ["Lea Hoffmann", "Noah Becker"], "mail": "data@example.com", "chat": "#team-data", "on-call": "Business hours; the nightly loads are checked at 7:00.", "description": "The data warehouse, reporting and its sources."},
+    {"name": "Security", "members": ["Clara Wolf", "Felix Krüger", "Anna Berg"], "mail": "security@example.com", "chat": "#team-security", "phone": "+49 69 1234-560", "on-call": "Incidents: security@example.com or the duty phone +49 171 5550-160, 24×7.", "on-call-schedule": "https://oncall.example.com/schedules/security", "description": "Information security, data protection and the compliance regimes."}
+  ],
   "frameworks": [
     { "name": ".NET", "category": "Runtime", "majors": { "6": "2024-11-12", "8": "2026-11-10", "10": "2028-11-14" } },
     { "name": "Java", "category": "Runtime", "majors": { "8": "2022-03-31", "17": "2029-09-30", "21": "2031-09-30" } },
@@ -17,95 +41,95 @@
     { "name": "FortiOS", "category": "OperatingSystem", "majors": { "7.0": "2024-09-30", "7.2": "2027-09-30", "7.4": "2028-03-31" } }
   ],
   "maintenance-windows": [
-    { "name": "Tuesday night", "frequency": "Weekly", "weekday": "Tuesday", "start": "22:00", "hours": 4, "time-zone": "Europe/Berlin", "owner": "Platform Team", "description": "Linux front ends and services: rolling restarts behind the load balancer." },
-    { "name": "After Patch Tuesday", "frequency": "Monthly", "weekday": "Tuesday", "week": "Second", "offset-days": 4, "start": "06:00", "hours": 4, "time-zone": "Europe/Berlin", "owner": "IT Operations", "description": "The Saturday after Microsoft's Patch Tuesday: databases, Windows servers and the file shares." },
-    { "name": "Quarterly Saturday", "frequency": "Quarterly", "weekday": "Saturday", "week": "First", "start": "06:00", "hours": 8, "time-zone": "Europe/Berlin", "owner": "Finance IT", "description": "Major updates of the ERP and the archive, agreed with Finance." },
-    { "name": "Firewall A", "frequency": "Monthly", "weekday": "Wednesday", "week": "Second", "start": "05:00", "hours": 2, "time-zone": "Europe/Berlin", "owner": "Network Team", "description": "The first member of each firewall pair; its partner carries the traffic meanwhile." },
-    { "name": "Firewall B", "frequency": "Monthly", "weekday": "Thursday", "week": "Second", "start": "05:00", "hours": 2, "time-zone": "Europe/Berlin", "owner": "Network Team", "description": "The second member of each firewall pair, a day later." }
+    { "name": "Tuesday night", "frequency": "Weekly", "weekday": "Tuesday", "start": "22:00", "hours": 4, "time-zone": "Europe/Berlin", "team": "Platform", "description": "Linux front ends and services: rolling restarts behind the load balancer." },
+    { "name": "After Patch Tuesday", "frequency": "Monthly", "weekday": "Tuesday", "week": "Second", "offset-days": 4, "start": "06:00", "hours": 4, "time-zone": "Europe/Berlin", "team": "Platform", "description": "The Saturday after Microsoft's Patch Tuesday: databases, Windows servers and the file shares." },
+    { "name": "Quarterly Saturday", "frequency": "Quarterly", "weekday": "Saturday", "week": "First", "start": "06:00", "hours": 8, "time-zone": "Europe/Berlin", "team": "Payments", "description": "Major updates of the ERP and the archive, agreed with Finance." },
+    { "name": "Firewall A", "frequency": "Monthly", "weekday": "Wednesday", "week": "Second", "start": "05:00", "hours": 2, "time-zone": "Europe/Berlin", "team": "Network", "description": "The first member of each firewall pair; its partner carries the traffic meanwhile." },
+    { "name": "Firewall B", "frequency": "Monthly", "weekday": "Thursday", "week": "Second", "start": "05:00", "hours": 2, "time-zone": "Europe/Berlin", "team": "Network", "description": "The second member of each firewall pair, a day later." }
   ],
   "ha-groups": [
-    { "name": "fw-fra", "mode": "ActivePassive", "owner": "Network Team", "description": "The data centre's perimeter and internal firewall." },
-    { "name": "fw-ham", "mode": "ActivePassive", "owner": "Network Team" },
-    { "name": "fw-muc", "mode": "ActivePassive", "owner": "Network Team" }
+    { "name": "fw-fra", "mode": "ActivePassive", "team": "Network", "description": "The data centre's perimeter and internal firewall." },
+    { "name": "fw-ham", "mode": "ActivePassive", "team": "Network" },
+    { "name": "fw-muc", "mode": "ActivePassive", "team": "Network" }
   ],
   "network-devices": [
-    { "name": "fw-fra-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 600F", "os": "FortiOS 7.4", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-fra", "ha-role": "Active", "separates": ["FRA DMZ", "FRA Application", "FRA Database", "FRA Management"], "owner": "Network Team" },
-    { "name": "fw-fra-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 600F", "os": "FortiOS 7.4", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Firewall B", "support-by": "Rhein IT Services", "ha-group": "fw-fra", "ha-role": "Passive", "separates": ["FRA DMZ", "FRA Application", "FRA Database", "FRA Management"], "owner": "Network Team" },
-    { "name": "fw-ham-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.2", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-ham", "ha-role": "Active", "separates": ["HAM Warehouse LAN"], "owner": "Network Team", "description": "Both members are patched in the same window." },
-    { "name": "fw-ham-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.2", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-ham", "ha-role": "Passive", "separates": ["HAM Warehouse LAN"], "owner": "Network Team" },
-    { "name": "fw-muc-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.0", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall A", "ha-group": "fw-muc", "ha-role": "Active", "separates": ["MUC Office LAN"], "owner": "Network Team" },
-    { "name": "fw-muc-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.0", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall B", "ha-group": "fw-muc", "ha-role": "Passive", "separates": ["MUC Office LAN"], "owner": "Network Team" }
+    { "name": "fw-fra-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 600F", "os": "FortiOS 7.4", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-fra", "ha-role": "Active", "separates": ["FRA DMZ", "FRA Application", "FRA Database", "FRA Management"], "team": "Network" },
+    { "name": "fw-fra-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 600F", "os": "FortiOS 7.4", "site": "Frankfurt DC", "management-segment": "FRA Management", "patch-window": "Firewall B", "support-by": "Rhein IT Services", "ha-group": "fw-fra", "ha-role": "Passive", "separates": ["FRA DMZ", "FRA Application", "FRA Database", "FRA Management"], "team": "Network" },
+    { "name": "fw-ham-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.2", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-ham", "ha-role": "Active", "separates": ["HAM Warehouse LAN"], "team": "Network", "description": "Both members are patched in the same window." },
+    { "name": "fw-ham-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.2", "site": "Hamburg warehouse", "management-segment": "HAM Warehouse LAN", "patch-window": "Firewall A", "support-by": "Rhein IT Services", "ha-group": "fw-ham", "ha-role": "Passive", "separates": ["HAM Warehouse LAN"], "team": "Network" },
+    { "name": "fw-muc-1", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.0", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall A", "ha-group": "fw-muc", "ha-role": "Active", "separates": ["MUC Office LAN"], "team": "Network" },
+    { "name": "fw-muc-2", "kind": "Firewall", "vendor": "Fortinet", "product": "FortiGate 100F", "os": "FortiOS 7.0", "site": "Munich office", "management-segment": "MUC Office LAN", "patch-window": "Firewall B", "ha-group": "fw-muc", "ha-role": "Passive", "separates": ["MUC Office LAN"], "team": "Network" }
   ],
   "hosts": [
-    { "name": "web-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Web front ends, behind the load balancer.", "site": "Frankfurt DC", "segment": "FRA DMZ", "patch-window": "Tuesday night" },
-    { "name": "app-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
-    { "name": "db-fra1-01", "kind": "Physical", "os": "Ubuntu 24.04", "owner": "Database Team", "description": "PostgreSQL and the search index's storage.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "erp-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
-    { "name": "ora-fra1-01", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "owner": "Database Team", "description": "Oracle, licensed per core.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "win-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Sales IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "After Patch Tuesday" },
-    { "name": "sql-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "owner": "Database Team", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "int-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "owner": "Platform Team", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
-    { "name": "nas-fra1-01", "kind": "Appliance", "owner": "IT Operations", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
-    { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "owner": "Finance IT", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
-    { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Logistics IT", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night" },
-    { "name": "test-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Test systems, refreshed from production copies.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
-    { "name": "dev-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "owner": "Platform Team", "description": "Development sandboxes.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
-    { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "owner": "Workplace IT", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned", "patch-window": "Quarterly Saturday" }
+    { "name": "web-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "Web front ends, behind the load balancer.", "site": "Frankfurt DC", "segment": "FRA DMZ", "patch-window": "Tuesday night" },
+    { "name": "app-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "db-fra1-01", "kind": "Physical", "os": "Ubuntu 24.04", "team": "Platform", "description": "PostgreSQL and the search index's storage.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "erp-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "team": "Payments", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
+    { "name": "ora-fra1-01", "kind": "Physical", "os": "Red Hat Enterprise Linux 8", "team": "Platform", "description": "Oracle, licensed per core.", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "win-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "team": "CRM", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "After Patch Tuesday" },
+    { "name": "sql-fra1-01", "kind": "Virtual", "os": "Windows Server 2019", "team": "Platform", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "int-fra1-01", "kind": "Virtual", "os": "Red Hat Enterprise Linux 9", "team": "Platform", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "nas-fra1-01", "kind": "Appliance", "team": "Platform", "description": "File shares (NFS, SMB).", "site": "Frankfurt DC", "segment": "FRA Database", "patch-window": "After Patch Tuesday" },
+    { "name": "arch-fra1-01", "kind": "Virtual", "os": "Ubuntu 20.04", "team": "Payments", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Quarterly Saturday" },
+    { "name": "wms-ham-01", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "The scanner gateway, next to the scanners.", "site": "Hamburg warehouse", "segment": "HAM Warehouse LAN", "patch-window": "Tuesday night" },
+    { "name": "test-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "Test systems, refreshed from production copies.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "dev-fra1-01", "kind": "Virtual", "os": "Ubuntu 24.04", "team": "Platform", "description": "Development sandboxes.", "site": "Frankfurt DC", "segment": "FRA Application", "patch-window": "Tuesday night" },
+    { "name": "intranet-01", "kind": "Virtual", "os": "Windows Server 2012", "team": "Platform", "site": "Munich office", "segment": "MUC Office LAN", "state": "Decommissioned", "patch-window": "Quarterly Saturday" }
   ],
   "vendors": [
-    { "name": "Payflow", "roles": ["SaasProvider"], "owner": "E-Commerce", "contact": "Merchant support, merchants@payflow.example",
+    { "name": "Payflow", "roles": ["SaasProvider"], "team": "Payments", "contact": "Merchant support, merchants@payflow.example",
       "support": "24x7 portal, P1 response 30 min", "website": "https://payflow.example",
       "contract": { "id": "PF-2024-118", "ends": "2027-06-30", "notice": "4m", "sla": "99.95 %" }, "dpa": true, "certifications": ["pci-dss", "iso27001"] },
-    { "name": "Nordwerk Software", "roles": ["Maker"], "owner": "Finance IT", "contact": "Account team, erp@nordwerk.example",
+    { "name": "Nordwerk Software", "roles": ["Maker"], "team": "Payments", "contact": "Account team, erp@nordwerk.example",
       "contract": { "id": "NW-2019-007", "ends": "2028-12-31", "notice": "6m" }, "dpa": true, "certifications": ["iso27001"] },
-    { "name": "Rhein IT Services", "roles": ["Support", "Hosting"], "owner": "IT Operations", "contact": "Service desk, +49 221 0000-0",
+    { "name": "Rhein IT Services", "roles": ["Support", "Hosting"], "team": "Platform", "contact": "Service desk, +49 221 0000-0",
       "support": "Mon-Fri 7-19, P1 response 2h", "contract": { "id": "RIT-2023-31", "ends": "2027-01-31", "notice": "1m", "sla": "99.5 %" },
       "dpa": false },
-    { "name": "Archivium", "roles": ["Maker", "Support"], "owner": "Finance IT", "contract": { "id": "AR-2016-02", "ends": "2026-09-30", "notice": "3m" },
+    { "name": "Archivium", "roles": ["Maker", "Support"], "team": "Payments", "contract": { "id": "AR-2016-02", "ends": "2026-09-30", "notice": "3m" },
       "dpa": true },
-    { "name": "Kundenwerk", "roles": ["Maker"], "owner": "Sales IT", "website": "https://kundenwerk.example", "dpa": false },
-    { "name": "Klartext Consulting", "roles": ["Contractor"], "owner": "BI Team", "dpa": true, "state": "Former" },
-    { "name": "Mainhaus Colocation", "roles": ["Hosting"], "owner": "IT Operations", "contact": "NOC, noc@mainhaus.example", "website": "https://mainhaus.example",
+    { "name": "Kundenwerk", "roles": ["Maker"], "team": "CRM", "website": "https://kundenwerk.example", "dpa": false },
+    { "name": "Klartext Consulting", "roles": ["Contractor"], "team": "Data & Analytics", "dpa": true, "state": "Former" },
+    { "name": "Mainhaus Colocation", "roles": ["Hosting"], "team": "Platform", "contact": "NOC, noc@mainhaus.example", "website": "https://mainhaus.example",
       "contract": { "id": "MH-COLO-2021", "ends": "2027-09-30", "notice": "6m", "sla": "99.99 % power and cooling" } },
-    { "name": "Fortinet", "roles": ["Maker"], "owner": "Network Team", "website": "https://www.fortinet.com" },
-    { "name": "Telekabel", "roles": ["Carrier"], "owner": "IT Operations", "contact": "Business service, business@telekabel.example", "support": "24/7 hotline, fault cleared in 4 h", "website": "https://telekabel.example",
+    { "name": "Fortinet", "roles": ["Maker"], "team": "Network", "website": "https://www.fortinet.com" },
+    { "name": "Telekabel", "roles": ["Carrier"], "team": "Platform", "contact": "Business service, business@telekabel.example", "support": "24/7 hotline, fault cleared in 4 h", "website": "https://telekabel.example",
       "contract": { "id": "TK-NET-88213", "ends": "2028-03-31", "notice": "3m", "sla": "99.9 %, 4 h" } }
   ],
   "sites": [
-    { "name": "Frankfurt DC", "kind": "DataCentre", "location": "Frankfurt am Main, Hanauer Landstraße (colocation, row F)", "provider": "Mainhaus Colocation", "owner": "IT Operations", "description": "The data centre: every production system runs here." },
-    { "name": "Hamburg warehouse", "kind": "Office", "location": "Hamburg, Am Hafen 12", "owner": "Logistics IT", "description": "The central warehouse: its scanners and their gateway." },
-    { "name": "Munich office", "kind": "Office", "location": "Munich, Leopoldstraße 40", "owner": "Workplace IT", "description": "Head office and sales." }
+    { "name": "Frankfurt DC", "kind": "DataCentre", "location": "Frankfurt am Main, Hanauer Landstraße (colocation, row F)", "provider": "Mainhaus Colocation", "team": "Platform", "description": "The data centre: every production system runs here." },
+    { "name": "Hamburg warehouse", "kind": "Office", "location": "Hamburg, Am Hafen 12", "team": "Platform", "description": "The central warehouse: its scanners and their gateway." },
+    { "name": "Munich office", "kind": "Office", "location": "Munich, Leopoldstraße 40", "team": "Platform", "description": "Head office and sales." }
   ],
   "identity-providers": [
-    { "name": "AD corp", "kind": "ActiveDirectory", "domain": "corp.example.com", "site": "Frankfurt DC", "mfa": false, "owner": "IT Operations",
+    { "name": "AD corp", "kind": "ActiveDirectory", "domain": "corp.example.com", "site": "Frankfurt DC", "mfa": false, "team": "Platform",
       "description": "The forest every employee and every service account is in; two domain controllers in Frankfurt." },
     { "name": "Entra ID", "kind": "EntraId", "domain": "example.onmicrosoft.com", "cloud": true, "mfa": true, "synced-from": ["AD corp"], "trusts": ["AD corp"],
-      "owner": "Workplace IT", "description": "The Microsoft 365 tenant: users and groups synchronised from AD corp by Entra Connect, sign-in federated to AD corp; conditional access asks every user for a second factor." },
+      "team": "Platform", "description": "The Microsoft 365 tenant: users and groups synchronised from AD corp by Entra Connect, sign-in federated to AD corp; conditional access asks every user for a second factor." },
     { "name": "Customer login", "kind": "OtherIdp", "product": "Keycloak 24", "domain": "https://login.example.com/realms/customers", "site": "Frankfurt DC", "mfa": false,
-      "owner": "E-Commerce", "description": "The webshop's customer accounts: self-registration, social login optional, a second factor only if the customer turns it on." },
-    { "name": "Archive users", "kind": "Local", "mfa": false, "owner": "Finance IT", "description": "The document archive's own user table: user name and password, kept by hand." },
-    { "name": "Payflow merchant portal", "kind": "OtherIdp", "cloud": true, "mfa": true, "owner": "E-Commerce",
+      "team": "Payments", "description": "The webshop's customer accounts: self-registration, social login optional, a second factor only if the customer turns it on." },
+    { "name": "Archive users", "kind": "Local", "mfa": false, "team": "Payments", "description": "The document archive's own user table: user name and password, kept by hand." },
+    { "name": "Payflow merchant portal", "kind": "OtherIdp", "cloud": true, "mfa": true, "team": "Payments",
       "description": "Payflow's own account store for its merchants: the webshop's API account is in it." },
-    { "name": "Shop search keys", "kind": "Local", "mfa": false, "owner": "E-Commerce", "description": "The shop search service's own API keys." },
-    { "name": "WMS API keys", "kind": "Local", "mfa": false, "owner": "Logistics IT", "description": "The warehouse API's own API keys, for the scanner gateway." },
-    { "name": "ERP users", "kind": "Local", "mfa": false, "owner": "Finance IT", "description": "The ERP's own user store from before the Entra ID roll-out; Nordwerk's support staff sign in here too." }
+    { "name": "Shop search keys", "kind": "Local", "mfa": false, "team": "Payments", "description": "The shop search service's own API keys." },
+    { "name": "WMS API keys", "kind": "Local", "mfa": false, "team": "Platform", "description": "The warehouse API's own API keys, for the scanner gateway." },
+    { "name": "ERP users", "kind": "Local", "mfa": false, "team": "Payments", "description": "The ERP's own user store from before the Entra ID roll-out; Nordwerk's support staff sign in here too." }
   ],
   "segments": [
-    { "name": "FRA DMZ", "trust": "Dmz", "vlan": 110, "cidrs": ["10.10.110.0/24"], "site": "Frankfurt DC", "owner": "Network Team", "description": "Behind the perimeter firewall: the web front ends." },
-    { "name": "FRA Application", "trust": "Internal", "vlan": 120, "cidrs": ["10.10.120.0/24"], "site": "Frankfurt DC", "owner": "Network Team" },
-    { "name": "FRA Database", "trust": "Restricted", "vlan": 130, "cidrs": ["10.10.130.0/24"], "site": "Frankfurt DC", "owner": "Network Team", "description": "Databases and file shares; reached from the application tier only." },
-    { "name": "FRA Management", "trust": "Restricted", "vlan": 199, "cidrs": ["10.10.199.0/24"], "site": "Frankfurt DC", "owner": "Network Team", "description": "Out-of-band management: iDRAC, switches, the hypervisors." },
-    { "name": "HAM Warehouse LAN", "trust": "Internal", "vlan": 20, "cidrs": ["10.20.20.0/24"], "site": "Hamburg warehouse", "owner": "Logistics IT" },
-    { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "owner": "Workplace IT" }
+    { "name": "FRA DMZ", "trust": "Dmz", "vlan": 110, "cidrs": ["10.10.110.0/24"], "site": "Frankfurt DC", "team": "Network", "description": "Behind the perimeter firewall: the web front ends." },
+    { "name": "FRA Application", "trust": "Internal", "vlan": 120, "cidrs": ["10.10.120.0/24"], "site": "Frankfurt DC", "team": "Network" },
+    { "name": "FRA Database", "trust": "Restricted", "vlan": 130, "cidrs": ["10.10.130.0/24"], "site": "Frankfurt DC", "team": "Network", "description": "Databases and file shares; reached from the application tier only." },
+    { "name": "FRA Management", "trust": "Restricted", "vlan": 199, "cidrs": ["10.10.199.0/24"], "site": "Frankfurt DC", "team": "Network", "description": "Out-of-band management: iDRAC, switches, the hypervisors." },
+    { "name": "HAM Warehouse LAN", "trust": "Internal", "vlan": 20, "cidrs": ["10.20.20.0/24"], "site": "Hamburg warehouse", "team": "Platform" },
+    { "name": "MUC Office LAN", "trust": "Internal", "vlan": 30, "cidrs": ["10.30.30.0/23", "2001:db8:30::/64"], "site": "Munich office", "team": "Platform" }
   ],
   "client-networks": [
     { "name": "Admins", "gateway-device": "fw-fra-1", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.40.0.0/24"], "site": "Frankfurt DC", "segment": "FRA Management", "mfa": true,
-      "reaches-segments": ["FRA Management", "FRA Application", "FRA Database"], "clients": 14, "owner": "IT Operations",
+      "reaches-segments": ["FRA Management", "FRA Application", "FRA Database"], "clients": 14, "team": "Platform",
       "description": "Operations and database administrators working from home or on call; certificate and second factor." },
     { "name": "Field staff", "gateway-device": "fw-fra-1", "identity-provider": "Entra ID", "trust": "Internal", "pool": ["10.41.0.0/22"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": true,
-      "reaches-systems": ["CRM", "Warehouse"], "clients": 180, "owner": "Sales IT", "description": "Sales and logistics on the road." },
+      "reaches-systems": ["CRM", "Warehouse"], "clients": 180, "team": "CRM", "description": "Sales and logistics on the road." },
     { "name": "Partner Nordwerk", "gateway-device": "fw-fra-1", "identity-provider": "AD corp", "trust": "Untrusted", "pool": ["10.50.0.0/27"], "site": "Frankfurt DC", "segment": "FRA DMZ", "mfa": false,
-      "reaches-systems": ["ERP"], "provider": "Nordwerk Software", "clients": 4, "owner": "Finance IT",
+      "reaches-systems": ["ERP"], "provider": "Nordwerk Software", "clients": 4, "team": "Payments",
       "description": "The ERP maker's support staff; user name and password only." }
   ],
   "site-connections": [
@@ -115,14 +139,14 @@
       "contract": { "id": "TK-MPLS-4471", "ends": "2028-03-31" }, "description": "Two lines on separate paths." }
   ],
   "regimes": [
-    { "name": "GDPR", "owner": "Data Protection Officer", "description": "EU General Data Protection Regulation: personal data of customers and staff." },
-    { "name": "PCI DSS", "owner": "E-Commerce", "description": "Payment Card Industry Data Security Standard: the checkout and anything that sees card data." },
-    { "name": "NIS2", "owner": "Information Security", "description": "EU directive on the security of network and information systems: the services the business can't run without." },
-    { "name": "ISO 27001 scope", "owner": "Information Security", "description": "The systems inside the ISO/IEC 27001 certificate's scope." }
+    { "name": "GDPR", "team": "Security", "description": "EU General Data Protection Regulation: personal data of customers and staff." },
+    { "name": "PCI DSS", "team": "Payments", "description": "Payment Card Industry Data Security Standard: the checkout and anything that sees card data." },
+    { "name": "NIS2", "team": "Security", "description": "EU directive on the security of network and information systems: the services the business can't run without." },
+    { "name": "ISO 27001 scope", "team": "Security", "description": "The systems inside the ISO/IEC 27001 certificate's scope." }
   ],
   "systems": [
     {
-      "name": "Webshop", "owner": "E-Commerce", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "name": "Webshop", "team": "Payments", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["PersonalData", "PaymentCardData"], "regimes": ["GDPR", "PCI DSS", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "PersonalData", "note": "the customer account is closed, then 30 days for returns", "basis": "GDPR Art. 6(1)(b), contract", "deletion": "Automatic" },
         { "category": "PaymentCardData", "months": 1, "basis": "PCI DSS 3.2: tokens only, the card number stays with Payflow", "deletion": "Automatic" }
@@ -153,7 +177,7 @@
       ]
     },
     {
-      "name": "ERP", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "environment": "production",
+      "name": "ERP", "team": "Payments", "cia": { "c": "high", "i": "very-high", "a": "high" }, "state": "Live", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["FinancialData", "PersonalData"], "regimes": ["GDPR", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "FinancialData", "months": 120, "basis": "HGB §257, AO §147: books and vouchers ten years", "deletion": "Manual" },
         { "category": "PersonalData", "months": 120, "basis": "HGB §257: invoices name the customer", "deletion": "Manual" }
@@ -177,7 +201,7 @@
       ]
     },
     {
-      "name": "CRM", "owner": "Sales IT", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
+      "name": "CRM", "team": "CRM", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["PersonalData"], "regimes": ["GDPR"], "retention": [
         { "category": "PersonalData", "months": 36, "basis": "BGB §195: the limitation period after the last order", "deletion": "Manual" }
       ] },
@@ -196,7 +220,7 @@
       ]
     },
     {
-      "name": "Warehouse", "owner": "Logistics IT", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "environment": "production",
+      "name": "Warehouse", "team": "Platform", "cia": { "c": "normal", "i": "high", "a": "high" }, "state": "Live", "environment": "production",
       "data": { "classification": "Internal", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups", "description": "The warehouse PCs and scanners, signed in to the domain."}
@@ -217,7 +241,7 @@
       ]
     },
     {
-      "name": "Integration Platform", "owner": "Platform Team", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
+      "name": "Integration Platform", "team": "Platform", "cia": { "c": "high", "i": "high", "a": "very-high" }, "state": "Live", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["PersonalData", "Credentials"], "regimes": ["GDPR", "NIS2", "ISO 27001 scope"], "retention": [
         { "category": "Credentials", "months": 3, "basis": "Rotated every quarter", "deletion": "Automatic" }
       ] },
@@ -234,7 +258,7 @@
       ]
     },
     {
-      "name": "Reporting", "owner": "BI Team", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "production",
+      "name": "Reporting", "team": "Data & Analytics", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "production",
       "data": { "classification": "Confidential", "categories": ["FinancialData"], "regimes": [], "retention": [
         { "category": "FinancialData", "months": 24, "basis": "Two years of figures for comparison; the books stay in the ERP", "deletion": "Automatic" }
       ] },
@@ -254,7 +278,7 @@
       ]
     },
     {
-      "name": "HR", "owner": "People Team", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
+      "name": "HR", "team": "Platform", "cia": { "c": "high", "i": "high", "a": "normal" }, "state": "Live", "environment": "production",
       "data": { "classification": "StrictlyConfidential", "categories": ["PersonalData", "SpecialPersonalData"], "regimes": ["GDPR"], "retention": [
         { "category": "PersonalData", "months": 36, "basis": "BGB §195 after the employment ends", "deletion": "Manual" },
         { "category": "SpecialPersonalData", "months": 12, "basis": "Sick notes: until the year's payroll is closed", "deletion": "Manual" }
@@ -268,7 +292,7 @@
       ]
     },
     {
-      "name": "CRM Test", "owner": "Sales IT", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "name": "CRM Test", "team": "CRM", "cia": { "c": "high", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
       "data": { "classification": "Confidential", "categories": ["PersonalData"], "regimes": ["GDPR"] },
       "description": "Acceptance tests of CRM releases, loaded each quarter from a copy of the production database.",
       "components": [
@@ -278,7 +302,7 @@
       ]
     },
     {
-      "name": "Webshop Test", "owner": "E-Commerce", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
+      "name": "Webshop Test", "team": "Payments", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "qa-test",
       "data": { "classification": "Internal", "categories": [], "regimes": [] },
       "description": "Release tests of the shop with generated orders.",
       "components": [
@@ -291,7 +315,7 @@
       ]
     },
     {
-      "name": "Reporting Dev", "owner": "BI Team", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "development",
+      "name": "Reporting Dev", "team": "Data & Analytics", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Live", "environment": "development",
       "data": { "classification": "Internal", "categories": [], "regimes": [] },
       "description": "Where new reports are built.",
       "components": [
@@ -300,7 +324,7 @@
       ]
     },
     {
-      "name": "Document Archive", "owner": "Finance IT", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring", "environment": "production",
+      "name": "Document Archive", "team": "Payments", "cia": { "c": "high", "i": "very-high", "a": "normal" }, "state": "Retiring", "environment": "production",
       "data": { "classification": "StrictlyConfidential", "categories": ["FinancialData", "PersonalData", "TradeSecrets"], "regimes": ["GDPR"], "retention": [
         { "category": "FinancialData", "months": 120, "basis": "HGB §257, AO §147", "deletion": "Manual" },
         { "category": "PersonalData", "months": 120, "basis": "HGB §257", "deletion": "Manual" },
@@ -321,7 +345,7 @@
       ]
     },
     {
-      "name": "Legacy Intranet", "owner": "Workplace IT", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired", "environment": "production",
+      "name": "Legacy Intranet", "team": "Platform", "cia": { "c": "normal", "i": "normal", "a": "normal" }, "state": "Retired", "environment": "production",
       "data": { "classification": "Internal", "categories": ["Credentials"], "regimes": [] },
       "sign-ins": [
         {"provider": "AD corp", "users": "Staff", "protocol": "Kerberos", "sso": true, "mfa": false, "provisioning": "DirectoryGroups"}
@@ -334,32 +358,32 @@
   ],
   "certificates": [
     { "subject": "shop.example.com", "kind": "Server", "issuer": "Let's Encrypt R11", "expires": "2027-01-20", "renewal": "Automatic",
-      "owner": "E-Commerce", "installed-on": ["Webshop/shop-web", "Webshop/shop-api"] },
+      "team": "Payments", "installed-on": ["Webshop/shop-web", "Webshop/shop-api"] },
     { "subject": "*.corp.example", "kind": "Server", "issuer": "Corp Issuing CA 2", "serial": "3A:9F:11", "expires": "2026-12-28", "renewal": "Manual",
-      "owner": "IT Operations", "installed-on": ["ERP/erp-ui", "CRM/crm-web", "Warehouse/wms-web", "Reporting/reporting-portal"] },
+      "team": "Platform", "installed-on": ["ERP/erp-ui", "CRM/crm-web", "Warehouse/wms-web", "Reporting/reporting-portal"] },
     { "subject": "archive.corp.example", "kind": "Server", "issuer": "Corp Issuing CA 2", "expires": "2026-11-15", "renewal": "Manual",
-      "owner": "Finance IT", "installed-on": ["Document Archive/archive-web"] },
+      "team": "Payments", "installed-on": ["Document Archive/archive-web"] },
     { "subject": "broker.corp.example", "kind": "Server", "issuer": "Corp Issuing CA 2", "expires": "2027-03-31", "renewal": "Automatic",
-      "owner": "Platform Team", "installed-on": ["Integration Platform/broker"] },
+      "team": "Platform", "installed-on": ["Integration Platform/broker"] },
     { "subject": "CN=svc-erp-batch", "kind": "Client", "issuer": "Corp Issuing CA 2", "expires": "2027-08-31", "renewal": "Manual",
-      "owner": "Finance IT", "installed-on": ["ERP/erp-batch"] },
-    { "subject": "Corp Issuing CA 2", "kind": "Authority", "issuer": "Corp Root CA", "expires": "2031-05-01", "renewal": "Manual", "owner": "IT Security" }
+      "team": "Payments", "installed-on": ["ERP/erp-batch"] },
+    { "subject": "Corp Issuing CA 2", "kind": "Authority", "issuer": "Corp Root CA", "expires": "2031-05-01", "renewal": "Manual", "team": "Security" }
   ],
   "accounts": [
-    { "name": "svc-shop-api", "kind": "Service", "system": "Webshop", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2025-10-01" },
-    { "name": "shop-api", "kind": "Api", "system": "Webshop", "identity-provider": "Shop search keys", "credential": "Secret", "rotation-days": 180, "rotated-on": "2026-09-01" },
-    { "name": "payflow-merchant-4711", "kind": "Api", "system": "Webshop", "identity-provider": "Payflow merchant portal", "owner": "E-Commerce", "credential": "Secret", "rotation-days": 365, "rotated-on": "2026-03-15" },
-    { "name": "svc-webshop", "kind": "Api", "system": "Webshop", "identity-provider": "Entra ID", "credential": "Secret", "rotation-days": 365, "rotated-on": "2026-06-01" },
-    { "name": "svc-erp-core", "kind": "Service", "system": "ERP", "identity-provider": "AD corp", "credential": "Keytab", "rotation-days": 365, "rotated-on": "2026-02-01" },
-    { "name": "svc-erp-batch", "kind": "Service", "system": "ERP", "identity-provider": "AD corp", "credential": "Certificate", "certificate": "CN=svc-erp-batch" },
-    { "name": "svc-crm-api", "kind": "Service", "system": "CRM", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-07-01" },
-    { "name": "svc-wms-api", "kind": "Service", "system": "Warehouse", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-05-10" },
-    { "name": "svc-wms", "kind": "Api", "system": "Warehouse", "identity-provider": "Entra ID", "credential": "Secret", "rotation-days": 180, "rotated-on": "2026-04-01" },
-    { "name": "scanner-gateway", "kind": "Api", "system": "Warehouse", "identity-provider": "WMS API keys", "credential": "Secret" },
-    { "name": "svc-integration-hub", "kind": "Service", "system": "Integration Platform", "identity-provider": "Entra ID", "credential": "ManagedIdentity" },
-    { "name": "svc-reporting-etl", "kind": "Service", "system": "Reporting", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-01-15" },
-    { "name": "svc-reporting-portal", "kind": "Service", "system": "Reporting", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-08-01" },
-    { "name": "svc-archive-web", "kind": "Service", "system": "Document Archive", "identity-provider": "AD corp", "credential": "Password" },
-    { "name": "svc-legacy-sso", "kind": "Service", "system": "Legacy Intranet", "identity-provider": "AD corp", "credential": "Password", "state": "Disabled" }
+    { "name": "svc-shop-api", "team": "Payments", "kind": "Service", "system": "Webshop", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2025-10-01" },
+    { "name": "shop-api", "team": "Payments", "kind": "Api", "system": "Webshop", "identity-provider": "Shop search keys", "credential": "Secret", "rotation-days": 180, "rotated-on": "2026-09-01" },
+    { "name": "payflow-merchant-4711", "kind": "Api", "system": "Webshop", "identity-provider": "Payflow merchant portal", "team": "Payments", "credential": "Secret", "rotation-days": 365, "rotated-on": "2026-03-15" },
+    { "name": "svc-webshop", "team": "Payments", "kind": "Api", "system": "Webshop", "identity-provider": "Entra ID", "credential": "Secret", "rotation-days": 365, "rotated-on": "2026-06-01" },
+    { "name": "svc-erp-core", "team": "Payments", "kind": "Service", "system": "ERP", "identity-provider": "AD corp", "credential": "Keytab", "rotation-days": 365, "rotated-on": "2026-02-01" },
+    { "name": "svc-erp-batch", "team": "Payments", "kind": "Service", "system": "ERP", "identity-provider": "AD corp", "credential": "Certificate", "certificate": "CN=svc-erp-batch" },
+    { "name": "svc-crm-api", "team": "CRM", "kind": "Service", "system": "CRM", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-07-01" },
+    { "name": "svc-wms-api", "team": "Platform", "kind": "Service", "system": "Warehouse", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-05-10" },
+    { "name": "svc-wms", "team": "Platform", "kind": "Api", "system": "Warehouse", "identity-provider": "Entra ID", "credential": "Secret", "rotation-days": 180, "rotated-on": "2026-04-01" },
+    { "name": "scanner-gateway", "team": "Platform", "kind": "Api", "system": "Warehouse", "identity-provider": "WMS API keys", "credential": "Secret" },
+    { "name": "svc-integration-hub", "team": "Platform", "kind": "Service", "system": "Integration Platform", "identity-provider": "Entra ID", "credential": "ManagedIdentity" },
+    { "name": "svc-reporting-etl", "team": "Data & Analytics", "kind": "Service", "system": "Reporting", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-01-15" },
+    { "name": "svc-reporting-portal", "team": "Data & Analytics", "kind": "Service", "system": "Reporting", "identity-provider": "AD corp", "credential": "Password", "rotation-days": 365, "rotated-on": "2026-08-01" },
+    { "name": "svc-archive-web", "team": "Payments", "kind": "Service", "system": "Document Archive", "identity-provider": "AD corp", "credential": "Password" },
+    { "name": "svc-legacy-sso", "team": "Platform", "kind": "Service", "system": "Legacy Intranet", "identity-provider": "AD corp", "credential": "Password", "state": "Disabled" }
   ]
 }

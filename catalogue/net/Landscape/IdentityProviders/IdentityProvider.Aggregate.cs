@@ -25,7 +25,8 @@ public partial class IdentityProvider : AggregateRoot<IdentityProvider>
     public IReadOnlyList<Id<IdentityProvider>> SyncedFrom { get; private set; } = [];
     /// <summary>The providers whose sign-ins it accepts (federation: Entra federated to ADFS, an IdP trusting Entra).</summary>
     public IReadOnlyList<Id<IdentityProvider>> Trusts { get; private set; } = [];
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     public IdentityProviderState State { get; private set; }
 
@@ -34,11 +35,11 @@ public partial class IdentityProvider : AggregateRoot<IdentityProvider>
     /// SetIdentityProviderFederation). Its kind stays: an Active Directory doesn't become a user store. Its site must exist ([Read]);
     /// that it is open is not checked (an optional reference's fields can't be read).
     /// </summary>
-    public static Result<IdentityProvider> RegisterIdentityProvider(IdentityProviderName name, IdentityProviderKind kind, Option<IdentityProduct> product, Option<IdentityDomain> domain, Option<Id<Site>> site, bool cloud, bool mfa, IReadOnlyList<Id<IdentityProvider>> syncedFrom, IReadOnlyList<Id<IdentityProvider>> trusts, Option<Owner> owner, Option<Description> description, DateTimeOffset now)
+    public static Result<IdentityProvider> RegisterIdentityProvider(IdentityProviderName name, IdentityProviderKind kind, Option<IdentityProduct> product, Option<IdentityDomain> domain, Option<Id<Site>> site, bool cloud, bool mfa, IReadOnlyList<Id<IdentityProvider>> syncedFrom, IReadOnlyList<Id<IdentityProvider>> trusts, Option<Id<Team>> team, Option<Description> description, DateTimeOffset now)
     {
         if (!(!cloud || site.IsNone)) return Invalid.Field("site", IdentityProviderErrors.CloudAtSite);
         var identityProvider = new IdentityProvider(Id<IdentityProvider>.New(now));
-        identityProvider.Raise(new Registered(name, kind, product, domain, site, cloud, mfa, syncedFrom, trusts, owner, description));
+        identityProvider.Raise(new Registered(name, kind, product, domain, site, cloud, mfa, syncedFrom, trusts, team, description));
         return identityProvider;
     }
 
@@ -50,11 +51,11 @@ public partial class IdentityProvider : AggregateRoot<IdentityProvider>
     }
 
     /// <summary>Its product, domain, where it runs, MFA, owner and description.</summary>
-    public Result ChangeIdentityProvider(Option<IdentityProduct> product, Option<IdentityDomain> domain, Option<Id<Site>> site, bool cloud, bool mfa, Option<Owner> owner, Option<Description> description)
+    public Result ChangeIdentityProvider(Option<IdentityProduct> product, Option<IdentityDomain> domain, Option<Id<Site>> site, bool cloud, bool mfa, Option<Id<Team>> team, Option<Description> description)
     {
         if (State is IdentityProviderState.Retired) return Error.Conflict(IdentityProviderErrors.IdentityProviderRetired);
         if (!(!cloud || site.IsNone)) return Invalid.Field("site", IdentityProviderErrors.CloudAtSite);
-        return Raise(new Changed(product, domain, site, cloud, mfa, owner, description));
+        return Raise(new Changed(product, domain, site, cloud, mfa, team, description));
     }
 
     /// <summary>

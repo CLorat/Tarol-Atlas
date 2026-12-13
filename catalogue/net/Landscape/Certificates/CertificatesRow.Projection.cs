@@ -2,15 +2,18 @@
 namespace Landscape;
 
 /// <summary>Every certificate, the next to expire first, with the active accounts that authenticate with it.</summary>
-[Projection("certificates", Version = 2)]
-public sealed partial record CertificatesRow(Guid Id, [Sort] string Subject, CertificateKind Kind, string? Issuer, [Sort] DateOnly Expires, Renewal Renewal, string? Owner, Guid[] InstalledOn, CertificateState State)
+[Projection("certificates", Version = 3)]
+public sealed partial record CertificatesRow(Guid Id, [Sort] string Subject, CertificateKind Kind, string? Issuer, [Sort] DateOnly Expires, Renewal Renewal, Guid? Team, Guid[] InstalledOn, CertificateState State)
 {
     public static CertificatesRow Empty(RecordedEvent r) => new(r.StreamId, "", CertificateKind.Server, null, default, Renewal.Manual, null, [], CertificateState.Active);
-    public CertificatesRow When(Certificate.Registered e) => this with { Subject = e.Subject.Value, Kind = e.Kind, Issuer = e.Issuer.Map(static v => v.Value).ToNullable(), Expires = e.Expires, Renewal = e.Renewal, Owner = e.Owner.Map(static v => v.Value).ToNullable(), State = CertificateState.Active };
-    public CertificatesRow When(Certificate.Changed e) => this with { Subject = e.Subject.Value, Kind = e.Kind, Issuer = e.Issuer.Map(static v => v.Value).ToNullable(), Renewal = e.Renewal, Owner = e.Owner.Map(static v => v.Value).ToNullable() };
+    public CertificatesRow When(Certificate.Registered e) => this with { Subject = e.Subject.Value, Kind = e.Kind, Issuer = e.Issuer.Map(static v => v.Value).ToNullable(), Expires = e.Expires, Renewal = e.Renewal, Team = e.Team.Map(static v => v.Value).ToNullable(), State = CertificateState.Active };
+    public CertificatesRow When(Certificate.Changed e) => this with { Subject = e.Subject.Value, Kind = e.Kind, Issuer = e.Issuer.Map(static v => v.Value).ToNullable(), Renewal = e.Renewal, Team = e.Team.Map(static v => v.Value).ToNullable() };
     public CertificatesRow When(Certificate.Renewed e) => this with { Expires = e.Expires };
     public CertificatesRow When(Certificate.InstallationsSet e) => this with { InstalledOn = [.. e.InstalledOn.Select(static v => v.Value)] };
     public CertificatesRow When(Certificate.Withdrawn e) => this with { State = CertificateState.Withdrawn };
+
+    [From<TeamsRow>(nameof(Team), nameof(TeamsRow.Name))]
+    public string TeamName { get; init; } = "";
 
     [Collect<AccountsRow>(nameof(AccountsRow.Certificate), nameof(AccountsRow.Name), Where = nameof(AccountsRow.CertificatesAccountsWhere))]
     public string[] Accounts { get; init; } = [];
@@ -20,4 +23,4 @@ public enum CertificatesSort { Subject, Expires }
 
 /// <summary>Every certificate, the next to expire first, with the active accounts that authenticate with it.</summary>
 [Endpoint("GET /api/certificates")]
-public sealed record Certificates(CertificateKind? Kind, Renewal? Renewal, Guid[]? InstalledOn, CertificateState? State, CertificatesSort Sort = CertificatesSort.Expires) : IQuery<CertificatesRow>;
+public sealed record Certificates(Guid? Team, CertificateKind? Kind, Renewal? Renewal, Guid[]? InstalledOn, CertificateState? State, CertificatesSort Sort = CertificatesSort.Expires) : IQuery<CertificatesRow>;

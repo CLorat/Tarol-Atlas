@@ -11,14 +11,15 @@ public partial class HaGroup : AggregateRoot<HaGroup>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public HaGroupName Name { get; private set; }
     [Searchable(SearchWeight.D)] public HaMode Mode { get; private set; }
-    public Option<Owner> Owner { get; private set; }
+    /// <summary>The team that owns it (D-43).</summary>
+    public Option<Id<Team>> Team { get; private set; }
     public Option<Description> Description { get; private set; }
     public HaGroupState State { get; private set; }
 
-    public static Result<HaGroup> FormHaGroup(HaGroupName name, HaMode mode, Option<Owner> owner, Option<Description> description, DateTimeOffset now)
+    public static Result<HaGroup> FormHaGroup(HaGroupName name, HaMode mode, Option<Id<Team>> team, Option<Description> description, DateTimeOffset now)
     {
         var haGroup = new HaGroup(Id<HaGroup>.New(now));
-        haGroup.Raise(new Formed(name, mode, owner, description));
+        haGroup.Raise(new Formed(name, mode, team, description));
         return haGroup;
     }
 
@@ -29,10 +30,10 @@ public partial class HaGroup : AggregateRoot<HaGroup>
         return Raise(new Renamed(name));
     }
 
-    public Result ChangeHaGroup(HaMode mode, Option<Owner> owner, Option<Description> description)
+    public Result ChangeHaGroup(HaMode mode, Option<Id<Team>> team, Option<Description> description)
     {
         if (State is HaGroupState.Dissolved) return Error.Conflict(HaGroupErrors.GroupDissolved);
-        return Raise(new Changed(mode, owner, description));
+        return Raise(new Changed(mode, team, description));
     }
 
     /// <summary>The group is given up, once no active device is a member (counted in the Network devices list, D-58).</summary>
