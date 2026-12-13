@@ -25,6 +25,7 @@ for (const [path, name] of [
     ['#/certificates', 'certificates'],
     ['#/vendors', 'vendors'],
     ['#/hosts', 'hosts'],
+    ['#/devices', 'devices'],
     ['#/sites', 'sites'],
     ['#/site-connections', 'site-connections'],
     ['#/segments', 'segments'],

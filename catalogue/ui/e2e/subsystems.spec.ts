@@ -144,9 +144,9 @@ test('the map: a split system holds its subsystems, each collapses on its own (D
     const map = page.getByRole('application', { name: 'Landscape map' });
     const part = (name: string) => map.getByRole('button', { name, exact: true });
     // the ERP's three subsystems and its core, the Webshop's three and its core, the CRM's two and its core, the
-    // Integration Platform's two (no core), Production line 3's Control (its Monitoring holds devices only, which the map
-    // doesn't draw); the other systems are not split
-    await expect(map.locator('g.group')).toHaveCount(14);
+    // Integration Platform's two (no core), Production line 3's Control and Monitoring (its devices are boxes too, D-64);
+    // the other systems are not split
+    await expect(map.locator('g.group')).toHaveCount(15);
     await expect(part('ERP / Finance')).toBeVisible();
     await expect(part('ERP / (core)')).toBeVisible();
     await expect(part('Reporting / (core)')).toHaveCount(0);

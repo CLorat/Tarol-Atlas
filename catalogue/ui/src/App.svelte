@@ -210,6 +210,8 @@
     />{/snippet}
 {#snippet haGroupList(s: Snapshot)}<LandscapeList definition={lists.haGroups} snapshot={s} file="ha-groups" />{/snippet}
 {#snippet networkDevices()}{@render list(deviceList, 'networkDevices')}{/snippet}
+{#snippet deviceItemList(s: Snapshot)}<LandscapeList definition={lists.devices} snapshot={s} file="devices" />{/snippet}
+{#snippet devices()}{@render list(deviceItemList, 'devices')}{/snippet}
 {#snippet connectionList(s: Snapshot)}<LandscapeList
         definition={lists.deviceConnections}
         snapshot={s}
@@ -343,6 +345,7 @@
     )}{/snippet}
 {#snippet patchWindowAside(v: Readonly<Record<string, unknown>>)}{@render affected('patchWindow', v)}{/snippet}
 {#snippet networkDeviceAside(v: Readonly<Record<string, unknown>>)}{@render affected('networkDevice', v)}{/snippet}
+{#snippet deviceAside(v: Readonly<Record<string, unknown>>)}{@render affected('device', v)}{/snippet}
 <!-- a framework: one link per major, then its notes -->
 {#snippet frameworkAside(v: Readonly<Record<string, unknown>>)}
     <ul class="affected-link">
@@ -586,6 +589,7 @@
         signIns,
         maintenanceWindows: patchWindows,
         networkDevices,
+        devices,
         haGroups,
         deviceConnections,
     }}
@@ -599,6 +603,7 @@
         identityProviderDetails: identityProviderAside,
         maintenanceWindowDetails: patchWindowAside,
         networkDeviceDetails: networkDeviceAside,
+        deviceDetails: deviceAside,
         frameworkDetails: frameworkAside,
         vendorDetails: vendorAside,
         accountDetails: accountAside,

@@ -30,6 +30,7 @@ import type {
     RecoveryObjective,
     RegimesRow,
     RetentionsRow,
+    DevicesRow,
     SegmentsRow,
     SignInsRow,
     SiteConnectionsRow,
@@ -87,6 +88,44 @@ export interface Snapshot {
     readonly reviewCampaigns: readonly ReviewCampaignsRow[];
     /** The bounded parts of systems (D-66); a component names at most one (D-67). */
     readonly subsystems: readonly SubsystemsRow[];
+    /** OT devices, printers and IoT devices (D-62): single devices or groups; links start or end at them (D-63). */
+    readonly devices: readonly DevicesRow[];
+}
+
+/**
+ * What a link starts or ends at (D-63): a component or a device. Protection needs, recovery objectives and data travel
+ * over both alike; a device has its system's (if it belongs to one) and no own assessment.
+ */
+interface Node {
+    readonly id: string;
+    readonly system: string | null;
+    readonly confidentiality: ProtectionNeed | null;
+    readonly integrity: ProtectionNeed | null;
+    readonly availability: ProtectionNeed | null;
+    readonly assessmentReason: string | null;
+}
+
+/** Every component and device as an end of links (D-63). */
+function nodes(s: Snapshot): Node[] {
+    return [
+        ...s.components,
+        ...s.devices.map((d) => ({
+            id: d.id,
+            system: d.system,
+            confidentiality: null,
+            integrity: null,
+            availability: null,
+            assessmentReason: null,
+        })),
+    ];
+}
+
+/** The ids of the active components and devices: a link counts while both its ends are active (D-63). */
+export function activeEnds(s: Snapshot): Set<string> {
+    return new Set([
+        ...s.components.filter((c) => c.state === 'Active').map((c) => c.id),
+        ...s.devices.filter((d) => d.state === 'Active').map((d) => d.id),
+    ]);
 }
 
 /** One end of a link, as a list shows it. */
@@ -319,16 +358,18 @@ function index(s: Snapshot) {
     const systems = new Map(s.systems.map((x) => [x.id, x]));
     const frameworks = new Map(s.frameworks.map((f) => [f.id, f]));
     const components = new Map(s.components.map((c) => [c.id, c]));
+    const devices = new Map(s.devices.map((d) => [d.id, d]));
+    // a component as `System/component`, a device by its name (D-63)
     const label = (id: string): string => {
         const c = components.get(id);
-        if (!c) return id;
+        if (!c) return devices.get(id)?.name ?? id;
         return `${systems.get(c.system)?.name ?? c.system}/${c.name}`;
     };
     const uses = (c: ComponentsRow): string[] =>
         sorted(c.frameworks.map((u) => `${frameworks.get(u.framework)?.name ?? u.framework} ${u.major}`));
-    // a link counts while it and both its components are active
-    const live = (id: string): boolean => components.get(id)?.state === 'Active';
-    const active = s.links.filter((l) => l.state === 'Active' && live(l.source) && live(l.target));
+    // a link counts while it and both its ends (components or devices, D-63) are active
+    const live = activeEnds(s);
+    const active = s.links.filter((l) => l.state === 'Active' && live.has(l.source) && live.has(l.target));
     return { systems, components, label, uses, active };
 }
 
@@ -415,25 +456,26 @@ const dimensions: readonly Dimension[] = ['confidentiality', 'integrity', 'avail
 // active components that use it (active links), so a need travels down every chain of links: what a very-highly available
 // system needs through three hops is very highly available too. Its own assessment replaces what it inherits, and what it
 // passes on. Cycles: the needs only rise and have three levels, so repeating until nothing changes ends.
-function protections(
+export function protections(
     s: Snapshot,
     systems: ReadonlyMap<string, SystemsRow>,
     active: readonly LinksRow[],
 ): Map<string, Protection> {
+    const all = nodes(s);
     const users = new Map<string, string[]>();
     for (const l of active) users.set(l.target, [...(users.get(l.target) ?? []), l.source]);
-    const own = (c: ComponentsRow, d: Dimension): ProtectionNeed => systems.get(c.system)?.[d] ?? 'Normal';
+    const own = (c: Node, d: Dimension): ProtectionNeed => (c.system ? systems.get(c.system)?.[d] : null) ?? 'Normal';
     const effective = new Map(
-        s.components.map((c) => [
+        all.map((c) => [
             c.id,
             Object.fromEntries(dimensions.map((d) => [d, c[d] ?? own(c, d)])) as Record<Dimension, ProtectionNeed>,
         ]),
     );
-    const inherited = (c: ComponentsRow, d: Dimension): ProtectionNeed =>
+    const inherited = (c: Node, d: Dimension): ProtectionNeed =>
         highest([own(c, d), ...(users.get(c.id) ?? []).map((u) => effective.get(u)?.[d] ?? 'Normal')]);
     for (let changed = true; changed;) {
         changed = false;
-        for (const c of s.components) {
+        for (const c of all) {
             const e = effective.get(c.id);
             if (!e) continue;
             for (const d of dimensions) {
@@ -446,7 +488,7 @@ function protections(
         }
     }
     // the systems it serves: its own and those of everything that uses it, directly or through other components
-    const components = new Map(s.components.map((c) => [c.id, c]));
+    const components = new Map(all.map((c) => [c.id, c]));
     const served = (id: string): Set<string> => {
         const seen = new Set<string>([id]);
         const out = new Set<string>();
@@ -463,7 +505,7 @@ function protections(
         return out;
     };
     return new Map(
-        s.components.map((c): [string, Protection] => {
+        all.map((c): [string, Protection] => {
             const need = (d: Dimension): Need => {
                 const from = inherited(c, d);
                 const local = c[d];
@@ -494,25 +536,26 @@ const kinds: readonly Kind[] = ['rto', 'rpo'];
 // used by a 1-hour system must be back in an hour, whatever its own system says. Nothing overrides it: an objective is what
 // the business needs, not an assessment of the component. Cycles: an objective only becomes stricter and has seven steps,
 // and only a strictly stricter one replaces it, so repeating until nothing changes ends; on a tie the own system stays.
-function recoveries(
+export function recoveries(
     s: Snapshot,
     systems: ReadonlyMap<string, SystemsRow>,
     active: readonly LinksRow[],
 ): Map<string, Recovery> {
+    const all = nodes(s);
     const users = new Map<string, string[]>();
     for (const l of active) users.set(l.target, [...(users.get(l.target) ?? []), l.source]);
     type Found = { readonly objective: RecoveryObjective; readonly systemId: string } | null;
     const field = { rto: 'recoveryTime', rpo: 'recoveryPoint' } as const;
-    const ownOf = (c: ComponentsRow, k: Kind): Found => {
-        const objective = systems.get(c.system)?.[field[k]];
-        return objective ? { objective, systemId: c.system } : null;
+    const ownOf = (c: Node, k: Kind): Found => {
+        const objective = c.system ? systems.get(c.system)?.[field[k]] : null;
+        return objective && c.system ? { objective, systemId: c.system } : null;
     };
     const effective = new Map(
-        s.components.map((c) => [c.id, Object.fromEntries(kinds.map((k) => [k, ownOf(c, k)])) as Record<Kind, Found>]),
+        all.map((c) => [c.id, Object.fromEntries(kinds.map((k) => [k, ownOf(c, k)])) as Record<Kind, Found>]),
     );
     for (let changed = true; changed;) {
         changed = false;
-        for (const c of s.components) {
+        for (const c of all) {
             const e = effective.get(c.id);
             if (!e) continue;
             for (const k of kinds) {
@@ -526,7 +569,7 @@ function recoveries(
             }
         }
     }
-    const objective = (c: ComponentsRow, found: Found): Objective | null =>
+    const objective = (c: Node, found: Found): Objective | null =>
         found && {
             objective: found.objective,
             systemId: found.systemId,
@@ -534,7 +577,7 @@ function recoveries(
             own: found.systemId === c.system,
         };
     return new Map(
-        s.components.map((c): [string, Recovery] => {
+        all.map((c): [string, Recovery] => {
             const e = effective.get(c.id);
             return [c.id, { rto: objective(c, e?.rto ?? null), rpo: objective(c, e?.rpo ?? null) }];
         }),
@@ -549,15 +592,21 @@ const toTarget: ReadonlySet<LinkKind> = new Set(['Writes', 'ReadsWrites', 'Mount
 // D-35: every component holds its own system's data categories, and along every chain of active links the categories of the
 // components it reads from or is written by, as protection needs travel (D-11), each with the systems it comes from. The
 // sets only grow and are finite, so repeating until nothing changes ends, also on cycles.
-function heldData(
+export function heldData(
     s: Snapshot,
     systems: ReadonlyMap<string, SystemsRow>,
     active: readonly LinksRow[],
 ): Map<string, HeldData[]> {
+    const all = nodes(s);
     const held = new Map(
-        s.components.map((c) => [
+        all.map((c) => [
             c.id,
-            new Map((systems.get(c.system)?.dataCategories ?? []).map((k) => [k, new Set([c.system])])),
+            new Map(
+                ((c.system ? systems.get(c.system)?.dataCategories : null) ?? []).map((k) => [
+                    k,
+                    new Set([c.system ?? '']),
+                ]),
+            ),
         ]),
     );
     const from = new Map<string, string[]>();
@@ -586,7 +635,7 @@ function heldData(
         }
     }
     return new Map(
-        s.components.map((c): [string, HeldData[]] => {
+        all.map((c): [string, HeldData[]] => {
             const mine = held.get(c.id) ?? new Map<DataCategory, Set<string>>();
             return [
                 c.id,
@@ -597,7 +646,7 @@ function heldData(
                         return {
                             category: k,
                             systems: sorted(ids.map((id) => systems.get(id)?.name ?? id)),
-                            own: ids.includes(c.system),
+                            own: c.system !== null && ids.includes(c.system),
                         };
                     }),
             ];

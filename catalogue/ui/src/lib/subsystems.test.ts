@@ -53,6 +53,7 @@ const snapshot = (): Snapshot => ({
     people: [],
     networkDevices: [],
     haGroups: [],
+    devices: [],
     deviceConnections: [],
     wirelessNetworks: [],
     notes: [],

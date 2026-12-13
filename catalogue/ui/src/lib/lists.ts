@@ -41,6 +41,7 @@ import {
     type VendorRow,
 } from './parties';
 import { hostRows, type HostRow } from './hosts';
+import { deviceItemRows, type DeviceItemRow, type DeviceNeighbour } from './device-items';
 import { core, partLabel, subsystemNames, subsystemRows, type SubsystemRow } from './subsystems';
 import { deviceRows, haGroupRows, type DeviceRow, type HaGroupRow } from './devices';
 import { periodText, retentionRows, type RetentionRow } from './retention';
@@ -174,6 +175,7 @@ export interface Lists {
     readonly siteConnections: ListDefinition<SiteConnectionRow>;
     readonly segments: ListDefinition<SegmentRow>;
     readonly networkDevices: ListDefinition<DeviceRow>;
+    readonly devices: ListDefinition<DeviceItemRow>;
     readonly haGroups: ListDefinition<HaGroupRow>;
     readonly deviceConnections: ListDefinition<DeviceConnectionsRow>;
     readonly clientNetworks: ListDefinition<ClientNetworkRow>;
@@ -1395,6 +1397,175 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         ],
     };
 
+    // devices (D-62): single devices or groups, with firmware support, where they are and what reaches them (D-63)
+    const deviceType = (v: string): string => t(`enum.DeviceType.${v}`);
+    const deviceLinks = (ns: readonly DeviceNeighbour[]): string =>
+        list(
+            ns.map((n) =>
+                n.segment
+                    ? t('device.linkIn', { end: n.label, kind: t(`enum.LinkKind.${n.kind}`), segment: n.segment })
+                    : `${n.label} (${t(`enum.LinkKind.${n.kind}`)})`,
+            ),
+        );
+    const devices: ListDefinition<DeviceItemRow> = {
+        key: 'devices',
+        title: t('list.devices'),
+        read: 'devices',
+        systemsOf: (r) => (r.systemId ? [r.systemId] : []),
+        rows: (s) => deviceItemRows(s, today),
+        sort: 'name',
+        rowKey: (r) => r.id,
+        startsOf: (r) => [{ kind: 'device', id: r.id }],
+        columns: [
+            {
+                key: 'name',
+                header: t('col.name'),
+                text: (r) => r.name,
+                sortBy: (r) => r.name,
+                href: (r) => `#/devices/${r.id}`,
+            },
+            { key: 'kind', header: t('col.kind'), text: (r) => deviceType(r.kind), sortBy: (r) => deviceType(r.kind) },
+            // a group as "×120", a single device as 1
+            {
+                key: 'quantity',
+                header: t('col.quantity'),
+                text: (r) => (r.grouped ? `×${String(r.quantity)}` : '1'),
+                sortBy: (r) => r.quantity,
+                sortFirst: 'descending',
+                align: 'end',
+            },
+            {
+                key: 'site',
+                header: t('col.site'),
+                text: (r) => r.site,
+                sortBy: (r) => `${r.site}/${r.location}`,
+                href: (r) => (r.siteId ? `#/sites/${r.siteId}` : undefined),
+            },
+            { key: 'location', header: t('col.floorOrRoom'), text: (r) => r.location, sortBy: (r) => r.location },
+            {
+                key: 'segment',
+                header: t('col.segment'),
+                text: (r) => (r.trust ? `${r.segment} (${t(`enum.TrustLevel.${r.trust}`)})` : r.segment),
+                sortBy: (r) => r.segment,
+                href: (r) => (r.segmentId ? `#/segments/${r.segmentId}` : undefined),
+            },
+            { key: 'firmware', header: t('col.firmware'), text: (r) => r.firmware, sortBy: (r) => r.firmware },
+            {
+                key: 'support',
+                header: t('col.firmwareSupport'),
+                text: (r) => (r.support ? t(`support.${r.support}`) : ''),
+                sortBy: (r) => (r.support ? `${String(supportOrder.indexOf(r.support))} ${r.endOfSupport ?? ''}` : '9'),
+                tone: (r) => (r.support && r.state === 'Active' ? supportTone[r.support] : undefined),
+            },
+            { key: 'endOfSupport', header: t('col.endOfSupport'), text: (r) => r.endOfSupport ?? '' },
+            {
+                key: 'system',
+                header: t('col.system'),
+                text: (r) => r.system,
+                sortBy: (r) => r.system || '\uffff',
+                href: (r) => (r.systemId ? `#/systems/${r.systemId}` : undefined),
+            },
+            // its subsystem (D-68), or "(core)" when it belongs to a system but to none of its subsystems
+            {
+                key: 'subsystem',
+                header: t('col.subsystem'),
+                text: (r) => (r.systemId ? r.subsystem || core : ''),
+                sortBy: (r) => `${r.system}/${r.subsystem || '\uffff'}`,
+                href: (r) => (r.subsystemId ? `#/subsystems/${r.subsystemId}` : undefined),
+            },
+            ownerColumn(),
+            { key: 'interfaces', header: t('col.interfaces'), text: (r) => list(r.interfaces), wrap: true },
+            {
+                key: 'neededBy',
+                header: t('col.reachedBy'),
+                text: (r) => deviceLinks(r.neededBy),
+                wrap: true,
+                sortBy: (r) => r.neededBy.length,
+                sortFirst: 'descending',
+            },
+            {
+                key: 'needs',
+                header: t('col.needs'),
+                text: (r) => deviceLinks(r.needs),
+                wrap: true,
+                sortBy: (r) => r.needs.length,
+                sortFirst: 'descending',
+            },
+            // inherited along the links like a component's (D-11, D-30): what uses it raises it
+            ...protectionColumns<DeviceItemRow>().slice(0, 4),
+            ...recoveryColumns<DeviceItemRow>(),
+            {
+                key: 'patchWindow',
+                header: t('col.patchWindow'),
+                text: (r) => r.patchWindow,
+                sortBy: (r) => r.patchWindow || '\uffff',
+                href: (r) => (r.patchWindowId ? `#/patch-windows/${r.patchWindowId}` : undefined),
+            },
+            { key: 'vendor', header: t('col.vendor'), text: (r) => r.vendor, sortBy: (r) => r.vendor },
+            { key: 'model', header: t('col.model'), text: (r) => r.model },
+            {
+                key: 'state',
+                header: t('field.Device.state'),
+                text: (r) => t(`state.Device.${r.state}`),
+                sortBy: (r) => r.state,
+                tone: (r) => (r.state === 'Decommissioned' ? 'muted' : undefined),
+            },
+        ],
+        filters: [
+            // the model's tabs (OT, Printers, IoT) set it
+            { key: 'area', label: t('col.area'), values: (r) => [r.area], textOf: (v) => t(`enum.DeviceArea.${v}`) },
+            { key: 'kind', label: t('col.kind'), values: (r) => [r.kind], textOf: deviceType },
+            {
+                key: 'grouped',
+                label: t('col.grouped'),
+                values: (r) => [r.grouped ? 'group' : 'single'],
+                textOf: (v) => t(`device.${v}`),
+            },
+            {
+                key: 'support',
+                label: t('col.firmwareSupport'),
+                values: (r) => (r.support ? [r.support] : []),
+                textOf: (v) => t(`support.${v}`),
+            },
+            {
+                key: 'site',
+                label: t('col.site'),
+                values: (r) => [r.site || noSite],
+                textOf: (v) => (v === noSite ? t('site.none') : v),
+            },
+            { key: 'location', label: t('col.floorOrRoom'), values: (r) => (r.location ? [r.location] : []) },
+            {
+                key: 'segment',
+                label: t('col.segment'),
+                values: (r) => [r.segment || noSite],
+                textOf: (v) => (v === noSite ? t('site.none') : v),
+            },
+            { key: 'system', label: t('col.system'), values: (r) => (r.system ? [r.system] : []) },
+            // "Production line 3 (SCADA) / Control": a subsystem's name alone repeats across systems (D-67)
+            {
+                key: 'subsystem',
+                label: t('col.subsystem'),
+                values: (r) => (r.system ? [partLabel(r.system, r.subsystem)] : []),
+            },
+            ownerFilter(),
+            ...protectionFilters<DeviceItemRow>().filter((f) => f.key !== 'assessment'),
+            ...recoveryFilters<DeviceItemRow>(),
+            {
+                key: 'patchWindow',
+                label: t('col.patchWindow'),
+                values: (r) => [r.patchWindow || noSite],
+                textOf: (v) => (v === noSite ? t('window.none') : v),
+            },
+            { key: 'vendor', label: t('col.vendor'), values: (r) => (r.vendor ? [r.vendor] : []) },
+            {
+                key: 'state',
+                label: t('field.Device.state'),
+                values: (r) => [r.state],
+                textOf: (v) => t(`state.Device.${v}`),
+            },
+        ],
+    };
+
     // sites (D-24): where hosts are, what runs there and which sites each is joined to
     const siteKind = (v: string): string => t(`enum.SiteKind.${v}`);
     const sites: ListDefinition<SiteRow> = {
@@ -1593,6 +1764,8 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
                 align: 'end',
             },
             { key: 'systems', header: t('col.systems'), text: (r) => list(r.systems), wrap: true },
+            // the devices in it (D-62), a group with its count
+            { key: 'devices', header: t('list.devices'), text: (r) => list(r.devices), wrap: true },
             { key: 'reachedFrom', header: t('col.reachedFrom'), text: (r) => list(r.reachedFrom), wrap: true },
             {
                 key: 'fromLowerTrust',
@@ -1853,7 +2026,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
     const exposed: ListDefinition<ExposedRow> = {
         key: 'exposed',
         title: t('list.exposed'),
-        systemsOf: (r) => [r.systemId],
+        systemsOf: (r) => (r.systemId ? [r.systemId] : []),
         rows: exposedRows,
         sort: 'exposure',
         rowKey: (r) => r.id,
@@ -2918,6 +3091,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         siteConnections,
         segments,
         networkDevices,
+        devices,
         haGroups,
         deviceConnections,
         clientNetworks,
