@@ -286,6 +286,12 @@ public static class LandscapeSeed
                     }
                 }
             }
+            // its DR site, standby and redundancy (D-48)
+            if (s.TryGetProperty("continuity", out var continuity))
+            {
+                await Change(new SetSystemContinuity(system, Text(continuity, "dr-site", v => SiteOf(v, name)),
+                    Enumerated<Standby>(continuity, "standby"), Enumerated<Redundancy>(continuity, "redundancy")), name);
+            }
             if (s.TryGetProperty("recovery", out var recovery))
             {
                 await Change(new SetSystemRecoveryObjectives(system, Objective(recovery, "rto"), Objective(recovery, "rpo"),
@@ -456,6 +462,29 @@ public static class LandscapeSeed
                 Purpose: Text(n, "purpose", v => V(Purpose.Create(v))), Authentication: Enumerated<Authentication>(n, "authentication"),
                 Account: Text(n, "account", v => accounts.TryGetValue(v, out var account) ? account : throw new InvalidOperationException($"{where}: unknown account {v}"))),
                 $"{where} -> {at}");
+        }
+
+        // backups (D-48): of a system or a component, kept at a site or by a vendor
+        if (root.TryGetProperty("backups", out var backups))
+        {
+            foreach (var b in backups.EnumerateArray())
+            {
+                var of = b.GetProperty("of").GetString()!;
+                var at = of.IndexOf(':', StringComparison.Ordinal);
+                var (kind, key) = (of[..at], of[(at + 1)..]);
+                Option<Id<SoftwareSystem>> backedSystem = kind == "system"
+                    ? (systems.TryGetValue(key, out var x) ? x : throw new InvalidOperationException($"backup: unknown system {key}"))
+                    : Option.None;
+                Option<Id<Component>> backedComponent = kind == "component"
+                    ? (components.TryGetValue(key, out var y) ? y : throw new InvalidOperationException($"backup: unknown component {key}"))
+                    : Option.None;
+                var id = (Id<Backup>)await Create(new AddBackup(backedSystem, backedComponent, Text(b, "site", v => SiteOf(v, of)),
+                    Text(b, "vendor", v => VendorOf(v, of)), V(BackupScope.Create(b.GetProperty("scope").GetString()!)),
+                    Enum.Parse<BackupFrequency>(b.GetProperty("frequency").GetString()!),
+                    b.TryGetProperty("retention-days", out var days) ? V(RetentionDays.Create(days.GetInt32())) : Option.None,
+                    Text(b, "description", v => V(Description.Create(v)))), $"backup of {of}");
+                if (Day(b, "last-restore-test") is { } tested) await Change(new RecordRestoreTest(id, tested), $"backup of {of}");
+            }
         }
 
         // notes (D-47) last: they name any item, as "system:Webshop", "component:ERP/erp-db", "host:arch-fra1-01"
