@@ -40,7 +40,7 @@ test('a list state saved as a named view, applied, kept across a reload and remo
         'href',
         '?list=components&kind=Database#/components',
     );
-    await page.getByRole('navigation').getByRole('link', { name: 'Systems' }).click();
+    await page.getByRole('navigation').getByRole('link', { name: 'Systems', exact: true }).click();
     await expect(views(page).getByRole('link')).toHaveCount(0);
 
     // removed

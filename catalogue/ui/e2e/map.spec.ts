@@ -115,6 +115,7 @@ test("the navigation: the overview first, then the model's screens in their grou
     // the app's own databases and shares page joins the Landscape group after the model's screens (navGroups)
     await expect(page.getByRole('list', { name: 'Landscape' }).getByRole('link')).toHaveText([
         'Systems',
+        'Subsystems',
         'Components',
         'Frameworks',
         'Databases and shares',
@@ -335,10 +336,11 @@ test("a detail lists the rows that refer to it: a component's links both ways an
     await expect(rowsOf('Interfaces')).toContainText('PostgreSQL');
     await expect(rowsOf('Needs')).toHaveCount(0);
     // what needs it: the Links list by its second reference column (D-49), each heading its own
-    await expect(rowsOf('Needed by').filter({ hasText: 'shop-api' })).toHaveCount(1);
+    // (by the source's name: shop-accounts' row names the account svc-shop-api)
+    await expect(rowsOf('Needed by').filter({ has: page.getByText('shop-api', { exact: true }) })).toHaveCount(1);
     // and per interface
     await related('Interfaces').getByRole('link', { name: 'sql', exact: true }).click();
-    await expect(rowsOf('Links to it').filter({ hasText: 'shop-api' })).toHaveCount(1);
+    await expect(rowsOf('Links to it').filter({ has: page.getByText('shop-api', { exact: true }) })).toHaveCount(1);
 
     // a framework's users, whatever the major (the Components list's derived usesFrameworks)
     await page.goBack();
@@ -349,7 +351,8 @@ test("a detail lists the rows that refer to it: a component's links both ways an
     // an account's links, a vendor's systems and components
     await page.goto('/#/accounts');
     await page.getByRole('link', { name: 'svc-shop-api', exact: true }).click();
-    await expect(rowsOf('Used by links')).toHaveCount(2);
+    // shop-api's two links and shop-accounts' one
+    await expect(rowsOf('Used by links')).toHaveCount(3);
     await page.goto('/#/vendors');
     await page.getByRole('link', { name: 'Nordwerk Software', exact: true }).click();
     await expect(rowsOf('Makes or provides').filter({ hasText: 'ERP' })).toHaveCount(1);

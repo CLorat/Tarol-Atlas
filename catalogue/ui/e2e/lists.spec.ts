@@ -37,16 +37,16 @@ test("the model's tabs: a list with fixed filter values", async ({ page }) => {
     // the active links are the firewall rules (D-18): every link of the seed is active
     await page.goto('/#/components/links');
     await page.getByRole('tab', { name: 'Firewall rules' }).click();
-    await expect(rows(page)).toHaveCount(34);
+    await expect(rows(page)).toHaveCount(39);
     await expect(chip(page, 'State')).toHaveCount(0);
 });
 
 test('components: what a component needs and what needs it', async ({ page }) => {
     await page.goto('/#/components');
-    await expect(rows(page)).toHaveCount(37);
+    await expect(rows(page)).toHaveCount(41);
     await queryBar(page).fill('shop-db');
-    // shop-api needs shop-db, so the search finds both rows
-    await expect(rows(page)).toHaveCount(2);
+    // shop-api and shop-accounts need shop-db, so the search finds the three rows
+    await expect(rows(page)).toHaveCount(3);
     const row = rows(page).filter({ has: page.getByRole('gridcell', { name: 'shop-db', exact: true }) });
     await expect(row).toContainText('PostgreSQL 16');
     await expect(row).toContainText('Webshop/shop-api (reads and writes)');
@@ -92,7 +92,7 @@ test('CSV holds exactly the rows shown', async ({ page }) => {
 
 test('links: the interface a link reaches its target at, and how it authenticates', async ({ page }) => {
     await page.goto('/#/components/links');
-    await expect(rows(page)).toHaveCount(34);
+    await expect(rows(page)).toHaveCount(39);
     await choose(page, 'Authentication', 'None (anonymous)');
     await expect(rows(page)).toHaveCount(1);
     // the names of both ends are the server list's copied columns
@@ -165,7 +165,7 @@ test('a list is a link: its filters, search, sort and tab are in the URL (ADR-00
     expect(await column(page, 2)).toEqual(kept);
 
     // another list starts from its defaults; back returns to the filtered one
-    await page.getByRole('navigation').getByRole('link', { name: 'Systems' }).click();
+    await page.getByRole('navigation').getByRole('link', { name: 'Systems', exact: true }).click();
     await expect(rows(page)).toHaveCount(12);
     await page.goBack();
     await expect(chip(page, 'Kind')).toHaveAccessibleName('Kind: Database');
