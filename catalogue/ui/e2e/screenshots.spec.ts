@@ -227,3 +227,23 @@ test('a review campaign, review due and the start form (E-11)', async ({ page })
     await form.getByLabel('Scope environment').selectOption({ label: 'Production' });
     await form.screenshot({ path: join(out, 'form-start-review.png') });
 });
+
+test('importing a spreadsheet: systems from a German Excel export, previewed', async ({ page }) => {
+    await page.goto('/#/import');
+    await page.getByLabel('CSV file').setInputFiles({
+        name: 'systeme.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(
+            [
+                'Anwendung;Verantwortlich;Vertraulichkeit;Integrität;Verfügbarkeit;Umgebung;Beschreibung',
+                'ERP;Payments;;;;;',
+                'CRM;Platform;Hoch;;;;',
+                'Ticketing;Security;Hoch;Normal;Normal;Produktion;Service desk',
+                'Billing;Nobody;Normal;Normal;Sehr hoch;prod;',
+                'Intranet;Platform;Normal;Normal;Normal;QS/Test;',
+            ].join('\r\n'),
+        ),
+    });
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'import.png'), fullPage: true });
+});
