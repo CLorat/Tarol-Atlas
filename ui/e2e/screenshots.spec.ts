@@ -32,12 +32,21 @@ test('scope statement', async ({ page }) => {
     await page.screenshot({ path: join(out, 'scope-statement.png'), fullPage: true });
 });
 
+test('regime', async ({ page }) => {
+    await page.goto('/#/regimes');
+    await page.getByRole('link', { name: 'ISO/IEC 27001:2022', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Clauses and controls' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'regime.png'), fullPage: true });
+});
+
 for (const [path, name] of [
     ['#/business-areas', 'business-areas'],
     ['#/processes', 'processes'],
     ['#/issues', 'issues'],
     ['#/interested-parties', 'interested-parties'],
     ['#/requirements', 'requirements'],
+    ['#/regimes', 'regimes'],
+    ['#/clauses', 'clauses'],
     ['#/scopes', 'scopes'],
     ['#/policies', 'policies'],
     ['#/roles', 'roles'],

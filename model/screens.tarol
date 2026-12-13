@@ -22,7 +22,7 @@ screen ProcessesScreen {
   shows BusinessProcesses, BusinessProcessDetails
   // the value-creating processes: what clauses 4.1 … 4.3 and the risk assessment start from (D-6)
   tab "core" BusinessProcesses where areaKind = Core and state = Active en "Value-creating" de "Wertschöpfend"
-  actions DefineProcess, RenameProcess, DescribeProcess, SetProcessSites, MoveProcess, ChangeProcessOwner, RetireProcess
+  actions DefineProcess, RenameProcess, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess
 }
 
 screen IssuesScreen {
@@ -59,6 +59,27 @@ screen RequirementsScreen {
   tab "law" Requirements where source = Law and state = InForce en "Laws" de "Gesetze"
   tab "contract" Requirements where source = Contract and state = InForce en "Contracts" de "Verträge"
   actions RecordRequirement, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
+}
+
+// D-17: the standards, laws and schemes the integrated management system follows, with their clauses as data
+screen RegimesScreen {
+  route "/regimes"
+  title en "Regimes" de "Regelwerke"
+  navigation group "Context"
+  shows Regimes, RegimeDetails
+  tab "followed" Regimes where state = Active en "Followed" de "Befolgt"
+  tab "standards" Regimes where kind = Standard and state = Active en "Standards" de "Normen"
+  tab "schemes" Regimes where kind = Scheme and state = Active en "Industry schemes" de "Branchenstandards"
+  actions AdoptRegime, RenameRegime, ChangeRegime, ChangeRegimeOwner, RetireRegime
+}
+
+screen ClausesScreen {
+  route "/clauses"
+  title en "Clauses and controls" de "Kapitel und Maßnahmen"
+  navigation group "Context"
+  shows Clauses, ClauseDetails
+  tab "in-force" Clauses where state = InForce en "In force" de "Gültig"
+  actions RecordClause, ChangeClause, WithdrawClause
 }
 
 screen ScopesScreen {

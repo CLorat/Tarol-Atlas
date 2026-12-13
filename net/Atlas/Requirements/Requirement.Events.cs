@@ -3,7 +3,8 @@ namespace Atlas;
 
 public partial class Requirement
 {
-    public sealed record Recorded(Id<InterestedParty> Party, Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : Event;
+    [EventType("requirement.recorded", 2)]
+    public sealed record Recorded(Id<InterestedParty> Party, Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : Event;
     private void On(Recorded e)
     {
         Party = e.Party;
@@ -13,12 +14,14 @@ public partial class Requirement
         Source = e.Source;
         Reference = e.Reference;
         Addressed = e.Addressed;
+        Regime = e.Regime;
         Areas = e.Areas;
         Sites = e.Sites;
         State = RequirementState.InForce;
     }
 
-    public sealed record Changed(RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : Event;
+    [EventType("requirement.changed", 2)]
+    public sealed record Changed(RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : Event;
     private void On(Changed e)
     {
         Title = e.Title;
@@ -26,6 +29,7 @@ public partial class Requirement
         Source = e.Source;
         Reference = e.Reference;
         Addressed = e.Addressed;
+        Regime = e.Regime;
         Areas = e.Areas;
         Sites = e.Sites;
     }

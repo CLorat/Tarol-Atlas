@@ -2,7 +2,7 @@ context Atlas
 
 /// Reads the whole organisation and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read Organisation, Site, Team, Person, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Scope, Policy, ManagementRole
+  can read Organisation, Site, Team, Person, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole
 }
 
 /// Changes the organisation. Every change is an event with its actor and time.
@@ -12,13 +12,14 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute FormTeam, RenameTeam, ChangeTeam, SetTeamMembers, DisbandTeam
   can execute AddPerson, ChangePerson, PersonLeaves
   can execute EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, ChangeBusinessAreaOwner, RetireBusinessArea
-  can execute DefineProcess, RenameProcess, DescribeProcess, SetProcessSites, MoveProcess, ChangeProcessOwner, RetireProcess
+  can execute DefineProcess, RenameProcess, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess
   can execute RaiseIssue, ChangeIssue, ReviewIssue, ChangeIssueOwner, CloseIssue, ReopenIssue
   can execute AddInterestedParty, RenameInterestedParty, ChangeInterestedParty, ChangeInterestedPartyOwner, RetireInterestedParty
   can execute RecordRequirement, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
+  can execute AdoptRegime, RenameRegime, ChangeRegime, ChangeRegimeOwner, RetireRegime, RecordClause, ChangeClause, WithdrawClause
   can execute SetScope, ChangeScope, SetScopeBoundary, ExcludeArea, RemoveAreaExclusion, ExcludeSite, RemoveSiteExclusion
   can execute AddScopeInterface, RemoveScopeInterface, ChangeScopeOwner, WithdrawScope
   can execute DraftPolicy, ChangePolicy, ApprovePolicy, ReviewPolicy, ChangePolicyOwner, RetirePolicy
   can execute EstablishRole, ChangeRole, FillRole, RetireRole
-  can read Organisation, Site, Team, Person, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Scope, Policy, ManagementRole
+  can read Organisation, Site, Team, Person, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole
 }

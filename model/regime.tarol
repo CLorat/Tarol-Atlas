@@ -1,0 +1,193 @@
+context Atlas
+
+/// A regime's name with its edition: `ISO/IEC 27001:2022`, `EU GDP guidelines 2013/C 343/01`, `TAPA FSR 2023`.
+value RegimeName: String (length 1..150) en "Name" de "Name"
+/// A clause's or control's code in its regime: `4.3`, `A.5.15`, `Chapter 9`.
+value ClauseCode: String (length 1..30) en "Code" de "Kennung"
+/// A clause in our own few words (the regime's text is its publisher's and is not copied): `Scope of the ISMS`.
+value ClauseTitle: String (length 1..200) en "Title" de "Titel"
+/// A group of clauses: for ISO/IEC 27001 the DQS whitepaper's management processes `K1` … `K4` (D-6).
+value ClauseGroup: String (length 1..30) en "Group" de "Gruppe"
+
+/// What kind of rule set a regime is (D-17).
+enum RegimeKind:
+  Standard en "Standard" de "Norm",
+  Law en "Law or regulation" de "Gesetz oder Verordnung",
+  Guideline en "Guideline" de "Leitlinie",
+  Scheme en "Industry scheme" de "Branchenstandard"
+
+/// A regime (D-17): a standard, law, guideline or industry scheme the integrated management system follows, such as
+/// ISO/IEC 27001, ISO 9001, EU GDP or TAPA FSR. It brings its own clauses and controls, and processes say which regimes they
+/// fall under. Its owner team answers for it (the ISMS officer's team for ISO/IEC 27001).
+aggregate Regime {
+  owner: Team
+  name: RegimeName
+  kind: RegimeKind
+  reference: RequirementReference?
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Followed" de "Befolgt",
+    Retired en "No longer followed" de "Nicht mehr befolgt"
+
+  unique name ignoring case raises RegimeNameTaken released in Retired
+
+  event Adopted en "Adopted" de "Übernommen" {
+    owner: Team
+    name: RegimeName
+    kind: RegimeKind
+    reference: RequirementReference?
+    description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: RegimeName }
+  event Changed en "Changed" de "Geändert" {
+    kind: RegimeKind
+    reference: RequirementReference?
+    description: Description?
+  }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "No longer followed" de "Nicht mehr befolgt" { -> Retired }
+
+  frozen in Retired raises RegimeRetired
+  error RegimeNameTaken conflict en "Another regime has this name." de "Ein anderes Regelwerk hat diesen Namen."
+  error RegimeRetired conflict en "The regime is no longer followed; it can't be changed." de "Das Regelwerk wird nicht mehr befolgt und kann nicht mehr geändert werden."
+  error RegimeOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command AdoptRegime creates Regime {
+  label en "Adopt a regime" de "Regelwerk übernehmen"
+  owner: Team
+  name: RegimeName
+  kind: RegimeKind
+  reference: RequirementReference?
+  description: Description?
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises RegimeOwnerDisbanded
+  emits Adopted from input
+}
+
+command RenameRegime on Regime {
+  label en "Rename" de "Umbenennen"
+  name: RegimeName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command ChangeRegime on Regime {
+  label en "Change" de "Ändern"
+  kind: RegimeKind
+  reference: RequirementReference?
+  description: Description?
+  emits Changed from input
+}
+
+command ChangeRegimeOwner on Regime {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises RegimeOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command RetireRegime on Regime {
+  label en "No longer followed" de "Nicht mehr befolgt"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view RegimeDetails of Regime {
+  shows all
+  title name
+  related Clauses by regime en "Clauses and controls" de "Kapitel und Maßnahmen"
+  related BusinessProcesses by regimes en "Processes under it" de "Prozesse darunter"
+  related Requirements by regime en "Asked for by" de "Gefordert durch"
+}
+
+/// Every regime with its kind, owner, and how many clauses and active processes it has.
+list Regimes of Regime version 1 {
+  columns name sort default, kind, reference, owner, owner.name, state,
+    count Clauses by regime where state != Withdrawn as clauses en "Clauses" de "Kapitel",
+    count BusinessProcesses by regimes where state != Retired as processes en "Processes" de "Prozesse"
+  filter kind, owner, state
+  picker
+}
+
+/// A clause or control of a regime (D-17): its code, our own short title, a group, and a note. Policies, roles and later
+/// assets meet clauses (a later step); here they are the regime's contents as data.
+aggregate Clause {
+  regime: Regime
+  code: ClauseCode
+  title: ClauseTitle
+  group: ClauseGroup?
+  description: Description?
+
+  searchable title title
+
+  states en "State" de "Status"
+    InForce initial en "In force" de "Gültig",
+    Withdrawn en "Withdrawn" de "Zurückgezogen"
+
+  event Recorded en "Recorded" de "Aufgenommen" {
+    regime: Regime
+    code: ClauseCode
+    title: ClauseTitle
+    group: ClauseGroup?
+    description: Description?
+    -> InForce
+  }
+  event Changed en "Changed" de "Geändert" {
+    code: ClauseCode
+    title: ClauseTitle
+    group: ClauseGroup?
+    description: Description?
+  }
+  event Withdrawn en "Withdrawn" de "Zurückgezogen" { -> Withdrawn }
+
+  frozen in Withdrawn raises ClauseWithdrawn
+  error ClauseWithdrawn conflict en "The clause is withdrawn; it can't be changed." de "Das Kapitel ist zurückgezogen und kann nicht mehr geändert werden."
+  error RegimeNotFollowed conflict en "That regime is no longer followed; choose one that is." de "Dieses Regelwerk wird nicht mehr befolgt; bitte ein befolgtes wählen."
+}
+
+/// A clause of a regime that is followed.
+command RecordClause creates Clause {
+  label en "Record a clause" de "Kapitel aufnehmen"
+  regime: Regime
+  code: ClauseCode
+  title: ClauseTitle
+  group: ClauseGroup?
+  description: Description?
+  reads Regime at input.regime
+  guard followed: Regime.state == Regime.Active raises RegimeNotFollowed
+  emits Recorded from input
+}
+
+command ChangeClause on Clause {
+  label en "Change" de "Ändern"
+  code: ClauseCode
+  title: ClauseTitle
+  group: ClauseGroup?
+  description: Description?
+  emits Changed from input
+}
+
+command WithdrawClause on Clause {
+  label en "Withdraw" de "Zurückziehen"
+  transitions InForce -> Withdrawn
+  emits Withdrawn { }
+}
+
+view ClauseDetails of Clause {
+  shows all
+  title title
+}
+
+/// Every clause with its regime and group.
+list Clauses of Clause version 1 {
+  columns code sort default, title, regime, regime.name, group, state
+  filter regime, group, state
+  picker
+}

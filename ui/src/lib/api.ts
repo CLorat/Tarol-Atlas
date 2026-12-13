@@ -15,6 +15,8 @@ export interface ReadRequest {
 export type BusinessAreaId = Id<'BusinessArea'>;
 /** The id of a BusinessProcess (a UUID string). */
 export type BusinessProcessId = Id<'BusinessProcess'>;
+/** The id of a Clause (a UUID string). */
+export type ClauseId = Id<'Clause'>;
 /** The id of a InterestedParty (a UUID string). */
 export type InterestedPartyId = Id<'InterestedParty'>;
 /** The id of a Issue (a UUID string). */
@@ -27,6 +29,8 @@ export type OrganisationId = Id<'Organisation'>;
 export type PersonId = Id<'Person'>;
 /** The id of a Policy (a UUID string). */
 export type PolicyId = Id<'Policy'>;
+/** The id of a Regime (a UUID string). */
+export type RegimeId = Id<'Regime'>;
 /** The id of a Requirement (a UUID string). */
 export type RequirementId = Id<'Requirement'>;
 /** The id of a Scope (a UUID string). */
@@ -60,6 +64,14 @@ export interface AddScopeInterface {
 }
 
 export type Address = string;
+
+export interface AdoptRegime {
+  owner: IdOfTeam;
+  name: RegimeName;
+  kind: RegimeKind;
+  reference: RequirementReference | null;
+  description: Description | null;
+}
 
 export interface ApprovePolicy {
   approvedVersion: PolicyVersion;
@@ -130,6 +142,7 @@ export interface BusinessProcessDetails {
   outputs: ProcessOutputs | null;
   boundary: ProcessBoundary | null;
   sites: IdOfSite[];
+  regimes: IdOfRegime[];
   state: BusinessProcessState;
 }
 
@@ -141,8 +154,10 @@ export interface BusinessProcessesRow {
   area: string;
   owner: string;
   sites: string[];
+  regimes: string[];
   state: BusinessProcessState;
   businessAreasProcessesWhere: boolean;
+  regimesProcessesWhere: boolean;
   retireBusinessAreaNoActiveProcessesWhere: boolean;
   areaName?: string;
   areaKind?: AreaKind;
@@ -157,6 +172,13 @@ export interface ChangeBusinessArea {
 
 export interface ChangeBusinessAreaOwner {
   owner: IdOfTeam;
+}
+
+export interface ChangeClause {
+  code: ClauseCode;
+  title: ClauseTitle;
+  group: ClauseGroup | null;
+  description: Description | null;
 }
 
 export interface ChangeInterestedParty {
@@ -206,12 +228,23 @@ export interface ChangeProcessOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeRegime {
+  kind: RegimeKind;
+  reference: RequirementReference | null;
+  description: Description | null;
+}
+
+export interface ChangeRegimeOwner {
+  owner: IdOfTeam;
+}
+
 export interface ChangeRequirement {
   title: RequirementTitle;
   description: Description | null;
   source: RequirementSource;
   reference: RequirementReference | null;
   addressed: boolean;
+  regime: IdOfRegime | null;
   areas: IdOfBusinessArea[];
   sites: IdOfSite[];
 }
@@ -258,6 +291,35 @@ export interface ChangeTeam {
 
 export type ChatChannel = string;
 
+export type ClauseCode = string;
+
+export interface ClauseDetails {
+  id: string;
+  regime: IdOfRegime;
+  code: ClauseCode;
+  title: ClauseTitle;
+  group: ClauseGroup | null;
+  description: Description | null;
+  state: ClauseState;
+}
+
+export type ClauseGroup = string;
+
+export type ClauseState = "InForce" | "Withdrawn";
+
+export type ClauseTitle = string;
+
+export interface ClausesRow {
+  id: string;
+  code: string;
+  title: string;
+  regime: string;
+  group: string | null;
+  state: ClauseState;
+  regimesClausesWhere: boolean;
+  regimeName?: string;
+}
+
 export type CloseIssue = object;
 
 export type CloseSite = object;
@@ -273,6 +335,7 @@ export interface DefineProcess {
   outputs: ProcessOutputs | null;
   boundary: ProcessBoundary | null;
   sites: IdOfSite[];
+  regimes: IdOfRegime[];
 }
 
 export interface DescribeOrganisation {
@@ -364,6 +427,8 @@ export type IdOfBusinessArea = BusinessAreaId;
 export type IdOfInterestedParty = InterestedPartyId;
 
 export type IdOfPerson = PersonId;
+
+export type IdOfRegime = RegimeId;
 
 export type IdOfRequirement = RequirementId;
 
@@ -575,6 +640,14 @@ export interface RaiseIssue {
   reviewOn: string | null;
 }
 
+export interface RecordClause {
+  regime: IdOfRegime;
+  code: ClauseCode;
+  title: ClauseTitle;
+  group: ClauseGroup | null;
+  description: Description | null;
+}
+
 export interface RecordRequirement {
   party: IdOfInterestedParty;
   owner: IdOfTeam;
@@ -583,8 +656,37 @@ export interface RecordRequirement {
   source: RequirementSource;
   reference: RequirementReference | null;
   addressed: boolean;
+  regime: IdOfRegime | null;
   areas: IdOfBusinessArea[];
   sites: IdOfSite[];
+}
+
+export interface RegimeDetails {
+  id: string;
+  owner: IdOfTeam;
+  name: RegimeName;
+  kind: RegimeKind;
+  reference: RequirementReference | null;
+  description: Description | null;
+  state: RegimeState;
+}
+
+export type RegimeKind = "Standard" | "Law" | "Guideline" | "Scheme";
+
+export type RegimeName = string;
+
+export type RegimeState = "Active" | "Retired";
+
+export interface RegimesRow {
+  id: string;
+  name: string;
+  kind: RegimeKind;
+  reference: string | null;
+  owner: string;
+  state: RegimeState;
+  ownerName?: string;
+  clauses?: number;
+  processes?: number;
 }
 
 export type RegisterEntry = string;
@@ -613,6 +715,10 @@ export interface RenameProcess {
   name: ProcessName;
 }
 
+export interface RenameRegime {
+  name: RegimeName;
+}
+
 export interface RenameSite {
   name: SiteName;
 }
@@ -634,6 +740,7 @@ export interface RequirementDetails {
   source: RequirementSource;
   reference: RequirementReference | null;
   addressed: boolean;
+  regime: IdOfRegime | null;
   areas: IdOfBusinessArea[];
   sites: IdOfSite[];
   state: RequirementState;
@@ -654,6 +761,7 @@ export interface RequirementsRow {
   source: RequirementSource;
   reference: string | null;
   addressed: boolean;
+  regime: string | null;
   owner: string;
   areas: string[];
   sites: string[];
@@ -662,6 +770,7 @@ export interface RequirementsRow {
   retireInterestedPartyNoActiveRequirementsWhere: boolean;
   partyName?: string;
   partyKind?: PartyKind;
+  regimeName?: string;
   ownerName?: string;
 }
 
@@ -672,6 +781,8 @@ export type RetireInterestedParty = object;
 export type RetirePolicy = object;
 
 export type RetireProcess = object;
+
+export type RetireRegime = object;
 
 export type RetireRole = object;
 
@@ -723,6 +834,10 @@ export interface ScopesRow {
   excludedSites: ExcludedSite[];
   state: ScopeState;
   ownerName?: string;
+}
+
+export interface SetProcessRegimes {
+  regimes: IdOfRegime[];
 }
 
 export interface SetProcessSites {
@@ -807,6 +922,8 @@ export interface TeamsRow {
 
 export type Url = string;
 
+export type WithdrawClause = object;
+
 export type WithdrawRequirement = object;
 
 export type WithdrawScope = object;
@@ -828,6 +945,12 @@ export type AddScopeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of AddScopeInterface. */
 export type AddScopeInterfaceInput = { readonly scope: ScopeId } & AddScopeInterface;
+
+/** The codes AdoptRegime answers with, as the backend declares them (x-tarol-errors). */
+export type AdoptRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.RegimeNameTaken" | "Regime.RegimeOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of AdoptRegime. */
+export type AdoptRegimeInput = AdoptRegime;
 
 /** The codes ApprovePolicy answers with, as the backend declares them (x-tarol-errors). */
 export type ApprovePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Policy.ApprovedInTheFuture" | "Policy.NotFound" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "PolicyState.NotAllowed" | "Stream.VersionConflict";
@@ -875,6 +998,8 @@ export type BusinessProcessesQuery = {
   readonly owner?: string | undefined;
   /** A value (repeat the key for more) in the row's sites; absent: any */
   readonly sites?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's regimes; absent: any */
+  readonly regimes?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -898,6 +1023,12 @@ export type ChangeBusinessAreaOwnerCode = "Auth.Forbidden" | "BusinessArea.AreaN
 
 /** The input of ChangeBusinessAreaOwner. */
 export type ChangeBusinessAreaOwnerInput = { readonly businessArea: BusinessAreaId } & ChangeBusinessAreaOwner;
+
+/** The codes ChangeClause answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeClauseCode = "Auth.Forbidden" | "Clause.ClauseWithdrawn" | "Clause.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeClause. */
+export type ChangeClauseInput = { readonly clause: ClauseId } & ChangeClause;
 
 /** The codes ChangeInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "Stream.VersionConflict";
@@ -947,6 +1078,18 @@ export type ChangeProcessOwnerCode = "Auth.Forbidden" | "BusinessProcess.NotFoun
 /** The input of ChangeProcessOwner. */
 export type ChangeProcessOwnerInput = { readonly businessProcess: BusinessProcessId } & ChangeProcessOwner;
 
+/** The codes ChangeRegime answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.NotFound" | "Regime.RegimeNameTaken" | "Regime.RegimeRetired" | "Stream.VersionConflict";
+
+/** The input of ChangeRegime. */
+export type ChangeRegimeInput = { readonly regime: RegimeId } & ChangeRegime;
+
+/** The codes ChangeRegimeOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeRegimeOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.NotFound" | "Regime.RegimeNameTaken" | "Regime.RegimeOwnerDisbanded" | "Regime.RegimeRetired" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeRegimeOwner. */
+export type ChangeRegimeOwnerInput = { readonly regime: RegimeId } & ChangeRegimeOwner;
+
 /** The codes ChangeRequirement answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.NotFound" | "Requirement.RequirementWithdrawn" | "Stream.VersionConflict";
 
@@ -994,6 +1137,30 @@ export type ChangeTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 
 /** The input of ChangeTeam. */
 export type ChangeTeamInput = { readonly team: TeamId } & ChangeTeam;
+
+/** The codes ClauseDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ClauseDetailsCode = "Auth.Forbidden" | "Clause.NotFound";
+
+/** The codes Clauses answers with, as the backend declares them (x-tarol-errors). */
+export type ClausesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Clauses. */
+export type ClausesQuery = {
+  /** Equal to the row's regime; absent: any */
+  readonly regime?: string | undefined;
+  /** Equal to the row's group; absent: any */
+  readonly group?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InForce" | "Withdrawn" | undefined;
+  /** The order (default Code); the id breaks ties */
+  readonly sort?: "Code" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes CloseIssue answers with, as the backend declares them (x-tarol-errors). */
 export type CloseIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Issue.IssueClosed" | "Issue.NotFound" | "IssueState.NotAllowed" | "Stream.VersionConflict";
@@ -1224,11 +1391,41 @@ export type RaiseIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 /** The input of RaiseIssue. */
 export type RaiseIssueInput = RaiseIssue;
 
+/** The codes RecordClause answers with, as the backend declares them (x-tarol-errors). */
+export type RecordClauseCode = "Auth.Forbidden" | "Clause.RegimeNotFollowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.NotFound" | "Stream.VersionConflict";
+
+/** The input of RecordClause. */
+export type RecordClauseInput = RecordClause;
+
 /** The codes RecordRequirement answers with, as the backend declares them (x-tarol-errors). */
 export type RecordRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "Requirement.PartyNotActive" | "Requirement.RequirementOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of RecordRequirement. */
 export type RecordRequirementInput = RecordRequirement;
+
+/** The codes RegimeDetails answers with, as the backend declares them (x-tarol-errors). */
+export type RegimeDetailsCode = "Auth.Forbidden" | "Regime.NotFound";
+
+/** The codes Regimes answers with, as the backend declares them (x-tarol-errors). */
+export type RegimesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Regimes. */
+export type RegimesQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Standard" | "Law" | "Guideline" | "Scheme" | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes RemoveAreaExclusion answers with, as the backend declares them (x-tarol-errors). */
 export type RemoveAreaExclusionCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
@@ -1266,6 +1463,12 @@ export type RenameProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | 
 /** The input of RenameProcess. */
 export type RenameProcessInput = { readonly businessProcess: BusinessProcessId } & RenameProcess;
 
+/** The codes RenameRegime answers with, as the backend declares them (x-tarol-errors). */
+export type RenameRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.NotFound" | "Regime.RegimeNameTaken" | "Regime.RegimeRetired" | "Stream.VersionConflict";
+
+/** The input of RenameRegime. */
+export type RenameRegimeInput = { readonly regime: RegimeId } & RenameRegime;
+
 /** The codes RenameSite answers with, as the backend declares them (x-tarol-errors). */
 export type RenameSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Site.SiteClosed" | "Site.SiteNameTaken" | "Stream.VersionConflict";
 
@@ -1300,6 +1503,8 @@ export type RequirementsQuery = {
   readonly source?: "Law" | "Contract" | "Standard" | "Other" | undefined;
   /** Equal to the row's addressed; absent: any */
   readonly addressed?: boolean | undefined;
+  /** Equal to the row's regime; absent: any */
+  readonly regime?: string | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** A value (repeat the key for more) in the row's areas; absent: any */
@@ -1341,6 +1546,12 @@ export type RetireProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | 
 
 /** The input of RetireProcess. */
 export type RetireProcessInput = { readonly businessProcess: BusinessProcessId } & RetireProcess;
+
+/** The codes RetireRegime answers with, as the backend declares them (x-tarol-errors). */
+export type RetireRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.NotFound" | "Regime.RegimeNameTaken" | "Regime.RegimeRetired" | "RegimeState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireRegime. */
+export type RetireRegimeInput = { readonly regime: RegimeId } & RetireRegime;
 
 /** The codes RetireRole answers with, as the backend declares them (x-tarol-errors). */
 export type RetireRoleCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "ManagementRole.RoleNameTaken" | "ManagementRole.RoleRetired" | "ManagementRoleState.NotAllowed" | "Stream.VersionConflict";
@@ -1385,6 +1596,12 @@ export type ScopesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
 };
+
+/** The codes SetProcessRegimes answers with, as the backend declares them (x-tarol-errors). */
+export type SetProcessRegimesCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetProcessRegimes. */
+export type SetProcessRegimesInput = { readonly businessProcess: BusinessProcessId } & SetProcessRegimes;
 
 /** The codes SetProcessSites answers with, as the backend declares them (x-tarol-errors). */
 export type SetProcessSitesCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -1547,6 +1764,12 @@ export type TeamsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes WithdrawClause answers with, as the backend declares them (x-tarol-errors). */
+export type WithdrawClauseCode = "Auth.Forbidden" | "Clause.ClauseWithdrawn" | "Clause.NotFound" | "ClauseState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of WithdrawClause. */
+export type WithdrawClauseInput = { readonly clause: ClauseId } & WithdrawClause;
+
 /** The codes WithdrawRequirement answers with, as the backend declares them (x-tarol-errors). */
 export type WithdrawRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.NotFound" | "Requirement.RequirementWithdrawn" | "RequirementState.NotAllowed" | "Stream.VersionConflict";
 
@@ -1570,6 +1793,7 @@ export const shapes = {
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
     BusinessAreaState: ["Active", "Retired"],
     BusinessProcessState: ["Active", "Retired"],
+    ClauseState: ["InForce", "Withdrawn"],
     InterestedPartyState: ["Active", "Retired"],
     InterfaceKind: ["Interface", "Dependency"],
     IssueKind: ["Internal", "External"],
@@ -1578,6 +1802,8 @@ export const shapes = {
     PartyKind: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
     PersonState: ["Active", "Left"],
     PolicyState: ["Draft", "InForce", "Retired"],
+    RegimeKind: ["Standard", "Law", "Guideline", "Scheme"],
+    RegimeState: ["Active", "Retired"],
     RequirementSource: ["Law", "Contract", "Standard", "Other"],
     RequirementState: ["InForce", "Withdrawn"],
     ScopeState: ["Active", "Withdrawn"],
@@ -1654,6 +1880,31 @@ export const shapes = {
         },
       },
     },
+    adoptRegime: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "RegimeKind",
+        },
+        reference: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     approvePolicy: {
       kind: "change",
       params: {
@@ -1707,6 +1958,31 @@ export const shapes = {
         owner: {
           type: "id",
           id: "Team",
+        },
+      },
+    },
+    changeClause: {
+      kind: "change",
+      params: {
+        clause: {
+          type: "id",
+          id: "Clause",
+        },
+      },
+      fields: {
+        code: {
+          type: "text",
+        },
+        title: {
+          type: "text",
+        },
+        group: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
         },
       },
     },
@@ -1895,6 +2171,44 @@ export const shapes = {
         },
       },
     },
+    changeRegime: {
+      kind: "change",
+      params: {
+        regime: {
+          type: "id",
+          id: "Regime",
+        },
+      },
+      fields: {
+        kind: {
+          type: "enum",
+          enum: "RegimeKind",
+        },
+        reference: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeRegimeOwner: {
+      kind: "change",
+      params: {
+        regime: {
+          type: "id",
+          id: "Regime",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
     changeRequirement: {
       kind: "change",
       params: {
@@ -1921,6 +2235,11 @@ export const shapes = {
         },
         addressed: {
           type: "boolean",
+        },
+        regime: {
+          type: "id",
+          id: "Regime",
+          nullable: true,
         },
         areas: {
           type: "list",
@@ -2148,6 +2467,13 @@ export const shapes = {
           of: {
             type: "id",
             id: "Site",
+          },
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
           },
         },
       },
@@ -2498,6 +2824,30 @@ export const shapes = {
         },
       },
     },
+    recordClause: {
+      kind: "creation",
+      params: {},
+      fields: {
+        regime: {
+          type: "id",
+          id: "Regime",
+        },
+        code: {
+          type: "text",
+        },
+        title: {
+          type: "text",
+        },
+        group: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     recordRequirement: {
       kind: "creation",
       params: {},
@@ -2527,6 +2877,11 @@ export const shapes = {
         },
         addressed: {
           type: "boolean",
+        },
+        regime: {
+          type: "id",
+          id: "Regime",
+          nullable: true,
         },
         areas: {
           type: "list",
@@ -2630,6 +2985,20 @@ export const shapes = {
         },
       },
     },
+    renameRegime: {
+      kind: "change",
+      params: {
+        regime: {
+          type: "id",
+          id: "Regime",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameSite: {
       kind: "change",
       params: {
@@ -2713,6 +3082,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireRegime: {
+      kind: "change",
+      params: {
+        regime: {
+          type: "id",
+          id: "Regime",
+        },
+      },
+      fields: {},
+    },
     retireRole: {
       kind: "change",
       params: {
@@ -2752,6 +3131,24 @@ export const shapes = {
         },
         approvedOn: {
           type: "date",
+        },
+      },
+    },
+    setProcessRegimes: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
         },
       },
     },
@@ -2832,6 +3229,16 @@ export const shapes = {
           },
         },
       },
+    },
+    withdrawClause: {
+      kind: "change",
+      params: {
+        clause: {
+          type: "id",
+          id: "Clause",
+        },
+      },
+      fields: {},
     },
     withdrawRequirement: {
       kind: "change",
@@ -2995,6 +3402,13 @@ export const shapes = {
             id: "Site",
           },
         },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
         state: {
           type: "enum",
           enum: "BusinessProcessState",
@@ -3023,11 +3437,20 @@ export const shapes = {
             type: "uuid",
           },
         },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
         state: {
           type: "enum",
           enum: "BusinessProcessState",
         },
         businessAreasProcessesWhere: {
+          type: "boolean",
+        },
+        regimesProcessesWhere: {
           type: "boolean",
         },
         retireBusinessAreaNoActiveProcessesWhere: {
@@ -3068,6 +3491,13 @@ export const shapes = {
           },
           optional: true,
         },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["Active", "Retired"],
@@ -3075,6 +3505,91 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+    },
+    clauseDetails: {
+      kind: "view",
+      params: {
+        clause: {
+          type: "id",
+          id: "Clause",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        regime: {
+          type: "id",
+          id: "Regime",
+        },
+        code: {
+          type: "text",
+        },
+        title: {
+          type: "text",
+        },
+        group: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ClauseState",
+        },
+      },
+    },
+    clauses: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        code: {
+          type: "text",
+        },
+        title: {
+          type: "text",
+        },
+        regime: {
+          type: "uuid",
+        },
+        group: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ClauseState",
+        },
+        regimesClausesWhere: {
+          type: "boolean",
+        },
+        regimeName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        regime: {
+          type: "uuid",
+          optional: true,
+        },
+        group: {
+          type: "text",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InForce", "Withdrawn"],
+          optional: true,
+        },
+      },
+      sort: ["Code"],
     },
     interestedParties: {
       kind: "list",
@@ -3635,6 +4150,99 @@ export const shapes = {
         },
       },
     },
+    regimeDetails: {
+      kind: "view",
+      params: {
+        regime: {
+          type: "id",
+          id: "Regime",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "RegimeKind",
+        },
+        reference: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "RegimeState",
+        },
+      },
+    },
+    regimes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "RegimeKind",
+        },
+        reference: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "RegimeState",
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+        clauses: {
+          type: "integer",
+          optional: true,
+        },
+        processes: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["Standard", "Law", "Guideline", "Scheme"],
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     requirementDetails: {
       kind: "view",
       params: {
@@ -3672,6 +4280,11 @@ export const shapes = {
         },
         addressed: {
           type: "boolean",
+        },
+        regime: {
+          type: "id",
+          id: "Regime",
+          nullable: true,
         },
         areas: {
           type: "list",
@@ -3717,6 +4330,10 @@ export const shapes = {
         addressed: {
           type: "boolean",
         },
+        regime: {
+          type: "uuid",
+          nullable: true,
+        },
         owner: {
           type: "uuid",
         },
@@ -3751,6 +4368,10 @@ export const shapes = {
           enum: "PartyKind",
           optional: true,
         },
+        regimeName: {
+          type: "text",
+          optional: true,
+        },
         ownerName: {
           type: "text",
           optional: true,
@@ -3773,6 +4394,10 @@ export const shapes = {
         },
         addressed: {
           type: "boolean",
+          optional: true,
+        },
+        regime: {
+          type: "uuid",
           optional: true,
         },
         owner: {
@@ -4391,6 +5016,8 @@ export const requests = {
   addPerson: (body: AddPersonInput): ChangeRequest<Created<PersonId>> => ({ method: 'POST', path: `/api/persons`, body }),
   /** POST /api/scopes/{scope}/add-scope-interface */
   addScopeInterface: ({ scope, ...body }: AddScopeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/add-scope-interface`, body }),
+  /** POST /api/regimes */
+  adoptRegime: (body: AdoptRegimeInput): ChangeRequest<Created<RegimeId>> => ({ method: 'POST', path: `/api/regimes`, body }),
   /** POST /api/policies/{policy}/approve-policy */
   approvePolicy: ({ policy, ...body }: ApprovePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/approve-policy`, body }),
   /** GET /api/business-areas/{businessArea} */
@@ -4405,6 +5032,8 @@ export const requests = {
   changeBusinessArea: ({ businessArea, ...body }: ChangeBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/change-business-area`, body }),
   /** POST /api/business-areas/{businessArea}/change-business-area-owner */
   changeBusinessAreaOwner: ({ businessArea, ...body }: ChangeBusinessAreaOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/change-business-area-owner`, body }),
+  /** POST /api/clauses/{clause}/change-clause */
+  changeClause: ({ clause, ...body }: ChangeClauseInput): ChangeRequest => ({ method: 'POST', path: `/api/clauses/${enc(clause)}/change-clause`, body }),
   /** POST /api/interested-parties/{interestedParty}/change-interested-party */
   changeInterestedParty: ({ interestedParty, ...body }: ChangeInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/change-interested-party`, body }),
   /** POST /api/interested-parties/{interestedParty}/change-interested-party-owner */
@@ -4421,6 +5050,10 @@ export const requests = {
   changePolicyOwner: ({ policy, ...body }: ChangePolicyOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/change-policy-owner`, body }),
   /** POST /api/business-processes/{businessProcess}/change-process-owner */
   changeProcessOwner: ({ businessProcess, ...body }: ChangeProcessOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/change-process-owner`, body }),
+  /** POST /api/regimes/{regime}/change-regime */
+  changeRegime: ({ regime, ...body }: ChangeRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/regimes/${enc(regime)}/change-regime`, body }),
+  /** POST /api/regimes/{regime}/change-regime-owner */
+  changeRegimeOwner: ({ regime, ...body }: ChangeRegimeOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/regimes/${enc(regime)}/change-regime-owner`, body }),
   /** POST /api/requirements/{requirement}/change-requirement */
   changeRequirement: ({ requirement, ...body }: ChangeRequirementInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/change-requirement`, body }),
   /** POST /api/requirements/{requirement}/change-requirement-owner */
@@ -4437,6 +5070,10 @@ export const requests = {
   changeSiteOwner: ({ site, ...body }: ChangeSiteOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site-owner`, body }),
   /** POST /api/teams/{team}/change-team */
   changeTeam: ({ team, ...body }: ChangeTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/change-team`, body }),
+  /** GET /api/clauses/{clause} */
+  clauseDetails: ({ clause }: { readonly clause: ClauseId }): ReadRequest => ({ path: `/api/clauses/${enc(clause)}`, subject: clause, stream: "Clause" }),
+  /** GET /api/clauses */
+  clauses: (query: ClausesQuery = {}): ReadRequest => ({ path: `/api/clauses`, query }),
   /** POST /api/issues/{issue}/close-issue */
   closeIssue: ({ issue, ...body }: CloseIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/close-issue`, body }),
   /** POST /api/sites/{site}/close-site */
@@ -4493,8 +5130,14 @@ export const requests = {
   policyDetails: ({ policy }: { readonly policy: PolicyId }): ReadRequest => ({ path: `/api/policies/${enc(policy)}`, subject: policy, stream: "Policy" }),
   /** POST /api/issues */
   raiseIssue: (body: RaiseIssueInput): ChangeRequest<Created<IssueId>> => ({ method: 'POST', path: `/api/issues`, body }),
+  /** POST /api/clauses */
+  recordClause: (body: RecordClauseInput): ChangeRequest<Created<ClauseId>> => ({ method: 'POST', path: `/api/clauses`, body }),
   /** POST /api/requirements */
   recordRequirement: (body: RecordRequirementInput): ChangeRequest<Created<RequirementId>> => ({ method: 'POST', path: `/api/requirements`, body }),
+  /** GET /api/regimes/{regime} */
+  regimeDetails: ({ regime }: { readonly regime: RegimeId }): ReadRequest => ({ path: `/api/regimes/${enc(regime)}`, subject: regime, stream: "Regime" }),
+  /** GET /api/regimes */
+  regimes: (query: RegimesQuery = {}): ReadRequest => ({ path: `/api/regimes`, query }),
   /** POST /api/scopes/{scope}/remove-area-exclusion */
   removeAreaExclusion: ({ scope, ...body }: RemoveAreaExclusionInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-area-exclusion`, body }),
   /** POST /api/scopes/{scope}/remove-scope-interface */
@@ -4507,6 +5150,8 @@ export const requests = {
   renameInterestedParty: ({ interestedParty, ...body }: RenameInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/rename-interested-party`, body }),
   /** POST /api/business-processes/{businessProcess}/rename-process */
   renameProcess: ({ businessProcess, ...body }: RenameProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/rename-process`, body }),
+  /** POST /api/regimes/{regime}/rename-regime */
+  renameRegime: ({ regime, ...body }: RenameRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/regimes/${enc(regime)}/rename-regime`, body }),
   /** POST /api/sites/{site}/rename-site */
   renameSite: ({ site, ...body }: RenameSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/rename-site`, body }),
   /** POST /api/teams/{team}/rename-team */
@@ -4525,6 +5170,8 @@ export const requests = {
   retirePolicy: ({ policy, ...body }: RetirePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/retire-policy`, body }),
   /** POST /api/business-processes/{businessProcess}/retire-process */
   retireProcess: ({ businessProcess, ...body }: RetireProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/retire-process`, body }),
+  /** POST /api/regimes/{regime}/retire-regime */
+  retireRegime: ({ regime, ...body }: RetireRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/regimes/${enc(regime)}/retire-regime`, body }),
   /** POST /api/management-roles/{managementRole}/retire-role */
   retireRole: ({ managementRole, ...body }: RetireRoleInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/retire-role`, body }),
   /** POST /api/issues/{issue}/review-issue */
@@ -4535,6 +5182,8 @@ export const requests = {
   scopeDetails: ({ scope }: { readonly scope: ScopeId }): ReadRequest => ({ path: `/api/scopes/${enc(scope)}`, subject: scope, stream: "Scope" }),
   /** GET /api/scopes */
   scopes: (query: ScopesQuery = {}): ReadRequest => ({ path: `/api/scopes`, query }),
+  /** POST /api/business-processes/{businessProcess}/set-process-regimes */
+  setProcessRegimes: ({ businessProcess, ...body }: SetProcessRegimesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-regimes`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-sites */
   setProcessSites: ({ businessProcess, ...body }: SetProcessSitesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-sites`, body }),
   /** POST /api/scopes */
@@ -4559,6 +5208,8 @@ export const requests = {
   teamDetails: ({ team }: { readonly team: TeamId }): ReadRequest => ({ path: `/api/teams/${enc(team)}`, subject: team, stream: "Team" }),
   /** GET /api/teams */
   teams: (query: TeamsQuery = {}): ReadRequest => ({ path: `/api/teams`, query }),
+  /** POST /api/clauses/{clause}/withdraw-clause */
+  withdrawClause: ({ clause, ...body }: WithdrawClauseInput): ChangeRequest => ({ method: 'POST', path: `/api/clauses/${enc(clause)}/withdraw-clause`, body }),
   /** POST /api/requirements/{requirement}/withdraw-requirement */
   withdrawRequirement: ({ requirement, ...body }: WithdrawRequirementInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/withdraw-requirement`, body }),
   /** POST /api/scopes/{scope}/withdraw-scope */
@@ -4585,6 +5236,13 @@ export const rules = {
     "counterpart": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  adoptRegime: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "reference": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   approvePolicy: {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
@@ -4595,6 +5253,12 @@ export const rules = {
   },
   changeBusinessAreaOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeClause: {
+    "code": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":30}],
+    "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "group": [{"rule":"Length","code":"Length","min":1,"max":30}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeInterestedParty: {
     "kind": [{"rule":"Required","code":"Required"}],
@@ -4633,6 +5297,14 @@ export const rules = {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeProcessOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeRegime: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "reference": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeRegimeOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeRequirement: {
@@ -4685,6 +5357,7 @@ export const rules = {
     "outputs": [{"rule":"Length","code":"Length","min":1,"max":2000}],
     "boundary": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "sites": [{"rule":"Required","code":"Required"}],
+    "regimes": [{"rule":"Required","code":"Required"}],
   },
   describeOrganisation: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
@@ -4757,6 +5430,13 @@ export const rules = {
     "areas": [{"rule":"Required","code":"Required"}],
     "sites": [{"rule":"Required","code":"Required"}],
   },
+  recordClause: {
+    "regime": [{"rule":"Required","code":"Required"}],
+    "code": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":30}],
+    "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "group": [{"rule":"Length","code":"Length","min":1,"max":30}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   recordRequirement: {
     "party": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Required","code":"Required"}],
@@ -4786,6 +5466,9 @@ export const rules = {
   renameProcess: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
+  renameRegime: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
   renameSite: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":60}],
   },
@@ -4795,6 +5478,9 @@ export const rules = {
   reviewPolicy: {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
+  },
+  setProcessRegimes: {
+    "regimes": [{"rule":"Required","code":"Required"}],
   },
   setProcessSites: {
     "sites": [{"rule":"Required","code":"Required"}],
@@ -4823,6 +5509,7 @@ export const errors = {
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addPerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
   businessAreas: ["Auth.Forbidden", "Projection.Building"],
@@ -4830,6 +5517,7 @@ export const errors = {
   businessProcesses: ["Auth.Forbidden", "Projection.Building"],
   changeBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict"],
   changeBusinessAreaOwner: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   changeInterestedPartyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "InterestedParty.PartyRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "Stream.VersionConflict"],
@@ -4838,6 +5526,8 @@ export const errors = {
   changePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Policy.ApproverLeft", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   changePolicyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyOwnerDisbanded", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
   changeProcessOwner: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessOwnerDisbanded", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
+  changeRegimeOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Regime.RegimeRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "Stream.VersionConflict"],
   changeRequirementOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementOwnerDisbanded", "Requirement.RequirementWithdrawn", "Stream.VersionConflict", "Team.NotFound"],
   changeRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "Stream.VersionConflict"],
@@ -4846,6 +5536,8 @@ export const errors = {
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   changeSiteOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.OwnerDisbanded", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
+  clauseDetails: ["Auth.Forbidden", "Clause.NotFound"],
+  clauses: ["Auth.Forbidden", "Projection.Building"],
   closeIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "IssueState.NotAllowed", "Stream.VersionConflict"],
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "SiteState.NotAllowed", "Stream.VersionConflict"],
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
@@ -4874,13 +5566,17 @@ export const errors = {
   policies: ["Auth.Forbidden", "Projection.Building"],
   policyDetails: ["Auth.Forbidden", "Policy.NotFound"],
   raiseIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  regimeDetails: ["Auth.Forbidden", "Regime.NotFound"],
+  regimes: ["Auth.Forbidden", "Projection.Building"],
   removeAreaExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeSiteExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   renameBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   renameProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   renameTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   reopenIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.NotFound", "IssueState.NotAllowed", "Stream.VersionConflict"],
@@ -4890,11 +5586,13 @@ export const errors = {
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retirePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   retireProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "RegimeState.NotAllowed", "Stream.VersionConflict"],
   retireRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "ManagementRoleState.NotAllowed", "Stream.VersionConflict"],
   reviewIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "Stream.VersionConflict"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
+  setProcessRegimes: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setScopeBoundary: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyLeftOut", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -4907,6 +5605,7 @@ export const errors = {
   tarolSearch: ["Search.Building", "Auth.Forbidden", "Tenant.NotFound"],
   teamDetails: ["Auth.Forbidden", "Team.NotFound"],
   teams: ["Auth.Forbidden", "Projection.Building"],
+  withdrawClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "ClauseState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "RequirementState.NotAllowed", "Stream.VersionConflict"],
   withdrawScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "ScopeState.NotAllowed", "Stream.VersionConflict"],
 } as const;
@@ -4924,6 +5623,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/add-scope-interface */
       addScopeInterface: (input: AddScopeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, AddScopeInterfaceCode>> =>
         client.change(requests.addScopeInterface(input), options) as Promise<Result<undefined, AddScopeInterfaceCode>>,
+      /** POST /api/regimes */
+      adoptRegime: (input: AdoptRegimeInput, options?: ChangeOptions): Promise<Result<Created<RegimeId>, AdoptRegimeCode>> =>
+        client.change<Created<RegimeId>>(requests.adoptRegime(input), options) as Promise<Result<Created<RegimeId>, AdoptRegimeCode>>,
       /** POST /api/policies/{policy}/approve-policy */
       approvePolicy: (input: ApprovePolicyInput, options?: ChangeOptions): Promise<Result<undefined, ApprovePolicyCode>> =>
         client.change(requests.approvePolicy(input), options) as Promise<Result<undefined, ApprovePolicyCode>>,
@@ -4933,6 +5635,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-areas/{businessArea}/change-business-area-owner */
       changeBusinessAreaOwner: (input: ChangeBusinessAreaOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeBusinessAreaOwnerCode>> =>
         client.change(requests.changeBusinessAreaOwner(input), options) as Promise<Result<undefined, ChangeBusinessAreaOwnerCode>>,
+      /** POST /api/clauses/{clause}/change-clause */
+      changeClause: (input: ChangeClauseInput, options?: ChangeOptions): Promise<Result<undefined, ChangeClauseCode>> =>
+        client.change(requests.changeClause(input), options) as Promise<Result<undefined, ChangeClauseCode>>,
       /** POST /api/interested-parties/{interestedParty}/change-interested-party */
       changeInterestedParty: (input: ChangeInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterestedPartyCode>> =>
         client.change(requests.changeInterestedParty(input), options) as Promise<Result<undefined, ChangeInterestedPartyCode>>,
@@ -4957,6 +5662,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/change-process-owner */
       changeProcessOwner: (input: ChangeProcessOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeProcessOwnerCode>> =>
         client.change(requests.changeProcessOwner(input), options) as Promise<Result<undefined, ChangeProcessOwnerCode>>,
+      /** POST /api/regimes/{regime}/change-regime */
+      changeRegime: (input: ChangeRegimeInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRegimeCode>> =>
+        client.change(requests.changeRegime(input), options) as Promise<Result<undefined, ChangeRegimeCode>>,
+      /** POST /api/regimes/{regime}/change-regime-owner */
+      changeRegimeOwner: (input: ChangeRegimeOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRegimeOwnerCode>> =>
+        client.change(requests.changeRegimeOwner(input), options) as Promise<Result<undefined, ChangeRegimeOwnerCode>>,
       /** POST /api/requirements/{requirement}/change-requirement */
       changeRequirement: (input: ChangeRequirementInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRequirementCode>> =>
         client.change(requests.changeRequirement(input), options) as Promise<Result<undefined, ChangeRequirementCode>>,
@@ -5032,6 +5743,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/issues */
       raiseIssue: (input: RaiseIssueInput, options?: ChangeOptions): Promise<Result<Created<IssueId>, RaiseIssueCode>> =>
         client.change<Created<IssueId>>(requests.raiseIssue(input), options) as Promise<Result<Created<IssueId>, RaiseIssueCode>>,
+      /** POST /api/clauses */
+      recordClause: (input: RecordClauseInput, options?: ChangeOptions): Promise<Result<Created<ClauseId>, RecordClauseCode>> =>
+        client.change<Created<ClauseId>>(requests.recordClause(input), options) as Promise<Result<Created<ClauseId>, RecordClauseCode>>,
       /** POST /api/requirements */
       recordRequirement: (input: RecordRequirementInput, options?: ChangeOptions): Promise<Result<Created<RequirementId>, RecordRequirementCode>> =>
         client.change<Created<RequirementId>>(requests.recordRequirement(input), options) as Promise<Result<Created<RequirementId>, RecordRequirementCode>>,
@@ -5053,6 +5767,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/rename-process */
       renameProcess: (input: RenameProcessInput, options?: ChangeOptions): Promise<Result<undefined, RenameProcessCode>> =>
         client.change(requests.renameProcess(input), options) as Promise<Result<undefined, RenameProcessCode>>,
+      /** POST /api/regimes/{regime}/rename-regime */
+      renameRegime: (input: RenameRegimeInput, options?: ChangeOptions): Promise<Result<undefined, RenameRegimeCode>> =>
+        client.change(requests.renameRegime(input), options) as Promise<Result<undefined, RenameRegimeCode>>,
       /** POST /api/sites/{site}/rename-site */
       renameSite: (input: RenameSiteInput, options?: ChangeOptions): Promise<Result<undefined, RenameSiteCode>> =>
         client.change(requests.renameSite(input), options) as Promise<Result<undefined, RenameSiteCode>>,
@@ -5074,6 +5791,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/retire-process */
       retireProcess: (input: RetireProcessInput, options?: ChangeOptions): Promise<Result<undefined, RetireProcessCode>> =>
         client.change(requests.retireProcess(input), options) as Promise<Result<undefined, RetireProcessCode>>,
+      /** POST /api/regimes/{regime}/retire-regime */
+      retireRegime: (input: RetireRegimeInput, options?: ChangeOptions): Promise<Result<undefined, RetireRegimeCode>> =>
+        client.change(requests.retireRegime(input), options) as Promise<Result<undefined, RetireRegimeCode>>,
       /** POST /api/management-roles/{managementRole}/retire-role */
       retireRole: (input: RetireRoleInput, options?: ChangeOptions): Promise<Result<undefined, RetireRoleCode>> =>
         client.change(requests.retireRole(input), options) as Promise<Result<undefined, RetireRoleCode>>,
@@ -5083,6 +5803,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/policies/{policy}/review-policy */
       reviewPolicy: (input: ReviewPolicyInput, options?: ChangeOptions): Promise<Result<undefined, ReviewPolicyCode>> =>
         client.change(requests.reviewPolicy(input), options) as Promise<Result<undefined, ReviewPolicyCode>>,
+      /** POST /api/business-processes/{businessProcess}/set-process-regimes */
+      setProcessRegimes: (input: SetProcessRegimesInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessRegimesCode>> =>
+        client.change(requests.setProcessRegimes(input), options) as Promise<Result<undefined, SetProcessRegimesCode>>,
       /** POST /api/business-processes/{businessProcess}/set-process-sites */
       setProcessSites: (input: SetProcessSitesInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessSitesCode>> =>
         client.change(requests.setProcessSites(input), options) as Promise<Result<undefined, SetProcessSitesCode>>,
@@ -5095,6 +5818,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams/{team}/set-team-members */
       setTeamMembers: (input: SetTeamMembersInput, options?: ChangeOptions): Promise<Result<undefined, SetTeamMembersCode>> =>
         client.change(requests.setTeamMembers(input), options) as Promise<Result<undefined, SetTeamMembersCode>>,
+      /** POST /api/clauses/{clause}/withdraw-clause */
+      withdrawClause: (input: WithdrawClauseInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawClauseCode>> =>
+        client.change(requests.withdrawClause(input), options) as Promise<Result<undefined, WithdrawClauseCode>>,
       /** POST /api/requirements/{requirement}/withdraw-requirement */
       withdrawRequirement: (input: WithdrawRequirementInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawRequirementCode>> =>
         client.change(requests.withdrawRequirement(input), options) as Promise<Result<undefined, WithdrawRequirementCode>>,
@@ -5122,6 +5848,16 @@ export function tarol(client: TarolClient) {
       businessProcesses: (query?: BusinessProcessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessProcessesRow>, BusinessProcessesCode>> => {
         const r = requests.businessProcesses(query);
         return client.read<Page<BusinessProcessesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessProcessesRow>, BusinessProcessesCode>>;
+      },
+      /** GET /api/clauses/{clause} */
+      clauseDetails: (p: { readonly clause: ClauseId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ClauseDetails, ClauseDetailsCode>> => {
+        const r = requests.clauseDetails(p);
+        return client.read<ClauseDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ClauseDetails, ClauseDetailsCode>>;
+      },
+      /** GET /api/clauses */
+      clauses: (query?: ClausesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ClausesRow>, ClausesCode>> => {
+        const r = requests.clauses(query);
+        return client.read<Page<ClausesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ClausesRow>, ClausesCode>>;
       },
       /** GET /api/interested-parties */
       interestedParties: (query?: InterestedPartiesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterestedPartiesRow>, InterestedPartiesCode>> => {
@@ -5177,6 +5913,16 @@ export function tarol(client: TarolClient) {
       policyDetails: (p: { readonly policy: PolicyId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<PolicyDetails, PolicyDetailsCode>> => {
         const r = requests.policyDetails(p);
         return client.read<PolicyDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<PolicyDetails, PolicyDetailsCode>>;
+      },
+      /** GET /api/regimes/{regime} */
+      regimeDetails: (p: { readonly regime: RegimeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RegimeDetails, RegimeDetailsCode>> => {
+        const r = requests.regimeDetails(p);
+        return client.read<RegimeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<RegimeDetails, RegimeDetailsCode>>;
+      },
+      /** GET /api/regimes */
+      regimes: (query?: RegimesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RegimesRow>, RegimesCode>> => {
+        const r = requests.regimes(query);
+        return client.read<Page<RegimesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RegimesRow>, RegimesCode>>;
       },
       /** GET /api/requirements/{requirement} */
       requirementDetails: (p: { readonly requirement: RequirementId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RequirementDetails, RequirementDetailsCode>> => {

@@ -6,7 +6,8 @@ namespace Atlas.Tests;
 
 /// <summary>
 /// Events stored before D-14 still read: a scope set for a standard drops it, a policy or role linked to scopes gets no
-/// requirements (the generated upcasters, checked on payloads as version 1 stored them).
+/// requirements; before D-17 a process falls under no regime and a requirement asks for none (the generated upcasters,
+/// checked on payloads as version 1 stored them).
 /// </summary>
 public sealed class UpcastTests
 {
@@ -37,5 +38,33 @@ public sealed class UpcastTests
         new ManagementRoleEstablishedV1ToV2().Upcast(payload);
         var established = payload.Deserialize<ManagementRole.Established>(Json)!;
         Assert.Empty(established.Requirements);
+    }
+
+    [Fact]
+    public void AProcessDefinedBeforeRegimesFallsUnderNone()
+    {
+        var payload = JsonNode.Parse("""{"area":"0193f3c2-5a00-7000-8000-000000000001","owner":"0193f3c2-5a00-7000-8000-000000000002","name":"Line haul","description":null,"inputs":null,"outputs":null,"boundary":null,"sites":[]}""")!.AsObject();
+        new BusinessProcessDefinedV1ToV2().Upcast(payload);
+        var defined = payload.Deserialize<BusinessProcess.Defined>(Json)!;
+        Assert.Equal("Line haul", defined.Name.Value);
+        Assert.Empty(defined.Regimes);
+    }
+
+    [Fact]
+    public void ARequirementRecordedBeforeRegimesAsksForNone()
+    {
+        var payload = JsonNode.Parse("""{"party":"0193f3c2-5a00-7000-8000-000000000001","owner":"0193f3c2-5a00-7000-8000-000000000002","title":"Run a certified quality management system","description":null,"source":"Standard","reference":"ISO 9001:2015","addressed":true,"areas":[],"sites":[]}""")!.AsObject();
+        new RequirementRecordedV1ToV2().Upcast(payload);
+        var recorded = payload.Deserialize<Requirement.Recorded>(Json)!;
+        Assert.True(recorded.Regime.IsNone);
+    }
+
+    [Fact]
+    public void ARequirementChangedBeforeRegimesAsksForNone()
+    {
+        var payload = JsonNode.Parse("""{"title":"Run a certified quality management system","description":null,"source":"Standard","reference":null,"addressed":true,"areas":[],"sites":[]}""")!.AsObject();
+        new RequirementChangedV1ToV2().Upcast(payload);
+        var changed = payload.Deserialize<Requirement.Changed>(Json)!;
+        Assert.True(changed.Regime.IsNone);
     }
 }

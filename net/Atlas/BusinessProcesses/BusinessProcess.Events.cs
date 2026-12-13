@@ -3,7 +3,8 @@ namespace Atlas;
 
 public partial class BusinessProcess
 {
-    public sealed record Defined(Id<BusinessArea> Area, Id<Team> Owner, ProcessName Name, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites) : Event;
+    [EventType("business_process.defined", 2)]
+    public sealed record Defined(Id<BusinessArea> Area, Id<Team> Owner, ProcessName Name, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes) : Event;
     private void On(Defined e)
     {
         Area = e.Area;
@@ -14,6 +15,7 @@ public partial class BusinessProcess
         Outputs = e.Outputs;
         Boundary = e.Boundary;
         Sites = e.Sites;
+        Regimes = e.Regimes;
         State = BusinessProcessState.Active;
     }
 
@@ -31,6 +33,9 @@ public partial class BusinessProcess
 
     public sealed record SitesSet(IReadOnlyList<Id<Site>> Sites) : Event;
     private void On(SitesSet e) => Sites = e.Sites;
+
+    public sealed record RegimesSet(IReadOnlyList<Id<Regime>> Regimes) : Event;
+    private void On(RegimesSet e) => Regimes = e.Regimes;
 
     public sealed record Moved(Id<BusinessArea> Area) : Event;
     private void On(Moved e) => Area = e.Area;

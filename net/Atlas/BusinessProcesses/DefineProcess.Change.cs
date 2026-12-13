@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>A new process in an active business area (the sites' ids are not checked: a list of references can't be read).</summary>
 [Endpoint("POST /api/business-processes")]
-public sealed partial record DefineProcess([Read] Id<BusinessArea> Area, [Read] Id<Team> Owner, ProcessName Name, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites) : ICreation<BusinessProcess>, IValidatable
+public sealed partial record DefineProcess([Read] Id<BusinessArea> Area, [Read] Id<Team> Owner, ProcessName Name, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes) : ICreation<BusinessProcess>, IValidatable
 {
-    public Result<BusinessProcess> Execute(ChangeContext context) => BusinessProcess.DefineProcess(Area, Owner, Name, Description, Inputs, Outputs, Boundary, Sites, context.Read<BusinessArea>(), context.Read<Team>(), context.Now);
+    public Result<BusinessProcess> Execute(ChangeContext context) => BusinessProcess.DefineProcess(Area, Owner, Name, Description, Inputs, Outputs, Boundary, Sites, Regimes, context.Read<BusinessArea>(), context.Read<Team>(), context.Now);
 }

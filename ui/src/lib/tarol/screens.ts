@@ -154,6 +154,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetProcessRegimes",
+        request: "setProcessRegimes",
+        label: "command.SetProcessRegimes",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
         operation: "MoveProcess",
         request: "moveProcess",
         label: "command.MoveProcess",
@@ -457,6 +464,160 @@ export const screens = [
         request: "withdrawRequirement",
         label: "command.WithdrawRequirement",
         aggregate: "Requirement",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Context"
+    }
+  },
+  {
+    name: "RegimesScreen",
+    context: "Atlas",
+    route: "/regimes",
+    title: "screen.RegimesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Regimes",
+        request: "regimes",
+        aggregate: "Regime",
+        route: "/regimes",
+        tabs: [
+          {
+            key: "followed",
+            label: "tab.RegimesScreen.followed",
+            query: {
+              state: "Active"
+            }
+          },
+          {
+            key: "standards",
+            label: "tab.RegimesScreen.standards",
+            query: {
+              kind: "Standard",
+              state: "Active"
+            }
+          },
+          {
+            key: "schemes",
+            label: "tab.RegimesScreen.schemes",
+            query: {
+              kind: "Scheme",
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "RegimeDetails",
+        request: "regimeDetails",
+        aggregate: "Regime",
+        route: "/regimes/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AdoptRegime",
+        request: "adoptRegime",
+        label: "command.AdoptRegime",
+        aggregate: "Regime",
+        kind: "create"
+      },
+      {
+        operation: "RenameRegime",
+        request: "renameRegime",
+        label: "command.RenameRegime",
+        aggregate: "Regime",
+        kind: "change"
+      },
+      {
+        operation: "ChangeRegime",
+        request: "changeRegime",
+        label: "command.ChangeRegime",
+        aggregate: "Regime",
+        kind: "change"
+      },
+      {
+        operation: "ChangeRegimeOwner",
+        request: "changeRegimeOwner",
+        label: "command.ChangeRegimeOwner",
+        aggregate: "Regime",
+        kind: "change"
+      },
+      {
+        operation: "RetireRegime",
+        request: "retireRegime",
+        label: "command.RetireRegime",
+        aggregate: "Regime",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Context"
+    }
+  },
+  {
+    name: "ClausesScreen",
+    context: "Atlas",
+    route: "/clauses",
+    title: "screen.ClausesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Clauses",
+        request: "clauses",
+        aggregate: "Clause",
+        route: "/clauses",
+        tabs: [
+          {
+            key: "in-force",
+            label: "tab.ClausesScreen.in-force",
+            query: {
+              state: "InForce"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ClauseDetails",
+        request: "clauseDetails",
+        aggregate: "Clause",
+        route: "/clauses/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordClause",
+        request: "recordClause",
+        label: "command.RecordClause",
+        aggregate: "Clause",
+        kind: "create"
+      },
+      {
+        operation: "ChangeClause",
+        request: "changeClause",
+        label: "command.ChangeClause",
+        aggregate: "Clause",
+        kind: "change"
+      },
+      {
+        operation: "WithdrawClause",
+        request: "withdrawClause",
+        label: "command.WithdrawClause",
+        aggregate: "Clause",
         kind: "change"
       }
     ],
@@ -1073,6 +1234,7 @@ export const reads = {
     references: {
       area: "BusinessArea",
       owner: "Team",
+      regimes: "Regime",
       sites: "Site"
     }
   },
@@ -1087,17 +1249,45 @@ export const reads = {
       "owner",
       "ownerName",
       "sites",
+      "regimes",
       "state"
     ],
     references: {
       area: "BusinessArea",
       owner: "Team",
+      regimes: "Regime",
       sites: "Site"
     },
     copies: {
       areaKind: "area",
       areaName: "area",
       ownerName: "owner"
+    }
+  },
+  clauseDetails: {
+    kind: "view",
+    aggregate: "Clause",
+    title: "title",
+    references: {
+      regime: "Regime"
+    }
+  },
+  clauses: {
+    kind: "list",
+    aggregate: "Clause",
+    columns: [
+      "code",
+      "title",
+      "regime",
+      "regimeName",
+      "group",
+      "state"
+    ],
+    references: {
+      regime: "Regime"
+    },
+    copies: {
+      regimeName: "regime"
     }
   },
   interestedParties: {
@@ -1276,6 +1466,51 @@ export const reads = {
       requirements: "Requirement"
     }
   },
+  regimeDetails: {
+    kind: "view",
+    aggregate: "Regime",
+    title: "name",
+    references: {
+      owner: "Team"
+    },
+    related: [
+      {
+        request: "clauses",
+        column: "regime",
+        label: "related.RegimeDetails.Clauses"
+      },
+      {
+        request: "businessProcesses",
+        column: "regimes",
+        label: "related.RegimeDetails.BusinessProcesses"
+      },
+      {
+        request: "requirements",
+        column: "regime",
+        label: "related.RegimeDetails.Requirements"
+      }
+    ]
+  },
+  regimes: {
+    kind: "list",
+    aggregate: "Regime",
+    columns: [
+      "name",
+      "kind",
+      "reference",
+      "owner",
+      "ownerName",
+      "state",
+      "clauses",
+      "processes"
+    ],
+    references: {
+      owner: "Team"
+    },
+    copies: {
+      ownerName: "owner"
+    }
+  },
   requirementDetails: {
     kind: "view",
     aggregate: "Requirement",
@@ -1284,6 +1519,7 @@ export const reads = {
       areas: "BusinessArea",
       owner: "Team",
       party: "InterestedParty",
+      regime: "Regime",
       sites: "Site"
     },
     related: [
@@ -1310,6 +1546,8 @@ export const reads = {
       "source",
       "reference",
       "addressed",
+      "regime",
+      "regimeName",
       "owner",
       "ownerName",
       "areas",
@@ -1320,12 +1558,14 @@ export const reads = {
       areas: "BusinessArea",
       owner: "Team",
       party: "InterestedParty",
+      regime: "Regime",
       sites: "Site"
     },
     copies: {
       ownerName: "owner",
       partyKind: "party",
-      partyName: "party"
+      partyName: "party",
+      regimeName: "regime"
     }
   },
   scopeDetails: {
@@ -1500,6 +1740,10 @@ export const pickers = {
     list: "businessProcesses",
     label: "name"
   },
+  Clause: {
+    list: "clauses",
+    label: "title"
+  },
   InterestedParty: {
     list: "interestedParties",
     label: "name"
@@ -1519,6 +1763,10 @@ export const pickers = {
   Policy: {
     list: "policies",
     label: "title"
+  },
+  Regime: {
+    list: "regimes",
+    label: "name"
   },
   Requirement: {
     list: "requirements",
@@ -1546,7 +1794,13 @@ export const hints = {
   addScopeInterface: {
     description: "multiline"
   },
+  adoptRegime: {
+    description: "multiline"
+  },
   changeBusinessArea: {
+    description: "multiline"
+  },
+  changeClause: {
     description: "multiline"
   },
   changeInterestedParty: {
@@ -1556,6 +1810,9 @@ export const hints = {
     description: "multiline"
   },
   changePolicy: {
+    description: "multiline"
+  },
+  changeRegime: {
     description: "multiline"
   },
   changeRequirement: {
@@ -1608,6 +1865,9 @@ export const hints = {
   raiseIssue: {
     description: "multiline"
   },
+  recordClause: {
+    description: "multiline"
+  },
   recordRequirement: {
     description: "multiline"
   },
@@ -1620,6 +1880,9 @@ export const hints = {
 export const errorFields = {
   addInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
+  },
+  adoptRegime: {
+    "Regime.RegimeNameTaken": "name"
   },
   changePolicy: {
     "Policy.PolicyTitleTaken": "title"
@@ -1651,6 +1914,9 @@ export const errorFields = {
   renameInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
   },
+  renameRegime: {
+    "Regime.RegimeNameTaken": "name"
+  },
   renameSite: {
     "Site.SiteNameTaken": "name"
   },
@@ -1669,11 +1935,13 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 export const search: Readonly<Record<string, string>> = {
   business_area: "BusinessArea",
   business_process: "BusinessProcess",
+  clause: "Clause",
   interested_party: "InterestedParty",
   issue: "Issue",
   management_role: "ManagementRole",
   person: "Person",
   policy: "Policy",
+  regime: "Regime",
   requirement: "Requirement",
   scope: "Scope",
   site: "Site",

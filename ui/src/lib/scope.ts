@@ -5,6 +5,8 @@ import type {
     BusinessAreasRow,
     BusinessProcessesRow,
     InterfaceKind,
+    RegimeKind,
+    RegimesRow,
     RequirementSource,
     RequirementsRow,
     ScopeDetails,
@@ -42,8 +44,11 @@ export interface Statement {
         readonly party: string | null;
         readonly reference: string | null;
     }[];
-    /** The standards the scope answers to: the references (else titles) of its requirements whose source is a standard. */
-    readonly standards: readonly string[];
+    /**
+     * The regimes the scope's processes fall under (D-17): every regime named by an active process of a business area in
+     * scope, by name, each with those processes by name. A scope is integrated: it takes its regimes from its processes.
+     */
+    readonly regimes: readonly (Named & { readonly kind: RegimeKind | null; readonly processes: readonly string[] })[];
 }
 
 const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name);
@@ -57,12 +62,18 @@ export function statement(
     processes: readonly BusinessProcessesRow[],
     sites: readonly SitesRow[],
     requirements: readonly RequirementsRow[],
+    regimes: readonly RegimesRow[] = [],
 ): Statement {
     const area = new Map(areas.map((a) => [a.id, a]));
     const site = new Map(sites.map((s) => [s.id, s]));
     const areaName = (id: string): string => area.get(id)?.name ?? id;
     const siteName = (id: string): string => site.get(id)?.name ?? id;
     const inAreas = new Set<string>(scope.areas);
+    const regime = new Map(regimes.map((r) => [r.id, r]));
+    const under = new Map<string, string[]>();
+    for (const p of processes)
+        if (p.state === 'Active' && inAreas.has(p.area))
+            for (const r of p.regimes) under.set(r, [...(under.get(r) ?? []), p.name]);
     const inSites = new Set<string>(scope.sites);
     const decided = new Set<string>([
         ...scope.areas,
@@ -112,7 +123,14 @@ export function statement(
             (a, b) => a.kind.localeCompare(b.kind) || a.counterpart.localeCompare(b.counterpart),
         ),
         requirements: taken,
-        standards: taken.filter((r) => r.source === 'Standard').map((r) => r.reference ?? r.title),
+        regimes: [...under]
+            .map(([id, names]) => ({
+                id,
+                name: regime.get(id)?.name ?? id,
+                kind: regime.get(id)?.kind ?? null,
+                processes: names.sort((a, b) => a.localeCompare(b)),
+            }))
+            .sort(byName),
     };
 }
 

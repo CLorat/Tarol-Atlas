@@ -2,7 +2,7 @@
   @component
   A scope's printable statement (D-12, ISO/IEC 27001 4.3): the statement text, the business areas (with their processes) and
   sites in scope, what is left out and why, what is still undecided, the interfaces and dependencies, and the requirements
-  the scope takes in, by source; the standards among them are named at the top (D-14). Changes happen on the scope's page; this one only reads.
+  the scope takes in, by source; the regimes its processes fall under are named at the top and listed with those processes (D-17). Changes happen on the scope's page; this one only reads.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
@@ -12,6 +12,7 @@
         requests,
         type BusinessAreasRow,
         type BusinessProcessesRow,
+        type RegimesRow,
         type RequirementSource,
         type RequirementsRow,
         type ScopeDetails,
@@ -28,7 +29,8 @@
     const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
     const requirements = query<Page<RequirementsRow>>(() => requests.requirements({ limit: 200 }));
     const teams = query<Page<TeamsRow>>(() => requests.teams({ limit: 200 }));
-    const lists = [areas, processes, sites, requirements, teams];
+    const regimes = query<Page<RegimesRow>>(() => requests.regimes({ limit: 200 }));
+    const lists = [areas, processes, sites, requirements, teams, regimes];
     const failed = $derived(scope.violation ?? lists.find((l) => l.violation)?.violation);
     const ready = $derived(scope.value !== undefined && lists.every((l) => l.value !== undefined));
     const s = $derived(
@@ -39,6 +41,7 @@
                   processes.value?.items ?? [],
                   sites.value?.items ?? [],
                   requirements.value?.items ?? [],
+                  regimes.value?.items ?? [],
               )
             : undefined,
     );
@@ -59,8 +62,8 @@
         <h1>{t('statement.title', { scope: scope.value.name })}</h1>
         <dl class="facts">
             <div>
-                <dt>{t('statement.standards')}</dt>
-                <dd>{s.standards.join(', ') || t('statement.none')}</dd>
+                <dt>{t('statement.regimes')}</dt>
+                <dd>{s.regimes.map((r) => r.name).join(', ') || t('statement.none')}</dd>
             </div>
             <div>
                 <dt>{t('statement.owner')}</dt>
@@ -104,6 +107,23 @@
                 </ul>
                 <h3>{t('statement.sites')}</h3>
                 <p>{s.sitesIn.map((x) => x.name).join(', ') || t('statement.none')}</p>
+            {/if}
+        </section>
+
+        <section aria-labelledby="regimes">
+            <h2 id="regimes">{t('statement.regimesUnder')}</h2>
+            {#if s.regimes.length === 0}
+                <p>{t('statement.none')}</p>
+            {:else}
+                <ul>
+                    {#each s.regimes as r (r.id)}
+                        <li>
+                            <a href="#/regimes/{r.id}">{r.name}</a>
+                            <span class="muted">{r.kind ? `(${t(`enum.RegimeKind.${r.kind}`)})` : ''}</span>:
+                            {r.processes.join(', ')}
+                        </li>
+                    {/each}
+                </ul>
             {/if}
         </section>
 

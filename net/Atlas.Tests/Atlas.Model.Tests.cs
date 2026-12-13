@@ -178,7 +178,7 @@ public sealed class AtlasModelTests
         await asked.CatchUp();
         var outcome3 = await test.When(new RetireBusinessArea(area), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given RetireBusinessArea: {outcome3.Result}");
-        var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error AreaNotActive");
         Assert.Equal(BusinessProcessErrors.AreaNotActive, Assert.IsType<Error>(violation4).Code);
     }
@@ -196,7 +196,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), AreaKind.Core, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var area = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineProcess: {outcome3.Result}");
         var businessProcess = (Id<BusinessProcess>)outcome3.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -218,7 +218,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), AreaKind.Core, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var area = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineProcess: {outcome3.Result}");
         var haul = (Id<BusinessProcess>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new RetireProcess(haul), Actor.User("ada"));
@@ -282,7 +282,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), AreaKind.Core, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given EstablishBusinessArea: {outcome4.Result}");
         var area = (Id<BusinessArea>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineProcess(area, old, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineProcess(area, old, new ProcessName("Line haul"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ProcessOwnerDisbanded");
         Assert.Equal(BusinessProcessErrors.ProcessOwnerDisbanded, Assert.IsType<Error>(violation5).Code);
     }
@@ -303,7 +303,7 @@ public sealed class AtlasModelTests
         await asked.CatchUp();
         var outcome3 = await test.When(new RetireInterestedParty(insurer), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given RetireInterestedParty: {outcome3.Result}");
-        var outcome4 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome4 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error PartyNotActive");
         Assert.Equal(RequirementErrors.PartyNotActive, Assert.IsType<Error>(violation4).Code);
     }
@@ -321,7 +321,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
         var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
         var requirement = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -343,7 +343,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
         var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
         var mfa = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new WithdrawRequirement(mfa), Actor.User("ada"));
@@ -364,7 +364,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
         var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
         var mfa = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new WithdrawRequirement(mfa), Actor.User("ada"));
@@ -628,5 +628,95 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new ReviewPolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 13)), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error NotInForce");
         Assert.Equal(PolicyErrors.NotInForce, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task ARegimeNeedsAnActiveOwner()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new DisbandTeam(compliance), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DisbandTeam: {outcome2.Result}");
+        var outcome3 = await test.When(new AdoptRegime(compliance, new RegimeName("ISO/IEC 27001:2022"), RegimeKind.Standard, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error RegimeOwnerDisbanded");
+        Assert.Equal(RegimeErrors.RegimeOwnerDisbanded, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task RegimeNamesAreUnique()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(compliance, new RegimeName("TAPA FSR 2023"), RegimeKind.Scheme, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var regime = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AdoptRegime(compliance, new RegimeName("tapa fsr 2023"), RegimeKind.Scheme, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error RegimeNameTaken");
+        Assert.Equal(RegimeErrors.RegimeNameTaken, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task AClauseNeedsAFollowedRegime()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(compliance, new RegimeName("ISO 9001:2015"), RegimeKind.Standard, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var qms = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RetireRegime(qms), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireRegime: {outcome3.Result}");
+        var outcome4 = await test.When(new RecordClause(qms, new ClauseCode("4.3"), new ClauseTitle("Scope of the quality management system"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error RegimeNotFollowed");
+        Assert.Equal(ClauseErrors.RegimeNotFollowed, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task AClauseOfAFollowedRegime()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(compliance, new RegimeName("ISO/IEC 27001:2022"), RegimeKind.Standard, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var isms = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordClause(isms, new ClauseCode("4.3"), new ClauseTitle("Scope of the ISMS"), new ClauseGroup("K1"), Option.None), Actor.User("ada"));
+        var clause = (Id<Clause>)outcome3.Result.GetValueOrThrow().StreamId;
+        Assert.Equal(ClauseState.InForce, test.Load(clause).State);
+    }
+
+    [Fact]
+    public async Task AProcessFallsUnderRegimes()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var warehousing = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), AreaKind.Core, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
+        var area = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AdoptRegime(warehousing, new RegimeName("TAPA FSR 2023"), RegimeKind.Scheme, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AdoptRegime: {outcome3.Result}");
+        var tapa = (Id<Regime>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineProcess(area, warehousing, new ProcessName("Storage"), Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineProcess: {outcome4.Result}");
+        var storage = (Id<BusinessProcess>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new SetProcessRegimes(storage, new Id<Regime>[] { tapa }), Actor.User("ada"));
+        var regimesSet5 = Assert.Single(outcome5.Events.OfType<BusinessProcess.RegimesSet>());
+        Assert.Equal(new Id<Regime>[] { tapa }, regimesSet5.Regimes);
     }
 }

@@ -131,6 +131,7 @@ aggregate Requirement {
   source: RequirementSource
   reference: RequirementReference?
   addressed: Bool en "Addressed by the management system" de "Im Managementsystem behandelt"
+  regime: Regime? en "Asks for the regime" de "Fordert das Regelwerk"
   areas: List<BusinessArea>
   sites: List<Site>
 
@@ -140,7 +141,7 @@ aggregate Requirement {
     InForce initial en "In force" de "Gültig",
     Withdrawn en "Withdrawn" de "Zurückgezogen"
 
-  event Recorded en "Recorded" de "Aufgenommen" {
+  event Recorded version 2 en "Recorded" de "Aufgenommen" {
     party: InterestedParty
     owner: Team
     title: RequirementTitle
@@ -148,18 +149,22 @@ aggregate Requirement {
     source: RequirementSource
     reference: RequirementReference?
     addressed: Bool
+    regime: Regime?
     areas: List<BusinessArea>
     sites: List<Site>
+    upcast from 1 { regime <- null }
     -> InForce
   }
-  event Changed en "Changed" de "Geändert" {
+  event Changed version 2 en "Changed" de "Geändert" {
     title: RequirementTitle
     description: Description?
     source: RequirementSource
     reference: RequirementReference?
     addressed: Bool
+    regime: Regime?
     areas: List<BusinessArea>
     sites: List<Site>
+    upcast from 1 { regime <- null }
   }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Withdrawn en "Withdrawn" de "Zurückgezogen" { -> Withdrawn }
@@ -181,6 +186,7 @@ command RecordRequirement creates Requirement {
   source: RequirementSource
   reference: RequirementReference?
   addressed: Bool
+  regime: Regime?
   areas: List<BusinessArea>
   sites: List<Site>
   reads InterestedParty at input.party
@@ -197,6 +203,7 @@ command ChangeRequirement on Requirement {
   source: RequirementSource
   reference: RequirementReference?
   addressed: Bool
+  regime: Regime?
   areas: List<BusinessArea>
   sites: List<Site>
   emits Changed from input
@@ -225,8 +232,8 @@ view RequirementDetails of Requirement {
 }
 
 /// Every requirement with its party, source, whether the management system addresses it, and where it applies.
-list Requirements of Requirement version 1 {
-  columns title sort default, party, party.name, party.kind, source, reference, addressed, owner, owner.name, areas, sites, state
-  filter party, partyKind, source, addressed, owner, areas, sites, state
+list Requirements of Requirement version 2 {
+  columns title sort default, party, party.name, party.kind, source, reference, addressed, regime, regime.name, owner, owner.name, areas, sites, state
+  filter party, partyKind, source, addressed, regime, owner, areas, sites, state
   picker
 }

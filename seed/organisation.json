@@ -1,5 +1,5 @@
 {
-  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name. Business areas name their owner team and head; processes their area, owner team and sites; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified].",
+  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name. Business areas name their owner team and head; processes their area, owner team and sites; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for.",
   "organisation": {
     "name": "Nordwind Logistik",
     "legal-name": "Nordwind Logistik GmbH",
@@ -225,6 +225,316 @@
       "description": "Transport depot near Frankfurt airport."
     }
   ],
+  "regimes": [
+    {
+      "name": "ISO/IEC 27001:2022",
+      "owner": "Compliance",
+      "kind": "Standard",
+      "reference": "ISO/IEC 27001:2022",
+      "description": "Information security. The clauses are grouped after the DQS whitepaper's management processes K1 … K4; the Annex A controls follow.",
+      "clauses": [
+        {
+          "code": "4.1",
+          "title": "The organisation and its context",
+          "group": "K1"
+        },
+        {
+          "code": "4.2",
+          "title": "Interested parties and their requirements",
+          "group": "K1"
+        },
+        {
+          "code": "4.3",
+          "title": "Scope of the ISMS",
+          "group": "K1"
+        },
+        {
+          "code": "4.4",
+          "title": "The ISMS and its processes",
+          "group": "K1"
+        },
+        {
+          "code": "5.1",
+          "title": "Leadership and commitment",
+          "group": "K2"
+        },
+        {
+          "code": "5.2",
+          "title": "Information security policy",
+          "group": "K2"
+        },
+        {
+          "code": "5.3",
+          "title": "Roles, responsibilities and authorities",
+          "group": "K2"
+        },
+        {
+          "code": "6.1",
+          "title": "Risks and opportunities",
+          "group": "K3"
+        },
+        {
+          "code": "6.2",
+          "title": "Information security objectives",
+          "group": "K2"
+        },
+        {
+          "code": "6.3",
+          "title": "Planning of changes",
+          "group": "K1"
+        },
+        {
+          "code": "7.1",
+          "title": "Resources",
+          "group": "K2"
+        },
+        {
+          "code": "7.2",
+          "title": "Competence",
+          "group": "K2"
+        },
+        {
+          "code": "7.3",
+          "title": "Awareness",
+          "group": "K2"
+        },
+        {
+          "code": "7.4",
+          "title": "Communication",
+          "group": "K2"
+        },
+        {
+          "code": "7.5",
+          "title": "Documented information",
+          "group": "K1"
+        },
+        {
+          "code": "8.1",
+          "title": "Operational planning and control",
+          "group": "K1"
+        },
+        {
+          "code": "8.2",
+          "title": "Information security risk assessment",
+          "group": "K3"
+        },
+        {
+          "code": "8.3",
+          "title": "Information security risk treatment",
+          "group": "K3"
+        },
+        {
+          "code": "9.1",
+          "title": "Monitoring, measurement, analysis and evaluation",
+          "group": "K4"
+        },
+        {
+          "code": "9.2",
+          "title": "Internal audit",
+          "group": "K4"
+        },
+        {
+          "code": "9.3",
+          "title": "Management review",
+          "group": "K2"
+        },
+        {
+          "code": "10.1",
+          "title": "Continual improvement",
+          "group": "K4"
+        },
+        {
+          "code": "10.2",
+          "title": "Nonconformity and corrective action",
+          "group": "K4"
+        }
+      ]
+    },
+    {
+      "name": "ISO 9001:2015",
+      "owner": "Compliance",
+      "kind": "Standard",
+      "reference": "ISO 9001:2015",
+      "description": "Quality management.",
+      "clauses": [
+        {
+          "code": "4.1",
+          "title": "The organisation and its context"
+        },
+        {
+          "code": "4.2",
+          "title": "Interested parties and their requirements"
+        },
+        {
+          "code": "4.3",
+          "title": "Scope of the quality management system"
+        },
+        {
+          "code": "4.4",
+          "title": "The quality management system and its processes"
+        },
+        {
+          "code": "5.1",
+          "title": "Leadership and commitment"
+        },
+        {
+          "code": "5.2",
+          "title": "Quality policy"
+        },
+        {
+          "code": "5.3",
+          "title": "Roles, responsibilities and authorities"
+        },
+        {
+          "code": "6.1",
+          "title": "Risks and opportunities"
+        },
+        {
+          "code": "6.2",
+          "title": "Quality objectives"
+        },
+        {
+          "code": "6.3",
+          "title": "Planning of changes"
+        },
+        {
+          "code": "7.1",
+          "title": "Resources"
+        },
+        {
+          "code": "7.2",
+          "title": "Competence"
+        },
+        {
+          "code": "7.3",
+          "title": "Awareness"
+        },
+        {
+          "code": "7.4",
+          "title": "Communication"
+        },
+        {
+          "code": "7.5",
+          "title": "Documented information"
+        },
+        {
+          "code": "8.1",
+          "title": "Operational planning and control"
+        },
+        {
+          "code": "8.2",
+          "title": "Requirements for products and services"
+        },
+        {
+          "code": "8.3",
+          "title": "Design and development"
+        },
+        {
+          "code": "8.4",
+          "title": "Externally provided processes, products and services"
+        },
+        {
+          "code": "8.5",
+          "title": "Production and service provision"
+        },
+        {
+          "code": "8.6",
+          "title": "Release of products and services"
+        },
+        {
+          "code": "8.7",
+          "title": "Nonconforming outputs"
+        },
+        {
+          "code": "9.1",
+          "title": "Monitoring, measurement, analysis and evaluation"
+        },
+        {
+          "code": "9.2",
+          "title": "Internal audit"
+        },
+        {
+          "code": "9.3",
+          "title": "Management review"
+        },
+        {
+          "code": "10.1",
+          "title": "Improvement"
+        },
+        {
+          "code": "10.2",
+          "title": "Nonconformity and corrective action"
+        },
+        {
+          "code": "10.3",
+          "title": "Continual improvement"
+        }
+      ]
+    },
+    {
+      "name": "EU GDP guidelines 2013/C 343/01",
+      "owner": "Compliance",
+      "kind": "Guideline",
+      "reference": "EU GDP guidelines 2013/C 343/01",
+      "description": "Good distribution practice for medicinal products: storing and carrying pharma customers' goods.",
+      "clauses": [
+        {
+          "code": "Chapter 1",
+          "title": "Quality management"
+        },
+        {
+          "code": "Chapter 2",
+          "title": "Personnel"
+        },
+        {
+          "code": "Chapter 3",
+          "title": "Premises and equipment"
+        },
+        {
+          "code": "Chapter 4",
+          "title": "Documentation"
+        },
+        {
+          "code": "Chapter 5",
+          "title": "Operations"
+        },
+        {
+          "code": "Chapter 6",
+          "title": "Complaints, returns, falsified medicines and recalls"
+        },
+        {
+          "code": "Chapter 7",
+          "title": "Outsourced activities"
+        },
+        {
+          "code": "Chapter 8",
+          "title": "Self-inspections"
+        },
+        {
+          "code": "Chapter 9",
+          "title": "Transportation"
+        },
+        {
+          "code": "Chapter 10",
+          "title": "Brokers"
+        }
+      ]
+    },
+    {
+      "name": "TAPA FSR 2023",
+      "owner": "Facility",
+      "kind": "Scheme",
+      "reference": "TAPA Facility Security Requirements 2023",
+      "description": "Security of the warehouse for high-value goods. Its sections are recorded from the owner's copy (not yet)."
+    },
+    {
+      "name": "TAPA TSR 2023",
+      "owner": "Transport",
+      "kind": "Scheme",
+      "reference": "TAPA Trucking Security Requirements 2023",
+      "description": "Security of high-value transports. Its sections are recorded from the owner's copy (not yet)."
+    }
+  ],
   "business-areas": [
     {
       "name": "Transport",
@@ -296,7 +606,13 @@
       "description": "Full trailers between the sites and to customers' hubs, overnight.",
       "inputs": "Transport orders from customers (EDI, portal); trailers and drivers from the depot; routes and slots from dispatch.",
       "outputs": "Delivered loads with proof of delivery to customers; status and ETA to customers' systems; invoicing data to finance.",
-      "boundary": "Order accepted … proof of delivery received"
+      "boundary": "Order accepted … proof of delivery received",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015",
+        "EU GDP guidelines 2013/C 343/01",
+        "TAPA TSR 2023"
+      ]
     },
     {
       "name": "Regional distribution",
@@ -309,7 +625,12 @@
       "description": "Last-mile tours from the cross-dock to stores and pharmacies.",
       "inputs": "Consolidated shipments from cross-dock and warehouse; tour plans from dispatch.",
       "outputs": "Deliveries to stores and pharmacies; returns back to the warehouse.",
-      "boundary": "Tour released … last stop delivered"
+      "boundary": "Tour released … last stop delivered",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015",
+        "EU GDP guidelines 2013/C 343/01"
+      ]
     },
     {
       "name": "Dispatch",
@@ -321,7 +642,11 @@
       "description": "Planning orders onto trucks, drivers and slots; following the tours.",
       "inputs": "Orders, driver availability from HR, vehicles from the garage, telematics positions from IT.",
       "outputs": "Tour plans for drivers; ETAs for customers.",
-      "boundary": "Order received … tour closed"
+      "boundary": "Order received … tour closed",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015"
+      ]
     },
     {
       "name": "Dangerous goods transport",
@@ -333,7 +658,10 @@
       ],
       "description": "ADR shipments with trained drivers and equipped vehicles.",
       "inputs": "ADR orders with transport documents; ADR-trained drivers; equipped vehicles.",
-      "outputs": "ADR shipments delivered with complete documents."
+      "outputs": "ADR shipments delivered with complete documents.",
+      "regimes": [
+        "ISO 9001:2015"
+      ]
     },
     {
       "name": "Inbound goods",
@@ -344,7 +672,13 @@
       ],
       "description": "Receiving, checking and booking in goods.",
       "inputs": "Advance shipping notices from customers; trucks at the ramp.",
-      "outputs": "Goods booked into stock in the WMS; discrepancies to customers."
+      "outputs": "Goods booked into stock in the WMS; discrepancies to customers.",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015",
+        "EU GDP guidelines 2013/C 343/01",
+        "TAPA FSR 2023"
+      ]
     },
     {
       "name": "Storage and cold chain",
@@ -355,7 +689,13 @@
       ],
       "description": "Storage, including the GDP cold store with temperature monitoring.",
       "inputs": "Booked-in goods; temperature data from the cold store's sensors.",
-      "outputs": "Goods kept within their conditions; temperature records for pharma customers."
+      "outputs": "Goods kept within their conditions; temperature records for pharma customers.",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015",
+        "EU GDP guidelines 2013/C 343/01",
+        "TAPA FSR 2023"
+      ]
     },
     {
       "name": "Picking and outbound",
@@ -366,7 +706,13 @@
       ],
       "description": "Picking, packing and loading orders for transport.",
       "inputs": "Customer orders from the WMS; stock.",
-      "outputs": "Loaded shipments for line haul and distribution; stock movements to customers."
+      "outputs": "Loaded shipments for line haul and distribution; stock movements to customers.",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015",
+        "EU GDP guidelines 2013/C 343/01",
+        "TAPA FSR 2023"
+      ]
     },
     {
       "name": "Hiring and qualification",
@@ -377,7 +723,11 @@
       ],
       "description": "Hiring drivers and warehouse staff, and keeping their trainings valid.",
       "inputs": "Staffing needs from Transport and Warehousing; training offers.",
-      "outputs": "Qualified drivers and forklift operators for the core."
+      "outputs": "Qualified drivers and forklift operators for the core.",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015"
+      ]
     },
     {
       "name": "Vehicle maintenance",
@@ -388,7 +738,10 @@
       ],
       "description": "Inspections, repairs and tyres for trucks, trailers and forklifts.",
       "inputs": "Inspection dates; defect reports from drivers.",
-      "outputs": "Vehicles released for service; inspection records."
+      "outputs": "Vehicles released for service; inspection records.",
+      "regimes": [
+        "ISO 9001:2015"
+      ]
     },
     {
       "name": "Site operations",
@@ -401,7 +754,12 @@
         "BRE",
         "FRA"
       ],
-      "description": "Access, power, cooling and cleaning of the sites."
+      "description": "Access, power, cooling and cleaning of the sites.",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015",
+        "TAPA FSR 2023"
+      ]
     },
     {
       "name": "IT operations",
@@ -412,7 +770,10 @@
       ],
       "description": "Running the applications, devices and networks; support for users.",
       "inputs": "Requests and incidents from users; changes from projects.",
-      "outputs": "Working TMS, WMS, telematics and scanners; answered requests."
+      "outputs": "Working TMS, WMS, telematics and scanners; answered requests.",
+      "regimes": [
+        "ISO/IEC 27001:2022"
+      ]
     },
     {
       "name": "Carrier procurement",
@@ -423,7 +784,12 @@
       ],
       "description": "Choosing and contracting subcontracted carriers.",
       "inputs": "Capacity gaps from dispatch.",
-      "outputs": "Contracted carriers with their conditions."
+      "outputs": "Contracted carriers with their conditions.",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015",
+        "EU GDP guidelines 2013/C 343/01"
+      ]
     },
     {
       "name": "Management system",
@@ -432,7 +798,14 @@
       "sites": [
         "HAM"
       ],
-      "description": "The ISMS, quality and GDP: scopes, policies, risks, audits and the management review."
+      "description": "The ISMS, quality and GDP: scopes, policies, risks, audits and the management review.",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015",
+        "EU GDP guidelines 2013/C 343/01",
+        "TAPA FSR 2023",
+        "TAPA TSR 2023"
+      ]
     },
     {
       "name": "Strategy and planning",
@@ -441,7 +814,11 @@
       "sites": [
         "HAM"
       ],
-      "description": "Goals, budget and the yearly plan."
+      "description": "Goals, budget and the yearly plan.",
+      "regimes": [
+        "ISO/IEC 27001:2022",
+        "ISO 9001:2015"
+      ]
     }
   ],
   "issues": [
@@ -595,6 +972,7 @@
       "source": "Standard",
       "reference": "ISO/IEC 27001:2022",
       "addressed": true,
+      "regime": "ISO/IEC 27001:2022",
       "areas": [
         "Transport",
         "Warehousing",
@@ -612,6 +990,7 @@
       "source": "Standard",
       "reference": "ISO 9001:2015",
       "addressed": true,
+      "regime": "ISO 9001:2015",
       "areas": [
         "Transport",
         "Warehousing",
@@ -621,12 +1000,47 @@
       "description": "Retail tenders ask for an ISO 9001 certificate."
     },
     {
+      "party": "Retail customers",
+      "owner": "Compliance",
+      "title": "Secure the warehouse for high-value goods",
+      "description": "Electronics customers require a TAPA FSR certified warehouse for their goods.",
+      "source": "Standard",
+      "reference": "TAPA FSR 2023",
+      "addressed": true,
+      "regime": "TAPA FSR 2023",
+      "areas": [
+        "Warehousing"
+      ],
+      "sites": [
+        "HAM-2"
+      ]
+    },
+    {
+      "party": "Retail customers",
+      "owner": "Compliance",
+      "title": "Secure high-value transports",
+      "description": "Electronics customers require TAPA TSR for line haul with their goods.",
+      "source": "Standard",
+      "reference": "TAPA TSR 2023",
+      "addressed": true,
+      "regime": "TAPA TSR 2023",
+      "areas": [
+        "Transport"
+      ],
+      "sites": [
+        "HAM",
+        "BRE",
+        "FRA"
+      ]
+    },
+    {
       "title": "Store and carry medicines at 15–25 °C, with records",
       "party": "Pharma customers",
       "owner": "Warehousing",
       "source": "Standard",
       "reference": "EU GDP guidelines 2013/C 343/01, ch. 9",
       "addressed": true,
+      "regime": "EU GDP guidelines 2013/C 343/01",
       "areas": [
         "Warehousing",
         "Transport"
@@ -769,7 +1183,7 @@
     {
       "name": "Nordwind Logistik",
       "owner": "Compliance",
-      "statement": "The integrated management system of Nordwind Logistik GmbH (information security, quality, GDP) covers road transport (line haul, regional distribution, dispatch, dangerous goods) and contract warehousing for retail and pharma customers, with the management, HR, IT and purchasing processes they rely on, at the head office in Hamburg, the Hamburg warehouse and the depots in Bremen and Frankfurt.",
+      "statement": "The integrated management system of Nordwind Logistik GmbH (information security, quality, GDP, TAPA) covers road transport (line haul, regional distribution, dispatch, dangerous goods) and contract warehousing for retail and pharma customers, with the management, HR, IT and purchasing processes they rely on, at the head office in Hamburg, the Hamburg warehouse and the depots in Bremen and Frankfurt.",
       "areas": [
         "Transport",
         "Warehousing",

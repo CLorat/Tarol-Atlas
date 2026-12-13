@@ -1,6 +1,14 @@
 import { asId } from '@clorat/tarol-client';
 import { describe, expect, it } from 'vitest';
-import type { BusinessAreasRow, BusinessProcessesRow, RequirementsRow, ScopeDetails, ScopesRow, SitesRow } from './api';
+import type {
+    BusinessAreasRow,
+    BusinessProcessesRow,
+    RegimesRow,
+    RequirementsRow,
+    ScopeDetails,
+    ScopesRow,
+    SitesRow,
+} from './api';
 import { statement, undecided } from './scope';
 
 // a fixed UUID per name, so the rows' ids are real ids (asId checks them)
@@ -35,14 +43,21 @@ const site = (name: string, state: SitesRow['state'] = 'Open'): SitesRow => ({
     teamsSitesWhere: state !== 'Closed',
     disbandTeamOwnsNoSitesWhere: state !== 'Closed',
 });
-const process = (name: string, of: string, state: BusinessProcessesRow['state'] = 'Active'): BusinessProcessesRow => ({
+const process = (
+    name: string,
+    of: string,
+    state: BusinessProcessesRow['state'] = 'Active',
+    regimes: string[] = [],
+): BusinessProcessesRow => ({
     id: name,
     name,
     area: uuid(of),
     owner: 'o',
     sites: [],
+    regimes: regimes.map(uuid),
     state,
     businessAreasProcessesWhere: state !== 'Retired',
+    regimesProcessesWhere: state !== 'Retired',
     retireBusinessAreaNoActiveProcessesWhere: state !== 'Retired',
 });
 const requirement = (
@@ -59,6 +74,7 @@ const requirement = (
     source,
     reference,
     addressed,
+    regime: null,
     owner: 'o',
     areas: (where.areas ?? []).map(uuid),
     sites: (where.sites ?? []).map(uuid),
@@ -123,8 +139,35 @@ describe('scope statement', () => {
         ];
         const s = statement(scope(), areas, [], sites, rs);
         expect(s.requirements.map((r) => r.title)).toEqual(['Run a QMS', 'Run an ISMS', 'GDPR', 'At HAM']);
-        // the standards it answers to, by reference where there is one (D-14)
-        expect(s.standards).toEqual(['Run a QMS', 'ISO/IEC 27001:2022']);
+    });
+
+    it('names the regimes the active processes of its areas fall under, each with those processes (D-17)', () => {
+        const regime = (name: string, kind: RegimesRow['kind']): RegimesRow => ({
+            id: uuid(name),
+            name,
+            kind,
+            reference: null,
+            owner: 'o',
+            state: 'Active',
+        });
+        const ps = [
+            process('Line haul', 'Transport', 'Active', ['TAPA TSR', 'ISO 9001']),
+            process('Dispatch', 'Transport', 'Active', ['ISO 9001']),
+            process('Old tours', 'Transport', 'Retired', ['GDP']),
+            process('Repairs', 'Garage', 'Active', ['GDP']),
+        ];
+        const s = statement(
+            scope(),
+            areas,
+            ps,
+            sites,
+            [],
+            [regime('ISO 9001', 'Standard'), regime('TAPA TSR', 'Scheme')],
+        );
+        expect(s.regimes.map((r) => [r.name, r.kind, r.processes])).toEqual([
+            ['ISO 9001', 'Standard', ['Dispatch', 'Line haul']],
+            ['TAPA TSR', 'Scheme', ['Line haul']],
+        ]);
     });
 });
 

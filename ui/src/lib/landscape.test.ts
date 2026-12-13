@@ -18,8 +18,10 @@ const process = (
     area,
     owner: area,
     sites: [],
+    regimes: [],
     state,
     businessAreasProcessesWhere: state !== 'Retired',
+    regimesProcessesWhere: state !== 'Retired',
     retireBusinessAreaNoActiveProcessesWhere: state !== 'Retired',
 });
 const issue = (title: string, reviewOn: string | null, state: IssuesRow['state'] = 'Open'): IssuesRow => ({

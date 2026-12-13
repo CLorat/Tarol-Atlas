@@ -27,6 +27,7 @@ const requirement = (
     source,
     reference: null,
     addressed,
+    regime: null,
     owner: 'c',
     areas: where.areas ?? [],
     sites: where.sites ?? [],

@@ -18,7 +18,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 5 | **Policies and roles (5.2, 5.3)**; policies past review in the Due list (D-13); the plan for what comes next ([docs/plan.md](docs/plan.md)) | done (#88) |
 | 5′ | **The owner's correction**: integrated scopes, standards as requirements, policies and roles linked to requirements (D-14) | done (#89) |
 | 5b | **Persistence**: PostgreSQL when configured, the container image, the seed into an empty store only (D-15) | done (#90, #91) |
-| 5c | **The test site**: Atlas with PostgreSQL at atlas.lorat.eu from `main`, the first cycle at legacy.atlas.lorat.eu from `legacy/v1`; a backup and an event count around each deploy (D-16) | in review (with legacy/v1 #92) |
+| 5c | **The test site**: Atlas with PostgreSQL at atlas.lorat.eu from `main`, the first cycle at legacy.atlas.lorat.eu from `legacy/v1`; a backup and an event count around each deploy (D-16) | done (#92, #93) |
+| 6′ | **Regimes**: standards, laws, guidelines and industry schemes with their clauses as data; processes name the regimes they fall under; the scope statement lists them (D-17) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -125,6 +126,17 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   fails.
 * Caddy's own routing with real certificates, and the VM, are [unverified] until the first deploy; the order is legacy/v1's
   deploy first (deploy/README.md).
+
+### Step 6′, regimes (D-17) [verified]
+
+* `npx tarol check .` clean; `dotnet test`: 49 tests, among them 5 new model tests (an owner team that is active, unique
+  names, a clause only under a followed regime, a process's regimes) and 3 upcasts (process defined, requirement recorded
+  and changed before regimes). With the clause guard inverted on purpose, its two tests fail; restored, they pass.
+* `pnpm verify`: 17 unit tests; the statement's regimes rule fails when retired processes are counted on purpose, and passes
+  restored. `pnpm e2e`: 36 tests, among them a regime with its clauses (K1), the processes under it and who asks for it; a
+  process's regimes; the statement's 5 regimes with their processes.
+* Screenshots updated; new: `regimes.png`, `regime.png`, `clauses.png`. Clauses sort as text (10.1 before 4.1;
+  Tarol-Net 16). An optional reference set to `null` in a model test doesn't build (Tarol-Language 30).
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
