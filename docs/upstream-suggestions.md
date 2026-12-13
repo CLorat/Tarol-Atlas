@@ -1,9 +1,23 @@
 # Upstream suggestions
 
 What the frameworks lack for Atlas, written down instead of worked around. The numbers continue `legacy/v1`'s
-[list](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/upstream-suggestions.md) (Tarol-Language up to 22,
-Tarol-Svelte up to 43); ADR-007 (§6, on the branch `claude/adr-007-organisation`) reserves Tarol-Language 23 … 26 and
+[list](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/upstream-suggestions.md) (Tarol-Net up to 14,
+Tarol-Language up to 22, Tarol-Svelte up to 43); ADR-007 (§6, on the branch `claude/adr-007-organisation`) reserves Tarol-Language 23 … 26 and
 Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them.
+
+## Tarol-Net
+
+### 15. Projection storage is prepared without a lock on a new database
+
+* **Met in:** step 5b (D-15).
+* **What happens:** the first start on an empty PostgreSQL logged `fail: Tarol.Audit.AuditHost[12004]` "Projection tarol-audit
+  v1: its storage cannot be prepared (attempt 1)" with `23505: duplicate key value violates unique constraint
+  "pg_type_typname_nsp_index"`: two hosts ran `CREATE TABLE IF NOT EXISTS` for the same name at once, which PostgreSQL
+  does not make safe. The host retried after 100 ms and was current; the next starts logged nothing **[verified]** (the
+  host's log, Tarol 0.1.0-preview.25).
+* **Suggestion:** prepare a projection's tables under the advisory lock the runner gate already takes, or treat `23505` on
+  `pg_type` during `Prepare` as "exists" and log it below `fail`.
+* **Meanwhile:** nothing to do in Atlas; the retry is the framework's. A `fail` line on a first start is expected until then.
 
 ## Tarol-Language
 
