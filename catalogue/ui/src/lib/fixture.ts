@@ -1,4 +1,5 @@
 // Builders for the unit tests' snapshots (test-only; nothing in the app imports it).
+import type { Snapshot } from './landscape';
 import type {
     AccountsRow,
     CertificatesRow,
@@ -43,6 +44,7 @@ export const component = (
     assessmentReason: null,
     vendor: null,
     host: null,
+    decommissionOn: null,
     state,
     // the condition columns the rollups of the Systems, Vendors and Hosts lists count by (generated, Tarol-Language D-50), and
     // the ones RetireSystem's and DecommissionHost's guards count by (D-58)
@@ -101,6 +103,11 @@ export const system = (
     id,
     name,
     owner: null,
+    goLiveOn: null,
+    sunsetOn: null,
+    retireOn: null,
+    liveSince: null,
+    sunsetSince: null,
     environment: 'Production',
     dataClassification: null,
     dataCategories: [],
@@ -184,6 +191,7 @@ export const host = (
     site: null,
     segment: null,
     patchWindow: null,
+    decommissionOn: null,
     state,
     // the condition columns the Sites and Segments lists' rollups and CloseSite's and RetireSegment's guards count by
     // (generated, D-50, D-58)
@@ -313,3 +321,24 @@ export const maintenanceWindow = (id: string, more: Partial<MaintenanceWindowsRo
     state: 'Active',
     ...more,
 });
+/** A snapshot with no rows; a test spreads it and sets the lists it needs. */
+export const emptySnapshot: Snapshot = {
+    systems: [],
+    components: [],
+    frameworks: [],
+    interfaces: [],
+    links: [],
+    accounts: [],
+    certificates: [],
+    vendors: [],
+    hosts: [],
+    sites: [],
+    siteConnections: [],
+    segments: [],
+    clientNetworks: [],
+    identityProviders: [],
+    signIns: [],
+    maintenanceWindows: [],
+    regimes: [],
+    retentions: [],
+};

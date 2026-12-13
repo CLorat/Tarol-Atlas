@@ -167,3 +167,10 @@ test("a host and the choice of a component's host", async ({ page }) => {
     await form.getByLabel('Host').selectOption({ label: 'nas-fra1-01 · Appliance' });
     await form.screenshot({ path: join(out, 'form-assign-host.png') });
 });
+
+test('the roadmap: its timeline by quarter above the list (E-7)', async ({ page }) => {
+    await page.goto('/#/roadmap');
+    await expect(page.getByRole('region', { name: 'The roadmap by quarter' })).toBeVisible();
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'roadmap.png') });
+});
