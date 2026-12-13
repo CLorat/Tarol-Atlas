@@ -2567,6 +2567,56 @@
         }
       ]
     },
+    "Landscape/software_system.operations_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "monitoringTool",
+          "type": "ToolName?",
+          "pii": false
+        },
+        {
+          "name": "monitoringUrl",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "centralLogging",
+          "type": "Bool?",
+          "pii": false
+        },
+        {
+          "name": "siem",
+          "type": "Bool?",
+          "pii": false
+        },
+        {
+          "name": "alertTeam",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "supportHours",
+          "type": "SupportHours?",
+          "pii": false
+        },
+        {
+          "name": "osPatchedBy",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "middlewarePatchedBy",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "applicationPatchedBy",
+          "type": "Team?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/software_system.owner_changed": {
       "version": 2,
       "fields": [
@@ -5153,7 +5203,7 @@
       ]
     },
     "Landscape/Systems": {
-      "version": 12,
+      "version": 13,
       "columns": [
         {
           "name": "name",
@@ -5184,6 +5234,51 @@
         {
           "name": "redundancy",
           "type": "Redundancy?",
+          "pii": false
+        },
+        {
+          "name": "monitoringTool",
+          "type": "ToolName?",
+          "pii": false
+        },
+        {
+          "name": "monitoringUrl",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "centralLogging",
+          "type": "Bool?",
+          "pii": false
+        },
+        {
+          "name": "siem",
+          "type": "Bool?",
+          "pii": false
+        },
+        {
+          "name": "alertTeam",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "supportHours",
+          "type": "SupportHours?",
+          "pii": false
+        },
+        {
+          "name": "osPatchedBy",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "middlewarePatchedBy",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "applicationPatchedBy",
+          "type": "Team?",
           "pii": false
         },
         {

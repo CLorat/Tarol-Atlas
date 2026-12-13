@@ -1931,6 +1931,18 @@ export interface SetSystemContinuity {
   redundancy: Redundancy | null;
 }
 
+export interface SetSystemOperations {
+  monitoringTool: ToolName | null;
+  monitoringUrl: Url | null;
+  centralLogging: boolean | null;
+  siem: boolean | null;
+  alertTeam: IdOfTeam | null;
+  supportHours: SupportHours | null;
+  osPatchedBy: IdOfTeam | null;
+  middlewarePatchedBy: IdOfTeam | null;
+  applicationPatchedBy: IdOfTeam | null;
+}
+
 export interface SetSystemRecoveryObjectives {
   recoveryTime: RecoveryObjective | null;
   recoveryPoint: RecoveryObjective | null;
@@ -2126,6 +2138,8 @@ export interface SubsystemsRow {
   components?: number;
 }
 
+export type SupportHours = "AroundTheClock" | "Extended" | "BusinessHours";
+
 export type SupportTerms = string;
 
 export interface SystemDetails {
@@ -2145,6 +2159,15 @@ export interface SystemDetails {
   drSite: IdOfSite | null;
   standby: Standby | null;
   redundancy: Redundancy | null;
+  monitoringTool: ToolName | null;
+  monitoringUrl: Url | null;
+  centralLogging: boolean | null;
+  siem: boolean | null;
+  alertTeam: IdOfTeam | null;
+  supportHours: SupportHours | null;
+  osPatchedBy: IdOfTeam | null;
+  middlewarePatchedBy: IdOfTeam | null;
+  applicationPatchedBy: IdOfTeam | null;
   environment: EnvironmentKind;
   dataClassification: DataClassification | null;
   dataCategories: DataCategory[];
@@ -2177,6 +2200,15 @@ export interface SystemsRow {
   drSite: string | null;
   standby: Standby | null;
   redundancy: Redundancy | null;
+  monitoringTool: string | null;
+  monitoringUrl: string | null;
+  centralLogging: boolean | null;
+  siem: boolean | null;
+  alertTeam: string | null;
+  supportHours: SupportHours | null;
+  osPatchedBy: string | null;
+  middlewarePatchedBy: string | null;
+  applicationPatchedBy: string | null;
   goLiveOn: string | null;
   sunsetOn: string | null;
   retireOn: string | null;
@@ -2245,6 +2277,8 @@ export interface TeamsRow {
 }
 
 export type TimeZoneName = string;
+
+export type ToolName = string;
 
 export type Transport = "Tcp" | "Udp";
 
@@ -3992,6 +4026,12 @@ export type SetSystemContinuityCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 /** The input of SetSystemContinuity. */
 export type SetSystemContinuityInput = { readonly softwareSystem: SoftwareSystemId } & SetSystemContinuity;
 
+/** The codes SetSystemOperations answers with, as the backend declares them (x-tarol-errors). */
+export type SetSystemOperationsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
+
+/** The input of SetSystemOperations. */
+export type SetSystemOperationsInput = { readonly softwareSystem: SoftwareSystemId } & SetSystemOperations;
+
 /** The codes SetSystemRecoveryObjectives answers with, as the backend declares them (x-tarol-errors). */
 export type SetSystemRecoveryObjectivesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SoftwareSystem.NameTaken" | "SoftwareSystem.NotFound" | "SoftwareSystem.SystemRetired" | "Stream.VersionConflict";
 
@@ -4184,6 +4224,10 @@ export type SystemsQuery = {
   readonly standby?: "Hot" | "Warm" | "Cold" | undefined;
   /** Equal to the row's redundancy; absent: any */
   readonly redundancy?: "ActiveActive" | "ActivePassive" | "NoRedundancy" | undefined;
+  /** Equal to the row's support_hours; absent: any */
+  readonly supportHours?: "AroundTheClock" | "Extended" | "BusinessHours" | undefined;
+  /** Equal to the row's alert_team; absent: any */
+  readonly alertTeam?: string | undefined;
   /** Equal to the row's team; absent: any */
   readonly team?: string | undefined;
   /** Equal to the row's environment; absent: any */
@@ -4459,6 +4503,7 @@ export const shapes = {
     SoftwareSystemState: ["Planned", "Live", "Retiring", "Retired"],
     Standby: ["Hot", "Warm", "Cold"],
     SubsystemState: ["Active", "Retired"],
+    SupportHours: ["AroundTheClock", "Extended", "BusinessHours"],
     TeamState: ["Active", "Disbanded"],
     Transport: ["Tcp", "Udp"],
     TrustLevel: ["Untrusted", "Dmz", "Internal", "Restricted"],
@@ -7953,6 +7998,58 @@ export const shapes = {
         redundancy: {
           type: "enum",
           enum: "Redundancy",
+          nullable: true,
+        },
+      },
+    },
+    setSystemOperations: {
+      kind: "change",
+      params: {
+        softwareSystem: {
+          type: "id",
+          id: "SoftwareSystem",
+        },
+      },
+      fields: {
+        monitoringTool: {
+          type: "text",
+          nullable: true,
+        },
+        monitoringUrl: {
+          type: "text",
+          nullable: true,
+        },
+        centralLogging: {
+          type: "boolean",
+          nullable: true,
+        },
+        siem: {
+          type: "boolean",
+          nullable: true,
+        },
+        alertTeam: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        supportHours: {
+          type: "enum",
+          enum: "SupportHours",
+          nullable: true,
+        },
+        osPatchedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        middlewarePatchedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        applicationPatchedBy: {
+          type: "id",
+          id: "Team",
           nullable: true,
         },
       },
@@ -12030,6 +12127,47 @@ export const shapes = {
           enum: "Redundancy",
           nullable: true,
         },
+        monitoringTool: {
+          type: "text",
+          nullable: true,
+        },
+        monitoringUrl: {
+          type: "text",
+          nullable: true,
+        },
+        centralLogging: {
+          type: "boolean",
+          nullable: true,
+        },
+        siem: {
+          type: "boolean",
+          nullable: true,
+        },
+        alertTeam: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        supportHours: {
+          type: "enum",
+          enum: "SupportHours",
+          nullable: true,
+        },
+        osPatchedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        middlewarePatchedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        applicationPatchedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         environment: {
           type: "enum",
           enum: "EnvironmentKind",
@@ -12163,6 +12301,43 @@ export const shapes = {
         redundancy: {
           type: "enum",
           enum: "Redundancy",
+          nullable: true,
+        },
+        monitoringTool: {
+          type: "text",
+          nullable: true,
+        },
+        monitoringUrl: {
+          type: "text",
+          nullable: true,
+        },
+        centralLogging: {
+          type: "boolean",
+          nullable: true,
+        },
+        siem: {
+          type: "boolean",
+          nullable: true,
+        },
+        alertTeam: {
+          type: "uuid",
+          nullable: true,
+        },
+        supportHours: {
+          type: "enum",
+          enum: "SupportHours",
+          nullable: true,
+        },
+        osPatchedBy: {
+          type: "uuid",
+          nullable: true,
+        },
+        middlewarePatchedBy: {
+          type: "uuid",
+          nullable: true,
+        },
+        applicationPatchedBy: {
+          type: "uuid",
           nullable: true,
         },
         goLiveOn: {
@@ -12318,6 +12493,15 @@ export const shapes = {
         redundancy: {
           type: "enum",
           values: ["ActiveActive", "ActivePassive", "NoRedundancy"],
+          optional: true,
+        },
+        supportHours: {
+          type: "enum",
+          values: ["AroundTheClock", "Extended", "BusinessHours"],
+          optional: true,
+        },
+        alertTeam: {
+          type: "uuid",
           optional: true,
         },
         team: {
@@ -13431,6 +13615,8 @@ export const requests = {
   setSiteConnectionDevices: ({ siteConnection, ...body }: SetSiteConnectionDevicesInput): ChangeRequest => ({ method: 'POST', path: `/api/site-connections/${enc(siteConnection)}/set-site-connection-devices`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-continuity */
   setSystemContinuity: ({ softwareSystem, ...body }: SetSystemContinuityInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-continuity`, body }),
+  /** POST /api/software-systems/{softwareSystem}/set-system-operations */
+  setSystemOperations: ({ softwareSystem, ...body }: SetSystemOperationsInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-operations`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-recovery-objectives */
   setSystemRecoveryObjectives: ({ softwareSystem, ...body }: SetSystemRecoveryObjectivesInput): ChangeRequest => ({ method: 'POST', path: `/api/software-systems/${enc(softwareSystem)}/set-system-recovery-objectives`, body }),
   /** POST /api/software-systems/{softwareSystem}/set-system-vendors */
@@ -14070,6 +14256,10 @@ export const rules = {
     "syncedFrom": [{"rule":"Required","code":"Required"}],
     "trusts": [{"rule":"Required","code":"Required"}],
   },
+  setSystemOperations: {
+    "monitoringTool": [{"rule":"Length","code":"Length","min":1,"max":60}],
+    "monitoringUrl": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+  },
   setSystemRecoveryObjectives: {
     "recoveryReason": [{"rule":"Length","code":"Length","min":1,"max":500}],
   },
@@ -14332,6 +14522,7 @@ export const errors = {
   setInterfaceExposure: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRemoved", "Interface.NotFound", "Stream.VersionConflict"],
   setSiteConnectionDevices: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteConnection.ConnectionEnded", "SiteConnection.NameTaken", "SiteConnection.NotFound", "Stream.VersionConflict"],
   setSystemContinuity: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
+  setSystemOperations: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   setSystemRecoveryObjectives: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict"],
   setSystemVendors: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SoftwareSystem.NameTaken", "SoftwareSystem.NotFound", "SoftwareSystem.SystemRetired", "Stream.VersionConflict", "Vendor.NotFound"],
   setTeamMembers: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
@@ -14876,6 +15067,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/software-systems/{softwareSystem}/set-system-continuity */
       setSystemContinuity: (input: SetSystemContinuityInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemContinuityCode>> =>
         client.change(requests.setSystemContinuity(input), options) as Promise<Result<undefined, SetSystemContinuityCode>>,
+      /** POST /api/software-systems/{softwareSystem}/set-system-operations */
+      setSystemOperations: (input: SetSystemOperationsInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemOperationsCode>> =>
+        client.change(requests.setSystemOperations(input), options) as Promise<Result<undefined, SetSystemOperationsCode>>,
       /** POST /api/software-systems/{softwareSystem}/set-system-recovery-objectives */
       setSystemRecoveryObjectives: (input: SetSystemRecoveryObjectivesInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemRecoveryObjectivesCode>> =>
         client.change(requests.setSystemRecoveryObjectives(input), options) as Promise<Result<undefined, SetSystemRecoveryObjectivesCode>>,

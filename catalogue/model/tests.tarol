@@ -1385,6 +1385,16 @@ test SystemHasADrSite {
   then emits ContinuitySet { standby <- Warm }
 }
 
+/// A system's operations are recorded and cleared again (D-49).
+test SystemHasOperations {
+  given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop
+  given FormTeam { name <- "Platform" members <- [] } by erik -> platform
+  when SetSystemOperations { monitoringTool <- "Grafana" centralLogging <- true siem <- false alertTeam <- platform supportHours <- AroundTheClock osPatchedBy <- platform } on shop by erik
+  then emits OperationsSet { monitoringTool <- "Grafana" }
+  when SetSystemOperations { } on shop by erik
+  then emits OperationsSet
+}
+
 /// A campaign reviews at least one system, and once closed it isn't changed (D-56).
 test CampaignHasSystemsAndClosesForGood {
   given PlanSystem { name <- "Webshop" confidentiality <- High integrity <- High availability <- VeryHigh environment <- Production } by erik -> shop

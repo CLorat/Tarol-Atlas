@@ -138,6 +138,20 @@ public partial class SoftwareSystem
         Redundancy = e.Redundancy;
     }
 
+    public sealed record OperationsSet(Option<ToolName> MonitoringTool, Option<Url> MonitoringUrl, Option<bool> CentralLogging, Option<bool> Siem, Option<Id<Team>> AlertTeam, Option<SupportHours> SupportHours, Option<Id<Team>> OsPatchedBy, Option<Id<Team>> MiddlewarePatchedBy, Option<Id<Team>> ApplicationPatchedBy) : Event;
+    private void On(OperationsSet e)
+    {
+        MonitoringTool = e.MonitoringTool;
+        MonitoringUrl = e.MonitoringUrl;
+        CentralLogging = e.CentralLogging;
+        Siem = e.Siem;
+        AlertTeam = e.AlertTeam;
+        SupportHours = e.SupportHours;
+        OsPatchedBy = e.OsPatchedBy;
+        MiddlewarePatchedBy = e.MiddlewarePatchedBy;
+        ApplicationPatchedBy = e.ApplicationPatchedBy;
+    }
+
     public sealed record DocumentationUnlinked(Url Url) : Event;
     private void On(DocumentationUnlinked e) => Documentation = [.. Documentation.Where(d => !(d.Url == e.Url))];
 }
