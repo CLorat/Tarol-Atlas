@@ -365,6 +365,7 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
         text: (r) => r.owner,
         sortBy: (r) => r.owner || '\uffff',
         href: (r) => (r.ownerId ? `#/teams/${r.ownerId}` : undefined),
+        team: (r) => r.ownerId,
     });
     const ownerFilter = <R extends Owned>(): TableFilter<R> => ({
         key: 'team',
@@ -1965,9 +1966,11 @@ export function definitions(t: Translate, today: string, now: Date = new Date(`$
             // the subsystems hit: "Finance, HR" of the ERP (D-67)
             { key: 'subsystems', header: t('col.subsystems'), text: (r) => list(r.subsystems), wrap: true },
             { key: 'through', header: t('col.through'), text: (r) => list(r.through), wrap: true },
+            ownerColumn(),
             objectiveColumn<ImpactRow>('rto', t('col.rto'), (r) => r.rto),
         ],
         filters: [
+            ownerFilter(),
             { key: 'window', label: t('col.patchWindow'), values: (r) => [r.window] },
             { key: 'how', label: t('col.how'), values: (r) => [r.how], textOf: (v) => t(`window.how.${v}`) },
             { key: 'system', label: t('col.system'), values: (r) => [r.system] },

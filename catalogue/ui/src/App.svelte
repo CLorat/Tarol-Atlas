@@ -24,6 +24,7 @@
     import ChoicePicker from './lib/ChoicePicker.svelte';
     import SystemDetail from './lib/SystemDetail.svelte';
     import { partLabel } from './lib/subsystems';
+    import TeamCard from './lib/TeamCard.svelte';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
@@ -349,6 +350,18 @@
             .sort((a, b) => a.label.localeCompare(b.label, 'en'))}
     />
 {/snippet}
+<!-- an owner team on the generated pages, with its contact card (D-44): a detail's field and a related list's cell -->
+{#snippet teamValue(value: unknown)}
+    {#if typeof value === 'string' && snapshot}<TeamCard team={value} {snapshot} {t} />{/if}
+{/snippet}
+{#snippet teamCell(row: Readonly<Record<string, unknown>>)}
+    {#if typeof row['team'] === 'string' && snapshot}<TeamCard
+            team={row['team']}
+            {snapshot}
+            {t}
+            fallback={typeof row['teamName'] === 'string' ? row['teamName'] : ''}
+        />{/if}
+{/snippet}
 <!-- an entry of the app's own in the navigation: the map above the model's groups, the databases and
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
@@ -466,6 +479,8 @@
         patchWindow: patchWindowPicker,
         subsystem: subsystemPicker,
     }}
+    values={{ team: teamValue }}
+    cells={{ team: teamCell }}
     navGroups={{
         Landscape: landscapeNav,
         Operations: operationsNav,
