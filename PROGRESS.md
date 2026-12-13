@@ -10,7 +10,7 @@ deployed nowhere yet (D-8; the image exists since D-15, unpublished).
 | Step | What | State |
 |---|---|---|
 | Reset | the first cycle frozen on `legacy/v1`, `main` started with the agent rules, the build setup and CI | done |
-| ADR-007 | organisation-driven landscape (business areas, processes, assets, owners, requirements) | in review (branch `claude/adr-007-organisation`) |
+| ADR-007 | organisation-driven landscape: context, scopes and policies first, then processes, assets, owners and requirements; first build steps and questions Q-1 … Q-25 ([docs/adr/007-organisation-driven-landscape.md](docs/adr/007-organisation-driven-landscape.md)) | in review: waiting for the owner's answers |
 | 1 | **Skeleton**: the model at the root, the generated backend, the host with sign-in and seed, the web app (ScreenApp, overview, search), CI; Organisation, sites, teams, people | done (#84) |
 | 2 | **Business domain (4.1)**: business areas (core / supporting / management, owner team, description), core first with their value-creating processes (D-6, D-9); internal and external issues (D-10); the process landscape | done (#85) |
 | 3 | **Interested parties (4.2)** and their requirements: source, reference, addressed by the ISMS, where they apply (D-11) | done (#86) |
