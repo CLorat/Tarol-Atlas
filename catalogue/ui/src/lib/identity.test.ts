@@ -38,7 +38,9 @@ const snapshot: Snapshot = {
     regimes: [],
     networkDevices: [],
     deviceConnections: [],
+    wirelessNetworks: [],
     haGroups: [],
+    subsystems: [],
     retentions: [],
     identityProviders: [
         identityProvider('ad', 'ActiveDirectory', { name: 'AD corp', site: 'fra' }),

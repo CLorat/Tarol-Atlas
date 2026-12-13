@@ -17,12 +17,15 @@
     import InterfacePicker from './lib/InterfacePicker.svelte';
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
+    import { roadmapList, type RoadmapRow } from './lib/roadmap';
+    import RoadmapTimeline from './lib/RoadmapTimeline.svelte';
     import NavIcon from './lib/NavIcon.svelte';
     import OpenQuestions from './lib/OpenQuestions.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
+    import { partLabel } from './lib/subsystems';
     import TeamCard from './lib/TeamCard.svelte';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
     import { app, search } from './lib/tarol/screens';
@@ -35,6 +38,8 @@
     const t = getMessages();
     const today = new Date().toISOString().slice(0, 10);
     const lists = definitions(t, today, new Date());
+    // the roadmap (E-7, D-54): its own list, the timeline above it shows the same rows
+    const roadmap = roadmapList(t, today);
     // values on the generated pages as the catalogue's lists and CSV write them (S-13): English, dates as
     // yyyy-mm-dd (en-CA writes them so, and numbers as en does), times on a 24-hour clock
     const locale = 'en-CA';
@@ -122,6 +127,11 @@
 {/snippet}
 
 {#snippet systemList(s: Snapshot)}<LandscapeList definition={lists.systems} snapshot={s} file="systems" />{/snippet}
+{#snippet subsystemList(s: Snapshot)}<LandscapeList
+        definition={lists.subsystems}
+        snapshot={s}
+        file="subsystems"
+    />{/snippet}
 {#snippet componentList(s: Snapshot)}<LandscapeList
         definition={lists.components}
         snapshot={s}
@@ -167,6 +177,7 @@
         file="databases-and-shares"
     />{/snippet}
 {#snippet systems()}{@render list(systemList, 'systems')}{/snippet}
+{#snippet subsystems()}{@render list(subsystemList, 'subsystems')}{/snippet}
 {#snippet components()}{@render list(componentList, 'components')}{/snippet}
 {#snippet links()}{@render list(linkList, 'links')}{/snippet}
 {#snippet majors()}{@render list(majorList, 'frameworks')}{/snippet}
@@ -192,6 +203,8 @@
 {#snippet haGroups()}{@render list(haGroupList, 'haGroups')}{/snippet}
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
+{#snippet wirelessList(s: Snapshot)}<LandscapeList definition={lists.wireless} snapshot={s} file="wireless" />{/snippet}
+{#snippet wirelessNetworks()}{@render list(wirelessList, 'wirelessNetworks')}{/snippet}
 {#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
 {#snippet teams()}{@render list(teamList, 'teams')}{/snippet}
 {#snippet people()}{@render list(personList, 'people')}{/snippet}
@@ -213,6 +226,14 @@
         file="retention"
     />{/snippet}
 {#snippet retention()}{@render list(retentionList)}{/snippet}
+{#snippet roadmapTimeline(rows: readonly RoadmapRow[])}<RoadmapTimeline {rows} {today} {t} />{/snippet}
+{#snippet roadmapList_(s: Snapshot)}<LandscapeList
+        definition={roadmap}
+        snapshot={s}
+        file="roadmap"
+        above={roadmapTimeline}
+    />{/snippet}
+{#snippet roadmapPage()}{@render list(roadmapList_)}{/snippet}
 {#snippet exposedList(s: Snapshot)}<LandscapeList definition={lists.exposed} snapshot={s} file="exposed" />{/snippet}
 {#snippet exposed()}{@render list(exposedList)}{/snippet}
 {#snippet openingList(s: Snapshot)}<LandscapeList
@@ -349,6 +370,21 @@
             }))}
     />
 {/snippet}
+<!-- a component's subsystem, named with its system ("ERP / Finance"); only active subsystems (D-68) -->
+{#snippet subsystemPicker(form: Form<Record<string, unknown>, unknown>, path: string, label: string)}
+    <ChoicePicker
+        {form}
+        {path}
+        {label}
+        options={(snapshot?.subsystems ?? [])
+            .filter((x) => x.state === 'Active')
+            .map((x) => ({
+                value: x.id,
+                label: partLabel(snapshot?.systems.find((y) => y.id === x.system)?.name ?? x.systemName ?? '', x.name),
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label, 'en'))}
+    />
+{/snippet}
 <!-- an owner team on the generated pages, with its contact card (D-44): a detail's field and a related list's cell -->
 {#snippet teamValue(value: unknown)}
     {#if typeof value === 'string' && snapshot}<TeamCard team={value} {snapshot} {t} />{/if}
@@ -365,7 +401,17 @@
      shares in the Landscape group (navGroups) -->
 {#snippet entry(
     to: string,
-    icon: 'map' | 'due' | 'questions' | 'stores' | 'exposed' | 'openings' | 'impact' | 'calendar' | 'retention',
+    icon:
+        | 'map'
+        | 'due'
+        | 'questions'
+        | 'stores'
+        | 'exposed'
+        | 'openings'
+        | 'impact'
+        | 'calendar'
+        | 'retention'
+        | 'roadmap',
     label: string,
 )}
     <li>
@@ -394,6 +440,7 @@
 {#snippet complianceNav()}{@render entry('/retention', 'retention', lists.retention.title)}{/snippet}
 {#snippet systemsIcon()}<NavIcon name="SystemsScreen" />{/snippet}
 {#snippet componentsIcon()}<NavIcon name="ComponentsScreen" />{/snippet}
+{#snippet subsystemsIcon()}<NavIcon name="SubsystemsScreen" />{/snippet}
 {#snippet frameworksIcon()}<NavIcon name="FrameworksScreen" />{/snippet}
 {#snippet accountsIcon()}<NavIcon name="AccountsScreen" />{/snippet}
 {#snippet certificatesIcon()}<NavIcon name="CertificatesScreen" />{/snippet}
@@ -405,6 +452,7 @@
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
 {#snippet networkDevicesIcon()}<NavIcon name="NetworkDevicesScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
+{#snippet wirelessIcon()}<NavIcon name="WirelessNetworksScreen" />{/snippet}
 {#snippet identityProvidersIcon()}<NavIcon name="IdentityProvidersScreen" />{/snippet}
 {#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
 {#snippet peopleIcon()}<NavIcon name="PeopleScreen" />{/snippet}
@@ -424,6 +472,7 @@
     home="/map"
     routes={{
         '/map': map,
+        '/roadmap': roadmapPage,
         '/stores': stores,
         '/exposed': exposed,
         '/retention': retention,
@@ -438,6 +487,7 @@
     }}
     pages={{
         systems,
+        subsystems,
         components,
         links,
         frameworks: majors,
@@ -449,6 +499,7 @@
         siteConnections,
         segments,
         clientNetworks,
+        wirelessNetworks,
         identityProviders,
         teams,
         people,
@@ -478,6 +529,7 @@
         segment: segmentPicker,
         managementSegment: segmentPicker,
         patchWindow: patchWindowPicker,
+        subsystem: subsystemPicker,
     }}
     values={{ team: teamValue }}
     cells={{ team: teamCell }}
@@ -490,6 +542,7 @@
     icons={{
         SystemsScreen: systemsIcon,
         ComponentsScreen: componentsIcon,
+        SubsystemsScreen: subsystemsIcon,
         FrameworksScreen: frameworksIcon,
         AccountsScreen: accountsIcon,
         CertificatesScreen: certificatesIcon,
@@ -501,6 +554,7 @@
         SegmentsScreen: segmentsIcon,
         NetworkDevicesScreen: networkDevicesIcon,
         ClientNetworksScreen: clientNetworksIcon,
+        WirelessNetworksScreen: wirelessIcon,
         IdentityProvidersScreen: identityProvidersIcon,
         TeamsScreen: teamsIcon,
         PeopleScreen: peopleIcon,
@@ -514,6 +568,7 @@
         {@render entry('/due', 'due', lists.due.title)}
         <!-- what the landscape doesn't say yet (D-52) -->
         {@render entry('/questions', 'questions', lists.questions.title)}
+        {@render entry('/roadmap', 'roadmap', roadmap.title)}
     {/snippet}
     {#snippet actions()}
         <SearchBox

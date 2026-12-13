@@ -11,8 +11,17 @@ screen SystemsScreen {
   // In sunset: still running, but nothing new should come to depend on it.
   tab "retiring" Systems where state = Retiring en "Sunset" de "Auslaufend"
   actions PlanSystem, RenameSystem, ChangeSystemOwner, DescribeSystem, ClassifySystem, PutSystemLive,
-    StartRetiringSystem, RetireSystem, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors,
+    StartRetiringSystem, RetireSystem, PlanSystemDates, LinkSystemDocumentation, UnlinkSystemDocumentation, SetSystemVendors,
     SetSystemRecoveryObjectives, ChangeSystemEnvironment, DescribeSystemData
+}
+
+screen SubsystemsScreen {
+  route "/subsystems"
+  title en "Subsystems" de "Teilsysteme"
+  navigation group "Landscape"
+  shows Subsystems, SubsystemDetails
+  tab "active" Subsystems where state = Active en "Active" de "Aktiv"
+  actions AddSubsystem, RenameSubsystem, ChangeSubsystem, RetireSubsystem
 }
 
 screen ComponentsScreen {
@@ -25,9 +34,9 @@ screen ComponentsScreen {
   // Reachable from the internet (D-27); the app's Exposed page adds partners and what each exposed interface sits in.
   tab "internet" Interfaces where exposure = Internet en "From the internet" de "Aus dem Internet"
   actions AddComponent, RenameComponent, DescribeComponent, ChangeComponentKind, MoveComponent, AssessComponent, UseFramework, DropFramework,
-    SetComponentVendor, AssignComponentHost, ClearComponentHost, AddInterface, ChangeInterface, SetInterfaceExposure,
+    SetComponentVendor, AssignComponentHost, ClearComponentHost, AssignComponentSubsystem, ClearComponentSubsystem, AddInterface, ChangeInterface, SetInterfaceExposure,
     RemoveInterface,
-    AddLink, ChangeLink, RemoveLink, DecommissionComponent
+    AddLink, ChangeLink, RemoveLink, PlanComponentDecommission, DecommissionComponent
 }
 
 screen FrameworksScreen {
@@ -44,7 +53,7 @@ screen HostsScreen {
   navigation group "Operations" en "Operations" de "Betrieb"
   shows Hosts, HostDetails
   tab "active" Hosts where state = Active en "In use" de "In Betrieb"
-  actions RegisterHost, RenameHost, ChangeHost, DecommissionHost, AssignHostSite, ClearHostSite,
+  actions RegisterHost, RenameHost, ChangeHost, PlanHostDecommission, DecommissionHost, AssignHostSite, ClearHostSite,
     AssignHostSegment, ClearHostSegment, AssignHostPatchWindow, ClearHostPatchWindow, ConnectHostToSwitch,
     DisconnectHostFromSwitch
 }
@@ -131,6 +140,16 @@ screen ClientNetworksScreen {
   tab "active" ClientNetworks where state = Active en "In use" de "In Verwendung"
   actions AddClientNetwork, RenameClientNetwork, ChangeClientNetwork, MoveClientNetworkGateway, SetClientNetworkReach, SetClientNetworkGatewayDevice,
     RetireClientNetwork
+}
+
+screen WirelessNetworksScreen {
+  route "/wireless"
+  title en "Wireless" de "WLAN"
+  navigation group "Network"
+  shows WirelessNetworks, WirelessNetworkDetails
+  tab "shared" WirelessNetworks where security = Wpa2Personal en "WPA2 shared password" de "WPA2 mit gemeinsamem Passwort"
+  actions AddWirelessNetwork, RenameWirelessNetwork, ChangeWirelessNetwork, MoveWirelessNetwork, SetWirelessSites,
+    SetWirelessReach, SetWirelessController, RetireWirelessNetwork
 }
 
 // Who owns what (D-42, D-43): the teams with their members, and the people in them.

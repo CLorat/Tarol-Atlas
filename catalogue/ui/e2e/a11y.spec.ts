@@ -86,6 +86,12 @@ test('the remote access list', async ({ page }) => {
     await audit(page, 'remote access');
 });
 
+test('the wireless list (D-41)', async ({ page }) => {
+    await page.goto('/#/wireless');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'wireless');
+});
+
 test('the exposed interfaces', async ({ page }) => {
     await page.goto('/#/exposed');
     await expect(page.locator('tbody tr').first()).toBeVisible();
@@ -147,6 +153,13 @@ test('the retention page and the retentions list (D-37)', async ({ page }) => {
     await audit(page, 'retentions');
 });
 
+test('the roadmap with its timeline', async ({ page }) => {
+    await page.goto('/#/roadmap');
+    await expect(page.getByRole('region', { name: 'The roadmap by quarter' })).toBeVisible();
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'roadmap');
+});
+
 test('what is affected', async ({ page }) => {
     await page.goto('/#/hosts');
     await page.getByRole('link', { name: 'app-fra1-01', exact: true }).click();
@@ -173,6 +186,13 @@ test('the network devices and HA groups', async ({ page }) => {
     await audit(page, 'HA groups');
 });
 
+test("an owner team's contact card", async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('button', { name: 'How to reach Payments' }).first().click();
+    await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
+    await audit(page, 'contact card');
+});
+
 test('the Due inbox (D-51)', async ({ page }) => {
     await page.goto('/#/due');
     await expect(page.locator('tbody tr').first()).toBeVisible();
@@ -189,11 +209,4 @@ test('open questions: the overview, the list and a fix in the row (D-52)', async
     await page.getByRole('button', { name: 'Assign component host: Webshop/payflow' }).click();
     await expect(page.getByRole('dialog', { name: 'Assign component host' })).toBeVisible();
     await audit(page, 'fix in the row');
-});
-
-test("an owner team's contact card", async ({ page }) => {
-    await page.goto('/#/systems');
-    await page.getByRole('button', { name: 'How to reach Payments' }).first().click();
-    await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
-    await audit(page, 'contact card');
 });

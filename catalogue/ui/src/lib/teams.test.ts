@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { host, system } from './fixture';
+import { host, system, wireless } from './fixture';
 import type { Snapshot } from './landscape';
 import { ownedByTeam, personRows, teamCard, teamRows } from './teams';
 import type { PeopleRow, TeamsRow } from './api';
@@ -59,7 +59,9 @@ const snapshot: Snapshot = {
     retentions: [],
     networkDevices: [],
     haGroups: [],
+    subsystems: [],
     deviceConnections: [],
+    wirelessNetworks: [],
 };
 
 describe('teams (D-42, D-43)', () => {
@@ -80,6 +82,23 @@ describe('teams (D-42, D-43)', () => {
         expect(rows.get('payments')?.counts).toMatchObject({ systems: 1, hosts: 1, accounts: 0 });
         expect(rows.get('payments')?.members).toEqual(['Tobias Lang']);
         expect(rows.get('platform')?.counts.hosts).toBe(1);
+    });
+
+    it('counts the SSIDs a team owns, by their SSID (D-41)', () => {
+        const s: Snapshot = {
+            ...snapshot,
+            wirelessNetworks: [
+                wireless('Corp', 'Wpa3Enterprise', 'wlan', {}, { team: 'platform' }),
+                wireless('Old', 'Wpa2Personal', 'wlan', {}, { team: 'platform', state: 'Retired' }),
+            ],
+        };
+        expect(
+            ownedByTeam(s)
+                .get('platform')
+                ?.filter((i) => i.kind === 'wirelessNetworks')
+                .map((i) => i.name),
+        ).toEqual(['Corp', 'Old']);
+        expect(new Map(teamRows(s).map((r) => [r.id, r])).get('platform')?.counts.wirelessNetworks).toBe(1);
     });
 
     it("names a person's active teams", () => {

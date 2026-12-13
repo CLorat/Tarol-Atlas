@@ -10,8 +10,8 @@ const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRol
 
 test('network devices: kind, site, operating system and its support, HA group, patch window', async ({ page }) => {
     await page.goto('/#/network-devices');
-    // six firewalls, six core switches in three stacks, seven access switches (D-40)
-    await expect(rows(page)).toHaveCount(19);
+    // six firewalls, six core switches in three stacks, seven access switches (D-40), one wireless controller (D-41)
+    await expect(rows(page)).toHaveCount(20);
     const fw = row(page, 'fw-fra-1');
     await expect(fw).toContainText('Firewall');
     await expect(fw).toContainText('Fortinet FortiGate 600F');
@@ -109,7 +109,7 @@ test('switches: uplinks, the access switch on a single uplink, and what is cut o
     await expect(row(page, 'acc-fra-1')).toContainText('app-fra1-01, web-fra1-01');
 
     await page.goto('/#/network-devices/device-connections');
-    await expect(rows(page)).toHaveCount(25);
+    await expect(rows(page)).toHaveCount(27);
     const closet = rows(page).filter({ hasText: 'acc-ham-1' });
     await expect(closet).toContainText('core-ham-1');
     await expect(closet).toContainText('Gi1/1/1 ↔ Gi1/0/24');
