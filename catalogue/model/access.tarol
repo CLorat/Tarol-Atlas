@@ -2,7 +2,7 @@ context Landscape
 
 /// Reads the whole landscape and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, DeviceConnection, Team, Person, Subsystem
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, DeviceConnection, WirelessNetwork, Team, Person, Subsystem
 }
 
 /// Changes the landscape. Every change is an event with its actor and time.
@@ -34,6 +34,8 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute RegisterNetworkDevice, RenameNetworkDevice, ChangeNetworkDevice, AssignDeviceSite, AssignDeviceManagementSegment
   can execute AssignDevicePatchWindow, SetDeviceSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, DecommissionNetworkDevice
   can execute ConnectDevices, ChangeDeviceConnection, RemoveDeviceConnection, ConnectHostToSwitch, DisconnectHostFromSwitch
+  can execute AddWirelessNetwork, RenameWirelessNetwork, ChangeWirelessNetwork, MoveWirelessNetwork, SetWirelessSites
+  can execute SetWirelessReach, SetWirelessController, RetireWirelessNetwork
   can execute FormHaGroup, RenameHaGroup, ChangeHaGroup, DissolveHaGroup, SetSiteConnectionDevices, SetClientNetworkGatewayDevice
-  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, DeviceConnection, Team, Person, Subsystem
+  can read SoftwareSystem, Component, Interface, Framework, Link, Account, Certificate, Vendor, Host, Site, SiteConnection, Segment, ClientNetwork, ComplianceRegime, DataRetention, MaintenanceWindow, IdentityProvider, SignIn, NetworkDevice, HaGroup, DeviceConnection, WirelessNetwork, Team, Person, Subsystem
 }

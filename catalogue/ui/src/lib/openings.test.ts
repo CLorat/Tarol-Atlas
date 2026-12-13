@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { clientNetwork, component, device, haGroup, host, hostId, link, offered, segment, system } from './fixture';
+import {
+    clientNetwork,
+    component,
+    device,
+    haGroup,
+    host,
+    hostId,
+    link,
+    offered,
+    segment,
+    system,
+    wireless,
+} from './fixture';
 import type { Snapshot } from './landscape';
 import { openingRows } from './openings';
 
@@ -67,6 +79,7 @@ const snapshot: Snapshot = {
     regimes: [],
     networkDevices: [],
     deviceConnections: [],
+    wirelessNetworks: [],
     haGroups: [],
     subsystems: [],
     retentions: [],
@@ -126,6 +139,7 @@ describe('the firewalls an opening passes (D-38, D-39)', () => {
     const s: Snapshot = {
         ...snapshot,
         deviceConnections: [],
+        wirelessNetworks: [],
         haGroups: [haGroup('fw-pair', 'ActivePassive')],
         networkDevices: [
             device('fw-1', 'Firewall', { separates: ['dmz', 'app'], haGroup: 'fw-pair', haRole: 'Active' }),
@@ -164,5 +178,43 @@ describe('the firewalls an opening passes (D-38, D-39)', () => {
     it('names none inside one segment, nor a decommissioned firewall or a switch', () => {
         expect(rows.filter((r) => r.firewall === 'no').every((r) => r.through.length === 0)).toBe(true);
         expect(rows.some((r) => r.through.some((p) => p.id === 'fw-old' || p.id === 'sw-1'))).toBe(false);
+    });
+});
+
+describe('the openings a wireless network needs (D-41)', () => {
+    const s: Snapshot = {
+        ...snapshot,
+        segments: [
+            ...snapshot.segments,
+            segment('wlan', 'Internal', { name: 'Corporate WLAN', cidrs: ['10.60.0.0/20'] }),
+            segment('guest', 'Untrusted', { name: 'Guest WLAN', cidrs: ['172.31.0.0/20'] }),
+        ],
+        wirelessNetworks: [
+            wireless('Corp', 'Wpa3Enterprise', 'wlan', { segments: ['data'] }),
+            // reaches what sits in its own segment: no firewall between
+            wireless('Lab', 'Wpa2Personal', 'app', { systems: ['shop'] }, { trust: 'Internal' }),
+            wireless('Guest', 'OpenCaptivePortal', 'guest', {}, { trust: 'Untrusted' }),
+            wireless('Old', 'Wpa2Personal', 'wlan', { segments: ['data'] }, { state: 'Retired' }),
+        ],
+    };
+    const rows = openingRows(s);
+
+    it("opens its segment's ranges to every active interface it may reach", () => {
+        const corp = rows.filter((r) => r.remote === 'Wi-Fi Corp');
+        expect(corp.map((r) => [r.from, r.to, r.protocol])).toEqual([['Wi-Fi Corp', 'db-01', 'PostgreSQL']]);
+        expect(corp[0]).toMatchObject({
+            fromSegment: 'Corporate WLAN',
+            sources: ['10.60.0.0/20'],
+            firewall: 'yes',
+            crossing: 'up',
+            reasons: ['wireless: Corp'],
+        });
+    });
+
+    it('needs no firewall to what sits in its own segment, and nothing for a retired or reach-less one', () => {
+        const lab = rows.filter((r) => r.remote === 'Wi-Fi Lab');
+        expect(lab.find((r) => r.to === 'app-01')?.firewall).toBe('no');
+        expect(lab.find((r) => r.to === 'db-01')?.firewall).toBe('yes');
+        expect(rows.some((r) => r.remote === 'Wi-Fi Guest' || r.remote === 'Wi-Fi Old')).toBe(false);
     });
 });

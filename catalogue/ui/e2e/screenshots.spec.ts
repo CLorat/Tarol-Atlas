@@ -29,6 +29,7 @@ for (const [path, name] of [
     ['#/site-connections', 'site-connections'],
     ['#/segments', 'segments'],
     ['#/client-networks', 'remote-access'],
+    ['#/wireless', 'wireless'],
     ['#/identity-providers', 'identity-providers'],
     ['#/teams', 'teams'],
     ['#/people', 'people'],

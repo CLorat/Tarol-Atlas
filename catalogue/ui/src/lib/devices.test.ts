@@ -47,6 +47,7 @@ const empty: Snapshot = {
     regimes: [],
     networkDevices: [],
     deviceConnections: [],
+    wirelessNetworks: [],
     haGroups: [],
     subsystems: [],
     retentions: [],
@@ -56,6 +57,7 @@ describe('network devices', () => {
     const s: Snapshot = {
         ...empty,
         deviceConnections: [],
+        wirelessNetworks: [],
         haGroups: [haGroup('fw-fra')],
         networkDevices: [
             device('fw-fra-1', 'Firewall', {
@@ -107,6 +109,7 @@ describe('HA groups', () => {
     const s: Snapshot = {
         ...empty,
         deviceConnections: [],
+        wirelessNetworks: [],
         haGroups: [haGroup('same'), haGroup('apart'), haGroup('alone'), haGroup('gone-member')],
         networkDevices: [
             member('a1', 'same', 'A', 'fra', { haRole: 'Active' }),
@@ -154,6 +157,9 @@ describe('what loses connectivity when a device fails (D-40)', () => {
             device('acc-gone', 'AccessSwitch', { state: 'Decommissioned' }),
             device('acc-lone', 'AccessSwitch'),
             device('acc-4', 'AccessSwitch'),
+            // connected to nothing: cut off already, never lost through a failure
+            device('wlc-1', 'WirelessController'),
+            device('acc-island', 'AccessSwitch'),
         ],
         deviceConnections: [
             deviceConnection('core-1', 'core-2', 'StackLink'),
@@ -167,6 +173,8 @@ describe('what loses connectivity when a device fails (D-40)', () => {
             // drawn from the core's side: the lone switch has no uplink of its own
             deviceConnection('core-2', 'acc-lone', 'HaSync'),
             deviceConnection('acc-2', 'core-2', 'Uplink', { state: 'Removed' }),
+            // an access switch on a wireless controller, neither on a core
+            deviceConnection('acc-island', 'wlc-1'),
         ],
         hosts: [
             on(host('h1'), 'acc-1'),
@@ -186,6 +194,7 @@ describe('what loses connectivity when a device fails (D-40)', () => {
         // acc-1 has a second path (only the lone switch hangs on core-2 alone); the firewall cuts nothing off
         expect(whenDown(s, 'core-2')).toMatchObject({ devices: ['acc-lone'], hosts: [] });
         expect(whenDown(s, 'fw-1')).toMatchObject({ devices: [], hosts: [] });
+        expect(whenDown(s, 'wlc-1')).toMatchObject({ devices: [], hosts: [] });
     });
 
     it("cuts off an access switch's own hosts", () => {

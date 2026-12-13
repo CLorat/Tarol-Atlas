@@ -18,6 +18,7 @@ export const ownedKinds = [
     'sites',
     'segments',
     'clientNetworks',
+    'wirelessNetworks',
     'networkDevices',
     'haGroups',
     'maintenanceWindows',
@@ -52,6 +53,8 @@ export function ownedByTeam(s: Snapshot): Map<string, OwnedItem[]> {
     for (const x of s.segments) add(x.team, { kind: 'segments', id: x.id, name: x.name, active: x.state === 'Active' });
     for (const x of s.clientNetworks)
         add(x.team, { kind: 'clientNetworks', id: x.id, name: x.name, active: x.state === 'Active' });
+    for (const x of s.wirelessNetworks)
+        add(x.team, { kind: 'wirelessNetworks', id: x.id, name: x.ssid, active: x.state === 'Active' });
     for (const x of s.networkDevices)
         add(x.team, { kind: 'networkDevices', id: x.id, name: x.name, active: x.state === 'Active' });
     for (const x of s.haGroups) add(x.team, { kind: 'haGroups', id: x.id, name: x.name, active: x.state === 'Active' });
