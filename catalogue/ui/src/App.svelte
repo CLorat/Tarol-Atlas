@@ -18,18 +18,13 @@
     import type { Snapshot } from './lib/landscape';
     import LandscapeList from './lib/LandscapeList.svelte';
     import { roadmapList, type RoadmapRow } from './lib/roadmap';
-    import RoadmapTimeline from './lib/RoadmapTimeline.svelte';
-    import ActivityPage from './lib/ActivityPage.svelte';
-    import CampaignDetail from './lib/CampaignDetail.svelte';
     import { reviewDueList } from './lib/reviews';
     import ScopeSystems from './lib/ScopeSystems.svelte';
     import NavIcon from './lib/NavIcon.svelte';
-    import OpenQuestions from './lib/OpenQuestions.svelte';
     import { definitions } from './lib/lists';
     import { LoadError, loadSnapshot } from './lib/load';
     import { segmentRows, siteRows } from './lib/network';
     import ChoicePicker from './lib/ChoicePicker.svelte';
-    import MyLandscape from './lib/MyLandscape.svelte';
     import { partLabel } from './lib/subsystems';
     import TeamCard from './lib/TeamCard.svelte';
     import ImpactLink from './lib/impact/ImpactLink.svelte';
@@ -234,7 +229,15 @@
         file="open-questions"
     />{/snippet}
 {#snippet questionsListPage()}{@render list(questionsList)}{/snippet}
-{#snippet questionsOverview(s: Snapshot)}<OpenQuestions snapshot={s} {t} list={lists.questions} />{/snippet}
+<!-- the pages below each load in a chunk of their own when first opened, as the map and the import do: the main chunk
+     keeps under its 500 kB budget (vite.config.ts) -->
+{#snippet questionsOverview(s: Snapshot)}
+    {#await import('./lib/OpenQuestions.svelte') then { default: OpenQuestions }}<OpenQuestions
+            snapshot={s}
+            {t}
+            list={lists.questions}
+        />{/await}
+{/snippet}
 {#snippet questionsPage()}{@render ready(questionsOverview)}{/snippet}
 {#snippet dueList(s: Snapshot)}<LandscapeList definition={lists.due} snapshot={s} file="due" />{/snippet}
 {#snippet due()}{@render list(dueList)}{/snippet}
@@ -244,7 +247,13 @@
         file="retention"
     />{/snippet}
 {#snippet retention()}{@render list(retentionList)}{/snippet}
-{#snippet roadmapTimeline(rows: readonly RoadmapRow[])}<RoadmapTimeline {rows} {today} {t} />{/snippet}
+{#snippet roadmapTimeline(rows: readonly RoadmapRow[])}
+    {#await import('./lib/RoadmapTimeline.svelte') then { default: RoadmapTimeline }}<RoadmapTimeline
+            {rows}
+            {today}
+            {t}
+        />{/await}
+{/snippet}
 {#snippet roadmapList_(s: Snapshot)}<LandscapeList
         definition={roadmap}
         snapshot={s}
@@ -255,10 +264,18 @@
 {#snippet reviewDueList_(s: Snapshot)}<LandscapeList definition={reviewDue} snapshot={s} file="review-due" />{/snippet}
 {#snippet reviewDuePage()}{@render list(reviewDueList_)}{/snippet}
 <!-- who changed what (E-14, D-58) -->
-{#snippet activityPage_(s: Snapshot)}<ActivityPage snapshot={s} {t} />{/snippet}
+{#snippet activityPage_(s: Snapshot)}
+    {#await import('./lib/ActivityPage.svelte') then { default: ActivityPage }}<ActivityPage snapshot={s} {t} />{/await}
+{/snippet}
 {#snippet activityPage()}{@render ready(activityPage_)}{/snippet}
 {#snippet campaign(params: Readonly<Record<string, string>>)}
-    {#snippet page(s: Snapshot)}<CampaignDetail id={params['id'] ?? ''} snapshot={s} {t} />{/snippet}
+    {#snippet page(s: Snapshot)}
+        {#await import('./lib/CampaignDetail.svelte') then { default: CampaignDetail }}<CampaignDetail
+                id={params['id'] ?? ''}
+                snapshot={s}
+                {t}
+            />{/await}
+    {/snippet}
     {@render ready(page)}
 {/snippet}
 <!-- a review campaign's systems: the live systems its scope picks (D-56) -->
@@ -294,13 +311,15 @@
 <!-- the map and the network view in a chunk of their own, loaded when the map opens (the main chunk stays under 500 kB) -->
 <!-- My landscape (D-45): the start page, for the person signed in or the one in the URL -->
 {#snippet mePage(params: Readonly<Record<string, string>>)}
-    {#snippet page(s: Snapshot)}<MyLandscape
-            snapshot={s}
-            {t}
-            me={signedIn}
-            person={params['person']}
-            {today}
-        />{/snippet}
+    {#snippet page(s: Snapshot)}
+        {#await import('./lib/MyLandscape.svelte') then { default: MyLandscape }}<MyLandscape
+                snapshot={s}
+                {t}
+                me={signedIn}
+                person={params['person']}
+                {today}
+            />{/await}
+    {/snippet}
     {@render ready(page)}
 {/snippet}
 {#snippet mapPage(s: Snapshot)}
