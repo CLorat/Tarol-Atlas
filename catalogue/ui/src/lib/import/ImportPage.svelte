@@ -2,11 +2,14 @@
   @component
   Import a spreadsheet (D-70, ADR-006 E-17): what the file holds, the file (or text pasted), each field's column (guessed from
   the headers, changeable), and the preview: every line new, changed (field by field), unchanged or what is wrong with it,
-  as a list with a status column and filter (D-72, not findings, D-22). Nothing is written yet; applying comes with D-71.
+  as a list with a status column and filter (D-72, not findings, D-22). An editor applies it (D-71): the new and changed
+  lines become the model's commands, in the order of the file, each line's result in the list; the first refusal stops.
 -->
 <script lang="ts">
     import { ListScreen, type Column, type ListFilter } from '@clorat/tarol-components';
-    import { Select, type Translate } from '@clorat/tarol-design';
+    import { Button, Select, type Translate } from '@clorat/tarol-design';
+    import { getTarol } from '@clorat/tarol-svelte';
+    import { applyPlan, readDescriptions, type Io, type Outcome } from './apply';
     import type { Snapshot } from '../landscape';
     import { parseCsv, type Table } from './csv';
     import {
@@ -26,8 +29,12 @@
     interface Props {
         snapshot: Snapshot;
         t: Translate;
+        /** Whether the person may apply it (the editor role). */
+        canEdit: boolean;
     }
-    const { snapshot, t }: Props = $props();
+    const { snapshot, t, canEdit }: Props = $props();
+    const client = getTarol().client;
+    const io: Io = { change: (r) => client.change(r), read: (p) => client.read(p) };
 
     let kind = $state<ImportKind>('systems');
     let text = $state('');
@@ -56,7 +63,47 @@
             f.type.kind === 'choice' ? t(`enum.${f.type.enum}.${x}`) : f.type.kind === 'text' ? x : (names.get(x) ?? x);
         return typeof v === 'string' ? one(v) : v.length === 0 ? '—' : v.map(one).join(', ');
     };
-    const plan = $derived(table.headers.length > 0 ? planImport(kind, table, mapping, snapshot, show) : undefined);
+    // the matched items' descriptions, read from their details (the lists carry none), to compare a description cell with
+    let descriptions = $state(new Map<string, string | null>());
+    const plan = $derived(
+        table.headers.length > 0 ? planImport(kind, table, mapping, snapshot, { show, descriptions }) : undefined,
+    );
+    $effect(() => {
+        const missing = (plan?.lines ?? [])
+            .filter((l) => l.id !== undefined && l.values['description'] !== undefined && !descriptions.has(l.id))
+            .map((l) => l.id ?? '');
+        if (missing.length === 0) return;
+        void readDescriptions(kind, missing, io).then((read) => {
+            descriptions = new Map([...descriptions, ...read]);
+        });
+    });
+
+    // applying (D-71): each line's outcome by its number; a new run starts afresh
+    let outcomes = $state(new Map<number, Outcome>());
+    let running = $state(false);
+    const toApply = $derived(plan ? plan.counts.new + plan.counts.changed : 0);
+    async function apply(): Promise<void> {
+        if (!plan || running) return;
+        running = true;
+        outcomes = new Map();
+        try {
+            await applyPlan(kind, plan.lines, io, t('import.reason', { file: fileName ?? t('import.pasted') }), (o) => {
+                outcomes = new Map([...outcomes, [o.line, o]]);
+            });
+            // the app reads the landscape again after every change (App.svelte), so the lines done read as unchanged
+            descriptions = new Map();
+        } finally {
+            running = false;
+        }
+    }
+    const done = $derived([...outcomes.values()].filter((o) => o.status === 'done').length);
+    const refusal = $derived([...outcomes.values()].find((o) => o.status === 'refused'));
+    const outcomeText = (o: Outcome | undefined): string =>
+        !o
+            ? ''
+            : o.status === 'refused'
+              ? t('import.result.refused', { why: t(o.code) })
+              : t(`import.result.${o.status}`);
 
     const kindOptions = $derived(importKinds.map((k) => ({ value: k, label: t(`import.kind.${k}`) })));
     const columnOptions = $derived([
@@ -72,6 +119,7 @@
         if (!file) return;
         fileName = file.name;
         chosen = {};
+        outcomes = new Map();
         text = await file.text();
     }
 
@@ -101,6 +149,15 @@
                           )
                           .join('; '),
         },
+        ...(outcomes.size > 0
+            ? [
+                  {
+                      key: 'result',
+                      header: t('import.col.result'),
+                      text: (l: PlannedLine) => outcomeText(outcomes.get(l.line)),
+                  },
+              ]
+            : []),
     ]);
     const filters = $derived<ListFilter<PlannedLine>[]>([
         {
@@ -125,6 +182,8 @@
             onchange={(e: Event) => {
                 kind = (e.currentTarget as HTMLSelectElement).value as ImportKind;
                 chosen = {};
+                outcomes = new Map();
+                descriptions = new Map();
             }}
         />
         <label class="file">
@@ -141,6 +200,7 @@
                 (v) => {
                     text = v;
                     fileName = undefined;
+                    outcomes = new Map();
                 }
             }></textarea>
     </label>
@@ -200,12 +260,40 @@
                                 <li>{label(ch.field)}: <del>{ch.from}</del> → <ins>{ch.to}</ins></li>
                             {/each}
                         </ul>
+                    {:else if c.key === 'result'}
+                        {@const o = outcomes.get(l.line)}
+                        {#if o}<span class="badge result-{o.status}">{outcomeText(o)}</span>{/if}
                     {:else}
                         {c.text?.(l)}
                     {/if}
                 {/snippet}
             </ListScreen>
-            <p class="muted">{t('import.nothingWritten')}</p>
+            <div class="apply">
+                {#if canEdit}
+                    <Button variant="primary" loading={running} disabled={toApply === 0} onclick={() => void apply()}>
+                        {t('import.apply', { n: String(toApply) })}
+                    </Button>
+                    <p class="muted">{t('import.applyHow')}</p>
+                {:else}
+                    <p class="muted">{t('import.editorsOnly')}</p>
+                {/if}
+            </div>
+            {#if outcomes.size > 0 && !running}
+                <p role="status" class:refused={refusal !== undefined}>
+                    {#if refusal}
+                        {t('import.stopped', {
+                            done: String(done),
+                            line: String(refusal.line),
+                            why: outcomeText(refusal),
+                        })}
+                        {#if refusal.requestId}{t('import.reference', {
+                                id: refusal.requestId,
+                            })}{/if}
+                    {:else}
+                        {t('import.applied', { done: String(done) })}
+                    {/if}
+                </p>
+            {/if}
         </section>
     {/if}
 </section>
@@ -281,6 +369,24 @@
     }
     ins {
         text-decoration: none;
+        font-weight: 600;
+    }
+    .apply {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--t-space-3, 0.75rem);
+    }
+    .result-done {
+        border-color: var(--t-color-success);
+    }
+    .result-refused {
+        border-color: var(--t-color-danger);
+        font-weight: 600;
+        white-space: normal;
+    }
+    .refused {
+        color: var(--t-color-danger);
         font-weight: 600;
     }
     .muted {

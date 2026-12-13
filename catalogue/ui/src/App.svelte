@@ -312,6 +312,7 @@
     {#await import('./lib/import/ImportPage.svelte') then { default: ImportPage }}<ImportPage
             snapshot={s}
             {t}
+            canEdit={roles.includes('editor')}
         />{/await}
 {/snippet}
 {#snippet importScreen()}{@render ready(importPage)}{/snippet}

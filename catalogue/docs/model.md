@@ -1145,12 +1145,37 @@ main chunk loads (it would carry the whole German table, about 50 kB); `plan.tes
 * **The preview** is a list over the lines (the framework's ListScreen: search, a status filter, sort, CSV): the line
   number, the status (new, changed, unchanged, error) as a badge, the item, and for a changed item each field that changes
   (old → new), for a line in error what is wrong. Above it the counts ("2 new, 1 changed, 1 unchanged, 1 with errors").
-  Nothing is written by the preview; applying it is D-71. The lists show no descriptions, so a matched item's description
-  is not compared in the preview.
+  Nothing is written by the preview; applying it is D-71. The lists carry no descriptions, so the page reads the details
+  of the matched items whose line gives one and compares it (until read, it counts as a change from "?").
 Tests: `csv.test.ts` (separators, quotes, line breaks, BOM, padding), `plan.test.ts` (the mapping by header, the choices,
 matching, the changes, the errors, duplicates, members, components by system), `e2e/import.spec.ts` (a German export:
 mapping, the counts, a changed field, an error; a column unmapped plans again; the status filter) and an axe check; the
 duplicate rule and the required-for-new rule each failed their tests once when removed **[verified]**.
+
+**D-71 Applying an import runs the model's commands line by line, as the person; the first refusal stops it** (decided
+here; the parent session's brief asked for "one draft, reviewable like any edit"). The catalogue has no drafts: every change
+is a command with its actor and time (ADR-005), and a draft that holds staged events for review would be a framework feature
+(Tarol-Net 12, below). So the preview is the review (D-70), and applying it is the person's own edits:
+* **Who and where:** an editor (the role the forms need); a viewer sees the preview and is told so. "Apply n lines" runs the
+  new and changed lines in the order of the file; unchanged lines and lines in error are left out.
+* **What a line becomes:** a new line the kind's creating command (`AddPerson`, `FormTeam`, `PlanSystem`, `AddComponent`
+  and `AssignComponentHost` when it names a host, `RegisterHost`); a changed line only the commands of the fields that
+  change (`ChangeSystemOwner`, `ClassifySystem`, `ChangeSystemEnvironment`, `DescribeSystem`, `ChangeComponentKind`,
+  `DescribeComponent`, `AssignComponentHost`, `ChangeTeam`, `SetTeamMembers`). The commands that set several fields at
+  once (`ChangePerson`, `ChangeTeam`, `ChangeHost`) take what the line doesn't give from the item's details, read just
+  before, so an import never clears what the file doesn't name (an empty cell keeps, D-70). `ClassifySystem` gets the
+  reason "Imported from <file>", which a system under review requires (D-57).
+* **Each change is in the item's history** with the person who applied it; nothing marks it as imported beyond that reason.
+* **The first refusal stops the run.** That line shows the backend's message and the request's reference; the lines after
+  it show "Not applied"; the lines before it stay applied (no rollback across aggregates). The file can be applied again
+  once fixed: the lines done match by name and read as unchanged, so only the rest is run. The app reads the landscape again
+  after every change it commits (`App.svelte`), so the preview follows during the run.
+Tests: `apply.test.ts` (what a new and a changed line send, what is left out, the stop at a refusal, a host changed with its
+details, a component placed on its host, a team's members only when changed, the descriptions read), `e2e/import.spec.ts`
+(an editor applies two lines, they read "Applied" and then "Unchanged", the People list shows the change; a viewer can't
+apply); the stop, the details carried over and the count of lines to apply each failed a test once when broken
+**[verified]**. Creating a host, a system and a component on the new host in the running app, and a changed host keeping
+its operating system and owner team, were checked by hand **[verified]**.
 
 **D-72 What is wrong with a line is a column of the preview, not a finding** (D-22). Each cell is checked with the rules
 the backend declares for the command's field (`rules` from the OpenAPI document, `check` from tarol-svelte), so a cell
