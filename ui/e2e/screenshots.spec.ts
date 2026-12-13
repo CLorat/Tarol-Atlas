@@ -1,0 +1,32 @@
+// Screenshots for the documentation (docs/screenshots/). Runs only when asked: `SCREENSHOTS=1 pnpm e2e screenshots`.
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+
+const out = join(import.meta.dirname, '..', '..', 'docs', 'screenshots');
+
+test.skip(!process.env['SCREENSHOTS'], 'set SCREENSHOTS=1 to write the documentation screenshots');
+test.use({ deviceScaleFactor: 2 });
+
+test('overview', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'To do' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'overview.png') });
+});
+
+for (const [path, name] of [
+    ['#/sites', 'sites'],
+    ['#/teams', 'teams'],
+    ['#/people', 'people'],
+] as const) {
+    test(`list ${name}`, async ({ page }) => {
+        await page.goto(`/${path}`);
+        await expect(page.locator('tbody tr').first()).toBeVisible();
+        await page.screenshot({ path: join(out, `${name}.png`) });
+    });
+}
+
+test('organisation', async ({ page }) => {
+    await page.goto('/#/organisation');
+    await expect(page.getByRole('heading', { name: 'Nordwind Logistik', level: 1 })).toBeVisible();
+    await page.screenshot({ path: join(out, 'organisation.png') });
+});

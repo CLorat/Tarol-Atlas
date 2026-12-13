@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import type { PeopleRow, SitesRow, TeamsRow } from './api';
+import { overview } from './overview';
+
+const site = (name: string, kind: SitesRow['kind'], state: SitesRow['state'] = 'Open'): SitesRow => ({
+    id: name,
+    name,
+    kind,
+    address: null,
+    owner: 'facility',
+    state,
+    teamsSitesWhere: state !== 'Closed',
+    disbandTeamOwnsNoSitesWhere: state !== 'Closed',
+});
+const team = (name: string, lead: string | null, members: string[], state: TeamsRow['state'] = 'Active'): TeamsRow => ({
+    id: name,
+    name,
+    lead,
+    mail: null,
+    chat: null,
+    phone: null,
+    onCall: null,
+    onCallSchedule: null,
+    members,
+    state,
+    sites: 0,
+});
+const person = (name: string, state: PeopleRow['state'] = 'Active'): PeopleRow => ({
+    id: name,
+    name,
+    jobTitle: null,
+    mail: null,
+    phone: null,
+    login: null,
+    state,
+});
+
+describe('overview', () => {
+    it('counts open sites by kind, most first, and leaves closed ones out', () => {
+        const o = overview(
+            null,
+            [site('HAM', 'Depot'), site('FRA', 'Depot'), site('HAM-2', 'Warehouse'), site('OLD', 'Depot', 'Closed')],
+            [],
+            [],
+        );
+        expect(o.sites).toBe(3);
+        expect(o.sitesByKind).toEqual([
+            { kind: 'Depot', count: 2 },
+            { kind: 'Warehouse', count: 1 },
+        ]);
+    });
+
+    it('lists active teams without a lead or without members as to-dos, by name', () => {
+        const o = overview(
+            null,
+            [],
+            [
+                team('IT', null, ['a']),
+                team('HR', null, []),
+                team('Garage', 'ole', ['ole']),
+                team('Old', null, [], 'Disbanded'),
+            ],
+            [person('ole'), person('ada', 'Left')],
+        );
+        expect(o.teams).toBe(3);
+        expect(o.people).toBe(1);
+        expect(o.teamsWithoutLead.map((t) => t.name)).toEqual(['HR', 'IT']);
+        expect(o.teamsWithoutMembers.map((t) => t.name)).toEqual(['HR']);
+    });
+
+    it("takes the organisation's name and description, and none before it is described", () => {
+        expect(overview(null, [], [], []).name).toBeNull();
+        const o = overview(
+            {
+                id: 't',
+                name: 'Nordwind',
+                legalName: null,
+                registerEntry: null,
+                description: 'Logistics',
+                website: null,
+            },
+            [],
+            [],
+            [],
+        );
+        expect([o.name, o.description]).toEqual(['Nordwind', 'Logistics']);
+    });
+});

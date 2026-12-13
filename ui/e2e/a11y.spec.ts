@@ -1,0 +1,39 @@
+// Accessibility: axe-core (WCAG 2.1 A and AA) on the main pages with Atlas's theme, on the seeded organisation. The theme's
+// colours were chosen for 4.5:1 text and 3:1 borders; this keeps them so (taken over from legacy/v1).
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+async function audit(page: Page, name: string): Promise<void> {
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const summary = result.violations.map(
+        (v) =>
+            `${v.id} (${v.impact ?? '?'}): ${v.help} — ${v.nodes.length}× e.g. ${v.nodes[0]?.target.join(' ') ?? ''}`,
+    );
+    expect(summary, `${name}: axe violations`).toEqual([]);
+}
+
+test('the overview', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Nordwind Logistik', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'To do' })).toBeVisible();
+    await audit(page, 'overview');
+});
+
+test('a list, a detail and a command form', async ({ page }) => {
+    await page.goto('/#/sites');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'sites');
+    await page.getByRole('link', { name: 'HAM', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'HAM', level: 1 })).toBeVisible();
+    await audit(page, 'site');
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Change owner' }).click();
+    await expect(page.getByRole('dialog', { name: 'Change owner' })).toBeVisible();
+    await audit(page, 'form');
+});
+
+test('the organisation page', async ({ page }) => {
+    await page.goto('/#/organisation');
+    await expect(page.getByRole('heading', { name: 'Nordwind Logistik', level: 1 })).toBeVisible();
+    await audit(page, 'organisation');
+});

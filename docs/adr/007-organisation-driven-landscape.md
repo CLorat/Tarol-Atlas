@@ -1,7 +1,9 @@
 # ADR-007: An organisation-driven landscape: processes, assets and their owners
 
 * Status: **proposed** (2026-12-13). This is the design for the **second product cycle**, built step by step from an empty
-  `main`. Nothing is built until the owner answers Q-1 … Q-25 (§9). The first build steps (§10) can start once Q-1 … Q-4
+  `main`. Step 1 (skeleton: organisation, sites, teams, people) is built (#84), following the recommendations of Q-2, Q-20
+  and §3.3 until the owner answers ([decisions](../decisions.md) D-3 … D-5); business areas are typed core, supporting or
+  management, following the owner's direction and the DQS whitepaper on process orientation in ISO/IEC 27001:2022 (D-6). Nothing is built until the owner answers Q-1 … Q-25 (§9). The first build steps (§10) can start once Q-1 … Q-4
   and Q-19 are answered.
 * Asked by the owner (2026-12-13): "I want to rethink what systems is and how to incorporate process and make this tool not
   only IT driven but organisation driven. Say we have businesses like Transport and Warehousing as core. Those have
@@ -212,7 +214,7 @@ and comparing two points in time, as the closed PR #72 proposed (Q-17, Q-18).
 |---|---|---|---|
 | **Team**, **Person** | who owns and whom to call | as `legacy/v1` D-42: contact, on-call, members; a team names its business area | — |
 | **Organisation** | the company itself (one per installation, Q-20) | name, description, legal form, the scope statements' header | a team (management) |
-| **BusinessArea** | Transport, Warehousing, HR, Fleet garage, Facility, IT, Purchasing | name, kind (core, supporting), description, accountable person (optional) | a team |
+| **BusinessArea** | Transport, Warehousing, HR, Fleet garage, Facility, IT, Purchasing; Management | name, kind (core, supporting, management; D-6), description, accountable person (optional) | a team |
 | **Issue** (4.1) | "Driver shortage", "NIS2 applies" | kind (internal, external), description, effect, business areas, state (open, closed) | a team |
 | **InterestedParty** (4.2) | Customer X, BAG, insurer, works council | kind (customer, regulator, insurer, works council, staff, partner, supplier, owner), name, description | a team |
 | **PartyRequirement** (4.2) | "Customer X: ISO 27001 certificate for HAM" | party, text, source (law, contract, standard, agreement, internal rule), reference, scopes it is addressed in, the regime requirements that fulfil it (from step 13) | follows the party |
@@ -366,8 +368,8 @@ Checked against the `tarol-model` skill and its
 
 No new Tarol-Net request is needed for the first steps. The numbers follow `legacy/v1`'s
 [list](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/upstream-suggestions.md) (Tarol-Language up to 22,
-Tarol-Svelte up to 43); the new entries are written out in this cycle's
-[docs/upstream-suggestions.md](../upstream-suggestions.md).
+Tarol-Svelte up to 43). This cycle's [docs/upstream-suggestions.md](../upstream-suggestions.md) reserves them and the
+build step that first meets a gap writes it out there; what each will ask for:
 
 ## 7. What this cycle takes over from `legacy/v1`, and in which step
 
@@ -449,7 +451,7 @@ this cycle, with screenshots. Every check has a test that fails once on purpose 
 
 | Step | What | Usable result | Needs |
 |---|---|---|---|
-| 1 | **Skeleton**: the model context, the generator back, a Tarol-Net host and a Tarol-Svelte app shell (menu, sign-in for development), CI jobs for .NET, the web app and Playwright; **Organisation, Site, Team and Person** with contact cards | the organisation, its sites, its teams and people can be entered and found; every later item has an owner to name | Q-4, Q-20 |
+| 1 | **Skeleton**: the model context, the generator back, a Tarol-Net host and a Tarol-Svelte app shell (menu, sign-in for development), CI jobs for .NET, the web app and Playwright; **Organisation, Site, Team and Person** with contact cards | the organisation, its sites, its teams and people can be entered and found; every later item has an owner to name (built, #84) | Q-4, Q-20 |
 | 2 | **Business areas and context issues** (4.1): BusinessArea (core, supporting, owner team required), Issue (internal, external, effect, areas); the organisation page with areas and issues | O-1: the organisation and its context | Q-7, Q-22 |
 | 3 | **Interested parties and their requirements** (4.2): InterestedParty, PartyRequirement with source and reference | O-2: who asks what of us, and on what grounds | — |
 | 4 | **Scopes** (4.3): Scope per management system with areas, sites, exclusions with reasons, interfaces, issues and parties considered, version and approval; the printable scope statement | O-3: "what does our ISMS cover, and why not FRA?" | Q-19, Q-24 |

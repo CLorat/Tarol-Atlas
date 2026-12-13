@@ -1,0 +1,15 @@
+context Atlas
+
+/// Reads the whole organisation and its history.
+role Viewer claim "viewer" en "Viewer" de "Lesende" {
+  can read Organisation, Site, Team, Person
+}
+
+/// Changes the organisation. Every change is an event with its actor and time.
+role Editor claim "editor" en "Editor" de "Bearbeitende" {
+  can execute DescribeOrganisation
+  can execute OpenSite, RenameSite, ChangeSite, ChangeSiteOwner, CloseSite
+  can execute FormTeam, RenameTeam, ChangeTeam, SetTeamMembers, DisbandTeam
+  can execute AddPerson, ChangePerson, PersonLeaves
+  can read Organisation, Site, Team, Person
+}

@@ -1,0 +1,43 @@
+{
+  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name.",
+  "organisation": {
+    "name": "Nordwind Logistik",
+    "legal-name": "Nordwind Logistik GmbH",
+    "register-entry": "Amtsgericht Hamburg HRB 000000 (fictional)",
+    "description": "A mid-sized logistics company: road transport (line haul and regional distribution, temperature-controlled and dangerous goods) and contract warehousing for retail and pharma customers, from four sites in northern and central Germany.",
+    "website": "https://nordwind.example"
+  },
+  "people": [
+    { "name": "Henrike Albers", "job-title": "Managing director", "mail": "henrike.albers@nordwind.example", "phone": "+49 40 5555-1000", "login": "henrike.albers@nordwind.example" },
+    { "name": "Jonas Petersen", "job-title": "Head of transport", "mail": "jonas.petersen@nordwind.example", "phone": "+49 40 5555-1100", "login": "jonas.petersen@nordwind.example" },
+    { "name": "Mira Schulte", "job-title": "Dispatch lead Hamburg", "mail": "mira.schulte@nordwind.example", "phone": "+49 40 5555-1110" },
+    { "name": "Deniz Yilmaz", "job-title": "Head of warehousing", "mail": "deniz.yilmaz@nordwind.example", "phone": "+49 40 5555-1200", "login": "deniz.yilmaz@nordwind.example" },
+    { "name": "Lena Brandt", "job-title": "Warehouse lead HAM-2", "mail": "lena.brandt@nordwind.example", "phone": "+49 40 5555-1210" },
+    { "name": "Frauke Jessen", "job-title": "Head of HR", "mail": "frauke.jessen@nordwind.example", "phone": "+49 40 5555-1300" },
+    { "name": "Ole Hansen", "job-title": "Head of fleet garage", "mail": "ole.hansen@nordwind.example", "phone": "+49 40 5555-1400" },
+    { "name": "Piotr Nowak", "job-title": "Facility manager", "mail": "piotr.nowak@nordwind.example", "phone": "+49 40 5555-1500" },
+    { "name": "Sanne de Vries", "job-title": "Head of IT", "mail": "sanne.devries@nordwind.example", "phone": "+49 40 5555-1600", "login": "sanne.devries@nordwind.example" },
+    { "name": "Tim Lorenz", "job-title": "IT operations", "mail": "tim.lorenz@nordwind.example", "phone": "+49 40 5555-1610" },
+    { "name": "Katrin Wolff", "job-title": "Head of purchasing", "mail": "katrin.wolff@nordwind.example", "phone": "+49 40 5555-1700" },
+    { "name": "Ben Kraus", "job-title": "ISMS officer", "mail": "ben.kraus@nordwind.example", "phone": "+49 40 5555-1800", "login": "ben.kraus@nordwind.example" },
+    { "name": "Aylin Demir", "job-title": "Quality and GDP manager", "mail": "aylin.demir@nordwind.example", "phone": "+49 40 5555-1810" }
+  ],
+  "teams": [
+    { "name": "Management", "description": "The managing director and the heads of the business areas.", "lead": "Henrike Albers", "mail": "management@nordwind.example", "members": ["Henrike Albers", "Jonas Petersen", "Deniz Yilmaz"] },
+    { "name": "Transport", "description": "Line haul, regional distribution and dispatch.", "lead": "Jonas Petersen", "mail": "dispatch@nordwind.example", "phone": "+49 40 5555-1199", "on-call": "Dispatch is staffed 05:00–22:00 on weekdays; nights and weekends the duty dispatcher's phone.", "members": ["Jonas Petersen", "Mira Schulte"] },
+    { "name": "Warehousing", "description": "Contract warehousing: inbound, storage, picking and outbound, including the GDP cold store.", "lead": "Deniz Yilmaz", "mail": "warehouse@nordwind.example", "members": ["Deniz Yilmaz", "Lena Brandt"] },
+    { "name": "HR", "description": "Hiring, trainings and qualifications, the works council's partner.", "lead": "Frauke Jessen", "mail": "hr@nordwind.example", "members": ["Frauke Jessen"] },
+    { "name": "Fleet garage", "description": "Trucks, trailers and forklifts: inspections, repairs, the workshop.", "lead": "Ole Hansen", "mail": "garage@nordwind.example", "phone": "+49 40 5555-1499", "members": ["Ole Hansen"] },
+    { "name": "Facility", "description": "Sites, buildings and rooms: access, power, cooling, cleaning.", "lead": "Piotr Nowak", "mail": "facility@nordwind.example", "members": ["Piotr Nowak"] },
+    { "name": "IT", "description": "Applications, devices, network and the server room.", "lead": "Sanne de Vries", "mail": "it@nordwind.example", "chat": "#it-help", "phone": "+49 40 5555-1699", "on-call": "Weekdays 07:00–19:00 by phone; outside those hours the on-call engineer through the duty phone.", "on-call-schedule": "https://wiki.nordwind.example/it/on-call", "members": ["Sanne de Vries", "Tim Lorenz"] },
+    { "name": "Purchasing", "description": "Suppliers, subcontracted carriers and contracts.", "lead": "Katrin Wolff", "mail": "purchasing@nordwind.example", "members": ["Katrin Wolff"] },
+    { "name": "Compliance", "description": "The management systems: ISMS (ISO/IEC 27001), quality, GDP and dangerous goods.", "lead": "Ben Kraus", "mail": "compliance@nordwind.example", "members": ["Ben Kraus", "Aylin Demir"] }
+  ],
+  "sites": [
+    { "name": "HAM", "owner": "Facility", "kind": "HeadOffice", "address": "Beispielkai 1, 20457 Hamburg", "description": "Head office, the main depot and the server room." },
+    { "name": "HAM-2", "owner": "Facility", "kind": "Warehouse", "address": "Musterweg 12, 21079 Hamburg", "description": "Contract warehouse with a GDP cold store for pharma customers." },
+    { "name": "HAM-W", "owner": "Fleet garage", "kind": "Workshop", "address": "Beispielkai 3, 20457 Hamburg", "description": "The fleet garage's workshop and the trailer yard." },
+    { "name": "BRE", "owner": "Facility", "kind": "CrossDock", "address": "Hafenstraße 7, 28197 Bremen", "description": "Cross-dock hub for regional distribution." },
+    { "name": "FRA", "owner": "Facility", "kind": "Depot", "address": "Industriering 40, 65451 Kelsterbach", "description": "Transport depot near Frankfurt airport." }
+  ]
+}
