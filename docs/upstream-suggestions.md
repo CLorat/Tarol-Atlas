@@ -285,6 +285,10 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     team, in list cells, on detail pages and in the map's selection: a native `popover` with the team's contact, on-call
     and members, placed below the button by hand on `toggle` (`TeamCard.svelte`). Suggestion: a `Popover` (trigger, anchored
     placement, light dismiss, focus return) in tarol-design, and a cell or value slot for it in ListScreen and ScreenDetail.
+35. **A tab over `rows` with no filter of its key does nothing, silently.** ListScreen keeps a tab's rows through the filter
+    of the same key [verified, 0.1.0-preview.25, `list-rows.js` `tabRows`]; the Wireless list's tab "WPA2 shared password"
+    (`security = Wpa2Personal`) showed every SSID until the list got a `security` filter (catalogue D-41). Suggestion: a
+    dev-mode warning for a tab key no filter has, or a tab compares the row's field of that name when no filter does.
 
 35. **No timeline.** The roadmap (catalogue D-54, ADR-006 E-7) wants quarters across with dated entries; tarol-components
     has `Calendar` (days, weeks, a month) but nothing over quarters or years. The catalogue draws its own
