@@ -36,12 +36,14 @@ test('roadmap: dated changes by quarter, overdue ones marked, filters in step wi
     await expect(timeline(page)).not.toContainText('Document Archive');
     await expect(queryBar(page)).toHaveValue('environment:development');
 
-    await choose(page, 'Environment', 'All');
-    await choose(page, 'Status', 'Overdue');
+    // the query bar sets the chips in one step: the overdue changes of Sales IT
+    await queryBar(page).fill('status:overdue owner:sales-it');
+    await expect(chip(page, 'Status')).toHaveAccessibleName('Status: Overdue');
+    await expect(chip(page, 'Owner')).toHaveAccessibleName('Owner: Sales IT');
+    await expect(chip(page, 'Environment')).toHaveAccessibleName('Environment');
+    await expect(row(page, 'End of support', '.NET 6')).toBeVisible();
     for (const status of await rows(page).locator('td:nth-child(5)').allTextContents())
         expect(status.trim()).toBe('Overdue');
-    await choose(page, 'Owner', 'Sales IT');
-    await expect(chip(page, 'Owner')).toHaveAccessibleName('Owner: Sales IT');
     const shown = await rows(page).count();
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download CSV' }).click();
