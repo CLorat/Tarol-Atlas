@@ -58,7 +58,7 @@ test("what goes down: the systems on a window's hosts, and those that need them"
 
 test('upcoming windows: the next four weeks, earliest first', async ({ page }) => {
     await page.goto('/#/patch-calendar');
-    // the rows come with the snapshot: read them once they are there (allTextContents doesn't wait)
+    // the rows come with the snapshot: wait for them before reading the column (allTextContents doesn't wait)
     await expect(rows(page).first()).toBeVisible();
     const when = await column(page, 1);
     // every week's Tuesday night at least four times, and the dates in order

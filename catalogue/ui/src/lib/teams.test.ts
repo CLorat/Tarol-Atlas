@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { host, system } from './fixture';
 import type { Snapshot } from './landscape';
-import { ownedByTeam, personRows, teamRows } from './teams';
+import { ownedByTeam, personRows, teamCard, teamRows } from './teams';
 import type { PeopleRow, TeamsRow } from './api';
 
 const team = (id: string, members: string[], more: Partial<TeamsRow> = {}): TeamsRow => ({
@@ -85,5 +85,27 @@ describe('teams (D-42, D-43)', () => {
         const rows = new Map(personRows(snapshot).map((r) => [r.id, r]));
         expect(rows.get('anna')?.teams).toEqual(['payments']);
         expect(rows.get('jonas')?.teams).toEqual([]);
+    });
+});
+
+describe('contact cards (D-44)', () => {
+    it('names how to reach the team and its active members, sorted, with their mail and phone', () => {
+        const s: Snapshot = {
+            ...snapshot,
+            people: [
+                ...snapshot.people.slice(0, 2),
+                person('jonas', { name: 'Jonas Weber', mail: 'jonas@example.com', phone: '+49 1' }),
+            ],
+            teams: [team('platform', ['jonas', 'anna', 'tobias'], { mail: 'platform@example.com', onCall: '24x7' })],
+        };
+        expect(teamCard(s, 'platform')).toMatchObject({
+            mail: 'platform@example.com',
+            onCall: '24x7',
+            members: [
+                { id: 'jonas', name: 'Jonas Weber', mail: 'jonas@example.com', phone: '+49 1' },
+                { id: 'tobias', name: 'Tobias Lang', mail: '', phone: '' },
+            ],
+        });
+        expect(teamCard(s, 'unknown')).toBeUndefined();
     });
 });
