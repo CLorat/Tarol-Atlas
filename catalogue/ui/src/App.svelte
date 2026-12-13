@@ -200,6 +200,8 @@
 {#snippet haGroups()}{@render list(haGroupList, 'haGroups')}{/snippet}
 {#snippet segments()}{@render list(segmentList, 'segments')}{/snippet}
 {#snippet clientNetworks()}{@render list(clientNetworkList, 'clientNetworks')}{/snippet}
+{#snippet wirelessList(s: Snapshot)}<LandscapeList definition={lists.wireless} snapshot={s} file="wireless" />{/snippet}
+{#snippet wirelessNetworks()}{@render list(wirelessList, 'wirelessNetworks')}{/snippet}
 {#snippet identityProviders()}{@render list(identityProviderList, 'identityProviders')}{/snippet}
 {#snippet teams()}{@render list(teamList, 'teams')}{/snippet}
 {#snippet people()}{@render list(personList, 'people')}{/snippet}
@@ -440,6 +442,7 @@
 {#snippet segmentsIcon()}<NavIcon name="SegmentsScreen" />{/snippet}
 {#snippet networkDevicesIcon()}<NavIcon name="NetworkDevicesScreen" />{/snippet}
 {#snippet clientNetworksIcon()}<NavIcon name="ClientNetworksScreen" />{/snippet}
+{#snippet wirelessIcon()}<NavIcon name="WirelessNetworksScreen" />{/snippet}
 {#snippet identityProvidersIcon()}<NavIcon name="IdentityProvidersScreen" />{/snippet}
 {#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
 {#snippet peopleIcon()}<NavIcon name="PeopleScreen" />{/snippet}
@@ -485,6 +488,7 @@
         siteConnections,
         segments,
         clientNetworks,
+        wirelessNetworks,
         identityProviders,
         teams,
         people,
@@ -539,6 +543,7 @@
         SegmentsScreen: segmentsIcon,
         NetworkDevicesScreen: networkDevicesIcon,
         ClientNetworksScreen: clientNetworksIcon,
+        WirelessNetworksScreen: wirelessIcon,
         IdentityProvidersScreen: identityProvidersIcon,
         TeamsScreen: teamsIcon,
         PeopleScreen: peopleIcon,

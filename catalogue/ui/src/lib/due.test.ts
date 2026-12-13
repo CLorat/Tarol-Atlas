@@ -66,6 +66,7 @@ const snapshot: Snapshot = {
     networkDevices: [],
     haGroups: [],
     deviceConnections: [],
+    wirelessNetworks: [],
 };
 
 describe('due', () => {

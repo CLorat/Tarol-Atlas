@@ -285,6 +285,10 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     team, in list cells, on detail pages and in the map's selection: a native `popover` with the team's contact, on-call
     and members, placed below the button by hand on `toggle` (`TeamCard.svelte`). Suggestion: a `Popover` (trigger, anchored
     placement, light dismiss, focus return) in tarol-design, and a cell or value slot for it in ListScreen and ScreenDetail.
+35. **A tab over `rows` with no filter of its key does nothing, silently.** ListScreen keeps a tab's rows through the filter
+    of the same key [verified, 0.1.0-preview.25, `list-rows.js` `tabRows`]; the Wireless list's tab "WPA2 shared password"
+    (`security = Wpa2Personal`) showed every SSID until the list got a `security` filter (catalogue D-41). Suggestion: a
+    dev-mode warning for a tab key no filter has, or a tab compares the row's field of that name when no filter does.
 
 35. **No timeline.** The roadmap (catalogue D-54, ADR-006 E-7) wants quarters across with dated entries; tarol-components
     has `Calendar` (days, weeks, a month) but nothing over quarters or years. The catalogue draws its own
@@ -369,3 +373,12 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     before (`AccountCreatedV1ToV2`) [verified]: a stored version 1 no longer reads. The catalogue's Account, ClientNetwork and
     the system's Planned lost theirs when the owner became a team (catalogue D-43); its store is in memory. Suggestion: keep
     every `upcast from n` and generate the chain (v1 → v2 → v3), and let the lock refuse dropping one.
+15. **A creation can't start a child aggregate in its commit.** A system should arrive with its default subsystem ("(core)",
+    ADR-006 E-34), so that every component can name one from the start. `PlanSystem` creates one aggregate; a reaction to
+    `SoftwareSystem.Planned` runs after the commit through an outbox worker, so a component added right after planning would
+    find none, and a seed run before the host's workers start would have to drive the outbox itself. The catalogue made the
+    subsystem optional instead, the core being "no subsystem" (D-67). Suggestion: `emits Subsystem.Added { system <- this … }`
+    on a creating command, a second stream written in the same commit, or a reaction that runs in the commit (`reactsTo …
+    inline`). Also, a test that names the target as an input (`given AssignComponentSubsystem { component <- batch … }` instead
+    of `on batch`) passes `tarol check` and stops `tarol generate` with a stack trace (`… has no input component`) [verified,
+    0.1.0-preview.25]; a diagnostic at the test line would say so (as 12).

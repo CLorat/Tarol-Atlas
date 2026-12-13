@@ -574,6 +574,16 @@
         }
       ]
     },
+    "Landscape/component.subsystem_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "subsystem",
+          "type": "Subsystem?",
+          "pii": false
+        }
+      ]
+    },
     "Landscape/component.vendor_set": {
       "version": 1,
       "fields": [
@@ -2389,6 +2399,60 @@
         }
       ]
     },
+    "Landscape/subsystem.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "SubsystemName",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/subsystem.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/subsystem.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SubsystemName",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/subsystem.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Landscape/team.changed": {
       "version": 1,
       "fields": [
@@ -2620,6 +2684,165 @@
     "Landscape/vendor.resumed": {
       "version": 1,
       "fields": []
+    },
+    "Landscape/wireless_network.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "ssid",
+          "type": "Ssid",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "WirelessPurpose",
+          "pii": false
+        },
+        {
+          "name": "security",
+          "type": "WirelessSecurity",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
+          "pii": false
+        },
+        {
+          "name": "segment",
+          "type": "Segment",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        },
+        {
+          "name": "reachesSegments",
+          "type": "List<Segment>",
+          "pii": false
+        },
+        {
+          "name": "reachesSystems",
+          "type": "List<SoftwareSystem>",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "purpose",
+          "type": "WirelessPurpose",
+          "pii": false
+        },
+        {
+          "name": "security",
+          "type": "WirelessSecurity",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.controller_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "controller",
+          "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
+          "name": "cloudController",
+          "type": "Vendor?",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.reach_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reachesSegments",
+          "type": "List<Segment>",
+          "pii": false
+        },
+        {
+          "name": "reachesSystems",
+          "type": "List<SoftwareSystem>",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "ssid",
+          "type": "Ssid",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Landscape/wireless_network.segment_moved": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "segment",
+          "type": "Segment",
+          "pii": false
+        }
+      ]
+    },
+    "Landscape/wireless_network.sites_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        }
+      ]
     }
   },
   "lists": {
@@ -2875,7 +3098,7 @@
       ]
     },
     "Landscape/Components": {
-      "version": 9,
+      "version": 10,
       "columns": [
         {
           "name": "name",
@@ -2885,6 +3108,11 @@
         {
           "name": "system",
           "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "subsystem",
+          "type": "Subsystem?",
           "pii": false
         },
         {
@@ -2958,6 +3186,12 @@
           "copied": "system.state from Systems"
         },
         {
+          "name": "subsystemName",
+          "type": "SubsystemName",
+          "pii": false,
+          "copied": "subsystem.name from Subsystems"
+        },
+        {
           "name": "hostName",
           "type": "HostName",
           "pii": false,
@@ -2965,6 +3199,12 @@
         },
         {
           "name": "hostsComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "subsystemsComponentsWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -2983,6 +3223,12 @@
         },
         {
           "name": "decommissionHostNoActiveComponentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "retireSubsystemNoActiveComponentsWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -4150,8 +4396,62 @@
         }
       ]
     },
+    "Landscape/Subsystems": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SubsystemName",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "SoftwareSystem",
+          "pii": false
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SubsystemState",
+          "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from Systems"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
+        },
+        {
+          "name": "components",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Components by subsystem where state == Active"
+        },
+        {
+          "name": "systemsSubsystemsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        }
+      ]
+    },
     "Landscape/Systems": {
-      "version": 9,
+      "version": 10,
       "columns": [
         {
           "name": "name",
@@ -4310,6 +4610,12 @@
           "rollup": "count Components by system where state == Active"
         },
         {
+          "name": "subsystems",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Subsystems by system where state == Active"
+        },
+        {
           "name": "regimesSystemsWhere",
           "type": "Bool",
           "pii": false,
@@ -4461,6 +4767,109 @@
           "type": "List<SystemName>",
           "pii": false,
           "rollup": "collect Systems.name by supportBy where state != Retired"
+        }
+      ]
+    },
+    "Landscape/WirelessNetworks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "ssid",
+          "type": "Ssid",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "WirelessPurpose",
+          "pii": false
+        },
+        {
+          "name": "security",
+          "type": "WirelessSecurity",
+          "pii": false
+        },
+        {
+          "name": "identityProvider",
+          "type": "IdentityProvider?",
+          "pii": false
+        },
+        {
+          "name": "segment",
+          "type": "Segment",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "controller",
+          "type": "NetworkDevice?",
+          "pii": false
+        },
+        {
+          "name": "cloudController",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "reachesSegments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "reachesSystems",
+          "type": "List<SoftwareSystem>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "team",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "WirelessNetworkState",
+          "pii": false
+        },
+        {
+          "name": "identityProviderName",
+          "type": "IdentityProviderName",
+          "pii": false,
+          "copied": "identityProvider.name from IdentityProviders"
+        },
+        {
+          "name": "segmentName",
+          "type": "SegmentName",
+          "pii": false,
+          "copied": "segment.name from Segments"
+        },
+        {
+          "name": "controllerName",
+          "type": "DeviceName",
+          "pii": false,
+          "copied": "controller.name from NetworkDevices"
+        },
+        {
+          "name": "cloudControllerName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "cloudController.name from Vendors"
+        },
+        {
+          "name": "teamName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "team.name from Teams"
         }
       ]
     }

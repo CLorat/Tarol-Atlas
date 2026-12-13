@@ -226,6 +226,75 @@ export const screens = [
     }
   },
   {
+    name: "SubsystemsScreen",
+    context: "Landscape",
+    route: "/subsystems",
+    title: "screen.SubsystemsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Subsystems",
+        request: "subsystems",
+        aggregate: "Subsystem",
+        route: "/subsystems",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SubsystemsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SubsystemDetails",
+        request: "subsystemDetails",
+        aggregate: "Subsystem",
+        route: "/subsystems/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddSubsystem",
+        request: "addSubsystem",
+        label: "command.AddSubsystem",
+        aggregate: "Subsystem",
+        kind: "create"
+      },
+      {
+        operation: "RenameSubsystem",
+        request: "renameSubsystem",
+        label: "command.RenameSubsystem",
+        aggregate: "Subsystem",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSubsystem",
+        request: "changeSubsystem",
+        label: "command.ChangeSubsystem",
+        aggregate: "Subsystem",
+        kind: "change"
+      },
+      {
+        operation: "RetireSubsystem",
+        request: "retireSubsystem",
+        label: "command.RetireSubsystem",
+        aggregate: "Subsystem",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Landscape"
+    }
+  },
+  {
     name: "ComponentsScreen",
     context: "Landscape",
     route: "/components",
@@ -367,6 +436,20 @@ export const screens = [
         operation: "ClearComponentHost",
         request: "clearComponentHost",
         label: "command.ClearComponentHost",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
+        operation: "AssignComponentSubsystem",
+        request: "assignComponentSubsystem",
+        label: "command.AssignComponentSubsystem",
+        aggregate: "Component",
+        kind: "change"
+      },
+      {
+        operation: "ClearComponentSubsystem",
+        request: "clearComponentSubsystem",
+        label: "command.ClearComponentSubsystem",
         aggregate: "Component",
         kind: "change"
       },
@@ -1312,6 +1395,103 @@ export const screens = [
     }
   },
   {
+    name: "WirelessNetworksScreen",
+    context: "Landscape",
+    route: "/wireless",
+    title: "screen.WirelessNetworksScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "WirelessNetworks",
+        request: "wirelessNetworks",
+        aggregate: "WirelessNetwork",
+        route: "/wireless",
+        tabs: [
+          {
+            key: "shared",
+            label: "tab.WirelessNetworksScreen.shared",
+            query: {
+              security: "Wpa2Personal"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "WirelessNetworkDetails",
+        request: "wirelessNetworkDetails",
+        aggregate: "WirelessNetwork",
+        route: "/wireless/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddWirelessNetwork",
+        request: "addWirelessNetwork",
+        label: "command.AddWirelessNetwork",
+        aggregate: "WirelessNetwork",
+        kind: "create"
+      },
+      {
+        operation: "RenameWirelessNetwork",
+        request: "renameWirelessNetwork",
+        label: "command.RenameWirelessNetwork",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "ChangeWirelessNetwork",
+        request: "changeWirelessNetwork",
+        label: "command.ChangeWirelessNetwork",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "MoveWirelessNetwork",
+        request: "moveWirelessNetwork",
+        label: "command.MoveWirelessNetwork",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "SetWirelessSites",
+        request: "setWirelessSites",
+        label: "command.SetWirelessSites",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "SetWirelessReach",
+        request: "setWirelessReach",
+        label: "command.SetWirelessReach",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "SetWirelessController",
+        request: "setWirelessController",
+        label: "command.SetWirelessController",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      },
+      {
+        operation: "RetireWirelessNetwork",
+        request: "retireWirelessNetwork",
+        label: "command.RetireWirelessNetwork",
+        aggregate: "WirelessNetwork",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    }
+  },
+  {
     name: "NetworkDevicesScreen",
     context: "Landscape",
     route: "/network-devices",
@@ -2000,6 +2180,7 @@ export const reads = {
     title: "name",
     references: {
       host: "Host",
+      subsystem: "Subsystem",
       system: "SoftwareSystem",
       vendor: "Vendor"
     },
@@ -2044,6 +2225,8 @@ export const reads = {
       "system",
       "systemName",
       "systemState",
+      "subsystem",
+      "subsystemName",
       "kind",
       "vendor",
       "host",
@@ -2059,12 +2242,14 @@ export const reads = {
     ],
     references: {
       host: "Host",
+      subsystem: "Subsystem",
       system: "SoftwareSystem",
       usesFrameworks: "Framework",
       vendor: "Vendor"
     },
     copies: {
       hostName: "host",
+      subsystemName: "subsystem",
       systemName: "system",
       systemState: "system"
     }
@@ -2687,6 +2872,11 @@ export const reads = {
         request: "clientNetworks",
         column: "segment",
         label: "related.SegmentDetails.ClientNetworks.segment"
+      },
+      {
+        request: "wirelessNetworks",
+        column: "segment",
+        label: "related.SegmentDetails.WirelessNetworks"
       }
     ]
   },
@@ -2850,6 +3040,44 @@ export const reads = {
       teamName: "team"
     }
   },
+  subsystemDetails: {
+    kind: "view",
+    aggregate: "Subsystem",
+    title: "name",
+    references: {
+      system: "SoftwareSystem",
+      team: "Team"
+    },
+    related: [
+      {
+        request: "components",
+        column: "subsystem",
+        label: "related.SubsystemDetails.Components"
+      }
+    ]
+  },
+  subsystems: {
+    kind: "list",
+    aggregate: "Subsystem",
+    columns: [
+      "name",
+      "system",
+      "systemName",
+      "team",
+      "teamName",
+      "description",
+      "state",
+      "components"
+    ],
+    references: {
+      system: "SoftwareSystem",
+      team: "Team"
+    },
+    copies: {
+      systemName: "system",
+      teamName: "team"
+    }
+  },
   systemDetails: {
     kind: "view",
     aggregate: "SoftwareSystem",
@@ -2870,6 +3098,11 @@ export const reads = {
         request: "signIns",
         column: "system",
         label: "related.SystemDetails.SignIns"
+      },
+      {
+        request: "subsystems",
+        column: "system",
+        label: "related.SystemDetails.Subsystems"
       }
     ]
   },
@@ -2906,7 +3139,8 @@ export const reads = {
       "vendorName",
       "supportBy",
       "state",
-      "components"
+      "components",
+      "subsystems"
     ],
     references: {
       regimes: "ComplianceRegime",
@@ -2970,6 +3204,11 @@ export const reads = {
         request: "clientNetworks",
         column: "team",
         label: "related.TeamDetails.ClientNetworks"
+      },
+      {
+        request: "wirelessNetworks",
+        column: "team",
+        label: "related.TeamDetails.WirelessNetworks"
       },
       {
         request: "networkDevices",
@@ -3075,6 +3314,62 @@ export const reads = {
     copies: {
       teamName: "team"
     }
+  },
+  wirelessNetworkDetails: {
+    kind: "view",
+    aggregate: "WirelessNetwork",
+    title: "ssid",
+    references: {
+      cloudController: "Vendor",
+      controller: "NetworkDevice",
+      identityProvider: "IdentityProvider",
+      reachesSegments: "Segment",
+      reachesSystems: "SoftwareSystem",
+      segment: "Segment",
+      sites: "Site",
+      team: "Team"
+    }
+  },
+  wirelessNetworks: {
+    kind: "list",
+    aggregate: "WirelessNetwork",
+    columns: [
+      "ssid",
+      "purpose",
+      "security",
+      "identityProvider",
+      "identityProviderName",
+      "segment",
+      "segmentName",
+      "trust",
+      "sites",
+      "controller",
+      "controllerName",
+      "cloudController",
+      "cloudControllerName",
+      "reachesSegments",
+      "reachesSystems",
+      "team",
+      "teamName",
+      "state"
+    ],
+    references: {
+      cloudController: "Vendor",
+      controller: "NetworkDevice",
+      identityProvider: "IdentityProvider",
+      reachesSegments: "Segment",
+      reachesSystems: "SoftwareSystem",
+      segment: "Segment",
+      sites: "Site",
+      team: "Team"
+    },
+    copies: {
+      cloudControllerName: "cloudController",
+      controllerName: "controller",
+      identityProviderName: "identityProvider",
+      segmentName: "segment",
+      teamName: "team"
+    }
   }
 } as const;
 
@@ -3168,6 +3463,10 @@ export const pickers = {
     list: "systems",
     label: "name"
   },
+  Subsystem: {
+    list: "subsystems",
+    label: "name"
+  },
   Team: {
     list: "teams",
     label: "name"
@@ -3175,6 +3474,10 @@ export const pickers = {
   Vendor: {
     list: "vendors",
     label: "name"
+  },
+  WirelessNetwork: {
+    list: "wirelessNetworks",
+    label: "ssid"
   }
 } as const;
 
@@ -3199,6 +3502,12 @@ export const hints = {
     description: "multiline"
   },
   addSiteConnection: {
+    description: "multiline"
+  },
+  addSubsystem: {
+    description: "multiline"
+  },
+  addWirelessNetwork: {
     description: "multiline"
   },
   changeAccount: {
@@ -3243,9 +3552,15 @@ export const hints = {
   changeSiteConnection: {
     description: "multiline"
   },
+  changeSubsystem: {
+    description: "multiline"
+  },
   changeTeam: {
     description: "multiline",
     onCall: "multiline"
+  },
+  changeWirelessNetwork: {
+    description: "multiline"
   },
   connectDevices: {
     description: "multiline"
@@ -3299,6 +3614,9 @@ export const errorFields = {
   },
   addSiteConnection: {
     "SiteConnection.NameTaken": "name"
+  },
+  addWirelessNetwork: {
+    "WirelessNetwork.SsidTaken": "ssid"
   },
   createAccount: {
     "Account.NameTaken": "name"
@@ -3378,6 +3696,9 @@ export const errorFields = {
   renameVendor: {
     "Vendor.NameTaken": "name"
   },
+  renameWirelessNetwork: {
+    "WirelessNetwork.SsidTaken": "ssid"
+  },
   startReviewCampaign: {
     "ReviewCampaign.NameTaken": "name"
   }
@@ -3406,6 +3727,8 @@ export const search: Readonly<Record<string, string>> = {
   site: "Site",
   site_connection: "SiteConnection",
   software_system: "SoftwareSystem",
+  subsystem: "Subsystem",
   team: "Team",
-  vendor: "Vendor"
+  vendor: "Vendor",
+  wireless_network: "WirelessNetwork"
 };

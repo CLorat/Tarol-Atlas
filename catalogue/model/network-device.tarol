@@ -7,11 +7,13 @@ value ProductName: String (length 1..100) en "Product" de "Produkt"
 /// A high-availability group's name: `fw-fra`, `core-fra`.
 value HaGroupName: String (length 1..100) en "Name" de "Name"
 
-/// What a network device is (D-38). More kinds come with their steps: a wireless controller, a VPN gateway, a router.
+/// What a network device is (D-38). A wireless controller came with the wireless networks (D-41); a VPN gateway and a router
+/// can follow.
 enum DeviceKind:
   Firewall en "Firewall" de "Firewall",
   CoreSwitch en "Core switch" de "Core-Switch",
-  AccessSwitch en "Access switch" de "Access-Switch"
+  AccessSwitch en "Access switch" de "Access-Switch",
+  WirelessController en "Wireless controller" de "WLAN-Controller"
 
 /// How the members of a high-availability group share the work (D-39).
 enum HaMode:

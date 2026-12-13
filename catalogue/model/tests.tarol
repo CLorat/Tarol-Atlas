@@ -1118,6 +1118,96 @@ test ConnectionsEndOnFirewalls {
   then emits GatewayDeviceSet
 }
 
+/// A system is split into subsystems; a name names one subsystem of its system, whatever its case (D-66).
+test SubsystemNameIsUniqueInItsSystem {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> crm
+  given FormTeam { name <- "Finance IT" members <- [] } by erik -> financeIt
+  given AddSubsystem { system <- erp name <- "Finance" team <- financeIt } by erik -> finance
+  given AddSubsystem { system <- crm name <- "Finance" } by erik
+  when AddSubsystem { system <- erp name <- "finance" } by erik
+  then error Subsystem.NameTakenInSystem
+}
+
+/// A retired system gets no new subsystems (D-66, as D-12 for components).
+test RetiredSystemGetsNoSubsystem {
+  given PlanSystem { name <- "Intranet" confidentiality <- Normal integrity <- Normal availability <- Normal environment <- Production } by erik -> intranet
+  given RetireSystem on intranet by erik
+  when AddSubsystem { system <- intranet name <- "Portal" } by erik
+  then error Subsystem.SystemRetired
+}
+
+/// A component is placed in a subsystem of its own system, and back in the core (D-67).
+test ComponentIsPlacedInASubsystem {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "Finance" } by erik -> finance
+  given AddComponent { system <- erp name <- "erp-batch" kind <- Service } by erik -> batch
+  when AssignComponentSubsystem { subsystem <- finance } on batch by erik
+  then emits SubsystemAssigned { subsystem <- finance }
+}
+
+/// Back in the core: the component belongs to no subsystem; again is no change (D-67).
+test ComponentReturnsToTheCore {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "Finance" } by erik -> finance
+  given AddComponent { system <- erp name <- "erp-batch" kind <- Service } by erik -> batch
+  given AssignComponentSubsystem { subsystem <- finance } on batch by erik
+  given ClearComponentSubsystem on batch by erik
+  when ClearComponentSubsystem on batch by erik
+  then emits nothing
+}
+
+/// A subsystem of another system is refused: moving to another system is MoveComponent (D-68).
+test SubsystemOfAnotherSystemIsRefused {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given PlanSystem { name <- "CRM" confidentiality <- High integrity <- High availability <- Normal environment <- Production } by erik -> crm
+  given AddSubsystem { system <- crm name <- "Sales" } by erik -> sales
+  given AddComponent { system <- erp name <- "erp-batch" kind <- Service } by erik -> batch
+  when AssignComponentSubsystem { subsystem <- sales } on batch by erik
+  then error Component.SubsystemOfOtherSystem
+}
+
+/// A retired subsystem gets no new components (D-66).
+test RetiredSubsystemGetsNoComponent {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "HR" } by erik -> hr
+  given RetireSubsystem on hr by erik
+  given AddComponent { system <- erp name <- "erp-payroll" kind <- Service } by erik -> payroll
+  when AssignComponentSubsystem { subsystem <- hr } on payroll by erik
+  then error Component.SubsystemNotActive
+}
+
+/// A component moved to another system arrives in its core and leaves its subsystem (D-68).
+test MovedComponentLeavesItsSubsystem {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given PlanSystem { name <- "Warehouse" confidentiality <- Normal integrity <- High availability <- High environment <- Production } by erik -> wms
+  given AddSubsystem { system <- erp name <- "Logistics" } by erik -> logistics
+  given AddComponent { system <- erp name <- "erp-stock" kind <- Service } by erik -> stock
+  given AssignComponentSubsystem { subsystem <- logistics } on stock by erik
+  when MoveComponent { newSystem <- wms } on stock by erik
+  then emits SubsystemAssigned { }
+}
+
+/// A subsystem is retired once no active component belongs to it (D-66).
+test ActiveComponentKeepsSubsystem {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "Finance" } by erik -> finance
+  given AddComponent { system <- erp name <- "erp-batch" kind <- Service } by erik -> batch
+  given AssignComponentSubsystem { subsystem <- finance } on batch by erik
+  when RetireSubsystem on finance by erik
+  then error Subsystem.ComponentsInSubsystem
+}
+
+/// A retired subsystem is frozen and gives its name up (D-66, D-13).
+test RetiredSubsystemIsFrozen {
+  given PlanSystem { name <- "ERP" confidentiality <- High integrity <- VeryHigh availability <- High environment <- Production } by erik -> erp
+  given AddSubsystem { system <- erp name <- "HR" } by erik -> hr
+  given RetireSubsystem on hr by erik
+  given AddSubsystem { system <- erp name <- "HR" } by erik
+  when RenameSubsystem { name <- "People" } on hr by erik
+  then error Subsystem.SubsystemRetired
+}
+
 /// An access switch uplinks to a core switch; a connection joins two different devices, from an active one (D-40).
 test AccessSwitchUplinksToCore {
   given RegisterNetworkDevice { name <- "core-sw-fra-1" kind <- CoreSwitch } by erik -> core
@@ -1158,6 +1248,43 @@ test HostIsConnectedToASwitch {
   then emits SwitchAssigned
   when DisconnectHostFromSwitch on vm by erik
   then emits nothing
+}
+
+/// A corporate SSID drops into a segment and signs its clients in through an identity provider (D-41).
+test CorporateSsidSignsInThroughAnIdentityProvider {
+  given AddSegment { name <- "Corporate WLAN" trust <- Internal cidrs <- [] } by erik -> wlan
+  given RegisterIdentityProvider { name <- "Entra ID" kind <- EntraId cloud <- true mfa <- true syncedFrom <- [] trusts <- [] } by erik -> entra
+  when AddWirelessNetwork { ssid <- "Corp" purpose <- Corporate security <- Wpa3Enterprise segment <- wlan trust <- Internal sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik
+  then error EnterpriseNeedsIdentityProvider
+  when AddWirelessNetwork { ssid <- "Corp" purpose <- Corporate security <- Wpa3Enterprise identityProvider <- entra segment <- wlan trust <- Internal sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik
+  then emits WirelessNetwork.Added { security <- Wpa3Enterprise }
+}
+
+/// A guest SSID with a captive portal needs no identity provider; an SSID is unique until retired, then frozen (D-41).
+test GuestSsidIsUniqueUntilRetired {
+  given AddSegment { name <- "Guest WLAN" trust <- Untrusted cidrs <- [] } by erik -> guest
+  given AddWirelessNetwork { ssid <- "Guest" purpose <- Guest security <- OpenCaptivePortal segment <- guest trust <- Untrusted sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik -> old
+  when AddWirelessNetwork { ssid <- "GUEST" purpose <- Guest security <- Wpa2Personal segment <- guest trust <- Untrusted sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik
+  then error SsidTaken
+  given RetireWirelessNetwork on old by erik
+  when SetWirelessReach { reachesSegments <- [guest] reachesSystems <- [] } on old by erik
+  then error WirelessRetired
+  when AddWirelessNetwork { ssid <- "Guest" purpose <- Guest security <- OpenCaptivePortal segment <- guest trust <- Untrusted sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik
+  then ok
+}
+
+/// An SSID drops into an active segment, also when it moves; a change to enterprise security names the provider (D-41).
+test SsidDropsIntoAnActiveSegment {
+  given AddSegment { name <- "IoT WLAN" trust <- Untrusted cidrs <- [] } by erik -> iot
+  given AddSegment { name <- "Old WLAN" trust <- Untrusted cidrs <- [] } by erik -> old
+  given RetireSegment on old by erik
+  when AddWirelessNetwork { ssid <- "IoT" purpose <- Iot security <- Wpa2Personal segment <- old trust <- Untrusted sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik
+  then error WirelessNetwork.SegmentRetired
+  given AddWirelessNetwork { ssid <- "IoT" purpose <- Iot security <- Wpa2Personal segment <- iot trust <- Untrusted sites <- [] reachesSegments <- [] reachesSystems <- [] } by erik -> wifi
+  when MoveWirelessNetwork { segment <- old } on wifi by erik
+  then error WirelessNetwork.SegmentRetired
+  when ChangeWirelessNetwork { purpose <- Iot security <- Wpa2Enterprise trust <- Untrusted } on wifi by erik
+  then error EnterpriseNeedsIdentityProvider
 }
 
 /// A team is formed with its members, who are people of their own (D-42).
