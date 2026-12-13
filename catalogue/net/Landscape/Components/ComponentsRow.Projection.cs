@@ -7,11 +7,12 @@ namespace Landscape;
 /// counts while both its components are active, and a rollup's condition can't read a copy (`target.state`, D-50).
 /// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
 /// Version 8: the host and its name (D-23); DecommissionHost counts a host's active components here.
+/// Version 9: the subsystem and its name (D-67); RetireSubsystem counts a subsystem's active components here.
 /// </summary>
-[Projection("components", Version = 8)]
-public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid System, ComponentKind Kind, Guid? Vendor, Guid? Host, IReadOnlyList<FrameworkUse> Frameworks, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, string? AssessmentReason, ComponentState State)
+[Projection("components", Version = 9)]
+public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid System, Guid? Subsystem, ComponentKind Kind, Guid? Vendor, Guid? Host, IReadOnlyList<FrameworkUse> Frameworks, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, string? AssessmentReason, ComponentState State)
 {
-    public static ComponentsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, ComponentKind.Webapp, null, null, [], null, null, null, null, ComponentState.Active);
+    public static ComponentsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, ComponentKind.Webapp, null, null, [], null, null, null, null, ComponentState.Active);
     public ComponentsRow When(Component.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, State = ComponentState.Active };
     public ComponentsRow When(Component.Renamed e) => this with { Name = e.Name.Value };
     public ComponentsRow When(Component.KindChanged e) => this with { Kind = e.Kind };
@@ -21,6 +22,7 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
     public ComponentsRow When(Component.Decommissioned e) => this with { State = ComponentState.Decommissioned };
     public ComponentsRow When(Component.VendorSet e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable() };
     public ComponentsRow When(Component.HostAssigned e) => this with { Host = e.Host.Map(static v => v.Value).ToNullable() };
+    public ComponentsRow When(Component.SubsystemAssigned e) => this with { Subsystem = e.Subsystem.Map(static v => v.Value).ToNullable() };
     public ComponentsRow When(Component.Assessed e) => this with { Confidentiality = e.Confidentiality.ToNullable(), Integrity = e.Integrity.ToNullable(), Availability = e.Availability.ToNullable(), AssessmentReason = e.AssessmentReason.Map(static v => v.Value).ToNullable() };
 
     /// <summary>The frameworks it uses, whatever the major: the Components list's column a framework's page lists its users by.</summary>
@@ -28,6 +30,9 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
 
     /// <summary>Whether the row counts in Hosts.components (a rollup over Components): state == Active.</summary>
     public bool HostsComponentsWhere => State == ComponentState.Active;
+
+    /// <summary>Whether the row counts in Subsystems.components (a rollup over Components): state == Active.</summary>
+    public bool SubsystemsComponentsWhere => State == ComponentState.Active;
 
     /// <summary>Whether the row counts in Systems.components (a rollup over Components): state == Active.</summary>
     public bool SystemsComponentsWhere => State == ComponentState.Active;
@@ -38,6 +43,9 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
     /// <summary>Whether the row counts in the guard DecommissionHost.noActiveComponents (a rollup over Components): state == Active.</summary>
     public bool DecommissionHostNoActiveComponentsWhere => State == ComponentState.Active;
 
+    /// <summary>Whether the row counts in the guard RetireSubsystem.noActiveComponents (a rollup over Components): state == Active.</summary>
+    public bool RetireSubsystemNoActiveComponentsWhere => State == ComponentState.Active;
+
     /// <summary>Whether the row counts in the guard RetireSystem.componentsDecommissioned (a rollup over Components): state == Active.</summary>
     public bool RetireSystemComponentsDecommissionedWhere => State == ComponentState.Active;
 
@@ -45,6 +53,8 @@ public sealed partial record ComponentsRow(Guid Id, [Sort] string Name, Guid Sys
     public string SystemName { get; init; } = "";
     [From<SystemsRow>(nameof(System), nameof(SystemsRow.State))]
     public SoftwareSystemState SystemState { get; init; }
+    [From<SubsystemsRow>(nameof(Subsystem), nameof(SubsystemsRow.Name))]
+    public string SubsystemName { get; init; } = "";
     [From<HostsRow>(nameof(Host), nameof(HostsRow.Name))]
     public string HostName { get; init; } = "";
 }
@@ -57,6 +67,7 @@ public enum ComponentsSort { Name }
 /// counts while both its components are active, and a rollup's condition can't read a copy (`target.state`, D-50).
 /// Version 7: RetireSystem counts a system's active components here (D-21), so the count lags the components a moment.
 /// Version 8: the host and its name (D-23); DecommissionHost counts a host's active components here.
+/// Version 9: the subsystem and its name (D-67); RetireSubsystem counts a subsystem's active components here.
 /// </summary>
 [Endpoint("GET /api/components")]
-public sealed record Components(Guid? System, string? SystemName, ComponentKind? Kind, Guid? Vendor, Guid? Host, Guid[]? UsesFrameworks, ComponentState? State, ComponentsSort Sort = ComponentsSort.Name) : IQuery<ComponentsRow>;
+public sealed record Components(Guid? System, string? SystemName, Guid? Subsystem, string? SubsystemName, ComponentKind? Kind, Guid? Vendor, Guid? Host, Guid[]? UsesFrameworks, ComponentState? State, ComponentsSort Sort = ComponentsSort.Name) : IQuery<ComponentsRow>;

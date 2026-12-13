@@ -1,0 +1,92 @@
+context Landscape
+
+/// A subsystem's name in its system: `Finance`, `Checkout`, `Broker`. It doesn't start with "(": the app names a system's
+/// components outside any subsystem "(core)" (D-67), and no subsystem may take that name.
+value SubsystemName: String (length 1..100, pattern "^[^(]") en "Name" de "Name"
+
+/// A bounded part of a system, like a bounded context (D-66, ADR-006 E-34): the ERP's Finance, Logistics and HR, the
+/// Webshop's Catalogue, Checkout and Accounts. It stays in its system. A component belongs to at most one subsystem of its
+/// system; one in none is part of the system's core (D-67). It has no protection needs of its own: the app shows the
+/// strictest of its components (D-68).
+aggregate Subsystem {
+  system: SoftwareSystem
+  name: SubsystemName
+  owner: Owner?
+  description: Description?
+
+  /// Global search (D-54): its name finds it.
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Abgelöst"
+
+  /// A name names one subsystem of its system, whatever its case; a retired subsystem gives its name up (D-13).
+  unique (system, name) ignoring case raises NameTakenInSystem released in Retired
+
+  event Added {
+    system: SoftwareSystem
+    name: SubsystemName
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed { name: SubsystemName }
+  event Changed {
+    owner: Owner?
+    description: Description?
+  }
+  event Retired { -> Retired }
+
+  frozen in Retired raises SubsystemRetired
+  error NameTakenInSystem conflict en "The system has a subsystem of this name." de "Das System hat schon ein Teilsystem dieses Namens."
+  error SystemRetired conflict en "The system is retired; it gets no new subsystems." de "Das System ist abgelöst und bekommt keine neuen Teilsysteme."
+  error SubsystemRetired conflict en "The subsystem is retired; it can't be changed." de "Das Teilsystem ist abgelöst und kann nicht mehr geändert werden."
+  error ComponentsInSubsystem conflict en "Active components still belong to the subsystem; move them to another subsystem or decommission them first." de "Zum Teilsystem gehören noch aktive Komponenten; ordnen Sie sie zuerst einem anderen Teilsystem zu oder nehmen Sie sie außer Betrieb."
+}
+
+/// A new subsystem of a system, not a retired one (D-12's rule for components).
+command AddSubsystem creates Subsystem {
+  system: SoftwareSystem
+  name: SubsystemName
+  owner: Owner?
+  description: Description?
+  reads SoftwareSystem at input.system
+  guard systemNotRetired: SoftwareSystem.state != SoftwareSystem.Retired raises SystemRetired
+  emits Added from input
+}
+
+command RenameSubsystem on Subsystem {
+  name: SubsystemName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its owner and description.
+command ChangeSubsystem on Subsystem {
+  owner: Owner?
+  description: Description?
+  emits Changed from input
+}
+
+/// The subsystem is given up, once no active component belongs to it (D-66; counted in the Components list, like
+/// RetireSystem's count, so a component placed a moment ago may be missed).
+command RetireSubsystem on Subsystem {
+  transitions Active -> Retired
+  guard noActiveComponents: not any(Components where subsystem == this and state == Active) raises ComponentsInSubsystem
+  emits Retired { }
+}
+
+/// A subsystem with its components.
+view SubsystemDetails of Subsystem {
+  shows all
+  title name
+  related Components by subsystem en "Components" de "Komponenten"
+}
+
+/// Every subsystem, with its system and the number of its active components (a rollup of the Components list).
+list Subsystems of Subsystem version 1 {
+  columns name sort default, system, system.name, owner, description, state,
+    count Components by subsystem where state == Active as components en "Components" de "Komponenten"
+  filter system, systemName, state
+}

@@ -4,8 +4,9 @@ namespace Landscape;
 /// <summary>
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
+/// Version 7: the number of its active subsystems (D-66).
 /// </summary>
-[Projection("systems", Version = 6)]
+[Projection("systems", Version = 7)]
 public sealed partial record SystemsRow(Guid Id, [Sort] string Name, string? Owner, EnvironmentKind Environment, DataClassification? DataClassification, DataCategory[] DataCategories, Guid[] Regimes, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, RecoveryObjective? RecoveryTime, RecoveryObjective? RecoveryPoint, Guid? Vendor, Guid[] SupportBy, SoftwareSystemState State)
 {
     public static SystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, EnvironmentKind.Production, null, [], [], ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, null, null, null, [], SoftwareSystemState.Planned);
@@ -35,6 +36,8 @@ public sealed partial record SystemsRow(Guid Id, [Sort] string Name, string? Own
 
     [Count<ComponentsRow>(nameof(ComponentsRow.System), Where = nameof(ComponentsRow.SystemsComponentsWhere))]
     public int Components { get; init; }
+    [Count<SubsystemsRow>(nameof(SubsystemsRow.System), Where = nameof(SubsystemsRow.SystemsSubsystemsWhere))]
+    public int Subsystems { get; init; }
 }
 
 public enum SystemsSort { Name }
@@ -42,6 +45,7 @@ public enum SystemsSort { Name }
 /// <summary>
 /// Every system of the landscape, with the number of its active components (a rollup of the Components list, D-50).
 /// Version 4: its recovery objectives (D-30). Version 5: its environment (D-34). Version 6: the data it holds (D-35, D-36).
+/// Version 7: the number of its active subsystems (D-66).
 /// </summary>
 [Endpoint("GET /api/systems")]
 public sealed record Systems(EnvironmentKind? Environment, DataClassification? DataClassification, DataCategory[]? DataCategories, Guid[]? Regimes, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, RecoveryObjective? RecoveryTime, RecoveryObjective? RecoveryPoint, Guid? Vendor, Guid[]? SupportBy, SoftwareSystemState? State, SystemsSort Sort = SystemsSort.Name) : IQuery<SystemsRow>;

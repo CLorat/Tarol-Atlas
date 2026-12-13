@@ -2200,4 +2200,202 @@ public sealed class LandscapeModelTests
         var outcome9 = await test.When(new SetClientNetworkGatewayDevice(admins, fwf), Actor.User("erik"));
         var gatewayDeviceSet9 = Assert.Single(outcome9.Events.OfType<ClientNetwork.GatewayDeviceSet>());
     }
+
+    /// <summary>A system is split into subsystems; a name names one subsystem of its system, whatever its case (D-66).</summary>
+    [Fact]
+    public async Task SubsystemNameIsUniqueInItsSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var crm = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSubsystem(erp, new SubsystemName("Finance"), new Owner("Finance IT"), Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSubsystem: {outcome3.Result}");
+        var finance = (Id<Subsystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSubsystem(crm, new SubsystemName("Finance"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSubsystem: {outcome4.Result}");
+        var subsystem = (Id<Subsystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSubsystem(erp, new SubsystemName("finance"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error NameTakenInSystem");
+        Assert.Equal(SubsystemErrors.NameTakenInSystem, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A retired system gets no new subsystems (D-66, as D-12 for components).</summary>
+    [Fact]
+    public async Task RetiredSystemGetsNoSubsystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("Intranet"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var intranet = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new RetireSystem(intranet), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireSystem: {outcome2.Result}");
+        var outcome3 = await test.When(new AddSubsystem(intranet, new SubsystemName("Portal"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemRetired");
+        Assert.Equal(SubsystemErrors.SystemRetired, Assert.IsType<Error>(violation3).Code);
+    }
+
+    /// <summary>A component is placed in a subsystem of its own system, and back in the core (D-67).</summary>
+    [Fact]
+    public async Task ComponentIsPlacedInASubsystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSubsystem(erp, new SubsystemName("Finance"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSubsystem: {outcome2.Result}");
+        var finance = (Id<Subsystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(erp, new ComponentName("erp-batch"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var batch = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignComponentSubsystem(batch, finance), Actor.User("erik"));
+        var subsystemAssigned4 = Assert.Single(outcome4.Events.OfType<Component.SubsystemAssigned>());
+        Assert.Equal(finance, subsystemAssigned4.Subsystem);
+    }
+
+    /// <summary>Back in the core: the component belongs to no subsystem; again is no change (D-67).</summary>
+    [Fact]
+    public async Task ComponentReturnsToTheCore()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSubsystem(erp, new SubsystemName("Finance"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSubsystem: {outcome2.Result}");
+        var finance = (Id<Subsystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(erp, new ComponentName("erp-batch"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var batch = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignComponentSubsystem(batch, finance), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AssignComponentSubsystem: {outcome4.Result}");
+        var outcome5 = await test.When(new ClearComponentSubsystem(batch), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given ClearComponentSubsystem: {outcome5.Result}");
+        var outcome6 = await test.When(new ClearComponentSubsystem(batch), Actor.User("erik"));
+        Assert.Empty(outcome6.Events);
+    }
+
+    /// <summary>A subsystem of another system is refused: moving to another system is MoveComponent (D-68).</summary>
+    [Fact]
+    public async Task SubsystemOfAnotherSystemIsRefused()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(new SystemName("CRM"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.Normal, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var crm = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSubsystem(crm, new SubsystemName("Sales"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSubsystem: {outcome3.Result}");
+        var sales = (Id<Subsystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddComponent(erp, new ComponentName("erp-batch"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var batch = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AssignComponentSubsystem(batch, sales), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SubsystemOfOtherSystem");
+        Assert.Equal(ComponentErrors.SubsystemOfOtherSystem, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A retired subsystem gets no new components (D-66).</summary>
+    [Fact]
+    public async Task RetiredSubsystemGetsNoComponent()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSubsystem(erp, new SubsystemName("HR"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSubsystem: {outcome2.Result}");
+        var hr = (Id<Subsystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireSubsystem(hr), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireSubsystem: {outcome3.Result}");
+        var outcome4 = await test.When(new AddComponent(erp, new ComponentName("erp-payroll"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var payroll = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AssignComponentSubsystem(payroll, hr), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SubsystemNotActive");
+        Assert.Equal(ComponentErrors.SubsystemNotActive, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A component moved to another system arrives in its core and leaves its subsystem (D-68).</summary>
+    [Fact]
+    public async Task MovedComponentLeavesItsSubsystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanSystem(new SystemName("Warehouse"), Option.None, Option.None, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanSystem: {outcome2.Result}");
+        var wms = (Id<SoftwareSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSubsystem(erp, new SubsystemName("Logistics"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSubsystem: {outcome3.Result}");
+        var logistics = (Id<Subsystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddComponent(erp, new ComponentName("erp-stock"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddComponent: {outcome4.Result}");
+        var stock = (Id<Component>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AssignComponentSubsystem(stock, logistics), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AssignComponentSubsystem: {outcome5.Result}");
+        var outcome6 = await test.When(new MoveComponent(stock, wms), Actor.User("erik"));
+        var subsystemAssigned6 = Assert.Single(outcome6.Events.OfType<Component.SubsystemAssigned>());
+    }
+
+    /// <summary>A subsystem is retired once no active component belongs to it (D-66).</summary>
+    [Fact]
+    public async Task ActiveComponentKeepsSubsystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSubsystem(erp, new SubsystemName("Finance"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSubsystem: {outcome2.Result}");
+        var finance = (Id<Subsystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddComponent(erp, new ComponentName("erp-batch"), ComponentKind.Service, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddComponent: {outcome3.Result}");
+        var batch = (Id<Component>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AssignComponentSubsystem(batch, finance), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AssignComponentSubsystem: {outcome4.Result}");
+        await asked.CatchUp();
+        var outcome5 = await test.When(new RetireSubsystem(finance), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ComponentsInSubsystem");
+        Assert.Equal(SubsystemErrors.ComponentsInSubsystem, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A retired subsystem is frozen and gives its name up (D-66, D-13).</summary>
+    [Fact]
+    public async Task RetiredSubsystemIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<ComponentsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        var outcome1 = await test.When(new PlanSystem(new SystemName("ERP"), Option.None, Option.None, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.High, EnvironmentKind.Production), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given PlanSystem: {outcome1.Result}");
+        var erp = (Id<SoftwareSystem>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddSubsystem(erp, new SubsystemName("HR"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddSubsystem: {outcome2.Result}");
+        var hr = (Id<Subsystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireSubsystem(hr), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireSubsystem: {outcome3.Result}");
+        var outcome4 = await test.When(new AddSubsystem(erp, new SubsystemName("HR"), Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSubsystem: {outcome4.Result}");
+        var subsystem = (Id<Subsystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RenameSubsystem(hr, new SubsystemName("People")), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SubsystemRetired");
+        Assert.Equal(SubsystemErrors.SubsystemRetired, Assert.IsType<Error>(violation5).Code);
+    }
 }
