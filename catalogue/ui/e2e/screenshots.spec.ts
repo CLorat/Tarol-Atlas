@@ -31,6 +31,8 @@ for (const [path, name] of [
     ['#/identity-providers', 'identity-providers'],
     ['#/sign-ins', 'sign-ins'],
     ['#/exposed', 'exposed'],
+    ['#/network-devices', 'network-devices'],
+    ['#/network-devices/ha-groups', 'ha-groups'],
     ['#/openings', 'required-openings'],
     ['#/patch-windows', 'patch-windows'],
     ['#/patch-impact', 'what-goes-down'],

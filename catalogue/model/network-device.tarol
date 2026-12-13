@@ -1,0 +1,300 @@
+context Landscape
+
+/// A network device's name as the organisation's inventory knows it: `fw-fra-1`, `core-sw-fra-1`.
+value DeviceName: String (length 1..253, pattern "^[A-Za-z0-9][A-Za-z0-9_.-]*$") en "Name" de "Name"
+/// The product, as its maker names it: `FortiGate 600F`, `Catalyst 9500`.
+value ProductName: String (length 1..100) en "Product" de "Produkt"
+/// A high-availability group's name: `fw-fra`, `core-fra`.
+value HaGroupName: String (length 1..100) en "Name" de "Name"
+
+/// What a network device is (D-38). More kinds come with their steps: a wireless controller, a VPN gateway, a router.
+enum DeviceKind:
+  Firewall en "Firewall" de "Firewall",
+  CoreSwitch en "Core switch" de "Core-Switch",
+  AccessSwitch en "Access switch" de "Access-Switch"
+
+/// How the members of a high-availability group share the work (D-39).
+enum HaMode:
+  ActivePassive en "Active/passive" de "Aktiv/passiv",
+  ActiveActive en "Active/active" de "Aktiv/aktiv",
+  Cluster en "Cluster" de "Cluster",
+  Stack en "Stack or virtual chassis" de "Stack oder virtuelles Chassis"
+
+/// A device's role in its high-availability group (D-39).
+enum HaRole:
+  Active en "Active" de "Aktiv",
+  Passive en "Passive" de "Passiv",
+  Member en "Member" de "Mitglied"
+
+/// Devices that act as one (D-39): a firewall pair (active/passive or active/active), a cluster, a switch stack. "The
+/// firewall" a flow passes is often the pair, so the group has a name of its own; a device names its group and its role.
+aggregate HaGroup {
+  name: HaGroupName
+  mode: HaMode
+  owner: Owner?
+  description: Description?
+
+  /// Global search (D-54): its name finds it.
+  searchable title name, mode weight D
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Dissolved en "Dissolved" de "Aufgelöst"
+
+  /// A name names one group, whatever its case; a dissolved group gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Dissolved
+
+  event Formed en "Formed" de "Gebildet" { name: HaGroupName  mode: HaMode  owner: Owner?  description: Description?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: HaGroupName }
+  event Changed en "Changed" de "Geändert" { mode: HaMode  owner: Owner?  description: Description? }
+  event Dissolved en "Dissolved" de "Aufgelöst" { -> Dissolved }
+
+  frozen in Dissolved raises GroupDissolved
+  error NameTaken conflict en "Another HA group has this name." de "Eine andere HA-Gruppe hat diesen Namen."
+  error GroupDissolved conflict en "The HA group is dissolved; it can't be changed." de "Die HA-Gruppe ist aufgelöst und kann nicht mehr geändert werden."
+  error MembersInGroup conflict en "Active devices are still members of the group; take them out first." de "Aktive Geräte sind noch Mitglieder der Gruppe; nehmen Sie sie zuerst heraus."
+}
+
+command FormHaGroup creates HaGroup {
+  label en "Form HA group" de "HA-Gruppe bilden"
+  name: HaGroupName
+  mode: HaMode
+  owner: Owner?
+  description: Description?
+  emits Formed from input
+}
+
+command RenameHaGroup on HaGroup {
+  label en "Rename HA group" de "HA-Gruppe umbenennen"
+  name: HaGroupName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command ChangeHaGroup on HaGroup {
+  label en "Change HA group" de "HA-Gruppe ändern"
+  mode: HaMode
+  owner: Owner?
+  description: Description?
+  emits Changed from input
+}
+
+/// The group is given up, once no active device is a member (counted in the Network devices list, D-58).
+command DissolveHaGroup on HaGroup {
+  label en "Dissolve HA group" de "HA-Gruppe auflösen"
+  transitions Active -> Dissolved
+  guard noActiveMembers: not any(NetworkDevices where haGroup == this and state == Active) raises MembersInGroup
+  emits Dissolved { }
+}
+
+/// An HA group with its members.
+view HaGroupDetails of HaGroup {
+  shows all
+  title name
+  related NetworkDevices by haGroup en "Members" de "Mitglieder"
+}
+
+/// Every HA group, with the number of its active members (a rollup of the Network devices list).
+list HaGroups of HaGroup version 1 {
+  columns name sort default, mode, owner, state,
+    count NetworkDevices by haGroup where state == Active as members en "Members" de "Mitglieder"
+  filter mode, state
+}
+
+/// A firewall, core switch or access switch (D-38): its maker and product, its operating system as a framework major (D-4,
+/// so its end of support works as for a host's), its site (D-24), its management segment (D-25), its patch window (D-32),
+/// the vendor that supports it under contract (D-17), and its high-availability group and role (D-39). A firewall says
+/// which segments it separates; the required openings (D-28) then name it.
+aggregate NetworkDevice {
+  name: DeviceName
+  kind: DeviceKind
+  /// Who makes it.
+  vendor: Vendor?
+  product: ProductName?
+  /// Its operating system: a framework (D-4), with the major it runs (FortiOS 7, IOS XE 17).
+  operatingSystem: Framework?
+  osVersion: MajorVersion?
+  owner: Owner?
+  description: Description?
+  site: Site?
+  /// The segment it is managed from (D-25).
+  managementSegment: Segment?
+  patchWindow: MaintenanceWindow?
+  /// Who supports it under contract (the vendor's contract, D-17).
+  supportBy: Vendor?
+  haGroup: HaGroup?
+  haRole: HaRole?
+  /// A firewall's: the segments it separates (D-38).
+  separates: List<Segment>
+
+  /// Global search (D-54): its name finds it.
+  searchable title name, kind weight D
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Decommissioned en "Decommissioned" de "Stillgelegt"
+
+  /// A name names one device, whatever its case; a decommissioned device gives its name up (D-13).
+  unique name ignoring case raises NameTaken released in Decommissioned
+
+  event Registered en "Registered" de "Erfasst" {
+    name: DeviceName
+    kind: DeviceKind
+    vendor: Vendor?
+    product: ProductName?
+    operatingSystem: Framework?
+    osVersion: MajorVersion?
+    owner: Owner?
+    description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: DeviceName }
+  event Changed en "Changed" de "Geändert" {
+    vendor: Vendor?
+    product: ProductName?
+    operatingSystem: Framework?
+    osVersion: MajorVersion?
+    owner: Owner?
+    description: Description?
+  }
+  event SiteAssigned en "Site assigned" de "Standort zugeordnet" { site: Site? }
+  event ManagementSegmentAssigned en "Management segment assigned" de "Management-Segment zugeordnet" { managementSegment: Segment? }
+  event PatchWindowAssigned en "Patch window assigned" de "Patch-Fenster zugeordnet" { patchWindow: MaintenanceWindow? }
+  event SupportSet en "Support set" de "Support festgelegt" { supportBy: Vendor? }
+  event HaGroupJoined en "Joined HA group" de "HA-Gruppe beigetreten" { haGroup: HaGroup?  haRole: HaRole? }
+  event SegmentsSeparated en "Segments set" de "Segmente festgelegt" { separates: List<Segment> }
+  event Decommissioned en "Decommissioned" de "Stillgelegt" { -> Decommissioned }
+
+  frozen in Decommissioned raises DeviceDecommissioned
+  error NameTaken conflict en "Another network device has this name." de "Ein anderes Netzwerkgerät hat diesen Namen."
+  error DeviceDecommissioned conflict en "The device is decommissioned; it can't be changed." de "Das Gerät ist stillgelegt und kann nicht mehr geändert werden."
+  error OsVersionWithoutOs invalid en "Name the operating system the version belongs to." de "Nennen Sie das Betriebssystem, zu dem die Version gehört."
+  error SiteClosed conflict en "The site is closed; no device is placed there." de "Der Standort ist geschlossen; dort wird kein Gerät mehr aufgestellt."
+  error SegmentRetired conflict en "The segment is retired; no device is managed from it." de "Das Segment ist abgelöst; daraus wird kein Gerät mehr verwaltet."
+  error WindowRetired conflict en "The patch window is retired; no device is patched in it." de "Das Patch-Fenster ist abgelöst; darin wird kein Gerät mehr gepatcht."
+  error GroupDissolved conflict en "The HA group is dissolved; no device joins it." de "Die HA-Gruppe ist aufgelöst; ihr tritt kein Gerät mehr bei."
+  error NotAFirewall conflict en "Only a firewall separates segments." de "Nur eine Firewall trennt Segmente."
+}
+
+/// A new device. Its maker and operating system must exist ([Read]); that the framework is an operating system is not checked.
+command RegisterNetworkDevice creates NetworkDevice {
+  label en "Register network device" de "Netzwerkgerät erfassen"
+  name: DeviceName
+  kind: DeviceKind
+  vendor: Vendor?
+  product: ProductName?
+  operatingSystem: Framework?
+  osVersion: MajorVersion?
+  owner: Owner?
+  description: Description?
+  reads Vendor at input.vendor
+  reads Framework at input.operatingSystem
+  guard osNamed: input.osVersion == null or input.operatingSystem != null raises OsVersionWithoutOs at osVersion
+  emits Registered from input
+}
+
+command RenameNetworkDevice on NetworkDevice {
+  label en "Rename network device" de "Netzwerkgerät umbenennen"
+  name: DeviceName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its maker, product, operating system, owner and description; a firewall stays a firewall (another kind is another device).
+command ChangeNetworkDevice on NetworkDevice {
+  label en "Change network device" de "Netzwerkgerät ändern"
+  vendor: Vendor?
+  product: ProductName?
+  operatingSystem: Framework?
+  osVersion: MajorVersion?
+  owner: Owner?
+  description: Description?
+  reads Vendor at input.vendor
+  reads Framework at input.operatingSystem
+  guard osNamed: input.osVersion == null or input.operatingSystem != null raises OsVersionWithoutOs at osVersion
+  emits Changed from input
+}
+
+/// The site it is at from now on, not a closed one (D-24).
+command AssignDeviceSite on NetworkDevice {
+  label en "Assign site" de "Standort zuordnen"
+  site: Site
+  reads Site at input.site
+  guard siteOpen: Site.state == Site.Active raises SiteClosed
+  emits SiteAssigned from input
+}
+
+/// The segment it is managed from, not a retired one (D-25).
+command AssignDeviceManagementSegment on NetworkDevice {
+  label en "Assign management segment" de "Management-Segment zuordnen"
+  managementSegment: Segment
+  reads Segment at input.managementSegment
+  guard segmentActive: Segment.state == Segment.Active raises SegmentRetired
+  emits ManagementSegmentAssigned from input
+}
+
+/// The patch window it is patched and restarted in, not a retired one (D-32).
+command AssignDevicePatchWindow on NetworkDevice {
+  label en "Assign patch window" de "Patch-Fenster zuordnen"
+  patchWindow: MaintenanceWindow
+  reads MaintenanceWindow at input.patchWindow
+  guard windowActive: MaintenanceWindow.state == MaintenanceWindow.Active raises WindowRetired
+  emits PatchWindowAssigned from input
+}
+
+/// Who supports it under contract; none: no support contract.
+command SetDeviceSupport on NetworkDevice {
+  label en "Set support" de "Support festlegen"
+  supportBy: Vendor?
+  reads Vendor at input.supportBy
+  emits SupportSet from input
+}
+
+/// It joins an HA group, not a dissolved one, in a role (D-39); joining another group moves it.
+command JoinHaGroup on NetworkDevice {
+  label en "Join HA group" de "HA-Gruppe beitreten"
+  haGroup: HaGroup
+  haRole: HaRole
+  reads HaGroup at input.haGroup
+  guard groupActive: HaGroup.state == HaGroup.Active raises GroupDissolved
+  emits HaGroupJoined from input
+}
+
+/// It stands alone from now on.
+command LeaveHaGroup on NetworkDevice {
+  label en "Leave HA group" de "HA-Gruppe verlassen"
+  skip when haGroup == null
+  emits HaGroupJoined { haGroup <- null  haRole <- null }
+}
+
+/// A firewall's: the segments it separates (D-38); the ids of a list are not checked.
+command SetFirewallSegments on NetworkDevice {
+  label en "Set separated segments" de "Getrennte Segmente festlegen"
+  separates: List<Segment>
+  guard firewall: kind == Firewall raises NotAFirewall
+  emits SegmentsSeparated from input
+}
+
+/// The device is switched off; it leaves its HA group's count (its group and role stay as history).
+command DecommissionNetworkDevice on NetworkDevice {
+  label en "Decommission network device" de "Netzwerkgerät stilllegen"
+  transitions Active -> Decommissioned
+  emits Decommissioned { }
+}
+
+/// A device with its group and the connections that end on it.
+view NetworkDeviceDetails of NetworkDevice {
+  shows all
+  title name
+  related SiteConnections by siteDevice en "Site connections ending here" de "Hier endende Standortverbindungen"
+  related SiteConnections by peerDevice en "Site connections ending here (peer)" de "Hier endende Standortverbindungen (Gegenstelle)"
+  related ClientNetworks by gatewayDevice en "Client networks arriving here" de "Hier ankommende Client-Netze"
+}
+
+/// Every network device, with its operating system, site, HA group and patch window and their names.
+list NetworkDevices of NetworkDevice version 1 {
+  columns name sort default, kind, vendor, vendor.name, product, operatingSystem, operatingSystem.name, osVersion, owner,
+    site, site.name, managementSegment, managementSegment.name, patchWindow, patchWindow.name, supportBy, supportBy.name as
+    supportName, haGroup, haGroup.name, haRole, separates, state
+  filter kind, vendor, site, haGroup, patchWindow, separates, state
+}

@@ -144,6 +144,23 @@ managing firewall configuration.
 **E-23 Exposure.** An interface is marked as reachable from the internet, partners or internal only. "What do we
 expose?" becomes one list, and the impact page shows when an affected path starts outside.
 
+**E-31 Network devices: firewalls, switches and how they are connected** (owner, 2026-12-13: "Firewall also if they act
+as HA. Same switches, I guess core switches and 'normal', and how they are connected?"). A network device is a firewall, a
+core switch or an access ("normal") switch, later also a wireless controller, VPN gateway or router: its vendor and
+product, its operating system as a framework major (so end of support works), its site, management segment, patch window
+and support contract. Devices form high-availability groups (an active/passive pair, active/active, a cluster, a switch
+stack): "the firewall" a flow passes is often a pair. A firewall says which segments it separates, so the required
+openings (E-22) name the firewall or HA pair a flow passes, and site connections and client networks name the firewall they
+end on. Devices are connected (uplinks, port channels, stack and HA links, inter-site trunks), and a host names the switch
+it hangs on: "what loses connectivity if core-sw-1 fails?" walks devices, hosts, components and systems. An HA pair whose
+members share a patch window, or an access switch on a single uplink, is a column, not a finding.
+
+**E-32 Wireless networks** (owner, 2026-12-13: "Yes, add wireless like your proposal"). An SSID with its purpose (corporate,
+guest, IoT, production/OT), its security (WPA3- or WPA2-Enterprise through an identity provider, a shared password, or
+open with a captive portal), the segment it drops into, the sites it is broadcast at, its trust level and its controller
+(a wireless controller or a cloud vendor). It behaves like a client network for paths: "what can the guest Wi-Fi reach?",
+"which SSIDs use a shared password?", "which wireless networks reach very-high data?". No access points, no RF planning.
+
 **Not proposed:**
 * modelling the real firewall rule base, routing or IP address management (IPAM): tools like NetBox or the firewall's
   own manager do that better. Atlas links to them (E-3) and may import from them (E-17).
@@ -239,6 +256,8 @@ Not every feature is equal. Value for each kind of user, against the effort felt
 | E-28 environments (built as a label, D-34) | ●● | ● | ●●● | ● | | S |
 | E-29 licences and cost | | ● | ● | | ●●● | M |
 | E-30 capabilities, processes, users | | ● | ●● | ●● | ●●● | M |
+| E-31 network devices, HA, switches and uplinks | ●●● | | ●● | ●● | | M–L |
+| E-32 wireless networks | ● | | ● | ●●● | | S–M |
 
 ## 4. Proposed order
 
@@ -273,4 +292,5 @@ Each feature is built like the hosts feature: one or two PRs, merged when green,
 | P-9 | How much network | **decided (owner, 2026-12-12): build it**: sites and site connections (E-20), segments and the network view (E-21), point-to-site VPN with client networks (E-21a), exposure (E-23), required openings (E-22); no firewall rule base, routing or IPAM | |
 | P-10 | Identity (E-24) | **decided (owner, 2026-12-12): all three**: identity providers, how users sign in to each system, accounts and client networks tied to their provider | |
 | P-11 | Which other application needs first (E-25 … E-30) | **partly decided (owner, 2026-12-12): continuity first** ("Also a session for surviving a failure, but start with RTO/RPO. Patch windows, I guess."): RTO/RPO (catalogue D-30), then patch windows; backups, the DR site and redundancy later. **Decided further the same day: data next, after continuity** ("Next would be data sensitivity, special compliance data with data retention, and a label if the system is prod, qa/test, dev."): E-25 data (classification, special categories, compliance regimes, retention) and E-28 reduced to a label per system (catalogue D-34). **Decided 2026-12-13 by the recommendation:** the rest of continuity (backups, the DR site, redundancy) and E-27 operations next; E-29 and E-30 stay open | continuity and operations first (they serve the operator), then data; environments last (largest, it multiplies the model) |
+| P-12 | Network devices and wireless (E-31, E-32) | **decided (owner, 2026-12-13): build both**: firewalls also as HA groups, core and access switches and how they are connected, wireless networks as proposed; no access points or RF planning | |
 | P-8 | Anything missing from this list that the tool must do? | | |

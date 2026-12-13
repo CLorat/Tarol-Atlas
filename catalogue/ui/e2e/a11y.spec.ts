@@ -147,6 +147,15 @@ test('the retention page and the retentions list (D-37)', async ({ page }) => {
     await audit(page, 'retentions');
 });
 
+test('the network devices and HA groups', async ({ page }) => {
+    await page.goto('/#/network-devices');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'network devices');
+    await page.goto('/#/network-devices/ha-groups');
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await audit(page, 'HA groups');
+});
+
 test('the Due inbox (D-51)', async ({ page }) => {
     await page.goto('/#/due');
     await expect(page.locator('tbody tr').first()).toBeVisible();

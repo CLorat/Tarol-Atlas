@@ -16,6 +16,8 @@ context Landscape {
   term ClientNetwork "A group of clients reaching the landscape over a point-to-site VPN: its pool, gateway, MFA, trust and reach"
   term IdentityProvider "Where people and accounts sign in: an Active Directory, an Entra ID tenant, another IdP or an application's own user store"
   term SignIn "One way in to a system: who signs in through which identity provider, with which protocol, SSO and MFA"
+  term NetworkDevice "A firewall, core switch or access switch: maker, product, operating system, site, management segment, patch window, support"
+  term HaGroup "Network devices that act as one: an active/passive or active/active pair, a cluster, a switch stack"
   term Vendor "Everyone outside the organisation the landscape depends on: who makes, provides, hosts, supports or delivers"
 }
 

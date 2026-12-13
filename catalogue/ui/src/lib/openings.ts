@@ -5,8 +5,9 @@
 // none. It goes through a firewall when it crosses a segment boundary (the prototype's "filtered"); without a rule base
 // (not wanted, ADR-006) there is no allowed/missing/denied status. A client network (D-26) needs an opening from its pool to
 // every interface it may reach. Addresses are the segments' ranges (no IP addresses: no IPAM). Pure, unit-tested in
-// openings.test.ts.
-import type { Transport, TrustLevel } from './api';
+// openings.test.ts. Since D-38 an opening through a firewall names the firewalls it passes: those that separate its source's
+// or its target's segment, and the device a client network arrives at; the members of one HA group (D-39) are one entry.
+import type { HaMode, Transport, TrustLevel } from './api';
 import type { Snapshot } from './landscape';
 import { clientReach, trustRank, type Crossing } from './network';
 
@@ -40,6 +41,19 @@ export interface OpeningRow {
     readonly systemIds: readonly string[];
     /** The client network it is for, if it is one's. */
     readonly remote: string | null;
+    /** The firewalls it passes (D-38): an HA group (D-39) once, a firewall in none on its own; empty when none is recorded. */
+    readonly through: readonly Passing[];
+}
+
+/** A firewall an opening passes, or the HA group whose members it is. */
+export interface Passing {
+    /** The group's or the device's id. */
+    readonly id: string;
+    readonly name: string;
+    /** The group's mode; `null` for a firewall in no group. */
+    readonly mode: HaMode | null;
+    /** The member devices' ids (one for a firewall in no group). */
+    readonly devices: readonly string[];
 }
 
 interface End {
@@ -77,6 +91,26 @@ export function openingRows(s: Snapshot): OpeningRow[] {
         return { key: `host:${h.id}`, name: h.name, segment: x };
     };
 
+    // the active firewalls by the segments they separate, and what to call them: their HA group, or themselves
+    const groups = new Map(s.haGroups.filter((g) => g.state === 'Active').map((g) => [g.id, g]));
+    const firewalls = s.networkDevices.filter((d) => d.state === 'Active' && d.kind === 'Firewall');
+    const devices = new Map(s.networkDevices.filter((d) => d.state === 'Active').map((d) => [d.id, d]));
+    const separating = (segment: string | null): string[] =>
+        segment ? firewalls.filter((d) => d.separates.includes(segment)).map((d) => d.id) : [];
+    const passing = (ids: Iterable<string>): Passing[] => {
+        const out = new Map<string, { id: string; name: string; mode: HaMode | null; devices: string[] }>();
+        for (const id of ids) {
+            const d = devices.get(id);
+            if (!d) continue;
+            const g = d.haGroup ? groups.get(d.haGroup) : undefined;
+            const key = g?.id ?? d.id;
+            const entry = out.get(key) ?? { id: key, name: g?.name ?? d.name, mode: g?.mode ?? null, devices: [] };
+            if (!entry.devices.includes(d.id)) entry.devices.push(d.id);
+            out.set(key, entry);
+        }
+        return [...out.values()].sort((a, b) => byText(a.name, b.name));
+    };
+
     const rows = new Map<
         string,
         { row: Omit<OpeningRow, 'reasons' | 'systems' | 'systemIds'>; reasons: string[]; systems: string[] }
@@ -95,11 +129,24 @@ export function openingRows(s: Snapshot): OpeningRow[] {
         reason: string,
         systems: readonly string[],
         remote: string | null,
+        // the firewalls it passes besides those separating its segments: a client network's gateway device
+        via: readonly string[] = [],
+        // the segment its source really sits in, for a client network its gateway's
+        fromSegmentId: string | null = from.segmentId,
     ): void => {
         if (from.key === to.key) return;
         const id = `${from.key}>${to.key}|${i.protocol}|${String(i.port ?? '')}|${i.transport ?? ''}`;
         const toTrust = to.segment?.trust ?? null;
         const same = from.segmentId !== null && from.segmentId === (to.segment?.id ?? null);
+        const firewall: Firewall = same ? 'no' : from.segmentId && to.segment ? 'yes' : 'unknown';
+        const through =
+            firewall === 'no'
+                ? []
+                : passing([
+                      ...via,
+                      ...(via.length > 0 ? [] : separating(fromSegmentId)),
+                      ...separating(to.segment?.id ?? null),
+                  ]);
         const entry = rows.get(id) ?? {
             row: {
                 id,
@@ -114,9 +161,10 @@ export function openingRows(s: Snapshot): OpeningRow[] {
                 protocol: i.protocol,
                 port: i.port,
                 transport: i.transport,
-                firewall: same ? 'no' : from.segmentId && to.segment ? 'yes' : 'unknown',
+                firewall,
                 crossing: crossingOf(from.trust, toTrust, same),
                 remote,
+                through,
             },
             reasons: [],
             systems: [],
@@ -170,6 +218,8 @@ export function openingRows(s: Snapshot): OpeningRow[] {
                     `remote access: ${n.name}`,
                     [components.get(i.component)?.system ?? ''],
                     n.name,
+                    n.gatewayDevice ? [n.gatewayDevice] : [],
+                    n.segment,
                 );
     }
 

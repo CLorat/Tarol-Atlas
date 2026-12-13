@@ -89,11 +89,12 @@ public static class LandscapeSeed
         }
         Id<Site> SiteOf(string name, string where)
             => sites.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown site {name}");
+        var connections = new Dictionary<string, Id<SiteConnection>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("site-connections").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
             var contract = x.TryGetProperty("contract", out var c) ? c : default;
-            await Create(new AddSiteConnection(SiteOf(x.GetProperty("site").GetString()!, name), Text(x, "provider", v => VendorOf(v, name)),
+            connections[name] = (Id<SiteConnection>)await Create(new AddSiteConnection(SiteOf(x.GetProperty("site").GetString()!, name), Text(x, "provider", v => VendorOf(v, name)),
                 V(SiteConnectionName.Create(name)), Enum.Parse<SiteConnectionKind>(x.GetProperty("kind").GetString()!),
                 SiteOf(x.GetProperty("peer").GetString()!, name),
                 x.TryGetProperty("bandwidth", out var bandwidth) ? V(Bandwidth.Create(bandwidth.GetInt32())) : Option.None,
@@ -146,6 +147,49 @@ public static class LandscapeSeed
                 V(ClockTime.Create(x.GetProperty("start").GetString()!)), V(WindowHours.Create(x.GetProperty("hours").GetInt32())),
                 V(TimeZoneName.Create(x.GetProperty("time-zone").GetString()!)), Text(x, "owner", v => V(Owner.Create(v))),
                 Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+
+        // network devices (D-38) in their HA groups (D-39), then the firewalls the site connections end on
+        var haGroups = new Dictionary<string, Id<HaGroup>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("ha-groups").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            haGroups[name] = (Id<HaGroup>)await Create(new FormHaGroup(V(HaGroupName.Create(name)), Enum.Parse<HaMode>(x.GetProperty("mode").GetString()!),
+                Text(x, "owner", v => V(Owner.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        var devices = new Dictionary<string, Id<NetworkDevice>>(StringComparer.Ordinal);
+        Id<NetworkDevice> DeviceOf(string name, string where)
+            => devices.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown network device {name}");
+        Id<Segment> SegmentNamed(string name, string where)
+            => segments.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown segment {name}");
+        foreach (var x in root.GetProperty("network-devices").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var os = Text(x, "os", v => FrameworkMajor(v, name));
+            var id = (Id<NetworkDevice>)await Create(new RegisterNetworkDevice(Vendor: Text(x, "vendor", v => VendorOf(v, name)), OperatingSystem: os.Map(o => o.Framework),
+                Name: V(DeviceName.Create(name)), Kind: Enum.Parse<DeviceKind>(x.GetProperty("kind").GetString()!), Product: Text(x, "product", v => V(ProductName.Create(v))),
+                OsVersion: os.Map(o => o.Major), Owner: Text(x, "owner", v => V(Owner.Create(v))), Description: Text(x, "description", v => V(Description.Create(v)))), name);
+            devices[name] = id;
+            if (x.TryGetProperty("site", out var site)) await Change(new AssignDeviceSite(id, SiteOf(site.GetString()!, name)), name);
+            if (x.TryGetProperty("management-segment", out var mgmt)) await Change(new AssignDeviceManagementSegment(id, SegmentNamed(mgmt.GetString()!, name)), name);
+            if (x.TryGetProperty("patch-window", out var window))
+            {
+                if (!windows.TryGetValue(window.GetString()!, out var w)) throw new InvalidOperationException($"{name}: unknown patch window {window.GetString()}");
+                await Change(new AssignDevicePatchWindow(id, w), name);
+            }
+            if (x.TryGetProperty("support-by", out _)) await Change(new SetDeviceSupport(id, Text(x, "support-by", v => VendorOf(v, name))), name);
+            if (x.TryGetProperty("ha-group", out var group))
+            {
+                if (!haGroups.TryGetValue(group.GetString()!, out var g)) throw new InvalidOperationException($"{name}: unknown HA group {group.GetString()}");
+                await Change(new JoinHaGroup(id, g, Enum.Parse<HaRole>(x.GetProperty("ha-role").GetString()!)), name);
+            }
+            if (x.TryGetProperty("separates", out _)) await Change(new SetFirewallSegments(id, Strings(x, "separates", v => SegmentNamed(v, name))), name);
+        }
+        foreach (var x in root.GetProperty("site-connections").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            if (x.TryGetProperty("site-device", out _) || x.TryGetProperty("peer-device", out _))
+                await Change(new SetSiteConnectionDevices(connections[name], Text(x, "site-device", v => DeviceOf(v, name)), Text(x, "peer-device", v => DeviceOf(v, name))), name);
         }
 
         var hosts = new Dictionary<string, Id<Host>>(StringComparer.Ordinal);
@@ -347,12 +391,14 @@ public static class LandscapeSeed
             var name = x.GetProperty("name").GetString()!;
             Id<Segment> SegmentOf(string n) => segments.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown segment {n}");
             Id<SoftwareSystem> SystemOf(string n) => systems.TryGetValue(n, out var id) ? id : throw new InvalidOperationException($"{name}: unknown system {n}");
-            await Create(new AddClientNetwork(IdentityProvider: Text(x, "identity-provider", v => IdentityProviderOf(v, name)),
+            var clientNetwork = (Id<ClientNetwork>)await Create(new AddClientNetwork(IdentityProvider: Text(x, "identity-provider", v => IdentityProviderOf(v, name)),
                 Site: SiteOf(x.GetProperty("site").GetString()!, name), Segment: SegmentOf(x.GetProperty("segment").GetString()!),
                 Provider: Text(x, "provider", v => VendorOf(v, name)), Name: V(ClientNetworkName.Create(name)), Trust: Enum.Parse<TrustLevel>(x.GetProperty("trust").GetString()!),
                 Pool: Strings(x, "pool", v => V(Cidr.Create(v))), Mfa: x.GetProperty("mfa").GetBoolean(), ReachesSegments: Strings(x, "reaches-segments", SegmentOf),
                 ReachesSystems: Strings(x, "reaches-systems", SystemOf), Clients: x.TryGetProperty("clients", out var count) ? V(ClientCount.Create(count.GetInt32())) : Option.None,
                 Owner: Text(x, "owner", v => V(Owner.Create(v))), Description: Text(x, "description", v => V(Description.Create(v)))), name);
+            if (x.TryGetProperty("gateway-device", out _))
+                await Change(new SetClientNetworkGatewayDevice(clientNetwork, Text(x, "gateway-device", v => DeviceOf(v, name))), name);
         }
 
         // a host is decommissioned once no active component runs on it (D-23): after its components' systems are retired
