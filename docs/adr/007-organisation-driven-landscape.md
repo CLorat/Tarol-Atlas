@@ -9,9 +9,8 @@
   D-12); policies, management roles and the Due list (#88, D-13, following Q-21 and Q-23).
 * **Changed by the owner since (D-14, #89):** scopes are **integrated**, not one per management system, and **standards are
   requirements** (ISO/IEC 27001, ISO 9001, EU GDP recorded like laws, addressed by the management system or not); policies
-  and roles name the requirements they answer instead of scopes. Where O-3, O-4, O-5, §3.1, §3.5, §3.6 and Q-19 below speak of
-  a scope per management system or of regimes applied through scopes, D-14 holds. The step plan after step 5 is kept in
-  [docs/plan.md](../plan.md), which follows §10's order.
+  and roles name the requirements they answer instead of scopes. O-2 … O-5, O-16 … O-18, §3.1, §3.5, §3.6 and Q-19 were
+  reworked to agree with it. The step plan after step 5 is kept in [docs/plan.md](../plan.md), which follows §10's order.
 * Asked by the owner (2026-12-13): "I want to rethink what systems is and how to incorporate process and make this tool not
   only IT driven but organisation driven. Say we have businesses like Transport and Warehousing as core. Those have
   processes, and those processes have asset needs: a person/role is an asset, an application is an asset, a trailer is an
@@ -21,8 +20,8 @@
   regulations like ISO 27001 then apply, for example, to the server rooms on the site?" And: "I think the box in the trailer
   is an IT asset like devices, so IT is owner again, but the overall trailer is the garage's."
 * Added by the owner the same day: the cycle starts **the way an ISMS starts**, with context, scope and policy (ISO/IEC
-  27001 clauses 4 and 5). Business areas and sites are the organisation's building blocks; a **scope** is a decision per
-  management system that picks from them (§2.0, §3.6).
+  27001 clauses 4 and 5). Business areas and sites are the organisation's building blocks; a **scope** is a decision that
+  picks from them (§2.0, §3.6).
 * The first cycle, an IT landscape catalogue, is frozen on the branch
   [`legacy/v1`](https://github.com/CLorat/Tarol-Atlas/tree/legacy/v1) (see [docs/legacy.md](../legacy.md)). It is a
   **reference to reuse from deliberately**, not a base: §7 says what this cycle takes over and in which step. Decision
@@ -35,8 +34,8 @@
 ## 0. In one paragraph
 
 The cycle starts where a management system starts: **the organisation and its context** (business areas, sites, internal
-and external issues, interested parties and their requirements), then **scopes** (one per management system: ISO 27001,
-ISO 9001, GDP, ADR), then **policies and responsible roles**. On that ground it builds the operational picture.
+and external issues, interested parties and their requirements), then **scopes** chosen from areas and sites, integrated
+across the standards (D-14), then **policies and responsible roles**. On that ground it builds the operational picture.
 `legacy/v1` started from IT: systems, components, hosts, network, identity and devices, each with an owner team
 **[verified by reading its `catalogue/model/*.tarol`]**. This cycle puts **the business process** at the centre. Business
 areas (core: Transport, Warehousing; supporting: HR, Fleet garage, Facility, IT, Purchasing) have processes. A process
@@ -44,8 +43,8 @@ areas (core: Transport, Warehousing; supporting: HR, Fleet garage, Facility, IT,
 (telematics boxes, scanners), facilities (a cold store, a server room) and information. Supporting processes **provide or
 look after** those assets for others. Every asset has **exactly one owner team**. **Containment** ("fitted in") links
 assets but never moves ownership: the telematics box is IT's, the trailer is the garage's, and the link between them tells
-each owner what the other's change means. **Regulations** become requirements with a scope ("ISO 27001 physical entry →
-rooms with purpose server room at sites in the ISMS scope"), shown as coverage lists and due dates, never as findings.
+each owner what the other's change means. **Laws and standards** are requirements, and their clauses and controls apply to
+assets by a filter ("ISO 27001 physical entry → rooms with purpose server room at sites in scope"), shown as coverage lists and due dates, never as findings.
 
 ## 1. Who uses it, and what for
 
@@ -75,28 +74,31 @@ a management review, never a finding.
 partners, suppliers, owners. Each party has a kind, a name, an owner team (who talks to them), and its **requirements**:
 "Customer X: ISO 27001 certificate for the warehouse at HAM" (source: contract), "BAG: driver qualification" (source: law,
 BKrFQG), "Insurer: fire protection in the server room" (source: contract), "Works council: no performance monitoring of
-staff from telematics" (source: agreement). Each requirement has a source (law, contract, standard, agreement, internal
-rule) with its reference, and the scopes it is addressed in. These are the **seed of the requirements catalogue** (O-16):
-a party's requirement is fulfilled through a regime's requirements, so "why do we do this control?" traces back to who asked
-for it.
+staff from telematics" (source: agreement). Each requirement has a source (law or regulation, contract, standard or
+guideline, other) with its reference, the business areas and sites it applies to, the team that meets it, and whether the
+management system addresses it (D-11). **Standards are requirements too** (D-14): "ISO/IEC 27001" is a requirement with source
+standard, asked for by Customer X, applying to HAM and FRA. These are the **seed of the requirements catalogue** (O-16): a
+standard's clauses and controls come beneath it (Q-19), so "why do we do this control?" traces back to who asked for it.
 
-**O-3 Scopes per management system (4.3).** A scope is a decision of one management system: ISO 27001 ISMS, ISO 9001 QMS,
-GDP for the pharma warehouse, ADR for dangerous goods. It picks from the building blocks: business areas and sites in, later
-processes; **exclusions with a reason** ("Site FRA office: no information processing beyond office IT, covered by the group
-ISMS"); **interfaces and dependencies** ("Data centre run by vendor Y", "Payroll outsourced to Z", "Line haul partly run by
-partner carriers"). It names the issues and interested parties it considers. A scope has an owner team, a version, who
-approved it and when. A **printable scope statement** is one click: what is in, what is out and why, the interfaces, the
-regimes it implements, version and approval.
+**O-3 Scopes (4.3).** A scope is the organisation's decision about what its management system covers, **integrated**
+across the standards it follows, not one per standard (D-14); an organisation may still keep several (a group-wide one and
+one for a pharma warehouse). It picks from the building blocks: business areas and sites in, later processes (Q-25);
+**exclusions with a reason** ("Site FRA office: no information processing beyond office IT, covered by the group");
+**interfaces and dependencies** ("Data centre run by vendor Y", "Payroll outsourced to Z", "Line haul partly run by partner
+carriers"). An active area or open site it neither covers nor leaves out is *undecided*, a to-do. A scope has an owner team
+and, once Q-24 is built, a version, who approved it and when. A **printable scope statement** is one click: the standards it
+follows (its standard requirements), what is in, what is out and why, what is undecided, the interfaces, and the
+requirements it takes in, by source (D-12, D-14).
 
 **O-4 Policies (5.2).** A policy ("Information security policy", "Quality policy", "Access control policy", "Vehicle use
-policy") has an owner team, an approver (a person), a version, the approval day, a review interval, the scopes it belongs
-to and a link to the document (the text stays in the document system, Q-23). States: draft, approved, withdrawn. **Past its
+policy") has an owner team, an approver (a person), a version, the approval day, a review interval, the requirements it
+answers (D-14) and a link to the document (the text stays in the document system, Q-23). States: draft, approved, withdrawn. **Past its
 review day it is a Due item** for its owner ("Information security policy: review due since 1 March").
 
 **O-5 Roles with responsibilities and authorities (5.3).** A role has responsibilities and authorities as short lines
 ("approves exceptions to the access policy", "reports ISMS performance to management"). Governance roles (CISO, ISMS
 manager, data protection officer, dangerous goods officer, quality manager) name the person who holds them and their
-deputy; operational roles (Driver, Forklift operator) carry counts instead (O-12, Q-2). A role names the scopes it serves.
+deputy; operational roles (Driver, Forklift operator) carry counts instead (O-12, Q-2). A role names the requirements it answers (D-14).
 "Who is responsible for what in the ISMS?" is one page, and a governance role without a holder is an open question.
 
 ### 2.1 Business area heads and process owners: what the business needs
@@ -163,24 +165,24 @@ the link (§3.3). What the link does:
 
 ### 2.3 Compliance and ISMS: where a rule applies, and whether it is met
 
-**O-16 Requirements with a scope.** A regulation or standard (a regime) has requirements, and is applied through the scopes
-that implement it (O-3, Q-19); an interested party's requirement (O-2) names the regime requirements that fulfil it. Each
-requirement says **what kind of asset it applies to and which ones**, by a filter, inside the scope:
+**O-16 Requirements down to assets.** A law or standard is a requirement (O-2, D-14) that applies to business areas and
+sites. Beneath it come its clauses and controls (Q-19). Each says **what kind of asset it applies to and which ones**, by a
+filter, within the areas and sites of the requirement above it that a scope covers:
 
-| Regime | Requirement | Applies to | Every |
+| Law or standard (a requirement) | Clause or control beneath it | Applies to | Every |
 |---|---|---|---|
-| ISO/IEC 27001 (through the ISMS scope: sites HAM, FRA) | A.7.2 physical entry; A.7.5 physical and environmental threats; A.7.11 supporting utilities | rooms with purpose server room or network room, at the regime's sites | 12 months |
+| ISO/IEC 27001 (applies to HAM, FRA; both in scope) | A.7.2 physical entry; A.7.5 physical and environmental threats; A.7.11 supporting utilities | rooms with purpose server room or network room, at those sites | 12 months |
 | Driver qualification (Directive 2003/59/EC, in Germany BKrFQG) | periodic training, 35 hours | role Driver | 5 years |
 | §29 StVZO vehicle inspection | general inspection (HU); safety check (SP) for heavy vehicles | physical assets of kind truck, trailer | 12 / 6 months |
 | ADR (dangerous goods) | driver certificate | role Driver, where the process "Dangerous goods transport" needs it | 5 years |
 | GDP / HACCP | temperature monitoring and records | rooms with purpose cold store; fleets of kind reefer trailer | 12 months |
 | DGUV (forklift) | operator training and yearly instruction | role Forklift operator | 12 months |
 
-The regimes, numbers and intervals above are examples from general knowledge **[unverified]**; the owner's compliance team
+The laws, standards, numbers and intervals above are examples from general knowledge **[unverified]**; the owner's compliance team
 enters the real ones. Each asset in scope then has a status (met, partly met, not met, not applicable with a reason, **not
 assessed**), the day it was last checked, evidence (a link) and the next due day.
 
-**O-17 Coverage, not findings.** Per regime and requirement: a coverage list of every asset in scope with its status, "not
+**O-17 Coverage, not findings.** Per requirement and control: a coverage list of every asset in scope with its status, "not
 assessed" included. "ISO 27001 applies at HAM and FRA: 3 server rooms in scope, 1 has no access control recorded" is a
 list with a count. Next due days land in the Due inbox of the asset's owner. Nothing turns red on its own (`legacy/v1`
 D-22, D-50).
@@ -188,9 +190,9 @@ D-22, D-50).
 **O-18 Does ISO 27001 apply to the server room?** The owner's question, answered by the model: ISO 27001 applies to what
 the organisation puts **in its ISMS scope**. If a site is in the scope, the standard's physical controls (Annex A, theme 7)
 apply to its rooms that hold information processing, so the server room is in scope and the cold store is not (it falls
-under GDP/HACCP instead) **[unverified, general knowledge of ISO/IEC 27001:2022]**. In Atlas: the ISMS scope (O-3) names the sites
-in it; a requirement with "rooms, purpose server room" then lists exactly those rooms at those sites, and an excluded site
-shows its reason instead. A badge reader fitted in the
+under GDP/HACCP instead) **[unverified, general knowledge of ISO/IEC 27001:2022]**. In Atlas: the requirement ISO/IEC 27001 applies to sites
+HAM and FRA, and the scope (O-3) covers them; a control beneath it with "rooms, purpose server room" then lists exactly those
+rooms at those sites, and a site the scope leaves out shows its reason instead. A badge reader fitted in the
 server-room door (O-15) shows as "access control: badge reader recorded".
 
 ### 2.4 Everyone
@@ -207,7 +209,7 @@ a fix in place, "Not mine"), as `legacy/v1` did per system (D-56, D-57), now for
 counts by status) and the ERP or facility system (sites, rooms) are imported from spreadsheets first (as `legacy/v1`'s
 D-70 … D-73), later by a scheduled pull. Atlas describes, links and checks; it doesn't replace those systems (Q-4).
 
-**O-22 Reports.** A process sheet and a coverage report per regime, each clean to print or attach (as `legacy/v1`'s D-74,
+**O-22 Reports.** A process sheet and a coverage report per standard, each clean to print or attach (as `legacy/v1`'s D-74,
 D-76).
 
 **O-23 Activity, plans and compare (later).** A feed of who changed what (`legacy/v1` D-58). Later, plans as change sets
@@ -224,21 +226,20 @@ and comparing two points in time, as the closed PR #72 proposed (Q-17, Q-18).
 | **BusinessArea** | Transport, Warehousing, HR, Fleet garage, Facility, IT, Purchasing; Management | name, kind (core, supporting, management; D-6), description, accountable person (optional) | a team |
 | **Issue** (4.1) | "Driver shortage", "NIS2 applies" | kind (internal, external), description, effect, business areas, state (open, closed) | a team |
 | **InterestedParty** (4.2) | Customer X, BAG, insurer, works council | kind (customer, regulator, insurer, works council, staff, partner, supplier, owner), name, description | a team |
-| **PartyRequirement** (4.2) | "Customer X: ISO 27001 certificate for HAM" | party, text, source (law, contract, standard, agreement, internal rule), reference, scopes it is addressed in, the regime requirements that fulfil it (from step 13) | follows the party |
-| **Scope** (4.3) | "ISMS ISO 27001", "GDP pharma warehouse HAM" | management system (ISO 27001, ISO 9001, GDP, ADR, other), name, business areas, sites, processes (later), exclusions (what, reason), interfaces (what, with whom: a vendor or party, kind: outsourced, partner-run, shared service), issues and parties considered, regimes it implements, version, approved by, approved on | a team |
-| **Policy** (5.2) | "Information security policy" | title, version, approver (a person), approved on, review interval (days), scopes, document link, state (draft, approved, withdrawn) | a team |
+| **PartyRequirement** (4.2) | "Customer X: ISO 27001 certificate for HAM" | party, title, description, source (law or regulation, contract, standard or guideline, other), reference, business areas and sites it applies to, team that meets it, addressed by the management system (yes/no); a standard is one of them (D-11, D-14); from step 13 its clauses and controls beneath it (Q-19) | follows the party |
+| **Scope** (4.3) | "Nordwind Logistik", integrated across the standards (D-14) | name, statement text, business areas and sites covered, areas and sites left out (each with a reason), interfaces and dependencies (counterpart, kind, description), processes (later, Q-25), version and approval (Q-24); the requirements it takes in are derived: those in force and addressed that apply to an area or site in scope (D-12, D-14) | a team |
+| **Policy** (5.2) | "Information security policy" | title, version, approver (a person), approved on, review interval (days), requirements it answers (D-14), document link, state (draft, in force, withdrawn) | a team |
 | **Process** | "Line haul", "Inbound goods", "Driver training" | name, area, parent process (optional; one level of sub-processes, Q-12), description, operating hours, C/I/A and RTO/RPO (optional, O-11) | a team |
 | **Need** | "Line haul needs Reefer trailers HAM" | process, the asset (one of the kinds in §3.2), necessity (needed, helpful), quantity (optional), site (optional) | follows the process |
 | **Provision** | "Driver training provides qualified Drivers to Transport" | supporting process, asset, receiving area | follows the process |
-| **Role** (5.3) | CISO, ISMS manager, DPO; Driver, Forklift operator | name, kind (governance, operational), responsibilities and authorities (lines), scopes; governance: holder and deputy (persons); operational: head count per site (records), required trainings | a team |
+| **Role** (5.3) | CISO, ISMS manager, DPO; Driver, Forklift operator | name, kind (governance, operational), responsibilities and authorities (lines), requirements it answers (D-14); governance: holder and deputy (persons); operational: head count per site (records), required trainings | a team |
 | **Training** | "Forklift licence" | name, provider, valid for (days, Q-14) | a team (HR) |
 | **Qualification** | holders of a training in a role at a site | role, training, site, holders, expiring in 90 days, next expiry, as of | follows the training; imported |
 | **Application** | an IT system ("Telematics platform", "TMS") | name, description, C/I/A, lifecycle, environment; later its parts (Q-5) | a team |
 | **PhysicalAsset** | a fleet or a single vehicle, trailer, forklift, conveyor | name, kind, maker, model, quantity, in service / workshop / set aside counts, home site or room | a team |
 | **Device** | a telematics box group, scanners, a PLC, a badge reader | as `legacy/v1` D-62 (kind, vendor, model, firmware, quantity), its application, its room, fitted in a physical asset or a room | a team |
 | **Site**, **Room** | "HAM", "HAM-2 server room", "HAM-2 cold store" | site: name, kind, location; room: site, building, floor, name, purpose | a team (Facility) |
-| **Regime** | ISO 27001, driver qualification, §29 StVZO | name, description, kind (standard, law, contract, internal) | a team |
-| **Requirement** | "ISO 27001 A.7.2 physical entry" | regime, code, title, applies to (asset kind), filter, interval, guidance | a team |
+| **Requirement** beneath a requirement (step 13, Q-19) | "ISO 27001 A.7.2 physical entry" | the requirement above it (a standard or law), code, title, applies to (asset kind), filter, interval, guidance | a team |
 | **Assessment** | the status of one requirement on one asset | requirement, asset, status, reason, checked on, evidence link | the asset's owner |
 
 ### 3.2 What counts as an asset
@@ -281,33 +282,35 @@ word: **Application** in the UI (what a dispatcher calls the TMS), "IT system" w
 **IT landscape** if it has an IT relation (an application or a device); a trailer reaches it only through its box. An IT
 map, as `legacy/v1` had, is a later view (Q-5); the organisation gets its own views first (O-6, O-10).
 
-### 3.5 Regulations: requirements with a scope
+### 3.5 Requirements: from a law or standard down to assets
 
-* A **regime** has requirements and is applied through the scopes that implement it (Q-19): where it applies is the scope's
-  areas and sites minus its exclusions. A law without a management system (§29 StVZO) is implemented by an
-  organisation-wide "legal compliance" scope.
-* A **requirement's scope** is data: an asset kind and at most one filter from a fixed set (room purpose; physical-asset
+* A **law or standard is a requirement** (D-14): it applies to business areas and sites, and the management system addresses
+  it or not. A scope takes in the requirements in force and addressed that apply to an area or site it covers (D-12). Its
+  **clauses and controls** come beneath it (Q-19, [docs/plan.md](../plan.md) step 13); where they apply is the areas and
+  sites of the requirement above, within the scope.
+* A **control's asset filter** is data: an asset kind and at most one filter from a fixed set (room purpose; physical-asset
   kind; a role; a device kind; an application's data category or classification). No free query language: a fixed set is
   enough for the examples and a person can read it.
 * Which assets match is **computed in the browser**, like `legacy/v1`'s lists and impact page. An **Assessment** exists only
   once someone records one; the coverage list joins matching assets with their assessments, and a missing one reads "not
-  assessed". So applying a regime creates nothing, and no fan-out over rows is needed (the language can't do one by a
+  assessed". So recording a standard creates nothing, and no fan-out over rows is needed (the language can't do one by a
   condition: N-8 in [`cannot-say.md`](../../.claude/skills/tarol-model/reference/cannot-say.md)).
 
 ### 3.6 Business area and scope: building blocks and decisions
 
 | | Business area, site | Scope |
 |---|---|---|
-| What it is | how the organisation is built: Transport, Warehousing, HR; HAM, FRA | a decision of one management system about what it covers |
-| How many | each area and site once | several over the same blocks: ISO 27001 ISMS, ISO 9001, GDP for the pharma warehouse, ADR |
-| Changes when | the organisation changes (a new site, a reorganisation) | the management system decides (a new certificate, an extension, an audit finding) |
-| Holds | processes, teams, assets | a selection of areas and sites (later processes), exclusions with reasons, interfaces to outsourced and partner-run parts, the issues and parties considered, the regimes implemented |
-| Owned by | the area head, Facility | the management system's owner (ISMS manager, quality manager) |
+| What it is | how the organisation is built: Transport, Warehousing, HR; HAM, FRA | a decision about what the management system covers |
+| How many | each area and site once | usually one, integrated across the standards (D-14); an organisation may keep more (a group-wide one and one for a pharma warehouse) |
+| Changes when | the organisation changes (a new site, a reorganisation) | management decides (a new certificate, an extension, an audit finding) |
+| Holds | processes, teams, assets | a selection of areas and sites (later processes), exclusions with reasons, interfaces to outsourced and partner-run parts; it takes in the addressed requirements, standards among them, that apply to what it covers |
+| Owned by | the area head, Facility | the management system's owner (ISMS or quality manager) |
 | Printed as | an org overview | the scope statement an auditor reads |
 
-So a site is never "an ISO 27001 site"; it is a site that the ISMS scope includes. HAM can be in the ISMS, the QMS and the
-GDP scope at once, and FRA's office can be excluded from the ISMS with a reason while it stays in the QMS. Requirements
-(O-16) apply inside a scope, which is how "does ISO 27001 apply to the server room?" gets its answer (O-18).
+So a site is never "an ISO 27001 site": it is a site that the scope covers and that the requirement ISO/IEC 27001 applies
+to. FRA's office can be left out of the scope with a reason, and a standard can apply to HAM only (the pharma warehouse for
+EU GDP) while the scope covers both. Controls (O-16) apply within that, which is how "does ISO 27001 apply to the server
+room?" gets its answer (O-18).
 
 ## 4. Questions the model answers
 
@@ -315,9 +318,9 @@ GDP scope at once, and FRA's office can be excluded from the ISMS with a reason 
 |---|---|
 | Telematics platform down: what stops? → 140 trailers lose tracking → Line haul impaired, Customer ETA stopped | application → its devices → what they are fitted in → processes that need it |
 | Forklift training expiring for 6 people: what is short? → Inbound goods HAM short of qualified operators | qualification → role → needs with quantity |
-| Which sites does ISO 27001 apply to, and which server rooms have no access control recorded? | regime scope → requirement filter → rooms → assessments, badge readers fitted in |
+| Which sites does ISO 27001 apply to, and which server rooms have no access control recorded? | the standard's areas and sites, covered by the scope → control filter → rooms → assessments, badge readers fitted in |
 | Who owns each piece of Line haul? | needs → assets → owner teams |
-| What is in the ISMS scope, what is excluded and why, and who asked for it? | scope → areas, sites, exclusions, interfaces → party requirements |
+| What is in the scope, what is left out and why, which standards it follows, and who asked for them? | scope → areas, sites, exclusions, interfaces → party requirements |
 | Which policies are past their review, and who holds the ISMS roles? | policies → review day; roles → holders |
 | A trailer fleet shrinks by 10: what does IT do? | fitted in → device group → IT's Due inbox |
 
@@ -397,8 +400,8 @@ Taken over means: read the `legacy/v1` part, take what still fits into a new mod
 | `TeamCard.svelte`, [`due.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/due.ts) (D-44, D-51) | holders of governance roles on contact cards; the first Due source: policies past review | 5 |
 | [`due.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/due.ts), [`questions.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/questions.ts) (D-50 … D-52) | the Due inbox and open questions as to-do lists | 11 |
 | [`ui/src/lib/import`](https://github.com/CLorat/Tarol-Atlas/tree/legacy/v1/catalogue/ui/src/lib/import) (D-70 … D-73) | CSV/XLSX import, column mapping, preview, apply as commands | 12 |
-| [`data.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/data.tarol) (D-36), [`reports.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/reports.ts) (D-74) | the regime as the seed of interested parties' sources and scopes' regimes; the report layout for the scope statement | 3, 4 |
-| [`data.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/data.tarol) (D-36) | ComplianceRegime, grown into Regime → Requirement → Assessment | 13 |
+| [`data.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/data.tarol) (D-36), [`reports.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/reports.ts) (D-74) | the regime as the seed of requirements with a source; the report layout for the scope statement | 3, 4 |
+| [`data.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/data.tarol) (D-36) | ComplianceRegime, grown into standard requirements with clauses and controls beneath them, and assessments | 13 |
 | [`review.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/review.tarol), My landscape, reports, activity, notes (D-45, D-47, D-56 … D-58, D-74 … D-76) | reviews per asset kind, My area, process sheet and coverage report, the activity feed, notes | 14, 15 |
 | hosts, components, subsystems, network, identity, continuity, operations, roadmap (D-23 … D-41, D-48, D-49, D-54, D-66 … D-69) | **not yet**: IT depth comes back when an IT process needs it (Q-5) | later |
 
@@ -410,8 +413,8 @@ Taken over means: read the `legacy/v1` part, take what still fits into a new mod
   where we also put processes in").
 * **Owners are required** from the first event (`legacy/v1` D-43 kept them optional).
 * **Devices are placed in rooms** instead of a free-text location (D-62), and can be fitted in a physical asset.
-* **Compliance regimes have requirements and are applied through scopes**; `legacy/v1`'s regime was a label a system named
-  (D-36).
+* **Laws and standards are requirements** with clauses and controls beneath them, taken in by an integrated scope (D-14);
+  `legacy/v1`'s regime was a label a system named (D-36).
 * **User groups** (ADR-006 E-30, the closed PR #78's P-24): staff become roles; customers and partners stay a property of
   how an application is used, when sign-ins return.
 * **Capabilities** (the closed PR #78's P-20) give way to business area → process; they may come back as a label (Q-13).
@@ -443,11 +446,11 @@ policy.
 | Q-16 | Agreements between areas | **out of scope: a need is the process owner's statement** / internal service levels | **out of scope for now**; Provision makes it possible later |
 | Q-17 | Plans (P-16 … P-18) | **later: a plan is a change set of the app's own commands, readable by all, changed by its author's team, applied step by step** / a copy of the landscape / sketches only | **later, as #72 recommended**: every step is a command the model already checks; nothing in the first steps needs plans |
 | Q-18 | Compare (P-19) | **later: first what changed between two dates, from the audit; the whole landscape as of a date after an upstream request** / both at once | **later, as #72 recommended**; the activity feed (step 15) is its first half |
-| Q-19 | Do regimes (step 13) hang off scopes? | **yes: a regime is applied through the scopes that implement it; laws without a management system go through an organisation-wide "legal compliance" scope** / regimes name their own sites (as the first draft of this ADR) / both | **through scopes**: where a rule applies is then decided once, by the management system, with exclusions and reasons an auditor can read; a second list of sites on the regime would drift from the scope |
+| Q-19 | Clauses and controls beneath a standard (step 13; D-14 settled that standards are requirements and scopes are integrated) | **a standard's clauses and controls as requirements beneath it, each with its own asset filter, met by policies, roles and later assets; ISO/IEC 27001 Annex A as data by code and our own short titles, grouped after the DQS whitepaper's K1 … K4 and P1 … P14** / a flat list of controls without the standard above / controls as a fixed checklist in code | **beneath the standard, as data**: a control then inherits where its standard applies, a party's request for the standard explains every control under it, and a new standard is data, not code ([docs/plan.md](../plan.md) step 13). The whitepaper's text stays DQS's and is not copied |
 | Q-20 | One organisation or several legal entities | **one organisation per installation; legal entities later as a field on scopes and sites** / legal entities as items now | **one first**: the questions in §4 don't need entities; a group with several companies can add them when a scope must say "GmbH A only" |
 | Q-21 | Governance and operational roles | **one Role item with a kind: governance roles name a holder and deputy, operational roles carry counts** / two items | **one item**: both answer "who does what", and a process can need either (an ADR process needs a dangerous goods officer and qualified drivers). Naming the few governance role holders is ordinary org information, unlike tracking every driver's qualifications (Q-2) |
 | Q-22 | Issues and risks (clause 6) | **issues now as a plain list; risks and their treatment later** / a risk register with issues | **issues now**: 4.1 asks to determine them; a risk register (6.1) is a larger piece with its own method, and many organisations keep it elsewhere at first |
-| Q-23 | Policy texts | **Atlas keeps the policy's facts (owner, approver, version, dates, scopes) and links to the document** / Atlas stores the text | **link**: the document system already versions and signs texts; Atlas's value is the review due day, the scopes and the owner |
+| Q-23 | Policy texts | **Atlas keeps the policy's facts (owner, approver, version, dates, requirements it answers) and links to the document** / Atlas stores the text | **link**: the document system already versions and signs texts; Atlas's value is the review due day, the requirements it answers and the owner |
 | Q-24 | Scope approval | **a scope has a version, who approved it and when, like a policy; changing what is in or out starts a new draft version** / no approval | **versioned and approved**: the scope statement is what an auditor reads, and "since when is FRA excluded, and who decided?" must be answerable |
 | Q-25 | Processes in scopes | **areas and sites first; processes join scopes once processes exist (step 6)** / processes from the start | **areas and sites first**, in the order of §10; a scope that names processes then narrows what in an area is covered |
 
@@ -461,7 +464,7 @@ this cycle, with screenshots. Every check has a test that fails once on purpose 
 | 1 | **Skeleton**: the model context, the generator back, a Tarol-Net host and a Tarol-Svelte app shell (menu, sign-in for development), CI jobs for .NET, the web app and Playwright; **Organisation, Site, Team and Person** with contact cards | the organisation, its sites, its teams and people can be entered and found; every later item has an owner to name (built, #84) | Q-4, Q-20 |
 | 2 | **Business areas and context issues** (4.1): BusinessArea (core, supporting, owner team required), Issue (internal, external, effect, areas); the organisation page with areas and issues | O-1: the organisation and its context; built (#85) with one level of processes and the process landscape already (D-9, D-10) | Q-7, Q-22 |
 | 3 | **Interested parties and their requirements** (4.2): InterestedParty, PartyRequirement with source and reference | O-2: who asks what of us, and on what grounds | — |
-| 4 | **Scopes** (4.3): Scope per management system with areas, sites, exclusions with reasons, interfaces, issues and parties considered, version and approval; the printable scope statement | O-3: "what does our ISMS cover, and why not FRA?" | Q-19, Q-24 |
+| 4 | **Scopes** (4.3): an integrated scope with areas, sites, exclusions with reasons, interfaces; the printable scope statement with the standards and requirements it takes in; built (#87, #89; D-12, D-14), approval left for Q-24 | O-3: "what does our management system cover, and why not FRA?" | Q-24 |
 | 5 | **Policies and roles** (5.2, 5.3): Policy with approval and review interval, Role with kind, responsibilities, holder and deputy; the first Due inbox (policies past review) and open questions (governance role without holder) | O-4, O-5: clauses 4 and 5 recorded, with what is due | Q-21, Q-23 |
 | 6 | **Processes, the rest**: step 2 built one level with owner, inputs, outputs, boundary, sites and the process landscape (D-9); this step adds sub-processes (Q-12) and lets processes join scopes | O-6 | Q-12, Q-25 |
 | 7 | **Applications and needs**: Application (core fields), operational roles (head count per site), Need with needed/helpful, quantity and site; the process page; "who owns each piece" | O-7, O-10 for roles and applications; O-11 if processes carry C/I/A | Q-1, Q-2, Q-5, Q-8, Q-9, Q-10 |
@@ -470,7 +473,7 @@ this cycle, with screenshots. Every check has a test that fails once on purpose 
 | 10 | **What stops**: the impact page over needs and fitted in | O-9: "telematics platform down → Line haul impaired" | — |
 | 11 | **Trainings and qualifications**: Training, Qualification counts, "short of", expiries and fitted-in consequences in the Due inbox | O-8, O-12, more of O-19 | Q-14 |
 | 12 | **Import**: parties, roles and head counts, qualifications, fleets, rooms from CSV/XLSX | O-21: a real organisation can be loaded | — |
-| 13 | **Regimes, requirements, assessments**: regimes applied through scopes, party requirements traced to regime requirements, requirement filters, coverage lists, due days; ISO 27001 physical controls, driver qualification, vehicle inspection as data | O-16, O-17, O-18 | Q-6, Q-19 |
+| 13 | **Clauses, controls, assessments**: a standard's clauses and controls beneath it (D-14), control filters, coverage lists, due days; ISO 27001 physical controls, driver qualification, vehicle inspection as data | O-16, O-17, O-18 | Q-6, Q-19 |
 | 14 | **My area and reviews**: start page per person, review campaigns per owner team | O-19, O-20 | Q-15 |
 | 15 | **Reports and activity**: process sheet, coverage report, activity feed | O-22, O-23 (first half) | — |
 
