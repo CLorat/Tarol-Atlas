@@ -505,6 +505,14 @@ export const screens = [
             }
           },
           {
+            key: "laws",
+            label: "tab.RegimesScreen.laws",
+            query: {
+              kind: "Law",
+              state: "Active"
+            }
+          },
+          {
             key: "schemes",
             label: "tab.RegimesScreen.schemes",
             query: {

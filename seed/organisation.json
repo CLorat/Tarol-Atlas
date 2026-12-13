@@ -533,6 +533,179 @@
       "kind": "Scheme",
       "reference": "TAPA Trucking Security Requirements 2023",
       "description": "Security of high-value transports. Its sections are recorded from the owner's copy (not yet)."
+    },
+    {
+      "name": "GDPR",
+      "owner": "Compliance",
+      "kind": "Law",
+      "reference": "Regulation (EU) 2016/679",
+      "description": "Personal data of customers' consignees, drivers, employees and contacts.",
+      "clauses": [
+        {
+          "code": "Art. 5",
+          "title": "Principles of processing"
+        },
+        {
+          "code": "Art. 6",
+          "title": "Lawful processing"
+        },
+        {
+          "code": "Art. 24",
+          "title": "Responsibility of the controller"
+        },
+        {
+          "code": "Art. 25",
+          "title": "Data protection by design and by default"
+        },
+        {
+          "code": "Art. 28",
+          "title": "Processors"
+        },
+        {
+          "code": "Art. 30",
+          "title": "Records of processing"
+        },
+        {
+          "code": "Art. 32",
+          "title": "Security of processing"
+        },
+        {
+          "code": "Art. 33",
+          "title": "Notifying a breach to the authority"
+        },
+        {
+          "code": "Art. 34",
+          "title": "Telling the people affected by a breach"
+        },
+        {
+          "code": "Art. 35",
+          "title": "Data protection impact assessment"
+        },
+        {
+          "code": "Art. 37",
+          "title": "Data protection officer"
+        }
+      ]
+    },
+    {
+      "name": "ADR 2025",
+      "owner": "Transport",
+      "kind": "Law",
+      "reference": "ADR 2025; GGVSEB",
+      "description": "Carrying dangerous goods by road (the Agreement concerning the International Carriage of Dangerous Goods by Road; in Germany with the GGVSEB).",
+      "clauses": [
+        {
+          "code": "Part 1",
+          "title": "General provisions, training and the safety adviser"
+        },
+        {
+          "code": "Part 2",
+          "title": "Classification"
+        },
+        {
+          "code": "Part 3",
+          "title": "Dangerous goods list and exemptions"
+        },
+        {
+          "code": "Part 4",
+          "title": "Packagings and tanks"
+        },
+        {
+          "code": "Part 5",
+          "title": "Consignment: marks, labels, documents"
+        },
+        {
+          "code": "Part 6",
+          "title": "Construction and testing of packagings and tanks"
+        },
+        {
+          "code": "Part 7",
+          "title": "Carriage, loading, unloading and handling"
+        },
+        {
+          "code": "Part 8",
+          "title": "Vehicle crews, equipment, operation and documents"
+        },
+        {
+          "code": "Part 9",
+          "title": "Construction and approval of vehicles"
+        }
+      ]
+    },
+    {
+      "name": "EU driving and rest times",
+      "owner": "Transport",
+      "kind": "Law",
+      "reference": "Regulation (EC) 561/2006; Regulation (EU) 165/2014",
+      "description": "Drivers' driving times, breaks and rest, and the tachograph records.",
+      "clauses": [
+        {
+          "code": "561/2006 Art. 6",
+          "title": "Daily and weekly driving time"
+        },
+        {
+          "code": "561/2006 Art. 7",
+          "title": "Breaks"
+        },
+        {
+          "code": "561/2006 Art. 8",
+          "title": "Daily and weekly rest"
+        },
+        {
+          "code": "561/2006 Art. 10",
+          "title": "The undertaking's duties"
+        },
+        {
+          "code": "165/2014 Art. 33",
+          "title": "Keeping and checking tachograph data"
+        }
+      ]
+    },
+    {
+      "name": "NIS2",
+      "owner": "IT",
+      "kind": "Law",
+      "reference": "Directive (EU) 2022/2555 (national implementation)",
+      "description": "Cyber security of transport and logistics as an important entity.",
+      "clauses": [
+        {
+          "code": "Art. 20",
+          "title": "Management bodies approve and oversee"
+        },
+        {
+          "code": "Art. 21",
+          "title": "Cyber security risk-management measures"
+        },
+        {
+          "code": "Art. 23",
+          "title": "Reporting significant incidents"
+        }
+      ]
+    },
+    {
+      "name": "Arbeitsschutzgesetz",
+      "owner": "Facility",
+      "kind": "Law",
+      "reference": "ArbSchG",
+      "description": "The German Occupational Safety and Health Act: safe workplaces in the warehouses, depots and the garage.",
+      "clauses": [
+        {
+          "code": "§ 3",
+          "title": "The employer's basic duties"
+        },
+        {
+          "code": "§ 5",
+          "title": "Assessing the working conditions"
+        },
+        {
+          "code": "§ 6",
+          "title": "Documenting the assessment"
+        },
+        {
+          "code": "§ 12",
+          "title": "Instructing the employees"
+        }
+      ]
     }
   ],
   "business-areas": [
@@ -611,7 +784,9 @@
         "ISO/IEC 27001:2022",
         "ISO 9001:2015",
         "EU GDP guidelines 2013/C 343/01",
-        "TAPA TSR 2023"
+        "TAPA TSR 2023",
+        "EU driving and rest times",
+        "GDPR"
       ]
     },
     {
@@ -629,7 +804,9 @@
       "regimes": [
         "ISO/IEC 27001:2022",
         "ISO 9001:2015",
-        "EU GDP guidelines 2013/C 343/01"
+        "EU GDP guidelines 2013/C 343/01",
+        "EU driving and rest times",
+        "GDPR"
       ]
     },
     {
@@ -645,7 +822,9 @@
       "boundary": "Order received … tour closed",
       "regimes": [
         "ISO/IEC 27001:2022",
-        "ISO 9001:2015"
+        "ISO 9001:2015",
+        "EU driving and rest times",
+        "GDPR"
       ]
     },
     {
@@ -660,7 +839,9 @@
       "inputs": "ADR orders with transport documents; ADR-trained drivers; equipped vehicles.",
       "outputs": "ADR shipments delivered with complete documents.",
       "regimes": [
-        "ISO 9001:2015"
+        "ISO 9001:2015",
+        "ADR 2025",
+        "EU driving and rest times"
       ]
     },
     {
@@ -677,7 +858,8 @@
         "ISO/IEC 27001:2022",
         "ISO 9001:2015",
         "EU GDP guidelines 2013/C 343/01",
-        "TAPA FSR 2023"
+        "TAPA FSR 2023",
+        "Arbeitsschutzgesetz"
       ]
     },
     {
@@ -711,7 +893,8 @@
         "ISO/IEC 27001:2022",
         "ISO 9001:2015",
         "EU GDP guidelines 2013/C 343/01",
-        "TAPA FSR 2023"
+        "TAPA FSR 2023",
+        "Arbeitsschutzgesetz"
       ]
     },
     {
@@ -726,7 +909,9 @@
       "outputs": "Qualified drivers and forklift operators for the core.",
       "regimes": [
         "ISO/IEC 27001:2022",
-        "ISO 9001:2015"
+        "ISO 9001:2015",
+        "GDPR",
+        "ADR 2025"
       ]
     },
     {
@@ -740,7 +925,8 @@
       "inputs": "Inspection dates; defect reports from drivers.",
       "outputs": "Vehicles released for service; inspection records.",
       "regimes": [
-        "ISO 9001:2015"
+        "ISO 9001:2015",
+        "Arbeitsschutzgesetz"
       ]
     },
     {
@@ -758,7 +944,8 @@
       "regimes": [
         "ISO/IEC 27001:2022",
         "ISO 9001:2015",
-        "TAPA FSR 2023"
+        "TAPA FSR 2023",
+        "Arbeitsschutzgesetz"
       ]
     },
     {
@@ -772,7 +959,9 @@
       "inputs": "Requests and incidents from users; changes from projects.",
       "outputs": "Working TMS, WMS, telematics and scanners; answered requests.",
       "regimes": [
-        "ISO/IEC 27001:2022"
+        "ISO/IEC 27001:2022",
+        "GDPR",
+        "NIS2"
       ]
     },
     {
@@ -804,7 +993,9 @@
         "ISO 9001:2015",
         "EU GDP guidelines 2013/C 343/01",
         "TAPA FSR 2023",
-        "TAPA TSR 2023"
+        "TAPA TSR 2023",
+        "GDPR",
+        "NIS2"
       ]
     },
     {
@@ -1084,6 +1275,7 @@
       "source": "Law",
       "reference": "Regulation (EC) 561/2006; Regulation (EU) 165/2014",
       "addressed": true,
+      "regime": "EU driving and rest times",
       "areas": [
         "Transport"
       ]
@@ -1095,6 +1287,7 @@
       "source": "Law",
       "reference": "ADR 8.2, 5.4",
       "addressed": false,
+      "regime": "ADR 2025",
       "areas": [
         "Transport"
       ],
@@ -1107,6 +1300,7 @@
       "source": "Law",
       "reference": "GDPR Art. 32",
       "addressed": true,
+      "regime": "GDPR",
       "areas": [
         "HR",
         "IT",
@@ -1120,7 +1314,8 @@
       "owner": "Compliance",
       "source": "Law",
       "reference": "NIS2 Art. 23 (national implementation)",
-      "addressed": true
+      "addressed": true,
+      "regime": "NIS2"
     },
     {
       "title": "Safe workplaces and risk assessments",
@@ -1129,6 +1324,7 @@
       "source": "Law",
       "reference": "Arbeitsschutzgesetz §5",
       "addressed": false,
+      "regime": "Arbeitsschutzgesetz",
       "areas": [
         "Facility"
       ],
