@@ -58,6 +58,7 @@ const snapshot: Snapshot = {
     people: [],
     networkDevices: [],
     haGroups: [],
+    deviceConnections: [],
 };
 
 describe('open questions', () => {

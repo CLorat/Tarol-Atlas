@@ -520,6 +520,20 @@ export const screens = [
         label: "command.ClearHostPatchWindow",
         aggregate: "Host",
         kind: "change"
+      },
+      {
+        operation: "ConnectHostToSwitch",
+        request: "connectHostToSwitch",
+        label: "command.ConnectHostToSwitch",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "DisconnectHostFromSwitch",
+        request: "disconnectHostFromSwitch",
+        label: "command.DisconnectHostFromSwitch",
+        aggregate: "Host",
+        kind: "change"
       }
     ],
     roles: [
@@ -1242,6 +1256,20 @@ export const screens = [
         request: "haGroupDetails",
         aggregate: "HaGroup",
         route: "/network-devices/ha-group-details/:id"
+      },
+      {
+        kind: "list",
+        operation: "DeviceConnections",
+        request: "deviceConnections",
+        aggregate: "DeviceConnection",
+        route: "/network-devices/device-connections"
+      },
+      {
+        kind: "view",
+        operation: "DeviceConnectionDetails",
+        request: "deviceConnectionDetails",
+        aggregate: "DeviceConnection",
+        route: "/network-devices/device-connection-details/:id"
       }
     ],
     actions: [
@@ -1348,6 +1376,27 @@ export const screens = [
         request: "dissolveHaGroup",
         label: "command.DissolveHaGroup",
         aggregate: "HaGroup",
+        kind: "change"
+      },
+      {
+        operation: "ConnectDevices",
+        request: "connectDevices",
+        label: "command.ConnectDevices",
+        aggregate: "DeviceConnection",
+        kind: "create"
+      },
+      {
+        operation: "ChangeDeviceConnection",
+        request: "changeDeviceConnection",
+        label: "command.ChangeDeviceConnection",
+        aggregate: "DeviceConnection",
+        kind: "change"
+      },
+      {
+        operation: "RemoveDeviceConnection",
+        request: "removeDeviceConnection",
+        label: "command.RemoveDeviceConnection",
+        aggregate: "DeviceConnection",
         kind: "change"
       }
     ],
@@ -1929,6 +1978,37 @@ export const reads = {
       system: "SoftwareSystem"
     }
   },
+  deviceConnectionDetails: {
+    kind: "view",
+    aggregate: "DeviceConnection",
+    references: {
+      device: "NetworkDevice",
+      peer: "NetworkDevice"
+    }
+  },
+  deviceConnections: {
+    kind: "list",
+    aggregate: "DeviceConnection",
+    columns: [
+      "device",
+      "deviceName",
+      "peer",
+      "peerName",
+      "kind",
+      "speed",
+      "redundant",
+      "ports",
+      "state"
+    ],
+    references: {
+      device: "NetworkDevice",
+      peer: "NetworkDevice"
+    },
+    copies: {
+      deviceName: "device",
+      peerName: "peer"
+    }
+  },
   frameworkDetails: {
     kind: "view",
     aggregate: "Framework",
@@ -2009,6 +2089,7 @@ export const reads = {
     aggregate: "Host",
     title: "name",
     references: {
+      connectedTo: "NetworkDevice",
       operatingSystem: "Framework",
       patchWindow: "MaintenanceWindow",
       segment: "Segment",
@@ -2040,10 +2121,13 @@ export const reads = {
       "segmentName",
       "patchWindow",
       "patchWindowName",
+      "connectedTo",
+      "connectedToName",
       "state",
       "components"
     ],
     references: {
+      connectedTo: "NetworkDevice",
       operatingSystem: "Framework",
       patchWindow: "MaintenanceWindow",
       segment: "Segment",
@@ -2051,6 +2135,7 @@ export const reads = {
       team: "Team"
     },
     copies: {
+      connectedToName: "connectedTo",
       operatingSystemName: "operatingSystem",
       patchWindowName: "patchWindow",
       segmentName: "segment",
@@ -2281,6 +2366,21 @@ export const reads = {
         request: "clientNetworks",
         column: "gatewayDevice",
         label: "related.NetworkDeviceDetails.ClientNetworks"
+      },
+      {
+        request: "deviceConnections",
+        column: "device",
+        label: "related.NetworkDeviceDetails.DeviceConnections.device"
+      },
+      {
+        request: "deviceConnections",
+        column: "peer",
+        label: "related.NetworkDeviceDetails.DeviceConnections.peer"
+      },
+      {
+        request: "hosts",
+        column: "connectedTo",
+        label: "related.NetworkDeviceDetails.Hosts"
       }
     ]
   },
@@ -2840,6 +2940,10 @@ export const pickers = {
     list: "retentions",
     label: "systemName"
   },
+  DeviceConnection: {
+    list: "deviceConnections",
+    label: "deviceName"
+  },
   Framework: {
     list: "frameworks",
     label: "name"
@@ -2935,6 +3039,9 @@ export const hints = {
   changeClientNetwork: {
     description: "multiline"
   },
+  changeDeviceConnection: {
+    description: "multiline"
+  },
   changeHaGroup: {
     description: "multiline"
   },
@@ -2971,6 +3078,9 @@ export const hints = {
   changeTeam: {
     description: "multiline",
     onCall: "multiline"
+  },
+  connectDevices: {
+    description: "multiline"
   },
   createAccount: {
     description: "multiline"

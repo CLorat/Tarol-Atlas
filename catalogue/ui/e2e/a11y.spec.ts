@@ -190,3 +190,10 @@ test('open questions: the overview, the list and a fix in the row (D-52)', async
     await expect(page.getByRole('dialog', { name: 'Assign component host' })).toBeVisible();
     await audit(page, 'fix in the row');
 });
+
+test("an owner team's contact card", async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('button', { name: 'How to reach Payments' }).first().click();
+    await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
+    await audit(page, 'contact card');
+});

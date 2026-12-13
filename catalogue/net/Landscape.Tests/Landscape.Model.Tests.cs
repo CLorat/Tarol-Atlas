@@ -2201,6 +2201,84 @@ public sealed class LandscapeModelTests
         var gatewayDeviceSet9 = Assert.Single(outcome9.Events.OfType<ClientNetwork.GatewayDeviceSet>());
     }
 
+    /// <summary>An access switch uplinks to a core switch; a connection joins two different devices, from an active one (D-40).</summary>
+    [Fact]
+    public async Task AccessSwitchUplinksToCore()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("core-sw-fra-1"), DeviceKind.CoreSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome1.Result}");
+        var core = (Id<NetworkDevice>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("acc-sw-fra-1"), DeviceKind.AccessSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome2.Result}");
+        var acc = (Id<NetworkDevice>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ConnectDevices(acc, core, DeviceLinkKind.PortChannel, new Bandwidth(20000), true, Option.None, Option.None), Actor.User("erik"));
+        var connected3 = Assert.Single(outcome3.Events.OfType<DeviceConnection.Connected>());
+        Assert.Equal(20000, connected3.Speed.GetValueOrThrow().Value);
+        var outcome4 = await test.When(new ConnectDevices(acc, acc, DeviceLinkKind.Uplink, Option.None, false, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SameDevice");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == DeviceConnectionErrors.SameDevice);
+        var outcome5 = await test.When(new DecommissionNetworkDevice(acc), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DecommissionNetworkDevice: {outcome5.Result}");
+        var outcome6 = await test.When(new ConnectDevices(acc, core, DeviceLinkKind.Uplink, Option.None, false, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error DeviceDecommissioned");
+        Assert.Equal(DeviceConnectionErrors.DeviceDecommissioned, Assert.IsType<Error>(violation6).Code);
+    }
+
+    /// <summary>A removed connection is history: it is frozen (D-40).</summary>
+    [Fact]
+    public async Task RemovedDeviceConnectionIsFrozen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("core-sw-fra-1"), DeviceKind.CoreSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome1.Result}");
+        var core = (Id<NetworkDevice>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("acc-sw-fra-1"), DeviceKind.AccessSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome2.Result}");
+        var acc = (Id<NetworkDevice>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ConnectDevices(acc, core, DeviceLinkKind.Uplink, Option.None, false, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given ConnectDevices: {outcome3.Result}");
+        var cable = (Id<DeviceConnection>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RemoveDeviceConnection(cable), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RemoveDeviceConnection: {outcome4.Result}");
+        var outcome5 = await test.When(new ChangeDeviceConnection(cable, DeviceLinkKind.PortChannel, Option.None, true, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ConnectionRemoved");
+        Assert.Equal(DeviceConnectionErrors.ConnectionRemoved, Assert.IsType<Error>(violation5).Code);
+    }
+
+    /// <summary>A host is connected to an active switch, never to a firewall (D-40).</summary>
+    [Fact]
+    public async Task HostIsConnectedToASwitch()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var outcome1 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("acc-sw-fra-1"), DeviceKind.AccessSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome1.Result}");
+        var acc = (Id<NetworkDevice>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("fw-fra-1"), DeviceKind.Firewall, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome2.Result}");
+        var fw = (Id<NetworkDevice>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RegisterNetworkDevice(Option.None, Option.None, Option.None, new DeviceName("acc-sw-old"), DeviceKind.AccessSwitch, Option.None, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RegisterNetworkDevice: {outcome3.Result}");
+        var old = (Id<NetworkDevice>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DecommissionNetworkDevice(old), Actor.User("erik"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DecommissionNetworkDevice: {outcome4.Result}");
+        var outcome5 = await test.When(new RegisterHost(Option.None, Option.None, new HostName("app-fra1-01"), HostKind.Virtual, Option.None, Option.None), Actor.User("erik"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RegisterHost: {outcome5.Result}");
+        var vm = (Id<Host>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new ConnectHostToSwitch(vm, acc), Actor.User("erik"));
+        var switchAssigned6 = Assert.Single(outcome6.Events.OfType<Host.SwitchAssigned>());
+        var outcome7 = await test.When(new ConnectHostToSwitch(vm, fw), Actor.User("erik"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error NotASwitch");
+        Assert.Equal(HostErrors.NotASwitch, Assert.IsType<Error>(violation7).Code);
+        var outcome8 = await test.When(new ConnectHostToSwitch(vm, old), Actor.User("erik"));
+        Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error DeviceDecommissioned");
+        Assert.Equal(HostErrors.DeviceDecommissioned, Assert.IsType<Error>(violation8).Code);
+        var outcome9 = await test.When(new DisconnectHostFromSwitch(vm), Actor.User("erik"));
+        var switchAssigned9 = Assert.Single(outcome9.Events.OfType<Host.SwitchAssigned>());
+        var outcome10 = await test.When(new DisconnectHostFromSwitch(vm), Actor.User("erik"));
+        Assert.Empty(outcome10.Events);
+    }
+
     /// <summary>A team is formed with its members, who are people of their own (D-42).</summary>
     [Fact]
     public async Task TeamFormedWithMembers()
