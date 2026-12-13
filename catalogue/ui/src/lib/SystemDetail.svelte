@@ -20,6 +20,9 @@
     import { noSignIn, systemSignIns } from './identity';
     import { fieldEnums } from './tarol/messages';
     import ImpactLink from './impact/ImpactLink.svelte';
+    import LinkButtons from './items/LinkButtons.svelte';
+    import NotesPanel from './items/NotesPanel.svelte';
+    import { pinnedNotes } from './notes';
     import { isolationQuery } from './url-state';
     import type { Direction } from './map/landscape-graph';
 
@@ -27,8 +30,11 @@
         id: string;
         snapshot: Snapshot;
         t: Translate;
+        /** May pin and unpin notes (D-47). */
+        canEdit: boolean;
     }
-    const { id, snapshot, t }: Props = $props();
+    const { id, snapshot, t, canEdit }: Props = $props();
+    const notes = $derived(pinnedNotes(snapshot).get(id) ?? []);
 
     const details = query<SystemDetails>(() => requests.systemDetails({ softwareSystem: id as SoftwareSystemId }));
 
@@ -142,7 +148,10 @@
             <ScreenActions read="systemDetails" {id} view={details} />
         {/snippet}
         {#snippet children(d: SystemDetails)}
+            <!-- its runbook, dashboard, logs … first (D-47) -->
+            <LinkButtons links={d.documentation} />
             {#if d.description}<p>{d.description}</p>{/if}
+            <NotesPanel about={id} {notes} {canEdit} />
 
             <h2>{t('detail.protection')}</h2>
             <dl class="cia">
@@ -355,15 +364,6 @@
                     {/each}
                 </section>
             </div>
-
-            {#if d.documentation.length > 0}
-                <h2>{t('detail.documentation')}</h2>
-                <ul>
-                    {#each d.documentation as doc (doc.url)}
-                        <li><a href={doc.url} rel="noopener noreferrer" target="_blank">{doc.title}</a></li>
-                    {/each}
-                </ul>
-            {/if}
         {/snippet}
         {#snippet aside()}
             <section aria-labelledby="history">

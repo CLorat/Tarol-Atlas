@@ -24,6 +24,7 @@ const s: Snapshot = {
     identityProviders: [],
     signIns: [],
     maintenanceWindows: [],
+    notes: [],
     regimes: [],
     retentions: [],
     segments: [],

@@ -18,6 +18,7 @@ import type {
     LinkKind,
     LinksRow,
     MaintenanceWindowsRow,
+    NotesRow,
     ProtectionNeed,
     RecoveryObjective,
     RegimesRow,
@@ -59,6 +60,8 @@ export interface Snapshot {
     readonly signIns: readonly SignInsRow[];
     /** The patch windows hosts are patched in (D-32). */
     readonly maintenanceWindows: readonly MaintenanceWindowsRow[];
+    /** Notes pinned to items, pinned and unpinned (D-47). */
+    readonly notes: readonly NotesRow[];
     /** The compliance regimes systems fall under (D-36). */
     readonly regimes: readonly RegimesRow[];
     /** How long each system keeps each category of its data (D-37); cleared ones too, by their state. */

@@ -13,6 +13,7 @@
     import type { ListDefinition, Lists } from '../lists';
     import { emptyView, landscapeGraph } from '../map/landscape-graph';
     import SystemContext from '../map/SystemContext.svelte';
+    import LinkButtons from '../items/LinkButtons.svelte';
     import { readState } from '../url-state';
 
     interface Props {
@@ -71,6 +72,8 @@
         return t(key, { what, count: String(count), strict: String(strict) });
     });
 
+    // each affected system's runbook, dashboard … (D-47): what someone opens next
+    const linksOf = $derived(new Map(snapshot.systems.map((x) => [x.id, x.documentation])));
     const graph = $derived(landscapeGraph(snapshot, { ...emptyView, focus: impact.components }));
     const need = (n: string): string => t(`enum.ProtectionNeed.${n}`);
     const objective = (o: string | null): string => (o ? t(`enum.RecoveryObjective.${o}`) : '');
@@ -138,6 +141,7 @@
                     <th scope="col">{t('col.availability')}</th>
                     <th scope="col">{t('col.owner')}</th>
                     <th scope="col">{t('impact.col.through')}</th>
+                    <th scope="col">{t('links.label')}</th>
                 </tr>
             </thead>
             <tbody>
@@ -152,6 +156,7 @@
                         <td class="need-{x.availability}">{need(x.availability)}</td>
                         <td>{x.owner}</td>
                         <td class="through">{x.through.join(', ')}</td>
+                        <td><LinkButtons links={linksOf.get(x.id) ?? []} compact /></td>
                     </tr>
                 {/each}
             </tbody>

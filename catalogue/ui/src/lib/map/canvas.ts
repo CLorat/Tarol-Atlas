@@ -53,7 +53,12 @@ export interface Look {
 }
 
 /** The look of the landscape map and a system's context: lifecycle, kind and protection needs (ADR-005 V1, V2). */
-export function systemLook(graph: LandscapeGraph, colourBy: ColourBy, t: Translate): Look {
+export function systemLook(
+    graph: LandscapeGraph,
+    colourBy: ColourBy,
+    t: Translate,
+    noted: ReadonlySet<string> = new Set(),
+): Look {
     const systems = new Map(graph.systems.map((x) => [x.id, x]));
     const components = new Map<string, { c: MapComponent; x: MapSystem }>(
         graph.systems.flatMap((x) => x.components.map((c) => [c.id, { c, x }] as const)),
@@ -63,7 +68,10 @@ export function systemLook(graph: LandscapeGraph, colourBy: ColourBy, t: Transla
         containerSub: (id) => {
             const x = systems.get(id);
             if (!x) return '';
-            const state = t(`state.SoftwareSystem.${x.state}`);
+            // a pinned note (D-47) is marked after the state
+            const state = noted.has(id)
+                ? `${t(`state.SoftwareSystem.${x.state}`)} · 📌 ${t('map.noted')}`
+                : t(`state.SoftwareSystem.${x.state}`);
             return x.collapsed || x.components.length === 0
                 ? `${state} · ${t('map.components', { count: x.total })}`
                 : state;
@@ -85,6 +93,7 @@ export function systemLook(graph: LandscapeGraph, colourBy: ColourBy, t: Transla
                 .map((l) => `${l.source} → ${l.target} (${t(`enum.LinkKind.${l.kind}`)})`)
                 .join(', '),
         arrowUp: () => false,
+        boxTag: (id) => (noted.has(id) ? '📌' : undefined),
     };
 }
 
