@@ -175,6 +175,13 @@ test("a host and the choice of a component's host", async ({ page }) => {
     await form.screenshot({ path: join(out, 'form-assign-host.png') });
 });
 
+test('activity: who changed what, narrowed to a system (E-14)', async ({ page }) => {
+    await page.goto('/#/activity');
+    await page.getByRole('combobox', { name: 'System', exact: true }).selectOption({ label: 'Webshop' });
+    await expect(page.getByRole('list', { name: 'Changes', exact: true }).locator(':scope > li').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'activity.png') });
+});
+
 test('the roadmap: its timeline by quarter above the list (E-7)', async ({ page }) => {
     await page.goto('/#/roadmap');
     await expect(page.getByRole('region', { name: 'The roadmap by quarter' })).toBeVisible();

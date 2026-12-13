@@ -80,6 +80,12 @@ around inside the frameworks.
    as `FindingsChanged`, throttled per tenant, carrying the position for `Tarol-Read-After` and no row data; and in
    Tarol-Svelte a `live` option on `list(...)` that re-reads on it. The catalogue does not write its own observer meanwhile.
 
+11. **The audit query takes one actor.** The activity feed (catalogue D-58, ADR-006 E-14) filters by team: the changes of
+    its members. `MapAudit`'s `actor` is one id [verified, `/api/history` in `catalogue/ui/openapi.json`], so the catalogue
+    sends one request per member and lets `changeHistory` merge the pages newest first (`maxTargets: 1`, the login as the
+    target its read turns into `actor`). Correct, but a team of 12 is 12 requests per page. Suggestion: `actor` repeatable
+    like `target` (at most 100), with the same keyset paging.
+
 ## Tarol-Svelte
 
 0. **Keyed subscribe for application events** – the Svelte part of Tarol-Net item 5, same prompt.
@@ -305,6 +311,11 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     their values. The catalogue lives with it on a system's and a campaign's page. Suggestion: `label` (or a `values`
     callback) also for a field's before and after when the field is a reference, as the model's `x-tarol` reference types
     say which fields are.
+38. **`changeHistory` reads nothing for no targets.** A landscape-wide feed (catalogue D-58, ADR-006 E-14) wants the audit
+    without `target`, which `MapAudit` answers [verified]. `changeHistory` splits the targets into requests, so `[]` is no
+    request and an empty history [verified by reading, 0.1.0-preview.25, `history.svelte.js` `chunkTargets`]. The catalogue
+    passes one placeholder target its read leaves out (`ActivityFeed.svelte`). Suggestion: `targets` returning `'all'` (or
+    `[]` with an `all: true` option) reads once without `target`; live messages then match every subject.
 
 ## Tarol-Language
 

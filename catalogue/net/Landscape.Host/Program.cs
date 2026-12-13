@@ -21,8 +21,14 @@ var tarol = builder.Services.AddTarol(Landscape.GeneratedModule.Module.With(new 
     .AddReactionWorker()
     .UseInMemoryReadModels()
     .AddProjections(p => p.AddModules())
-    // the history of every item: each event of the four aggregates, field by field (in memory like the store)
-    .AddAudit(a => a.Add<SoftwareSystem>().Add<Component>().Add<Link>().Add<Framework>().Add<Account>().Add<Certificate>().Add<Vendor>().Add<Subsystem>().Add<ReviewCampaign>())
+    // the history of every item, field by field (in memory like the store): every aggregate, so the landscape-wide
+    // activity feed (E-14, D-58) misses no kind of change
+    .AddAudit(a => a
+        .Add<Account>().Add<Certificate>().Add<ClientNetwork>().Add<Component>().Add<ComplianceRegime>()
+        .Add<DataRetention>().Add<DeviceConnection>().Add<Framework>().Add<HaGroup>().Add<Landscape.Host>()
+        .Add<IdentityProvider>().Add<Interface>().Add<Link>().Add<MaintenanceWindow>().Add<NetworkDevice>()
+        .Add<Person>().Add<ReviewCampaign>().Add<Segment>().Add<SignIn>().Add<Site>().Add<SiteConnection>()
+        .Add<SoftwareSystem>().Add<Subsystem>().Add<Team>().Add<Vendor>().Add<WirelessNetwork>())
     .UseInMemoryAudit()
     // one search box over the landscape: the model's searchable aggregates (LandscapeSearch), in memory like the store
     .AddSearch(s => s.AddLandscape())
