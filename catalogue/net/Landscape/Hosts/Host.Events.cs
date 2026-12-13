@@ -42,6 +42,9 @@ public partial class Host
     public sealed record SegmentAssigned(Option<Id<Segment>> Segment) : Event;
     private void On(SegmentAssigned e) => Segment = e.Segment;
 
+    public sealed record SwitchAssigned(Option<Id<NetworkDevice>> ConnectedTo) : Event;
+    private void On(SwitchAssigned e) => ConnectedTo = e.ConnectedTo;
+
     public sealed record PatchWindowAssigned(Option<Id<MaintenanceWindow>> PatchWindow) : Event;
     private void On(PatchWindowAssigned e) => PatchWindow = e.PatchWindow;
 }

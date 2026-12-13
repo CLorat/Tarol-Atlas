@@ -26,6 +26,7 @@ and the typed client is generated with `tarol-codegen --strict` **[verified]**.
 | **MaintenanceWindow** (D-32, shown as "Patch window") | name (unique, released when retired), frequency (weekly, monthly, quarterly), weekday, week of the month?, days after?, start, hours, time zone, owner team? (D-43), description? | Active → Retired (frozen), once no active host is in it | Add, Rename, Change, Retire; a host's AssignHostPatchWindow, ClearHostPatchWindow |
 | **NetworkDevice** (D-38) | name (unique, released when decommissioned), kind (firewall, core switch, access switch), vendor?, product?, operating system? (a framework and its major, D-4), owner team? (D-43), description?, site?, management segment?, patch window?, supported by? (a vendor), HA group? and role?, separated segments (a firewall's) | Active → Decommissioned (frozen) | Register, Rename, Change, AssignSite, AssignManagementSegment, AssignPatchWindow, SetSupport, JoinHaGroup, LeaveHaGroup, SetFirewallSegments, Decommission |
 | **HaGroup** (D-39) | name (unique, released when dissolved), mode (active/passive, active/active, cluster, stack), owner team? (D-43), description? | Active → Dissolved (frozen), once no active device is a member | Form, Rename, Change, Dissolve |
+| **DeviceConnection** (D-40) | device, peer (two different network devices), kind (uplink, port channel, stack link, HA sync link, inter-site trunk), speed? (Mbit/s), redundant, ports?, description? | Active → Removed (frozen) | Connect, Change, Remove; a host's ConnectHostToSwitch, DisconnectHostFromSwitch |
 | **ComplianceRegime** (D-36) | name (unique, kept when retired), description?, owner team? (D-43) | Active ("In force") → Retired (frozen) | RegisterRegime, RenameRegime, ChangeRegime, RetireRegime |
 | **DataRetention** (D-37) | system, data category (its key), kind (fixed months or until the purpose ends), months?, basis?, note?, deletion (automatic, manual, not deleted) | New → Recorded ⇄ Cleared | SetDataRetention, ChangeDataRetention, ClearDataRetention |
 | **Team** (D-42) | name (unique, released when disbanded), description?, mail?, chat?, phone?, on-call note?, on-call schedule (address)?, members (people) | Active → Disbanded (frozen), once it owns no system that isn't retired | Form, Rename, Change, SetMembers, Disband |
@@ -530,6 +531,38 @@ retentions (ten years of books in the ERP and the archive, sick notes for a year
 Webshop, the Webshop's customer accounts until they are closed); the Warehouse, the Integration Platform and CRM Test hold
 personal data without one.
 
+**D-50 Due dates and gaps are to-do lists a person opens, not warnings the app raises** (owner, 2026-12-13, ADR-006 P-3:
+"due dates and gaps, as to-do lists without severity"; "implement your recommendations"). D-22 stands: the catalogue has no
+findings. A to-do list is a page someone opens and reads top to bottom: what comes due and when, what is incomplete. So
+* no severity, no colour that means "bad", no badge or count in the menu or header, no code per kind of line, nothing that
+  turns red by itself; an item's date or a protection need may order a list, and a passed date reads "12 days ago";
+* every line says what to do ("Renew", "Rotate", "Plan migration") and links to where it is done;
+* the lists are computed where they are shown, from what the landscape says, like every other page; nothing is stored,
+  acknowledged or dismissed. A line goes away when the landscape changes (renewed, rotated, migrated, filled in).
+
+**D-51 The Due inbox** (ADR-006 E-4, theme 2). One page (`#/due`, in the menu right under the map), sorted by date, what has
+passed first. A line: when (the date, a patch window's wall-clock time, and "in 12 days" or "3 days ago"), what, what to do,
+its owner team (D-43), and what it concerns, linked to the item's page. It covers what is in use:
+* an active certificate's expiry: "Renew" (its team; the components it is installed on);
+* an active account's next rotation, rotated on plus its rotation days: "Rotate" (its team; its system);
+* a framework or operating system major's end of support, where active components or active hosts use it: "Plan migration"
+  (the teams of their systems and of the hosts; the components and hosts);
+* an active vendor's last day to give notice, the contract's end minus the notice period (`noticeBy`, as the Vendors list):
+  "Renew or give notice" (its team; what it makes or supports);
+* an active patch window's next coming (D-32): "Prepare patching" (its team; its hosts).
+Not covered, because the model has no date for them: a retention's review (D-37 records a period, not a review date), and
+restore tests (backups aren't modelled yet; they join the inbox when they are). Filters: "Within" the next 30, 90 or 365
+days or later (what has passed is in every horizon), kind, and "Owner team" (D-43, as on every list); the filters are in the
+URL like every list. "Mine" needs the signed-in person: teams name their people (D-42), but who is signed in is mapped to a
+person by My landscape (E-10), so until then the owner-team filter is the way to one's own lines. The computation is
+`dueItems(snapshot, today)` in `ui/src/lib/due.ts`; each line carries its teams' ids, and `dueFor(items, teamIds)` gives My
+landscape its "Due for me".
+Tests: `due.test.ts` (the order, the owners and concerns, what is left out, the horizons, "due for me"; the active filter,
+the horizon rule and the teams' names each failed it once), `e2e/due.spec.ts` (the horizon filter failed it once when broken) and an axe check
+**[verified]**. The e2e assertions hold on any date: .NET 6 has passed, the weekly window always comes within a week. The system's page now loads in a chunk of its own, like the
+map, and the framework packages build into a chunk of their own (Vite's code-splitting groups), so the app's chunk stays
+well below Vite's 500 kB warning.
+
 A system's page shows its connections twice: its context (ADR-005 V2; `src/lib/map/context.ts`, `SystemContext.svelte`,
 laid out by the map's ELK worker) with its components in its box, the interfaces they offer as ports on their left edge,
 and the components of other systems that reach it or that it reaches in theirs, each active link an arrow to the port of
@@ -666,8 +699,9 @@ D-32's "What goes down"). The model has nothing new: the page reads the snapshot
   operating system, what runs on the hosts with it (patching restarts them); a system its components; a component itself.
   A network device (D-38): a firewall cuts the active links between two segments it separates, unless another active member
   of its HA group (D-39) stays up; the devices of all starts are taken together, so an HA pair is down only when both are
-  (a patch window takes its firewalls too, so "both members in one window" shows here). A switch cuts nothing yet: what is
-  plugged into it isn't recorded. A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items
+  (a patch window takes its firewalls too, so "both members in one window" shows here). Since D-40 a network device also
+  takes down what runs on the hosts that lose connectivity with it (`whenDown`: on it, or behind a switch cut off with it);
+  a patch window doesn't walk its switches yet. A start kind is a resolver in a registry (`registerImpactStart(kind, resolver)`): items
   the model gains later plug in with what they take down, cut or switch off.
 * **Where.** "What is affected?" beside every generated detail of those items (ScreenApp's `asides`; a link per major on
   a framework's page), at the top of a system's page, and over a list's rows shown (`?list=hosts&…&show=impact`, by
@@ -717,6 +751,29 @@ Tests: `NetworkDeviceNameIsUniqueUntilDecommissioned`, `NetworkDeviceOsVersionNe
 support; Hamburg's members share the window "Firewall A"), the VPN Hamburg – Frankfurt ending on fw-ham-1 and fw-fra-1,
 and the client networks arriving at fw-fra-1.
 
+**D-40 Devices are connected; a host names its switch; what loses connectivity is walked, not recorded** (owner,
+2026-12-13, ADR-006 E-31, P-12, step 2: "Same switches, I guess core switches and 'normal', and how they are connected?").
+* **A device connection** is a cable or bundle between two network devices: an uplink, a LAG or port channel, a stack link,
+  an HA pair's sync link or a trunk between sites, with its speed, whether it is redundant (two cables of its own) and its
+  ports. It joins `device` (the one that uplinks: the access switch, the firewall) and `peer`; its ends don't change. They
+  must differ (`DeviceConnection.SameDevice`), and the first must be active (`DeviceConnection.DeviceDecommissioned`); the
+  peer's state is not checked (Tarol-Language 4). A removed connection is history and frozen.
+* **A host is connected to one switch** (`ConnectHostToSwitch`: an active device that is no firewall, `Host.NotASwitch`;
+  `DisconnectHostFromSwitch`). The Hosts list (version 6, after the team in version 5, D-43) carries it. Core switches in a stack or virtual chassis are an HA
+  group of mode Stack (D-39).
+* **What loses connectivity if a device fails** (`ui/src/lib/devices.ts`, `whenDown`): without the device, the active
+  devices that reach no active firewall or core switch over the active connections (the map's `neighbourhood` walk, from
+  each such root), the active hosts connected to the device or to them, their active components and systems. The Network
+  devices list shows it per device ("Cut off if it fails", "Systems cut off"; "Show on map" lights those systems), the
+  devices each one uplinks to, and whether an access switch hangs on a single uplink: columns, never findings (D-22).
+* **The network view** (option "Network devices", on by default) draws each site's active devices as an area, an arrow per
+  active device connection (a firewall's uplink drawn from its core, so the core sits between the access switches and the
+  firewalls), one from each firewall to the segments it separates and one from each host to its switch.
+Tests: `AccessSwitchUplinksToCore`, `RemovedDeviceConnectionIsFrozen`, `HostIsConnectedToASwitch`; each guard and the
+frozen state failed them once when reversed or removed **[verified]**. The seed has two core switches as a stack and two
+or three access switches per site (25 connections), every host on an access switch; the scanner closet's acc-ham-1 hangs
+on a single uplink to core-ham-1, so "core-ham-1 fails" cuts off wms-ham-01 and the Warehouse's scanner gateway.
+
 **D-42 Teams and people are their own items; a team names its members** (owner, 2026-12-13, ADR-006 P-4: "teams, with people
 as members"; P-1, P-2: owners and operations first). The questions: "who owns this?", "whom do I call?", "what is mine?".
 * **A team** has a name (unique until it is disbanded), a description, how to reach it (a shared mailbox, a chat channel, a
@@ -759,6 +816,21 @@ Tests: `ItemsNameTheirOwnerTeam` (a system's owner, a host's team) and `EventJso
 client network, a system planned with an environment); the model test failed once when `ChangeSystemOwner` dropped the team
 **[verified]**.
 
+**D-44 An owner team shows its contact card wherever it appears** (owner, 2026-12-13, ADR-006 E-2: "Whom do I call?" is
+never a search). No model change: the card reads the Teams and People lists the snapshot already has.
+* **Where:** every list cell of an owner team (the owner column of every list with an owner, D-43), the generated detail
+  pages and their related lists (ScreenApp's `values` and `cells` for `team`), a system's page, the map's selected box, and
+  the "What goes down" page (each system with its owner team: whom to tell before a patch window) and "What is affected?"
+  (D-46: each affected system's owner team).
+* **What:** the team's name, linked to its page, and a button "How to reach <team>" that opens the card: on call (the note
+  and a link to the rota), the team's mail (a `mailto:` link), chat and phone (a `tel:` link), and the active members with
+  their mail and phone, each linked to the person's page.
+* **How:** a native `popover` (Escape and a click outside close it, it sits above the table's overflow), placed below its
+  button when it opens; tarol-design has no popover (Tarol-Svelte suggestion 34).
+Tests: `teams.test.ts` (the card's members: active only, sorted, with their contact), `cards.spec.ts` (a list cell, a
+system's page, a generated detail page, the map, "What goes down", "What is affected?") and an axe check of an open card; the card's
+member rule, the list cell and the detail field each failed their test once when removed **[verified]**.
+
 **D-54 Planned dates: a system's go-live, sunset and retirement, a component's and a host's decommission** (owner,
 2026-12-13: "implement your recommendations", ADR-006 E-7, P-5: "a roadmap first, no what-if plans yet"). The questions:
 "what changes this quarter?", "what is late?".
@@ -775,8 +847,9 @@ client network, a system planned with an environment); the model test failed onc
   active vendor past its end). Filters: change, status, owner team (D-43: the systems' and, for a host or a vendor, its own), environment
   (D-34), the highest protection need of the systems it concerns, system, quarter; CSV, saved views, "Show on map". Above the
   list, a timeline of the same rows: "Earlier", the current quarter and the seven after it, "Later". tarol-components has no
-  timeline (upstream Tarol-Svelte 34), so it is the catalogue's own drawing, domain UI as the map (ADR-005 O-7).
-* Lists: Systems version 7 (the five dates), Components version 9 and Hosts version 5 (the decommission date).
+  timeline (upstream Tarol-Svelte 35), so it is the catalogue's own drawing, domain UI as the map (ADR-005 O-7).
+* Lists: Systems version 8 (the five dates, after the team's 7), Components version 9 and Hosts version 7 (the decommission
+  date, after the team's 5 and the switch's 6).
 Tests: `PlannedDatesFollowTheLifecycle`, `DecommissionDatesArePlanned`; `roadmap.test.ts` (status, quarters, majors in use,
 contracts); `e2e/roadmap.spec.ts`; each failed once when its rule was reversed or removed **[verified]**. The seed: CRM and
 CRM Test plan their sunset (2027-09-01) and retirement (2028-03-31), Reporting Dev its retirement, the Document Archive its
@@ -792,7 +865,7 @@ have decommission dates.
   go-live date; put live (its go-live date passed); start the sunset (its sunset date passed); plan a retirement date (in
   sunset without one); retire (its retirement date passed), with the button that opens that form. In sunset it names the
   systems that still depend on it ("1 system still depends on it: ERP."). Shown from the state, not only right after the step:
-  `ScreenActions` gives no word after a change (upstream Tarol-Svelte 35). Not a finding: a suggestion where the system
+  `ScreenActions` gives no word after a change (upstream Tarol-Svelte 36). Not a finding: a suggestion where the system
   stands (D-22).
 Tests: `LifecycleStepsRecordTheirDay`; the order and day guards and the dependants each failed once **[verified]**; the
 lifecycle rule in `roadmap.test.ts`; the page in `e2e/roadmap.spec.ts`. The seeder takes each system's `live-since` and
@@ -830,7 +903,7 @@ decision).
 * **A campaign's page** (`CampaignDetail.svelte`, `#/reviews/<id>`): the progress per owner team (waiting, still right, not
   mine, not reviewed; *late* when a team still waits after the due day), the checklist with each answer, and **what changed
   during the review**: the history of its systems from its start day (Tarol.Audit's `from`). Reference values in that
-  history are shown as ids (upstream Tarol-Svelte 36).
+  history are shown as ids (upstream Tarol-Svelte 37).
 * Systems list version 9 (team, dates, review); a campaign is audited (`Add<ReviewCampaign>()`).
 Tests: `CampaignHasSystemsAndClosesForGood`, `ReviewIsConfirmedOnce`, `NotMineHandsItBack`,
 `ReclassifyingDuringAReviewNeedsAReason`, `ClosingACampaignLapsesItsWaitingReviews`; each guard and skip failed once when

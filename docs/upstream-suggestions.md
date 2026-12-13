@@ -281,18 +281,22 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     item's heading and actions; ScreenApp's overrides offer `asides` (beside the fields), `values` and whole `pages`. The
     catalogue puts the link in an aside of every detail it starts from. Suggestion: an override per view for the header
     (`headers` or `actions`: a snippet next to the screen's actions, given the view).
+34. **No popover in tarol-design.** The catalogue's contact cards (catalogue D-44) open from a small button next to an owner
+    team, in list cells, on detail pages and in the map's selection: a native `popover` with the team's contact, on-call
+    and members, placed below the button by hand on `toggle` (`TeamCard.svelte`). Suggestion: a `Popover` (trigger, anchored
+    placement, light dismiss, focus return) in tarol-design, and a cell or value slot for it in ListScreen and ScreenDetail.
 
-34. **No timeline.** The roadmap (catalogue D-54, ADR-006 E-7) wants quarters across with dated entries; tarol-components
+35. **No timeline.** The roadmap (catalogue D-54, ADR-006 E-7) wants quarters across with dated entries; tarol-components
     has `Calendar` (days, weeks, a month) but nothing over quarters or years. The catalogue draws its own
     (`RoadmapTimeline.svelte`, domain UI as the map, ADR-005 O-7) over the rows its Roadmap list shows (`LandscapeList`'s
     `above`, with `listRows`). Suggestion: a `Timeline` of dated entries over periods (quarters, months), with "earlier" and
     "later" buckets, a marked current period and the same tone as `Calendar`'s entries.
-35. **No word from ScreenActions after a change.** E-8 wants the step that usually follows right after a system goes into
+36. **No word from ScreenActions after a change.** E-8 wants the step that usually follows right after a system goes into
     sunset ("3 systems still depend on it. Add a retirement date?"). `CommandForm` has `onsuccess`, `ScreenActions` passes
     none on, so the catalogue derives the suggestion from the system's state on its page (`lifecycle.ts`) and opens the form
     with `start(…)`. That works, but a notice right after the change (and `start` chained from it) needs
     `ScreenActions`' `onsuccess(request, created)`. Suggestion: pass it on.
-36. **The change history shows a reference's value as its id.** A system's history says "Review campaign: — →
+37. **The change history shows a reference's value as its id.** A system's history says "Review campaign: — →
     01a26e4d-…" and "Host: — → 01a2…": `ChangeHistory`'s `label` names the *targets* (the rows' objects), not the ids in
     their values. The catalogue lives with it on a system's and a campaign's page. Suggestion: `label` (or a `values`
     callback) also for a field's before and after when the field is a reference, as the model's `x-tarol` reference types

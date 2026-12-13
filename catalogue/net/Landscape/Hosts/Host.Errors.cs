@@ -22,6 +22,12 @@ public static class HostErrors
     /// <summary>The patch window is retired; no host is patched in it.</summary>
     public const string WindowRetired = "Host.WindowRetired";
 
+    /// <summary>The device is decommissioned; no host is connected to it.</summary>
+    public const string DeviceDecommissioned = "Host.DeviceDecommissioned";
+
+    /// <summary>A host is connected to a switch.</summary>
+    public const string NotASwitch = "Host.NotASwitch";
+
     /// <summary>Name the operating system the version belongs to.</summary>
     public const string OsVersionWithoutOs = "Host.OsVersionWithoutOs";
 }

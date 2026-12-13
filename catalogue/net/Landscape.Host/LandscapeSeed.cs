@@ -211,6 +211,15 @@ public static class LandscapeSeed
             }
             if (x.TryGetProperty("separates", out _)) await Change(new SetFirewallSegments(id, Strings(x, "separates", v => SegmentNamed(v, name))), name);
         }
+        foreach (var x in root.GetProperty("device-connections").EnumerateArray())
+        {
+            var device = x.GetProperty("device").GetString()!;
+            var peer = x.GetProperty("peer").GetString()!;
+            var what = $"{device} – {peer}";
+            await Create(new ConnectDevices(DeviceOf(device, what), DeviceOf(peer, what), Enum.Parse<DeviceLinkKind>(x.GetProperty("kind").GetString()!),
+                x.TryGetProperty("speed", out var speed) ? V(Bandwidth.Create(speed.GetInt32())) : Option.None, x.GetProperty("redundant").GetBoolean(),
+                Text(x, "ports", v => V(PortNote.Create(v))), Text(x, "description", v => V(Description.Create(v)))), what);
+        }
         foreach (var x in root.GetProperty("site-connections").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
@@ -230,6 +239,7 @@ public static class LandscapeSeed
             hosts[name] = id;
             if (Day(h, "decommission-on") is { } hostEnds) await Change(new PlanHostDecommission(id, hostEnds), name);
             if (h.TryGetProperty("site", out var site)) await Change(new AssignHostSite(id, SiteOf(site.GetString()!, name)), name);
+            if (h.TryGetProperty("switch", out var connected)) await Change(new ConnectHostToSwitch(id, DeviceOf(connected.GetString()!, name)), name);
             if (h.TryGetProperty("segment", out var segment))
             {
                 if (!segments.TryGetValue(segment.GetString()!, out var inSegment)) throw new InvalidOperationException($"{name}: unknown segment {segment.GetString()}");

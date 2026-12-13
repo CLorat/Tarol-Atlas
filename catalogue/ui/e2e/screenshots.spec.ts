@@ -41,6 +41,7 @@ for (const [path, name] of [
     ['#/patch-calendar', 'upcoming-windows'],
     ['#/regimes', 'regimes'],
     ['#/retention', 'retention'],
+    ['#/due', 'due'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await list(page, `/${path}`, name);
@@ -177,6 +178,13 @@ test('the roadmap: its timeline by quarter above the list (E-7)', async ({ page 
     await expect(page.getByRole('region', { name: 'The roadmap by quarter' })).toBeVisible();
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await page.screenshot({ path: join(out, 'roadmap.png') });
+});
+
+test("an owner team's contact card on the systems list", async ({ page }) => {
+    await page.goto('/#/systems');
+    await page.getByRole('button', { name: 'How to reach Payments' }).first().click();
+    await expect(page.getByRole('dialog', { name: 'Payments' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'contact-card.png') });
 });
 
 test('what is affected: patching host app-fra1-01', async ({ page }) => {

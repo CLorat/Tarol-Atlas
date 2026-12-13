@@ -4,7 +4,7 @@
   Roadmap list below shows (its filters, search and tab), so both read the same: the current quarter and the seven after
   it, empty ones included so a gap reads as a gap, with what lies before in "Earlier" (overdue or done) and after in
   "Later". An overdue change says so in words and is marked; the current quarter is marked. The catalogue's own drawing, as the map (ADR-005 O-7):
-  tarol-components has no timeline (Tarol-Svelte suggestion 34).
+  tarol-components has no timeline (Tarol-Svelte suggestion 35).
 -->
 <script lang="ts">
     import type { Translate } from '@clorat/tarol-design';

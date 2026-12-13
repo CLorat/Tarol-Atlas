@@ -67,6 +67,7 @@ const snapshot: Snapshot = {
     maintenanceWindows: [],
     regimes: [],
     networkDevices: [],
+    deviceConnections: [],
     haGroups: [],
     retentions: [],
 };
@@ -124,6 +125,7 @@ describe('the firewalls an opening passes (D-38, D-39)', () => {
     // a pair separates the DMZ and the application segment; a single firewall guards the database; a switch separates nothing
     const s: Snapshot = {
         ...snapshot,
+        deviceConnections: [],
         haGroups: [haGroup('fw-pair', 'ActivePassive')],
         networkDevices: [
             device('fw-1', 'Firewall', { separates: ['dmz', 'app'], haGroup: 'fw-pair', haRole: 'Active' }),
