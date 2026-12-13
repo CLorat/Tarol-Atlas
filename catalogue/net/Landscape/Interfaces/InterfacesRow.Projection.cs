@@ -4,20 +4,29 @@ namespace Landscape;
 /// <summary>
 /// Every interface: what a component offers (filter component), the points the links and firewall rules attach to.
 /// Version 2: who can reach it (D-27).
+/// Version 3: offered by a component or a device (D-63); DecommissionDevice counts a device's active interfaces here.
 /// </summary>
-[Projection("interfaces", Version = 2)]
-public sealed partial record InterfacesRow(Guid Id, [Sort] string Name, Guid Component, string Protocol, int? Port, Transport? Transport, Exposure? Exposure, InterfaceState State)
+[Projection("interfaces", Version = 3)]
+public sealed partial record InterfacesRow(Guid Id, [Sort] string Name, Guid OfferedBy, Guid? Component, Guid? Device, string Protocol, int? Port, Transport? Transport, Exposure? Exposure, InterfaceState State)
 {
-    public static InterfacesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, "", null, null, null, InterfaceState.Active);
-    public InterfacesRow When(Interface.InterfaceAdded e) => this with { Name = e.Name.Value, Component = e.Component.Value, Protocol = e.Protocol.Value, Port = e.Port.Map(static v => v.Value).ToNullable(), Transport = e.Transport.ToNullable(), Exposure = e.Exposure.ToNullable(), State = InterfaceState.Active };
+    public static InterfacesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, "", null, null, null, InterfaceState.Active);
+    public InterfacesRow When(Interface.InterfaceAdded e) => this with { Name = e.Name.Value, OfferedBy = e.OfferedBy, Component = e.Component.Map(static v => v.Value).ToNullable(), Device = e.Device.Map(static v => v.Value).ToNullable(), Protocol = e.Protocol.Value, Port = e.Port.Map(static v => v.Value).ToNullable(), Transport = e.Transport.ToNullable(), Exposure = e.Exposure.ToNullable(), State = InterfaceState.Active };
     public InterfacesRow When(Interface.InterfaceChanged e) => this with { Name = e.Name.Value, Protocol = e.Protocol.Value, Port = e.Port.Map(static v => v.Value).ToNullable(), Transport = e.Transport.ToNullable() };
     public InterfacesRow When(Interface.InterfaceRemoved e) => this with { State = InterfaceState.Removed };
     public InterfacesRow When(Interface.ExposureSet e) => this with { Exposure = e.Exposure.ToNullable() };
+
+    /// <summary>Whether the row counts in Devices.interfaces (a rollup over Interfaces): state == Active.</summary>
+    public bool DevicesInterfacesWhere => State == InterfaceState.Active;
+
+    /// <summary>Whether the row counts in the guard DecommissionDevice.noActiveInterfaces (a rollup over Interfaces): state == Active.</summary>
+    public bool DecommissionDeviceNoActiveInterfacesWhere => State == InterfaceState.Active;
 
     [From<ComponentsRow>(nameof(Component), nameof(ComponentsRow.Name))]
     public string ComponentName { get; init; } = "";
     [From<ComponentsRow>(nameof(Component), nameof(ComponentsRow.SystemName))]
     public string SystemName { get; init; } = "";
+    [From<DevicesRow>(nameof(Device), nameof(DevicesRow.Name))]
+    public string DeviceName { get; init; } = "";
 }
 
 public enum InterfacesSort { Name }
@@ -25,6 +34,7 @@ public enum InterfacesSort { Name }
 /// <summary>
 /// Every interface: what a component offers (filter component), the points the links and firewall rules attach to.
 /// Version 2: who can reach it (D-27).
+/// Version 3: offered by a component or a device (D-63); DecommissionDevice counts a device's active interfaces here.
 /// </summary>
 [Endpoint("GET /api/interfaces")]
-public sealed record Interfaces(Guid? Component, string? Protocol, Transport? Transport, Exposure? Exposure, InterfaceState? State, InterfacesSort Sort = InterfacesSort.Name) : IQuery<InterfacesRow>;
+public sealed record Interfaces(Guid? OfferedBy, Guid? Component, Guid? Device, string? Protocol, Transport? Transport, Exposure? Exposure, InterfaceState? State, InterfacesSort Sort = InterfacesSort.Name) : IQuery<InterfacesRow>;

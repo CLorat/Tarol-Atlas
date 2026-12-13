@@ -58,6 +58,20 @@ screen HostsScreen {
     DisconnectHostFromSwitch
 }
 
+screen DevicesScreen {
+  route "/devices"
+  title en "Devices" de "Geräte"
+  navigation group "Operations"
+  shows Devices, DeviceDetails
+  // OT and IoT devices are counted in groups, printers listed one by one (D-62)
+  tab "ot" Devices where area = Ot en "OT" de "OT"
+  tab "printers" Devices where area = Printing en "Printers" de "Drucker"
+  tab "iot" Devices where area = Iot en "IoT" de "IoT"
+  actions RegisterDevice, RenameDevice, ChangeDevice, CountDevices, AssignDeviceSystem, ClearDeviceSystem, PlaceDevice,
+    ClearDevicePlace, AssignDeviceSegment, ClearDeviceSegment, AssignDeviceWindow, ClearDeviceWindow, AddDeviceInterface,
+    DecommissionDevice
+}
+
 screen MaintenanceWindowsScreen {
   route "/patch-windows"
   title en "Patch windows" de "Patch-Fenster"

@@ -12,7 +12,7 @@ namespace Landscape.Hosting;
 /// <summary>
 /// Loads a landscape file (seed/example-landscape.json) through the generated commands, as an editor would: people and teams, vendors with their
 /// contracts, frameworks and their majors, sites and the connections between them, identity providers, segments, client networks, patch windows, hosts with their operating systems, sites, segments and patch windows, compliance regimes, systems with their environment, data and its retention, vendors, recovery objectives, typed links, sign-ins and subsystems, components with their subsystems, interfaces, typed links, hosts and frameworks, certificates and where they
-/// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, then the links, each at an interface of its target. Every step is an event
+/// are installed, accounts in their identity providers and their credentials, the systems' lifecycle steps, devices with their interfaces (D-62, D-63), then the links, each at an interface of its target (a component's or a device's). Every step is an event
 /// of the actor <c>System("Seed")</c>. Stops at the first refusal and says which item it was.
 /// </summary>
 public static class LandscapeSeed
@@ -521,13 +521,53 @@ public static class LandscapeSeed
                 foreach (var projection in projections.All) await projection.CatchUp(cancellationToken);
         }
 
-        foreach (var (source, n, where) in needs)
+        // devices (D-62) after the systems they belong to, with their interfaces (D-63) beside the components'; a device's
+        // interface is named "<device>:<interface>"
+        var deviceNeeds = new List<(Id<Device> Source, JsonElement Need, string Where)>();
+        foreach (var x in root.GetProperty("devices").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var firmware = Text(x, "firmware", v => FrameworkMajor(v, name));
+            var device = (Id<Device>)await Create(new RegisterDevice(Vendor: Text(x, "vendor", v => VendorOf(v, name)), Firmware: firmware.Map(f => f.Framework),
+                Name: V(DeviceItemName.Create(name)), Kind: Enum.Parse<DeviceType>(x.GetProperty("kind").GetString()!), Model: Text(x, "model", v => V(DeviceModel.Create(v))),
+                FirmwareVersion: firmware.Map(f => f.Major), Quantity: V(DeviceQuantity.Create(x.GetProperty("quantity").GetInt32())),
+                Team: Text(x, "team", t => TeamOf(t, name)), Description: Text(x, "description", v => V(Description.Create(v)))), name);
+            if (x.TryGetProperty("system", out var system))
+                await Change(new AssignDeviceSystem(device, systems.TryGetValue(system.GetString()!, out var s) ? s : throw new InvalidOperationException($"{name}: unknown system {system.GetString()}")), name);
+            if (x.TryGetProperty("site", out var site))
+                await Change(new PlaceDevice(device, SiteOf(site.GetString()!, name), Text(x, "location", v => V(DeviceLocation.Create(v)))), name);
+            if (x.TryGetProperty("segment", out var segment)) await Change(new AssignDeviceSegment(device, SegmentNamed(segment.GetString()!, name)), name);
+            if (x.TryGetProperty("patch-window", out var window))
+            {
+                if (!windows.TryGetValue(window.GetString()!, out var w)) throw new InvalidOperationException($"{name}: unknown patch window {window.GetString()}");
+                await Change(new AssignDeviceWindow(device, w), name);
+            }
+            if (x.TryGetProperty("interfaces", out var offered))
+            {
+                foreach (var i in offered.EnumerateArray())
+                {
+                    var iname = i.GetProperty("name").GetString()!;
+                    interfaces[$"{name}:{iname}"] = (Id<Interface>)await Create(new AddDeviceInterface(device, V(InterfaceName.Create(iname)),
+                        V(Protocol.Create(i.GetProperty("protocol").GetString()!)),
+                        i.TryGetProperty("port", out var port) ? V(Port.Create(port.GetInt32())) : Option.None,
+                        Enumerated<Transport>(i, "transport"), Text(i, "description", v => V(Description.Create(v))),
+                        Enumerated<Exposure>(i, "exposure")), $"{name}:{iname}");
+                }
+            }
+            if (x.TryGetProperty("needs", out var list))
+                foreach (var n in list.EnumerateArray()) deviceNeeds.Add((device, n, name));
+        }
+
+        foreach (var (source, n, where) in needs) await AddNeed(source, Option.None, n, where);
+        foreach (var (source, n, where) in deviceNeeds) await AddNeed(Option.None, source, n, where);
+
+        async Task AddNeed(Option<Id<Component>> sourceComponent, Option<Id<Device>> sourceDevice, JsonElement n, string where)
         {
             // the interface names the target: the seed's "target" says whose interface it is
             var target = n.GetProperty("target").GetString()!;
             var at = $"{target}:{n.GetProperty("interface").GetString()}";
             if (!interfaces.TryGetValue(at, out var point)) throw new InvalidOperationException($"{where}: unknown interface {at}");
-            await Change(new AddLink(Source: source, Interface: point, Kind: Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
+            await Change(new AddLink(SourceComponent: sourceComponent, SourceDevice: sourceDevice, Interface: point, Kind: Enum.Parse<LinkKind>(n.GetProperty("kind").GetString()!),
                 Purpose: Text(n, "purpose", v => V(Purpose.Create(v))), Authentication: Enumerated<Authentication>(n, "authentication"),
                 Account: Text(n, "account", v => accounts.TryGetValue(v, out var account) ? account : throw new InvalidOperationException($"{where}: unknown account {v}"))),
                 $"{where} -> {at}");

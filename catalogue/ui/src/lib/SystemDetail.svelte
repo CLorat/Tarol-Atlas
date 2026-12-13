@@ -89,7 +89,7 @@
     // the history of the system, its components, their interfaces and links, in one list (Tarol.Audit, the generated read)
     const targets = $derived.by(() => {
         const mine = new Set(snapshot.components.filter((c) => c.system === id).map((c) => c.id));
-        const offered = snapshot.interfaces.filter((i) => mine.has(i.component)).map((i) => i.id);
+        const offered = snapshot.interfaces.filter((i) => mine.has(i.offeredBy)).map((i) => i.id);
         const links = snapshot.links.filter((l) => mine.has(l.source) || mine.has(l.target)).map((l) => l.id);
         return [id, ...mine, ...offered, ...links];
     });

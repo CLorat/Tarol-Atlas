@@ -21,7 +21,7 @@ test('patch windows: schedule, next window, hosts and what goes down', async ({ 
     await expect(weekly).toContainText(coming);
     const pt = row(page, 'After Patch Tuesday');
     await expect(pt).toContainText('Monthly, 4 days after the second Tuesday, 06:00, 4 h');
-    await expect(pt).toContainText('CRM, CRM Test, Document Archive, ERP, HR, Reporting, Warehouse, Webshop');
+    await expect(pt).toContainText('CRM, CRM Test, Document Archive, ERP, HR, Printing, Reporting, Warehouse, Webshop');
     await expect(row(page, 'Quarterly Saturday')).toContainText('Quarterly (Jan, Apr, Jul, Oct), the first Saturday');
     await choose(page, 'Frequency', 'Weekly');
     expect(await column(page, 1)).toEqual(['Tuesday night']);
@@ -46,6 +46,7 @@ test("what goes down: the systems on a window's hosts, and those that need them"
     await choose(page, 'How', 'Down: runs on its hosts');
     // the test and development hosts are patched on Tuesday night too (D-34)
     expect(await column(page, 3)).toEqual([
+        'Building access',
         'CRM Test',
         'Integration Platform',
         'Reporting',
@@ -72,8 +73,17 @@ test('systems: one window for all hosts; hosts: the window and its next coming',
     await page.goto('/#/systems');
     await choose(page, 'One window for all hosts', 'Yes');
     // the CRM (RTO 1 h) and HR each run on two hosts, both after Patch Tuesday; the integration platform, Reporting Dev and Webshop
-    // Test on one each
-    expect(await column(page, 1)).toEqual(['CRM', 'HR', 'Integration Platform', 'Reporting Dev', 'Webshop Test']);
+    // Test on one each, as do the building access, printing and line 3's SCADA (D-62)
+    expect(await column(page, 1)).toEqual([
+        'Building access',
+        'CRM',
+        'HR',
+        'Integration Platform',
+        'Printing',
+        'Production line 3 (SCADA)',
+        'Reporting Dev',
+        'Webshop Test',
+    ]);
     await expect(row(page, 'CRM')).toContainText('After Patch Tuesday');
     await choose(page, 'One window for all hosts', 'Runs on no host');
     expect(await column(page, 1)).toEqual(['Legacy Intranet']);
@@ -82,7 +92,7 @@ test('systems: one window for all hosts; hosts: the window and its next coming',
     await expect(row(page, 'sql-fra1-01')).toContainText('After Patch Tuesday');
     await expect(row(page, 'sql-fra1-01')).toContainText(coming);
     await choose(page, 'Patch window', 'Quarterly Saturday');
-    expect(await column(page, 1)).toEqual(['arch-fra1-01', 'erp-fra1-01', 'intranet-01']);
+    expect(await column(page, 1)).toEqual(['arch-fra1-01', 'erp-fra1-01', 'intranet-01', 'scada-ham-01']);
 });
 
 test("a host's window is chosen among the active windows, and a window with hosts is not retired", async ({ page }) => {
@@ -102,7 +112,15 @@ test("a host's window is chosen among the active windows, and a window with host
     await page.goto('/#/systems');
     await choose(page, 'One window for all hosts', 'Yes');
     // CRM Test's database moved along with the CRM's to Tuesday night, where its web front end is (D-34)
-    expect(await column(page, 1)).toEqual(['CRM Test', 'Integration Platform', 'Reporting Dev', 'Webshop Test']);
+    expect(await column(page, 1)).toEqual([
+        'Building access',
+        'CRM Test',
+        'Integration Platform',
+        'Printing',
+        'Production line 3 (SCADA)',
+        'Reporting Dev',
+        'Webshop Test',
+    ]);
     // back to the seed's
     await page.goto('/#/hosts');
     await page.getByRole('link', { name: 'sql-fra1-01', exact: true }).click();

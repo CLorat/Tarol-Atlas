@@ -382,8 +382,37 @@ small and documented until they are released; 26–29 wait for a release (M3) an
     inline`). Also, a test that names the target as an input (`given AssignComponentSubsystem { component <- batch … }` instead
     of `on batch`) passes `tarol check` and stops `tarol generate` with a stack trace (`… has no input component`) [verified,
     0.1.0-preview.25]; a diagnostic at the test line would say so (as 12).
-16. **A model test can't give a `Guid` input.** A note is pinned to any item by its id (`about: Guid`, catalogue D-47). In a
+16. **No reference to one of several aggregates.** A link starts or ends at a component or a device, and an interface is
+    offered by either (catalogue D-63). `source: Component | Device` can't be said, and neither "two optional ends" nor a
+    record end can be a key or a unique name (a key's fields are required; a derived id takes Guid, string, number and date
+    parts). The catalogue keys by the end's id (`source: Guid`, `offeredBy: Guid`) beside the typed optional references, and
+    derives the id from them with three hand-written rules (`componentEnd`, `deviceEnd`, `endOf`), so clients pass only the
+    typed reference. Suggestion: a union reference `source: Component | Device`, stored as the id with its kind, usable in a
+    key and a unique name, with `reads` on whichever it is, a list column that filters by either and copies from either
+    (`source.name`), and `related Links by source` on both aggregates' views.
+17. **An upcast copies no field.** `upcast from 1 { offeredBy <- component }` is a parse error: an upcast takes literals and
+    `rename` [verified]. When a field becomes optional and a new one takes its value (D-63: `component` →
+    `offeredBy` + `component?`), the old value can go to one of them only, and the other reads as none. Suggestion: `x <- y`
+    for a field of the stored version (of a compatible type), and `x <- y` across a type that is stored alike (an id and a
+    `Guid`).
+18. **`x <- null` on an optional value generates code that doesn't compile.** In ClearDevicePlace,
+    `emits Placed { site <- null  location <- null }` with `location: DeviceLocation?` passes `tarol check`; the generated
+    behaviour calls `DeviceLocation.Create(default)` and fails the build with CS8625 [verified, 0.1.0-preview.25]. A reference
+    (`site <- null`) works. The catalogue keeps the floor or room when a device's place is cleared (D-62). Suggestion: generate
+    `Option.None` for `null` on any optional field.
+19. **A record as a key part passes `tarol check` and fails the build.** `key source, kind` with `source: Endpoint` (a record)
+    is clean in `tarol check` and generates `Id<Link>.Derive("link", source, kind)`, which doesn't compile: an `IdPart` is a
+    Guid, string, int, long or date [verified in a scratch model]. Suggestion: a diagnostic at the key (or derive from a
+    record's parts). (Also, `Endpoint` as a record name clashes with Tarol-Net's `[Endpoint]` attribute in the generated
+    code; the skill's mistakes could name it.)
+20. **No setting per enum member, and a form's default can't follow another input.** OT and IoT devices are entered as groups,
+    printers one by one (catalogue D-62): a default per kind. A context `setting` takes a scalar only (a list of enum members
+    is a parse error [verified]), it doesn't reach the browser, and a generated form can't prefill the quantity from the chosen
+    kind. The catalogue derives the area from the kind and asks the quantity every time. Suggestion: settings of a map type
+    (`setting groupedByDefault: Map<DeviceType, Bool> = { … }`), readable in rules and exported to the client, and a form
+    default that is an expression over the other inputs (`quantity = if groupedByDefault(kind) then … else 1`).
+21. **A model test can't give a `Guid` input.** A note is pinned to any item by its id (`about: Guid`, catalogue D-47). In a
     test, `about <- "0190…"` is written as a C# string and `about <- erp` (a given's alias) as `Id<SoftwareSystem>`; neither
     compiles, and `tarol check` passes both [verified]. The catalogue tests notes in hand-written C# (`NoteTests`).
     Suggestion: convert a given's alias to its `Guid` (`erp.Value`) for a `Guid` input, and a text literal with `Guid.Parse`;
-    or let `tarol check` refuse what can't be generated (as 12 and 15).
+    or let `tarol check` refuse what can't be generated (as 12, 15 and 18).
