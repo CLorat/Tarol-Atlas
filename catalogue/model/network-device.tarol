@@ -289,6 +289,9 @@ view NetworkDeviceDetails of NetworkDevice {
   related SiteConnections by siteDevice en "Site connections ending here" de "Hier endende Standortverbindungen"
   related SiteConnections by peerDevice en "Site connections ending here (peer)" de "Hier endende Standortverbindungen (Gegenstelle)"
   related ClientNetworks by gatewayDevice en "Client networks arriving here" de "Hier ankommende Client-Netze"
+  related DeviceConnections by device en "Uplinks and connections" de "Uplinks und Verbindungen"
+  related DeviceConnections by peer en "Connected from" de "Verbunden von"
+  related Hosts by connectedTo en "Hosts connected" de "Verbundene Hosts"
 }
 
 /// Every network device, with its operating system, site, HA group and patch window and their names.

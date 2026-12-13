@@ -23,6 +23,8 @@ public partial class Host : AggregateRoot<Host>
     public Option<Id<Segment>> Segment { get; private set; }
     /// <summary>The patch window it is patched and restarted in (D-32): at most one; none where it isn't agreed.</summary>
     public Option<Id<MaintenanceWindow>> PatchWindow { get; private set; }
+    /// <summary>The switch it is connected to (D-40): at most one recorded; none where it isn't known.</summary>
+    public Option<Id<NetworkDevice>> ConnectedTo { get; private set; }
     public HostState State { get; private set; }
 
     /// <summary>
@@ -110,5 +112,22 @@ public partial class Host : AggregateRoot<Host>
         if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
         if (PatchWindow.IsNone) return Result.Success();
         return Raise(new PatchWindowAssigned(default));
+    }
+
+    /// <summary>The switch it is connected to from now on (D-40): an active core or access switch.</summary>
+    public Result ConnectHostToSwitch(Id<NetworkDevice> connectedTo, NetworkDevice networkDevice)
+    {
+        if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
+        if (networkDevice.State != NetworkDeviceState.Active) return Error.Conflict(HostErrors.DeviceDecommissioned);
+        if (networkDevice.Kind == DeviceKind.Firewall) return Error.Conflict(HostErrors.NotASwitch);
+        return Raise(new SwitchAssigned(connectedTo));
+    }
+
+    /// <summary>It is connected to no known switch from now on.</summary>
+    public Result DisconnectHostFromSwitch()
+    {
+        if (State is HostState.Decommissioned) return Error.Conflict(HostErrors.HostDecommissioned);
+        if (ConnectedTo.IsNone) return Result.Success();
+        return Raise(new SwitchAssigned(default));
     }
 }
