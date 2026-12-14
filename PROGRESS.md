@@ -25,7 +25,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7′ | **Spaces and needs**: sites used as several configurable categories and divided into spaces (configurable types, a protection level, an owner), spaces into further spaces; processes record the spaces they need (D-20) | done (#99) |
 | 7″ | **Technical systems and protection needs**: technical systems (typed as data: IT, refrigeration, temperature-controlled transport, …) as assets with their own needs; a process sets its protection level and C/I/A needs, and spaces and systems earn the highest of the processes that need them (D-21) | done (#100) |
 | 7‴ | **Requirements on assets**: a requirement applies to spaces, space types, technical systems and system types besides areas and sites; each shows its requirements, and a scope takes them in through its assets (D-22) | done (#101) |
-| 7⁗ | **Protection needs on the needs**: a process sets the protection level on each need of a space or kind of space, and C/I/A on each need of a technical system; a need of a kind of space raises every such space at the process's sites (D-23) | in review (#102) |
+| 7⁗ | **Protection needs on the needs**: a process sets the protection level on each need of a space or kind of space, and C/I/A on each need of a technical system; a need of a kind of space raises every such space at the process's sites (D-23) | done (#102) |
 | 7⁵ | **Issues and people taken out**: until the assets are settled; management roles lead teams, approve policies and chair reviews, no named people (D-24) | in review |
 
 ### Step 1, what it gives [verified]
