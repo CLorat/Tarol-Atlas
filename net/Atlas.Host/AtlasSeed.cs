@@ -10,7 +10,7 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, people, teams with their lead and members, sites with their owner team, the regimes with their clauses, the business domains, business areas, their processes and
+/// description, people, teams with their lead and members, the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains, business areas, their processes, the spaces and what the processes need, and
 /// the issues that touch them, the interested parties and their requirements, the scope, the policies and the roles, the objectives, management reviews and communication (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
@@ -79,12 +79,29 @@ public static class AtlasSeed
         Id<Team> TeamOf(string name, string where)
             => teams.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown team {name}");
 
+        // the catalogues an organisation configures (D-20): what its sites are used as, the types of space they are divided into
+        var categories = new Dictionary<string, Id<SiteCategory>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "site-categories"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            categories[name] = (Id<SiteCategory>)await Create(new DefineSiteCategory(V(SiteCategoryName.Create(name)),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        var spaceTypes = new Dictionary<string, Id<SpaceType>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "space-types"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            spaceTypes[name] = (Id<SpaceType>)await Create(new DefineSpaceType(V(SpaceTypeName.Create(name)),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+
         var sites = new Dictionary<string, Id<Site>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("sites").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
             sites[name] = (Id<Site>)await Create(new OpenSite(TeamOf(x.GetProperty("owner").GetString()!, name), V(SiteName.Create(name)),
-                Enum.Parse<SiteKind>(x.GetProperty("kind").GetString()!), Text(x, "address", v => V(Address.Create(v))),
+                Strings(x, "categories", v => categories.TryGetValue(v, out var c) ? c : throw new InvalidOperationException($"{name}: unknown site category {v}")),
+                Text(x, "address", v => V(Address.Create(v))),
                 Text(x, "description", v => V(Description.Create(v)))), name);
         }
         Id<Site> SiteOf(string name, string where)
@@ -145,6 +162,33 @@ public static class AtlasSeed
 
         Id<BusinessProcess> ProcessOf(string name, string where)
             => processes.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown process {name}");
+
+        // the spaces the sites are divided into, a parent before what is inside it, then what each process needs (D-20);
+        // a space is named by its site and name, "HAM-2/Cold store 1"
+        var spaces = new Dictionary<string, Id<Space>>(StringComparer.Ordinal);
+        Id<Space> SpaceOf(string site, string name, string where)
+            => spaces.TryGetValue($"{site}/{name}", out var id) ? id : throw new InvalidOperationException($"{where}: unknown space {site}/{name}");
+        foreach (var x in Items(root, "spaces"))
+        {
+            var site = x.GetProperty("site").GetString()!;
+            var name = x.GetProperty("name").GetString()!;
+            var where = $"{site}/{name}";
+            var typeName = x.GetProperty("type").GetString()!;
+            var type = spaceTypes.TryGetValue(typeName, out var t) ? t : throw new InvalidOperationException($"{where}: unknown space type {typeName}");
+            var protection = Enum.Parse<ProtectionLevel>(x.GetProperty("protection").GetString()!);
+            var owner = TeamOf(x.GetProperty("owner").GetString()!, where);
+            var description = Text(x, "description", v => V(Description.Create(v)));
+            spaces[where] = Text(x, "parent", v => v) is { IsSome: true } parent
+                ? (Id<Space>)await Create(new AddSubSpace(SpaceOf(site, parent.GetValueOrThrow(), where), owner, type, V(SpaceName.Create(name)), protection, description), where)
+                : (Id<Space>)await Create(new AddSpace(SiteOf(site, where), owner, type, V(SpaceName.Create(name)), protection, description), where);
+        }
+        foreach (var x in Items(root, "needs"))
+        {
+            var process = x.GetProperty("process").GetString()!;
+            var where = $"{process} needs {x.GetProperty("site").GetString()}/{x.GetProperty("space").GetString()}";
+            await Create(new RecordNeed(ProcessOf(process, where), SpaceOf(x.GetProperty("site").GetString()!, x.GetProperty("space").GetString()!, where),
+                Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Text(x, "note", v => V(Description.Create(v)))), where);
+        }
 
         foreach (var x in root.GetProperty("issues").EnumerateArray())
         {

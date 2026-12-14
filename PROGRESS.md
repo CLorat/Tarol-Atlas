@@ -21,7 +21,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 5c | **The test site**: Atlas with PostgreSQL at atlas.lorat.eu from `main`, the first cycle at legacy.atlas.lorat.eu from `legacy/v1`; a backup and an event count around each deploy (D-16) | done (#92, #93) |
 | 6′ | **Regimes**: standards, laws (GDPR, ADR, …), guidelines and industry schemes with their clauses as data; processes name the regimes they fall under; the scope statement lists them (D-17) | done (#94, #95) |
 | K2 | **Leadership and planning (6.2, 9.3, 7.4)**: objectives with their due day, management reviews, the communication matrix; overdue ones in Due (D-18) | done (#96) |
-| 6″ | **Business domains**: Warehousing and Transport as the pillars; a process chooses its kind and the domains it supports; areas are pieces of the domains with an owner team, no kind; policies touch areas and sites (D-19) | in review |
+| 6″ | **Business domains**: Warehousing and Transport as the pillars; a process chooses its kind and the domains it supports; areas are pieces of the domains with an owner team, no kind; policies touch areas and sites (D-19) | done (#98) |
+| 7′ | **Spaces and needs**: sites used as several configurable categories and divided into spaces (configurable types, a protection level, an owner), spaces into further spaces; processes record the spaces they need (D-20) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -169,6 +170,21 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   on its areas.
 * Screenshots updated; new: `business-domains.png`. Only the version before an event is upcast (Tarol-Language 32); an enum
   member is written as a string in an upcast (Tarol-Language 33).
+
+### Step 7′, spaces and needs (D-20) [verified]
+
+* `npx tarol check .` clean; `dotnet test`: 72 tests, among them 7 new model tests (a space is at an open site, a space
+  inside is at its parent's site, a space name is unique at its site, no space inside a retired space, a need is of an
+  active space, a process needs a space once, a space divided into active spaces stays). With the parent guard and the
+  retire guard broken on purpose (in the model and in the generated check), `ASpaceInsideARetiredSpaceIsRefused` and
+  `ASpaceDividedIntoActiveSpacesStays` fail; restored (`tarol generate --force`), they pass and `model:verify` reports no
+  difference.
+* `pnpm verify`: 17 unit tests; "open sites by category" fails when closed sites are counted on purpose, and passes
+  restored. `pnpm e2e`: 49 tests, among them a site divided into spaces and a hall into cold stores, the restricted and
+  high-security tabs, a process's needs and a space's processes, a new space type, the refusal to retire a hall with active
+  spaces inside.
+* Screenshots updated; new: `spaces.png`, `needs.png`, `site-categories.png`, `space-types.png`. Two creating commands on
+  one route pass `check` (Tarol-Language 34); the Spaces list can't copy its parent's name (Tarol-Language 35).
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

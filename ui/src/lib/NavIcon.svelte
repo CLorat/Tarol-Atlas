@@ -34,6 +34,11 @@
         TeamsScreen:
             'M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 20c0-3.3 2.7-5.5 6-5.5h6c3.3 0 6 2.2 6 5.5M4 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
         PeopleScreen: 'M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6',
+        // a floor plan (spaces), a link from a process to what it needs, tags (categories) and a stack of shapes (types)
+        SpacesScreen: 'M3 4h18v16H3zM3 12h9M12 4v16M12 9h9',
+        NeedsScreen: 'M3 9h6l2 3-2 3H3l2-3zM14 7h7v10h-7zM11 12h3',
+        SiteCategoriesScreen: 'M3 12V4h8l10 10-8 8zM7.5 7.5v.01',
+        SpaceTypesScreen: 'M4 4h7v7H4zM16.5 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7M13 20l3.5-6 3.5 6zM4 14h7v6H4z',
     } as const;
 
     export type IconName = keyof typeof paths;

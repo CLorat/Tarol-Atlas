@@ -5,23 +5,13 @@ value SiteName: String (length 1..60) en "Name" de "Name"
 /// Where it is: street, postcode and town.
 value Address: String (length 1..300) en "Address" de "Adresse"
 
-/// What a site is for. A site may be several; its main use counts.
-enum SiteKind:
-  HeadOffice en "Head office" de "Zentrale",
-  Depot en "Transport depot" de "Speditionsstandort",
-  Warehouse en "Warehouse" de "Lager",
-  CrossDock en "Cross-dock hub" de "Umschlaglager",
-  Workshop en "Workshop" de "Werkstatt",
-  Office en "Office" de "Büro",
-  DataCentre en "Data centre" de "Rechenzentrum",
-  Other en "Other" de "Sonstiges"
-
-/// A place the organisation works at (D-4: its owner team is required from the first event). Rooms and buildings come with
-/// ADR-007 step 4; here a site is what a scope picks (ISO 27001 clause 4.3).
+/// A place the organisation works at (D-4: its owner team is required from the first event). It is used for one or more
+/// site categories (D-20: an office, a garage and a warehouse at once) and divided into spaces; a scope picks sites
+/// (ISO 27001 clause 4.3).
 aggregate Site {
   owner: Team
   name: SiteName
-  kind: SiteKind
+  categories: List<SiteCategory> en "Used as" de "Genutzt als"
   address: Address?
   description: Description?
 
@@ -33,20 +23,22 @@ aggregate Site {
 
   unique name ignoring case raises SiteNameTaken released in Closed
 
-  event Opened en "Opened" de "Eröffnet" {
+  event Opened version 2 en "Opened" de "Eröffnet" {
     owner: Team
     name: SiteName
-    kind: SiteKind
+    categories: List<SiteCategory>
     address: Address?
     description: Description?
+    upcast from 1 { categories <- [] }
     -> Open
   }
   event Renamed en "Renamed" de "Umbenannt" { name: SiteName }
-  event Changed en "Changed" de "Geändert" {
-    kind: SiteKind
+  event Changed version 2 en "Changed" de "Geändert" {
     address: Address?
     description: Description?
+    upcast from 1 { }
   }
+  event CategoriesSet en "Categories set" de "Kategorien gesetzt" { categories: List<SiteCategory> }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Closed en "Closed" de "Geschlossen" { -> Closed }
 
@@ -60,7 +52,7 @@ command OpenSite creates Site {
   label en "Open a site" de "Standort eröffnen"
   owner: Team
   name: SiteName
-  kind: SiteKind
+  categories: List<SiteCategory>
   address: Address?
   description: Description?
   reads Team at input.owner
@@ -75,13 +67,19 @@ command RenameSite on Site {
   emits Renamed from input
 }
 
-/// Its kind, address and description.
+/// Its address and description.
 command ChangeSite on Site {
   label en "Change" de "Ändern"
-  kind: SiteKind
   address: Address?
   description: Description?
   emits Changed from input
+}
+
+/// What the site is used as: one or more site categories.
+command SetSiteCategories on Site {
+  label en "Set categories" de "Kategorien setzen"
+  categories: List<SiteCategory>
+  emits CategoriesSet from input
 }
 
 /// Another team owns the site from now on.
@@ -103,15 +101,17 @@ command CloseSite on Site {
 view SiteDetails of Site {
   shows all
   title name
+  related Spaces by site en "Spaces" de "Räume"
   related BusinessProcesses by sites en "Processes" de "Prozesse"
   related Issues by sites en "Issues" de "Themen"
   related Requirements by sites en "Requirements" de "Anforderungen"
   related Scopes by sites en "In the scopes" de "In den Geltungsbereichen"
 }
 
-/// Every site with its kind and owner.
-list Sites of Site version 1 {
-  columns name sort default, kind, address, owner, owner.name, state
-  filter kind, owner, state
+/// Every site with its categories and owner.
+list Sites of Site version 2 {
+  columns name sort default, categories, address, owner, owner.name, state,
+    count Spaces by site where state != Retired as spaces en "Spaces" de "Räume"
+  filter categories, owner, state
   picker
 }

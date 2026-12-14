@@ -1,8 +1,9 @@
 context Atlas
 
 // The menu: the business domain first (D-6), then the organisation that carries it; later interested parties, scopes and
-// policies (ISO/IEC 27001 clauses 4 and 5).
-navigation order "Business", "Context", "Leadership", "Organisation"
+// policies (ISO/IEC 27001 clauses 4 and 5); the assets the processes need (D-20); last the catalogues an organisation
+// configures.
+navigation order "Business", "Assets", "Context", "Leadership", "Organisation", "Configuration"
 
 screen BusinessDomainsScreen {
   route "/business-domains"
@@ -163,7 +164,46 @@ screen SitesScreen {
   navigation group "Organisation"
   shows Sites, SiteDetails
   tab "open" Sites where state = Open en "Open" de "In Betrieb"
-  actions OpenSite, RenameSite, ChangeSite, ChangeSiteOwner, CloseSite
+  actions OpenSite, RenameSite, ChangeSite, SetSiteCategories, ChangeSiteOwner, CloseSite
+}
+
+screen SpacesScreen {
+  route "/spaces"
+  title en "Spaces" de "Räume"
+  navigation group "Assets" en "Assets" de "Werte"
+  shows Spaces, SpaceDetails
+  tab "active" Spaces where state = Active en "Active" de "Aktiv"
+  tab "restricted" Spaces where protection = Restricted and state = Active en "Restricted" de "Eingeschränkt"
+  tab "high-security" Spaces where protection = HighSecurity and state = Active en "High security" de "Hochsicherheit"
+  actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, ChangeSpaceOwner, RetireSpace
+}
+
+screen NeedsScreen {
+  route "/needs"
+  title en "Needs" de "Bedarfe"
+  navigation group "Assets"
+  shows Needs, NeedDetails
+  tab "active" Needs where state = Active en "Active" de "Aktiv"
+  tab "needed" Needs where importance = Needed and state = Active en "Needed" de "Notwendig"
+  actions RecordNeed, ChangeNeed, DropNeed
+}
+
+screen SiteCategoriesScreen {
+  route "/site-categories"
+  title en "Site categories" de "Standortkategorien"
+  navigation group "Configuration" en "Configuration" de "Einstellungen"
+  shows SiteCategories, SiteCategoryDetails
+  tab "active" SiteCategories where state = Active en "In use" de "In Verwendung"
+  actions DefineSiteCategory, RenameSiteCategory, DescribeSiteCategory, RetireSiteCategory
+}
+
+screen SpaceTypesScreen {
+  route "/space-types"
+  title en "Space types" de "Raumtypen"
+  navigation group "Configuration"
+  shows SpaceTypes, SpaceTypeDetails
+  tab "active" SpaceTypes where state = Active en "In use" de "In Verwendung"
+  actions DefineSpaceType, RenameSpaceType, DescribeSpaceType, RetireSpaceType
 }
 
 screen TeamsScreen {

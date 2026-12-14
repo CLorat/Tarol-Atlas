@@ -88,6 +88,10 @@
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
 {#snippet peopleIcon()}<NavIcon name="PeopleScreen" />{/snippet}
+{#snippet spacesIcon()}<NavIcon name="SpacesScreen" />{/snippet}
+{#snippet needsIcon()}<NavIcon name="NeedsScreen" />{/snippet}
+{#snippet categoriesIcon()}<NavIcon name="SiteCategoriesScreen" />{/snippet}
+{#snippet spaceTypesIcon()}<NavIcon name="SpaceTypesScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -122,6 +126,10 @@
         ObjectivesScreen: objectivesIcon,
         ManagementReviewsScreen: reviewsIcon,
         CommunicationScreen: communicationIcon,
+        SpacesScreen: spacesIcon,
+        NeedsScreen: needsIcon,
+        SiteCategoriesScreen: categoriesIcon,
+        SpaceTypesScreen: spaceTypesIcon,
         OrganisationScreen: organisationIcon,
         SitesScreen: sitesIcon,
         TeamsScreen: teamsIcon,

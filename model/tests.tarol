@@ -8,13 +8,13 @@ test DescribeTheOrganisation {
 test ASiteNeedsAnActiveOwner {
   given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
   given DisbandTeam on facility by ada
-  when OpenSite { owner <- facility  name <- "HAM"  kind <- Depot } by ada
+  when OpenSite { owner <- facility  name <- "HAM"  categories <- [] } by ada
   then error OwnerDisbanded
 }
 
 test OpenASite {
   given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
-  when OpenSite { owner <- facility  name <- "HAM"  kind <- Depot } by ada
+  when OpenSite { owner <- facility  name <- "HAM"  categories <- [] } by ada
   then state Open
 }
 
@@ -26,7 +26,7 @@ test TeamNamesAreUnique {
 
 test AClosedSiteIsFrozen {
   given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
-  given OpenSite { owner <- facility  name <- "HAM"  kind <- Depot } by ada -> ham
+  given OpenSite { owner <- facility  name <- "HAM"  categories <- [] } by ada -> ham
   given CloseSite on ham by ada
   when RenameSite { name <- "HAM-1" } on ham by ada
   then error SiteClosed
@@ -41,14 +41,14 @@ test APersonWhoLeftIsFrozen {
 
 test ATeamWithOpenSitesStays {
   given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
-  given OpenSite { owner <- facility  name <- "HAM"  kind <- Depot } by ada
+  given OpenSite { owner <- facility  name <- "HAM"  categories <- [] } by ada
   when DisbandTeam on facility by ada
   then error OwnsSites
 }
 
 test ATeamWithoutOpenSitesGoes {
   given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
-  given OpenSite { owner <- facility  name <- "HAM"  kind <- Depot } by ada -> ham
+  given OpenSite { owner <- facility  name <- "HAM"  categories <- [] } by ada -> ham
   given CloseSite on ham by ada
   when DisbandTeam on facility by ada
   then state Disbanded
@@ -384,4 +384,77 @@ test AProcessIsClassifiedOnItsOwn {
   given DefineProcess { area <- area  owner <- warehousing  name <- "Inventory control"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> inventory
   when ClassifyProcess { kind <- Supporting } on inventory by ada
   then emits Classified { kind <- Supporting }
+}
+
+test ASpaceIsAtAnOpenSite {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
+  given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given CloseSite on ham by ada
+  when AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  protection <- Restricted  owner <- facility } by ada
+  then error SiteNotOpen
+}
+
+test ASpaceInsideIsAtItsParentsSite {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
+  given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  protection <- Internal  owner <- facility } by ada -> b
+  when AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  protection <- Restricted  owner <- facility } by ada
+  then emits Added { site <- ham  parent <- b  type <- hall  name <- "Cold store 1"  protection <- Restricted  owner <- facility }
+}
+
+test ASpaceNameIsUniqueAtItsSite {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
+  given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  protection <- Internal  owner <- facility } by ada
+  when AddSpace { site <- ham  type <- hall  name <- "hall b"  protection <- Internal  owner <- facility } by ada
+  then error SpaceNameTaken
+}
+
+test ASpaceInsideARetiredSpaceIsRefused {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
+  given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  protection <- Internal  owner <- facility } by ada -> b
+  given RetireSpace on b by ada
+  when AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  protection <- Restricted  owner <- facility } by ada
+  then error ParentRetired
+}
+
+test ANeedIsOfAnActiveSpace {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-14T09:00 -> warehouse
+  given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
+  given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  protection <- Restricted  owner <- warehousing } by ada -> store
+  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  given RetireSpace on store by ada
+  when RecordNeed { process <- storage  space <- store  importance <- Needed } by ada
+  then error SpaceNotActive
+}
+
+test AProcessNeedsASpaceOnce {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-14T09:00 -> warehouse
+  given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
+  given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  protection <- Restricted  owner <- warehousing } by ada -> store
+  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  given RecordNeed { process <- storage  space <- store  importance <- Needed } by ada
+  when RecordNeed { process <- storage  space <- store  importance <- Helpful } by ada
+  then error NeedExists
+}
+
+test ASpaceDividedIntoActiveSpacesStays {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
+  given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  protection <- Internal  owner <- facility } by ada -> b
+  given AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  protection <- Restricted  owner <- facility } by ada
+  when RetireSpace on b by ada
+  then error HasActiveSubSpaces
 }

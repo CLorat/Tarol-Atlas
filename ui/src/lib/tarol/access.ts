@@ -16,6 +16,12 @@ export const access = {
   addScopeInterface: {
     editor: "always"
   },
+  addSpace: {
+    editor: "always"
+  },
+  addSubSpace: {
+    editor: "always"
+  },
   adoptRegime: {
     editor: "always"
   },
@@ -76,6 +82,9 @@ export const access = {
   changeIssueOwner: {
     editor: "always"
   },
+  changeNeed: {
+    editor: "always"
+  },
   changeObjective: {
     editor: "always"
   },
@@ -121,6 +130,12 @@ export const access = {
   changeSiteOwner: {
     editor: "always"
   },
+  changeSpace: {
+    editor: "always"
+  },
+  changeSpaceOwner: {
+    editor: "always"
+  },
   changeTeam: {
     editor: "always"
   },
@@ -155,6 +170,12 @@ export const access = {
   defineProcess: {
     editor: "always"
   },
+  defineSiteCategory: {
+    editor: "always"
+  },
+  defineSpaceType: {
+    editor: "always"
+  },
   describeBusinessDomain: {
     editor: "always"
   },
@@ -164,10 +185,19 @@ export const access = {
   describeProcess: {
     editor: "always"
   },
+  describeSiteCategory: {
+    editor: "always"
+  },
+  describeSpaceType: {
+    editor: "always"
+  },
   disbandTeam: {
     editor: "always"
   },
   draftPolicy: {
+    editor: "always"
+  },
+  dropNeed: {
     editor: "always"
   },
   establishBusinessArea: {
@@ -229,6 +259,14 @@ export const access = {
   moveProcess: {
     editor: "always"
   },
+  needDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  needs: {
+    viewer: "always",
+    editor: "always"
+  },
   objectiveDetails: {
     viewer: "always",
     editor: "always"
@@ -272,6 +310,9 @@ export const access = {
   recordClause: {
     editor: "always"
   },
+  recordNeed: {
+    editor: "always"
+  },
   recordRequirement: {
     editor: "always"
   },
@@ -308,6 +349,15 @@ export const access = {
     editor: "always"
   },
   renameSite: {
+    editor: "always"
+  },
+  renameSiteCategory: {
+    editor: "always"
+  },
+  renameSpace: {
+    editor: "always"
+  },
+  renameSpaceType: {
     editor: "always"
   },
   renameTeam: {
@@ -351,6 +401,15 @@ export const access = {
   retireRole: {
     editor: "always"
   },
+  retireSiteCategory: {
+    editor: "always"
+  },
+  retireSpace: {
+    editor: "always"
+  },
+  retireSpaceType: {
+    editor: "always"
+  },
   reviewIssue: {
     editor: "always"
   },
@@ -386,7 +445,18 @@ export const access = {
   setScopeBoundary: {
     editor: "always"
   },
+  setSiteCategories: {
+    editor: "always"
+  },
   setTeamMembers: {
+    editor: "always"
+  },
+  siteCategories: {
+    viewer: "always",
+    editor: "always"
+  },
+  siteCategoryDetails: {
+    viewer: "always",
     editor: "always"
   },
   siteDetails: {
@@ -394,6 +464,22 @@ export const access = {
     editor: "always"
   },
   sites: {
+    viewer: "always",
+    editor: "always"
+  },
+  spaceDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  spaces: {
+    viewer: "always",
+    editor: "always"
+  },
+  spaceTypeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  spaceTypes: {
     viewer: "always",
     editor: "always"
   },

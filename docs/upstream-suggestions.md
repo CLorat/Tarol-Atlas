@@ -95,6 +95,23 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** allow `Kind.Member` (or a bare member) in an upcast step and check it against the field's enum.
 * **Meanwhile:** the string, covered by `UpcastTests.AProcessDefinedBeforeDomainsIsValueCreatingForNoDomain`.
 
+### 34. Two creating commands on one route pass `check`
+
+* **Met in:** D-20 (`AddSpace` and `AddSubSpace` both create a `Space`).
+* **What happens:** both get `POST /api/spaces`; `tarol check` and `generate` pass, and only the .NET build refuses it
+  (TWEB004, a duplicate route) **[verified]** (`@clorat/tarol` 0.1.0-preview.25).
+* **Suggestion:** refuse it in `check` and name the commands; or derive a distinct route for the second creating command.
+* **Meanwhile:** `route POST "/api/spaces/inside"` on `AddSubSpace`.
+
+### 35. A list can't show a name from a reference to its own aggregate
+
+* **Met in:** D-20 (the Spaces list's *Part of*, a `Space?` on `Space`).
+* **What happens:** `columns … parent, parent.name` is refused: "a list copies from another list's row, not its own"
+  **[verified]**. The web app resolves the id to the name in the row, so the page reads right **[verified]** (screenshot
+  `spaces.png`), but the server's row has no name to sort, search or filter by.
+* **Suggestion:** allow copying a column from the list's own rows (projected in the same handler), at least for a name.
+* **Meanwhile:** the `parent` column alone.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

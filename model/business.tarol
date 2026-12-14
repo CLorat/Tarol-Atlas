@@ -363,6 +363,7 @@ command RetireProcess on BusinessProcess {
 view BusinessProcessDetails of BusinessProcess {
   shows all
   title name
+  related Needs by process en "Needs" de "Bedarfe"
 }
 
 /// Every process with its kind, the domains it supports, its business area, owner, sites and the regimes it falls under.

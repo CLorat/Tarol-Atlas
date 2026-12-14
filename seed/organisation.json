@@ -1,5 +1,5 @@
 {
-  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name. Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve, their owner team and head; processes their kind, the domains they support, their area, owner team and sites; policies the areas and sites they touch; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for. Objectives, management reviews and the communication matrix (D-18) name their teams, people, regimes and processes; one objective is past its day, so it is due.",
+  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name and the site categories they are used as (D-20). Spaces name their site, the space they are part of, their type, protection level and owner; needs the process and the space (by site and name). Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve, their owner team and head; processes their kind, the domains they support, their area, owner team and sites; policies the areas and sites they touch; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for. Objectives, management reviews and the communication matrix (D-18) name their teams, people, regimes and processes; one objective is past its day, so it is due.",
   "organisation": {
     "name": "Nordwind Logistik",
     "legal-name": "Nordwind Logistik GmbH",
@@ -188,39 +188,124 @@
       ]
     }
   ],
+  "site-categories": [
+    {
+      "name": "Office",
+      "description": "Desks and meeting rooms: administration, dispatch, sales."
+    },
+    {
+      "name": "Transport depot",
+      "description": "Where trucks start and end their tours, with parking and a yard."
+    },
+    {
+      "name": "Warehouse",
+      "description": "Storage for customers' goods, with inbound and outbound."
+    },
+    {
+      "name": "Cross-dock hub",
+      "description": "Goods change trucks without being stored."
+    },
+    {
+      "name": "Garage",
+      "description": "Maintenance and repair of the fleet."
+    }
+  ],
+  "space-types": [
+    {
+      "name": "Building",
+      "description": "A whole building or a separate part of one."
+    },
+    {
+      "name": "Office area",
+      "description": "Desks for a team."
+    },
+    {
+      "name": "Meeting room"
+    },
+    {
+      "name": "Server room",
+      "description": "IT equipment with cooling, power backup and access control."
+    },
+    {
+      "name": "Archive",
+      "description": "Paper records."
+    },
+    {
+      "name": "Hall",
+      "description": "A storage or handling hall."
+    },
+    {
+      "name": "Cold room",
+      "description": "Temperature-controlled storage (2–8 °C or 15–25 °C), monitored."
+    },
+    {
+      "name": "Secured cage",
+      "description": "A locked, alarmed area for high-value goods (TAPA)."
+    },
+    {
+      "name": "Dangerous goods store",
+      "description": "Storage for ADR goods, with spill containment."
+    },
+    {
+      "name": "Loading dock",
+      "description": "Doors and ramps where trucks are loaded and unloaded."
+    },
+    {
+      "name": "Yard",
+      "description": "Parking and manoeuvring outside."
+    },
+    {
+      "name": "Workshop bay",
+      "description": "A bay where vehicles are serviced."
+    }
+  ],
   "sites": [
     {
       "name": "HAM",
       "owner": "Facility",
-      "kind": "HeadOffice",
+      "categories": [
+        "Office",
+        "Transport depot"
+      ],
       "address": "Beispielkai 1, 20457 Hamburg",
       "description": "Head office, the main depot and the server room."
     },
     {
       "name": "HAM-2",
       "owner": "Facility",
-      "kind": "Warehouse",
+      "categories": [
+        "Warehouse",
+        "Office"
+      ],
       "address": "Musterweg 12, 21079 Hamburg",
       "description": "Contract warehouse with a GDP cold store for pharma customers."
     },
     {
       "name": "HAM-W",
       "owner": "Fleet garage",
-      "kind": "Workshop",
+      "categories": [
+        "Garage"
+      ],
       "address": "Beispielkai 3, 20457 Hamburg",
       "description": "The fleet garage's workshop and the trailer yard."
     },
     {
       "name": "BRE",
       "owner": "Facility",
-      "kind": "CrossDock",
+      "categories": [
+        "Cross-dock hub",
+        "Office"
+      ],
       "address": "Hafenstraße 7, 28197 Bremen",
       "description": "Cross-dock hub for regional distribution."
     },
     {
       "name": "FRA",
       "owner": "Facility",
-      "kind": "Depot",
+      "categories": [
+        "Transport depot",
+        "Office"
+      ],
       "address": "Industriering 40, 65451 Kelsterbach",
       "description": "Transport depot near Frankfurt airport."
     }
@@ -1121,6 +1206,308 @@
         "ISO/IEC 27001:2022",
         "ISO 9001:2015"
       ]
+    }
+  ],
+  "spaces": [
+    {
+      "site": "HAM",
+      "name": "Office building",
+      "type": "Building",
+      "protection": "Internal",
+      "owner": "Facility",
+      "description": "Head office: offices of every team, the server room and the archive."
+    },
+    {
+      "site": "HAM",
+      "parent": "Office building",
+      "name": "HR offices",
+      "type": "Office area",
+      "protection": "Restricted",
+      "owner": "HR",
+      "description": "Personnel files and interviews; staff only."
+    },
+    {
+      "site": "HAM",
+      "parent": "Office building",
+      "name": "Management floor",
+      "type": "Office area",
+      "protection": "Restricted",
+      "owner": "Management",
+      "description": "Management and the board room."
+    },
+    {
+      "site": "HAM",
+      "parent": "Office building",
+      "name": "Dispatch office",
+      "type": "Office area",
+      "protection": "Internal",
+      "owner": "Transport"
+    },
+    {
+      "site": "HAM",
+      "parent": "Office building",
+      "name": "Meeting room 1",
+      "type": "Meeting room",
+      "protection": "Internal",
+      "owner": "Facility"
+    },
+    {
+      "site": "HAM",
+      "parent": "Office building",
+      "name": "Server room",
+      "type": "Server room",
+      "protection": "HighSecurity",
+      "owner": "IT"
+    },
+    {
+      "site": "HAM",
+      "parent": "Office building",
+      "name": "Archive",
+      "type": "Archive",
+      "protection": "Restricted",
+      "owner": "Compliance"
+    },
+    {
+      "site": "HAM",
+      "name": "Truck yard",
+      "type": "Yard",
+      "protection": "Internal",
+      "owner": "Transport"
+    },
+    {
+      "site": "HAM-2",
+      "name": "Hall A",
+      "type": "Hall",
+      "protection": "Internal",
+      "owner": "Warehousing",
+      "description": "Inbound, picking and outbound."
+    },
+    {
+      "site": "HAM-2",
+      "parent": "Hall A",
+      "name": "Loading docks",
+      "type": "Loading dock",
+      "protection": "Internal",
+      "owner": "Warehousing"
+    },
+    {
+      "site": "HAM-2",
+      "parent": "Hall A",
+      "name": "Picking area",
+      "type": "Hall",
+      "protection": "Internal",
+      "owner": "Warehousing"
+    },
+    {
+      "site": "HAM-2",
+      "name": "Hall B",
+      "type": "Hall",
+      "protection": "Restricted",
+      "owner": "Warehousing",
+      "description": "Pharma and high-value storage."
+    },
+    {
+      "site": "HAM-2",
+      "parent": "Hall B",
+      "name": "Cold store 1",
+      "type": "Cold room",
+      "protection": "Restricted",
+      "owner": "Warehousing",
+      "description": "2–8 °C, GDP."
+    },
+    {
+      "site": "HAM-2",
+      "parent": "Hall B",
+      "name": "Cold store 2",
+      "type": "Cold room",
+      "protection": "Restricted",
+      "owner": "Warehousing",
+      "description": "15–25 °C, GDP."
+    },
+    {
+      "site": "HAM-2",
+      "parent": "Hall B",
+      "name": "High-value cage",
+      "type": "Secured cage",
+      "protection": "HighSecurity",
+      "owner": "Warehousing"
+    },
+    {
+      "site": "HAM-2",
+      "name": "Dangerous goods store",
+      "type": "Dangerous goods store",
+      "protection": "Restricted",
+      "owner": "Warehousing"
+    },
+    {
+      "site": "HAM-2",
+      "name": "Warehouse office",
+      "type": "Office area",
+      "protection": "Internal",
+      "owner": "Warehousing"
+    },
+    {
+      "site": "HAM-W",
+      "name": "Workshop",
+      "type": "Workshop bay",
+      "protection": "Internal",
+      "owner": "Fleet garage"
+    },
+    {
+      "site": "HAM-W",
+      "name": "Trailer yard",
+      "type": "Yard",
+      "protection": "Internal",
+      "owner": "Fleet garage"
+    },
+    {
+      "site": "BRE",
+      "name": "Cross-dock hall",
+      "type": "Hall",
+      "protection": "Internal",
+      "owner": "Transport"
+    },
+    {
+      "site": "BRE",
+      "name": "Hub office",
+      "type": "Office area",
+      "protection": "Internal",
+      "owner": "Transport"
+    },
+    {
+      "site": "FRA",
+      "name": "Depot office",
+      "type": "Office area",
+      "protection": "Internal",
+      "owner": "Transport"
+    },
+    {
+      "site": "FRA",
+      "name": "Depot yard",
+      "type": "Yard",
+      "protection": "Internal",
+      "owner": "Transport"
+    }
+  ],
+  "needs": [
+    {
+      "process": "Storage and cold chain",
+      "site": "HAM-2",
+      "space": "Cold store 1",
+      "importance": "Needed",
+      "note": "Pharma at 2–8 °C."
+    },
+    {
+      "process": "Storage and cold chain",
+      "site": "HAM-2",
+      "space": "Cold store 2",
+      "importance": "Needed",
+      "note": "Pharma at 15–25 °C."
+    },
+    {
+      "process": "Storage and cold chain",
+      "site": "HAM-2",
+      "space": "High-value cage",
+      "importance": "Needed",
+      "note": "TAPA FSR goods."
+    },
+    {
+      "process": "Inbound goods",
+      "site": "HAM-2",
+      "space": "Loading docks",
+      "importance": "Needed"
+    },
+    {
+      "process": "Picking and outbound",
+      "site": "HAM-2",
+      "space": "Picking area",
+      "importance": "Needed"
+    },
+    {
+      "process": "Picking and outbound",
+      "site": "HAM-2",
+      "space": "Loading docks",
+      "importance": "Needed"
+    },
+    {
+      "process": "Inventory control",
+      "site": "HAM-2",
+      "space": "Warehouse office",
+      "importance": "Helpful"
+    },
+    {
+      "process": "Line haul",
+      "site": "HAM",
+      "space": "Truck yard",
+      "importance": "Needed"
+    },
+    {
+      "process": "Line haul",
+      "site": "BRE",
+      "space": "Cross-dock hall",
+      "importance": "Needed"
+    },
+    {
+      "process": "Regional distribution",
+      "site": "BRE",
+      "space": "Cross-dock hall",
+      "importance": "Needed"
+    },
+    {
+      "process": "Regional distribution",
+      "site": "FRA",
+      "space": "Depot yard",
+      "importance": "Needed"
+    },
+    {
+      "process": "Dispatch",
+      "site": "HAM",
+      "space": "Dispatch office",
+      "importance": "Needed"
+    },
+    {
+      "process": "Dangerous goods transport",
+      "site": "HAM-2",
+      "space": "Dangerous goods store",
+      "importance": "Needed",
+      "note": "Goods waiting for an ADR tour."
+    },
+    {
+      "process": "Vehicle maintenance",
+      "site": "HAM-W",
+      "space": "Workshop",
+      "importance": "Needed"
+    },
+    {
+      "process": "Vehicle maintenance",
+      "site": "HAM-W",
+      "space": "Trailer yard",
+      "importance": "Helpful"
+    },
+    {
+      "process": "IT operations",
+      "site": "HAM",
+      "space": "Server room",
+      "importance": "Needed"
+    },
+    {
+      "process": "Hiring and qualification",
+      "site": "HAM",
+      "space": "HR offices",
+      "importance": "Needed"
+    },
+    {
+      "process": "Strategy and planning",
+      "site": "HAM",
+      "space": "Management floor",
+      "importance": "Helpful"
+    },
+    {
+      "process": "Management system",
+      "site": "HAM",
+      "space": "Archive",
+      "importance": "Helpful",
+      "note": "Signed records."
     }
   ],
   "issues": [

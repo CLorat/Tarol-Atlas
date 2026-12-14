@@ -32,10 +32,11 @@ const area = (name: string, state: BusinessAreasRow['state'] = 'Active'): Busine
 const site = (name: string, state: SitesRow['state'] = 'Open'): SitesRow => ({
     id: uuid(name),
     name,
-    kind: 'Depot',
+    categories: [],
     address: null,
     owner: 'o',
     state,
+    siteCategoriesSitesWhere: state !== 'Closed',
     teamsSitesWhere: state !== 'Closed',
     disbandTeamOwnsNoSitesWhere: state !== 'Closed',
 });

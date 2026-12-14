@@ -1,12 +1,13 @@
-// The overview's figures, computed from the organisation and the three lists (pure, so it is tested without a server).
-import type { OrganisationDetails, PeopleRow, SitesRow, SiteKind, TeamsRow } from './api';
+// The overview's figures, computed from the organisation and its lists (pure, so it is tested without a server).
+import type { OrganisationDetails, PeopleRow, SiteCategoriesRow, SitesRow, TeamsRow } from './api';
 
-/** What the overview shows: the organisation, its open sites by kind, and the to-dos of step 1. */
+/** What the overview shows: the organisation, its open sites by category (D-20), and the to-dos of step 1. */
 export interface Overview {
     readonly name: string | null;
     readonly description: string | null;
     readonly sites: number;
-    readonly sitesByKind: readonly { readonly kind: SiteKind; readonly count: number }[];
+    /** Open sites per site category in use; a site used as several counts in each, so the counts may add up to more. */
+    readonly sitesByCategory: readonly { readonly id: string; readonly name: string; readonly count: number }[];
     readonly teams: number;
     readonly people: number;
     /** Active teams without a lead: whom to call is unclear (a to-do, not a finding). */
@@ -15,23 +16,27 @@ export interface Overview {
     readonly teamsWithoutMembers: readonly { readonly id: string; readonly name: string }[];
 }
 
+const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name);
+
 /** The overview of the organisation from its rows; closed sites, disbanded teams and people who left don't count. */
 export function overview(
     organisation: OrganisationDetails | null,
     sites: readonly SitesRow[],
     teams: readonly TeamsRow[],
     people: readonly PeopleRow[],
+    categories: readonly SiteCategoriesRow[] = [],
 ): Overview {
     const open = sites.filter((s) => s.state === 'Open');
-    const kinds = new Map<SiteKind, number>();
-    for (const s of open) kinds.set(s.kind, (kinds.get(s.kind) ?? 0) + 1);
     const active = teams.filter((t) => t.state === 'Active');
-    const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name);
     return {
         name: organisation?.name ?? null,
         description: organisation?.description ?? null,
         sites: open.length,
-        sitesByKind: [...kinds].map(([kind, count]) => ({ kind, count })).sort((a, b) => b.count - a.count),
+        sitesByCategory: categories
+            .filter((c) => c.state === 'Active')
+            .map((c) => ({ id: c.id, name: c.name, count: open.filter((s) => s.categories.includes(c.id)).length }))
+            .filter((c) => c.count > 0)
+            .sort((a, b) => b.count - a.count || byName(a, b)),
         teams: active.length,
         people: people.filter((p) => p.state === 'Active').length,
         teamsWithoutLead: active
