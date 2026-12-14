@@ -1,5 +1,8 @@
 import type {
+    ApplicationsRow,
     BusinessProcessesRow,
+    DataStoresRow,
+    HostsRow,
     NeedsRow,
     ProtectionLevel,
     ProtectionNeed,
@@ -13,7 +16,10 @@ import type {
 // a need of a technical system sets confidentiality, integrity and availability. A space earns the highest level among the
 // active needs on it, the active needs of its type by an active process at the space's site, and the active spaces inside
 // it; a technical system earns the highest of each of C, I and A among the active needs on it and its parts in use (D-26),
-// to any depth. Computed here because a list
+// to any depth. A host in use earns the highest of each of C, I and A among the technical systems in use whose
+// applications and data stores in use run on it (a part nothing needs by its whole's), and among the hosts in use that
+// run on it, to any depth (D-28). Computed
+// here because a list
 // can't roll up the highest value of an enum yet (Tarol-Language 36).
 
 const levels: readonly ProtectionLevel[] = ['Public', 'Internal', 'Restricted', 'HighSecurity'];
@@ -53,9 +59,24 @@ export interface SystemProtection {
     readonly partOf?: string | undefined;
 }
 
+export interface HostProtection {
+    readonly id: string;
+    readonly name: string;
+    /** The host's kind. */
+    readonly kind: HostsRow['kind'];
+    readonly confidentiality?: ProtectionNeed | undefined;
+    readonly integrity?: ProtectionNeed | undefined;
+    readonly availability?: ProtectionNeed | undefined;
+    /** The applications and data stores in use on it that earn a need, by name, with their system. */
+    readonly runs: readonly { readonly name: string; readonly system: string }[];
+    /** The hosts in use on it that earn a need, by name. */
+    readonly through: readonly string[];
+}
+
 export interface ProtectionNeeds {
     readonly spaces: readonly SpaceProtection[];
     readonly systems: readonly SystemProtection[];
+    readonly hosts: readonly HostProtection[];
     /** Active spaces and technical systems in use that nothing needs: no protection need is decided for them. */
     readonly unneeded: readonly {
         readonly kind: 'space' | 'system';
@@ -72,6 +93,10 @@ export interface ProtectionInput {
     readonly processes: readonly BusinessProcessesRow[];
     readonly systems: readonly TechnicalSystemsRow[];
     readonly systemNeeds: readonly SystemNeedsRow[];
+    /** D-28: the hosts, and the applications and data stores that run on them. */
+    readonly hosts: readonly HostsRow[];
+    readonly applications: readonly ApplicationsRow[];
+    readonly dataStores: readonly DataStoresRow[];
 }
 
 const higher = <T>(order: readonly T[], a: T | undefined, b: T | undefined): T | undefined =>
@@ -82,7 +107,7 @@ const byLevelThenName = (a: SpaceProtection, b: SpaceProtection) =>
     (b.protection === undefined ? 0 : 1) - (a.protection === undefined ? 0 : 1) ||
     a.name.localeCompare(b.name);
 
-const weight = (s: SystemProtection) =>
+const weight = (s: Pick<SystemProtection, 'confidentiality' | 'integrity' | 'availability'>) =>
     [s.confidentiality, s.integrity, s.availability].reduce(
         (sum, n) => sum + (n === undefined ? -1 : scale.indexOf(n)),
         0,
@@ -192,9 +217,69 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
         }))
         .sort(byNeedsThenName);
 
+    // a host earns from the systems of what runs on it, and from the hosts on it (D-28), depth first; a host may name
+    // itself or a loop as the host it runs on (Tarol-Language 43), so a host already on the path is not entered again
+    const hostsInUse = input.hosts.filter((h) => h.state === 'InUse');
+    const hostIds = new Set(hostsInUse.map((h) => h.id));
+    const onHost = new Map<string, HostsRow[]>();
+    for (const h of hostsInUse)
+        if (h.runsOn !== null && hostIds.has(h.runsOn)) onHost.set(h.runsOn, [...(onHost.get(h.runsOn) ?? []), h]);
+    const components = [
+        ...input.applications.filter((a) => a.state === 'InUse'),
+        ...input.dataStores.filter((d) => d.state === 'InUse'),
+    ].filter((c) => inUseIds.has(c.system));
+    const runsOn = (host: string) => components.filter((c) => c.hosts.includes(host));
+    // what a component's system earns; a part nothing needs is covered by its whole (D-26), so it earns its whole's
+    const parentOf = new Map(inUse.map((a) => [a.id, a.parent]));
+    const covering = (system: string): Cia => {
+        const seen = new Set<string>();
+        let at: string | null | undefined = system;
+        while (at !== null && at !== undefined && inUseIds.has(at) && !seen.has(at)) {
+            seen.add(at);
+            const c = earnCia(at, new Set([at]));
+            if (earnsAny(c)) return c;
+            at = parentOf.get(at);
+        }
+        return {};
+    };
+    const max = (a: Cia, b: Cia): Cia => ({
+        confidentiality: higher(scale, a.confidentiality, b.confidentiality),
+        integrity: higher(scale, a.integrity, b.integrity),
+        availability: higher(scale, a.availability, b.availability),
+    });
+    const hostCia = new Map<string, Cia>();
+    const earnHost = (id: string, path: ReadonlySet<string>): Cia => {
+        const known = hostCia.get(id);
+        if (known !== undefined) return known;
+        let c: Cia = {};
+        for (const component of runsOn(id)) c = max(c, covering(component.system));
+        for (const h of onHost.get(id) ?? []) if (!path.has(h.id)) c = max(c, earnHost(h.id, new Set([...path, h.id])));
+        hostCia.set(id, c);
+        return c;
+    };
+    const byHostNeedsThenName = (a: HostProtection, b: HostProtection) =>
+        weight(b) - weight(a) || a.name.localeCompare(b.name);
+    const hosts = hostsInUse
+        .map((h): HostProtection => ({
+            id: h.id,
+            name: h.name,
+            kind: h.kind,
+            ...earnHost(h.id, new Set([h.id])),
+            runs: runsOn(h.id)
+                .filter((c) => earnsAny(covering(c.system)))
+                .map((c) => ({ name: c.name, system: nameOf.get(c.system) ?? '' }))
+                .sort((x, y) => x.name.localeCompare(y.name)),
+            through: (onHost.get(h.id) ?? [])
+                .filter((x) => x.id !== h.id && earnsAny(earnHost(x.id, new Set([h.id, x.id]))))
+                .map((x) => x.name)
+                .sort((x, y) => x.localeCompare(y)),
+        }))
+        .sort(byHostNeedsThenName);
+
     return {
         spaces,
         systems,
+        hosts,
         unneeded: [
             ...spaces
                 .filter((s) => s.protection === undefined)

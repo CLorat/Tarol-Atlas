@@ -55,6 +55,16 @@
         }
       ]
     },
+    "Atlas/application.hosts_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/application.owner_changed": {
       "version": 1,
       "fields": [
@@ -597,6 +607,16 @@
         }
       ]
     },
+    "Atlas/data_store.hosts_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/data_store.owner_changed": {
       "version": 1,
       "fields": [
@@ -717,6 +737,120 @@
       ]
     },
     "Atlas/device.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/host.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "operatingSystem",
+          "type": "OperatingSystem?",
+          "pii": false
+        },
+        {
+          "name": "runsOn",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "CloudProvider?",
+          "pii": false
+        },
+        {
+          "name": "region",
+          "type": "CloudRegion?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "operatingSystem",
+          "type": "OperatingSystem?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host.moved": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "runsOn",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "CloudProvider?",
+          "pii": false
+        },
+        {
+          "name": "region",
+          "type": "CloudRegion?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host.retired": {
       "version": 1,
       "fields": []
     },
@@ -1237,6 +1371,55 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/operating_system.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "family",
+          "type": "OsFamily",
+          "pii": false
+        },
+        {
+          "name": "endOfSupport",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/operating_system.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "OperatingSystemName",
+          "pii": false
+        },
+        {
+          "name": "family",
+          "type": "OsFamily",
+          "pii": false
+        },
+        {
+          "name": "endOfSupport",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/operating_system.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "OperatingSystemName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/operating_system.retired": {
+      "version": 1,
+      "fields": []
     },
     "Atlas/organisation.described": {
       "version": 1,
@@ -2378,7 +2561,7 @@
   },
   "lists": {
     "Atlas/Applications": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -2399,6 +2582,12 @@
           "name": "release",
           "type": "ApplicationVersion?",
           "pii": false
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "owner",
@@ -2695,7 +2884,7 @@
       ]
     },
     "Atlas/DataStores": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -2716,6 +2905,12 @@
           "name": "technology",
           "type": "StoreTechnology?",
           "pii": false
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "owner",
@@ -2801,6 +2996,80 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        }
+      ]
+    },
+    "Atlas/Hosts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "operatingSystem",
+          "type": "OperatingSystem?",
+          "pii": false
+        },
+        {
+          "name": "runsOn",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "CloudProvider?",
+          "pii": false
+        },
+        {
+          "name": "region",
+          "type": "CloudRegion?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "operatingSystemName",
+          "type": "OperatingSystemName",
+          "pii": false,
+          "copied": "operatingSystem.name from OperatingSystems"
+        },
+        {
+          "name": "spaceName",
+          "type": "SpaceName",
+          "pii": false,
+          "copied": "space.name from Spaces"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "operatingSystemsHostsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
         }
       ]
     },
@@ -3111,6 +3380,37 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        }
+      ]
+    },
+    "Atlas/OperatingSystems": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "OperatingSystemName",
+          "pii": false
+        },
+        {
+          "name": "family",
+          "type": "OsFamily",
+          "pii": false
+        },
+        {
+          "name": "endOfSupport",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "OperatingSystemState",
+          "pii": false
+        },
+        {
+          "name": "hosts",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Hosts by operatingSystem where state == InUse"
         }
       ]
     },
@@ -3824,6 +4124,82 @@
     }
   },
   "findings": {
+    "Atlas/host-out-of-support": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "operatingSystem",
+          "type": "OperatingSystem?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "operatingSystemEndOfSupport",
+          "type": "Date?",
+          "pii": false,
+          "copied": "operatingSystem.endOfSupport from OperatingSystems"
+        },
+        {
+          "name": "operatingSystemName",
+          "type": "OperatingSystemName",
+          "pii": false,
+          "copied": "operatingSystem.name from OperatingSystems"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "h.state == Host.InUse and h.operatingSystem != null and h.operatingSystem.endOfSupport != null"
+        }
+      ]
+    },
+    "Atlas/host-support-ending": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "operatingSystem",
+          "type": "OperatingSystem?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "operatingSystemEndOfSupport",
+          "type": "Date?",
+          "pii": false,
+          "copied": "operatingSystem.endOfSupport from OperatingSystems"
+        },
+        {
+          "name": "operatingSystemName",
+          "type": "OperatingSystemName",
+          "pii": false,
+          "copied": "operatingSystem.name from OperatingSystems"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "h.state == Host.InUse and h.operatingSystem != null and h.operatingSystem.endOfSupport != null"
+        }
+      ]
+    },
     "Atlas/management-review-due": {
       "version": 1,
       "columns": [

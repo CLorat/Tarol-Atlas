@@ -10,6 +10,7 @@ public partial class DataStore : AggregateRoot<DataStore>
     [SearchTitle, Searchable(SearchWeight.A)] public ComponentName Name { get; private set; }
     public StoreKind Kind { get; private set; }
     public Option<StoreTechnology> Technology { get; private set; }
+    public IReadOnlyList<Id<Host>> Hosts { get; private set; } = [];
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     public DataStoreState State { get; private set; }
@@ -35,6 +36,17 @@ public partial class DataStore : AggregateRoot<DataStore>
     {
         if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
         return Raise(new Changed(kind, technology, description));
+    }
+
+    /// <summary>
+    /// The hosts it runs on (D-28): one, several (a cluster, an application and its database server), or none where it isn't
+    /// known. That they are in use is not checked (`reads` takes one id, not a list); one no longer used is a to-do.
+    /// </summary>
+    public Result AssignDataStoreHosts(IReadOnlyList<Id<Host>> hosts)
+    {
+        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (Hosts == hosts) return Result.Success();
+        return Raise(new HostsAssigned(hosts));
     }
 
     public Result ChangeDataStoreOwner(Id<Team> owner, Team team)

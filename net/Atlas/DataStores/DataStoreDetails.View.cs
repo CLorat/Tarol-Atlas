@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/data-stores/{dataStore}")]
-public sealed record DataStoreDetails(Guid Id, Id<TechnicalSystem> System, ComponentName Name, StoreKind Kind, Option<StoreTechnology> Technology, Id<Team> Owner, Option<Description> Description, DataStoreState State) : IView<DataStore, DataStoreDetails>
+public sealed record DataStoreDetails(Guid Id, Id<TechnicalSystem> System, ComponentName Name, StoreKind Kind, Option<StoreTechnology> Technology, IReadOnlyList<Id<Host>> Hosts, Id<Team> Owner, Option<Description> Description, DataStoreState State) : IView<DataStore, DataStoreDetails>
 {
-    public static DataStoreDetails From(DataStore dataStore) => new(dataStore.Id.Value, dataStore.System, dataStore.Name, dataStore.Kind, dataStore.Technology, dataStore.Owner, dataStore.Description, dataStore.State);
+    public static DataStoreDetails From(DataStore dataStore) => new(dataStore.Id.Value, dataStore.System, dataStore.Name, dataStore.Kind, dataStore.Technology, dataStore.Hosts, dataStore.Owner, dataStore.Description, dataStore.State);
 }

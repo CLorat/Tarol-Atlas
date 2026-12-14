@@ -1711,4 +1711,259 @@ public sealed class AtlasModelTests
         Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error NoData");
         Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == InterfaceErrors.NoData);
     }
+
+    [Fact]
+    public async Task AVirtualMachineRunsOnAPhysicalHost()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineOperatingSystem(new OperatingSystemName("VMware ESXi 8"), OsFamily.Other, new DateOnly(2027, 10, 11)), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineOperatingSystem: {outcome2.Result}");
+        var esxi = (Id<OperatingSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, esxi, ops, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddHost(esx, Option.None, ops, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var host = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var added4 = Assert.Single(outcome4.Events.OfType<Host.Added>());
+        Assert.Equal("tms-app-01", added4.Name.Value);
+        Assert.Equal(HostKind.Virtual, added4.Kind);
+        Assert.Equal(esx, added4.RunsOn);
+        Assert.Equal(ops, added4.Owner);
+    }
+
+    [Fact]
+    public async Task APhysicalServerRunsOnNoOtherHost()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var esx = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(esx, Option.None, ops, new HostName("ham-esx-02"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error PhysicalRunsOnNothing");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == HostErrors.PhysicalRunsOnNothing);
+    }
+
+    [Fact]
+    public async Task AVirtualMachineNamesItsHost()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error VirtualNeedsHost");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == HostErrors.VirtualNeedsHost);
+    }
+
+    [Fact]
+    public async Task ACloudInstanceNamesItsProvider()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("telematics-portal"), HostKind.Cloud, Option.None, Option.None, new CloudRegion("eu-central-1"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error CloudNeedsProvider");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == HostErrors.CloudNeedsProvider);
+    }
+
+    [Fact]
+    public async Task ACloudInstanceRunsOnNoHostOfOurs()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var esx = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(esx, Option.None, ops, new HostName("telematics-portal"), HostKind.Cloud, Option.None, new CloudProvider("AWS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error CloudIsNotPlaced");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == HostErrors.CloudIsNotPlaced);
+    }
+
+    [Fact]
+    public async Task OnlyAPhysicalServerStandsInASpace()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(ops, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var hamburg = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Server room"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var serverRoom = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSpace(hamburg, ops, serverRoom, new SpaceName("Server room"), Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
+        var room = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-01"), HostKind.Physical, room, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddHost: {outcome5.Result}");
+        var esx = (Id<Host>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddHost(esx, Option.None, ops, new HostName("tms-app-01"), HostKind.Virtual, room, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error OnlyPhysicalStands");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == HostErrors.OnlyPhysicalStands);
+    }
+
+    [Fact]
+    public async Task AVirtualMachineMovesToAnotherHost()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var esx1 = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-02"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx2 = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddHost(esx1, Option.None, ops, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddHost: {outcome4.Result}");
+        var vm = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new MoveHost(vm, esx2, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var moved5 = Assert.Single(outcome5.Events.OfType<Host.Moved>());
+        Assert.Equal(esx2, moved5.RunsOn);
+    }
+
+    [Fact]
+    public async Task AVirtualMachineCannotBeMovedOffEveryHost()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var esx = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(esx, Option.None, ops, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new MoveHost(vm, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error VirtualNeedsHost");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == HostErrors.VirtualNeedsHost);
+    }
+
+    [Fact]
+    public async Task AnApplicationRunsOnSeveralHosts()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddHost(Option.None, Option.None, transport, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddHost: {outcome5.Result}");
+        var esx = (Id<Host>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddHost(esx, Option.None, transport, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddHost: {outcome6.Result}");
+        var app1 = (Id<Host>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddHost(esx, Option.None, transport, new HostName("tms-app-02"), HostKind.Virtual, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddHost: {outcome7.Result}");
+        var app2 = (Id<Host>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new AssignApplicationHosts(core, new Id<Host>[] { app1, app2 }), Actor.User("ada"));
+        var hostsAssigned8 = Assert.Single(outcome8.Events.OfType<Application.HostsAssigned>());
+        Assert.Equal(new Id<Host>[] { app1, app2 }, hostsAssigned8.Hosts);
+    }
+
+    [Fact]
+    public async Task AHostIsDueWhenItsOperatingSystemIsOutOfSupport()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineOperatingSystem(new OperatingSystemName("Windows Server 2016"), OsFamily.Windows, new DateOnly(2027, 1, 12)), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineOperatingSystem: {outcome2.Result}");
+        var ws2016 = (Id<OperatingSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, ws2016, ops, new HostName("wms-db-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var db = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<HostOutOfSupportFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(HostOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 1, 12, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "host-out-of-support");
+        var rows2 = ProjectionTest<HostOutOfSupportFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(HostOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 1, 13, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "host-out-of-support");
+    }
+
+    [Fact]
+    public async Task AHostIsDueToBePlannedHalfAYearBeforeTheEnd()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineOperatingSystem(new OperatingSystemName("Windows Server 2016"), OsFamily.Windows, new DateOnly(2027, 1, 12)), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineOperatingSystem: {outcome2.Result}");
+        var ws2016 = (Id<OperatingSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, ws2016, ops, new HostName("wms-db-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var db = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<HostSupportEndingFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(HostSupportEndingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 14, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "host-support-ending");
+        var rows2 = ProjectionTest<HostSupportEndingFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(HostSupportEndingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 1, 13, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "host-support-ending");
+        var rows3 = ProjectionTest<HostOutOfSupportFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(HostOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 14, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "host-out-of-support");
+    }
+
+    [Fact]
+    public async Task ARetiredHostIsNotDue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineOperatingSystem(new OperatingSystemName("Windows Server 2016"), OsFamily.Windows, new DateOnly(2027, 1, 12)), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineOperatingSystem: {outcome2.Result}");
+        var ws2016 = (Id<OperatingSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, ws2016, ops, new HostName("wms-db-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var db = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RetireHost(db), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RetireHost: {outcome4.Result}");
+        var rows1 = ProjectionTest<HostOutOfSupportFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(HostOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 2, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "host-out-of-support");
+    }
 }

@@ -5,5 +5,5 @@ namespace Atlas;
 public static class AtlasFindings
 {
     /// <summary>Every finding of the context, in the model's order.</summary>
-    public static IReadOnlyList<FindingRule> Rules { get; } = [PolicyReviewDueFinding.Rule, ObjectiveDueFinding.Rule, ManagementReviewDueFinding.Rule];
+    public static IReadOnlyList<FindingRule> Rules { get; } = [HostOutOfSupportFinding.Rule, HostSupportEndingFinding.Rule, PolicyReviewDueFinding.Rule, ObjectiveDueFinding.Rule, ManagementReviewDueFinding.Rule];
 }

@@ -2,13 +2,14 @@
 namespace Atlas;
 
 /// <summary>Every data store with its system, kind, technology and owner.</summary>
-[Projection("data-stores", Version = 1)]
-public sealed partial record DataStoresRow(Guid Id, [Sort] string Name, Guid System, StoreKind Kind, string? Technology, Guid Owner, DataStoreState State)
+[Projection("data-stores", Version = 2)]
+public sealed partial record DataStoresRow(Guid Id, [Sort] string Name, Guid System, StoreKind Kind, string? Technology, Guid[] Hosts, Guid Owner, DataStoreState State)
 {
-    public static DataStoresRow Empty(RecordedEvent r) => new(r.StreamId, "", default, StoreKind.Database, null, default, DataStoreState.InUse);
+    public static DataStoresRow Empty(RecordedEvent r) => new(r.StreamId, "", default, StoreKind.Database, null, [], default, DataStoreState.InUse);
     public DataStoresRow When(DataStore.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DataStoreState.InUse };
     public DataStoresRow When(DataStore.Renamed e) => this with { Name = e.Name.Value };
     public DataStoresRow When(DataStore.Changed e) => this with { Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable() };
+    public DataStoresRow When(DataStore.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };
     public DataStoresRow When(DataStore.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public DataStoresRow When(DataStore.Retired e) => this with { State = DataStoreState.Retired };
 
@@ -22,4 +23,4 @@ public enum DataStoresSort { Name }
 
 /// <summary>Every data store with its system, kind, technology and owner.</summary>
 [Endpoint("GET /api/data-stores")]
-public sealed record DataStores(Guid? System, StoreKind? Kind, Guid? Owner, DataStoreState? State, DataStoresSort Sort = DataStoresSort.Name) : IQuery<DataStoresRow>;
+public sealed record DataStores(Guid? System, Guid[]? Hosts, StoreKind? Kind, Guid? Owner, DataStoreState? State, DataStoresSort Sort = DataStoresSort.Name) : IQuery<DataStoresRow>;

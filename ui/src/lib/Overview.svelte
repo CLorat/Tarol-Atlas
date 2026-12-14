@@ -16,6 +16,7 @@
         type DevicesRow,
         type ApplicationsRow,
         type DataStoresRow,
+        type HostsRow,
         type InterfacesRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
@@ -42,6 +43,7 @@
     import { overview } from './overview';
     import { partsOfRetiredSystems, protectionNeeds } from './protection';
     import { interfacesToRetired } from './components';
+    import { onRetiredHosts } from './hosts';
     import { undecided } from './scope';
 
     const t = getMessages();
@@ -68,6 +70,7 @@
     const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
     const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
     const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
+    const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
     const lists = [
         sites,
@@ -91,6 +94,7 @@
         applications,
         dataStores,
         interfaces,
+        hosts,
         systemNeeds,
     ];
     const ready = $derived(lists.every((l) => l.value !== undefined));
@@ -121,6 +125,9 @@
             processes: processes.value?.items ?? [],
             systems: systems.value?.items ?? [],
             systemNeeds: systemNeeds.value?.items ?? [],
+            hosts: hosts.value?.items ?? [],
+            applications: applications.value?.items ?? [],
+            dataStores: dataStores.value?.items ?? [],
         }).unneeded,
     );
     // D-26: a part still in use of a system no longer used
@@ -134,10 +141,16 @@
             dataStores.value?.items ?? [],
         ),
     );
+    // D-28: a host, application or data store in use on a host no longer used
+    const stranded = $derived(
+        onRetiredHosts(hosts.value?.items ?? [], applications.value?.items ?? [], dataStores.value?.items ?? []),
+    );
+    const strandedPage = { host: 'hosts', application: 'applications', store: 'data-stores' } as const;
     const nothingToDo = $derived(
         unneeded.length === 0 &&
             orphans.length === 0 &&
             dangling.length === 0 &&
+            stranded.length === 0 &&
             o.teamsWithoutLead.length === 0 &&
             b.domainsWithoutValueProcesses.length === 0 &&
             c.partiesWithoutRequirements.length === 0 &&
@@ -285,6 +298,13 @@
                         <li>
                             <a href="#/interfaces/{d.id}">
                                 {t('overview.todo.dangling', { item: d.name, component: d.component })}
+                            </a>
+                        </li>
+                    {/each}
+                    {#each stranded as h (`${h.kind}/${h.id}/${h.host}`)}
+                        <li>
+                            <a href="#/{strandedPage[h.kind]}/{h.id}">
+                                {t('overview.todo.stranded', { item: h.name, host: h.host })}
                             </a>
                         </li>
                     {/each}

@@ -29,7 +29,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7⁵ | **Issues and people taken out**: until the assets are settled; management roles lead teams, approve policies and chair reviews, no named people (D-24) | done (#103) |
 | 7⁶ | **Subdomains**: a business domain is divided into subdomains, one level deep; the landscape groups them inside their domain's pillar, and a subdomain counts toward its domain (D-25) | done (#104) |
 | 7⁷ | **Parts of technical systems**: a technical system consists of parts, to any depth; a whole earns what its parts' needs require, a part nothing needs is covered by its whole (D-26) | done (#105) |
-| 7⁸ | **Components and interfaces**: devices (OT: sensors, printers, scales, …), applications and data stores sit in a technical system or one of its parts; interfaces connect two of them and say protocol, ports, purpose and the categories of data they carry (D-27) | in review |
+| 7⁸ | **Components and interfaces**: devices (OT: sensors, printers, scales, …), applications and data stores sit in a technical system or one of its parts; interfaces connect two of them and say protocol, ports, purpose and the categories of data they carry (D-27) | done (#106) |
+| 7⁹ | **Hosts**: physical servers in a space, virtual machines and container platforms on another host, cloud instances at a provider; applications and data stores run on one or more hosts; operating systems are data, and a host is due as its operating system's support ends; a host earns the protection of what runs on it (D-28) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -273,6 +274,20 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   the pallet scale's interface to the WMS with protocol, ports and data, and the data category *Weights* carried by it.
 * Seed: 7 data categories, 6 devices, 5 applications, 5 data stores, 11 interfaces. Screenshots: `devices.png`,
   `applications.png`, `data-stores.png`, `interfaces.png`, `data-categories.png` new; the others show the new menu entries.
+
+### Step 7⁹, hosts (D-28) [verified]
+
+* `npx tarol check .` clean; `dotnet test`: 120 tests, among them 12 new model tests (a virtual machine on a physical host,
+  its move, the kinds' placement rules, an application on two hosts, a host due before and after its operating system's end
+  of support, a retired host not due). With each of the six placement guards and the two due rules broken on purpose in
+  the generated code, its test fails; restored, they pass.
+* `pnpm verify`: 30 unit tests; with the hosts on a host left out of its protection, with a part's whole not covering it,
+  and with virtual machines on a retired host not listed, on purpose, one test each fails; restored, they pass. `pnpm e2e`:
+  56 tests, among them tms-app-01 on ham-esx-01 running TMS core, the physical host's protection through its virtual
+  machines, and mon-01 due on Windows Server 2012 R2.
+* Seed: 6 operating systems, 11 hosts (two physical in the Hamburg server room, eight virtual machines, an AWS container
+  platform, a cloud instance); every application and all data stores but the proof-of-delivery archive run on hosts.
+  Screenshots: `hosts.png`, `operating-systems.png` new; `protection-needs.png`, `due.png` and the menu updated.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

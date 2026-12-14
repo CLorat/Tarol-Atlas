@@ -189,7 +189,7 @@ screen ApplicationsScreen {
   navigation group "Assets"
   shows Applications, ApplicationDetails
   tab "in-use" Applications where state = InUse en "In use" de "In Verwendung"
-  actions AddApplication, RenameApplication, ChangeApplication, ChangeApplicationOwner, RetireApplication
+  actions AddApplication, RenameApplication, ChangeApplication, AssignApplicationHosts, ChangeApplicationOwner, RetireApplication
 }
 
 screen DataStoresScreen {
@@ -198,9 +198,17 @@ screen DataStoresScreen {
   navigation group "Assets"
   shows DataStores, DataStoreDetails
   tab "in-use" DataStores where state = InUse en "In use" de "In Verwendung"
-  actions AddDataStore, RenameDataStore, ChangeDataStore, ChangeDataStoreOwner, RetireDataStore
+  actions AddDataStore, RenameDataStore, ChangeDataStore, AssignDataStoreHosts, ChangeDataStoreOwner, RetireDataStore
 }
 
+screen HostsScreen {
+  route "/hosts"
+  title en "Hosts" de "Hosts"
+  navigation group "Assets"
+  shows Hosts, HostDetails
+  tab "in-use" Hosts where state = InUse en "In use" de "In Verwendung"
+  actions AddHost, RenameHost, ChangeHost, MoveHost, ChangeHostOwner, RetireHost
+}
 screen InterfacesScreen {
   route "/interfaces"
   title en "Interfaces" de "Schnittstellen"
@@ -266,6 +274,14 @@ screen SystemTypesScreen {
   actions DefineSystemType, RenameSystemType, DescribeSystemType, RetireSystemType
 }
 
+screen OperatingSystemsScreen {
+  route "/operating-systems"
+  title en "Operating systems" de "Betriebssysteme"
+  navigation group "Configuration"
+  shows OperatingSystems, OperatingSystemDetails
+  tab "active" OperatingSystems where state = Active en "In use" de "In Verwendung"
+  actions DefineOperatingSystem, RenameOperatingSystem, ChangeOperatingSystem, RetireOperatingSystem
+}
 screen DataCategoriesScreen {
   route "/data-categories"
   title en "Data categories" de "Datenkategorien"

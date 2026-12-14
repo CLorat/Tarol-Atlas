@@ -585,6 +585,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "AssignApplicationHosts",
+        request: "assignApplicationHosts",
+        label: "command.AssignApplicationHosts",
+        aggregate: "Application",
+        kind: "change"
+      },
+      {
         operation: "ChangeApplicationOwner",
         request: "changeApplicationOwner",
         label: "command.ChangeApplicationOwner",
@@ -661,6 +668,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "AssignDataStoreHosts",
+        request: "assignDataStoreHosts",
+        label: "command.AssignDataStoreHosts",
+        aggregate: "DataStore",
+        kind: "change"
+      },
+      {
         operation: "ChangeDataStoreOwner",
         request: "changeDataStoreOwner",
         label: "command.ChangeDataStoreOwner",
@@ -672,6 +686,89 @@ export const screens = [
         request: "retireDataStore",
         label: "command.RetireDataStore",
         aggregate: "DataStore",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
+    name: "HostsScreen",
+    context: "Atlas",
+    route: "/hosts",
+    title: "screen.HostsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Hosts",
+        request: "hosts",
+        aggregate: "Host",
+        route: "/hosts",
+        tabs: [
+          {
+            key: "in-use",
+            label: "tab.HostsScreen.in-use",
+            query: {
+              state: "InUse"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "HostDetails",
+        request: "hostDetails",
+        aggregate: "Host",
+        route: "/hosts/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddHost",
+        request: "addHost",
+        label: "command.AddHost",
+        aggregate: "Host",
+        kind: "create"
+      },
+      {
+        operation: "RenameHost",
+        request: "renameHost",
+        label: "command.RenameHost",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "ChangeHost",
+        request: "changeHost",
+        label: "command.ChangeHost",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "MoveHost",
+        request: "moveHost",
+        label: "command.MoveHost",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "ChangeHostOwner",
+        request: "changeHostOwner",
+        label: "command.ChangeHostOwner",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "RetireHost",
+        request: "retireHost",
+        label: "command.RetireHost",
+        aggregate: "Host",
         kind: "change"
       }
     ],
@@ -2193,6 +2290,75 @@ export const screens = [
     }
   },
   {
+    name: "OperatingSystemsScreen",
+    context: "Atlas",
+    route: "/operating-systems",
+    title: "screen.OperatingSystemsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "OperatingSystems",
+        request: "operatingSystems",
+        aggregate: "OperatingSystem",
+        route: "/operating-systems",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.OperatingSystemsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "OperatingSystemDetails",
+        request: "operatingSystemDetails",
+        aggregate: "OperatingSystem",
+        route: "/operating-systems/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineOperatingSystem",
+        request: "defineOperatingSystem",
+        label: "command.DefineOperatingSystem",
+        aggregate: "OperatingSystem",
+        kind: "create"
+      },
+      {
+        operation: "RenameOperatingSystem",
+        request: "renameOperatingSystem",
+        label: "command.RenameOperatingSystem",
+        aggregate: "OperatingSystem",
+        kind: "change"
+      },
+      {
+        operation: "ChangeOperatingSystem",
+        request: "changeOperatingSystem",
+        label: "command.ChangeOperatingSystem",
+        aggregate: "OperatingSystem",
+        kind: "change"
+      },
+      {
+        operation: "RetireOperatingSystem",
+        request: "retireOperatingSystem",
+        label: "command.RetireOperatingSystem",
+        aggregate: "OperatingSystem",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    }
+  },
+  {
     name: "DataCategoriesScreen",
     context: "Atlas",
     route: "/data-categories",
@@ -2287,6 +2453,7 @@ export const reads = {
     aggregate: "Application",
     title: "name",
     references: {
+      hosts: "Host",
       owner: "Team",
       system: "TechnicalSystem"
     },
@@ -2312,11 +2479,13 @@ export const reads = {
       "systemName",
       "vendor",
       "release",
+      "hosts",
       "owner",
       "ownerName",
       "state"
     ],
     references: {
+      hosts: "Host",
       owner: "Team",
       system: "TechnicalSystem"
     },
@@ -2554,6 +2723,7 @@ export const reads = {
     aggregate: "DataStore",
     title: "name",
     references: {
+      hosts: "Host",
       owner: "Team",
       system: "TechnicalSystem"
     },
@@ -2579,11 +2749,13 @@ export const reads = {
       "systemName",
       "kind",
       "technology",
+      "hosts",
       "owner",
       "ownerName",
       "state"
     ],
     references: {
+      hosts: "Host",
       owner: "Team",
       system: "TechnicalSystem"
     },
@@ -2639,6 +2811,63 @@ export const reads = {
       ownerName: "owner",
       spaceName: "space",
       systemName: "system"
+    }
+  },
+  hostDetails: {
+    kind: "view",
+    aggregate: "Host",
+    title: "name",
+    references: {
+      operatingSystem: "OperatingSystem",
+      owner: "Team",
+      runsOn: "Host",
+      space: "Space"
+    },
+    related: [
+      {
+        request: "hosts",
+        column: "runsOn",
+        label: "related.HostDetails.Hosts"
+      },
+      {
+        request: "applications",
+        column: "hosts",
+        label: "related.HostDetails.Applications"
+      },
+      {
+        request: "dataStores",
+        column: "hosts",
+        label: "related.HostDetails.DataStores"
+      }
+    ]
+  },
+  hosts: {
+    kind: "list",
+    aggregate: "Host",
+    columns: [
+      "name",
+      "kind",
+      "operatingSystem",
+      "operatingSystemName",
+      "runsOn",
+      "space",
+      "spaceName",
+      "provider",
+      "region",
+      "owner",
+      "ownerName",
+      "state"
+    ],
+    references: {
+      operatingSystem: "OperatingSystem",
+      owner: "Team",
+      runsOn: "Host",
+      space: "Space"
+    },
+    copies: {
+      operatingSystemName: "operatingSystem",
+      ownerName: "owner",
+      spaceName: "space"
     }
   },
   interestedParties: {
@@ -2860,6 +3089,29 @@ export const reads = {
     copies: {
       ownerName: "owner"
     }
+  },
+  operatingSystemDetails: {
+    kind: "view",
+    aggregate: "OperatingSystem",
+    title: "name",
+    related: [
+      {
+        request: "hosts",
+        column: "operatingSystem",
+        label: "related.OperatingSystemDetails.Hosts"
+      }
+    ]
+  },
+  operatingSystems: {
+    kind: "list",
+    aggregate: "OperatingSystem",
+    columns: [
+      "name",
+      "family",
+      "endOfSupport",
+      "state",
+      "hosts"
+    ]
   },
   organisationDetails: {
     kind: "view",
@@ -3470,6 +3722,10 @@ export const pickers = {
     list: "devices",
     label: "name"
   },
+  Host: {
+    list: "hosts",
+    label: "name"
+  },
   InterestedParty: {
     list: "interestedParties",
     label: "name"
@@ -3493,6 +3749,10 @@ export const pickers = {
   Objective: {
     list: "objectives",
     label: "title"
+  },
+  OperatingSystem: {
+    list: "operatingSystems",
+    label: "name"
   },
   Policy: {
     list: "policies",
@@ -3562,6 +3822,9 @@ export const hints = {
   addDevice: {
     description: "multiline"
   },
+  addHost: {
+    description: "multiline"
+  },
   addInterestedParty: {
     description: "multiline"
   },
@@ -3599,6 +3862,9 @@ export const hints = {
     description: "multiline"
   },
   changeDevice: {
+    description: "multiline"
+  },
+  changeHost: {
     description: "multiline"
   },
   changeInterestedParty: {
@@ -3755,6 +4021,9 @@ export const errorFields = {
   addDevice: {
     "Device.DeviceNameTaken": "name"
   },
+  addHost: {
+    "Host.HostNameTaken": "name"
+  },
   addInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
   },
@@ -3784,6 +4053,9 @@ export const errorFields = {
   },
   defineDataCategory: {
     "DataCategory.DataCategoryNameTaken": "name"
+  },
+  defineOperatingSystem: {
+    "OperatingSystem.OperatingSystemNameTaken": "name"
   },
   defineSiteCategory: {
     "SiteCategory.SiteCategoryNameTaken": "name"
@@ -3833,11 +4105,17 @@ export const errorFields = {
   renameDevice: {
     "Device.DeviceNameTaken": "name"
   },
+  renameHost: {
+    "Host.HostNameTaken": "name"
+  },
   renameInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
   },
   renameInterface: {
     "Interface.InterfaceNameTaken": "name"
+  },
+  renameOperatingSystem: {
+    "OperatingSystem.OperatingSystemNameTaken": "name"
   },
   renameRegime: {
     "Regime.RegimeNameTaken": "name"
@@ -3879,11 +4157,13 @@ export const search: Readonly<Record<string, string>> = {
   data_category: "DataCategory",
   data_store: "DataStore",
   device: "Device",
+  host: "Host",
   interested_party: "InterestedParty",
   interface: "Interface",
   management_review: "ManagementReview",
   management_role: "ManagementRole",
   objective: "Objective",
+  operating_system: "OperatingSystem",
   policy: "Policy",
   regime: "Regime",
   requirement: "Requirement",
