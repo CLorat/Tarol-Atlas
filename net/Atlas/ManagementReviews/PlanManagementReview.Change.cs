@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/management-reviews")]
-public sealed partial record PlanManagementReview([Read] Id<Person> Chair, ReviewTitle Title, DateOnly PlannedOn, IReadOnlyList<Id<Regime>> Regimes) : ICreation<ManagementReview>, IValidatable
+public sealed partial record PlanManagementReview([Read] Id<ManagementRole> Chair, ReviewTitle Title, DateOnly PlannedOn, IReadOnlyList<Id<Regime>> Regimes) : ICreation<ManagementReview>, IValidatable
 {
-    public Result<ManagementReview> Execute(ChangeContext context) => ManagementReview.PlanManagementReview(Title, PlannedOn, Chair, Regimes, context.Read<Person>(), context.Now);
+    public Result<ManagementReview> Execute(ChangeContext context) => ManagementReview.PlanManagementReview(Title, PlannedOn, Chair, Regimes, context.Read<ManagementRole>(), context.Now);
 }

@@ -90,7 +90,6 @@
 {#snippet domainsIcon()}<NavIcon name="BusinessDomainsScreen" />{/snippet}
 {#snippet areasIcon()}<NavIcon name="BusinessAreasScreen" />{/snippet}
 {#snippet processesIcon()}<NavIcon name="ProcessesScreen" />{/snippet}
-{#snippet issuesIcon()}<NavIcon name="IssuesScreen" />{/snippet}
 {#snippet partiesIcon()}<NavIcon name="InterestedPartiesScreen" />{/snippet}
 {#snippet requirementsIcon()}<NavIcon name="RequirementsScreen" />{/snippet}
 {#snippet regimesIcon()}<NavIcon name="RegimesScreen" />{/snippet}
@@ -98,7 +97,6 @@
 {#snippet organisationIcon()}<NavIcon name="OrganisationScreen" />{/snippet}
 {#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
 {#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
-{#snippet peopleIcon()}<NavIcon name="PeopleScreen" />{/snippet}
 {#snippet spacesIcon()}<NavIcon name="SpacesScreen" />{/snippet}
 {#snippet needsIcon()}<NavIcon name="NeedsScreen" />{/snippet}
 {#snippet spaceTypeNeedsIcon()}<NavIcon name="SpaceTypeNeedsScreen" />{/snippet}
@@ -131,7 +129,6 @@
         BusinessDomainsScreen: domainsIcon,
         BusinessAreasScreen: areasIcon,
         ProcessesScreen: processesIcon,
-        IssuesScreen: issuesIcon,
         InterestedPartiesScreen: partiesIcon,
         RequirementsScreen: requirementsIcon,
         RegimesScreen: regimesIcon,
@@ -153,7 +150,6 @@
         OrganisationScreen: organisationIcon,
         SitesScreen: sitesIcon,
         TeamsScreen: teamsIcon,
-        PeopleScreen: peopleIcon,
     }}
 >
     {#snippet nav()}

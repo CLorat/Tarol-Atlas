@@ -2,12 +2,12 @@
 namespace Atlas;
 
 /// <summary>Every policy with its owner, approver, version, approval day, review interval and the requirements it answers.</summary>
-[Projection("policies", Version = 3)]
-public sealed partial record PoliciesRow(Guid Id, [Sort] string Title, Guid Owner, Guid Approver, string? ApprovedVersion, DateOnly? ApprovedOn, int ReviewDays, Guid[] Requirements, Guid[] Areas, Guid[] Sites, PolicyState State)
+[Projection("policies", Version = 4)]
+public sealed partial record PoliciesRow(Guid Id, [Sort] string Title, Guid Owner, Guid? Approver, string? ApprovedVersion, DateOnly? ApprovedOn, int ReviewDays, Guid[] Requirements, Guid[] Areas, Guid[] Sites, PolicyState State)
 {
-    public static PoliciesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, default, null, null, default, [], [], [], PolicyState.Draft);
-    public PoliciesRow When(Policy.Drafted e) => this with { Title = e.Title.Value, Owner = e.Owner.Value, Approver = e.Approver.Value, ReviewDays = e.ReviewDays.Value, Requirements = [.. e.Requirements.Select(static v => v.Value)], Areas = [.. e.Areas.Select(static v => v.Value)], Sites = [.. e.Sites.Select(static v => v.Value)], State = PolicyState.Draft };
-    public PoliciesRow When(Policy.Changed e) => this with { Title = e.Title.Value, Approver = e.Approver.Value, ReviewDays = e.ReviewDays.Value, Requirements = [.. e.Requirements.Select(static v => v.Value)], Areas = [.. e.Areas.Select(static v => v.Value)], Sites = [.. e.Sites.Select(static v => v.Value)] };
+    public static PoliciesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, null, default, [], [], [], PolicyState.Draft);
+    public PoliciesRow When(Policy.Drafted e) => this with { Title = e.Title.Value, Owner = e.Owner.Value, Approver = e.Approver.Map(static v => v.Value).ToNullable(), ReviewDays = e.ReviewDays.Value, Requirements = [.. e.Requirements.Select(static v => v.Value)], Areas = [.. e.Areas.Select(static v => v.Value)], Sites = [.. e.Sites.Select(static v => v.Value)], State = PolicyState.Draft };
+    public PoliciesRow When(Policy.Changed e) => this with { Title = e.Title.Value, Approver = e.Approver.Map(static v => v.Value).ToNullable(), ReviewDays = e.ReviewDays.Value, Requirements = [.. e.Requirements.Select(static v => v.Value)], Areas = [.. e.Areas.Select(static v => v.Value)], Sites = [.. e.Sites.Select(static v => v.Value)] };
     public PoliciesRow When(Policy.Approved e) => this with { ApprovedVersion = e.ApprovedVersion.Value, ApprovedOn = e.ApprovedOn, State = PolicyState.InForce };
     public PoliciesRow When(Policy.Reviewed e) => this with { ApprovedVersion = e.ApprovedVersion.Value, ApprovedOn = e.ApprovedOn };
     public PoliciesRow When(Policy.OwnerChanged e) => this with { Owner = e.Owner.Value };
@@ -15,7 +15,7 @@ public sealed partial record PoliciesRow(Guid Id, [Sort] string Title, Guid Owne
 
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
     public string OwnerName { get; init; } = "";
-    [From<PeopleRow>(nameof(Approver), nameof(PeopleRow.Name))]
+    [From<ManagementRolesRow>(nameof(Approver), nameof(ManagementRolesRow.Name))]
     public string ApproverName { get; init; } = "";
 }
 

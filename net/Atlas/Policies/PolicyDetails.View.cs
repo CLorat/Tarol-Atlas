@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/policies/{policy}")]
-public sealed record PolicyDetails(Guid Id, Id<Team> Owner, Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, Option<PolicyVersion> ApprovedVersion, Option<DateOnly> ApprovedOn, PolicyState State) : IView<Policy, PolicyDetails>
+public sealed record PolicyDetails(Guid Id, Id<Team> Owner, Option<Id<ManagementRole>> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, Option<PolicyVersion> ApprovedVersion, Option<DateOnly> ApprovedOn, PolicyState State) : IView<Policy, PolicyDetails>
 {
     public static PolicyDetails From(Policy policy) => new(policy.Id.Value, policy.Owner, policy.Approver, policy.Title, policy.Description, policy.Document, policy.ReviewDays, policy.Requirements, policy.Areas, policy.Sites, policy.ApprovedVersion, policy.ApprovedOn, policy.State);
 }

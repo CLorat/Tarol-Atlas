@@ -2,16 +2,16 @@
 namespace Atlas;
 
 /// <summary>Every management review with its days, chair and state.</summary>
-[Projection("management-reviews", Version = 1)]
-public sealed partial record ManagementReviewsRow(Guid Id, [Sort] string Title, [Sort] DateOnly PlannedOn, DateOnly? HeldOn, Guid Chair, Guid[] Regimes, ManagementReviewState State)
+[Projection("management-reviews", Version = 2)]
+public sealed partial record ManagementReviewsRow(Guid Id, [Sort] string Title, [Sort] DateOnly PlannedOn, DateOnly? HeldOn, Guid? Chair, Guid[] Regimes, ManagementReviewState State)
 {
-    public static ManagementReviewsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, default, [], ManagementReviewState.Planned);
-    public ManagementReviewsRow When(ManagementReview.Planned e) => this with { Title = e.Title.Value, PlannedOn = e.PlannedOn, Chair = e.Chair.Value, Regimes = [.. e.Regimes.Select(static v => v.Value)], State = ManagementReviewState.Planned };
-    public ManagementReviewsRow When(ManagementReview.Replanned e) => this with { PlannedOn = e.PlannedOn, Chair = e.Chair.Value, Regimes = [.. e.Regimes.Select(static v => v.Value)] };
+    public static ManagementReviewsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, [], ManagementReviewState.Planned);
+    public ManagementReviewsRow When(ManagementReview.Planned e) => this with { Title = e.Title.Value, PlannedOn = e.PlannedOn, Chair = e.Chair.Map(static v => v.Value).ToNullable(), Regimes = [.. e.Regimes.Select(static v => v.Value)], State = ManagementReviewState.Planned };
+    public ManagementReviewsRow When(ManagementReview.Replanned e) => this with { PlannedOn = e.PlannedOn, Chair = e.Chair.Map(static v => v.Value).ToNullable(), Regimes = [.. e.Regimes.Select(static v => v.Value)] };
     public ManagementReviewsRow When(ManagementReview.Held e) => this with { HeldOn = e.HeldOn, State = ManagementReviewState.Held };
     public ManagementReviewsRow When(ManagementReview.Cancelled e) => this with { State = ManagementReviewState.Cancelled };
 
-    [From<PeopleRow>(nameof(Chair), nameof(PeopleRow.Name))]
+    [From<ManagementRolesRow>(nameof(Chair), nameof(ManagementRolesRow.Name))]
     public string ChairName { get; init; } = "";
 }
 

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Steps 1 and 2 (the organisation part) on the seeded fictional company (seed/organisation.json): 5 sites, 9 teams, 13 people. The tests run in order on one
+// Steps 1 and 2 (the organisation part) on the seeded fictional company (seed/organisation.json): 5 sites, 9 teams, each led by a management role (no named people, D-24). The tests run in order on one
 // server; what one changes it changes back or leaves out of the others' counts.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
@@ -12,13 +12,12 @@ test('the overview shows the organisation, its figures and what is to do', async
     const figures = page.getByRole('region', { name: 'The organisation in figures' });
     await expect(figures).toContainText('Open sites 5');
     await expect(figures).toContainText('Teams 9');
-    await expect(figures).toContainText('People 13');
+    await expect(figures).not.toContainText('People');
     // D-20: a site may be used as several categories, so it counts in each
     await expect(page.getByRole('region', { name: 'Open sites by category' })).toContainText('Office 4');
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toBeVisible();
-    await expect(todo).not.toContainText('Name a lead for');
-    await expect(todo).not.toContainText('Set the members of');
+    await expect(todo).not.toContainText('Name the role that leads');
 });
 
 test('sites, with their categories and owner team', async ({ page }) => {
@@ -31,7 +30,7 @@ test('sites, with their categories and owner team', async ({ page }) => {
 test('teams, with their lead and the open sites they own', async ({ page }) => {
     await page.goto('/#/teams');
     await expect(rows(page)).toHaveCount(9);
-    await expect(row(page, 'IT')).toContainText('Sanne de Vries');
+    await expect(row(page, 'IT')).toContainText('Head of IT');
     await row(page, 'Facility').getByRole('link', { name: 'Facility', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Facility', level: 1 })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Sites' })).toContainText('BRE');
@@ -63,10 +62,10 @@ test('a new site needs an owner team, and then appears with it', async ({ page }
     await expect(row(page, 'HAN')).toContainText('Facility');
 });
 
-test('the search finds a person and opens their page', async ({ page }) => {
+test('the search finds a role and opens its page, with the teams it leads', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('combobox', { name: 'Find' }).fill('Kraus');
-    await page.getByRole('option', { name: /Ben Kraus/ }).click();
-    await expect(page.getByRole('heading', { name: 'Ben Kraus', level: 1 })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Teams' })).toContainText('Compliance');
+    await page.getByRole('combobox', { name: 'Find' }).fill('security officer');
+    await page.getByRole('option', { name: /Information security officer/ }).click();
+    await expect(page.getByRole('heading', { name: 'Information security officer', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Leads the teams' })).toContainText('Compliance');
 });

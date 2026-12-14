@@ -2,63 +2,9 @@
 namespace Atlas;
 
 /// <summary>
-/// An internal or external issue (D-10, ISO/IEC 27001 clause 4.1): what it is, which business areas and sites it touches,
-/// where it comes from, who follows it and when it is reviewed next. An issue past its review day is a to-do of its owner,
-/// never a finding.
+/// Issues (4.1, D-10) are taken out until the assets are settled (D-24). Their stored events stay readable, because an event
+/// is forever (`tarol.lock.json`), and set nothing: no field, command, list or screen is left.
 /// </summary>
-[Searchable]
 public partial class Issue : AggregateRoot<Issue>
 {
-    public Id<Team> Owner { get; private set; }
-    [SearchTitle, Searchable(SearchWeight.A)] public IssueTitle Title { get; private set; }
-    public IssueKind Kind { get; private set; }
-    public Option<Description> Description { get; private set; }
-    public Option<IssueSource> Source { get; private set; }
-    public IReadOnlyList<Id<BusinessArea>> Areas { get; private set; } = [];
-    public IReadOnlyList<Id<Site>> Sites { get; private set; } = [];
-    public Option<DateOnly> ReviewOn { get; private set; }
-    public IssueState State { get; private set; }
-
-    /// <summary>A new issue with the business areas and sites it touches (their ids are not checked: a list of references can't be read).</summary>
-    public static Result<Issue> RaiseIssue(Id<Team> owner, IssueTitle title, IssueKind kind, Option<Description> description, Option<IssueSource> source, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, DateOnly? reviewOn, Team team, DateTimeOffset now)
-    {
-        if (team.State != TeamState.Active) return Error.Conflict(IssueErrors.IssueOwnerDisbanded);
-        var issue = new Issue(Id<Issue>.New(now));
-        issue.Raise(new Raised(owner, title, kind, description, source, areas, sites, reviewOn.ToOption()));
-        return issue;
-    }
-
-    public Result ChangeIssue(IssueTitle title, IssueKind kind, Option<Description> description, Option<IssueSource> source, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites)
-    {
-        if (State is IssueState.Closed) return Error.Conflict(IssueErrors.IssueClosed);
-        return Raise(new Changed(title, kind, description, source, areas, sites));
-    }
-
-    /// <summary>The issue was looked at; it is reviewed next on the day given (none: no review planned).</summary>
-    public Result ReviewIssue(DateOnly? reviewOn)
-    {
-        if (State is IssueState.Closed) return Error.Conflict(IssueErrors.IssueClosed);
-        return Raise(new Reviewed(reviewOn.ToOption()));
-    }
-
-    public Result ChangeIssueOwner(Id<Team> owner, Team team)
-    {
-        if (State is IssueState.Closed) return Error.Conflict(IssueErrors.IssueClosed);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(IssueErrors.IssueOwnerDisbanded);
-        return Raise(new OwnerChanged(owner));
-    }
-
-    public Result CloseIssue()
-    {
-        if (State is IssueState.Closed) return Error.Conflict(IssueErrors.IssueClosed);
-        if (State.RequireTransitionTo(IssueState.Closed).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        return Raise(new Closed());
-    }
-
-    public Result ReopenIssue(DateOnly? reviewOn)
-    {
-        if (State.RequireTransitionTo(IssueState.Open).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        return Raise(new Reopened(reviewOn.ToOption()));
-    }
 }

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Step 2 and D-19 on the seeded fictional company: 2 business domains (Warehousing and Transport), 8 business areas,
-// 15 processes (6 value-creating, 3 management, 6 supporting), 6 open issues (the GDP audit's review date, 2026-12-01, is past). The tests run in order on one server; the issue the
-// last one raises is left out of the other tests' counts.
+// 15 processes (6 value-creating, 3 management, 6 supporting); issues are taken out (D-24). The tests run in order on one
+// server.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 
@@ -11,18 +11,15 @@ test('the overview shows the business domain in figures and what is to do in it'
     const figures = page.getByRole('region', { name: 'The organisation in figures' });
     await expect(figures).toContainText('Business areas 8');
     await expect(figures).toContainText('Value-creating processes 6');
-    await expect(figures).toContainText('Open issues 6');
+    // D-24: issues are taken out until the assets are settled
+    await expect(figures).not.toContainText('issues');
     const kinds = page.getByRole('region', { name: 'Active processes by kind' });
     await expect(kinds).toContainText('Value-creating 6');
     await expect(kinds).toContainText('Management 3');
     await expect(kinds).toContainText('Supporting 6');
     const todo = page.getByRole('region', { name: 'To do' });
-    await expect(todo).toContainText('Review Customers audit GDP for pharma storage and transport (due 2026-12-01)');
+    await expect(todo).toBeVisible();
     await expect(todo).not.toContainText('Describe the value-creating processes of');
-    await todo.getByRole('link', { name: /Review Customers audit GDP/ }).click();
-    await expect(
-        page.getByRole('heading', { name: 'Customers audit GDP for pharma storage and transport', level: 1 }),
-    ).toBeVisible();
 });
 
 test('the process landscape puts one pillar per business domain between management and support', async ({ page }) => {
@@ -85,20 +82,6 @@ test('a business area with active processes is not retired', async ({ page }) =>
     const dialog = page.getByRole('dialog', { name: 'Retire' });
     await dialog.getByRole('button', { name: 'Retire' }).click();
     await expect(dialog).toContainText('still has active processes');
-});
-
-test('an issue raised without a review date becomes a to-do', async ({ page }) => {
-    await page.goto('/#/issues');
-    await page.getByRole('button', { name: 'Raise an issue' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Raise an issue' });
-    await dialog.getByRole('textbox', { name: /^Title/ }).fill('Fuel prices rise');
-    await dialog.getByRole('combobox', { name: /^Kind/ }).selectOption({ label: 'External' });
-    await dialog.getByRole('combobox', { name: /^Owner/ }).fill('Purch');
-    await page.getByRole('option', { name: 'Purchasing' }).click();
-    await dialog.getByRole('button', { name: 'Raise an issue' }).click();
-    await expect(dialog).toBeHidden();
-    await page.goto('/');
-    await expect(page.getByRole('region', { name: 'To do' })).toContainText('Set a review date for Fuel prices rise');
 });
 
 // D-17: the regimes the management system follows, with their clauses as data, and the processes that fall under them

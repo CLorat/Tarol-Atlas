@@ -16,12 +16,12 @@ const policy = (title: string, state: PoliciesRow['state'], approverName = 'Henr
     state,
     approverName,
 });
-const role = (
-    name: string,
-    person: string | null,
-    team: string | null,
-    state: ManagementRolesRow['state'] = 'Active',
-): ManagementRolesRow => ({ id: name, name, person, team, deputy: null, requirements: [], state });
+const role = (name: string, state: ManagementRolesRow['state'] = 'Active'): ManagementRolesRow => ({
+    id: name,
+    name,
+    requirements: [],
+    state,
+});
 
 describe('due', () => {
     it("opens each item's page and keeps the server's order and values", () => {
@@ -59,17 +59,7 @@ describe('leadership', () => {
         expect(l.drafts.map((d) => d.title)).toEqual(['Acceptable use', 'Supplier']);
     });
 
-    it('lists active roles that neither a person nor a team fills', () => {
-        const l = leadership(
-            [],
-            [
-                role('ISO', 'ben', 'compliance'),
-                role('IT contact', null, 'it'),
-                role('DPO', null, null),
-                role('Old', null, null, 'Retired'),
-            ],
-        );
-        expect(l.roles).toBe(3);
-        expect(l.vacant.map((r) => r.name)).toEqual(['DPO']);
+    it('counts the active roles', () => {
+        expect(leadership([], [role('ISO'), role('DPO'), role('Old', 'Retired')]).roles).toBe(2);
     });
 });

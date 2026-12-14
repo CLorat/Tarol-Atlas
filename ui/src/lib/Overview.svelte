@@ -1,10 +1,10 @@
 <!--
   @component
-  The start page: the organisation as described, its figures (business areas, value-creating processes, open issues,
-  interested parties, requirements the management system addresses, open sites by kind, teams, people) and a short to-do list of what is
-  missing: issues due for review or without a review date, core areas without processes, parties without requirements,
+  The start page: the organisation as described, its figures (business areas, value-creating processes, interested parties,
+  requirements the management system addresses, open sites by kind, teams) and a short to-do list of what is missing: core
+  areas without processes, parties without requirements,
   addressed requirements that apply nowhere, areas and sites a scope hasn't decided on, what is due (a policy to review),
-  drafts to approve, roles nobody fills, teams without a lead or members. To-dos, never findings.
+  drafts to approve, teams no role leads. To-dos, never findings. Issues and people are taken out (D-24).
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
@@ -25,11 +25,9 @@
         type ObjectivesRow,
         type PoliciesRow,
         type TarolFindingsRow,
-        type IssuesRow,
         type RequirementsRow,
         type ScopesRow,
         type OrganisationDetails,
-        type PeopleRow,
         type SiteCategoriesRow,
         type SitesRow,
         type TeamsRow,
@@ -46,11 +44,9 @@
     const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
     const siteCategories = query<Page<SiteCategoriesRow>>(() => requests.siteCategories({ limit: 200 }));
     const teams = query<Page<TeamsRow>>(() => requests.teams({ limit: 200 }));
-    const people = query<Page<PeopleRow>>(() => requests.people({ limit: 200 }));
     const domains = query<Page<BusinessDomainsRow>>(() => requests.businessDomains({ limit: 200 }));
     const areas = query<Page<BusinessAreasRow>>(() => requests.businessAreas({ limit: 200 }));
     const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
-    const issues = query<Page<IssuesRow>>(() => requests.issues({ limit: 200 }));
     const parties = query<Page<InterestedPartiesRow>>(() => requests.interestedParties({ limit: 200 }));
     const requirements = query<Page<RequirementsRow>>(() => requests.requirements({ limit: 200 }));
     // one page of each list (the server's limit is 200): enough for an organisation's areas, sites, teams and contacts
@@ -68,11 +64,9 @@
         sites,
         siteCategories,
         teams,
-        people,
         domains,
         areas,
         processes,
-        issues,
         parties,
         requirements,
         scopes,
@@ -88,15 +82,10 @@
     ];
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    // the review date is a calendar day where the browser is (en-CA writes yyyy-mm-dd)
-    const today = new Date().toLocaleDateString('en-CA');
     const activeAreas = $derived((areas.value?.items ?? []).filter((a) => a.state === 'Active'));
     const activeProcesses = $derived((processes.value?.items ?? []).filter((p) => p.state === 'Active'));
     const valueCreating = $derived(activeProcesses.filter((p) => p.kind === 'ValueCreating').length);
-    const openIssues = $derived((issues.value?.items ?? []).filter((i) => i.state === 'Open').length);
-    const b = $derived(
-        businessToDos(domains.value?.items ?? [], processes.value?.items ?? [], issues.value?.items ?? [], today),
-    );
+    const b = $derived(businessToDos(domains.value?.items ?? [], processes.value?.items ?? []));
     const c = $derived(partyContext(parties.value?.items ?? [], requirements.value?.items ?? []));
     const activeScopes = $derived((scopes.value?.items ?? []).filter((x) => x.state === 'Active').length);
     const open = $derived(undecided(scopes.value?.items ?? [], areas.value?.items ?? [], sites.value?.items ?? []));
@@ -107,7 +96,6 @@
             organisation.value ?? null,
             sites.value?.items ?? [],
             teams.value?.items ?? [],
-            people.value?.items ?? [],
             siteCategories.value?.items ?? [],
         ),
     );
@@ -125,16 +113,12 @@
     const nothingToDo = $derived(
         unneeded.length === 0 &&
             o.teamsWithoutLead.length === 0 &&
-            o.teamsWithoutMembers.length === 0 &&
-            b.issuesDue.length === 0 &&
-            b.issuesWithoutReview.length === 0 &&
             b.domainsWithoutValueProcesses.length === 0 &&
             c.partiesWithoutRequirements.length === 0 &&
             c.requirementsWithoutPlace.length === 0 &&
             open.length === 0 &&
             dueNow.length === 0 &&
-            l.drafts.length === 0 &&
-            l.vacant.length === 0,
+            l.drafts.length === 0,
     );
 </script>
 
@@ -161,10 +145,6 @@
                 <div>
                     <dt><a href="#/processes">{t('overview.valueCreating')}</a></dt>
                     <dd>{valueCreating}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/issues">{t('overview.issues')}</a></dt>
-                    <dd>{openIssues}</dd>
                 </div>
                 <div>
                     <dt><a href="#/interested-parties">{t('overview.parties')}</a></dt>
@@ -197,10 +177,6 @@
                 <div>
                     <dt><a href="#/teams">{t('overview.teams')}</a></dt>
                     <dd>{o.teams}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/people">{t('overview.people')}</a></dt>
-                    <dd>{o.people}</dd>
                 </div>
             </dl>
         </section>
@@ -248,21 +224,6 @@
                             </a>
                         </li>
                     {/each}
-                    {#each l.vacant as r (r.id)}
-                        <li><a href="#/roles/{r.id}">{t('overview.todo.fill', { role: r.name })}</a></li>
-                    {/each}
-                    {#each b.issuesDue as issue (issue.id)}
-                        <li>
-                            <a href="#/issues/{issue.id}">
-                                {t('overview.todo.review', { issue: issue.title, date: issue.reviewOn })}
-                            </a>
-                        </li>
-                    {/each}
-                    {#each b.issuesWithoutReview as issue (issue.id)}
-                        <li>
-                            <a href="#/issues/{issue.id}">{t('overview.todo.reviewDate', { issue: issue.title })}</a>
-                        </li>
-                    {/each}
                     {#each b.domainsWithoutValueProcesses as d (d.id)}
                         <li>
                             <a href="#/business-domains/{d.id}">{t('overview.todo.processes', { domain: d.name })}</a>
@@ -296,9 +257,6 @@
                     {/each}
                     {#each o.teamsWithoutLead as team (team.id)}
                         <li><a href="#/teams/{team.id}">{t('overview.todo.lead', { team: team.name })}</a></li>
-                    {/each}
-                    {#each o.teamsWithoutMembers as team (team.id)}
-                        <li><a href="#/teams/{team.id}">{t('overview.todo.members', { team: team.name })}</a></li>
                     {/each}
                 </ul>
             {/if}

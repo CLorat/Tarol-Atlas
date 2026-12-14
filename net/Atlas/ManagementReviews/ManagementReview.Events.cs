@@ -3,7 +3,8 @@ namespace Atlas;
 
 public partial class ManagementReview
 {
-    public sealed record Planned(ReviewTitle Title, DateOnly PlannedOn, Id<Person> Chair, IReadOnlyList<Id<Regime>> Regimes) : Event;
+    [EventType("management_review.planned", 2)]
+    public sealed record Planned(ReviewTitle Title, DateOnly PlannedOn, Option<Id<ManagementRole>> Chair, IReadOnlyList<Id<Regime>> Regimes) : Event;
     private void On(Planned e)
     {
         Title = e.Title;
@@ -13,7 +14,8 @@ public partial class ManagementReview
         State = ManagementReviewState.Planned;
     }
 
-    public sealed record Replanned(DateOnly PlannedOn, Id<Person> Chair, IReadOnlyList<Id<Regime>> Regimes) : Event;
+    [EventType("management_review.replanned", 2)]
+    public sealed record Replanned(DateOnly PlannedOn, Option<Id<ManagementRole>> Chair, IReadOnlyList<Id<Regime>> Regimes) : Event;
     private void On(Replanned e)
     {
         PlannedOn = e.PlannedOn;
@@ -21,7 +23,8 @@ public partial class ManagementReview
         Regimes = e.Regimes;
     }
 
-    public sealed record Held(DateOnly HeldOn, IReadOnlyList<Id<Person>> Attendees, Option<Description> Inputs, Option<Description> Decisions, Option<Description> Actions) : Event;
+    [EventType("management_review.held", 2)]
+    public sealed record Held(DateOnly HeldOn, IReadOnlyList<Id<ManagementRole>> Attendees, Option<Description> Inputs, Option<Description> Decisions, Option<Description> Actions) : Event;
     private void On(Held e)
     {
         HeldOn = e.HeldOn;

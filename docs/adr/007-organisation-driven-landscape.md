@@ -7,6 +7,9 @@
   after the DQS whitepaper on process orientation in ISO/IEC 27001:2022, one level of processes, the process landscape and
   issues (#85, D-6, D-9, D-10); interested parties and their requirements (#86, D-11); scopes with their statement (#87,
   D-12); policies, management roles and the Due list (#88, D-13, following Q-21 and Q-23).
+* **Taken out by the owner (D-24):** issues (4.1) and people, until the assets are settled. Management roles lead the teams,
+  approve the policies and chair the reviews; who holds a role comes later. Where this ADR names a person or an issue, it
+  reads as a role or as not yet built.
 * **Changed by the owner since (D-14, #89):** scopes are **integrated**, not one per management system, and **standards are
   requirements** (ISO/IEC 27001, ISO 9001, EU GDP recorded like laws, addressed by the management system or not); policies
   and roles name the requirements they answer instead of scopes. O-2 … O-5, O-16 … O-18, §3.1, §3.5, §3.6 and Q-19 were

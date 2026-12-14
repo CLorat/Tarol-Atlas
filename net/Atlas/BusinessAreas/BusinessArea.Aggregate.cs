@@ -13,15 +13,14 @@ public partial class BusinessArea : AggregateRoot<BusinessArea>
     public Id<Team> Owner { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public BusinessAreaName Name { get; private set; }
     public IReadOnlyList<Id<BusinessDomain>> Domains { get; private set; } = [];
-    public Option<Id<Person>> Head { get; private set; }
     public Option<Description> Description { get; private set; }
     public BusinessAreaState State { get; private set; }
 
-    public static Result<BusinessArea> EstablishBusinessArea(Id<Team> owner, BusinessAreaName name, IReadOnlyList<Id<BusinessDomain>> domains, Option<Id<Person>> head, Option<Description> description, Team team, DateTimeOffset now)
+    public static Result<BusinessArea> EstablishBusinessArea(Id<Team> owner, BusinessAreaName name, IReadOnlyList<Id<BusinessDomain>> domains, Option<Description> description, Team team, DateTimeOffset now)
     {
         if (team.State != TeamState.Active) return Error.Conflict(BusinessAreaErrors.AreaOwnerDisbanded);
         var businessArea = new BusinessArea(Id<BusinessArea>.New(now));
-        businessArea.Raise(new Established(owner, name, domains, head, description));
+        businessArea.Raise(new Established(owner, name, domains, description));
         return businessArea;
     }
 
@@ -32,11 +31,11 @@ public partial class BusinessArea : AggregateRoot<BusinessArea>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its head and what it does.</summary>
-    public Result ChangeBusinessArea(Option<Id<Person>> head, Option<Description> description)
+    /// <summary>What it does; its owner team answers for it (no head, D-24).</summary>
+    public Result ChangeBusinessArea(Option<Description> description)
     {
         if (State is BusinessAreaState.Retired) return Error.Conflict(BusinessAreaErrors.AreaRetired);
-        return Raise(new Changed(head, description));
+        return Raise(new Changed(description));
     }
 
     /// <summary>The business domains it serves: `IT` serves both, `Fleet garage` only Transport.</summary>

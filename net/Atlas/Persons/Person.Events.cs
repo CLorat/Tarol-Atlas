@@ -3,27 +3,24 @@ namespace Atlas;
 
 public partial class Person
 {
-    public sealed record Added(PersonName Name, Option<JobTitle> JobTitle, Option<MailAddress> Mail, Option<PhoneNumber> Phone, Option<LoginName> Login) : Event;
+    [EventType("person.added", 2)]
+    public sealed record Added : Event;
     private void On(Added e)
     {
-        Name = e.Name;
-        JobTitle = e.JobTitle;
-        Mail = e.Mail;
-        Phone = e.Phone;
-        Login = e.Login;
-        State = PersonState.Active;
+        // changes no state: the event is the record of what happened
     }
 
-    public sealed record Changed(PersonName Name, Option<JobTitle> JobTitle, Option<MailAddress> Mail, Option<PhoneNumber> Phone, Option<LoginName> Login) : Event;
+    [EventType("person.changed", 2)]
+    public sealed record Changed : Event;
     private void On(Changed e)
     {
-        Name = e.Name;
-        JobTitle = e.JobTitle;
-        Mail = e.Mail;
-        Phone = e.Phone;
-        Login = e.Login;
+        // changes no state: the event is the record of what happened
     }
 
+    [EventType("person.left", 2)]
     public sealed record Left : Event;
-    private void On(Left e) => State = PersonState.Left;
+    private void On(Left e)
+    {
+        // changes no state: the event is the record of what happened
+    }
 }

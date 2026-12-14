@@ -2,21 +2,18 @@
 namespace Atlas;
 
 /// <summary>Every business area with the domains it serves, its owner and its number of active processes.</summary>
-[Projection("business-areas", Version = 2)]
-public sealed partial record BusinessAreasRow(Guid Id, [Sort] string Name, Guid[] Domains, Guid Owner, Guid? Head, BusinessAreaState State)
+[Projection("business-areas", Version = 3)]
+public sealed partial record BusinessAreasRow(Guid Id, [Sort] string Name, Guid[] Domains, Guid Owner, BusinessAreaState State)
 {
-    public static BusinessAreasRow Empty(RecordedEvent r) => new(r.StreamId, "", [], default, null, BusinessAreaState.Active);
-    public BusinessAreasRow When(BusinessArea.Established e) => this with { Name = e.Name.Value, Domains = [.. e.Domains.Select(static v => v.Value)], Owner = e.Owner.Value, Head = e.Head.Map(static v => v.Value).ToNullable(), State = BusinessAreaState.Active };
+    public static BusinessAreasRow Empty(RecordedEvent r) => new(r.StreamId, "", [], default, BusinessAreaState.Active);
+    public BusinessAreasRow When(BusinessArea.Established e) => this with { Name = e.Name.Value, Domains = [.. e.Domains.Select(static v => v.Value)], Owner = e.Owner.Value, State = BusinessAreaState.Active };
     public BusinessAreasRow When(BusinessArea.Renamed e) => this with { Name = e.Name.Value };
-    public BusinessAreasRow When(BusinessArea.Changed e) => this with { Head = e.Head.Map(static v => v.Value).ToNullable() };
     public BusinessAreasRow When(BusinessArea.DomainsSet e) => this with { Domains = [.. e.Domains.Select(static v => v.Value)] };
     public BusinessAreasRow When(BusinessArea.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public BusinessAreasRow When(BusinessArea.Retired e) => this with { State = BusinessAreaState.Retired };
 
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
     public string OwnerName { get; init; } = "";
-    [From<PeopleRow>(nameof(Head), nameof(PeopleRow.Name))]
-    public string HeadName { get; init; } = "";
 
     [Count<BusinessProcessesRow>(nameof(BusinessProcessesRow.Area), Where = nameof(BusinessProcessesRow.BusinessAreasProcessesWhere))]
     public int Processes { get; init; }

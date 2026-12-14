@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Step 5 on the seeded fictional company: 6 policies (5 in force; the information security policy, approved 2025-11-20 for a
-// year, is due; the supplier security policy is a draft) and 5 roles (the data protection officer vacant). The other policies
+// year, is due; the supplier security policy is a draft, all approved by top management) and 12 roles (D-24: roles lead
+// the teams, approve the policies and chair the reviews; who holds a role comes later). The other policies
 // become due later, so the tests name the policy instead of counting what is due. The tests run in order on one server; the
 // last one records the review.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
@@ -18,11 +19,10 @@ test('the overview counts policies and roles and lists what is due and to do', a
     await page.goto('/');
     const figures = page.getByRole('region', { name: 'The organisation in figures' });
     await expect(figures).toContainText('Policies in force 5');
-    await expect(figures).toContainText('Roles 5');
+    await expect(figures).toContainText('Roles 12');
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toContainText('Review Information security policy: approved on 2025-11-20, the review is due');
-    await expect(todo).toContainText('Have Supplier security policy approved (Henrike Albers)');
-    await expect(todo).toContainText('Name who fills the role Data protection officer');
+    await expect(todo).toContainText('Have Supplier security policy approved (Top management)');
 });
 
 test('the due list names the policy to review and opens it', async ({ page }) => {
@@ -33,11 +33,18 @@ test('the due list names the policy to review and opens it', async ({ page }) =>
     await expect(page.getByRole('heading', { name: 'Information security policy', level: 1 })).toBeVisible();
 });
 
-test('a role shows who fills it', async ({ page }) => {
+test('a role leads teams, approves policies and chairs management reviews (D-24)', async ({ page }) => {
     await page.goto('/#/roles');
-    await expect(rows(page)).toHaveCount(5);
-    await expect(row(page, 'Information security officer')).toContainText('Ben Kraus');
-    await expect(row(page, 'Information security officer')).toContainText('Tim Lorenz');
+    await expect(rows(page)).toHaveCount(12);
+    await row(page, 'Top management').getByRole('link', { name: 'Top management', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Top management', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Leads the teams' })).toContainText('Management');
+    await expect(page.getByRole('region', { name: 'Approves the policies' })).toContainText(
+        'Information security policy',
+    );
+    await expect(page.getByRole('region', { name: 'Chairs the management reviews' })).toContainText(
+        'Management review 2026',
+    );
 });
 
 test('a requirement shows the policies and roles that answer it', async ({ page }) => {

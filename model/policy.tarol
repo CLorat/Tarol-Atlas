@@ -18,7 +18,7 @@ value RoleText: Text (length 1..4000) en "Text" de "Text"
 /// starts the next review period. Past its review day it is due: a to-do of its owner team.
 aggregate Policy {
   owner: Team
-  approver: Person
+  approver: ManagementRole? en "Approved by" de "Freigegeben durch"
   title: PolicyTitle
   description: Description?
   document: Url? en "Document" de "Dokument"
@@ -38,9 +38,9 @@ aggregate Policy {
 
   unique title ignoring case raises PolicyTitleTaken released in Retired
 
-  event Drafted version 3 en "Drafted" de "Entworfen" {
+  event Drafted version 4 en "Drafted" de "Entworfen" {
     owner: Team
-    approver: Person
+    approver: ManagementRole?
     title: PolicyTitle
     description: Description?
     document: Url?
@@ -48,11 +48,11 @@ aggregate Policy {
     requirements: List<Requirement>
     areas: List<BusinessArea>
     sites: List<Site>
-    upcast from 2 { areas <- []  sites <- [] }
+    upcast from 3 { approver <- null }
     -> Draft
   }
-  event Changed version 3 en "Changed" de "Geändert" {
-    approver: Person
+  event Changed version 4 en "Changed" de "Geändert" {
+    approver: ManagementRole?
     title: PolicyTitle
     description: Description?
     document: Url?
@@ -60,7 +60,7 @@ aggregate Policy {
     requirements: List<Requirement>
     areas: List<BusinessArea>
     sites: List<Site>
-    upcast from 2 { areas <- []  sites <- [] }
+    upcast from 3 { approver <- null }
   }
   event Approved en "Approved" de "Freigegeben" {
     approvedVersion: PolicyVersion
@@ -78,7 +78,7 @@ aggregate Policy {
   error PolicyTitleTaken conflict en "Another policy has this title." de "Eine andere Leitlinie hat diesen Titel."
   error PolicyRetired conflict en "The policy is retired; it can't be changed." de "Die Leitlinie ist außer Kraft und kann nicht mehr geändert werden."
   error PolicyOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
-  error ApproverLeft conflict en "That person has left; choose an active approver." de "Diese Person ist ausgeschieden; bitte eine aktive Person wählen."
+  error ApproverRetired conflict en "That role is retired; choose an active role to approve." de "Diese Rolle ist aufgehoben; bitte eine aktive Rolle zur Freigabe wählen."
   error NotInForce conflict en "Only a policy in force is reviewed; approve the draft first." de "Nur eine Leitlinie in Kraft wird überprüft; bitte zuerst den Entwurf freigeben."
   error ApprovedInTheFuture conflict en "A policy is approved today or earlier, not ahead." de "Eine Leitlinie wird heute oder früher freigegeben, nicht im Voraus."
 }
@@ -86,7 +86,7 @@ aggregate Policy {
 command DraftPolicy creates Policy {
   label en "Draft a policy" de "Leitlinie entwerfen"
   owner: Team
-  approver: Person
+  approver: ManagementRole en "Approved by" de "Freigegeben durch"
   title: PolicyTitle
   description: Description?
   document: Url? en "Document" de "Dokument"
@@ -95,15 +95,15 @@ command DraftPolicy creates Policy {
   areas: List<BusinessArea>
   sites: List<Site>
   reads Team at input.owner
-  reads Person at input.approver
+  reads ManagementRole at input.approver
   guard activeOwner: Team.state == Team.Active raises PolicyOwnerDisbanded
-  guard activeApprover: Person.state == Person.Active raises ApproverLeft
+  guard activeApprover: ManagementRole.state == ManagementRole.Active raises ApproverRetired
   emits Drafted from input
 }
 
 command ChangePolicy on Policy {
   label en "Change" de "Ändern"
-  approver: Person
+  approver: ManagementRole en "Approved by" de "Freigegeben durch"
   title: PolicyTitle
   description: Description?
   document: Url? en "Document" de "Dokument"
@@ -111,8 +111,8 @@ command ChangePolicy on Policy {
   requirements: List<Requirement>
   areas: List<BusinessArea>
   sites: List<Site>
-  reads Person at input.approver
-  guard activeApprover: Person.state == Person.Active raises ApproverLeft
+  reads ManagementRole at input.approver
+  guard activeApprover: ManagementRole.state == ManagementRole.Active raises ApproverRetired
   emits Changed from input
 }
 
@@ -157,7 +157,7 @@ view PolicyDetails of Policy {
 }
 
 /// Every policy with its owner, approver, version, approval day, review interval and the requirements it answers.
-list Policies of Policy version 3 {
+list Policies of Policy version 4 {
   columns title sort default, owner, owner.name, approver, approver.name, approvedVersion, approvedOn, reviewDays, requirements, areas, sites, state
   filter owner, approver, requirements, areas, sites, state
 }
@@ -169,16 +169,13 @@ finding policy-review-due warning about Policy p
   names p.title, p.approvedOn as approved
   en "Review {title}: approved on {approved}, the review is due." de "{title} überprüfen: freigegeben am {approved}, die Überprüfung ist fällig."
 
-/// A role of the management system (D-13, ISO/IEC 27001 5.3): what it answers for and may decide, and who fills it, a person
-/// or a team, with a deputy, and the requirements that ask for it (D-14). A role nobody fills is a to-do.
+/// A role of the management system (D-13, ISO/IEC 27001 5.3): what it answers for and may decide, and the requirements that
+/// ask for it (D-14). It leads teams, approves policies and chairs management reviews (D-24); who holds it comes later.
 aggregate ManagementRole {
   name: RoleName
   responsibilities: RoleText en "Responsibilities" de "Verantwortlichkeiten"
   authorities: RoleText? en "Authorities" de "Befugnisse"
   requirements: List<Requirement> en "Answers the requirements" de "Erfüllt die Anforderungen"
-  person: Person? en "Filled by (person)" de "Besetzt durch (Person)"
-  team: Team? en "Filled by (team)" de "Besetzt durch (Team)"
-  deputy: Person? en "Deputy" de "Vertretung"
 
   searchable title name
 
@@ -203,17 +200,15 @@ aggregate ManagementRole {
     requirements: List<Requirement>
     upcast from 1 { requirements <- [] }
   }
-  event Filled en "Filled" de "Besetzt" {
-    person: Person?
-    team: Team?
-    deputy: Person?
+  /// Stored before D-24, when a role named the person or team filling it; who holds a role comes later, so it sets nothing.
+  event Filled version 2 en "Filled" de "Besetzt" {
+    upcast from 1 { }
   }
   event Retired en "Retired" de "Aufgehoben" { -> Retired }
 
   frozen in Retired raises RoleRetired
   error RoleNameTaken conflict en "Another role has this name." de "Eine andere Rolle hat diesen Namen."
   error RoleRetired conflict en "The role is retired; it can't be changed." de "Die Rolle ist aufgehoben und kann nicht mehr geändert werden."
-  error DeputyIsHolder conflict en "The deputy is the person who fills the role; choose someone else." de "Die Vertretung ist die Person, die die Rolle innehat; bitte jemand anderen wählen."
 }
 
 command EstablishRole creates ManagementRole {
@@ -234,16 +229,6 @@ command ChangeRole on ManagementRole {
   emits Changed from input
 }
 
-/// Who fills the role: a person, a team, or both (a team with a named person in it); none leaves it vacant.
-command FillRole on ManagementRole {
-  label en "Fill" de "Besetzen"
-  person: Person?
-  team: Team?
-  deputy: Person?
-  guard deputyIsSomeoneElse: input.deputy == null or input.person == null or input.deputy != input.person raises DeputyIsHolder
-  emits Filled from input
-}
-
 command RetireRole on ManagementRole {
   label en "Retire" de "Aufheben"
   transitions Active -> Retired
@@ -253,10 +238,13 @@ command RetireRole on ManagementRole {
 view ManagementRoleDetails of ManagementRole {
   shows all
   title name
+  related Teams by lead en "Leads the teams" de "Leitet die Teams"
+  related Policies by approver en "Approves the policies" de "Gibt die Leitlinien frei"
+  related ManagementReviews by chair en "Chairs the management reviews" de "Leitet die Managementbewertungen"
 }
 
-/// Every role with who fills it and its deputy.
-list ManagementRoles of ManagementRole version 2 {
-  columns name sort default, person, person.name, team, team.name, deputy, deputy.name, requirements, state
-  filter person, team, requirements, state
+/// Every role with the requirements that ask for it.
+list ManagementRoles of ManagementRole version 3 {
+  columns name sort default, requirements, state
+  filter requirements, state
 }

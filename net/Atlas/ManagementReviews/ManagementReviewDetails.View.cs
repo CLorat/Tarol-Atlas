@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/management-reviews/{managementReview}")]
-public sealed record ManagementReviewDetails(Guid Id, ReviewTitle Title, DateOnly PlannedOn, Id<Person> Chair, IReadOnlyList<Id<Regime>> Regimes, Option<DateOnly> HeldOn, IReadOnlyList<Id<Person>> Attendees, Option<Description> Inputs, Option<Description> Decisions, Option<Description> Actions, ManagementReviewState State) : IView<ManagementReview, ManagementReviewDetails>
+public sealed record ManagementReviewDetails(Guid Id, ReviewTitle Title, DateOnly PlannedOn, Option<Id<ManagementRole>> Chair, IReadOnlyList<Id<Regime>> Regimes, Option<DateOnly> HeldOn, IReadOnlyList<Id<ManagementRole>> Attendees, Option<Description> Inputs, Option<Description> Decisions, Option<Description> Actions, ManagementReviewState State) : IView<ManagementReview, ManagementReviewDetails>
 {
     public static ManagementReviewDetails From(ManagementReview managementReview) => new(managementReview.Id.Value, managementReview.Title, managementReview.PlannedOn, managementReview.Chair, managementReview.Regimes, managementReview.HeldOn, managementReview.Attendees, managementReview.Inputs, managementReview.Decisions, managementReview.Actions, managementReview.State);
 }

@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>What was considered, decided and set in motion, on the day it was held (today or earlier).</summary>
 [Endpoint("POST /api/management-reviews/{managementReview}/hold-management-review")]
-public sealed partial record HoldManagementReview(Id<ManagementReview> ManagementReview, DateOnly HeldOn, IReadOnlyList<Id<Person>> Attendees, Option<Description> Inputs, Option<Description> Decisions, Option<Description> Actions) : IChange<ManagementReview>, IValidatable
+public sealed partial record HoldManagementReview(Id<ManagementReview> ManagementReview, DateOnly HeldOn, IReadOnlyList<Id<ManagementRole>> Attendees, Option<Description> Inputs, Option<Description> Decisions, Option<Description> Actions) : IChange<ManagementReview>, IValidatable
 {
     public Result Execute(ManagementReview managementReview, ChangeContext context) => managementReview.HoldManagementReview(HeldOn, Attendees, Inputs, Decisions, Actions, context.Now);
 }

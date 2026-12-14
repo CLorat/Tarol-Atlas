@@ -26,3 +26,15 @@ public sealed class ManagementRoleChangedV1ToV2 : IEventUpcaster
         payload["requirements"] = new System.Text.Json.Nodes.JsonArray();
     }
 }
+
+/// <summary>Filled as version 1 stored it, read as version 2.</summary>
+[Upcasts<ManagementRole>]
+public sealed class ManagementRoleFilledV1ToV2 : IEventUpcaster
+{
+    public EventType From => new("management_role.filled", 1);
+    public EventType Into => new("management_role.filled", 2);
+
+    public void Upcast(System.Text.Json.Nodes.JsonObject payload)
+    {
+    }
+}

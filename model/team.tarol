@@ -2,9 +2,7 @@ context Atlas
 
 /// A team's name: `Fleet garage`, `IT operations`, `HR`.
 value TeamName: String (length 1..100) en "Name" de "Name"
-/// A person's name as colleagues know it: `Anna Berg`.
-value PersonName: String (length 1..200) en "Name" de "Name"
-/// A mail address: a team's shared mailbox or a person's.
+/// A mail address: a team's shared mailbox.
 value MailAddress: String (length 3..254, email) en "Mail" de "E-Mail"
 /// A phone number as it is dialled: `+49 40 1234-500`.
 value PhoneNumber: String (length 3..40, pattern "^[+0-9][0-9 ()/-]*$") en "Phone" de "Telefon"
@@ -12,104 +10,18 @@ value PhoneNumber: String (length 3..40, pattern "^[+0-9][0-9 ()/-]*$") en "Phon
 value ChatChannel: String (length 1..300) en "Chat" de "Chat"
 /// How the team is on call, in words ("weekdays 6–22 by phone; nights the duty phone").
 value OnCallNote: Text (length 1..2000) en "On call" de "Bereitschaft"
-/// What a person does: `Head of fleet garage`, `ISMS officer`.
-value JobTitle: String (length 1..200) en "Job title" de "Funktion"
-/// A person's sign-in name at the identity provider: `anna.berg@nordwind.example`. The signed-in user's subject is matched
-/// against it once My area comes (ADR-007 O-14).
-value LoginName: String (length 1..200) en "Login" de "Anmeldename"
 
-/// Someone who owns or answers for part of the organisation (taken over from legacy/v1's D-42): a member of teams, reachable
-/// by mail and phone. Their own item, not a record in a team: one person is in several teams. Named people are contacts
-/// only; staff with qualifications stay in HR's system (ADR-007 Q-2).
-aggregate Person {
-  name: PersonName
-  jobTitle: JobTitle?
-  mail: MailAddress?
-  phone: PhoneNumber?
-  login: LoginName?
-
-  searchable title name
-
-  states en "State" de "Status"
-    Active initial en "Active" de "Aktiv",
-    Left en "Left" de "Ausgeschieden"
-
-  event Added en "Added" de "Angelegt" {
-    name: PersonName
-    jobTitle: JobTitle?
-    mail: MailAddress?
-    phone: PhoneNumber?
-    login: LoginName?
-    -> Active
-  }
-  event Changed en "Changed" de "Geändert" {
-    name: PersonName
-    jobTitle: JobTitle?
-    mail: MailAddress?
-    phone: PhoneNumber?
-    login: LoginName?
-  }
-  event Left en "Left" de "Ausgeschieden" { -> Left }
-
-  frozen in Left raises PersonLeft
-  error PersonLeft conflict en "The person has left; they can't be changed." de "Die Person ist ausgeschieden und kann nicht mehr geändert werden."
-}
-
-command AddPerson creates Person {
-  label en "Add a person" de "Person anlegen"
-  name: PersonName
-  jobTitle: JobTitle?
-  mail: MailAddress?
-  phone: PhoneNumber?
-  login: LoginName?
-  emits Added from input
-}
-
-/// Their name, job title, how to reach them and their login.
-command ChangePerson on Person {
-  label en "Change" de "Ändern"
-  name: PersonName
-  jobTitle: JobTitle?
-  mail: MailAddress?
-  phone: PhoneNumber?
-  login: LoginName?
-  emits Changed from input
-}
-
-/// The person has left the organisation. Their teams keep them as history until the teams' members are set again.
-command PersonLeaves on Person {
-  label en "Has left" de "Ist ausgeschieden"
-  transitions Active -> Left
-  emits Left { }
-}
-
-view PersonDetails of Person {
-  shows all
-  title name
-  related Teams by members en "Teams" de "Teams"
-  related ManagementRoles by person en "Roles" de "Rollen"
-  related Policies by approver en "Policies to approve" de "Freizugebende Leitlinien"
-}
-
-/// Everyone, with how to reach them.
-list People of Person version 1 {
-  columns name sort default, jobTitle, mail, phone, login, state
-  filter state
-  picker
-}
-
-/// A team that owns part of the organisation (taken over from legacy/v1's D-42): how to reach it, how it is on call, its
-/// lead and its members. Every item that has an owner names one team (D-4).
+/// A team that owns part of the organisation (taken over from legacy/v1's D-42): how to reach it, how it is on call, and the
+/// management role that leads it. Named people are gone (D-24); every item that has an owner names one team (D-4).
 aggregate Team {
   name: TeamName
   description: Description?
-  lead: Person?
+  lead: ManagementRole? en "Led by" de "Geleitet von"
   mail: MailAddress?
   chat: ChatChannel?
   phone: PhoneNumber?
   onCall: OnCallNote?
   onCallSchedule: Url?
-  members: List<Person>
 
   searchable title name
 
@@ -119,29 +31,33 @@ aggregate Team {
 
   unique name ignoring case raises NameTaken released in Disbanded
 
-  event Formed en "Formed" de "Gegründet" {
+  event Formed version 2 en "Formed" de "Gegründet" {
     name: TeamName
     description: Description?
-    lead: Person?
+    lead: ManagementRole?
     mail: MailAddress?
     chat: ChatChannel?
     phone: PhoneNumber?
     onCall: OnCallNote?
     onCallSchedule: Url?
-    members: List<Person>
+    upcast from 1 { lead <- null }
     -> Active
   }
   event Renamed en "Renamed" de "Umbenannt" { name: TeamName }
-  event Changed en "Changed" de "Geändert" {
+  event Changed version 2 en "Changed" de "Geändert" {
     description: Description?
-    lead: Person?
+    lead: ManagementRole?
     mail: MailAddress?
     chat: ChatChannel?
     phone: PhoneNumber?
     onCall: OnCallNote?
     onCallSchedule: Url?
+    upcast from 1 { lead <- null }
   }
-  event MembersSet en "Members set" de "Mitglieder gesetzt" { members: List<Person> }
+  /// Stored before D-24, when a team had members; people are gone, so it sets nothing.
+  event MembersSet version 2 en "Members set" de "Mitglieder gesetzt" {
+    upcast from 1 { }
+  }
   event Disbanded en "Disbanded" de "Aufgelöst" { -> Disbanded }
 
   frozen in Disbanded raises TeamDisbanded
@@ -150,19 +66,17 @@ aggregate Team {
   error OwnsSites conflict en "The team still owns open sites; give them another owner first." de "Das Team ist noch für offene Standorte verantwortlich; bitte zuerst ein anderes Team eintragen."
 }
 
-/// A new team with its lead and members (the members' ids are not checked: a list of references can't be read).
+/// A new team, and the management role that leads it where one is set up already.
 command FormTeam creates Team {
   label en "Form a team" de "Team gründen"
   name: TeamName
   description: Description?
-  lead: Person?
+  lead: ManagementRole? en "Led by" de "Geleitet von"
   mail: MailAddress?
   chat: ChatChannel?
   phone: PhoneNumber?
   onCall: OnCallNote?
   onCallSchedule: Url?
-  members: List<Person>
-  reads Person at input.lead
   emits Formed from input
 }
 
@@ -173,25 +87,17 @@ command RenameTeam on Team {
   emits Renamed from input
 }
 
-/// Its lead, how to reach it and how it is on call.
+/// The role that leads it, how to reach it and how it is on call.
 command ChangeTeam on Team {
   label en "Change" de "Ändern"
   description: Description?
-  lead: Person?
+  lead: ManagementRole? en "Led by" de "Geleitet von"
   mail: MailAddress?
   chat: ChatChannel?
   phone: PhoneNumber?
   onCall: OnCallNote?
   onCallSchedule: Url?
-  reads Person at input.lead
   emits Changed from input
-}
-
-/// Who is in the team from now on.
-command SetTeamMembers on Team {
-  label en "Set members" de "Mitglieder setzen"
-  members: List<Person>
-  emits MembersSet from input
 }
 
 /// The team is gone, once it owns no open site (one question per command: what else it owns is asked by later steps'
@@ -209,18 +115,16 @@ view TeamDetails of Team {
   related Sites by owner en "Sites" de "Standorte"
   related BusinessAreas by owner en "Business areas" de "Geschäftsbereiche"
   related BusinessProcesses by owner en "Processes" de "Prozesse"
-  related Issues by owner en "Issues" de "Themen"
   related InterestedParties by owner en "Interested parties" de "Interessierte Parteien"
   related Requirements by owner en "Requirements" de "Anforderungen"
   related Scopes by owner en "Scopes" de "Geltungsbereiche"
   related Policies by owner en "Policies" de "Leitlinien"
-  related ManagementRoles by team en "Roles" de "Rollen"
 }
 
 /// Every team, with its members and the number of open sites it owns.
-list Teams of Team version 1 {
-  columns name sort default, lead, lead.name, mail, chat, phone, onCall, onCallSchedule, members, state,
+list Teams of Team version 2 {
+  columns name sort default, lead, lead.name, mail, chat, phone, onCall, onCallSchedule, state,
     count Sites by owner where state != Closed as sites en "Sites" de "Standorte"
-  filter members, lead, state
+  filter lead, state
   picker
 }

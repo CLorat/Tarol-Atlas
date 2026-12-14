@@ -5,6 +5,9 @@ with their processes and the process landscape, issues, interested parties and t
 statement, policies, roles and the Due list. This is the proposal for the next steps, in ADR-007's order (§10), each one small
 PR usable on its own. **It waits for the parent's go**, and for the owner's answers where a step names a question.
 
+**Taken out (D-24):** issues (4.1) and named people are removed until the assets are settled; management roles lead teams,
+approve policies and chair reviews. Issues come back before risk (step 14); who holds a role comes back later.
+
 ## Before more model: three small steps that make the first five usable
 
 | # | What | Why now | Questions |

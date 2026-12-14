@@ -10,8 +10,8 @@ public static class ManagementReviewErrors
     /// <summary>Another management review has this title.</summary>
     public const string ReviewTitleTaken = "ManagementReview.ReviewTitleTaken";
 
-    /// <summary>That person has left; choose an active chair.</summary>
-    public const string ChairLeft = "ManagementReview.ChairLeft";
+    /// <summary>That role is retired; choose an active role to chair.</summary>
+    public const string ChairRetired = "ManagementReview.ChairRetired";
 
     /// <summary>A review is recorded as held today or earlier, not ahead.</summary>
     public const string HeldInTheFuture = "ManagementReview.HeldInTheFuture";

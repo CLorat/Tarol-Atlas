@@ -58,7 +58,6 @@ for (const [path, name] of [
     ['#/business-areas', 'business-areas'],
     ['#/business-domains', 'business-domains'],
     ['#/processes', 'processes'],
-    ['#/issues', 'issues'],
     ['#/interested-parties', 'interested-parties'],
     ['#/requirements', 'requirements'],
     ['#/spaces', 'spaces'],
@@ -79,7 +78,6 @@ for (const [path, name] of [
     ['#/communication', 'communication'],
     ['#/sites', 'sites'],
     ['#/teams', 'teams'],
-    ['#/people', 'people'],
 ] as const) {
     test(`list ${name}`, async ({ page }) => {
         await page.goto(`/${path}`);

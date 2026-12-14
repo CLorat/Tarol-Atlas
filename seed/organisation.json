@@ -1,5 +1,5 @@
 {
-  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name and the site categories they are used as (D-20). Spaces name their site, the space they are part of, their type and owner; needs the process, the space (by site and name) and the protection level the process requires of it; needs of a kind of space the process and the space type, raising every such space at the process's sites (D-23). Technical systems name their type (a system type, configured as data) and owner team, system needs the process, the system and the confidentiality, integrity and availability the process requires of it (D-21, D-23). Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve, their owner team and head; processes their kind, the domains they support, their area, owner team and sites; policies the areas and sites they touch; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for and what they apply to beyond areas and sites: spaces (by site and name), space types, technical systems and system types (D-22; the F-gas and GDP references are example data [unverified]). Objectives, management reviews and the communication matrix (D-18) name their teams, people, regimes and processes; one objective is past its day, so it is due.",
+  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, FormTeam, OpenSite, …). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. There are no named people (D-24): teams name the management role that leads them, sites their owner by a team's name and the site categories they are used as (D-20). Spaces name their site, the space they are part of, their type and owner; needs the process, the space (by site and name) and the protection level the process requires of it; needs of a kind of space the process and the space type, raising every such space at the process's sites (D-23). Technical systems name their type (a system type, configured as data) and owner team, system needs the process, the system and the confidentiality, integrity and availability the process requires of it (D-21, D-23). Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve and their owner team; processes their kind, the domains they support, their area, owner team and sites; policies the role that approves them and the areas and sites they touch. Figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for and what they apply to beyond areas and sites: spaces (by site and name), space types, technical systems and system types (D-22; the F-gas and GDP references are example data [unverified]). Objectives, management reviews and the communication matrix (D-18) name their teams, roles (a review's chair and attending roles), regimes and processes; one objective is past its day, so it is due.",
   "organisation": {
     "name": "Nordwind Logistik",
     "legal-name": "Nordwind Logistik GmbH",
@@ -7,185 +7,67 @@
     "description": "A mid-sized logistics company: road transport (line haul and regional distribution, temperature-controlled and dangerous goods) and contract warehousing for retail and pharma customers, from four sites in northern and central Germany.",
     "website": "https://nordwind.example"
   },
-  "people": [
-    {
-      "name": "Henrike Albers",
-      "job-title": "Managing director",
-      "mail": "henrike.albers@nordwind.example",
-      "phone": "+49 40 5555-1000",
-      "login": "henrike.albers@nordwind.example"
-    },
-    {
-      "name": "Jonas Petersen",
-      "job-title": "Head of transport",
-      "mail": "jonas.petersen@nordwind.example",
-      "phone": "+49 40 5555-1100",
-      "login": "jonas.petersen@nordwind.example"
-    },
-    {
-      "name": "Mira Schulte",
-      "job-title": "Dispatch lead Hamburg",
-      "mail": "mira.schulte@nordwind.example",
-      "phone": "+49 40 5555-1110"
-    },
-    {
-      "name": "Deniz Yilmaz",
-      "job-title": "Head of warehousing",
-      "mail": "deniz.yilmaz@nordwind.example",
-      "phone": "+49 40 5555-1200",
-      "login": "deniz.yilmaz@nordwind.example"
-    },
-    {
-      "name": "Lena Brandt",
-      "job-title": "Warehouse lead HAM-2",
-      "mail": "lena.brandt@nordwind.example",
-      "phone": "+49 40 5555-1210"
-    },
-    {
-      "name": "Frauke Jessen",
-      "job-title": "Head of HR",
-      "mail": "frauke.jessen@nordwind.example",
-      "phone": "+49 40 5555-1300"
-    },
-    {
-      "name": "Ole Hansen",
-      "job-title": "Head of fleet garage",
-      "mail": "ole.hansen@nordwind.example",
-      "phone": "+49 40 5555-1400"
-    },
-    {
-      "name": "Piotr Nowak",
-      "job-title": "Facility manager",
-      "mail": "piotr.nowak@nordwind.example",
-      "phone": "+49 40 5555-1500"
-    },
-    {
-      "name": "Sanne de Vries",
-      "job-title": "Head of IT",
-      "mail": "sanne.devries@nordwind.example",
-      "phone": "+49 40 5555-1600",
-      "login": "sanne.devries@nordwind.example"
-    },
-    {
-      "name": "Tim Lorenz",
-      "job-title": "IT operations",
-      "mail": "tim.lorenz@nordwind.example",
-      "phone": "+49 40 5555-1610"
-    },
-    {
-      "name": "Katrin Wolff",
-      "job-title": "Head of purchasing",
-      "mail": "katrin.wolff@nordwind.example",
-      "phone": "+49 40 5555-1700"
-    },
-    {
-      "name": "Ben Kraus",
-      "job-title": "ISMS officer",
-      "mail": "ben.kraus@nordwind.example",
-      "phone": "+49 40 5555-1800",
-      "login": "ben.kraus@nordwind.example"
-    },
-    {
-      "name": "Aylin Demir",
-      "job-title": "Quality and GDP manager",
-      "mail": "aylin.demir@nordwind.example",
-      "phone": "+49 40 5555-1810"
-    }
-  ],
   "teams": [
     {
       "name": "Management",
       "description": "The managing director and the heads of the business areas.",
-      "lead": "Henrike Albers",
-      "mail": "management@nordwind.example",
-      "members": [
-        "Henrike Albers",
-        "Jonas Petersen",
-        "Deniz Yilmaz"
-      ]
+      "lead": "Top management",
+      "mail": "management@nordwind.example"
     },
     {
       "name": "Transport",
       "description": "Line haul, regional distribution and dispatch.",
-      "lead": "Jonas Petersen",
+      "lead": "Head of transport",
       "mail": "dispatch@nordwind.example",
       "phone": "+49 40 5555-1199",
-      "on-call": "Dispatch is staffed 05:00–22:00 on weekdays; nights and weekends the duty dispatcher's phone.",
-      "members": [
-        "Jonas Petersen",
-        "Mira Schulte"
-      ]
+      "on-call": "Dispatch is staffed 05:00–22:00 on weekdays; nights and weekends the duty dispatcher's phone."
     },
     {
       "name": "Warehousing",
       "description": "Contract warehousing: inbound, storage, picking and outbound, including the GDP cold store.",
-      "lead": "Deniz Yilmaz",
-      "mail": "warehouse@nordwind.example",
-      "members": [
-        "Deniz Yilmaz",
-        "Lena Brandt"
-      ]
+      "lead": "Head of warehousing",
+      "mail": "warehouse@nordwind.example"
     },
     {
       "name": "HR",
       "description": "Hiring, trainings and qualifications, the works council's partner.",
-      "lead": "Frauke Jessen",
-      "mail": "hr@nordwind.example",
-      "members": [
-        "Frauke Jessen"
-      ]
+      "lead": "Head of HR",
+      "mail": "hr@nordwind.example"
     },
     {
       "name": "Fleet garage",
       "description": "Trucks, trailers and forklifts: inspections, repairs, the workshop.",
-      "lead": "Ole Hansen",
+      "lead": "Head of fleet garage",
       "mail": "garage@nordwind.example",
-      "phone": "+49 40 5555-1499",
-      "members": [
-        "Ole Hansen"
-      ]
+      "phone": "+49 40 5555-1499"
     },
     {
       "name": "Facility",
       "description": "Sites, buildings and rooms: access, power, cooling, cleaning.",
-      "lead": "Piotr Nowak",
-      "mail": "facility@nordwind.example",
-      "members": [
-        "Piotr Nowak"
-      ]
+      "lead": "Facility manager",
+      "mail": "facility@nordwind.example"
     },
     {
       "name": "IT",
       "description": "Applications, devices, network and the server room.",
-      "lead": "Sanne de Vries",
+      "lead": "Head of IT",
       "mail": "it@nordwind.example",
       "chat": "#it-help",
       "phone": "+49 40 5555-1699",
       "on-call": "Weekdays 07:00–19:00 by phone; outside those hours the on-call engineer through the duty phone.",
-      "on-call-schedule": "https://wiki.nordwind.example/it/on-call",
-      "members": [
-        "Sanne de Vries",
-        "Tim Lorenz"
-      ]
+      "on-call-schedule": "https://wiki.nordwind.example/it/on-call"
     },
     {
       "name": "Purchasing",
       "description": "Suppliers, subcontracted carriers and contracts.",
-      "lead": "Katrin Wolff",
-      "mail": "purchasing@nordwind.example",
-      "members": [
-        "Katrin Wolff"
-      ]
+      "lead": "Head of purchasing",
+      "mail": "purchasing@nordwind.example"
     },
     {
       "name": "Compliance",
       "description": "The management systems: ISMS (ISO/IEC 27001), quality, GDP and dangerous goods.",
-      "lead": "Ben Kraus",
-      "mail": "compliance@nordwind.example",
-      "members": [
-        "Ben Kraus",
-        "Aylin Demir"
-      ]
+      "lead": "Information security officer",
+      "mail": "compliance@nordwind.example"
     }
   ],
   "site-categories": [
@@ -810,7 +692,6 @@
         "Transport"
       ],
       "owner": "Transport",
-      "head": "Jonas Petersen",
       "description": "Road transport for retail and pharma customers: line haul between the sites, regional distribution, temperature-controlled and dangerous goods."
     },
     {
@@ -819,7 +700,6 @@
         "Warehousing"
       ],
       "owner": "Warehousing",
-      "head": "Deniz Yilmaz",
       "description": "Contract warehousing: inbound, storage, picking and outbound, including a GDP cold store for pharma customers."
     },
     {
@@ -829,7 +709,6 @@
         "Transport"
       ],
       "owner": "HR",
-      "head": "Frauke Jessen",
       "description": "People for the core: hiring, trainings and qualifications of drivers and warehouse staff."
     },
     {
@@ -838,7 +717,6 @@
         "Transport"
       ],
       "owner": "Fleet garage",
-      "head": "Ole Hansen",
       "description": "Trucks, trailers and forklifts ready to run: inspections, repairs, tyres."
     },
     {
@@ -848,7 +726,6 @@
         "Transport"
       ],
       "owner": "Facility",
-      "head": "Piotr Nowak",
       "description": "Sites, buildings and rooms: access, power, cooling, the cold store's technology."
     },
     {
@@ -858,7 +735,6 @@
         "Transport"
       ],
       "owner": "IT",
-      "head": "Sanne de Vries",
       "description": "Applications, devices and networks the core runs on: TMS, WMS, telematics, scanners."
     },
     {
@@ -868,7 +744,6 @@
         "Transport"
       ],
       "owner": "Purchasing",
-      "head": "Katrin Wolff",
       "description": "Subcontracted carriers, suppliers and their contracts."
     },
     {
@@ -878,7 +753,6 @@
         "Transport"
       ],
       "owner": "Management",
-      "head": "Henrike Albers",
       "description": "Steering the company and its management systems: strategy, planning, the ISMS, quality and GDP."
     }
   ],
@@ -1839,87 +1713,6 @@
       "note": "Power and cooling of the server room."
     }
   ],
-  "issues": [
-    {
-      "title": "NIS2 applies to road transport",
-      "kind": "External",
-      "owner": "Compliance",
-      "areas": [
-        "Transport",
-        "IT",
-        "Management"
-      ],
-      "source": "NIS2 Directive (EU) 2022/2555 and its German implementation",
-      "review-on": "2027-01-15",
-      "description": "Road transport is a sector of high criticality under NIS2; whether Nordwind is in scope depends on its size and is to be checked."
-    },
-    {
-      "title": "Customers audit GDP for pharma storage and transport",
-      "kind": "External",
-      "owner": "Compliance",
-      "areas": [
-        "Warehousing",
-        "Transport"
-      ],
-      "sites": [
-        "HAM-2"
-      ],
-      "source": "Pharma customers' contracts and audits",
-      "review-on": "2026-12-01",
-      "description": "Pharma customers audit the cold chain yearly; findings land in the next contract round."
-    },
-    {
-      "title": "Driver shortage",
-      "kind": "External",
-      "owner": "HR",
-      "areas": [
-        "Transport",
-        "HR"
-      ],
-      "source": "Market; management review",
-      "review-on": "2027-03-31",
-      "description": "Too few qualified drivers on the market; tours are covered by subcontracted carriers more often."
-    },
-    {
-      "title": "Customers expect live tracking",
-      "kind": "External",
-      "owner": "Transport",
-      "areas": [
-        "Transport",
-        "IT"
-      ],
-      "source": "Tenders 2026",
-      "review-on": "2027-02-28"
-    },
-    {
-      "title": "The TMS reaches its end of support",
-      "kind": "Internal",
-      "owner": "IT",
-      "areas": [
-        "Transport",
-        "IT"
-      ],
-      "sites": [
-        "HAM"
-      ],
-      "source": "Vendor notice",
-      "review-on": "2027-01-31",
-      "description": "The transport management system leaves its vendor's support; a replacement is to be planned."
-    },
-    {
-      "title": "Works council agreement on telematics",
-      "kind": "Internal",
-      "owner": "HR",
-      "areas": [
-        "Transport",
-        "HR",
-        "IT"
-      ],
-      "source": "Works council",
-      "review-on": "2027-04-30",
-      "description": "Telematics data can show drivers' performance; its use needs an agreement with the works council."
-    }
-  ],
   "interested-parties": [
     {
       "name": "Pharma customers",
@@ -2331,7 +2124,7 @@
     {
       "title": "Information security policy",
       "owner": "Compliance",
-      "approver": "Henrike Albers",
+      "approver": "Top management",
       "review-days": 365,
       "requirements": [
         "Run a certified information security management system",
@@ -2356,7 +2149,7 @@
     {
       "title": "Acceptable use of IT",
       "owner": "IT",
-      "approver": "Henrike Albers",
+      "approver": "Top management",
       "review-days": 365,
       "requirements": [
         "Run a certified information security management system",
@@ -2381,7 +2174,7 @@
     {
       "title": "Data protection policy",
       "owner": "Compliance",
-      "approver": "Henrike Albers",
+      "approver": "Top management",
       "review-days": 365,
       "requirements": [
         "Protect personal data by appropriate technical and organisational measures"
@@ -2399,7 +2192,7 @@
     {
       "title": "GDP quality policy",
       "owner": "Warehousing",
-      "approver": "Henrike Albers",
+      "approver": "Top management",
       "review-days": 730,
       "requirements": [
         "Store and carry medicines at 15–25 °C, with records",
@@ -2421,7 +2214,7 @@
     {
       "title": "Supplier security policy",
       "owner": "Purchasing",
-      "approver": "Henrike Albers",
+      "approver": "Top management",
       "review-days": 365,
       "requirements": [
         "Run a certified information security management system",
@@ -2437,7 +2230,7 @@
     {
       "title": "Site security policy",
       "owner": "Facility",
-      "approver": "Henrike Albers",
+      "approver": "Top management",
       "review-days": 365,
       "requirements": [],
       "areas": [
@@ -2465,10 +2258,7 @@
       "requirements": [
         "Run a certified information security management system",
         "Report significant incidents within 24 hours"
-      ],
-      "person": "Ben Kraus",
-      "team": "Compliance",
-      "deputy": "Tim Lorenz"
+      ]
     },
     {
       "name": "Top management",
@@ -2476,9 +2266,7 @@
       "requirements": [
         "Run a certified information security management system",
         "Run a certified quality management system"
-      ],
-      "person": "Henrike Albers",
-      "team": "Management"
+      ]
     },
     {
       "name": "Responsible person (GDP)",
@@ -2486,9 +2274,7 @@
       "authorities": "May block stock and stop a tour.",
       "requirements": [
         "Store and carry medicines at 15–25 °C, with records"
-      ],
-      "person": "Aylin Demir",
-      "deputy": "Lena Brandt"
+      ]
     },
     {
       "name": "IT security contact",
@@ -2496,10 +2282,7 @@
       "requirements": [
         "Multi-factor authentication for remote access and offline backups",
         "Report significant incidents within 24 hours"
-      ],
-      "team": "IT",
-      "person": "Sanne de Vries",
-      "deputy": "Tim Lorenz"
+      ]
     },
     {
       "name": "Data protection officer",
@@ -2507,6 +2290,41 @@
       "requirements": [
         "Protect personal data by appropriate technical and organisational measures"
       ]
+    },
+    {
+      "name": "Head of transport",
+      "responsibilities": "Runs line haul, regional distribution and dispatch; answers for the transport processes and their targets.",
+      "requirements": []
+    },
+    {
+      "name": "Head of warehousing",
+      "responsibilities": "Runs the warehouse at HAM-2; answers for inbound, storage, picking and inventory.",
+      "requirements": []
+    },
+    {
+      "name": "Head of HR",
+      "responsibilities": "Answers for hiring, qualification and the people processes.",
+      "requirements": []
+    },
+    {
+      "name": "Head of fleet garage",
+      "responsibilities": "Answers for vehicle maintenance and the roadworthiness of the fleet.",
+      "requirements": []
+    },
+    {
+      "name": "Facility manager",
+      "responsibilities": "Answers for the sites, buildings and their technical systems.",
+      "requirements": []
+    },
+    {
+      "name": "Head of IT",
+      "responsibilities": "Answers for IT operations and the IT systems.",
+      "requirements": []
+    },
+    {
+      "name": "Head of purchasing",
+      "responsibilities": "Answers for carrier and supplier procurement.",
+      "requirements": []
     }
   ],
   "objectives": [
@@ -2564,7 +2382,7 @@
   "management-reviews": [
     {
       "title": "Management review 2026",
-      "chair": "Henrike Albers",
+      "chair": "Top management",
       "planned-on": "2026-03-20",
       "regimes": [
         "ISO/IEC 27001:2022",
@@ -2573,12 +2391,12 @@
       ],
       "held-on": "2026-03-20",
       "attendees": [
-        "Henrike Albers",
-        "Ben Kraus",
-        "Aylin Demir",
-        "Jonas Petersen",
-        "Deniz Yilmaz",
-        "Sanne de Vries"
+        "Top management",
+        "Information security officer",
+        "Responsible person (GDP)",
+        "Head of transport",
+        "Head of warehousing",
+        "Head of IT"
       ],
       "inputs": "Audit results, customer feedback, objectives 2025, incidents, changes in context and interested parties, risks and opportunities.",
       "decisions": "Integrated scope confirmed; TAPA FSR certification of the Hamburg warehouse for 2027; objectives 2026/27 set.",
@@ -2586,7 +2404,7 @@
     },
     {
       "title": "Management review 2027",
-      "chair": "Henrike Albers",
+      "chair": "Top management",
       "planned-on": "2027-03-19",
       "regimes": [
         "ISO/IEC 27001:2022",

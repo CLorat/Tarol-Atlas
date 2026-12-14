@@ -140,6 +140,16 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** emit `Assert.True` / `Assert.False` for a boolean literal.
 * **Meanwhile:** the test leaves the boolean out of its `then emits`.
 
+### 39. An aggregate can't be retired
+
+* **Met in:** D-24 (issues and people taken out).
+* **What happens:** `tarol.lock.json` refuses a model without an aggregate's stored events; removing `Issue` and `Person`
+  fails `tarol check` until each event stays declared **[verified]**.
+* **Suggestion:** `retired aggregate Issue` (or `retired event …`): the stored events are still read and skipped on replay,
+  with no generated record, command, list or route, and the lock records the retirement.
+* **Meanwhile:** `model/removed.tarol` keeps `Issue` and `Person` as aggregates with only their events, each a version 2
+  whose upcast drops every field.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

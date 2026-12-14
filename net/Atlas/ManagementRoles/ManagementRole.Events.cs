@@ -24,12 +24,12 @@ public partial class ManagementRole
         Requirements = e.Requirements;
     }
 
-    public sealed record Filled(Option<Id<Person>> Person, Option<Id<Team>> Team, Option<Id<Person>> Deputy) : Event;
+    /// <summary>Stored before D-24, when a role named the person or team filling it; who holds a role comes later, so it sets nothing.</summary>
+    [EventType("management_role.filled", 2)]
+    public sealed record Filled : Event;
     private void On(Filled e)
     {
-        Person = e.Person;
-        Team = e.Team;
-        Deputy = e.Deputy;
+        // changes no state: the event is the record of what happened
     }
 
     public sealed record Retired : Event;

@@ -9,7 +9,4 @@ public static class ManagementRoleErrors
 
     /// <summary>The role is retired; it can't be changed.</summary>
     public const string RoleRetired = "ManagementRole.RoleRetired";
-
-    /// <summary>The deputy is the person who fills the role; choose someone else.</summary>
-    public const string DeputyIsHolder = "ManagementRole.DeputyIsHolder";
 }

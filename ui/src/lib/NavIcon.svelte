@@ -10,7 +10,6 @@
         BusinessDomainsScreen: 'M3 9l9-5 9 5zM5 10h4v9H5zM15 10h4v9h-4zM3 20h18v1H3z',
         BusinessAreasScreen: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
         ProcessesScreen: 'M3 7h6l3 5-3 5H3l3-5zM12 7h6l3 5-3 5h-6l3-5z',
-        IssuesScreen: 'M12 3l9.5 17h-19zM12 10v4.5M12 17.5v.01',
         InterestedPartiesScreen:
             'M12 12a3 3 0 1 0 0-6 3 3 0 1 0 0 6M7 20c0-2.8 2.2-5 5-5s5 2.2 5 5M2.5 9.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17.5 9.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M2 17c0-1.7 1.1-3 2.5-3M22 17c0-1.7-1.1-3-2.5-3',
         RequirementsScreen: 'M8 4h8v3H8zM6 5.5H4V21h16V5.5h-2M8 11h8M8 15h8M8 19h5',
@@ -33,7 +32,6 @@
             'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11ZM9.5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
         TeamsScreen:
             'M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 20c0-3.3 2.7-5.5 6-5.5h6c3.3 0 6 2.2 6 5.5M4 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
-        PeopleScreen: 'M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6',
         // a floor plan (spaces), a link from a process to what it needs, tags (categories) and a stack of shapes (types)
         SpacesScreen: 'M3 4h18v16H3zM3 12h9M12 4v16M12 9h9',
         NeedsScreen: 'M3 9h6l2 3-2 3H3l2-3zM14 7h7v10h-7zM11 12h3',

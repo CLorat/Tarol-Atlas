@@ -1,0 +1,20 @@
+context Atlas
+
+/// Issues (4.1, D-10) are taken out until the assets are settled (D-24). Their stored events stay readable, because an event
+/// is forever (`tarol.lock.json`), and set nothing: no field, command, list or screen is left.
+aggregate Issue {
+  event Raised version 2 { upcast from 1 { } }
+  event Changed version 2 { upcast from 1 { } }
+  event Reviewed version 2 { upcast from 1 { } }
+  event OwnerChanged version 2 { upcast from 1 { } }
+  event Closed version 2 { upcast from 1 { } }
+  event Reopened version 2 { upcast from 1 { } }
+}
+
+/// People are taken out; management roles are enough (D-24). Their stored events stay readable, as for issues, and set
+/// nothing.
+aggregate Person {
+  event Added version 2 { upcast from 1 { } }
+  event Changed version 2 { upcast from 1 { } }
+  event Left version 2 { upcast from 1 { } }
+}

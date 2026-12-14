@@ -10,8 +10,8 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, people, teams with their lead and members, the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains, business areas, their processes, the spaces, the system types, the technical systems and what the processes need of them, and
-/// the issues that touch them, the interested parties and their requirements, the scope, the policies and the roles, the objectives, management reviews and communication (taken over from legacy/v1's
+/// description, teams (led by a management role, set once the roles exist), the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains, business areas, their processes, the spaces, the system types, the technical systems and what the processes need of them, and
+/// the interested parties and their requirements, the scope, the roles, the teams' leads and the policies, the objectives, management reviews and communication (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
 /// </summary>
@@ -55,26 +55,14 @@ public static class AtlasSeed
             Text(organisation, "legal-name", v => V(LegalName.Create(v))), Text(organisation, "register-entry", v => V(RegisterEntry.Create(v))),
             Text(organisation, "description", v => V(Description.Create(v))), Text(organisation, "website", v => V(Url.Create(v)))), "organisation");
 
-        var people = new Dictionary<string, Id<Person>>(StringComparer.Ordinal);
-        foreach (var x in root.GetProperty("people").EnumerateArray())
-        {
-            var name = x.GetProperty("name").GetString()!;
-            people[name] = (Id<Person>)await Create(new AddPerson(V(PersonName.Create(name)), Text(x, "job-title", v => V(JobTitle.Create(v))),
-                Text(x, "mail", v => V(MailAddress.Create(v))), Text(x, "phone", v => V(PhoneNumber.Create(v))),
-                Text(x, "login", v => V(LoginName.Create(v)))), name);
-        }
-        Id<Person> PersonOf(string name, string where)
-            => people.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown person {name}");
-
         var teams = new Dictionary<string, Id<Team>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("teams").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
-            teams[name] = (Id<Team>)await Create(new FormTeam(Text(x, "lead", v => PersonOf(v, name)), V(TeamName.Create(name)),
-                Text(x, "description", v => V(Description.Create(v))), Text(x, "mail", v => V(MailAddress.Create(v))),
-                Text(x, "chat", v => V(ChatChannel.Create(v))), Text(x, "phone", v => V(PhoneNumber.Create(v))),
-                Text(x, "on-call", v => V(OnCallNote.Create(v))), Text(x, "on-call-schedule", v => V(Url.Create(v))),
-                Strings(x, "members", v => PersonOf(v, name))), name);
+            teams[name] = (Id<Team>)await Create(new FormTeam(V(TeamName.Create(name)), Text(x, "description", v => V(Description.Create(v))),
+                Option.None, Text(x, "mail", v => V(MailAddress.Create(v))), Text(x, "chat", v => V(ChatChannel.Create(v))),
+                Text(x, "phone", v => V(PhoneNumber.Create(v))), Text(x, "on-call", v => V(OnCallNote.Create(v))),
+                Text(x, "on-call-schedule", v => V(Url.Create(v)))), name);
         }
         Id<Team> TeamOf(string name, string where)
             => teams.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown team {name}");
@@ -127,7 +115,7 @@ public static class AtlasSeed
             => regimes.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown regime {name}");
 
         // the business domains, the pillars (D-19); then the areas the domains are cut into (D-9), their processes with their
-        // kind and the domains they support, then the issues that touch them (D-10)
+        // kind and the domains they support
         var domains = new Dictionary<string, Id<BusinessDomain>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("business-domains").EnumerateArray())
         {
@@ -144,7 +132,7 @@ public static class AtlasSeed
             var name = x.GetProperty("name").GetString()!;
             areas[name] = (Id<BusinessArea>)await Create(new EstablishBusinessArea(TeamOf(x.GetProperty("owner").GetString()!, name),
                 V(BusinessAreaName.Create(name)), Strings(x, "domains", v => DomainOf(v, name)),
-                Text(x, "head", v => PersonOf(v, name)), Text(x, "description", v => V(Description.Create(v)))), name);
+                Text(x, "description", v => V(Description.Create(v)))), name);
         }
         Id<BusinessArea> AreaOf(string name, string where)
             => areas.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown business area {name}");
@@ -226,15 +214,6 @@ public static class AtlasSeed
                 Need(x, "confidentiality"), Need(x, "integrity"), Need(x, "availability"), Text(x, "note", v => V(Description.Create(v)))), where);
         }
 
-        foreach (var x in root.GetProperty("issues").EnumerateArray())
-        {
-            var title = x.GetProperty("title").GetString()!;
-            await Create(new RaiseIssue(TeamOf(x.GetProperty("owner").GetString()!, title), V(IssueTitle.Create(title)),
-                Enum.Parse<IssueKind>(x.GetProperty("kind").GetString()!), Text(x, "description", v => V(Description.Create(v))),
-                Text(x, "source", v => V(IssueSource.Create(v))), Strings(x, "areas", v => AreaOf(v, title)),
-                Strings(x, "sites", v => SiteOf(v, title)), Day(x, "review-on")), title);
-        }
-
         // the context (D-11): interested parties, then their requirements and where they apply
         var parties = new Dictionary<string, Id<InterestedParty>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("interested-parties").EnumerateArray())
@@ -284,30 +263,40 @@ public static class AtlasSeed
                     V(Counterpart.Create(e.GetProperty("counterpart").GetString()!)), Text(e, "description", v => V(Description.Create(v)))), name);
         }
 
-        // leadership (D-13): policies, approved when the file gives a version and a day; roles, filled when it names someone
+        // leadership (D-13): the roles first, since they lead teams, approve policies and chair reviews (D-24); then each team's
+        // lead; then the policies, approved when the file gives a version and a day
+        var roles = new Dictionary<string, Id<ManagementRole>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("roles").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            roles[name] = (Id<ManagementRole>)await Create(new EstablishRole(V(RoleName.Create(name)),
+                V(RoleText.Create(x.GetProperty("responsibilities").GetString()!)), Text(x, "authorities", v => V(RoleText.Create(v))),
+                Strings(x, "requirements", v => RequirementOf(v, name))), name);
+        }
+        Id<ManagementRole> RoleOf(string name, string where)
+            => roles.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown role {name}");
+
+        foreach (var x in root.GetProperty("teams").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            if (Text(x, "lead", v => RoleOf(v, name)) is { IsSome: true } lead)
+                await Change(new ChangeTeam(TeamOf(name, name), Text(x, "description", v => V(Description.Create(v))), lead,
+                    Text(x, "mail", v => V(MailAddress.Create(v))), Text(x, "chat", v => V(ChatChannel.Create(v))),
+                    Text(x, "phone", v => V(PhoneNumber.Create(v))), Text(x, "on-call", v => V(OnCallNote.Create(v))),
+                    Text(x, "on-call-schedule", v => V(Url.Create(v)))), name);
+        }
+
         foreach (var x in root.GetProperty("policies").EnumerateArray())
         {
             var title = x.GetProperty("title").GetString()!;
             var id = (Id<Policy>)await Create(new DraftPolicy(TeamOf(x.GetProperty("owner").GetString()!, title),
-                PersonOf(x.GetProperty("approver").GetString()!, title), V(PolicyTitle.Create(title)),
+                RoleOf(x.GetProperty("approver").GetString()!, title), V(PolicyTitle.Create(title)),
                 Text(x, "description", v => V(Description.Create(v))), Text(x, "document", v => V(Url.Create(v))),
                 V(ReviewDays.Create(x.GetProperty("review-days").GetInt32())),
                 Strings(x, "requirements", v => RequirementOf(v, title)), Strings(x, "areas", v => AreaOf(v, title)),
                 Strings(x, "sites", v => SiteOf(v, title))), title);
             if (Day(x, "approved-on") is { } approvedOn)
                 await Change(new ApprovePolicy(id, V(PolicyVersion.Create(x.GetProperty("version").GetString()!)), approvedOn), title);
-        }
-
-        foreach (var x in root.GetProperty("roles").EnumerateArray())
-        {
-            var name = x.GetProperty("name").GetString()!;
-            var id = (Id<ManagementRole>)await Create(new EstablishRole(V(RoleName.Create(name)),
-                V(RoleText.Create(x.GetProperty("responsibilities").GetString()!)), Text(x, "authorities", v => V(RoleText.Create(v))),
-                Strings(x, "requirements", v => RequirementOf(v, name))), name);
-            var person = Text(x, "person", v => PersonOf(v, name));
-            var team = Text(x, "team", v => TeamOf(v, name));
-            if (person.IsSome || team.IsSome)
-                await Change(new FillRole(id, person, team, Text(x, "deputy", v => PersonOf(v, name))), name);
         }
 
         // steering (D-18, the DQS whitepaper's K2): objectives, management reviews (held when the file gives the day), communication
@@ -324,11 +313,11 @@ public static class AtlasSeed
         foreach (var x in Items(root, "management-reviews"))
         {
             var title = x.GetProperty("title").GetString()!;
-            var id = (Id<ManagementReview>)await Create(new PlanManagementReview(PersonOf(x.GetProperty("chair").GetString()!, title),
+            var id = (Id<ManagementReview>)await Create(new PlanManagementReview(RoleOf(x.GetProperty("chair").GetString()!, title),
                 V(ReviewTitle.Create(title)), Day(x, "planned-on") ?? throw new InvalidOperationException($"{title}: planned-on missing"),
                 Strings(x, "regimes", v => RegimeOf(v, title))), title);
             if (Day(x, "held-on") is { } heldOn)
-                await Change(new HoldManagementReview(id, heldOn, Strings(x, "attendees", v => PersonOf(v, title)),
+                await Change(new HoldManagementReview(id, heldOn, Strings(x, "attendees", v => RoleOf(v, title)),
                     Text(x, "inputs", v => V(Description.Create(v))), Text(x, "decisions", v => V(Description.Create(v))),
                     Text(x, "actions", v => V(Description.Create(v)))), title);
         }
