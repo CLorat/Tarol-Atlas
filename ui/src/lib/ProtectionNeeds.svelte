@@ -1,90 +1,63 @@
 <!--
   @component
-  Protection needs (D-21): every active space and technical system in use with the protection level and the confidentiality,
-  integrity and availability needs it earns from the processes that need it (a space also from the spaces inside it), and
-  which processes those are. Changes happen on the process (Set protection needs) or the needs; this page only shows.
+  Protection needs (D-21, D-23): every active space with the protection level it earns, and every technical system in use
+  with the confidentiality, integrity and availability it earns, each with the needs it earns them from (a need of a kind of
+  space names that kind; a space also earns from the spaces inside it). A process sets them on its needs; this page only
+  shows.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
     import { query } from '@clorat/tarol-svelte';
     import type { Page } from '@clorat/tarol-client';
-    import { requests, type SystemNeedsRow, type TechnicalSystemsRow, type NeedsRow, type SpacesRow } from './api';
-    import { protectionNeeds, type AssetProtection } from './protection';
+    import {
+        requests,
+        type BusinessProcessesRow,
+        type NeedsRow,
+        type SpaceTypeNeedsRow,
+        type SpacesRow,
+        type SystemNeedsRow,
+        type TechnicalSystemsRow,
+    } from './api';
+    import { protectionNeeds, type Source } from './protection';
     import { en as texts } from './tarol/messages';
 
     const t = getMessages();
     const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
     const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
+    const spaceTypeNeeds = query<Page<SpaceTypeNeedsRow>>(() => requests.spaceTypeNeeds({ limit: 200 }));
+    const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
     const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
-    const failed = $derived(spaces.violation ?? spaceNeeds.violation ?? systems.violation ?? systemNeeds.violation);
-    const ready = $derived(
-        spaces.value !== undefined &&
-            spaceNeeds.value !== undefined &&
-            systems.value !== undefined &&
-            systemNeeds.value !== undefined,
-    );
+    const lists = [spaces, spaceNeeds, spaceTypeNeeds, processes, systems, systemNeeds];
+    const failed = $derived(lists.find((l) => l.violation)?.violation);
+    const ready = $derived(lists.every((l) => l.value !== undefined));
     const p = $derived(
-        protectionNeeds(
-            spaces.value?.items ?? [],
-            spaceNeeds.value?.items ?? [],
-            systems.value?.items ?? [],
-            systemNeeds.value?.items ?? [],
-        ),
+        protectionNeeds({
+            spaces: spaces.value?.items ?? [],
+            spaceNeeds: spaceNeeds.value?.items ?? [],
+            spaceTypeNeeds: spaceTypeNeeds.value?.items ?? [],
+            processes: processes.value?.items ?? [],
+            systems: systems.value?.items ?? [],
+            systemNeeds: systemNeeds.value?.items ?? [],
+        }),
     );
     const label = (key: string): string => (texts as Record<string, string>)[key] ?? key;
     const level = (v: string | undefined): string => (v === undefined ? '—' : label(`enum.ProtectionLevel.${v}`));
     const need = (v: string | undefined): string => (v === undefined ? '—' : label(`enum.ProtectionNeed.${v}`));
+    const source = (x: Source): string =>
+        x.spaceType === undefined ? x.process : t('protection.asType', { process: x.process, type: x.spaceType });
 </script>
 
-{#snippet table(kind: 'spaces' | 'systems', rows: readonly AssetProtection[])}
-    <section aria-labelledby="protection-{kind}">
-        <h2 id="protection-{kind}">{t(`protection.${kind}`)}</h2>
-        {#if rows.length === 0}
-            <p>{t('protection.empty')}</p>
-        {:else}
-            <table aria-labelledby="protection-{kind}">
-                <thead>
-                    <tr>
-                        <th scope="col">{t('protection.name')}</th>
-                        <th scope="col">{t(`protection.where.${kind}`)}</th>
-                        <th scope="col">{t('protection.level')}</th>
-                        <th scope="col">{t('protection.confidentiality')}</th>
-                        <th scope="col">{t('protection.integrity')}</th>
-                        <th scope="col">{t('protection.availability')}</th>
-                        <th scope="col">{t('protection.from')}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {#each rows as r (r.id)}
-                        <tr>
-                            <td>
-                                <a href="#/{kind === 'systems' ? 'technical-systems' : 'spaces'}/{r.id}">{r.name}</a>
-                            </td>
-                            <td>{r.where}</td>
-                            <td>{level(r.protection)}</td>
-                            <td>{need(r.confidentiality)}</td>
-                            <td>{need(r.integrity)}</td>
-                            <td>{need(r.availability)}</td>
-                            <td>
-                                {#if r.neededBy.length === 0 && r.through.length === 0}
-                                    <span class="muted">{t('protection.nothing')}</span>
-                                {:else}
-                                    {r.neededBy.join(', ')}{#if r.through.length > 0}
-                                        <span class="muted">
-                                            {r.neededBy.length > 0 ? '; ' : ''}{t('protection.through', {
-                                                spaces: r.through.join(', '),
-                                            })}
-                                        </span>
-                                    {/if}
-                                {/if}
-                            </td>
-                        </tr>
-                    {/each}
-                </tbody>
-            </table>
+{#snippet from(neededBy: readonly Source[], through: readonly string[])}
+    {#if neededBy.length === 0 && through.length === 0}
+        <span class="muted">{t('protection.nothing')}</span>
+    {:else}
+        {neededBy.map(source).join(', ')}{#if through.length > 0}
+            <span class="muted">
+                {neededBy.length > 0 ? '; ' : ''}{t('protection.through', { spaces: through.join(', ') })}
+            </span>
         {/if}
-    </section>
+    {/if}
 {/snippet}
 
 <article class="protection">
@@ -95,8 +68,64 @@
     {:else if !ready}
         <p aria-busy="true">{t('protection.loading')}</p>
     {:else}
-        {@render table('spaces', p.spaces)}
-        {@render table('systems', p.systems)}
+        <section aria-labelledby="protection-spaces">
+            <h2 id="protection-spaces">{t('protection.spaces')}</h2>
+            {#if p.spaces.length === 0}
+                <p>{t('protection.empty')}</p>
+            {:else}
+                <table aria-labelledby="protection-spaces">
+                    <thead>
+                        <tr>
+                            <th scope="col">{t('protection.name')}</th>
+                            <th scope="col">{t('protection.where.spaces')}</th>
+                            <th scope="col">{t('protection.level')}</th>
+                            <th scope="col">{t('protection.from')}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {#each p.spaces as r (r.id)}
+                            <tr>
+                                <td><a href="#/spaces/{r.id}">{r.name}</a></td>
+                                <td>{r.where}</td>
+                                <td>{level(r.protection)}</td>
+                                <td>{@render from(r.neededBy, r.through)}</td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            {/if}
+        </section>
+        <section aria-labelledby="protection-systems">
+            <h2 id="protection-systems">{t('protection.systems')}</h2>
+            {#if p.systems.length === 0}
+                <p>{t('protection.empty')}</p>
+            {:else}
+                <table aria-labelledby="protection-systems">
+                    <thead>
+                        <tr>
+                            <th scope="col">{t('protection.name')}</th>
+                            <th scope="col">{t('protection.where.systems')}</th>
+                            <th scope="col">{t('protection.confidentiality')}</th>
+                            <th scope="col">{t('protection.integrity')}</th>
+                            <th scope="col">{t('protection.availability')}</th>
+                            <th scope="col">{t('protection.from')}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {#each p.systems as r (r.id)}
+                            <tr>
+                                <td><a href="#/technical-systems/{r.id}">{r.name}</a></td>
+                                <td>{r.where}</td>
+                                <td>{need(r.confidentiality)}</td>
+                                <td>{need(r.integrity)}</td>
+                                <td>{need(r.availability)}</td>
+                                <td>{@render from(r.neededBy, [])}</td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            {/if}
+        </section>
     {/if}
 </article>
 

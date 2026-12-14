@@ -76,8 +76,8 @@ list SystemTypes of SystemType version 1 {
 /// A technical system the business works with (D-21, plan step 7): the transport management system, the cold store
 /// refrigeration, the cold-chain trailer system. Its type says what kind it is (IT system, refrigeration, …), configured as
 /// data. What it consists of (applications, IoT devices, compressors, …) comes later. It is an asset like a space: a team
-/// answers for it, processes record that they need it, and it earns the highest protection level and needs of those
-/// processes. "System" alone is the whole (the management system with its processes), so this one is technical; IT is one
+/// answers for it, processes record that they need it with the confidentiality, integrity and availability they require,
+/// and it earns the highest of each (D-23). "System" alone is the whole (the management system with its processes), so this one is technical; IT is one
 /// supplier of technical systems among others.
 aggregate TechnicalSystem {
   name: SystemName
@@ -183,6 +183,9 @@ aggregate SystemNeed {
   process: BusinessProcess
   technicalSystem: TechnicalSystem
   importance: NeedImportance en "How much" de "Wie sehr"
+  confidentiality: ProtectionNeed en "Confidentiality" de "Vertraulichkeit"
+  integrity: ProtectionNeed en "Integrity" de "Integrität"
+  availability: ProtectionNeed en "Availability" de "Verfügbarkeit"
   note: Description? en "What for" de "Wofür"
 
   states en "State" de "Status"
@@ -191,14 +194,25 @@ aggregate SystemNeed {
 
   unique (process, technicalSystem) raises SystemNeedExists released in Dropped
 
-  event Recorded en "Recorded" de "Erfasst" {
+  event Recorded version 2 en "Recorded" de "Erfasst" {
     process: BusinessProcess
     technicalSystem: TechnicalSystem
     importance: NeedImportance
+    confidentiality: ProtectionNeed
+    integrity: ProtectionNeed
+    availability: ProtectionNeed
     note: Description?
+    upcast from 1 { confidentiality <- "Normal"  integrity <- "Normal"  availability <- "Normal" }
     -> Active
   }
-  event Changed en "Changed" de "Geändert" { importance: NeedImportance  note: Description? }
+  event Changed version 2 en "Changed" de "Geändert" {
+    importance: NeedImportance
+    confidentiality: ProtectionNeed
+    integrity: ProtectionNeed
+    availability: ProtectionNeed
+    note: Description?
+    upcast from 1 { confidentiality <- "Normal"  integrity <- "Normal"  availability <- "Normal" }
+  }
   event Dropped en "Dropped" de "Entfallen" { -> Dropped }
 
   frozen in Dropped raises SystemNeedDropped
@@ -213,6 +227,9 @@ command RecordSystemNeed creates SystemNeed {
   process: BusinessProcess
   technicalSystem: TechnicalSystem
   importance: NeedImportance en "How much" de "Wie sehr"
+  confidentiality: ProtectionNeed en "Confidentiality" de "Vertraulichkeit"
+  integrity: ProtectionNeed en "Integrity" de "Integrität"
+  availability: ProtectionNeed en "Availability" de "Verfügbarkeit"
   note: Description? en "What for" de "Wofür"
   reads BusinessProcess at input.process
   reads TechnicalSystem at input.technicalSystem
@@ -224,6 +241,9 @@ command RecordSystemNeed creates SystemNeed {
 command ChangeSystemNeed on SystemNeed {
   label en "Change" de "Ändern"
   importance: NeedImportance en "How much" de "Wie sehr"
+  confidentiality: ProtectionNeed en "Confidentiality" de "Vertraulichkeit"
+  integrity: ProtectionNeed en "Integrity" de "Integrität"
+  availability: ProtectionNeed en "Availability" de "Verfügbarkeit"
   note: Description? en "What for" de "Wofür"
   emits Changed from input
 }
@@ -238,9 +258,10 @@ view SystemNeedDetails of SystemNeed {
   shows all
 }
 
-/// Every system need, with the process's protection needs, which the technical system earns (D-21).
-list SystemNeeds of SystemNeed version 1 {
-  columns process sort default, process.name, technicalSystem, technicalSystem.name, importance, state,
-    process.protection, process.confidentiality, process.integrity, process.availability
-  filter process, technicalSystem, importance, state
+/// Every system need, with the confidentiality, integrity and availability the process requires of the system, which the
+/// technical system earns (D-23).
+list SystemNeeds of SystemNeed version 2 {
+  columns process sort default, process.name, technicalSystem, technicalSystem.name, importance,
+    confidentiality, integrity, availability, state
+  filter process, technicalSystem, importance, confidentiality, integrity, availability, state
 }

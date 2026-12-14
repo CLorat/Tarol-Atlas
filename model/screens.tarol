@@ -32,7 +32,7 @@ screen ProcessesScreen {
   tab "core" BusinessProcesses where kind = ValueCreating and state = Active en "Value-creating" de "Wertschöpfend"
   tab "management" BusinessProcesses where kind = Management and state = Active en "Management" de "Management"
   tab "supporting" BusinessProcesses where kind = Supporting and state = Active en "Supporting" de "Unterstützend"
-  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, SetProcessProtection, RetireProcess
+  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess
 }
 
 screen IssuesScreen {
@@ -203,6 +203,15 @@ screen NeedsScreen {
   tab "active" Needs where state = Active en "Active" de "Aktiv"
   tab "needed" Needs where importance = Needed and state = Active en "Needed" de "Notwendig"
   actions RecordNeed, ChangeNeed, DropNeed
+}
+
+screen SpaceTypeNeedsScreen {
+  route "/space-type-needs"
+  title en "Needs of kinds of space" de "Bedarfe an Raumarten"
+  navigation group "Assets"
+  shows SpaceTypeNeeds, SpaceTypeNeedDetails
+  tab "active" SpaceTypeNeeds where state = Active en "Active" de "Aktiv"
+  actions RecordSpaceTypeNeed, ChangeSpaceTypeNeed, DropSpaceTypeNeed
 }
 
 screen SiteCategoriesScreen {

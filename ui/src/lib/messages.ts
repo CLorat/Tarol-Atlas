@@ -56,7 +56,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.todo.members': 'Set the members of {team}',
     'protection.title': 'Protection needs',
     'protection.lead':
-        'What each space and technical system earns from the processes that need it: the highest protection level and the highest need for confidentiality, integrity and availability among them; a space also earns what the spaces inside it earn. Set them on the process.',
+        'What each space and technical system earns from the needs on it. A process sets on each need what it requires: a protection level of a space or kind of space, confidentiality, integrity and availability of a technical system. A space earns the highest level of its needs, of the needs of its kind at the process’s sites and of the spaces inside it; a system the highest of each of its needs.',
     'protection.loading': 'Loading the spaces and technical systems…',
     'protection.spaces': 'Spaces',
     'protection.systems': 'Technical systems',
@@ -71,6 +71,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'protection.from': 'Needed by',
     'protection.nothing': 'No process needs it',
     'protection.through': 'through {spaces}',
+    'protection.asType': '{process} (every {type})',
     'landscape.title': 'Process landscape',
     'landscape.lead':
         'The business domains are the pillars: their value-creating processes take the customer’s need to the customer. Management processes steer, supporting processes provide what the others need; each says which domains it serves.',

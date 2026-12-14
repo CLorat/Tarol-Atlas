@@ -267,13 +267,6 @@ export const screens = [
         kind: "change"
       },
       {
-        operation: "SetProcessProtection",
-        request: "setProcessProtection",
-        label: "command.SetProcessProtection",
-        aggregate: "BusinessProcess",
-        kind: "change"
-      },
-      {
         operation: "RetireProcess",
         request: "retireProcess",
         label: "command.RetireProcess",
@@ -676,6 +669,68 @@ export const screens = [
         request: "dropNeed",
         label: "command.DropNeed",
         aggregate: "Need",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
+    name: "SpaceTypeNeedsScreen",
+    context: "Atlas",
+    route: "/space-type-needs",
+    title: "screen.SpaceTypeNeedsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "SpaceTypeNeeds",
+        request: "spaceTypeNeeds",
+        aggregate: "SpaceTypeNeed",
+        route: "/space-type-needs",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SpaceTypeNeedsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SpaceTypeNeedDetails",
+        request: "spaceTypeNeedDetails",
+        aggregate: "SpaceTypeNeed",
+        route: "/space-type-needs/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordSpaceTypeNeed",
+        request: "recordSpaceTypeNeed",
+        label: "command.RecordSpaceTypeNeed",
+        aggregate: "SpaceTypeNeed",
+        kind: "create"
+      },
+      {
+        operation: "ChangeSpaceTypeNeed",
+        request: "changeSpaceTypeNeed",
+        label: "command.ChangeSpaceTypeNeed",
+        aggregate: "SpaceTypeNeed",
+        kind: "change"
+      },
+      {
+        operation: "DropSpaceTypeNeed",
+        request: "dropSpaceTypeNeed",
+        label: "command.DropSpaceTypeNeed",
+        aggregate: "SpaceTypeNeed",
         kind: "change"
       }
     ],
@@ -2119,6 +2174,11 @@ export const reads = {
         label: "related.BusinessProcessDetails.Needs"
       },
       {
+        request: "spaceTypeNeeds",
+        column: "process",
+        label: "related.BusinessProcessDetails.SpaceTypeNeeds"
+      },
+      {
         request: "systemNeeds",
         column: "process",
         label: "related.BusinessProcessDetails.SystemNeeds"
@@ -2138,10 +2198,6 @@ export const reads = {
       "ownerName",
       "sites",
       "regimes",
-      "protection",
-      "confidentiality",
-      "integrity",
-      "availability",
       "state"
     ],
     references: {
@@ -2364,22 +2420,15 @@ export const reads = {
       "space",
       "spaceName",
       "importance",
-      "state",
-      "processProtection",
-      "processConfidentiality",
-      "processIntegrity",
-      "processAvailability"
+      "protection",
+      "state"
     ],
     references: {
       process: "BusinessProcess",
       space: "Space"
     },
     copies: {
-      processAvailability: "process",
-      processConfidentiality: "process",
-      processIntegrity: "process",
       processName: "process",
-      processProtection: "process",
       spaceName: "space"
     }
   },
@@ -2784,11 +2833,45 @@ export const reads = {
         label: "related.SpaceTypeDetails.Spaces"
       },
       {
+        request: "spaceTypeNeeds",
+        column: "spaceType",
+        label: "related.SpaceTypeDetails.SpaceTypeNeeds"
+      },
+      {
         request: "requirements",
         column: "spaceTypes",
         label: "related.SpaceTypeDetails.Requirements"
       }
     ]
+  },
+  spaceTypeNeedDetails: {
+    kind: "view",
+    aggregate: "SpaceTypeNeed",
+    references: {
+      process: "BusinessProcess",
+      spaceType: "SpaceType"
+    }
+  },
+  spaceTypeNeeds: {
+    kind: "list",
+    aggregate: "SpaceTypeNeed",
+    columns: [
+      "process",
+      "processName",
+      "spaceType",
+      "spaceTypeName",
+      "importance",
+      "protection",
+      "state"
+    ],
+    references: {
+      process: "BusinessProcess",
+      spaceType: "SpaceType"
+    },
+    copies: {
+      processName: "process",
+      spaceTypeName: "spaceType"
+    }
   },
   spaceTypes: {
     kind: "list",
@@ -2816,22 +2899,17 @@ export const reads = {
       "technicalSystem",
       "technicalSystemName",
       "importance",
-      "state",
-      "processProtection",
-      "processConfidentiality",
-      "processIntegrity",
-      "processAvailability"
+      "confidentiality",
+      "integrity",
+      "availability",
+      "state"
     ],
     references: {
       process: "BusinessProcess",
       technicalSystem: "TechnicalSystem"
     },
     copies: {
-      processAvailability: "process",
-      processConfidentiality: "process",
-      processIntegrity: "process",
       processName: "process",
-      processProtection: "process",
       technicalSystemName: "technicalSystem"
     }
   },
@@ -3068,6 +3146,10 @@ export const pickers = {
     list: "spaceTypes",
     label: "name"
   },
+  SpaceTypeNeed: {
+    list: "spaceTypeNeeds",
+    label: "processName"
+  },
   SystemNeed: {
     list: "systemNeeds",
     label: "processName"
@@ -3149,6 +3231,9 @@ export const hints = {
   },
   changeSpace: {
     description: "multiline"
+  },
+  changeSpaceTypeNeed: {
+    note: "multiline"
   },
   changeSystemNeed: {
     note: "multiline"
@@ -3233,6 +3318,9 @@ export const hints = {
   },
   recordRequirement: {
     description: "multiline"
+  },
+  recordSpaceTypeNeed: {
+    note: "multiline"
   },
   recordSystemNeed: {
     note: "multiline"

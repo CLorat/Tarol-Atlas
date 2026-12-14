@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/system-needs/{systemNeed}/change-system-need")]
-public sealed partial record ChangeSystemNeed(Id<SystemNeed> SystemNeed, NeedImportance Importance, Option<Description> Note) : IChange<SystemNeed>, IValidatable
+public sealed partial record ChangeSystemNeed(Id<SystemNeed> SystemNeed, NeedImportance Importance, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, Option<Description> Note) : IChange<SystemNeed>, IValidatable
 {
-    public Result Execute(SystemNeed systemNeed, ChangeContext context) => systemNeed.ChangeSystemNeed(Importance, Note);
+    public Result Execute(SystemNeed systemNeed, ChangeContext context) => systemNeed.ChangeSystemNeed(Importance, Confidentiality, Integrity, Availability, Note);
 }

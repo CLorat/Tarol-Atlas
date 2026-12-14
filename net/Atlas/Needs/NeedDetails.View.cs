@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/needs/{need}")]
-public sealed record NeedDetails(Guid Id, Id<BusinessProcess> Process, Id<Space> Space, NeedImportance Importance, Option<Description> Note, NeedState State) : IView<Need, NeedDetails>
+public sealed record NeedDetails(Guid Id, Id<BusinessProcess> Process, Id<Space> Space, NeedImportance Importance, ProtectionLevel Protection, Option<Description> Note, NeedState State) : IView<Need, NeedDetails>
 {
-    public static NeedDetails From(Need need) => new(need.Id.Value, need.Process, need.Space, need.Importance, need.Note, need.State);
+    public static NeedDetails From(Need need) => new(need.Id.Value, need.Process, need.Space, need.Importance, need.Protection, need.Note, need.State);
 }

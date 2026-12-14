@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/needs/{need}/change-need")]
-public sealed partial record ChangeNeed(Id<Need> Need, NeedImportance Importance, Option<Description> Note) : IChange<Need>, IValidatable
+public sealed partial record ChangeNeed(Id<Need> Need, NeedImportance Importance, ProtectionLevel Protection, Option<Description> Note) : IChange<Need>, IValidatable
 {
-    public Result Execute(Need need, ChangeContext context) => need.ChangeNeed(Importance, Note);
+    public Result Execute(Need need, ChangeContext context) => need.ChangeNeed(Importance, Protection, Note);
 }

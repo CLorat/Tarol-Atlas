@@ -62,10 +62,6 @@ const process = (
     businessAreasProcessesWhere: state !== 'Retired',
     regimesProcessesWhere: state !== 'Retired',
     retireBusinessAreaNoActiveProcessesWhere: state !== 'Retired',
-    protection: 'Internal',
-    confidentiality: 'Normal',
-    integrity: 'Normal',
-    availability: 'Normal',
 });
 const requirement = (
     title: string,
@@ -177,6 +173,9 @@ describe('scope statement', () => {
             process: by,
             technicalSystem: uuid(of),
             importance: 'Needed',
+            confidentiality: 'Normal',
+            integrity: 'Normal',
+            availability: 'Normal',
             state,
             technicalSystemsNeedsWhere: true,
             retireTechnicalSystemNotNeededWhere: true,

@@ -25,6 +25,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7′ | **Spaces and needs**: sites used as several configurable categories and divided into spaces (configurable types, a protection level, an owner), spaces into further spaces; processes record the spaces they need (D-20) | done (#99) |
 | 7″ | **Technical systems and protection needs**: technical systems (typed as data: IT, refrigeration, temperature-controlled transport, …) as assets with their own needs; a process sets its protection level and C/I/A needs, and spaces and systems earn the highest of the processes that need them (D-21) | done (#100) |
 | 7‴ | **Requirements on assets**: a requirement applies to spaces, space types, technical systems and system types besides areas and sites; each shows its requirements, and a scope takes them in through its assets (D-22) | in review |
+| 7⁗ | **Protection needs on the needs**: a process sets the protection level on each need of a space or kind of space, and C/I/A on each need of a technical system; a need of a kind of space raises every such space at the process's sites (D-23) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -210,6 +211,18 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   refrigeration its cold chain needs, and the to-do no longer asking where they apply.
 * Screenshots updated; new: `system-type.png`. A test missing a list input passes `check` and breaks `generate`
   (Tarol-Language 37); a boolean in `then emits` generates a test xUnit refuses (Tarol-Language 38).
+
+### Step 7⁗, protection needs on the needs (D-23) [verified]
+
+* `npx tarol check .` clean; `dotnet test`: 90 tests, among them 3 new model tests (a system need sets C/I/A, a process
+  needs a kind of space once, only a kind in use) and 6 upcasts (process defined without its ratings, protection set
+  reading as nothing, space and system needs recorded and changed before their ratings). With the type guard and the
+  uniqueness broken on purpose in the generated code, their tests fail; restored, they pass.
+* `pnpm verify`: 22 unit tests; with a need of a kind of space raising spaces at every site, and with the first need
+  winning instead of the highest, on purpose, one test each fails; restored, they pass. `pnpm e2e`: 53 tests, among them
+  the cold stores earning *restricted* from the cold chain's need of a cold room, the yards from site operations, the
+  TMS's C/I/A from its needs.
+* Screenshots updated; new: `space-type-needs.png`.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

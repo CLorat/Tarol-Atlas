@@ -73,17 +73,58 @@ public sealed class UpcastTests
     }
 
     [Fact]
-    public void AProcessDefinedBeforeProtectionNeedsIsInternalAndNormal()
+    public void AProcessDefinedWithProtectionNeedsReadsWithoutThem()
     {
-        var payload = JsonNode.Parse("""{"area":"0193f3c2-5a00-7000-8000-000000000001","owner":"0193f3c2-5a00-7000-8000-000000000002","name":"Line haul","kind":"ValueCreating","domains":["0193f3c2-5a00-7000-8000-000000000003"],"description":null,"inputs":null,"outputs":null,"boundary":null,"sites":[],"regimes":[]}""")!.AsObject();
-        new BusinessProcessDefinedV3ToV4().Upcast(payload);
+        var payload = JsonNode.Parse("""{"area":"0193f3c2-5a00-7000-8000-000000000001","owner":"0193f3c2-5a00-7000-8000-000000000002","name":"Line haul","kind":"ValueCreating","domains":["0193f3c2-5a00-7000-8000-000000000003"],"description":null,"inputs":null,"outputs":null,"boundary":null,"sites":[],"regimes":[],"protection":"Restricted","confidentiality":"High","integrity":"High","availability":"VeryHigh"}""")!.AsObject();
+        new BusinessProcessDefinedV4ToV5().Upcast(payload);
         var defined = payload.Deserialize<BusinessProcess.Defined>(Json)!;
         Assert.Equal("Line haul", defined.Name.Value);
         Assert.Single(defined.Domains);
-        Assert.Equal(ProtectionLevel.Internal, defined.Protection);
-        Assert.Equal(ProtectionNeed.Normal, defined.Confidentiality);
-        Assert.Equal(ProtectionNeed.Normal, defined.Integrity);
-        Assert.Equal(ProtectionNeed.Normal, defined.Availability);
+    }
+
+    [Fact]
+    public void AProcessProtectionSetReadsAndSetsNothing()
+    {
+        var payload = JsonNode.Parse("""{"protection":"Restricted","confidentiality":"High","integrity":"High","availability":"Normal"}""")!.AsObject();
+        new BusinessProcessProtectionSetV1ToV2().Upcast(payload);
+        Assert.NotNull(payload.Deserialize<BusinessProcess.ProtectionSet>(Json));
+    }
+
+    [Fact]
+    public void ASpaceNeedRecordedBeforeLevelsRequiresInternal()
+    {
+        var payload = JsonNode.Parse("""{"process":"0193f3c2-5a00-7000-8000-000000000001","space":"0193f3c2-5a00-7000-8000-000000000002","importance":"Needed","note":null}""")!.AsObject();
+        new NeedRecordedV1ToV2().Upcast(payload);
+        Assert.Equal(ProtectionLevel.Internal, payload.Deserialize<Need.Recorded>(Json)!.Protection);
+    }
+
+    [Fact]
+    public void ASpaceNeedChangedBeforeLevelsRequiresInternal()
+    {
+        var payload = JsonNode.Parse("""{"importance":"Helpful","note":null}""")!.AsObject();
+        new NeedChangedV1ToV2().Upcast(payload);
+        Assert.Equal(ProtectionLevel.Internal, payload.Deserialize<Need.Changed>(Json)!.Protection);
+    }
+
+    [Fact]
+    public void ASystemNeedRecordedBeforeRatingsRequiresNormal()
+    {
+        var payload = JsonNode.Parse("""{"process":"0193f3c2-5a00-7000-8000-000000000001","technicalSystem":"0193f3c2-5a00-7000-8000-000000000002","importance":"Needed","note":null}""")!.AsObject();
+        new SystemNeedRecordedV1ToV2().Upcast(payload);
+        var recorded = payload.Deserialize<SystemNeed.Recorded>(Json)!;
+        Assert.Equal(ProtectionNeed.Normal, recorded.Confidentiality);
+        Assert.Equal(ProtectionNeed.Normal, recorded.Integrity);
+        Assert.Equal(ProtectionNeed.Normal, recorded.Availability);
+    }
+
+    [Fact]
+    public void ASystemNeedChangedBeforeRatingsRequiresNormal()
+    {
+        var payload = JsonNode.Parse("""{"importance":"Helpful","note":null}""")!.AsObject();
+        new SystemNeedChangedV1ToV2().Upcast(payload);
+        var changed = payload.Deserialize<SystemNeed.Changed>(Json)!;
+        Assert.Equal(ProtectionNeed.Normal, changed.Confidentiality);
+        Assert.Equal(ProtectionNeed.Normal, changed.Availability);
     }
 
     [Fact]

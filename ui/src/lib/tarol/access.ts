@@ -139,6 +139,9 @@ export const access = {
   changeSpaceOwner: {
     editor: "always"
   },
+  changeSpaceTypeNeed: {
+    editor: "always"
+  },
   changeSystemNeed: {
     editor: "always"
   },
@@ -216,6 +219,9 @@ export const access = {
     editor: "always"
   },
   dropNeed: {
+    editor: "always"
+  },
+  dropSpaceTypeNeed: {
     editor: "always"
   },
   dropSystemNeed: {
@@ -335,6 +341,9 @@ export const access = {
     editor: "always"
   },
   recordRequirement: {
+    editor: "always"
+  },
+  recordSpaceTypeNeed: {
     editor: "always"
   },
   recordSystemNeed: {
@@ -469,9 +478,6 @@ export const access = {
   setProcessDomains: {
     editor: "always"
   },
-  setProcessProtection: {
-    editor: "always"
-  },
   setProcessRegimes: {
     editor: "always"
   },
@@ -515,6 +521,14 @@ export const access = {
     editor: "always"
   },
   spaceTypeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  spaceTypeNeedDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  spaceTypeNeeds: {
     viewer: "always",
     editor: "always"
   },

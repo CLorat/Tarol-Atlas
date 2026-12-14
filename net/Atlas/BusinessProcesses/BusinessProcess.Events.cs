@@ -3,8 +3,8 @@ namespace Atlas;
 
 public partial class BusinessProcess
 {
-    [EventType("business_process.defined", 4)]
-    public sealed record Defined(Id<BusinessArea> Area, Id<Team> Owner, ProcessName Name, ProcessKind Kind, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes, ProtectionLevel Protection, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : Event;
+    [EventType("business_process.defined", 5)]
+    public sealed record Defined(Id<BusinessArea> Area, Id<Team> Owner, ProcessName Name, ProcessKind Kind, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes) : Event;
     private void On(Defined e)
     {
         Area = e.Area;
@@ -18,10 +18,6 @@ public partial class BusinessProcess
         Boundary = e.Boundary;
         Sites = e.Sites;
         Regimes = e.Regimes;
-        Protection = e.Protection;
-        Confidentiality = e.Confidentiality;
-        Integrity = e.Integrity;
-        Availability = e.Availability;
         State = BusinessProcessState.Active;
     }
 
@@ -49,13 +45,12 @@ public partial class BusinessProcess
     public sealed record RegimesSet(IReadOnlyList<Id<Regime>> Regimes) : Event;
     private void On(RegimesSet e) => Regimes = e.Regimes;
 
-    public sealed record ProtectionSet(ProtectionLevel Protection, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : Event;
+    /// <summary>Stored from D-21, when a process carried its own protection needs; the needs carry them now (D-23), so it sets nothing.</summary>
+    [EventType("business_process.protection_set", 2)]
+    public sealed record ProtectionSet : Event;
     private void On(ProtectionSet e)
     {
-        Protection = e.Protection;
-        Confidentiality = e.Confidentiality;
-        Integrity = e.Integrity;
-        Availability = e.Availability;
+        // changes no state: the event is the record of what happened
     }
 
     public sealed record Moved(Id<BusinessArea> Area) : Event;

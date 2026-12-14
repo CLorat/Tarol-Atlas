@@ -157,8 +157,7 @@ public static class AtlasSeed
                 V(ProcessName.Create(name)), Enum.Parse<ProcessKind>(x.GetProperty("kind").GetString()!),
                 Strings(x, "domains", v => DomainOf(v, name)), Text(x, "description", v => V(Description.Create(v))), Text(x, "inputs", v => V(ProcessInputs.Create(v))),
                 Text(x, "outputs", v => V(ProcessOutputs.Create(v))), Text(x, "boundary", v => V(ProcessBoundary.Create(v))),
-                Strings(x, "sites", v => SiteOf(v, name)), Strings(x, "regimes", v => RegimeOf(v, name)),
-                Enum.Parse<ProtectionLevel>(x.GetProperty("protection").GetString()!), Need(x, "confidentiality"), Need(x, "integrity"), Need(x, "availability")), name);
+                Strings(x, "sites", v => SiteOf(v, name)), Strings(x, "regimes", v => RegimeOf(v, name))), name);
         }
 
         Id<BusinessProcess> ProcessOf(string name, string where)
@@ -187,7 +186,17 @@ public static class AtlasSeed
             var process = x.GetProperty("process").GetString()!;
             var where = $"{process} needs {x.GetProperty("site").GetString()}/{x.GetProperty("space").GetString()}";
             await Create(new RecordNeed(ProcessOf(process, where), SpaceOf(x.GetProperty("site").GetString()!, x.GetProperty("space").GetString()!, where),
-                Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Text(x, "note", v => V(Description.Create(v)))), where);
+                Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Level(x), Text(x, "note", v => V(Description.Create(v)))), where);
+        }
+        // a need of a kind of space raises every such space at the process's sites (D-23)
+        foreach (var x in Items(root, "space-type-needs"))
+        {
+            var process = x.GetProperty("process").GetString()!;
+            var typeName = x.GetProperty("space-type").GetString()!;
+            var where = $"{process} needs a {typeName}";
+            await Create(new RecordSpaceTypeNeed(ProcessOf(process, where),
+                spaceTypes.TryGetValue(typeName, out var t) ? t : throw new InvalidOperationException($"{where}: unknown space type {typeName}"),
+                Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Level(x), Text(x, "note", v => V(Description.Create(v)))), where);
         }
 
         // the system types, the technical systems and what each process needs of them (D-21)
@@ -213,7 +222,8 @@ public static class AtlasSeed
             var where = $"{process} needs {system}";
             await Create(new RecordSystemNeed(ProcessOf(process, where),
                 systems.TryGetValue(system, out var a) ? a : throw new InvalidOperationException($"{where}: unknown technical system {system}"),
-                Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Text(x, "note", v => V(Description.Create(v)))), where);
+                Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!),
+                Need(x, "confidentiality"), Need(x, "integrity"), Need(x, "availability"), Text(x, "note", v => V(Description.Create(v)))), where);
         }
 
         foreach (var x in root.GetProperty("issues").EnumerateArray())
@@ -343,9 +353,13 @@ public static class AtlasSeed
             ? DateOnly.Parse(v.GetString()!, System.Globalization.CultureInfo.InvariantCulture)
             : null;
 
-    // a protection need of a process (D-21): Normal, High or VeryHigh
+    // what a process requires of a technical system it needs (D-23): Normal, High or VeryHigh, for each of C, I and A
     private static ProtectionNeed Need(JsonElement e, string name)
         => Enum.Parse<ProtectionNeed>(e.GetProperty(name).GetString()!);
+
+    // the protection level a process requires of a space or kind of space it needs (D-23)
+    private static ProtectionLevel Level(JsonElement e)
+        => Enum.Parse<ProtectionLevel>(e.GetProperty("protection").GetString()!);
 
     // a list of strings, each made into a value; missing: empty
     private static T[] Strings<T>(JsonElement e, string name, Func<string, T> make)

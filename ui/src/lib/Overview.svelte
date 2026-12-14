@@ -14,6 +14,7 @@
         type SystemNeedsRow,
         type TechnicalSystemsRow,
         type NeedsRow,
+        type SpaceTypeNeedsRow,
         type SpacesRow,
         requests,
         type BusinessAreasRow,
@@ -60,6 +61,7 @@
     const dueRows = query<Page<TarolFindingsRow>>(() => requests.tarolFindings({ limit: 200 }));
     const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
     const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
+    const spaceTypeNeeds = query<Page<SpaceTypeNeedsRow>>(() => requests.spaceTypeNeeds({ limit: 200 }));
     const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
     const lists = [
@@ -80,6 +82,7 @@
         dueRows,
         spaces,
         spaceNeeds,
+        spaceTypeNeeds,
         systems,
         systemNeeds,
     ];
@@ -108,14 +111,16 @@
             siteCategories.value?.items ?? [],
         ),
     );
-    // D-21: a space or technical system nothing needs has no protection need
+    // D-21, D-23: a space or technical system nothing needs has no protection need
     const unneeded = $derived(
-        protectionNeeds(
-            spaces.value?.items ?? [],
-            spaceNeeds.value?.items ?? [],
-            systems.value?.items ?? [],
-            systemNeeds.value?.items ?? [],
-        ).unneeded,
+        protectionNeeds({
+            spaces: spaces.value?.items ?? [],
+            spaceNeeds: spaceNeeds.value?.items ?? [],
+            spaceTypeNeeds: spaceTypeNeeds.value?.items ?? [],
+            processes: processes.value?.items ?? [],
+            systems: systems.value?.items ?? [],
+            systemNeeds: systemNeeds.value?.items ?? [],
+        }).unneeded,
     );
     const nothingToDo = $derived(
         unneeded.length === 0 &&

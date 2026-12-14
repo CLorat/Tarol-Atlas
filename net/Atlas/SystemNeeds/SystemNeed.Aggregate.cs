@@ -11,22 +11,25 @@ public partial class SystemNeed : AggregateRoot<SystemNeed>
     public Id<BusinessProcess> Process { get; private set; }
     public Id<TechnicalSystem> TechnicalSystem { get; private set; }
     public NeedImportance Importance { get; private set; }
+    public ProtectionNeed Confidentiality { get; private set; }
+    public ProtectionNeed Integrity { get; private set; }
+    public ProtectionNeed Availability { get; private set; }
     public Option<Description> Note { get; private set; }
     public SystemNeedState State { get; private set; }
 
-    public static Result<SystemNeed> RecordSystemNeed(Id<BusinessProcess> process, Id<TechnicalSystem> technicalSystem, NeedImportance importance, Option<Description> note, BusinessProcess businessProcess, TechnicalSystem technicalSystemAggregate, DateTimeOffset now)
+    public static Result<SystemNeed> RecordSystemNeed(Id<BusinessProcess> process, Id<TechnicalSystem> technicalSystem, NeedImportance importance, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, Option<Description> note, BusinessProcess businessProcess, TechnicalSystem technicalSystemAggregate, DateTimeOffset now)
     {
         if (businessProcess.State != BusinessProcessState.Active) return Error.Conflict(SystemNeedErrors.NeedingProcessNotActive);
         if (technicalSystemAggregate.State != TechnicalSystemState.InUse) return Error.Conflict(SystemNeedErrors.SystemNotInUse);
         var systemNeed = new SystemNeed(Id<SystemNeed>.New(now));
-        systemNeed.Raise(new Recorded(process, technicalSystem, importance, note));
+        systemNeed.Raise(new Recorded(process, technicalSystem, importance, confidentiality, integrity, availability, note));
         return systemNeed;
     }
 
-    public Result ChangeSystemNeed(NeedImportance importance, Option<Description> note)
+    public Result ChangeSystemNeed(NeedImportance importance, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, Option<Description> note)
     {
         if (State is SystemNeedState.Dropped) return Error.Conflict(SystemNeedErrors.SystemNeedDropped);
-        return Raise(new Changed(importance, note));
+        return Raise(new Changed(importance, confidentiality, integrity, availability, note));
     }
 
     public Result DropSystemNeed()

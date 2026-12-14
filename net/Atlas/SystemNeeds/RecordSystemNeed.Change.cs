@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/system-needs")]
-public sealed partial record RecordSystemNeed([Read] Id<BusinessProcess> Process, [Read] Id<TechnicalSystem> TechnicalSystem, NeedImportance Importance, Option<Description> Note) : ICreation<SystemNeed>, IValidatable
+public sealed partial record RecordSystemNeed([Read] Id<BusinessProcess> Process, [Read] Id<TechnicalSystem> TechnicalSystem, NeedImportance Importance, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, Option<Description> Note) : ICreation<SystemNeed>, IValidatable
 {
-    public Result<SystemNeed> Execute(ChangeContext context) => SystemNeed.RecordSystemNeed(Process, TechnicalSystem, Importance, Note, context.Read<BusinessProcess>(), context.Read<TechnicalSystem>(), context.Now);
+    public Result<SystemNeed> Execute(ChangeContext context) => SystemNeed.RecordSystemNeed(Process, TechnicalSystem, Importance, Confidentiality, Integrity, Availability, Note, context.Read<BusinessProcess>(), context.Read<TechnicalSystem>(), context.Now);
 }

@@ -129,7 +129,7 @@
       ]
     },
     "Atlas/business_process.defined": {
-      "version": 4,
+      "version": 5,
       "fields": [
         {
           "name": "area",
@@ -184,26 +184,6 @@
         {
           "name": "regimes",
           "type": "List<Regime>",
-          "pii": false
-        },
-        {
-          "name": "protection",
-          "type": "ProtectionLevel",
-          "pii": false
-        },
-        {
-          "name": "confidentiality",
-          "type": "ProtectionNeed",
-          "pii": false
-        },
-        {
-          "name": "integrity",
-          "type": "ProtectionNeed",
-          "pii": false
-        },
-        {
-          "name": "availability",
-          "type": "ProtectionNeed",
           "pii": false
         }
       ]
@@ -264,29 +244,8 @@
       ]
     },
     "Atlas/business_process.protection_set": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "protection",
-          "type": "ProtectionLevel",
-          "pii": false
-        },
-        {
-          "name": "confidentiality",
-          "type": "ProtectionNeed",
-          "pii": false
-        },
-        {
-          "name": "integrity",
-          "type": "ProtectionNeed",
-          "pii": false
-        },
-        {
-          "name": "availability",
-          "type": "ProtectionNeed",
-          "pii": false
-        }
-      ]
+      "version": 2,
+      "fields": []
     },
     "Atlas/business_process.regimes_set": {
       "version": 1,
@@ -802,11 +761,16 @@
       "fields": []
     },
     "Atlas/need.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "importance",
           "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "protection",
+          "type": "ProtectionLevel",
           "pii": false
         },
         {
@@ -821,7 +785,7 @@
       "fields": []
     },
     "Atlas/need.recorded": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "process",
@@ -836,6 +800,11 @@
         {
           "name": "importance",
           "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "protection",
+          "type": "ProtectionLevel",
           "pii": false
         },
         {
@@ -1697,6 +1666,60 @@
         }
       ]
     },
+    "Atlas/space_type_need.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "importance",
+          "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "protection",
+          "type": "ProtectionLevel",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space_type_need.dropped": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/space_type_need.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "process",
+          "type": "BusinessProcess",
+          "pii": false
+        },
+        {
+          "name": "spaceType",
+          "type": "SpaceType",
+          "pii": false
+        },
+        {
+          "name": "importance",
+          "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "protection",
+          "type": "ProtectionLevel",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/space_type.defined": {
       "version": 1,
       "fields": [
@@ -1811,11 +1834,26 @@
       "fields": []
     },
     "Atlas/system_need.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "importance",
           "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "confidentiality",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed",
           "pii": false
         },
         {
@@ -1830,7 +1868,7 @@
       "fields": []
     },
     "Atlas/system_need.recorded": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "process",
@@ -1845,6 +1883,21 @@
         {
           "name": "importance",
           "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "confidentiality",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed",
           "pii": false
         },
         {
@@ -2154,7 +2207,7 @@
       ]
     },
     "Atlas/BusinessProcesses": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "name",
@@ -2193,26 +2246,6 @@
           "type": "List<Regime>",
           "pii": false,
           "column": "uuid[]"
-        },
-        {
-          "name": "protection",
-          "type": "ProtectionLevel",
-          "pii": false
-        },
-        {
-          "name": "confidentiality",
-          "type": "ProtectionNeed",
-          "pii": false
-        },
-        {
-          "name": "integrity",
-          "type": "ProtectionNeed",
-          "pii": false
-        },
-        {
-          "name": "availability",
-          "type": "ProtectionNeed",
-          "pii": false
         },
         {
           "name": "state",
@@ -2534,7 +2567,7 @@
       ]
     },
     "Atlas/Needs": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "process",
@@ -2549,6 +2582,11 @@
         {
           "name": "importance",
           "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "protection",
+          "type": "ProtectionLevel",
           "pii": false
         },
         {
@@ -2567,30 +2605,6 @@
           "type": "SpaceName",
           "pii": false,
           "copied": "space.name from Spaces"
-        },
-        {
-          "name": "processProtection",
-          "type": "ProtectionLevel",
-          "pii": false,
-          "copied": "process.protection from BusinessProcesses"
-        },
-        {
-          "name": "processConfidentiality",
-          "type": "ProtectionNeed",
-          "pii": false,
-          "copied": "process.confidentiality from BusinessProcesses"
-        },
-        {
-          "name": "processIntegrity",
-          "type": "ProtectionNeed",
-          "pii": false,
-          "copied": "process.integrity from BusinessProcesses"
-        },
-        {
-          "name": "processAvailability",
-          "type": "ProtectionNeed",
-          "pii": false,
-          "copied": "process.availability from BusinessProcesses"
         },
         {
           "name": "spacesNeedsWhere",
@@ -3127,6 +3141,48 @@
         }
       ]
     },
+    "Atlas/SpaceTypeNeeds": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "process",
+          "type": "BusinessProcess",
+          "pii": false
+        },
+        {
+          "name": "spaceType",
+          "type": "SpaceType",
+          "pii": false
+        },
+        {
+          "name": "importance",
+          "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "protection",
+          "type": "ProtectionLevel",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SpaceTypeNeedState",
+          "pii": false
+        },
+        {
+          "name": "processName",
+          "type": "ProcessName",
+          "pii": false,
+          "copied": "process.name from BusinessProcesses"
+        },
+        {
+          "name": "spaceTypeName",
+          "type": "SpaceTypeName",
+          "pii": false,
+          "copied": "spaceType.name from SpaceTypes"
+        }
+      ]
+    },
     "Atlas/SpaceTypes": {
       "version": 1,
       "columns": [
@@ -3149,7 +3205,7 @@
       ]
     },
     "Atlas/SystemNeeds": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "process",
@@ -3164,6 +3220,21 @@
         {
           "name": "importance",
           "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "confidentiality",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed",
           "pii": false
         },
         {
@@ -3182,30 +3253,6 @@
           "type": "SystemName",
           "pii": false,
           "copied": "technicalSystem.name from TechnicalSystems"
-        },
-        {
-          "name": "processProtection",
-          "type": "ProtectionLevel",
-          "pii": false,
-          "copied": "process.protection from BusinessProcesses"
-        },
-        {
-          "name": "processConfidentiality",
-          "type": "ProtectionNeed",
-          "pii": false,
-          "copied": "process.confidentiality from BusinessProcesses"
-        },
-        {
-          "name": "processIntegrity",
-          "type": "ProtectionNeed",
-          "pii": false,
-          "copied": "process.integrity from BusinessProcesses"
-        },
-        {
-          "name": "processAvailability",
-          "type": "ProtectionNeed",
-          "pii": false,
-          "copied": "process.availability from BusinessProcesses"
         },
         {
           "name": "technicalSystemsNeedsWhere",

@@ -11,22 +11,23 @@ public partial class Need : AggregateRoot<Need>
     public Id<BusinessProcess> Process { get; private set; }
     public Id<Space> Space { get; private set; }
     public NeedImportance Importance { get; private set; }
+    public ProtectionLevel Protection { get; private set; }
     public Option<Description> Note { get; private set; }
     public NeedState State { get; private set; }
 
-    public static Result<Need> RecordNeed(Id<BusinessProcess> process, Id<Space> space, NeedImportance importance, Option<Description> note, BusinessProcess businessProcess, Space spaceAggregate, DateTimeOffset now)
+    public static Result<Need> RecordNeed(Id<BusinessProcess> process, Id<Space> space, NeedImportance importance, ProtectionLevel protection, Option<Description> note, BusinessProcess businessProcess, Space spaceAggregate, DateTimeOffset now)
     {
         if (businessProcess.State != BusinessProcessState.Active) return Error.Conflict(NeedErrors.ProcessNotActive);
         if (spaceAggregate.State != SpaceState.Active) return Error.Conflict(NeedErrors.SpaceNotActive);
         var need = new Need(Id<Need>.New(now));
-        need.Raise(new Recorded(process, space, importance, note));
+        need.Raise(new Recorded(process, space, importance, protection, note));
         return need;
     }
 
-    public Result ChangeNeed(NeedImportance importance, Option<Description> note)
+    public Result ChangeNeed(NeedImportance importance, ProtectionLevel protection, Option<Description> note)
     {
         if (State is NeedState.Dropped) return Error.Conflict(NeedErrors.NeedDropped);
-        return Raise(new Changed(importance, note));
+        return Raise(new Changed(importance, protection, note));
     }
 
     public Result DropNeed()
