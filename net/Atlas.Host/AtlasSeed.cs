@@ -10,7 +10,7 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, teams (led by a management role, set once the roles exist), the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains and their subdomains, business areas, their processes, the spaces, the system types, the technical systems and what the processes need of them, and
+/// description, teams (led by a management role, set once the roles exist), the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains and their subdomains, business areas, their processes, the spaces, the system types, the technical systems and what the processes need of them, the devices, applications, data stores and interfaces of the systems (D-27), and
 /// the interested parties and their requirements, the scope, the roles, the teams' leads and the policies, the objectives, management reviews and communication (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
@@ -223,6 +223,63 @@ public static class AtlasSeed
                 systems.TryGetValue(system, out var a) ? a : throw new InvalidOperationException($"{where}: unknown technical system {system}"),
                 Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!),
                 Need(x, "confidentiality"), Need(x, "integrity"), Need(x, "availability"), Text(x, "note", v => V(Description.Create(v)))), where);
+        }
+
+        // what the technical systems are made of (D-27): the data categories, the devices, applications and data stores of a
+        // system or one of its parts, then the interfaces between them, each end named by its kind: {"application": "TMS core"}, {"device": …}, {"store": …}
+        Id<TechnicalSystem> SystemOf(string name, string where)
+            => systems.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown technical system {name}");
+        var dataCategories = new Dictionary<string, Id<DataCategory>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "data-categories"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            dataCategories[name] = (Id<DataCategory>)await Create(new DefineDataCategory(V(DataCategoryName.Create(name)),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        var devices = new Dictionary<string, Id<Device>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "devices"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var space = Text(x, "space", v => v) is { IsSome: true } at
+                ? Option.Some(SpaceOf(at.GetValueOrThrow().Split('/')[0], at.GetValueOrThrow().Split('/')[1], name))
+                : Option.None;
+            devices[name] = (Id<Device>)await Create(new AddDevice(SystemOf(x.GetProperty("system").GetString()!, name),
+                TeamOf(x.GetProperty("owner").GetString()!, name), V(ComponentName.Create(name)),
+                Enum.Parse<DeviceKind>(x.GetProperty("kind").GetString()!), Text(x, "vendor", v => V(Vendor.Create(v))),
+                Text(x, "model", v => V(DeviceModel.Create(v))), space, Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        var applications = new Dictionary<string, Id<Application>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "applications"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            applications[name] = (Id<Application>)await Create(new AddApplication(SystemOf(x.GetProperty("system").GetString()!, name),
+                TeamOf(x.GetProperty("owner").GetString()!, name), V(ComponentName.Create(name)), Text(x, "vendor", v => V(Vendor.Create(v))),
+                Text(x, "release", v => V(ApplicationVersion.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        var dataStores = new Dictionary<string, Id<DataStore>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "data-stores"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            dataStores[name] = (Id<DataStore>)await Create(new AddDataStore(SystemOf(x.GetProperty("system").GetString()!, name),
+                TeamOf(x.GetProperty("owner").GetString()!, name), V(ComponentName.Create(name)),
+                Enum.Parse<StoreKind>(x.GetProperty("kind").GetString()!), Text(x, "technology", v => V(StoreTechnology.Create(v))),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        Option<Id<T>> End<T>(JsonElement end, string kind, Dictionary<string, Id<T>> known, string where)
+            => end.TryGetProperty(kind, out var n)
+                ? Option.Some(known.TryGetValue(n.GetString()!, out var id) ? id : throw new InvalidOperationException($"{where}: unknown {kind} {n.GetString()}"))
+                : Option.None;
+        foreach (var x in Items(root, "interfaces"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var from = x.GetProperty("from");
+            var to = x.GetProperty("to");
+            await Create(new AddInterface(TeamOf(x.GetProperty("owner").GetString()!, name), V(InterfaceName.Create(name)),
+                End(from, "device", devices, name), End(from, "application", applications, name), End(from, "store", dataStores, name),
+                End(to, "device", devices, name), End(to, "application", applications, name), End(to, "store", dataStores, name),
+                V(Protocol.Create(x.GetProperty("protocol").GetString()!)), Text(x, "ports", v => V(Ports.Create(v))),
+                V(InterfacePurpose.Create(x.GetProperty("purpose").GetString()!)),
+                Strings(x, "data", v => dataCategories.TryGetValue(v, out var id) ? id : throw new InvalidOperationException($"{name}: unknown data category {v}"))), name);
         }
 
         // the context (D-11): interested parties, then their requirements and where they apply

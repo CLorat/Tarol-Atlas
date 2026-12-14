@@ -1,5 +1,84 @@
 {
   "events": {
+    "Atlas/application.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "release",
+          "type": "ApplicationVersion?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/application.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "release",
+          "type": "ApplicationVersion?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/application.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/application.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/application.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/business_area.changed": {
       "version": 3,
       "fields": [
@@ -424,6 +503,223 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/data_category.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "DataCategoryName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_category.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_category.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "DataCategoryName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_category.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/data_store.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "StoreKind",
+          "pii": false
+        },
+        {
+          "name": "technology",
+          "type": "StoreTechnology?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_store.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "StoreKind",
+          "pii": false
+        },
+        {
+          "name": "technology",
+          "type": "StoreTechnology?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_store.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_store.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_store.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/device.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceKind",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/device.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "DeviceKind",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/device.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/device.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/device.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/interested_party.added": {
       "version": 1,
       "fields": [
@@ -485,6 +781,120 @@
       ]
     },
     "Atlas/interested_party.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/interface.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "fromDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "fromApplication",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "fromDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "toDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "toApplication",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "toDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "protocol",
+          "type": "Protocol",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "Ports?",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "InterfacePurpose",
+          "pii": false
+        },
+        {
+          "name": "data",
+          "type": "List<DataCategory>",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interface.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "protocol",
+          "type": "Protocol",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "Ports?",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "InterfacePurpose",
+          "pii": false
+        },
+        {
+          "name": "data",
+          "type": "List<DataCategory>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interface.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interface.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/interface.retired": {
       "version": 1,
       "fields": []
     },
@@ -1967,6 +2377,53 @@
     }
   },
   "lists": {
+    "Atlas/Applications": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "release",
+          "type": "ApplicationVersion?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ApplicationState",
+          "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from TechnicalSystems"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        }
+      ]
+    },
     "Atlas/BusinessAreas": {
       "version": 3,
       "columns": [
@@ -2216,6 +2673,137 @@
         }
       ]
     },
+    "Atlas/DataCategories": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "DataCategoryName",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DataCategoryState",
+          "pii": false
+        },
+        {
+          "name": "interfaces",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Interfaces by data where state == Active"
+        }
+      ]
+    },
+    "Atlas/DataStores": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "StoreKind",
+          "pii": false
+        },
+        {
+          "name": "technology",
+          "type": "StoreTechnology?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DataStoreState",
+          "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from TechnicalSystems"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        }
+      ]
+    },
+    "Atlas/Devices": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceKind",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DeviceState",
+          "pii": false
+        },
+        {
+          "name": "systemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "system.name from TechnicalSystems"
+        },
+        {
+          "name": "spaceName",
+          "type": "SpaceName",
+          "pii": false,
+          "copied": "space.name from Spaces"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        }
+      ]
+    },
     "Atlas/InterestedParties": {
       "version": 1,
       "columns": [
@@ -2250,6 +2838,120 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Requirements by party where state != Withdrawn"
+        }
+      ]
+    },
+    "Atlas/Interfaces": {
+      "version": 2,
+      "columns": [
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "fromDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "fromApplication",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "fromDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "toDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "toApplication",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "toDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "protocol",
+          "type": "Protocol",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "Ports?",
+          "pii": false
+        },
+        {
+          "name": "data",
+          "type": "List<DataCategory>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        },
+        {
+          "name": "fromDeviceName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "fromDevice.name from Devices"
+        },
+        {
+          "name": "fromApplicationName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "fromApplication.name from Applications"
+        },
+        {
+          "name": "fromDataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "fromDataStore.name from DataStores"
+        },
+        {
+          "name": "toDeviceName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "toDevice.name from Devices"
+        },
+        {
+          "name": "toApplicationName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "toApplication.name from Applications"
+        },
+        {
+          "name": "toDataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "toDataStore.name from DataStores"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "dataCategoriesInterfacesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         }
       ]
     },

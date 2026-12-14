@@ -105,6 +105,11 @@
 {#snippet systemTypesIcon()}<NavIcon name="SystemTypesScreen" />{/snippet}
 {#snippet categoriesIcon()}<NavIcon name="SiteCategoriesScreen" />{/snippet}
 {#snippet spaceTypesIcon()}<NavIcon name="SpaceTypesScreen" />{/snippet}
+{#snippet devicesIcon()}<NavIcon name="DevicesScreen" />{/snippet}
+{#snippet applicationsIcon()}<NavIcon name="ApplicationsScreen" />{/snippet}
+{#snippet dataStoresIcon()}<NavIcon name="DataStoresScreen" />{/snippet}
+{#snippet interfacesIcon()}<NavIcon name="InterfacesScreen" />{/snippet}
+{#snippet dataCategoriesIcon()}<NavIcon name="DataCategoriesScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -147,6 +152,11 @@
         SystemTypesScreen: systemTypesIcon,
         SiteCategoriesScreen: categoriesIcon,
         SpaceTypesScreen: spaceTypesIcon,
+        DevicesScreen: devicesIcon,
+        ApplicationsScreen: applicationsIcon,
+        DataStoresScreen: dataStoresIcon,
+        InterfacesScreen: interfacesIcon,
+        DataCategoriesScreen: dataCategoriesIcon,
         OrganisationScreen: organisationIcon,
         SitesScreen: sitesIcon,
         TeamsScreen: teamsIcon,

@@ -584,3 +584,73 @@ test APartOfARetiredSystemIsRefused {
   when AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada
   then error WholeRetired
 }
+
+// D-27: devices, applications and data stores of a technical system, and the interfaces that connect them
+test ADeviceIsPartOfItsSystem {
+  given FormTeam { name <- "Warehousing" } by ada at 2026-12-14T10:00 -> warehousing
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given AddTechnicalSystem { name <- "Temperature monitoring"  type <- cooling  owner <- warehousing } by ada -> monitoring
+  when AddDevice { system <- monitoring  name <- "Cold store 1 sensor 1"  kind <- Sensor  owner <- warehousing } by ada
+  then emits Added { system <- monitoring  name <- "Cold store 1 sensor 1"  kind <- Sensor  owner <- warehousing }
+}
+
+test AComponentOfARetiredSystemIsRefused {
+  given FormTeam { name <- "Warehousing" } by ada at 2026-12-14T10:00 -> warehousing
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "Old WMS"  type <- itType  owner <- warehousing } by ada -> old
+  given RetireTechnicalSystem on old by ada
+  when AddDataStore { system <- old  name <- "Old WMS database"  kind <- Database  owner <- warehousing } by ada
+  then error DataStoreSystemRetired
+}
+
+test AnInterfaceConnectsAnApplicationToItsDataStore {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  when AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reads and writes orders and tours."  data <- [orders]  owner <- transport } by ada
+  then emits Added { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "PostgreSQL wire protocol over TLS"  owner <- transport }
+}
+
+test AnInterfaceComesFromExactlyOneComponent {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  when AddInterface { name <- "Both ways at once"  fromApplication <- core  fromDataStore <- db  toDataStore <- db  protocol <- "HTTPS"  purpose <- "Nothing."  data <- [orders]  owner <- transport } by ada
+  then error OneSource
+}
+
+test AnInterfaceGoesToExactlyOneComponent {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  when AddInterface { name <- "Nowhere"  fromApplication <- core  protocol <- "HTTPS"  purpose <- "Nothing."  data <- [orders]  owner <- transport } by ada
+  then error OneTarget
+}
+
+test AnInterfaceConnectsTwoDifferentComponents {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  when AddInterface { name <- "To itself"  fromApplication <- core  toApplication <- core  protocol <- "HTTPS"  purpose <- "Nothing."  data <- [orders]  owner <- transport } by ada
+  then error SameComponent
+}
+
+test AnInterfaceCarriesSomeData {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  when AddInterface { name <- "Empty"  fromApplication <- core  toDataStore <- db  protocol <- "HTTPS"  purpose <- "Nothing."  data <- []  owner <- transport } by ada
+  then error NoData
+}

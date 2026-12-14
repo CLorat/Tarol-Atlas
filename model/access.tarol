@@ -2,7 +2,7 @@ context Atlas
 
 /// Reads the whole organisation and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface
 }
 
 /// Changes the organisation. Every change is an event with its actor and time.
@@ -17,6 +17,11 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute DefineSystemType, RenameSystemType, DescribeSystemType, RetireSystemType
   can execute AddTechnicalSystem, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
   can execute RecordSystemNeed, ChangeSystemNeed, DropSystemNeed
+  can execute DefineDataCategory, RenameDataCategory, DescribeDataCategory, RetireDataCategory
+  can execute AddDevice, RenameDevice, ChangeDevice, ChangeDeviceOwner, RetireDevice
+  can execute AddApplication, RenameApplication, ChangeApplication, ChangeApplicationOwner, RetireApplication
+  can execute AddDataStore, RenameDataStore, ChangeDataStore, ChangeDataStoreOwner, RetireDataStore
+  can execute AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, RetireInterface
   can execute FormTeam, RenameTeam, ChangeTeam, DisbandTeam
   can execute DefineBusinessDomain, DefineSubdomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
   can execute EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, SetAreaDomains, ChangeBusinessAreaOwner, RetireBusinessArea
@@ -31,5 +36,5 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
   can execute PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
   can execute AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
-  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface
 }

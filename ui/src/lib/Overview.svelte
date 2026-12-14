@@ -13,6 +13,10 @@
     import {
         type SystemNeedsRow,
         type TechnicalSystemsRow,
+        type DevicesRow,
+        type ApplicationsRow,
+        type DataStoresRow,
+        type InterfacesRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
         type SpacesRow,
@@ -37,6 +41,7 @@
     import { due, leadership } from './leadership';
     import { overview } from './overview';
     import { partsOfRetiredSystems, protectionNeeds } from './protection';
+    import { interfacesToRetired } from './components';
     import { undecided } from './scope';
 
     const t = getMessages();
@@ -59,6 +64,10 @@
     const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
     const spaceTypeNeeds = query<Page<SpaceTypeNeedsRow>>(() => requests.spaceTypeNeeds({ limit: 200 }));
     const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
+    const devices = query<Page<DevicesRow>>(() => requests.devices({ limit: 200 }));
+    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
+    const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
+    const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
     const lists = [
         sites,
@@ -78,6 +87,10 @@
         spaceNeeds,
         spaceTypeNeeds,
         systems,
+        devices,
+        applications,
+        dataStores,
+        interfaces,
         systemNeeds,
     ];
     const ready = $derived(lists.every((l) => l.value !== undefined));
@@ -112,9 +125,19 @@
     );
     // D-26: a part still in use of a system no longer used
     const orphans = $derived(partsOfRetiredSystems(systems.value?.items ?? []));
+    // D-27: an active interface that still connects a component no longer used
+    const dangling = $derived(
+        interfacesToRetired(
+            interfaces.value?.items ?? [],
+            devices.value?.items ?? [],
+            applications.value?.items ?? [],
+            dataStores.value?.items ?? [],
+        ),
+    );
     const nothingToDo = $derived(
         unneeded.length === 0 &&
             orphans.length === 0 &&
+            dangling.length === 0 &&
             o.teamsWithoutLead.length === 0 &&
             b.domainsWithoutValueProcesses.length === 0 &&
             c.partiesWithoutRequirements.length === 0 &&
@@ -255,6 +278,13 @@
                         <li>
                             <a href="#/{u.kind === 'space' ? 'spaces' : 'technical-systems'}/{u.id}">
                                 {t(`overview.todo.need.${u.kind}`, { item: u.name })}
+                            </a>
+                        </li>
+                    {/each}
+                    {#each dangling as d (`${d.id}/${d.component}`)}
+                        <li>
+                            <a href="#/interfaces/{d.id}">
+                                {t('overview.todo.dangling', { item: d.name, component: d.component })}
                             </a>
                         </li>
                     {/each}

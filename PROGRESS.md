@@ -28,7 +28,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7⁗ | **Protection needs on the needs**: a process sets the protection level on each need of a space or kind of space, and C/I/A on each need of a technical system; a need of a kind of space raises every such space at the process's sites (D-23) | done (#102) |
 | 7⁵ | **Issues and people taken out**: until the assets are settled; management roles lead teams, approve policies and chair reviews, no named people (D-24) | done (#103) |
 | 7⁶ | **Subdomains**: a business domain is divided into subdomains, one level deep; the landscape groups them inside their domain's pillar, and a subdomain counts toward its domain (D-25) | done (#104) |
-| 7⁷ | **Parts of technical systems**: a technical system consists of parts, to any depth; a whole earns what its parts' needs require, a part nothing needs is covered by its whole (D-26) | in review |
+| 7⁷ | **Parts of technical systems**: a technical system consists of parts, to any depth; a whole earns what its parts' needs require, a part nothing needs is covered by its whole (D-26) | done (#105) |
+| 7⁸ | **Components and interfaces**: devices (OT: sensors, printers, scales, …), applications and data stores sit in a technical system or one of its parts; interfaces connect two of them and say protocol, ports, purpose and the categories of data they carry (D-27) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -259,6 +260,19 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   retired parts listed as orphans, on purpose, one test each fails; restored, they pass. `pnpm e2e`: 54 tests, among them
   the refrigeration's parts and telematics earning very high integrity through the on-board units.
 * Screenshots updated (`technical-systems.png`, `protection-needs.png` and the pages that list systems).
+
+### Step 7⁸, components and interfaces (D-27) [verified]
+
+* `npx tarol check .` clean; `dotnet test`: 108 tests, among them 7 new model tests (a device is part of its system, a
+  component of a retired system is refused, an interface connects an application to its data store, comes from exactly one
+  component, goes to exactly one, connects two different ones, carries some data). With each of the five guards broken on
+  purpose in the generated code, its test fails; restored, they pass. A guard against retiring a component an interface
+  still connects is refused by `tarol check` (Tarol-Language 40); an interface's end names one aggregate (Tarol-Language 41).
+* `pnpm verify`: 26 unit tests; with only the sending side checked on purpose, the to-do for interfaces to retired
+  components fails; restored, it passes. `pnpm e2e`: 55 tests, among them the TMS holding *TMS core* and *TMS database*,
+  the pallet scale's interface to the WMS with protocol, ports and data, and the data category *Weights* carried by it.
+* Seed: 7 data categories, 6 devices, 5 applications, 5 data stores, 11 interfaces. Screenshots: `devices.png`,
+  `applications.png`, `data-stores.png`, `interfaces.png`, `data-categories.png` new; the others show the new menu entries.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

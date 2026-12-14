@@ -1779,6 +1779,356 @@
       "note": "The transport documents and the route on board, as ADR requires."
     }
   ],
+  "data-categories": [
+    {
+      "name": "Orders and tours",
+      "description": "Transport orders, tours, stops and time slots."
+    },
+    {
+      "name": "Proof of delivery",
+      "description": "Scans, signatures and photos taken at delivery."
+    },
+    {
+      "name": "Positions and driving times",
+      "description": "Where trucks and trailers are, and the drivers' driving and rest times: personal data of the drivers."
+    },
+    {
+      "name": "Temperature readings",
+      "description": "Readings and alarms from the cold stores and the reefer units, kept as GDP records."
+    },
+    {
+      "name": "Stock and batch records",
+      "description": "Stock per bin, batches and their expiry, the cold chain's batch records."
+    },
+    {
+      "name": "Weights",
+      "description": "Gross weights of pallets, for the shipping documents and the axle loads."
+    },
+    {
+      "name": "Labels",
+      "description": "Shipping and pallet labels to print."
+    }
+  ],
+  "devices": [
+    {
+      "name": "Cold store 1 sensor 1",
+      "system": "Temperature monitoring",
+      "kind": "Sensor",
+      "vendor": "Testo",
+      "model": "Saveris 2-T2",
+      "space": "HAM-2/Cold store 1",
+      "owner": "Warehousing",
+      "description": "Temperature probe, calibrated yearly."
+    },
+    {
+      "name": "Cold store 2 sensor 1",
+      "system": "Temperature monitoring",
+      "kind": "Sensor",
+      "vendor": "Testo",
+      "model": "Saveris 2-T2",
+      "space": "HAM-2/Cold store 2",
+      "owner": "Warehousing",
+      "description": "Temperature probe, calibrated yearly."
+    },
+    {
+      "name": "Monitoring gateway",
+      "system": "Temperature monitoring",
+      "kind": "Controller",
+      "vendor": "Testo",
+      "space": "HAM-2/Cold store 1",
+      "owner": "Warehousing",
+      "description": "Collects the probes' readings by radio and sends them on."
+    },
+    {
+      "name": "Pallet scale dock 1",
+      "system": "WMS",
+      "kind": "Scale",
+      "vendor": "Mettler Toledo",
+      "model": "IND570",
+      "space": "HAM-2/Loading docks",
+      "owner": "Warehousing",
+      "description": "Weighs outgoing pallets; verified for trade."
+    },
+    {
+      "name": "Label printer dock 1",
+      "system": "WMS",
+      "kind": "Printer",
+      "vendor": "Zebra",
+      "model": "ZT411",
+      "space": "HAM-2/Loading docks",
+      "owner": "Warehousing",
+      "description": "Prints pallet and shipping labels."
+    },
+    {
+      "name": "Compressor controller 1",
+      "system": "Compressor set 1",
+      "kind": "Controller",
+      "vendor": "Danfoss",
+      "model": "AK-PC 782A",
+      "owner": "Facility",
+      "description": "Runs compressor set 1; reports faults to the refrigeration controller."
+    }
+  ],
+  "applications": [
+    {
+      "name": "TMS core",
+      "system": "TMS",
+      "vendor": "Transporeon",
+      "release": "2025.4",
+      "owner": "Transport",
+      "description": "Orders, tours, slots and billing."
+    },
+    {
+      "name": "Driver app backend",
+      "system": "Driver app",
+      "vendor": "Transporeon",
+      "release": "5.2",
+      "owner": "Transport",
+      "description": "Serves the drivers' phones: tours, scans and proof of delivery."
+    },
+    {
+      "name": "WMS core",
+      "system": "WMS",
+      "vendor": "in-house",
+      "release": "3.8",
+      "owner": "Warehousing",
+      "description": "Stock, bins, picking, shipping and the batch records."
+    },
+    {
+      "name": "Monitoring server",
+      "system": "Temperature monitoring",
+      "vendor": "Testo",
+      "owner": "Warehousing",
+      "description": "Stores the readings, raises alarms to the on-call phone, prints the GDP reports."
+    },
+    {
+      "name": "Telematics portal",
+      "system": "Telematics",
+      "vendor": "Webfleet",
+      "owner": "Fleet garage",
+      "description": "Positions, driving times and trailer temperatures, with an interface for the TMS."
+    }
+  ],
+  "data-stores": [
+    {
+      "name": "TMS database",
+      "system": "TMS",
+      "kind": "Database",
+      "technology": "PostgreSQL 16",
+      "owner": "IT",
+      "description": "Orders, tours and billing."
+    },
+    {
+      "name": "Proof-of-delivery archive",
+      "system": "Driver app",
+      "kind": "ObjectStorage",
+      "technology": "S3 bucket",
+      "owner": "IT",
+      "description": "Scans, signatures and photos, kept for six years."
+    },
+    {
+      "name": "WMS database",
+      "system": "WMS",
+      "kind": "Database",
+      "technology": "Microsoft SQL Server 2022",
+      "owner": "IT",
+      "description": "Stock, bins and batch records."
+    },
+    {
+      "name": "Temperature history",
+      "system": "Temperature monitoring",
+      "kind": "Database",
+      "technology": "InfluxDB",
+      "owner": "Warehousing",
+      "description": "Every reading, kept for the GDP retention period."
+    },
+    {
+      "name": "GDP reports share",
+      "system": "Temperature monitoring",
+      "kind": "FileShare",
+      "technology": "SMB share",
+      "owner": "Warehousing",
+      "description": "The monthly temperature reports for audits."
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "Cold store probes to gateway",
+      "from": {
+        "device": "Cold store 1 sensor 1"
+      },
+      "to": {
+        "device": "Monitoring gateway"
+      },
+      "protocol": "Testo radio (868 MHz)",
+      "purpose": "The probe sends a reading every minute.",
+      "data": [
+        "Temperature readings"
+      ],
+      "owner": "Warehousing"
+    },
+    {
+      "name": "Gateway to monitoring server",
+      "from": {
+        "device": "Monitoring gateway"
+      },
+      "to": {
+        "application": "Monitoring server"
+      },
+      "protocol": "MQTT over TLS",
+      "ports": "8883/tcp",
+      "purpose": "Forwards the readings and alarms.",
+      "data": [
+        "Temperature readings"
+      ],
+      "owner": "Warehousing"
+    },
+    {
+      "name": "Monitoring server to history",
+      "from": {
+        "application": "Monitoring server"
+      },
+      "to": {
+        "store": "Temperature history"
+      },
+      "protocol": "HTTPS (InfluxDB API)",
+      "ports": "8086/tcp",
+      "purpose": "Writes every reading.",
+      "data": [
+        "Temperature readings"
+      ],
+      "owner": "Warehousing"
+    },
+    {
+      "name": "GDP reports to the share",
+      "from": {
+        "application": "Monitoring server"
+      },
+      "to": {
+        "store": "GDP reports share"
+      },
+      "protocol": "SMB 3",
+      "ports": "445/tcp",
+      "purpose": "Files the monthly report.",
+      "data": [
+        "Temperature readings"
+      ],
+      "owner": "Warehousing"
+    },
+    {
+      "name": "TMS core to its database",
+      "from": {
+        "application": "TMS core"
+      },
+      "to": {
+        "store": "TMS database"
+      },
+      "protocol": "PostgreSQL over TLS",
+      "ports": "5432/tcp",
+      "purpose": "Reads and writes orders and tours.",
+      "data": [
+        "Orders and tours"
+      ],
+      "owner": "IT"
+    },
+    {
+      "name": "Driver app to TMS",
+      "from": {
+        "application": "Driver app backend"
+      },
+      "to": {
+        "application": "TMS core"
+      },
+      "protocol": "HTTPS (REST)",
+      "ports": "443/tcp",
+      "purpose": "Tours to the drivers, scans and delivery back.",
+      "data": [
+        "Orders and tours",
+        "Proof of delivery"
+      ],
+      "owner": "Transport"
+    },
+    {
+      "name": "Proof of delivery to the archive",
+      "from": {
+        "application": "Driver app backend"
+      },
+      "to": {
+        "store": "Proof-of-delivery archive"
+      },
+      "protocol": "HTTPS (S3 API)",
+      "ports": "443/tcp",
+      "purpose": "Keeps every proof of delivery.",
+      "data": [
+        "Proof of delivery"
+      ],
+      "owner": "IT"
+    },
+    {
+      "name": "Telematics to TMS",
+      "from": {
+        "application": "Telematics portal"
+      },
+      "to": {
+        "application": "TMS core"
+      },
+      "protocol": "HTTPS (REST)",
+      "ports": "443/tcp",
+      "purpose": "Positions and estimated arrival for the tours.",
+      "data": [
+        "Positions and driving times"
+      ],
+      "owner": "Transport"
+    },
+    {
+      "name": "WMS core to its database",
+      "from": {
+        "application": "WMS core"
+      },
+      "to": {
+        "store": "WMS database"
+      },
+      "protocol": "TDS over TLS",
+      "ports": "1433/tcp",
+      "purpose": "Reads and writes stock and batches.",
+      "data": [
+        "Stock and batch records"
+      ],
+      "owner": "IT"
+    },
+    {
+      "name": "Pallet scale to WMS",
+      "from": {
+        "device": "Pallet scale dock 1"
+      },
+      "to": {
+        "application": "WMS core"
+      },
+      "protocol": "Raw TCP (MT-SICS)",
+      "ports": "4305/tcp",
+      "purpose": "The gross weight of each outgoing pallet.",
+      "data": [
+        "Weights"
+      ],
+      "owner": "Warehousing"
+    },
+    {
+      "name": "WMS to label printer",
+      "from": {
+        "application": "WMS core"
+      },
+      "to": {
+        "device": "Label printer dock 1"
+      },
+      "protocol": "ZPL over raw TCP",
+      "ports": "9100/tcp",
+      "purpose": "Pallet and shipping labels.",
+      "data": [
+        "Labels"
+      ],
+      "owner": "Warehousing"
+    }
+  ],
   "interested-parties": [
     {
       "name": "Pharma customers",
