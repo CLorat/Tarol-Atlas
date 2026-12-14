@@ -1528,4 +1528,187 @@ public sealed class AtlasModelTests
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error WholeRetired");
         Assert.Equal(TechnicalSystemErrors.WholeRetired, Assert.IsType<Error>(violation5).Code);
     }
+
+    [Fact]
+    public async Task ADeviceIsPartOfItsSystem()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var warehousing = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(warehousing, cooling, new SystemName("Temperature monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDevice(monitoring, warehousing, new ComponentName("Cold store 1 sensor 1"), DeviceKind.Sensor, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var device = (Id<Device>)outcome4.Result.GetValueOrThrow().StreamId;
+        var added4 = Assert.Single(outcome4.Events.OfType<Device.Added>());
+        Assert.Equal(monitoring, added4.System);
+        Assert.Equal("Cold store 1 sensor 1", added4.Name.Value);
+        Assert.Equal(DeviceKind.Sensor, added4.Kind);
+        Assert.Equal(warehousing, added4.Owner);
+    }
+
+    [Fact]
+    public async Task AComponentOfARetiredSystemIsRefused()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SystemNeedsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var warehousing = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(warehousing, itType, new SystemName("Old WMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var old = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome4 = await test.When(new RetireTechnicalSystem(old), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RetireTechnicalSystem: {outcome4.Result}");
+        var outcome5 = await test.When(new AddDataStore(old, warehousing, new ComponentName("Old WMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error DataStoreSystemRetired");
+        Assert.Equal(DataStoreErrors.DataStoreSystemRetired, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task AnInterfaceConnectsAnApplicationToItsDataStore()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
+        var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
+        var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("TMS core to its database"), Option.None, core, Option.None, Option.None, Option.None, db, new Protocol("PostgreSQL wire protocol over TLS"), new Ports("5432/tcp"), new InterfacePurpose("Reads and writes orders and tours."), new Id<DataCategory>[] { orders }), Actor.User("ada"));
+        var @interface = (Id<Interface>)outcome7.Result.GetValueOrThrow().StreamId;
+        var added7 = Assert.Single(outcome7.Events.OfType<Interface.Added>());
+        Assert.Equal("TMS core to its database", added7.Name.Value);
+        Assert.Equal(core, added7.FromApplication);
+        Assert.Equal(db, added7.ToDataStore);
+        Assert.Equal("PostgreSQL wire protocol over TLS", added7.Protocol.Value);
+        Assert.Equal(transport, added7.Owner);
+    }
+
+    [Fact]
+    public async Task AnInterfaceComesFromExactlyOneComponent()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
+        var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
+        var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("Both ways at once"), Option.None, core, db, Option.None, Option.None, db, new Protocol("HTTPS"), Option.None, new InterfacePurpose("Nothing."), new Id<DataCategory>[] { orders }), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error OneSource");
+        Assert.Contains(Assert.IsType<Invalid>(violation7).Errors, error => error.Code == InterfaceErrors.OneSource);
+    }
+
+    [Fact]
+    public async Task AnInterfaceGoesToExactlyOneComponent()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var orders = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("Nowhere"), Option.None, core, Option.None, Option.None, Option.None, Option.None, new Protocol("HTTPS"), Option.None, new InterfacePurpose("Nothing."), new Id<DataCategory>[] { orders }), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error OneTarget");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == InterfaceErrors.OneTarget);
+    }
+
+    [Fact]
+    public async Task AnInterfaceConnectsTwoDifferentComponents()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var orders = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("To itself"), Option.None, core, Option.None, Option.None, core, Option.None, new Protocol("HTTPS"), Option.None, new InterfacePurpose("Nothing."), new Id<DataCategory>[] { orders }), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error SameComponent");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == InterfaceErrors.SameComponent);
+    }
+
+    [Fact]
+    public async Task AnInterfaceCarriesSomeData()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
+        var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("Empty"), Option.None, core, Option.None, Option.None, Option.None, db, new Protocol("HTTPS"), Option.None, new InterfacePurpose("Nothing."), new Id<DataCategory>[] { }), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error NoData");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == InterfaceErrors.NoData);
+    }
 }

@@ -11,6 +11,8 @@ export interface ReadRequest {
   readonly stream?: string;
 }
 
+/** The id of a Application (a UUID string). */
+export type ApplicationId = Id<'Application'>;
 /** The id of a BusinessArea (a UUID string). */
 export type BusinessAreaId = Id<'BusinessArea'>;
 /** The id of a BusinessDomain (a UUID string). */
@@ -21,8 +23,16 @@ export type BusinessProcessId = Id<'BusinessProcess'>;
 export type ClauseId = Id<'Clause'>;
 /** The id of a Communication (a UUID string). */
 export type CommunicationId = Id<'Communication'>;
+/** The id of a DataCategory (a UUID string). */
+export type DataCategoryId = Id<'DataCategory'>;
+/** The id of a DataStore (a UUID string). */
+export type DataStoreId = Id<'DataStore'>;
+/** The id of a Device (a UUID string). */
+export type DeviceId = Id<'Device'>;
 /** The id of a InterestedParty (a UUID string). */
 export type InterestedPartyId = Id<'InterestedParty'>;
+/** The id of a Interface (a UUID string). */
+export type InterfaceId = Id<'Interface'>;
 /** The id of a ManagementReview (a UUID string). */
 export type ManagementReviewId = Id<'ManagementReview'>;
 /** The id of a ManagementRole (a UUID string). */
@@ -66,6 +76,15 @@ export interface AchieveObjective {
   outcome: Description | null;
 }
 
+export interface AddApplication {
+  system: IdOfTechnicalSystem;
+  owner: IdOfTeam;
+  name: ComponentName;
+  vendor: Vendor | null;
+  release: ApplicationVersion | null;
+  description: Description | null;
+}
+
 export interface AddCommunication {
   owner: IdOfTeam;
   subject: CommunicationSubject;
@@ -76,11 +95,46 @@ export interface AddCommunication {
   processes: IdOfBusinessProcess[];
 }
 
+export interface AddDataStore {
+  system: IdOfTechnicalSystem;
+  owner: IdOfTeam;
+  name: ComponentName;
+  kind: StoreKind;
+  technology: StoreTechnology | null;
+  description: Description | null;
+}
+
+export interface AddDevice {
+  system: IdOfTechnicalSystem;
+  owner: IdOfTeam;
+  name: ComponentName;
+  kind: DeviceKind;
+  vendor: Vendor | null;
+  model: DeviceModel | null;
+  space: IdOfSpace | null;
+  description: Description | null;
+}
+
 export interface AddInterestedParty {
   owner: IdOfTeam;
   name: PartyName;
   kind: PartyKind;
   description: Description | null;
+}
+
+export interface AddInterface {
+  owner: IdOfTeam;
+  name: InterfaceName;
+  fromDevice: IdOfDevice | null;
+  fromApplication: IdOfApplication | null;
+  fromDataStore: IdOfDataStore | null;
+  toDevice: IdOfDevice | null;
+  toApplication: IdOfApplication | null;
+  toDataStore: IdOfDataStore | null;
+  protocol: Protocol;
+  ports: Ports | null;
+  purpose: InterfacePurpose;
+  data: IdOfDataCategory[];
 }
 
 export interface AddScopeInterface {
@@ -130,6 +184,33 @@ export interface AdoptRegime {
   kind: RegimeKind;
   reference: RequirementReference | null;
   description: Description | null;
+}
+
+export interface ApplicationDetails {
+  id: string;
+  system: IdOfTechnicalSystem;
+  name: ComponentName;
+  vendor: Vendor | null;
+  release: ApplicationVersion | null;
+  owner: IdOfTeam;
+  description: Description | null;
+  state: ApplicationState;
+}
+
+export type ApplicationState = "InUse" | "Retired";
+
+export type ApplicationVersion = string;
+
+export interface ApplicationsRow {
+  id: string;
+  name: string;
+  system: string;
+  vendor: string | null;
+  release: string | null;
+  owner: string;
+  state: ApplicationState;
+  systemName?: string;
+  ownerName?: string;
 }
 
 export interface ApprovePolicy {
@@ -245,6 +326,16 @@ export interface BusinessProcessesRow {
 
 export type CancelManagementReview = object;
 
+export interface ChangeApplication {
+  vendor: Vendor | null;
+  release: ApplicationVersion | null;
+  description: Description | null;
+}
+
+export interface ChangeApplicationOwner {
+  owner: IdOfTeam;
+}
+
 export interface ChangeBusinessArea {
   description: Description | null;
 }
@@ -273,12 +364,45 @@ export interface ChangeCommunicationOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeDataStore {
+  kind: StoreKind;
+  technology: StoreTechnology | null;
+  description: Description | null;
+}
+
+export interface ChangeDataStoreOwner {
+  owner: IdOfTeam;
+}
+
+export interface ChangeDevice {
+  kind: DeviceKind;
+  vendor: Vendor | null;
+  model: DeviceModel | null;
+  space: IdOfSpace | null;
+  description: Description | null;
+}
+
+export interface ChangeDeviceOwner {
+  owner: IdOfTeam;
+}
+
 export interface ChangeInterestedParty {
   kind: PartyKind;
   description: Description | null;
 }
 
 export interface ChangeInterestedPartyOwner {
+  owner: IdOfTeam;
+}
+
+export interface ChangeInterface {
+  protocol: Protocol;
+  ports: Ports | null;
+  purpose: InterfacePurpose;
+  data: IdOfDataCategory[];
+}
+
+export interface ChangeInterfaceOwner {
   owner: IdOfTeam;
 }
 
@@ -491,10 +615,60 @@ export interface CommunicationsRow {
   ownerName?: string;
 }
 
+export type ComponentName = string;
+
 export type Counterpart = string;
+
+export interface DataCategoriesRow {
+  id: string;
+  name: string;
+  state: DataCategoryState;
+  interfaces?: number;
+}
+
+export interface DataCategoryDetails {
+  id: string;
+  name: DataCategoryName;
+  description: Description | null;
+  state: DataCategoryState;
+}
+
+export type DataCategoryName = string;
+
+export type DataCategoryState = "Active" | "Retired";
+
+export interface DataStoreDetails {
+  id: string;
+  system: IdOfTechnicalSystem;
+  name: ComponentName;
+  kind: StoreKind;
+  technology: StoreTechnology | null;
+  owner: IdOfTeam;
+  description: Description | null;
+  state: DataStoreState;
+}
+
+export type DataStoreState = "InUse" | "Retired";
+
+export interface DataStoresRow {
+  id: string;
+  name: string;
+  system: string;
+  kind: StoreKind;
+  technology: string | null;
+  owner: string;
+  state: DataStoreState;
+  systemName?: string;
+  ownerName?: string;
+}
 
 export interface DefineBusinessDomain {
   name: BusinessDomainName;
+  description: Description | null;
+}
+
+export interface DefineDataCategory {
+  name: DataCategoryName;
   description: Description | null;
 }
 
@@ -537,6 +711,10 @@ export interface DescribeBusinessDomain {
   description: Description | null;
 }
 
+export interface DescribeDataCategory {
+  description: Description | null;
+}
+
 export interface DescribeOrganisation {
   name: OrganisationName;
   legalName: LegalName | null;
@@ -565,6 +743,40 @@ export interface DescribeSystemType {
 }
 
 export type Description = string;
+
+export interface DeviceDetails {
+  id: string;
+  system: IdOfTechnicalSystem;
+  name: ComponentName;
+  kind: DeviceKind;
+  vendor: Vendor | null;
+  model: DeviceModel | null;
+  space: IdOfSpace | null;
+  owner: IdOfTeam;
+  description: Description | null;
+  state: DeviceState;
+}
+
+export type DeviceKind = "Sensor" | "Printer" | "Scale" | "Scanner" | "Controller" | "Terminal" | "Other";
+
+export type DeviceModel = string;
+
+export type DeviceState = "InUse" | "Retired";
+
+export interface DevicesRow {
+  id: string;
+  name: string;
+  system: string;
+  kind: DeviceKind;
+  vendor: string | null;
+  model: string | null;
+  space: string | null;
+  owner: string;
+  state: DeviceState;
+  systemName?: string;
+  spaceName?: string;
+  ownerName?: string;
+}
 
 export type DisbandTeam = object;
 
@@ -641,11 +853,19 @@ export interface HoldManagementReview {
   actions: Description | null;
 }
 
+export type IdOfApplication = ApplicationId;
+
 export type IdOfBusinessArea = BusinessAreaId;
 
 export type IdOfBusinessDomain = BusinessDomainId;
 
 export type IdOfBusinessProcess = BusinessProcessId;
+
+export type IdOfDataCategory = DataCategoryId;
+
+export type IdOfDataStore = DataStoreId;
+
+export type IdOfDevice = DeviceId;
 
 export type IdOfInterestedParty = InterestedPartyId;
 
@@ -690,7 +910,54 @@ export interface InterestedPartyDetails {
 
 export type InterestedPartyState = "Active" | "Retired";
 
+export interface InterfaceDetails {
+  id: string;
+  name: InterfaceName;
+  fromDevice: IdOfDevice | null;
+  fromApplication: IdOfApplication | null;
+  fromDataStore: IdOfDataStore | null;
+  toDevice: IdOfDevice | null;
+  toApplication: IdOfApplication | null;
+  toDataStore: IdOfDataStore | null;
+  protocol: Protocol;
+  ports: Ports | null;
+  purpose: InterfacePurpose;
+  data: IdOfDataCategory[];
+  owner: IdOfTeam;
+  state: InterfaceState;
+}
+
 export type InterfaceKind = "Interface" | "Dependency";
+
+export type InterfaceName = string;
+
+export type InterfacePurpose = string;
+
+export type InterfaceState = "Active" | "Retired";
+
+export interface InterfacesRow {
+  id: string;
+  name: string;
+  fromDevice: string | null;
+  fromApplication: string | null;
+  fromDataStore: string | null;
+  toDevice: string | null;
+  toApplication: string | null;
+  toDataStore: string | null;
+  protocol: string;
+  ports: string | null;
+  data: string[];
+  owner: string;
+  state: InterfaceState;
+  dataCategoriesInterfacesWhere: boolean;
+  fromDeviceName?: string;
+  fromApplicationName?: string;
+  fromDataStoreName?: string;
+  toDeviceName?: string;
+  toApplicationName?: string;
+  toDataStoreName?: string;
+  ownerName?: string;
+}
 
 /** Any JSON value */
 export type JsonNode = string | number | boolean | object | JsonNode[];
@@ -885,6 +1152,8 @@ export type PolicyTitle = string;
 
 export type PolicyVersion = string;
 
+export type Ports = string;
+
 export type ProcessBoundary = string;
 
 export type ProcessInputs = string;
@@ -898,6 +1167,8 @@ export type ProcessOutputs = string;
 export type ProtectionLevel = "Public" | "Internal" | "Restricted" | "HighSecurity";
 
 export type ProtectionNeed = "Normal" | "High" | "VeryHigh";
+
+export type Protocol = string;
 
 export interface RecordClause {
   regime: IdOfRegime;
@@ -992,6 +1263,10 @@ export interface RemoveSiteExclusion {
   site: IdOfSite;
 }
 
+export interface RenameApplication {
+  name: ComponentName;
+}
+
 export interface RenameBusinessArea {
   name: BusinessAreaName;
 }
@@ -1000,8 +1275,24 @@ export interface RenameBusinessDomain {
   name: BusinessDomainName;
 }
 
+export interface RenameDataCategory {
+  name: DataCategoryName;
+}
+
+export interface RenameDataStore {
+  name: ComponentName;
+}
+
+export interface RenameDevice {
+  name: ComponentName;
+}
+
 export interface RenameInterestedParty {
   name: PartyName;
+}
+
+export interface RenameInterface {
+  name: InterfaceName;
 }
 
 export interface RenameProcess {
@@ -1097,13 +1388,23 @@ export interface RequirementsRow {
   ownerName?: string;
 }
 
+export type RetireApplication = object;
+
 export type RetireBusinessArea = object;
 
 export type RetireBusinessDomain = object;
 
 export type RetireCommunication = object;
 
+export type RetireDataCategory = object;
+
+export type RetireDataStore = object;
+
+export type RetireDevice = object;
+
 export type RetireInterestedParty = object;
+
+export type RetireInterface = object;
 
 export type RetirePolicy = object;
 
@@ -1333,6 +1634,10 @@ export interface SpacesRow {
   needs?: number;
 }
 
+export type StoreKind = "Database" | "FileShare" | "ObjectStorage" | "Other";
+
+export type StoreTechnology = string;
+
 export type SystemName = string;
 
 export interface SystemNeedDetails {
@@ -1456,17 +1761,41 @@ export type AchieveObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of AchieveObjective. */
 export type AchieveObjectiveInput = { readonly objective: ObjectiveId } & AchieveObjective;
 
+/** The codes AddApplication answers with, as the backend declares them (x-tarol-errors). */
+export type AddApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationOwnerDisbanded" | "Application.ApplicationSystemRetired" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound";
+
+/** The input of AddApplication. */
+export type AddApplicationInput = AddApplication;
+
 /** The codes AddCommunication answers with, as the backend declares them (x-tarol-errors). */
 export type AddCommunicationCode = "Auth.Forbidden" | "Communication.CommunicationOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of AddCommunication. */
 export type AddCommunicationInput = AddCommunication;
 
+/** The codes AddDataStore answers with, as the backend declares them (x-tarol-errors). */
+export type AddDataStoreCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreOwnerDisbanded" | "DataStore.DataStoreSystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound";
+
+/** The input of AddDataStore. */
+export type AddDataStoreInput = AddDataStore;
+
+/** The codes AddDevice answers with, as the backend declares them (x-tarol-errors). */
+export type AddDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceOwnerDisbanded" | "Device.DeviceSystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound";
+
+/** The input of AddDevice. */
+export type AddDeviceInput = AddDevice;
+
 /** The codes AddInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type AddInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of AddInterestedParty. */
 export type AddInterestedPartyInput = AddInterestedParty;
+
+/** The codes AddInterface answers with, as the backend declares them (x-tarol-errors). */
+export type AddInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceOwnerDisbanded" | "Interface.NoData" | "Interface.OneSource" | "Interface.OneTarget" | "Interface.SameComponent" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of AddInterface. */
+export type AddInterfaceInput = AddInterface;
 
 /** The codes AddScopeInterface answers with, as the backend declares them (x-tarol-errors). */
 export type AddScopeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.InterfaceExists" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
@@ -1503,6 +1832,30 @@ export type AdoptRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of AdoptRegime. */
 export type AdoptRegimeInput = AdoptRegime;
+
+/** The codes ApplicationDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ApplicationDetailsCode = "Application.NotFound" | "Auth.Forbidden";
+
+/** The codes Applications answers with, as the backend declares them (x-tarol-errors). */
+export type ApplicationsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Applications. */
+export type ApplicationsQuery = {
+  /** Equal to the row's system; absent: any */
+  readonly system?: string | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes ApprovePolicy answers with, as the backend declares them (x-tarol-errors). */
 export type ApprovePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Policy.ApprovedInTheFuture" | "Policy.NotFound" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "PolicyState.NotAllowed" | "Stream.VersionConflict";
@@ -1594,6 +1947,18 @@ export type CancelManagementReviewCode = "Auth.Forbidden" | "Idempotency.Duplica
 /** The input of CancelManagementReview. */
 export type CancelManagementReviewInput = { readonly managementReview: ManagementReviewId } & CancelManagementReview;
 
+/** The codes ChangeApplication answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeApplication. */
+export type ChangeApplicationInput = { readonly application: ApplicationId } & ChangeApplication;
+
+/** The codes ChangeApplicationOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeApplicationOwnerCode = "Application.ApplicationNameTaken" | "Application.ApplicationOwnerDisbanded" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeApplicationOwner. */
+export type ChangeApplicationOwnerInput = { readonly application: ApplicationId } & ChangeApplicationOwner;
+
 /** The codes ChangeBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1624,6 +1989,30 @@ export type ChangeCommunicationOwnerCode = "Auth.Forbidden" | "Communication.Com
 /** The input of ChangeCommunicationOwner. */
 export type ChangeCommunicationOwnerInput = { readonly communication: CommunicationId } & ChangeCommunicationOwner;
 
+/** The codes ChangeDataStore answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeDataStoreCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreRetired" | "DataStore.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeDataStore. */
+export type ChangeDataStoreInput = { readonly dataStore: DataStoreId } & ChangeDataStore;
+
+/** The codes ChangeDataStoreOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeDataStoreOwnerCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreOwnerDisbanded" | "DataStore.DataStoreRetired" | "DataStore.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeDataStoreOwner. */
+export type ChangeDataStoreOwnerInput = { readonly dataStore: DataStoreId } & ChangeDataStoreOwner;
+
+/** The codes ChangeDevice answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceRetired" | "Device.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeDevice. */
+export type ChangeDeviceInput = { readonly device: DeviceId } & ChangeDevice;
+
+/** The codes ChangeDeviceOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeDeviceOwnerCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceOwnerDisbanded" | "Device.DeviceRetired" | "Device.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeDeviceOwner. */
+export type ChangeDeviceOwnerInput = { readonly device: DeviceId } & ChangeDeviceOwner;
+
 /** The codes ChangeInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "Stream.VersionConflict";
 
@@ -1635,6 +2024,18 @@ export type ChangeInterestedPartyOwnerCode = "Auth.Forbidden" | "Idempotency.Dup
 
 /** The input of ChangeInterestedPartyOwner. */
 export type ChangeInterestedPartyOwnerInput = { readonly interestedParty: InterestedPartyId } & ChangeInterestedPartyOwner;
+
+/** The codes ChangeInterface answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRetired" | "Interface.NoData" | "Interface.NotFound" | "Stream.VersionConflict";
+
+/** The input of ChangeInterface. */
+export type ChangeInterfaceInput = { readonly interface: InterfaceId } & ChangeInterface;
+
+/** The codes ChangeInterfaceOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeInterfaceOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceOwnerDisbanded" | "Interface.InterfaceRetired" | "Interface.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeInterfaceOwner. */
+export type ChangeInterfaceOwnerInput = { readonly interface: InterfaceId } & ChangeInterfaceOwner;
 
 /** The codes ChangeNeed answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Need.NeedDropped" | "Need.NeedExists" | "Need.NotFound" | "Stream.VersionConflict";
@@ -1830,11 +2231,63 @@ export type CommunicationsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes DataCategories answers with, as the backend declares them (x-tarol-errors). */
+export type DataCategoriesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of DataCategories. */
+export type DataCategoriesQuery = {
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes DataCategoryDetails answers with, as the backend declares them (x-tarol-errors). */
+export type DataCategoryDetailsCode = "Auth.Forbidden" | "DataCategory.NotFound";
+
+/** The codes DataStoreDetails answers with, as the backend declares them (x-tarol-errors). */
+export type DataStoreDetailsCode = "Auth.Forbidden" | "DataStore.NotFound";
+
+/** The codes DataStores answers with, as the backend declares them (x-tarol-errors). */
+export type DataStoresCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of DataStores. */
+export type DataStoresQuery = {
+  /** Equal to the row's system; absent: any */
+  readonly system?: string | undefined;
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Database" | "FileShare" | "ObjectStorage" | "Other" | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes DefineBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
 export type DefineBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DefineBusinessDomain. */
 export type DefineBusinessDomainInput = DefineBusinessDomain;
+
+/** The codes DefineDataCategory answers with, as the backend declares them (x-tarol-errors). */
+export type DefineDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DefineDataCategory. */
+export type DefineDataCategoryInput = DefineDataCategory;
 
 /** The codes DefineProcess answers with, as the backend declares them (x-tarol-errors). */
 export type DefineProcessCode = "Auth.Forbidden" | "BusinessArea.NotFound" | "BusinessProcess.AreaNotActive" | "BusinessProcess.NoDomain" | "BusinessProcess.ProcessOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
@@ -1872,6 +2325,12 @@ export type DescribeBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.Doma
 /** The input of DescribeBusinessDomain. */
 export type DescribeBusinessDomainInput = { readonly businessDomain: BusinessDomainId } & DescribeBusinessDomain;
 
+/** The codes DescribeDataCategory answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "DataCategory.DataCategoryRetired" | "DataCategory.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DescribeDataCategory. */
+export type DescribeDataCategoryInput = { readonly dataCategory: DataCategoryId } & DescribeDataCategory;
+
 /** The codes DescribeOrganisation answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeOrganisationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Tenant.Required";
 
@@ -1901,6 +2360,34 @@ export type DescribeSystemTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKe
 
 /** The input of DescribeSystemType. */
 export type DescribeSystemTypeInput = { readonly systemType: SystemTypeId } & DescribeSystemType;
+
+/** The codes DeviceDetails answers with, as the backend declares them (x-tarol-errors). */
+export type DeviceDetailsCode = "Auth.Forbidden" | "Device.NotFound";
+
+/** The codes Devices answers with, as the backend declares them (x-tarol-errors). */
+export type DevicesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Devices. */
+export type DevicesQuery = {
+  /** Equal to the row's system; absent: any */
+  readonly system?: string | undefined;
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Sensor" | "Printer" | "Scale" | "Scanner" | "Controller" | "Terminal" | "Other" | undefined;
+  /** Equal to the row's space; absent: any */
+  readonly space?: string | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes DisbandTeam answers with, as the backend declares them (x-tarol-errors). */
 export type DisbandTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.OwnsSites" | "Team.TeamDisbanded" | "TeamState.NotAllowed";
@@ -1991,6 +2478,42 @@ export type InterestedPartiesQuery = {
 
 /** The codes InterestedPartyDetails answers with, as the backend declares them (x-tarol-errors). */
 export type InterestedPartyDetailsCode = "Auth.Forbidden" | "InterestedParty.NotFound";
+
+/** The codes InterfaceDetails answers with, as the backend declares them (x-tarol-errors). */
+export type InterfaceDetailsCode = "Auth.Forbidden" | "Interface.NotFound";
+
+/** The codes Interfaces answers with, as the backend declares them (x-tarol-errors). */
+export type InterfacesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Interfaces. */
+export type InterfacesQuery = {
+  /** Equal to the row's from_device; absent: any */
+  readonly fromDevice?: string | undefined;
+  /** Equal to the row's from_application; absent: any */
+  readonly fromApplication?: string | undefined;
+  /** Equal to the row's from_data_store; absent: any */
+  readonly fromDataStore?: string | undefined;
+  /** Equal to the row's to_device; absent: any */
+  readonly toDevice?: string | undefined;
+  /** Equal to the row's to_application; absent: any */
+  readonly toApplication?: string | undefined;
+  /** Equal to the row's to_data_store; absent: any */
+  readonly toDataStore?: string | undefined;
+  /** A value (repeat the key for more) in the row's data; absent: any */
+  readonly data?: readonly string[] | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes ManagementReviewDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ManagementReviewDetailsCode = "Auth.Forbidden" | "ManagementReview.NotFound";
@@ -2221,6 +2744,12 @@ export type RemoveSiteExclusionCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 /** The input of RemoveSiteExclusion. */
 export type RemoveSiteExclusionInput = { readonly scope: ScopeId } & RemoveSiteExclusion;
 
+/** The codes RenameApplication answers with, as the backend declares them (x-tarol-errors). */
+export type RenameApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameApplication. */
+export type RenameApplicationInput = { readonly application: ApplicationId } & RenameApplication;
+
 /** The codes RenameBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type RenameBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2233,11 +2762,35 @@ export type RenameBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.Domain
 /** The input of RenameBusinessDomain. */
 export type RenameBusinessDomainInput = { readonly businessDomain: BusinessDomainId } & RenameBusinessDomain;
 
+/** The codes RenameDataCategory answers with, as the backend declares them (x-tarol-errors). */
+export type RenameDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "DataCategory.DataCategoryRetired" | "DataCategory.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameDataCategory. */
+export type RenameDataCategoryInput = { readonly dataCategory: DataCategoryId } & RenameDataCategory;
+
+/** The codes RenameDataStore answers with, as the backend declares them (x-tarol-errors). */
+export type RenameDataStoreCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreRetired" | "DataStore.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameDataStore. */
+export type RenameDataStoreInput = { readonly dataStore: DataStoreId } & RenameDataStore;
+
+/** The codes RenameDevice answers with, as the backend declares them (x-tarol-errors). */
+export type RenameDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceRetired" | "Device.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameDevice. */
+export type RenameDeviceInput = { readonly device: DeviceId } & RenameDevice;
+
 /** The codes RenameInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type RenameInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "Stream.VersionConflict";
 
 /** The input of RenameInterestedParty. */
 export type RenameInterestedPartyInput = { readonly interestedParty: InterestedPartyId } & RenameInterestedParty;
+
+/** The codes RenameInterface answers with, as the backend declares them (x-tarol-errors). */
+export type RenameInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRetired" | "Interface.NotFound" | "Stream.VersionConflict";
+
+/** The input of RenameInterface. */
+export type RenameInterfaceInput = { readonly interface: InterfaceId } & RenameInterface;
 
 /** The codes RenameProcess answers with, as the backend declares them (x-tarol-errors). */
 export type RenameProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2343,6 +2896,12 @@ export type RequirementsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes RetireApplication answers with, as the backend declares them (x-tarol-errors). */
+export type RetireApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "ApplicationState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireApplication. */
+export type RetireApplicationInput = { readonly application: ApplicationId } & RetireApplication;
+
 /** The codes RetireBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type RetireBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.HasActiveProcesses" | "BusinessArea.NotFound" | "BusinessAreaState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict";
 
@@ -2361,11 +2920,35 @@ export type RetireCommunicationCode = "Auth.Forbidden" | "Communication.Communic
 /** The input of RetireCommunication. */
 export type RetireCommunicationInput = { readonly communication: CommunicationId } & RetireCommunication;
 
+/** The codes RetireDataCategory answers with, as the backend declares them (x-tarol-errors). */
+export type RetireDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "DataCategory.DataCategoryRetired" | "DataCategory.NotFound" | "DataCategoryState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireDataCategory. */
+export type RetireDataCategoryInput = { readonly dataCategory: DataCategoryId } & RetireDataCategory;
+
+/** The codes RetireDataStore answers with, as the backend declares them (x-tarol-errors). */
+export type RetireDataStoreCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreRetired" | "DataStore.NotFound" | "DataStoreState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireDataStore. */
+export type RetireDataStoreInput = { readonly dataStore: DataStoreId } & RetireDataStore;
+
+/** The codes RetireDevice answers with, as the backend declares them (x-tarol-errors). */
+export type RetireDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceRetired" | "Device.NotFound" | "DeviceState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireDevice. */
+export type RetireDeviceInput = { readonly device: DeviceId } & RetireDevice;
+
 /** The codes RetireInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type RetireInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.HasActiveRequirements" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "InterestedPartyState.NotAllowed" | "Projection.Building" | "Stream.VersionConflict";
 
 /** The input of RetireInterestedParty. */
 export type RetireInterestedPartyInput = { readonly interestedParty: InterestedPartyId } & RetireInterestedParty;
+
+/** The codes RetireInterface answers with, as the backend declares them (x-tarol-errors). */
+export type RetireInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRetired" | "Interface.NotFound" | "InterfaceState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireInterface. */
+export type RetireInterfaceInput = { readonly interface: InterfaceId } & RetireInterface;
 
 /** The codes RetirePolicy answers with, as the backend declares them (x-tarol-errors). */
 export type RetirePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Policy.NotFound" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "PolicyState.NotAllowed" | "Stream.VersionConflict";
@@ -2835,14 +3418,20 @@ export type WithdrawScopeInput = { readonly scope: ScopeId } & WithdrawScope;
  */
 export const shapes = {
   enums: {
+    ApplicationState: ["InUse", "Retired"],
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
     BusinessAreaState: ["Active", "Retired"],
     BusinessDomainState: ["Active", "Retired"],
     BusinessProcessState: ["Active", "Retired"],
     ClauseState: ["InForce", "Withdrawn"],
     CommunicationState: ["Active", "Retired"],
+    DataCategoryState: ["Active", "Retired"],
+    DataStoreState: ["InUse", "Retired"],
+    DeviceKind: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
+    DeviceState: ["InUse", "Retired"],
     InterestedPartyState: ["Active", "Retired"],
     InterfaceKind: ["Interface", "Dependency"],
+    InterfaceState: ["Active", "Retired"],
     ManagementReviewState: ["Planned", "Held", "Cancelled"],
     ManagementRoleState: ["Active", "Retired"],
     NeedImportance: ["Needed", "Helpful"],
@@ -2863,6 +3452,7 @@ export const shapes = {
     SpaceState: ["Active", "Retired"],
     SpaceTypeNeedState: ["Active", "Dropped"],
     SpaceTypeState: ["Active", "Retired"],
+    StoreKind: ["Database", "FileShare", "ObjectStorage", "Other"],
     SystemNeedState: ["Active", "Dropped"],
     SystemTypeState: ["Active", "Retired"],
     TeamState: ["Active", "Disbanded"],
@@ -2879,6 +3469,35 @@ export const shapes = {
       },
       fields: {
         outcome: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addApplication: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        release: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
           type: "text",
           nullable: true,
         },
@@ -2920,6 +3539,73 @@ export const shapes = {
         },
       },
     },
+    addDataStore: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "StoreKind",
+        },
+        technology: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addDevice: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     addInterestedParty: {
       kind: "creation",
       params: {},
@@ -2938,6 +3624,66 @@ export const shapes = {
         description: {
           type: "text",
           nullable: true,
+        },
+      },
+    },
+    addInterface: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        fromDevice: {
+          type: "id",
+          id: "Device",
+          nullable: true,
+        },
+        fromApplication: {
+          type: "id",
+          id: "Application",
+          nullable: true,
+        },
+        fromDataStore: {
+          type: "id",
+          id: "DataStore",
+          nullable: true,
+        },
+        toDevice: {
+          type: "id",
+          id: "Device",
+          nullable: true,
+        },
+        toApplication: {
+          type: "id",
+          id: "Application",
+          nullable: true,
+        },
+        toDataStore: {
+          type: "id",
+          id: "DataStore",
+          nullable: true,
+        },
+        protocol: {
+          type: "text",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        purpose: {
+          type: "text",
+        },
+        data: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataCategory",
+          },
         },
       },
     },
@@ -3119,6 +3865,44 @@ export const shapes = {
       },
       fields: {},
     },
+    changeApplication: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        release: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeApplicationOwner: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
     changeBusinessArea: {
       kind: "change",
       params: {
@@ -3226,6 +4010,91 @@ export const shapes = {
         },
       },
     },
+    changeDataStore: {
+      kind: "change",
+      params: {
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+      },
+      fields: {
+        kind: {
+          type: "enum",
+          enum: "StoreKind",
+        },
+        technology: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeDataStoreOwner: {
+      kind: "change",
+      params: {
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeDevice: {
+      kind: "change",
+      params: {
+        device: {
+          type: "id",
+          id: "Device",
+        },
+      },
+      fields: {
+        kind: {
+          type: "enum",
+          enum: "DeviceKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeDeviceOwner: {
+      kind: "change",
+      params: {
+        device: {
+          type: "id",
+          id: "Device",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
     changeInterestedParty: {
       kind: "change",
       params: {
@@ -3251,6 +4120,49 @@ export const shapes = {
         interestedParty: {
           type: "id",
           id: "InterestedParty",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeInterface: {
+      kind: "change",
+      params: {
+        interface: {
+          type: "id",
+          id: "Interface",
+        },
+      },
+      fields: {
+        protocol: {
+          type: "text",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        purpose: {
+          type: "text",
+        },
+        data: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataCategory",
+          },
+        },
+      },
+    },
+    changeInterfaceOwner: {
+      kind: "change",
+      params: {
+        interface: {
+          type: "id",
+          id: "Interface",
         },
       },
       fields: {
@@ -3853,6 +4765,19 @@ export const shapes = {
         },
       },
     },
+    defineDataCategory: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     defineProcess: {
       kind: "creation",
       params: {},
@@ -3973,6 +4898,21 @@ export const shapes = {
         businessDomain: {
           type: "id",
           id: "BusinessDomain",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    describeDataCategory: {
+      kind: "change",
+      params: {
+        dataCategory: {
+          type: "id",
+          id: "DataCategory",
         },
       },
       fields: {
@@ -4636,6 +5576,20 @@ export const shapes = {
         },
       },
     },
+    renameApplication: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameBusinessArea: {
       kind: "change",
       params: {
@@ -4664,12 +5618,68 @@ export const shapes = {
         },
       },
     },
+    renameDataCategory: {
+      kind: "change",
+      params: {
+        dataCategory: {
+          type: "id",
+          id: "DataCategory",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameDataStore: {
+      kind: "change",
+      params: {
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameDevice: {
+      kind: "change",
+      params: {
+        device: {
+          type: "id",
+          id: "Device",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameInterestedParty: {
       kind: "change",
       params: {
         interestedParty: {
           type: "id",
           id: "InterestedParty",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameInterface: {
+      kind: "change",
+      params: {
+        interface: {
+          type: "id",
+          id: "Interface",
         },
       },
       fields: {
@@ -4829,6 +5839,16 @@ export const shapes = {
         },
       },
     },
+    retireApplication: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {},
+    },
     retireBusinessArea: {
       kind: "change",
       params: {
@@ -4859,12 +5879,52 @@ export const shapes = {
       },
       fields: {},
     },
+    retireDataCategory: {
+      kind: "change",
+      params: {
+        dataCategory: {
+          type: "id",
+          id: "DataCategory",
+        },
+      },
+      fields: {},
+    },
+    retireDataStore: {
+      kind: "change",
+      params: {
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+      },
+      fields: {},
+    },
+    retireDevice: {
+      kind: "change",
+      params: {
+        device: {
+          type: "id",
+          id: "Device",
+        },
+      },
+      fields: {},
+    },
     retireInterestedParty: {
       kind: "change",
       params: {
         interestedParty: {
           type: "id",
           id: "InterestedParty",
+        },
+      },
+      fields: {},
+    },
+    retireInterface: {
+      kind: "change",
+      params: {
+        interface: {
+          type: "id",
+          id: "Interface",
         },
       },
       fields: {},
@@ -5186,6 +6246,101 @@ export const shapes = {
     },
   },
   reads: {
+    applicationDetails: {
+      kind: "view",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+        name: {
+          type: "text",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        release: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ApplicationState",
+        },
+      },
+    },
+    applications: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        system: {
+          type: "uuid",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        release: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "ApplicationState",
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        system: {
+          type: "uuid",
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     businessAreaDetails: {
       kind: "view",
       params: {
@@ -5722,6 +6877,284 @@ export const shapes = {
       },
       sort: ["Subject"],
     },
+    dataCategories: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "DataCategoryState",
+        },
+        interfaces: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    dataCategoryDetails: {
+      kind: "view",
+      params: {
+        dataCategory: {
+          type: "id",
+          id: "DataCategory",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DataCategoryState",
+        },
+      },
+    },
+    dataStoreDetails: {
+      kind: "view",
+      params: {
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "StoreKind",
+        },
+        technology: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DataStoreState",
+        },
+      },
+    },
+    dataStores: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        system: {
+          type: "uuid",
+        },
+        kind: {
+          type: "enum",
+          enum: "StoreKind",
+        },
+        technology: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "DataStoreState",
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        system: {
+          type: "uuid",
+          optional: true,
+        },
+        kind: {
+          type: "enum",
+          values: ["Database", "FileShare", "ObjectStorage", "Other"],
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    deviceDetails: {
+      kind: "view",
+      params: {
+        device: {
+          type: "id",
+          id: "Device",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        system: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DeviceState",
+        },
+      },
+    },
+    devices: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        system: {
+          type: "uuid",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        space: {
+          type: "uuid",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "DeviceState",
+        },
+        systemName: {
+          type: "text",
+          optional: true,
+        },
+        spaceName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        system: {
+          type: "uuid",
+          optional: true,
+        },
+        kind: {
+          type: "enum",
+          values: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
+          optional: true,
+        },
+        space: {
+          type: "uuid",
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     interestedParties: {
       kind: "list",
       params: {},
@@ -5802,6 +7235,208 @@ export const shapes = {
           enum: "InterestedPartyState",
         },
       },
+    },
+    interfaceDetails: {
+      kind: "view",
+      params: {
+        interface: {
+          type: "id",
+          id: "Interface",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        fromDevice: {
+          type: "id",
+          id: "Device",
+          nullable: true,
+        },
+        fromApplication: {
+          type: "id",
+          id: "Application",
+          nullable: true,
+        },
+        fromDataStore: {
+          type: "id",
+          id: "DataStore",
+          nullable: true,
+        },
+        toDevice: {
+          type: "id",
+          id: "Device",
+          nullable: true,
+        },
+        toApplication: {
+          type: "id",
+          id: "Application",
+          nullable: true,
+        },
+        toDataStore: {
+          type: "id",
+          id: "DataStore",
+          nullable: true,
+        },
+        protocol: {
+          type: "text",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        purpose: {
+          type: "text",
+        },
+        data: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataCategory",
+          },
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        state: {
+          type: "enum",
+          enum: "InterfaceState",
+        },
+      },
+    },
+    interfaces: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        fromDevice: {
+          type: "uuid",
+          nullable: true,
+        },
+        fromApplication: {
+          type: "uuid",
+          nullable: true,
+        },
+        fromDataStore: {
+          type: "uuid",
+          nullable: true,
+        },
+        toDevice: {
+          type: "uuid",
+          nullable: true,
+        },
+        toApplication: {
+          type: "uuid",
+          nullable: true,
+        },
+        toDataStore: {
+          type: "uuid",
+          nullable: true,
+        },
+        protocol: {
+          type: "text",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        data: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "InterfaceState",
+        },
+        dataCategoriesInterfacesWhere: {
+          type: "boolean",
+        },
+        fromDeviceName: {
+          type: "text",
+          optional: true,
+        },
+        fromApplicationName: {
+          type: "text",
+          optional: true,
+        },
+        fromDataStoreName: {
+          type: "text",
+          optional: true,
+        },
+        toDeviceName: {
+          type: "text",
+          optional: true,
+        },
+        toApplicationName: {
+          type: "text",
+          optional: true,
+        },
+        toDataStoreName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        fromDevice: {
+          type: "uuid",
+          optional: true,
+        },
+        fromApplication: {
+          type: "uuid",
+          optional: true,
+        },
+        fromDataStore: {
+          type: "uuid",
+          optional: true,
+        },
+        toDevice: {
+          type: "uuid",
+          optional: true,
+        },
+        toApplication: {
+          type: "uuid",
+          optional: true,
+        },
+        toDataStore: {
+          type: "uuid",
+          optional: true,
+        },
+        data: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
     },
     managementReviewDetails: {
       kind: "view",
@@ -7969,10 +9604,18 @@ export const shapes = {
 export const requests = {
   /** POST /api/objectives/{objective}/achieve-objective */
   achieveObjective: ({ objective, ...body }: AchieveObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/achieve-objective`, body }),
+  /** POST /api/applications */
+  addApplication: (body: AddApplicationInput): ChangeRequest<Created<ApplicationId>> => ({ method: 'POST', path: `/api/applications`, body }),
   /** POST /api/communications */
   addCommunication: (body: AddCommunicationInput): ChangeRequest<Created<CommunicationId>> => ({ method: 'POST', path: `/api/communications`, body }),
+  /** POST /api/data-stores */
+  addDataStore: (body: AddDataStoreInput): ChangeRequest<Created<DataStoreId>> => ({ method: 'POST', path: `/api/data-stores`, body }),
+  /** POST /api/devices */
+  addDevice: (body: AddDeviceInput): ChangeRequest<Created<DeviceId>> => ({ method: 'POST', path: `/api/devices`, body }),
   /** POST /api/interested-parties */
   addInterestedParty: (body: AddInterestedPartyInput): ChangeRequest<Created<InterestedPartyId>> => ({ method: 'POST', path: `/api/interested-parties`, body }),
+  /** POST /api/interfaces */
+  addInterface: (body: AddInterfaceInput): ChangeRequest<Created<InterfaceId>> => ({ method: 'POST', path: `/api/interfaces`, body }),
   /** POST /api/scopes/{scope}/add-scope-interface */
   addScopeInterface: ({ scope, ...body }: AddScopeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/add-scope-interface`, body }),
   /** POST /api/spaces */
@@ -7985,6 +9628,10 @@ export const requests = {
   addTechnicalSystem: (body: AddTechnicalSystemInput): ChangeRequest<Created<TechnicalSystemId>> => ({ method: 'POST', path: `/api/technical-systems`, body }),
   /** POST /api/regimes */
   adoptRegime: (body: AdoptRegimeInput): ChangeRequest<Created<RegimeId>> => ({ method: 'POST', path: `/api/regimes`, body }),
+  /** GET /api/applications/{application} */
+  applicationDetails: ({ application }: { readonly application: ApplicationId }): ReadRequest => ({ path: `/api/applications/${enc(application)}`, subject: application, stream: "Application" }),
+  /** GET /api/applications */
+  applications: (query: ApplicationsQuery = {}): ReadRequest => ({ path: `/api/applications`, query }),
   /** POST /api/policies/{policy}/approve-policy */
   approvePolicy: ({ policy, ...body }: ApprovePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/approve-policy`, body }),
   /** GET /api/business-areas/{businessArea} */
@@ -8001,6 +9648,10 @@ export const requests = {
   businessProcesses: (query: BusinessProcessesQuery = {}): ReadRequest => ({ path: `/api/business-processes`, query }),
   /** POST /api/management-reviews/{managementReview}/cancel-management-review */
   cancelManagementReview: ({ managementReview, ...body }: CancelManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/cancel-management-review`, body }),
+  /** POST /api/applications/{application}/change-application */
+  changeApplication: ({ application, ...body }: ChangeApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/change-application`, body }),
+  /** POST /api/applications/{application}/change-application-owner */
+  changeApplicationOwner: ({ application, ...body }: ChangeApplicationOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/change-application-owner`, body }),
   /** POST /api/business-areas/{businessArea}/change-business-area */
   changeBusinessArea: ({ businessArea, ...body }: ChangeBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/change-business-area`, body }),
   /** POST /api/business-areas/{businessArea}/change-business-area-owner */
@@ -8011,10 +9662,22 @@ export const requests = {
   changeCommunication: ({ communication, ...body }: ChangeCommunicationInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/change-communication`, body }),
   /** POST /api/communications/{communication}/change-communication-owner */
   changeCommunicationOwner: ({ communication, ...body }: ChangeCommunicationOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/change-communication-owner`, body }),
+  /** POST /api/data-stores/{dataStore}/change-data-store */
+  changeDataStore: ({ dataStore, ...body }: ChangeDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/change-data-store`, body }),
+  /** POST /api/data-stores/{dataStore}/change-data-store-owner */
+  changeDataStoreOwner: ({ dataStore, ...body }: ChangeDataStoreOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/change-data-store-owner`, body }),
+  /** POST /api/devices/{device}/change-device */
+  changeDevice: ({ device, ...body }: ChangeDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/change-device`, body }),
+  /** POST /api/devices/{device}/change-device-owner */
+  changeDeviceOwner: ({ device, ...body }: ChangeDeviceOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/change-device-owner`, body }),
   /** POST /api/interested-parties/{interestedParty}/change-interested-party */
   changeInterestedParty: ({ interestedParty, ...body }: ChangeInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/change-interested-party`, body }),
   /** POST /api/interested-parties/{interestedParty}/change-interested-party-owner */
   changeInterestedPartyOwner: ({ interestedParty, ...body }: ChangeInterestedPartyOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/change-interested-party-owner`, body }),
+  /** POST /api/interfaces/{interface}/change-interface */
+  changeInterface: ({ interface: interface_, ...body }: ChangeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface`, body }),
+  /** POST /api/interfaces/{interface}/change-interface-owner */
+  changeInterfaceOwner: ({ interface: interface_, ...body }: ChangeInterfaceOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface-owner`, body }),
   /** POST /api/needs/{need}/change-need */
   changeNeed: ({ need, ...body }: ChangeNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/needs/${enc(need)}/change-need`, body }),
   /** POST /api/objectives/{objective}/change-objective */
@@ -8071,8 +9734,18 @@ export const requests = {
   communicationDetails: ({ communication }: { readonly communication: CommunicationId }): ReadRequest => ({ path: `/api/communications/${enc(communication)}`, subject: communication, stream: "Communication" }),
   /** GET /api/communications */
   communications: (query: CommunicationsQuery = {}): ReadRequest => ({ path: `/api/communications`, query }),
+  /** GET /api/data-categories */
+  dataCategories: (query: DataCategoriesQuery = {}): ReadRequest => ({ path: `/api/data-categories`, query }),
+  /** GET /api/data-categories/{dataCategory} */
+  dataCategoryDetails: ({ dataCategory }: { readonly dataCategory: DataCategoryId }): ReadRequest => ({ path: `/api/data-categories/${enc(dataCategory)}`, subject: dataCategory, stream: "DataCategory" }),
+  /** GET /api/data-stores/{dataStore} */
+  dataStoreDetails: ({ dataStore }: { readonly dataStore: DataStoreId }): ReadRequest => ({ path: `/api/data-stores/${enc(dataStore)}`, subject: dataStore, stream: "DataStore" }),
+  /** GET /api/data-stores */
+  dataStores: (query: DataStoresQuery = {}): ReadRequest => ({ path: `/api/data-stores`, query }),
   /** POST /api/business-domains */
   defineBusinessDomain: (body: DefineBusinessDomainInput): ChangeRequest<Created<BusinessDomainId>> => ({ method: 'POST', path: `/api/business-domains`, body }),
+  /** POST /api/data-categories */
+  defineDataCategory: (body: DefineDataCategoryInput): ChangeRequest<Created<DataCategoryId>> => ({ method: 'POST', path: `/api/data-categories`, body }),
   /** POST /api/business-processes */
   defineProcess: (body: DefineProcessInput): ChangeRequest<Created<BusinessProcessId>> => ({ method: 'POST', path: `/api/business-processes`, body }),
   /** POST /api/site-categories */
@@ -8085,6 +9758,8 @@ export const requests = {
   defineSystemType: (body: DefineSystemTypeInput): ChangeRequest<Created<SystemTypeId>> => ({ method: 'POST', path: `/api/system-types`, body }),
   /** POST /api/business-domains/{businessDomain}/describe-business-domain */
   describeBusinessDomain: ({ businessDomain, ...body }: DescribeBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/describe-business-domain`, body }),
+  /** POST /api/data-categories/{dataCategory}/describe-data-category */
+  describeDataCategory: ({ dataCategory, ...body }: DescribeDataCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/data-categories/${enc(dataCategory)}/describe-data-category`, body }),
   /** PUT /api/organisation */
   describeOrganisation: (body: DescribeOrganisationInput): ChangeRequest<Created<OrganisationId> | undefined> => ({ method: 'PUT', path: `/api/organisation`, body }),
   /** POST /api/business-processes/{businessProcess}/describe-process */
@@ -8095,6 +9770,10 @@ export const requests = {
   describeSpaceType: ({ spaceType, ...body }: DescribeSpaceTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/space-types/${enc(spaceType)}/describe-space-type`, body }),
   /** POST /api/system-types/{systemType}/describe-system-type */
   describeSystemType: ({ systemType, ...body }: DescribeSystemTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/system-types/${enc(systemType)}/describe-system-type`, body }),
+  /** GET /api/devices/{device} */
+  deviceDetails: ({ device }: { readonly device: DeviceId }): ReadRequest => ({ path: `/api/devices/${enc(device)}`, subject: device, stream: "Device" }),
+  /** GET /api/devices */
+  devices: (query: DevicesQuery = {}): ReadRequest => ({ path: `/api/devices`, query }),
   /** POST /api/teams/{team}/disband-team */
   disbandTeam: ({ team, ...body }: DisbandTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/disband-team`, body }),
   /** POST /api/policies */
@@ -8121,6 +9800,10 @@ export const requests = {
   interestedParties: (query: InterestedPartiesQuery = {}): ReadRequest => ({ path: `/api/interested-parties`, query }),
   /** GET /api/interested-parties/{interestedParty} */
   interestedPartyDetails: ({ interestedParty }: { readonly interestedParty: InterestedPartyId }): ReadRequest => ({ path: `/api/interested-parties/${enc(interestedParty)}`, subject: interestedParty, stream: "InterestedParty" }),
+  /** GET /api/interfaces/{interface} */
+  interfaceDetails: ({ interface: interface_ }: { readonly interface: InterfaceId }): ReadRequest => ({ path: `/api/interfaces/${enc(interface_)}`, subject: interface_, stream: "Interface" }),
+  /** GET /api/interfaces */
+  interfaces: (query: InterfacesQuery = {}): ReadRequest => ({ path: `/api/interfaces`, query }),
   /** GET /api/management-reviews/{managementReview} */
   managementReviewDetails: ({ managementReview }: { readonly managementReview: ManagementReviewId }): ReadRequest => ({ path: `/api/management-reviews/${enc(managementReview)}`, subject: managementReview, stream: "ManagementReview" }),
   /** GET /api/management-reviews */
@@ -8171,12 +9854,22 @@ export const requests = {
   removeScopeInterface: ({ scope, ...body }: RemoveScopeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-scope-interface`, body }),
   /** POST /api/scopes/{scope}/remove-site-exclusion */
   removeSiteExclusion: ({ scope, ...body }: RemoveSiteExclusionInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-site-exclusion`, body }),
+  /** POST /api/applications/{application}/rename-application */
+  renameApplication: ({ application, ...body }: RenameApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/rename-application`, body }),
   /** POST /api/business-areas/{businessArea}/rename-business-area */
   renameBusinessArea: ({ businessArea, ...body }: RenameBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/rename-business-area`, body }),
   /** POST /api/business-domains/{businessDomain}/rename-business-domain */
   renameBusinessDomain: ({ businessDomain, ...body }: RenameBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/rename-business-domain`, body }),
+  /** POST /api/data-categories/{dataCategory}/rename-data-category */
+  renameDataCategory: ({ dataCategory, ...body }: RenameDataCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/data-categories/${enc(dataCategory)}/rename-data-category`, body }),
+  /** POST /api/data-stores/{dataStore}/rename-data-store */
+  renameDataStore: ({ dataStore, ...body }: RenameDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/rename-data-store`, body }),
+  /** POST /api/devices/{device}/rename-device */
+  renameDevice: ({ device, ...body }: RenameDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/rename-device`, body }),
   /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
   renameInterestedParty: ({ interestedParty, ...body }: RenameInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/rename-interested-party`, body }),
+  /** POST /api/interfaces/{interface}/rename-interface */
+  renameInterface: ({ interface: interface_, ...body }: RenameInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/rename-interface`, body }),
   /** POST /api/business-processes/{businessProcess}/rename-process */
   renameProcess: ({ businessProcess, ...body }: RenameProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/rename-process`, body }),
   /** POST /api/regimes/{regime}/rename-regime */
@@ -8201,14 +9894,24 @@ export const requests = {
   requirementDetails: ({ requirement }: { readonly requirement: RequirementId }): ReadRequest => ({ path: `/api/requirements/${enc(requirement)}`, subject: requirement, stream: "Requirement" }),
   /** GET /api/requirements */
   requirements: (query: RequirementsQuery = {}): ReadRequest => ({ path: `/api/requirements`, query }),
+  /** POST /api/applications/{application}/retire-application */
+  retireApplication: ({ application, ...body }: RetireApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/retire-application`, body }),
   /** POST /api/business-areas/{businessArea}/retire-business-area */
   retireBusinessArea: ({ businessArea, ...body }: RetireBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/retire-business-area`, body }),
   /** POST /api/business-domains/{businessDomain}/retire-business-domain */
   retireBusinessDomain: ({ businessDomain, ...body }: RetireBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/retire-business-domain`, body }),
   /** POST /api/communications/{communication}/retire-communication */
   retireCommunication: ({ communication, ...body }: RetireCommunicationInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/retire-communication`, body }),
+  /** POST /api/data-categories/{dataCategory}/retire-data-category */
+  retireDataCategory: ({ dataCategory, ...body }: RetireDataCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/data-categories/${enc(dataCategory)}/retire-data-category`, body }),
+  /** POST /api/data-stores/{dataStore}/retire-data-store */
+  retireDataStore: ({ dataStore, ...body }: RetireDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/retire-data-store`, body }),
+  /** POST /api/devices/{device}/retire-device */
+  retireDevice: ({ device, ...body }: RetireDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/retire-device`, body }),
   /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
   retireInterestedParty: ({ interestedParty, ...body }: RetireInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/retire-interested-party`, body }),
+  /** POST /api/interfaces/{interface}/retire-interface */
+  retireInterface: ({ interface: interface_, ...body }: RetireInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/retire-interface`, body }),
   /** POST /api/policies/{policy}/retire-policy */
   retirePolicy: ({ policy, ...body }: RetirePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/retire-policy`, body }),
   /** POST /api/business-processes/{businessProcess}/retire-process */
@@ -8306,6 +10009,14 @@ export const rules = {
   achieveObjective: {
     "outcome": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  addApplication: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "release": [{"rule":"Length","code":"Length","min":1,"max":50}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addCommunication: {
     "owner": [{"rule":"Required","code":"Required"}],
     "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
@@ -8315,11 +10026,36 @@ export const rules = {
     "regimes": [{"rule":"Required","code":"Required"}],
     "processes": [{"rule":"Required","code":"Required"}],
   },
+  addDataStore: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "technology": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addDevice: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "model": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addInterestedParty: {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "kind": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addInterface: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "protocol": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "ports": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "purpose": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":2000}],
+    "data": [{"rule":"Required","code":"Required"}],
   },
   addScopeInterface: {
     "kind": [{"rule":"Required","code":"Required"}],
@@ -8366,6 +10102,14 @@ export const rules = {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
   },
+  changeApplication: {
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "release": [{"rule":"Length","code":"Length","min":1,"max":50}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeApplicationOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
   changeBusinessArea: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -8389,11 +10133,37 @@ export const rules = {
   changeCommunicationOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
+  changeDataStore: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "technology": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeDataStoreOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeDevice: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "model": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeDeviceOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
   changeInterestedParty: {
     "kind": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeInterestedPartyOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeInterface: {
+    "protocol": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "ports": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "purpose": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":2000}],
+    "data": [{"rule":"Required","code":"Required"}],
+  },
+  changeInterfaceOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeNeed: {
@@ -8516,6 +10286,10 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  defineDataCategory: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   defineProcess: {
     "area": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Required","code":"Required"}],
@@ -8547,6 +10321,9 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   describeBusinessDomain: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  describeDataCategory: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   describeOrganisation: {
@@ -8691,13 +10468,28 @@ export const rules = {
   removeSiteExclusion: {
     "site": [{"rule":"Required","code":"Required"}],
   },
+  renameApplication: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
   renameBusinessArea: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameBusinessDomain: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  renameDataCategory: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  renameDataStore: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
+  renameDevice: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
   renameInterestedParty: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
+  renameInterface: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
   renameProcess: {
@@ -8781,14 +10573,20 @@ export const limits = {
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
 export const errors = {
   achieveObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
+  addApplication: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationSystemRetired", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   addCommunication: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  addDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
+  addDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  addInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.NoData", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict", "Team.NotFound"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.AlreadyExists", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.WholeRetired"],
   addTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen"],
   adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  applicationDetails: ["Application.NotFound", "Auth.Forbidden"],
+  applications: ["Auth.Forbidden", "Projection.Building"],
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
   businessAreas: ["Auth.Forbidden", "Projection.Building"],
@@ -8797,13 +10595,21 @@ export const errors = {
   businessProcessDetails: ["Auth.Forbidden", "BusinessProcess.NotFound"],
   businessProcesses: ["Auth.Forbidden", "Projection.Building"],
   cancelManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
+  changeApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeApplicationOwner: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeBusinessAreaOwner: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeCommunication: ["Auth.Forbidden", "Communication.CommunicationRetired", "Communication.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeCommunicationOwner: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Communication.CommunicationRetired", "Communication.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeDataStoreOwner: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeDeviceOwner: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   changeInterestedPartyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "InterestedParty.PartyRetired", "Stream.VersionConflict", "Team.NotFound"],
+  changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NoData", "Interface.NotFound", "Stream.VersionConflict"],
+  changeInterfaceOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   changeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "Stream.VersionConflict"],
   changeObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Stream.VersionConflict"],
   changeObjectiveOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
@@ -8832,18 +10638,26 @@ export const errors = {
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "SiteState.NotAllowed", "Stream.VersionConflict"],
   communicationDetails: ["Auth.Forbidden", "Communication.NotFound"],
   communications: ["Auth.Forbidden", "Projection.Building"],
+  dataCategories: ["Auth.Forbidden", "Projection.Building"],
+  dataCategoryDetails: ["Auth.Forbidden", "DataCategory.NotFound"],
+  dataStoreDetails: ["Auth.Forbidden", "DataStore.NotFound"],
+  dataStores: ["Auth.Forbidden", "Projection.Building"],
   defineBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  defineDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   defineSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.SiteCategoryNameTaken", "Stream.VersionConflict"],
   defineSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.SpaceTypeNameTaken", "Stream.VersionConflict"],
   defineSubdomain: ["Auth.Forbidden", "BusinessDomain.AlreadyExists", "BusinessDomain.DomainNameTaken", "BusinessDomain.NotFound", "BusinessDomain.ParentDomainRetired", "BusinessDomain.ParentIsSubdomain", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.SystemTypeNameTaken"],
   describeBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
   describeProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "Stream.VersionConflict"],
   describeSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "Stream.VersionConflict"],
   describeSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired"],
+  deviceDetails: ["Auth.Forbidden", "Device.NotFound"],
+  devices: ["Auth.Forbidden", "Projection.Building"],
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSites", "Team.TeamDisbanded", "TeamState.NotAllowed"],
   draftPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Policy.ApproverRetired", "Policy.PolicyOwnerDisbanded", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
   dropNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "NeedState.NotAllowed", "Stream.VersionConflict"],
@@ -8857,6 +10671,8 @@ export const errors = {
   holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
   interestedParties: ["Auth.Forbidden", "Projection.Building"],
   interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
+  interfaceDetails: ["Auth.Forbidden", "Interface.NotFound"],
+  interfaces: ["Auth.Forbidden", "Projection.Building"],
   managementReviewDetails: ["Auth.Forbidden", "ManagementReview.NotFound"],
   managementReviews: ["Auth.Forbidden", "Projection.Building"],
   managementRoleDetails: ["Auth.Forbidden", "ManagementRole.NotFound"],
@@ -8882,9 +10698,14 @@ export const errors = {
   removeAreaExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeSiteExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  renameApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
+  renameInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict"],
   renameProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
@@ -8897,10 +10718,15 @@ export const errors = {
   replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairRetired", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
   requirements: ["Auth.Forbidden", "Projection.Building"],
+  retireApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "ApplicationState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.HasActiveProcesses", "BusinessArea.NotFound", "BusinessAreaState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   retireBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.HasActiveSubdomains", "BusinessDomain.NotFound", "BusinessDomainState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   retireCommunication: ["Auth.Forbidden", "Communication.CommunicationRetired", "Communication.NotFound", "CommunicationState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "DataCategoryState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "DataStoreState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "DeviceState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
+  retireInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   retirePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   retireProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "RegimeState.NotAllowed", "Stream.VersionConflict"],
@@ -8955,12 +10781,24 @@ export function tarol(client: TarolClient) {
       /** POST /api/objectives/{objective}/achieve-objective */
       achieveObjective: (input: AchieveObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, AchieveObjectiveCode>> =>
         client.change(requests.achieveObjective(input), options) as Promise<Result<undefined, AchieveObjectiveCode>>,
+      /** POST /api/applications */
+      addApplication: (input: AddApplicationInput, options?: ChangeOptions): Promise<Result<Created<ApplicationId>, AddApplicationCode>> =>
+        client.change<Created<ApplicationId>>(requests.addApplication(input), options) as Promise<Result<Created<ApplicationId>, AddApplicationCode>>,
       /** POST /api/communications */
       addCommunication: (input: AddCommunicationInput, options?: ChangeOptions): Promise<Result<Created<CommunicationId>, AddCommunicationCode>> =>
         client.change<Created<CommunicationId>>(requests.addCommunication(input), options) as Promise<Result<Created<CommunicationId>, AddCommunicationCode>>,
+      /** POST /api/data-stores */
+      addDataStore: (input: AddDataStoreInput, options?: ChangeOptions): Promise<Result<Created<DataStoreId>, AddDataStoreCode>> =>
+        client.change<Created<DataStoreId>>(requests.addDataStore(input), options) as Promise<Result<Created<DataStoreId>, AddDataStoreCode>>,
+      /** POST /api/devices */
+      addDevice: (input: AddDeviceInput, options?: ChangeOptions): Promise<Result<Created<DeviceId>, AddDeviceCode>> =>
+        client.change<Created<DeviceId>>(requests.addDevice(input), options) as Promise<Result<Created<DeviceId>, AddDeviceCode>>,
       /** POST /api/interested-parties */
       addInterestedParty: (input: AddInterestedPartyInput, options?: ChangeOptions): Promise<Result<Created<InterestedPartyId>, AddInterestedPartyCode>> =>
         client.change<Created<InterestedPartyId>>(requests.addInterestedParty(input), options) as Promise<Result<Created<InterestedPartyId>, AddInterestedPartyCode>>,
+      /** POST /api/interfaces */
+      addInterface: (input: AddInterfaceInput, options?: ChangeOptions): Promise<Result<Created<InterfaceId>, AddInterfaceCode>> =>
+        client.change<Created<InterfaceId>>(requests.addInterface(input), options) as Promise<Result<Created<InterfaceId>, AddInterfaceCode>>,
       /** POST /api/scopes/{scope}/add-scope-interface */
       addScopeInterface: (input: AddScopeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, AddScopeInterfaceCode>> =>
         client.change(requests.addScopeInterface(input), options) as Promise<Result<undefined, AddScopeInterfaceCode>>,
@@ -8985,6 +10823,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-reviews/{managementReview}/cancel-management-review */
       cancelManagementReview: (input: CancelManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, CancelManagementReviewCode>> =>
         client.change(requests.cancelManagementReview(input), options) as Promise<Result<undefined, CancelManagementReviewCode>>,
+      /** POST /api/applications/{application}/change-application */
+      changeApplication: (input: ChangeApplicationInput, options?: ChangeOptions): Promise<Result<undefined, ChangeApplicationCode>> =>
+        client.change(requests.changeApplication(input), options) as Promise<Result<undefined, ChangeApplicationCode>>,
+      /** POST /api/applications/{application}/change-application-owner */
+      changeApplicationOwner: (input: ChangeApplicationOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeApplicationOwnerCode>> =>
+        client.change(requests.changeApplicationOwner(input), options) as Promise<Result<undefined, ChangeApplicationOwnerCode>>,
       /** POST /api/business-areas/{businessArea}/change-business-area */
       changeBusinessArea: (input: ChangeBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, ChangeBusinessAreaCode>> =>
         client.change(requests.changeBusinessArea(input), options) as Promise<Result<undefined, ChangeBusinessAreaCode>>,
@@ -9000,12 +10844,30 @@ export function tarol(client: TarolClient) {
       /** POST /api/communications/{communication}/change-communication-owner */
       changeCommunicationOwner: (input: ChangeCommunicationOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeCommunicationOwnerCode>> =>
         client.change(requests.changeCommunicationOwner(input), options) as Promise<Result<undefined, ChangeCommunicationOwnerCode>>,
+      /** POST /api/data-stores/{dataStore}/change-data-store */
+      changeDataStore: (input: ChangeDataStoreInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDataStoreCode>> =>
+        client.change(requests.changeDataStore(input), options) as Promise<Result<undefined, ChangeDataStoreCode>>,
+      /** POST /api/data-stores/{dataStore}/change-data-store-owner */
+      changeDataStoreOwner: (input: ChangeDataStoreOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDataStoreOwnerCode>> =>
+        client.change(requests.changeDataStoreOwner(input), options) as Promise<Result<undefined, ChangeDataStoreOwnerCode>>,
+      /** POST /api/devices/{device}/change-device */
+      changeDevice: (input: ChangeDeviceInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDeviceCode>> =>
+        client.change(requests.changeDevice(input), options) as Promise<Result<undefined, ChangeDeviceCode>>,
+      /** POST /api/devices/{device}/change-device-owner */
+      changeDeviceOwner: (input: ChangeDeviceOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDeviceOwnerCode>> =>
+        client.change(requests.changeDeviceOwner(input), options) as Promise<Result<undefined, ChangeDeviceOwnerCode>>,
       /** POST /api/interested-parties/{interestedParty}/change-interested-party */
       changeInterestedParty: (input: ChangeInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterestedPartyCode>> =>
         client.change(requests.changeInterestedParty(input), options) as Promise<Result<undefined, ChangeInterestedPartyCode>>,
       /** POST /api/interested-parties/{interestedParty}/change-interested-party-owner */
       changeInterestedPartyOwner: (input: ChangeInterestedPartyOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterestedPartyOwnerCode>> =>
         client.change(requests.changeInterestedPartyOwner(input), options) as Promise<Result<undefined, ChangeInterestedPartyOwnerCode>>,
+      /** POST /api/interfaces/{interface}/change-interface */
+      changeInterface: (input: ChangeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterfaceCode>> =>
+        client.change(requests.changeInterface(input), options) as Promise<Result<undefined, ChangeInterfaceCode>>,
+      /** POST /api/interfaces/{interface}/change-interface-owner */
+      changeInterfaceOwner: (input: ChangeInterfaceOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterfaceOwnerCode>> =>
+        client.change(requests.changeInterfaceOwner(input), options) as Promise<Result<undefined, ChangeInterfaceOwnerCode>>,
       /** POST /api/needs/{need}/change-need */
       changeNeed: (input: ChangeNeedInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNeedCode>> =>
         client.change(requests.changeNeed(input), options) as Promise<Result<undefined, ChangeNeedCode>>,
@@ -9081,6 +10943,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-domains */
       defineBusinessDomain: (input: DefineBusinessDomainInput, options?: ChangeOptions): Promise<Result<Created<BusinessDomainId>, DefineBusinessDomainCode>> =>
         client.change<Created<BusinessDomainId>>(requests.defineBusinessDomain(input), options) as Promise<Result<Created<BusinessDomainId>, DefineBusinessDomainCode>>,
+      /** POST /api/data-categories */
+      defineDataCategory: (input: DefineDataCategoryInput, options?: ChangeOptions): Promise<Result<Created<DataCategoryId>, DefineDataCategoryCode>> =>
+        client.change<Created<DataCategoryId>>(requests.defineDataCategory(input), options) as Promise<Result<Created<DataCategoryId>, DefineDataCategoryCode>>,
       /** POST /api/business-processes */
       defineProcess: (input: DefineProcessInput, options?: ChangeOptions): Promise<Result<Created<BusinessProcessId>, DefineProcessCode>> =>
         client.change<Created<BusinessProcessId>>(requests.defineProcess(input), options) as Promise<Result<Created<BusinessProcessId>, DefineProcessCode>>,
@@ -9099,6 +10964,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-domains/{businessDomain}/describe-business-domain */
       describeBusinessDomain: (input: DescribeBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, DescribeBusinessDomainCode>> =>
         client.change(requests.describeBusinessDomain(input), options) as Promise<Result<undefined, DescribeBusinessDomainCode>>,
+      /** POST /api/data-categories/{dataCategory}/describe-data-category */
+      describeDataCategory: (input: DescribeDataCategoryInput, options?: ChangeOptions): Promise<Result<undefined, DescribeDataCategoryCode>> =>
+        client.change(requests.describeDataCategory(input), options) as Promise<Result<undefined, DescribeDataCategoryCode>>,
       /** PUT /api/organisation */
       describeOrganisation: (input: DescribeOrganisationInput, options?: ChangeOptions): Promise<Result<Created<OrganisationId> | undefined, DescribeOrganisationCode>> =>
         client.change<Created<OrganisationId> | undefined>(requests.describeOrganisation(input), options) as Promise<Result<Created<OrganisationId> | undefined, DescribeOrganisationCode>>,
@@ -9183,15 +11051,30 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/remove-site-exclusion */
       removeSiteExclusion: (input: RemoveSiteExclusionInput, options?: ChangeOptions): Promise<Result<undefined, RemoveSiteExclusionCode>> =>
         client.change(requests.removeSiteExclusion(input), options) as Promise<Result<undefined, RemoveSiteExclusionCode>>,
+      /** POST /api/applications/{application}/rename-application */
+      renameApplication: (input: RenameApplicationInput, options?: ChangeOptions): Promise<Result<undefined, RenameApplicationCode>> =>
+        client.change(requests.renameApplication(input), options) as Promise<Result<undefined, RenameApplicationCode>>,
       /** POST /api/business-areas/{businessArea}/rename-business-area */
       renameBusinessArea: (input: RenameBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, RenameBusinessAreaCode>> =>
         client.change(requests.renameBusinessArea(input), options) as Promise<Result<undefined, RenameBusinessAreaCode>>,
       /** POST /api/business-domains/{businessDomain}/rename-business-domain */
       renameBusinessDomain: (input: RenameBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, RenameBusinessDomainCode>> =>
         client.change(requests.renameBusinessDomain(input), options) as Promise<Result<undefined, RenameBusinessDomainCode>>,
+      /** POST /api/data-categories/{dataCategory}/rename-data-category */
+      renameDataCategory: (input: RenameDataCategoryInput, options?: ChangeOptions): Promise<Result<undefined, RenameDataCategoryCode>> =>
+        client.change(requests.renameDataCategory(input), options) as Promise<Result<undefined, RenameDataCategoryCode>>,
+      /** POST /api/data-stores/{dataStore}/rename-data-store */
+      renameDataStore: (input: RenameDataStoreInput, options?: ChangeOptions): Promise<Result<undefined, RenameDataStoreCode>> =>
+        client.change(requests.renameDataStore(input), options) as Promise<Result<undefined, RenameDataStoreCode>>,
+      /** POST /api/devices/{device}/rename-device */
+      renameDevice: (input: RenameDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RenameDeviceCode>> =>
+        client.change(requests.renameDevice(input), options) as Promise<Result<undefined, RenameDeviceCode>>,
       /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
       renameInterestedParty: (input: RenameInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RenameInterestedPartyCode>> =>
         client.change(requests.renameInterestedParty(input), options) as Promise<Result<undefined, RenameInterestedPartyCode>>,
+      /** POST /api/interfaces/{interface}/rename-interface */
+      renameInterface: (input: RenameInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RenameInterfaceCode>> =>
+        client.change(requests.renameInterface(input), options) as Promise<Result<undefined, RenameInterfaceCode>>,
       /** POST /api/business-processes/{businessProcess}/rename-process */
       renameProcess: (input: RenameProcessInput, options?: ChangeOptions): Promise<Result<undefined, RenameProcessCode>> =>
         client.change(requests.renameProcess(input), options) as Promise<Result<undefined, RenameProcessCode>>,
@@ -9222,6 +11105,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-reviews/{managementReview}/replan-management-review */
       replanManagementReview: (input: ReplanManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, ReplanManagementReviewCode>> =>
         client.change(requests.replanManagementReview(input), options) as Promise<Result<undefined, ReplanManagementReviewCode>>,
+      /** POST /api/applications/{application}/retire-application */
+      retireApplication: (input: RetireApplicationInput, options?: ChangeOptions): Promise<Result<undefined, RetireApplicationCode>> =>
+        client.change(requests.retireApplication(input), options) as Promise<Result<undefined, RetireApplicationCode>>,
       /** POST /api/business-areas/{businessArea}/retire-business-area */
       retireBusinessArea: (input: RetireBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, RetireBusinessAreaCode>> =>
         client.change(requests.retireBusinessArea(input), options) as Promise<Result<undefined, RetireBusinessAreaCode>>,
@@ -9231,9 +11117,21 @@ export function tarol(client: TarolClient) {
       /** POST /api/communications/{communication}/retire-communication */
       retireCommunication: (input: RetireCommunicationInput, options?: ChangeOptions): Promise<Result<undefined, RetireCommunicationCode>> =>
         client.change(requests.retireCommunication(input), options) as Promise<Result<undefined, RetireCommunicationCode>>,
+      /** POST /api/data-categories/{dataCategory}/retire-data-category */
+      retireDataCategory: (input: RetireDataCategoryInput, options?: ChangeOptions): Promise<Result<undefined, RetireDataCategoryCode>> =>
+        client.change(requests.retireDataCategory(input), options) as Promise<Result<undefined, RetireDataCategoryCode>>,
+      /** POST /api/data-stores/{dataStore}/retire-data-store */
+      retireDataStore: (input: RetireDataStoreInput, options?: ChangeOptions): Promise<Result<undefined, RetireDataStoreCode>> =>
+        client.change(requests.retireDataStore(input), options) as Promise<Result<undefined, RetireDataStoreCode>>,
+      /** POST /api/devices/{device}/retire-device */
+      retireDevice: (input: RetireDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RetireDeviceCode>> =>
+        client.change(requests.retireDevice(input), options) as Promise<Result<undefined, RetireDeviceCode>>,
       /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
       retireInterestedParty: (input: RetireInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RetireInterestedPartyCode>> =>
         client.change(requests.retireInterestedParty(input), options) as Promise<Result<undefined, RetireInterestedPartyCode>>,
+      /** POST /api/interfaces/{interface}/retire-interface */
+      retireInterface: (input: RetireInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RetireInterfaceCode>> =>
+        client.change(requests.retireInterface(input), options) as Promise<Result<undefined, RetireInterfaceCode>>,
       /** POST /api/policies/{policy}/retire-policy */
       retirePolicy: (input: RetirePolicyInput, options?: ChangeOptions): Promise<Result<undefined, RetirePolicyCode>> =>
         client.change(requests.retirePolicy(input), options) as Promise<Result<undefined, RetirePolicyCode>>,
@@ -9299,6 +11197,16 @@ export function tarol(client: TarolClient) {
         client.change(requests.withdrawScope(input), options) as Promise<Result<undefined, WithdrawScopeCode>>,
     },
     queries: {
+      /** GET /api/applications/{application} */
+      applicationDetails: (p: { readonly application: ApplicationId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ApplicationDetails, ApplicationDetailsCode>> => {
+        const r = requests.applicationDetails(p);
+        return client.read<ApplicationDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ApplicationDetails, ApplicationDetailsCode>>;
+      },
+      /** GET /api/applications */
+      applications: (query?: ApplicationsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ApplicationsRow>, ApplicationsCode>> => {
+        const r = requests.applications(query);
+        return client.read<Page<ApplicationsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ApplicationsRow>, ApplicationsCode>>;
+      },
       /** GET /api/business-areas/{businessArea} */
       businessAreaDetails: (p: { readonly businessArea: BusinessAreaId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<BusinessAreaDetails, BusinessAreaDetailsCode>> => {
         const r = requests.businessAreaDetails(p);
@@ -9349,6 +11257,36 @@ export function tarol(client: TarolClient) {
         const r = requests.communications(query);
         return client.read<Page<CommunicationsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<CommunicationsRow>, CommunicationsCode>>;
       },
+      /** GET /api/data-categories */
+      dataCategories: (query?: DataCategoriesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataCategoriesRow>, DataCategoriesCode>> => {
+        const r = requests.dataCategories(query);
+        return client.read<Page<DataCategoriesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataCategoriesRow>, DataCategoriesCode>>;
+      },
+      /** GET /api/data-categories/{dataCategory} */
+      dataCategoryDetails: (p: { readonly dataCategory: DataCategoryId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataCategoryDetails, DataCategoryDetailsCode>> => {
+        const r = requests.dataCategoryDetails(p);
+        return client.read<DataCategoryDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataCategoryDetails, DataCategoryDetailsCode>>;
+      },
+      /** GET /api/data-stores/{dataStore} */
+      dataStoreDetails: (p: { readonly dataStore: DataStoreId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataStoreDetails, DataStoreDetailsCode>> => {
+        const r = requests.dataStoreDetails(p);
+        return client.read<DataStoreDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataStoreDetails, DataStoreDetailsCode>>;
+      },
+      /** GET /api/data-stores */
+      dataStores: (query?: DataStoresQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataStoresRow>, DataStoresCode>> => {
+        const r = requests.dataStores(query);
+        return client.read<Page<DataStoresRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataStoresRow>, DataStoresCode>>;
+      },
+      /** GET /api/devices/{device} */
+      deviceDetails: (p: { readonly device: DeviceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DeviceDetails, DeviceDetailsCode>> => {
+        const r = requests.deviceDetails(p);
+        return client.read<DeviceDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DeviceDetails, DeviceDetailsCode>>;
+      },
+      /** GET /api/devices */
+      devices: (query?: DevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DevicesRow>, DevicesCode>> => {
+        const r = requests.devices(query);
+        return client.read<Page<DevicesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DevicesRow>, DevicesCode>>;
+      },
       /** GET /api/interested-parties */
       interestedParties: (query?: InterestedPartiesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterestedPartiesRow>, InterestedPartiesCode>> => {
         const r = requests.interestedParties(query);
@@ -9358,6 +11296,16 @@ export function tarol(client: TarolClient) {
       interestedPartyDetails: (p: { readonly interestedParty: InterestedPartyId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<InterestedPartyDetails, InterestedPartyDetailsCode>> => {
         const r = requests.interestedPartyDetails(p);
         return client.read<InterestedPartyDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<InterestedPartyDetails, InterestedPartyDetailsCode>>;
+      },
+      /** GET /api/interfaces/{interface} */
+      interfaceDetails: (p: { readonly interface: InterfaceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<InterfaceDetails, InterfaceDetailsCode>> => {
+        const r = requests.interfaceDetails(p);
+        return client.read<InterfaceDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<InterfaceDetails, InterfaceDetailsCode>>;
+      },
+      /** GET /api/interfaces */
+      interfaces: (query?: InterfacesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterfacesRow>, InterfacesCode>> => {
+        const r = requests.interfaces(query);
+        return client.read<Page<InterfacesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<InterfacesRow>, InterfacesCode>>;
       },
       /** GET /api/management-reviews/{managementReview} */
       managementReviewDetails: (p: { readonly managementReview: ManagementReviewId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ManagementReviewDetails, ManagementReviewDetailsCode>> => {

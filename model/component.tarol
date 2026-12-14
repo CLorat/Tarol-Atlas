@@ -1,0 +1,537 @@
+context Atlas
+
+// D-27: what a technical system (or one of its parts) is made of: devices, applications and data stores, each its own kind
+// of component, and the interfaces that connect them. Protection needs don't flow to or from them yet.
+
+/// A component's name as people know it: `Cold store 1 sensor 3`, `TMS core`, `TMS database`.
+value ComponentName: String (length 1..150) en "Name" de "Name"
+/// A device's model: `Zebra ZT411`, `Mettler Toledo IND570`.
+value DeviceModel: String (length 1..150) en "Model" de "Modell"
+/// An application's version or release: `2024.2`, `v5`.
+value ApplicationVersion: String (length 1..50) en "Version" de "Version"
+/// What a data store runs on: `PostgreSQL 16`, `SMB share`, `S3 bucket`.
+value StoreTechnology: String (length 1..150) en "Technology" de "Technik"
+/// A data category's name: `Orders and tours`, `Temperature readings`, `Personal data of drivers`.
+value DataCategoryName: String (length 1..100) en "Name" de "Name"
+/// An interface's name: `Sensor readings to monitoring`, `TMS to its database`.
+value InterfaceName: String (length 1..150) en "Name" de "Name"
+/// The protocol an interface speaks: `HTTPS`, `MQTT over TLS`, `SMB 3`, `Modbus TCP`.
+value Protocol: String (length 1..100) en "Protocol" de "Protokoll"
+/// The ports it uses: `443/tcp`, `8883/tcp`, `5432/tcp`.
+value Ports: String (length 1..100) en "Ports" de "Ports"
+/// What an interface is for.
+value InterfacePurpose: Text (length 1..2000) en "Purpose" de "Zweck"
+
+/// What kind of device it is (OT devices).
+enum DeviceKind:
+  Sensor en "Sensor" de "Sensor",
+  Printer en "Printer" de "Drucker",
+  Scale en "Scale" de "Waage",
+  Scanner en "Scanner" de "Scanner",
+  Controller en "Controller" de "Steuerung",
+  Terminal en "Terminal" de "Terminal",
+  Other en "Other" de "Sonstiges"
+
+/// What kind of data store it is.
+enum StoreKind:
+  Database en "Database" de "Datenbank",
+  FileShare en "File share" de "Dateifreigabe",
+  ObjectStorage en "Object storage" de "Objektspeicher",
+  Other en "Other" de "Sonstiges"
+
+/// A kind of data that crosses an interface (D-27), configured as data like system types: `Orders and tours`,
+/// `Temperature readings`, `Personal data of drivers`.
+aggregate DataCategory {
+  name: DataCategoryName
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises DataCategoryNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: DataCategoryName  description: Description?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: DataCategoryName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises DataCategoryRetired
+  error DataCategoryNameTaken conflict en "Another data category has this name." de "Eine andere Datenkategorie hat diesen Namen."
+  error DataCategoryRetired conflict en "The data category is no longer used; it can't be changed." de "Die Datenkategorie wird nicht mehr verwendet und kann nicht mehr geändert werden."
+}
+
+command DefineDataCategory creates DataCategory {
+  label en "Add a data category" de "Datenkategorie anlegen"
+  name: DataCategoryName
+  description: Description?
+  emits Defined from input
+}
+
+command RenameDataCategory on DataCategory {
+  label en "Rename" de "Umbenennen"
+  name: DataCategoryName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeDataCategory on DataCategory {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireDataCategory on DataCategory {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view DataCategoryDetails of DataCategory {
+  shows all
+  title name
+  related Interfaces by data en "Carried by" de "Übertragen über"
+}
+
+/// Every data category with the number of active interfaces that carry it.
+list DataCategories of DataCategory version 1 {
+  columns name sort default, state,
+    count Interfaces by data where state == Active as interfaces en "Interfaces" de "Schnittstellen"
+  filter state
+  picker
+}
+
+/// An OT device of a technical system or one of its parts (D-27): a sensor, a label printer, a scale, a scanner.
+aggregate Device {
+  system: TechnicalSystem en "Part of" de "Teil von"
+  name: ComponentName
+  kind: DeviceKind en "Kind" de "Art"
+  vendor: Vendor?
+  model: DeviceModel?
+  space: Space? en "Where" de "Wo"
+  owner: Team
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    InUse initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises DeviceNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    system: TechnicalSystem
+    name: ComponentName
+    kind: DeviceKind
+    vendor: Vendor?
+    model: DeviceModel?
+    space: Space?
+    owner: Team
+    description: Description?
+    -> InUse
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
+  event Changed en "Changed" de "Geändert" { kind: DeviceKind  vendor: Vendor?  model: DeviceModel?  space: Space?  description: Description? }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises DeviceRetired
+  error DeviceNameTaken conflict en "Another device has this name." de "Ein anderes Gerät hat diesen Namen."
+  error DeviceRetired conflict en "The device is no longer used; it can't be changed." de "Das Gerät wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error DeviceSystemRetired conflict en "That technical system is no longer used; choose one in use." de "Diese technische Anlage wird nicht mehr verwendet; bitte eine verwendete wählen."
+  error DeviceOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command AddDevice creates Device {
+  label en "Add a device" de "Gerät anlegen"
+  system: TechnicalSystem en "Part of" de "Teil von"
+  name: ComponentName
+  kind: DeviceKind
+  vendor: Vendor?
+  model: DeviceModel?
+  space: Space? en "Where" de "Wo"
+  owner: Team
+  description: Description?
+  reads TechnicalSystem at input.system
+  reads Team at input.owner
+  guard systemInUse: TechnicalSystem.state == TechnicalSystem.InUse raises DeviceSystemRetired
+  guard activeOwner: Team.state == Team.Active raises DeviceOwnerDisbanded
+  emits Added from input
+}
+
+command RenameDevice on Device {
+  label en "Rename" de "Umbenennen"
+  name: ComponentName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its kind, who makes it, its model, where it is, what it is for.
+command ChangeDevice on Device {
+  label en "Change" de "Ändern"
+  kind: DeviceKind
+  vendor: Vendor?
+  model: DeviceModel?
+  space: Space? en "Where" de "Wo"
+  description: Description?
+  emits Changed from input
+}
+
+command ChangeDeviceOwner on Device {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises DeviceOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// No longer used. An active interface that still connects it is a to-do (a command can't ask both of its columns,
+/// Tarol-Language 40).
+command RetireDevice on Device {
+  label en "Retire" de "Aufgeben"
+  transitions InUse -> Retired
+  emits Retired { }
+}
+
+view DeviceDetails of Device {
+  shows all
+  title name
+  related Interfaces by fromDevice en "Sends through" de "Sendet über"
+  related Interfaces by toDevice en "Receives through" de "Empfängt über"
+}
+
+/// Every device with its system, kind, model, where it is and its owner.
+list Devices of Device version 1 {
+  columns name sort default, system, system.name, kind, vendor, model, space, space.name, owner, owner.name, state
+  filter system, kind, space, owner, state
+  picker
+}
+
+/// An application of a technical system or one of its parts (D-27): software that runs business logic, the TMS core, the
+/// driver app's backend, the WMS.
+aggregate Application {
+  system: TechnicalSystem en "Part of" de "Teil von"
+  name: ComponentName
+  vendor: Vendor?
+  release: ApplicationVersion?
+  owner: Team
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    InUse initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises ApplicationNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    system: TechnicalSystem
+    name: ComponentName
+    vendor: Vendor?
+    release: ApplicationVersion?
+    owner: Team
+    description: Description?
+    -> InUse
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
+  event Changed en "Changed" de "Geändert" { vendor: Vendor?  release: ApplicationVersion?  description: Description? }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises ApplicationRetired
+  error ApplicationNameTaken conflict en "Another application has this name." de "Eine andere Anwendung hat diesen Namen."
+  error ApplicationRetired conflict en "The application is no longer used; it can't be changed." de "Die Anwendung wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error ApplicationSystemRetired conflict en "That technical system is no longer used; choose one in use." de "Diese technische Anlage wird nicht mehr verwendet; bitte eine verwendete wählen."
+  error ApplicationOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command AddApplication creates Application {
+  label en "Add an application" de "Anwendung anlegen"
+  system: TechnicalSystem en "Part of" de "Teil von"
+  name: ComponentName
+  vendor: Vendor?
+  release: ApplicationVersion?
+  owner: Team
+  description: Description?
+  reads TechnicalSystem at input.system
+  reads Team at input.owner
+  guard systemInUse: TechnicalSystem.state == TechnicalSystem.InUse raises ApplicationSystemRetired
+  guard activeOwner: Team.state == Team.Active raises ApplicationOwnerDisbanded
+  emits Added from input
+}
+
+command RenameApplication on Application {
+  label en "Rename" de "Umbenennen"
+  name: ComponentName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Who makes it, its release, what it does.
+command ChangeApplication on Application {
+  label en "Change" de "Ändern"
+  vendor: Vendor?
+  release: ApplicationVersion?
+  description: Description?
+  emits Changed from input
+}
+
+command ChangeApplicationOwner on Application {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises ApplicationOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// No longer used. An active interface that still connects it is a to-do (a command can't ask both of its columns,
+/// Tarol-Language 40).
+command RetireApplication on Application {
+  label en "Retire" de "Aufgeben"
+  transitions InUse -> Retired
+  emits Retired { }
+}
+
+view ApplicationDetails of Application {
+  shows all
+  title name
+  related Interfaces by fromApplication en "Sends through" de "Sendet über"
+  related Interfaces by toApplication en "Receives through" de "Empfängt über"
+}
+
+/// Every application with its system, vendor, release and owner.
+list Applications of Application version 1 {
+  columns name sort default, system, system.name, vendor, release, owner, owner.name, state
+  filter system, owner, state
+  picker
+}
+
+/// A data store of a technical system or one of its parts (D-27): a database, a file share, an object storage bucket.
+aggregate DataStore {
+  system: TechnicalSystem en "Part of" de "Teil von"
+  name: ComponentName
+  kind: StoreKind en "Kind" de "Art"
+  technology: StoreTechnology?
+  owner: Team
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    InUse initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises DataStoreNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    system: TechnicalSystem
+    name: ComponentName
+    kind: StoreKind
+    technology: StoreTechnology?
+    owner: Team
+    description: Description?
+    -> InUse
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
+  event Changed en "Changed" de "Geändert" { kind: StoreKind  technology: StoreTechnology?  description: Description? }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises DataStoreRetired
+  error DataStoreNameTaken conflict en "Another data store has this name." de "Ein anderer Datenspeicher hat diesen Namen."
+  error DataStoreRetired conflict en "The data store is no longer used; it can't be changed." de "Der Datenspeicher wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error DataStoreSystemRetired conflict en "That technical system is no longer used; choose one in use." de "Diese technische Anlage wird nicht mehr verwendet; bitte eine verwendete wählen."
+  error DataStoreOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command AddDataStore creates DataStore {
+  label en "Add a data store" de "Datenspeicher anlegen"
+  system: TechnicalSystem en "Part of" de "Teil von"
+  name: ComponentName
+  kind: StoreKind
+  technology: StoreTechnology?
+  owner: Team
+  description: Description?
+  reads TechnicalSystem at input.system
+  reads Team at input.owner
+  guard systemInUse: TechnicalSystem.state == TechnicalSystem.InUse raises DataStoreSystemRetired
+  guard activeOwner: Team.state == Team.Active raises DataStoreOwnerDisbanded
+  emits Added from input
+}
+
+command RenameDataStore on DataStore {
+  label en "Rename" de "Umbenennen"
+  name: ComponentName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its kind, what it runs on, what it holds.
+command ChangeDataStore on DataStore {
+  label en "Change" de "Ändern"
+  kind: StoreKind
+  technology: StoreTechnology?
+  description: Description?
+  emits Changed from input
+}
+
+command ChangeDataStoreOwner on DataStore {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises DataStoreOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// No longer used. An active interface that still connects it is a to-do (a command can't ask both of its columns,
+/// Tarol-Language 40).
+command RetireDataStore on DataStore {
+  label en "Retire" de "Aufgeben"
+  transitions InUse -> Retired
+  emits Retired { }
+}
+
+view DataStoreDetails of DataStore {
+  shows all
+  title name
+  related Interfaces by fromDataStore en "Sends through" de "Sendet über"
+  related Interfaces by toDataStore en "Receives through" de "Empfängt über"
+}
+
+/// Every data store with its system, kind, technology and owner.
+list DataStores of DataStore version 1 {
+  columns name sort default, system, system.name, kind, technology, owner, owner.name, state
+  filter system, kind, owner, state
+  picker
+}
+
+/// An interface between two components (D-27): from a device, an application or a data store to another one, with the
+/// protocol, the ports, what it is for and the kinds of data it carries. Each end is one of three references, exactly one
+/// of them set, because a reference names one aggregate (Tarol-Language 41).
+aggregate Interface {
+  name: InterfaceName
+  fromDevice: Device? en "From device" de "Von Gerät"
+  fromApplication: Application? en "From application" de "Von Anwendung"
+  fromDataStore: DataStore? en "From data store" de "Von Datenspeicher"
+  toDevice: Device? en "To device" de "Zu Gerät"
+  toApplication: Application? en "To application" de "Zu Anwendung"
+  toDataStore: DataStore? en "To data store" de "Zu Datenspeicher"
+  protocol: Protocol
+  ports: Ports?
+  purpose: InterfacePurpose
+  data: List<DataCategory> en "Data" de "Daten"
+  owner: Team
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises InterfaceNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    name: InterfaceName
+    fromDevice: Device?
+    fromApplication: Application?
+    fromDataStore: DataStore?
+    toDevice: Device?
+    toApplication: Application?
+    toDataStore: DataStore?
+    protocol: Protocol
+    ports: Ports?
+    purpose: InterfacePurpose
+    data: List<DataCategory>
+    owner: Team
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: InterfaceName }
+  event Changed en "Changed" de "Geändert" { protocol: Protocol  ports: Ports?  purpose: InterfacePurpose  data: List<DataCategory> }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises InterfaceRetired
+  error InterfaceNameTaken conflict en "Another interface has this name." de "Eine andere Schnittstelle hat diesen Namen."
+  error InterfaceRetired conflict en "The interface is no longer used; it can't be changed." de "Die Schnittstelle wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error OneSource invalid en "Choose exactly one component it comes from: a device, an application or a data store." de "Bitte genau eine Komponente wählen, von der sie kommt: ein Gerät, eine Anwendung oder einen Datenspeicher."
+  error OneTarget invalid en "Choose exactly one component it goes to: a device, an application or a data store." de "Bitte genau eine Komponente wählen, zu der sie führt: ein Gerät, eine Anwendung oder einen Datenspeicher."
+  error SameComponent invalid en "An interface connects two different components." de "Eine Schnittstelle verbindet zwei verschiedene Komponenten."
+  error NoData invalid en "Name at least one kind of data it carries." de "Bitte mindestens eine Art Daten nennen, die sie überträgt."
+  error InterfaceOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+/// An interface from one component to another, with what it carries.
+command AddInterface creates Interface {
+  label en "Add an interface" de "Schnittstelle anlegen"
+  name: InterfaceName
+  fromDevice: Device? en "From device" de "Von Gerät"
+  fromApplication: Application? en "From application" de "Von Anwendung"
+  fromDataStore: DataStore? en "From data store" de "Von Datenspeicher"
+  toDevice: Device? en "To device" de "Zu Gerät"
+  toApplication: Application? en "To application" de "Zu Anwendung"
+  toDataStore: DataStore? en "To data store" de "Zu Datenspeicher"
+  protocol: Protocol
+  ports: Ports?
+  purpose: InterfacePurpose
+  data: List<DataCategory> en "Data" de "Daten"
+  owner: Team
+  reads Team at input.owner
+  guard oneSource: (if input.fromDevice != null then 1 else 0) + (if input.fromApplication != null then 1 else 0) + (if input.fromDataStore != null then 1 else 0) == 1 raises OneSource at fromDevice
+  guard oneTarget: (if input.toDevice != null then 1 else 0) + (if input.toApplication != null then 1 else 0) + (if input.toDataStore != null then 1 else 0) == 1 raises OneTarget at toDevice
+  guard twoComponents: (if input.fromDevice != null and input.toDevice != null then input.fromDevice != input.toDevice else true) and (if input.fromApplication != null and input.toApplication != null then input.fromApplication != input.toApplication else true) and (if input.fromDataStore != null and input.toDataStore != null then input.fromDataStore != input.toDataStore else true) raises SameComponent at toDevice
+  guard someData: any(input.data) raises NoData at data
+  guard activeOwner: Team.state == Team.Active raises InterfaceOwnerDisbanded
+  emits Added from input
+}
+
+command RenameInterface on Interface {
+  label en "Rename" de "Umbenennen"
+  name: InterfaceName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its protocol, ports, purpose and the data it carries.
+command ChangeInterface on Interface {
+  label en "Change" de "Ändern"
+  protocol: Protocol
+  ports: Ports?
+  purpose: InterfacePurpose
+  data: List<DataCategory> en "Data" de "Daten"
+  guard someData: any(input.data) raises NoData at data
+  emits Changed from input
+}
+
+command ChangeInterfaceOwner on Interface {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises InterfaceOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command RetireInterface on Interface {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view InterfaceDetails of Interface {
+  shows all
+  title name
+}
+
+/// Every interface with both ends, its protocol, ports, the data it carries and its owner.
+list Interfaces of Interface version 2 {
+  columns name sort default, fromDevice, fromDevice.name, fromApplication, fromApplication.name, fromDataStore, fromDataStore.name,
+    toDevice, toDevice.name, toApplication, toApplication.name, toDataStore, toDataStore.name, protocol, ports, data, owner, owner.name, state
+  filter fromDevice, fromApplication, fromDataStore, toDevice, toApplication, toDataStore, data, owner, state
+}

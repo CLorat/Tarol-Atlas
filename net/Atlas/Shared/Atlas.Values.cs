@@ -23,6 +23,14 @@ public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }
 [JsonConverter(typeof(JsonStringEnumConverter<ProtectionNeed>))]
 public enum ProtectionNeed { Normal, High, VeryHigh }
 
+/// <summary>What kind of device it is (OT devices).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DeviceKind>))]
+public enum DeviceKind { Sensor, Printer, Scale, Scanner, Controller, Terminal, Other }
+
+/// <summary>What kind of data store it is.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<StoreKind>))]
+public enum StoreKind { Database, FileShare, ObjectStorage, Other }
+
 /// <summary>Who an interested party is (ISO/IEC 27001 4.2 a): the groups a logistics company usually answers to.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PartyKind>))]
 public enum PartyKind { Customer, Authority, Employees, WorksCouncil, Supplier, Insurer, Owner, Public, Other }

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // D-20 … D-22 and D-26 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
-// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 16 technical systems (5 of them parts of larger ones) and 26 system needs; requirements on spaces, systems and their types. The tests run in order on one server.
+// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 16 technical systems (5 of them parts of larger ones) and 26 system needs, 6 devices, 5 applications, 5 data stores and 11 interfaces carrying 7 data categories (D-27); requirements on spaces, systems and their types. The tests run in order on one server.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 // A space's row also links its site, parent and type, so open it by its own link.
@@ -186,4 +186,34 @@ test('a large technical system consists of parts and earns their needs', async (
         'Very high',
         /through On-board units/,
     ]);
+});
+
+// D-27: devices, applications and data stores sit in a technical system, and interfaces connect them
+test('a technical system holds its components, and interfaces connect them with protocol, ports and data', async ({
+    page,
+}) => {
+    await page.goto('/#/technical-systems');
+    await systemRow(page, 'TMS').getByRole('link', { name: 'TMS', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'TMS', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Applications' })).toContainText('TMS core');
+    await expect(page.getByRole('region', { name: 'Data stores' })).toContainText('TMS database');
+
+    await page.goto('/#/interfaces');
+    const scale = row(page, 'Pallet scale to WMS');
+    await expect(scale).toContainText('Pallet scale dock 1');
+    await expect(scale).toContainText('WMS core');
+    await expect(scale).toContainText('Raw TCP (MT-SICS)');
+    await expect(scale).toContainText('4305/tcp');
+    await expect(scale).toContainText('Weights');
+
+    await page.goto('/#/data-categories');
+    await row(page, 'Weights').getByRole('link', { name: 'Weights', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Carried by' })).toContainText('Pallet scale to WMS');
+
+    await page.goto('/#/devices');
+    await row(page, 'Pallet scale dock 1')
+        .getByRole('link', { name: 'Pallet scale dock 1', exact: true })
+        .first()
+        .click();
+    await expect(page.getByRole('region', { name: 'Sends through' })).toContainText('Pallet scale to WMS');
 });

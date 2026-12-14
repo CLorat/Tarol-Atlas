@@ -174,6 +174,42 @@ screen TechnicalSystemsScreen {
   actions AddTechnicalSystem, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
 }
 
+screen DevicesScreen {
+  route "/devices"
+  title en "Devices" de "Geräte"
+  navigation group "Assets"
+  shows Devices, DeviceDetails
+  tab "in-use" Devices where state = InUse en "In use" de "In Verwendung"
+  actions AddDevice, RenameDevice, ChangeDevice, ChangeDeviceOwner, RetireDevice
+}
+
+screen ApplicationsScreen {
+  route "/applications"
+  title en "Applications" de "Anwendungen"
+  navigation group "Assets"
+  shows Applications, ApplicationDetails
+  tab "in-use" Applications where state = InUse en "In use" de "In Verwendung"
+  actions AddApplication, RenameApplication, ChangeApplication, ChangeApplicationOwner, RetireApplication
+}
+
+screen DataStoresScreen {
+  route "/data-stores"
+  title en "Data stores" de "Datenspeicher"
+  navigation group "Assets"
+  shows DataStores, DataStoreDetails
+  tab "in-use" DataStores where state = InUse en "In use" de "In Verwendung"
+  actions AddDataStore, RenameDataStore, ChangeDataStore, ChangeDataStoreOwner, RetireDataStore
+}
+
+screen InterfacesScreen {
+  route "/interfaces"
+  title en "Interfaces" de "Schnittstellen"
+  navigation group "Assets"
+  shows Interfaces, InterfaceDetails
+  tab "active" Interfaces where state = Active en "Active" de "Aktiv"
+  actions AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, RetireInterface
+}
+
 screen SystemNeedsScreen {
   route "/system-needs"
   title en "System needs" de "Anlagenbedarfe"
@@ -228,6 +264,15 @@ screen SystemTypesScreen {
   shows SystemTypes, SystemTypeDetails
   tab "active" SystemTypes where state = Active en "In use" de "In Verwendung"
   actions DefineSystemType, RenameSystemType, DescribeSystemType, RetireSystemType
+}
+
+screen DataCategoriesScreen {
+  route "/data-categories"
+  title en "Data categories" de "Datenkategorien"
+  navigation group "Configuration"
+  shows DataCategories, DataCategoryDetails
+  tab "active" DataCategories where state = Active en "In use" de "In Verwendung"
+  actions DefineDataCategory, RenameDataCategory, DescribeDataCategory, RetireDataCategory
 }
 
 screen TeamsScreen {

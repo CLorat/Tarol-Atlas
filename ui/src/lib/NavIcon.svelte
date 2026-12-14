@@ -44,6 +44,14 @@
         SystemNeedsScreen: 'M3 9h6l2 3-2 3H3l2-3zM13 6h8v9h-8zM15 18h4M17 15v3',
         protection: 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM8 10h8M8 14h8M12 7v11',
         SpaceTypesScreen: 'M4 4h7v7H4zM16.5 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7M13 20l3.5-6 3.5 6zM4 14h7v6H4z',
+        // D-27: a sensor with its waves (a device), a window with code (an application), a database cylinder (a data store),
+        // two boxes joined by a line (an interface), a tag on a stack of pages (a data category)
+        DevicesScreen: 'M9 9h6v10H9zM12 19v2M7 6.5a7 7 0 0 1 10 0M5 4a10 10 0 0 1 14 0',
+        ApplicationsScreen: 'M3 5h18v14H3zM3 9h18M9 13l-2 2 2 2M15 13l2 2-2 2',
+        DataStoresScreen:
+            'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3',
+        InterfacesScreen: 'M3 8h6v8H3zM15 8h6v8h-6zM9 12h6M12 10.5l1.5 1.5-1.5 1.5',
+        DataCategoriesScreen: 'M6 3h9l4 4v14H6zM15 3v4h4M9 13l3-3h4v4l-3 3z',
     } as const;
 
     export type IconName = keyof typeof paths;

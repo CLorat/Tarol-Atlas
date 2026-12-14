@@ -190,6 +190,9 @@ view TechnicalSystemDetails of TechnicalSystem {
   shows all
   title name
   related TechnicalSystems by parent en "Consists of" de "Besteht aus"
+  related Devices by system en "Devices" de "Geräte"
+  related Applications by system en "Applications" de "Anwendungen"
+  related DataStores by system en "Data stores" de "Datenspeicher"
   related SystemNeeds by technicalSystem en "Needed by" de "Benötigt von"
   related Requirements by systems en "Requirements" de "Anforderungen"
 }

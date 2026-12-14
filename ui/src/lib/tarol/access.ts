@@ -4,10 +4,22 @@ export const access = {
   achieveObjective: {
     editor: "always"
   },
+  addApplication: {
+    editor: "always"
+  },
   addCommunication: {
     editor: "always"
   },
+  addDataStore: {
+    editor: "always"
+  },
+  addDevice: {
+    editor: "always"
+  },
   addInterestedParty: {
+    editor: "always"
+  },
+  addInterface: {
     editor: "always"
   },
   addScopeInterface: {
@@ -26,6 +38,14 @@ export const access = {
     editor: "always"
   },
   adoptRegime: {
+    editor: "always"
+  },
+  applicationDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  applications: {
+    viewer: "always",
     editor: "always"
   },
   approvePolicy: {
@@ -58,6 +78,12 @@ export const access = {
   cancelManagementReview: {
     editor: "always"
   },
+  changeApplication: {
+    editor: "always"
+  },
+  changeApplicationOwner: {
+    editor: "always"
+  },
   changeBusinessArea: {
     editor: "always"
   },
@@ -73,10 +99,28 @@ export const access = {
   changeCommunicationOwner: {
     editor: "always"
   },
+  changeDataStore: {
+    editor: "always"
+  },
+  changeDataStoreOwner: {
+    editor: "always"
+  },
+  changeDevice: {
+    editor: "always"
+  },
+  changeDeviceOwner: {
+    editor: "always"
+  },
   changeInterestedParty: {
     editor: "always"
   },
   changeInterestedPartyOwner: {
+    editor: "always"
+  },
+  changeInterface: {
+    editor: "always"
+  },
+  changeInterfaceOwner: {
     editor: "always"
   },
   changeNeed: {
@@ -167,7 +211,26 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  dataCategories: {
+    viewer: "always",
+    editor: "always"
+  },
+  dataCategoryDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  dataStoreDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  dataStores: {
+    viewer: "always",
+    editor: "always"
+  },
   defineBusinessDomain: {
+    editor: "always"
+  },
+  defineDataCategory: {
     editor: "always"
   },
   defineProcess: {
@@ -188,6 +251,9 @@ export const access = {
   describeBusinessDomain: {
     editor: "always"
   },
+  describeDataCategory: {
+    editor: "always"
+  },
   describeOrganisation: {
     editor: "always"
   },
@@ -201,6 +267,14 @@ export const access = {
     editor: "always"
   },
   describeSystemType: {
+    editor: "always"
+  },
+  deviceDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  devices: {
+    viewer: "always",
     editor: "always"
   },
   disbandTeam: {
@@ -241,6 +315,14 @@ export const access = {
     editor: "always"
   },
   interestedPartyDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  interfaceDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  interfaces: {
     viewer: "always",
     editor: "always"
   },
@@ -332,13 +414,28 @@ export const access = {
   removeSiteExclusion: {
     editor: "always"
   },
+  renameApplication: {
+    editor: "always"
+  },
   renameBusinessArea: {
     editor: "always"
   },
   renameBusinessDomain: {
     editor: "always"
   },
+  renameDataCategory: {
+    editor: "always"
+  },
+  renameDataStore: {
+    editor: "always"
+  },
+  renameDevice: {
+    editor: "always"
+  },
   renameInterestedParty: {
+    editor: "always"
+  },
+  renameInterface: {
     editor: "always"
   },
   renameProcess: {
@@ -379,6 +476,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  retireApplication: {
+    editor: "always"
+  },
   retireBusinessArea: {
     editor: "always"
   },
@@ -388,7 +488,19 @@ export const access = {
   retireCommunication: {
     editor: "always"
   },
+  retireDataCategory: {
+    editor: "always"
+  },
+  retireDataStore: {
+    editor: "always"
+  },
+  retireDevice: {
+    editor: "always"
+  },
   retireInterestedParty: {
+    editor: "always"
+  },
+  retireInterface: {
     editor: "always"
   },
   retirePolicy: {

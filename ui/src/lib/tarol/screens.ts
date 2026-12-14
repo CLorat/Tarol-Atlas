@@ -457,6 +457,310 @@ export const screens = [
     }
   },
   {
+    name: "DevicesScreen",
+    context: "Atlas",
+    route: "/devices",
+    title: "screen.DevicesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Devices",
+        request: "devices",
+        aggregate: "Device",
+        route: "/devices",
+        tabs: [
+          {
+            key: "in-use",
+            label: "tab.DevicesScreen.in-use",
+            query: {
+              state: "InUse"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DeviceDetails",
+        request: "deviceDetails",
+        aggregate: "Device",
+        route: "/devices/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddDevice",
+        request: "addDevice",
+        label: "command.AddDevice",
+        aggregate: "Device",
+        kind: "create"
+      },
+      {
+        operation: "RenameDevice",
+        request: "renameDevice",
+        label: "command.RenameDevice",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "ChangeDevice",
+        request: "changeDevice",
+        label: "command.ChangeDevice",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "ChangeDeviceOwner",
+        request: "changeDeviceOwner",
+        label: "command.ChangeDeviceOwner",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "RetireDevice",
+        request: "retireDevice",
+        label: "command.RetireDevice",
+        aggregate: "Device",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
+    name: "ApplicationsScreen",
+    context: "Atlas",
+    route: "/applications",
+    title: "screen.ApplicationsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Applications",
+        request: "applications",
+        aggregate: "Application",
+        route: "/applications",
+        tabs: [
+          {
+            key: "in-use",
+            label: "tab.ApplicationsScreen.in-use",
+            query: {
+              state: "InUse"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ApplicationDetails",
+        request: "applicationDetails",
+        aggregate: "Application",
+        route: "/applications/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddApplication",
+        request: "addApplication",
+        label: "command.AddApplication",
+        aggregate: "Application",
+        kind: "create"
+      },
+      {
+        operation: "RenameApplication",
+        request: "renameApplication",
+        label: "command.RenameApplication",
+        aggregate: "Application",
+        kind: "change"
+      },
+      {
+        operation: "ChangeApplication",
+        request: "changeApplication",
+        label: "command.ChangeApplication",
+        aggregate: "Application",
+        kind: "change"
+      },
+      {
+        operation: "ChangeApplicationOwner",
+        request: "changeApplicationOwner",
+        label: "command.ChangeApplicationOwner",
+        aggregate: "Application",
+        kind: "change"
+      },
+      {
+        operation: "RetireApplication",
+        request: "retireApplication",
+        label: "command.RetireApplication",
+        aggregate: "Application",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
+    name: "DataStoresScreen",
+    context: "Atlas",
+    route: "/data-stores",
+    title: "screen.DataStoresScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "DataStores",
+        request: "dataStores",
+        aggregate: "DataStore",
+        route: "/data-stores",
+        tabs: [
+          {
+            key: "in-use",
+            label: "tab.DataStoresScreen.in-use",
+            query: {
+              state: "InUse"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DataStoreDetails",
+        request: "dataStoreDetails",
+        aggregate: "DataStore",
+        route: "/data-stores/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddDataStore",
+        request: "addDataStore",
+        label: "command.AddDataStore",
+        aggregate: "DataStore",
+        kind: "create"
+      },
+      {
+        operation: "RenameDataStore",
+        request: "renameDataStore",
+        label: "command.RenameDataStore",
+        aggregate: "DataStore",
+        kind: "change"
+      },
+      {
+        operation: "ChangeDataStore",
+        request: "changeDataStore",
+        label: "command.ChangeDataStore",
+        aggregate: "DataStore",
+        kind: "change"
+      },
+      {
+        operation: "ChangeDataStoreOwner",
+        request: "changeDataStoreOwner",
+        label: "command.ChangeDataStoreOwner",
+        aggregate: "DataStore",
+        kind: "change"
+      },
+      {
+        operation: "RetireDataStore",
+        request: "retireDataStore",
+        label: "command.RetireDataStore",
+        aggregate: "DataStore",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
+    name: "InterfacesScreen",
+    context: "Atlas",
+    route: "/interfaces",
+    title: "screen.InterfacesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Interfaces",
+        request: "interfaces",
+        aggregate: "Interface",
+        route: "/interfaces",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.InterfacesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "InterfaceDetails",
+        request: "interfaceDetails",
+        aggregate: "Interface",
+        route: "/interfaces/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddInterface",
+        request: "addInterface",
+        label: "command.AddInterface",
+        aggregate: "Interface",
+        kind: "create"
+      },
+      {
+        operation: "RenameInterface",
+        request: "renameInterface",
+        label: "command.RenameInterface",
+        aggregate: "Interface",
+        kind: "change"
+      },
+      {
+        operation: "ChangeInterface",
+        request: "changeInterface",
+        label: "command.ChangeInterface",
+        aggregate: "Interface",
+        kind: "change"
+      },
+      {
+        operation: "ChangeInterfaceOwner",
+        request: "changeInterfaceOwner",
+        label: "command.ChangeInterfaceOwner",
+        aggregate: "Interface",
+        kind: "change"
+      },
+      {
+        operation: "RetireInterface",
+        request: "retireInterface",
+        label: "command.RetireInterface",
+        aggregate: "Interface",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
     name: "SystemNeedsScreen",
     context: "Atlas",
     route: "/system-needs",
@@ -1887,6 +2191,75 @@ export const screens = [
       hidden: false,
       group: "Configuration"
     }
+  },
+  {
+    name: "DataCategoriesScreen",
+    context: "Atlas",
+    route: "/data-categories",
+    title: "screen.DataCategoriesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "DataCategories",
+        request: "dataCategories",
+        aggregate: "DataCategory",
+        route: "/data-categories",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.DataCategoriesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DataCategoryDetails",
+        request: "dataCategoryDetails",
+        aggregate: "DataCategory",
+        route: "/data-categories/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineDataCategory",
+        request: "defineDataCategory",
+        label: "command.DefineDataCategory",
+        aggregate: "DataCategory",
+        kind: "create"
+      },
+      {
+        operation: "RenameDataCategory",
+        request: "renameDataCategory",
+        label: "command.RenameDataCategory",
+        aggregate: "DataCategory",
+        kind: "change"
+      },
+      {
+        operation: "DescribeDataCategory",
+        request: "describeDataCategory",
+        label: "command.DescribeDataCategory",
+        aggregate: "DataCategory",
+        kind: "change"
+      },
+      {
+        operation: "RetireDataCategory",
+        request: "retireDataCategory",
+        label: "command.RetireDataCategory",
+        aggregate: "DataCategory",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    }
   }
 ] as const;
 
@@ -1909,6 +2282,49 @@ export function actions(screen: Screen, roles: readonly string[]): Screen['actio
 
 /** Per read (keys as tarol-codegen's `requests`): its aggregate, a list's visible columns, and the columns that refer to another aggregate. */
 export const reads = {
+  applicationDetails: {
+    kind: "view",
+    aggregate: "Application",
+    title: "name",
+    references: {
+      owner: "Team",
+      system: "TechnicalSystem"
+    },
+    related: [
+      {
+        request: "interfaces",
+        column: "fromApplication",
+        label: "related.ApplicationDetails.Interfaces.fromApplication"
+      },
+      {
+        request: "interfaces",
+        column: "toApplication",
+        label: "related.ApplicationDetails.Interfaces.toApplication"
+      }
+    ]
+  },
+  applications: {
+    kind: "list",
+    aggregate: "Application",
+    columns: [
+      "name",
+      "system",
+      "systemName",
+      "vendor",
+      "release",
+      "owner",
+      "ownerName",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      system: "TechnicalSystem"
+    },
+    copies: {
+      ownerName: "owner",
+      systemName: "system"
+    }
+  },
   businessAreaDetails: {
     kind: "view",
     aggregate: "BusinessArea",
@@ -2112,6 +2528,119 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  dataCategories: {
+    kind: "list",
+    aggregate: "DataCategory",
+    columns: [
+      "name",
+      "state",
+      "interfaces"
+    ]
+  },
+  dataCategoryDetails: {
+    kind: "view",
+    aggregate: "DataCategory",
+    title: "name",
+    related: [
+      {
+        request: "interfaces",
+        column: "data",
+        label: "related.DataCategoryDetails.Interfaces"
+      }
+    ]
+  },
+  dataStoreDetails: {
+    kind: "view",
+    aggregate: "DataStore",
+    title: "name",
+    references: {
+      owner: "Team",
+      system: "TechnicalSystem"
+    },
+    related: [
+      {
+        request: "interfaces",
+        column: "fromDataStore",
+        label: "related.DataStoreDetails.Interfaces.fromDataStore"
+      },
+      {
+        request: "interfaces",
+        column: "toDataStore",
+        label: "related.DataStoreDetails.Interfaces.toDataStore"
+      }
+    ]
+  },
+  dataStores: {
+    kind: "list",
+    aggregate: "DataStore",
+    columns: [
+      "name",
+      "system",
+      "systemName",
+      "kind",
+      "technology",
+      "owner",
+      "ownerName",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      system: "TechnicalSystem"
+    },
+    copies: {
+      ownerName: "owner",
+      systemName: "system"
+    }
+  },
+  deviceDetails: {
+    kind: "view",
+    aggregate: "Device",
+    title: "name",
+    references: {
+      owner: "Team",
+      space: "Space",
+      system: "TechnicalSystem"
+    },
+    related: [
+      {
+        request: "interfaces",
+        column: "fromDevice",
+        label: "related.DeviceDetails.Interfaces.fromDevice"
+      },
+      {
+        request: "interfaces",
+        column: "toDevice",
+        label: "related.DeviceDetails.Interfaces.toDevice"
+      }
+    ]
+  },
+  devices: {
+    kind: "list",
+    aggregate: "Device",
+    columns: [
+      "name",
+      "system",
+      "systemName",
+      "kind",
+      "vendor",
+      "model",
+      "space",
+      "spaceName",
+      "owner",
+      "ownerName",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      space: "Space",
+      system: "TechnicalSystem"
+    },
+    copies: {
+      ownerName: "owner",
+      spaceName: "space",
+      systemName: "system"
+    }
+  },
   interestedParties: {
     kind: "list",
     aggregate: "InterestedParty",
@@ -2144,6 +2673,65 @@ export const reads = {
         label: "related.InterestedPartyDetails.Requirements"
       }
     ]
+  },
+  interfaceDetails: {
+    kind: "view",
+    aggregate: "Interface",
+    title: "name",
+    references: {
+      data: "DataCategory",
+      fromApplication: "Application",
+      fromDataStore: "DataStore",
+      fromDevice: "Device",
+      owner: "Team",
+      toApplication: "Application",
+      toDataStore: "DataStore",
+      toDevice: "Device"
+    }
+  },
+  interfaces: {
+    kind: "list",
+    aggregate: "Interface",
+    columns: [
+      "name",
+      "fromDevice",
+      "fromDeviceName",
+      "fromApplication",
+      "fromApplicationName",
+      "fromDataStore",
+      "fromDataStoreName",
+      "toDevice",
+      "toDeviceName",
+      "toApplication",
+      "toApplicationName",
+      "toDataStore",
+      "toDataStoreName",
+      "protocol",
+      "ports",
+      "data",
+      "owner",
+      "ownerName",
+      "state"
+    ],
+    references: {
+      data: "DataCategory",
+      fromApplication: "Application",
+      fromDataStore: "DataStore",
+      fromDevice: "Device",
+      owner: "Team",
+      toApplication: "Application",
+      toDataStore: "DataStore",
+      toDevice: "Device"
+    },
+    copies: {
+      fromApplicationName: "fromApplication",
+      fromDataStoreName: "fromDataStore",
+      fromDeviceName: "fromDevice",
+      ownerName: "owner",
+      toApplicationName: "toApplication",
+      toDataStoreName: "toDataStore",
+      toDeviceName: "toDevice"
+    }
   },
   managementReviewDetails: {
     kind: "view",
@@ -2792,6 +3380,21 @@ export const reads = {
         label: "related.TechnicalSystemDetails.TechnicalSystems"
       },
       {
+        request: "devices",
+        column: "system",
+        label: "related.TechnicalSystemDetails.Devices"
+      },
+      {
+        request: "applications",
+        column: "system",
+        label: "related.TechnicalSystemDetails.Applications"
+      },
+      {
+        request: "dataStores",
+        column: "system",
+        label: "related.TechnicalSystemDetails.DataStores"
+      },
+      {
         request: "systemNeeds",
         column: "technicalSystem",
         label: "related.TechnicalSystemDetails.SystemNeeds"
@@ -2831,6 +3434,10 @@ export const reads = {
 
 /** Per aggregate: the list a form's reference picker searches, the column that names its rows, and (`labelRef`) the aggregate that column refers to. */
 export const pickers = {
+  Application: {
+    list: "applications",
+    label: "name"
+  },
   BusinessArea: {
     list: "businessAreas",
     label: "name"
@@ -2851,8 +3458,24 @@ export const pickers = {
     list: "communications",
     label: "subject"
   },
+  DataCategory: {
+    list: "dataCategories",
+    label: "name"
+  },
+  DataStore: {
+    list: "dataStores",
+    label: "name"
+  },
+  Device: {
+    list: "devices",
+    label: "name"
+  },
   InterestedParty: {
     list: "interestedParties",
+    label: "name"
+  },
+  Interface: {
+    list: "interfaces",
     label: "name"
   },
   ManagementReview: {
@@ -2930,8 +3553,20 @@ export const hints = {
   achieveObjective: {
     outcome: "multiline"
   },
+  addApplication: {
+    description: "multiline"
+  },
+  addDataStore: {
+    description: "multiline"
+  },
+  addDevice: {
+    description: "multiline"
+  },
   addInterestedParty: {
     description: "multiline"
+  },
+  addInterface: {
+    purpose: "multiline"
   },
   addScopeInterface: {
     description: "multiline"
@@ -2951,14 +3586,26 @@ export const hints = {
   adoptRegime: {
     description: "multiline"
   },
+  changeApplication: {
+    description: "multiline"
+  },
   changeBusinessArea: {
     description: "multiline"
   },
   changeClause: {
     description: "multiline"
   },
+  changeDataStore: {
+    description: "multiline"
+  },
+  changeDevice: {
+    description: "multiline"
+  },
   changeInterestedParty: {
     description: "multiline"
+  },
+  changeInterface: {
+    purpose: "multiline"
   },
   changeNeed: {
     note: "multiline"
@@ -3005,6 +3652,9 @@ export const hints = {
   defineBusinessDomain: {
     description: "multiline"
   },
+  defineDataCategory: {
+    description: "multiline"
+  },
   defineProcess: {
     description: "multiline",
     inputs: "multiline",
@@ -3023,6 +3673,9 @@ export const hints = {
     description: "multiline"
   },
   describeBusinessDomain: {
+    description: "multiline"
+  },
+  describeDataCategory: {
     description: "multiline"
   },
   describeOrganisation: {
@@ -3093,8 +3746,20 @@ export const hints = {
 
 /** The input a coded refusal belongs to (a 409 of a `unique` field the command sets): a form shows the code at that input. */
 export const errorFields = {
+  addApplication: {
+    "Application.ApplicationNameTaken": "name"
+  },
+  addDataStore: {
+    "DataStore.DataStoreNameTaken": "name"
+  },
+  addDevice: {
+    "Device.DeviceNameTaken": "name"
+  },
   addInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
+  },
+  addInterface: {
+    "Interface.InterfaceNameTaken": "name"
   },
   addSubsystem: {
     "TechnicalSystem.SystemNameTaken": "name"
@@ -3116,6 +3781,9 @@ export const errorFields = {
   },
   defineBusinessDomain: {
     "BusinessDomain.DomainNameTaken": "name"
+  },
+  defineDataCategory: {
+    "DataCategory.DataCategoryNameTaken": "name"
   },
   defineSiteCategory: {
     "SiteCategory.SiteCategoryNameTaken": "name"
@@ -3147,14 +3815,29 @@ export const errorFields = {
   planManagementReview: {
     "ManagementReview.ReviewTitleTaken": "title"
   },
+  renameApplication: {
+    "Application.ApplicationNameTaken": "name"
+  },
   renameBusinessArea: {
     "BusinessArea.AreaNameTaken": "name"
   },
   renameBusinessDomain: {
     "BusinessDomain.DomainNameTaken": "name"
   },
+  renameDataCategory: {
+    "DataCategory.DataCategoryNameTaken": "name"
+  },
+  renameDataStore: {
+    "DataStore.DataStoreNameTaken": "name"
+  },
+  renameDevice: {
+    "Device.DeviceNameTaken": "name"
+  },
   renameInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
+  },
+  renameInterface: {
+    "Interface.InterfaceNameTaken": "name"
   },
   renameRegime: {
     "Regime.RegimeNameTaken": "name"
@@ -3187,12 +3870,17 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 
 /** Per search document type (a hit's `type` from GET /search): the aggregate whose detail opens it, at the route of its view in `screens`. */
 export const search: Readonly<Record<string, string>> = {
+  application: "Application",
   business_area: "BusinessArea",
   business_domain: "BusinessDomain",
   business_process: "BusinessProcess",
   clause: "Clause",
   communication: "Communication",
+  data_category: "DataCategory",
+  data_store: "DataStore",
+  device: "Device",
   interested_party: "InterestedParty",
+  interface: "Interface",
   management_review: "ManagementReview",
   management_role: "ManagementRole",
   objective: "Objective",

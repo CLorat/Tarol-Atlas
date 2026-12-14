@@ -15,6 +15,11 @@ export const appEn: Readonly<Record<string, string>> = {
     'search.type.business_process': 'Process',
     'search.type.site': 'Site',
     'search.type.team': 'Team',
+    'search.type.device': 'Device',
+    'search.type.application': 'Application',
+    'search.type.data_store': 'Data store',
+    'search.type.interface': 'Interface',
+    'search.type.data_category': 'Data category',
     'overview.title': 'Overview',
     'overview.undescribed': 'The organisation is not described yet.',
     'overview.describe': 'Describe it',
@@ -35,7 +40,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.sitesByCategory': 'Open sites by category',
     'overview.todo': 'To do',
     'overview.todo.none':
-        'Nothing to do: every business domain has value-creating processes, every party has requirements and each of them a place, every scope has decided on every area and site, every policy is approved and none is due, every space and technical system is needed by a process, every part’s system is in use, every team is led by a role.',
+        'Nothing to do: every business domain has value-creating processes, every party has requirements and each of them a place, every scope has decided on every area and site, every policy is approved and none is due, every space and technical system is needed by a process, every part’s system is in use, every interface connects components in use, every team is led by a role.',
     'overview.todo.processes': 'Describe the value-creating processes of {domain}',
     'overview.todo.place':
         'Say where {requirement} applies (business areas, sites, spaces or technical systems, or their types)',
@@ -44,6 +49,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.todo.scope.area': 'Decide whether business area {item} is in {scope}',
     'overview.todo.scope.site': 'Decide whether site {item} is in {scope}',
     'overview.todo.orphan': 'Retire {item}, or add it anew on its own: {whole}, which it is part of, is no longer used',
+    'overview.todo.dangling': 'Retire {item}: it still connects {component}, which is no longer used',
     'overview.todo.lead': 'Name the role that leads {team}',
     'overview.todo.need.space': 'Record which process needs {item}, or retire it (it has no protection need)',
     'overview.todo.need.system': 'Record which process needs {item}, or retire it (it has no protection need)',

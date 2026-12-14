@@ -158,6 +158,23 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   questions …; a command asks one before it decides" **[verified]**. The skill lists it in `cannot-say.md` as not filed.
 * **Suggestion:** allow a guard per list (each a count of one list), or one guard over two lists.
 * **Meanwhile:** the needs keep the guard; a part in use of a retired system is a to-do on the overview.
+* **Met again in:** D-27. Retiring a device, an application or a data store should be refused while an active interface
+  connects it, but an interface refers to a component from either side, and a reverse question must name one column:
+  `any(Interfaces where (fromDevice == this or toDevice == this) and …)` is refused with "name the one column of Interfaces
+  that refers to this" **[verified]**. Two guards, one per side, would ask two reverse questions, which is refused as above **[verified by reading]**.
+* **Meanwhile (D-27):** an active interface that connects a retired component is a to-do on the overview.
+
+### 41. A reference names one aggregate
+
+* **Met in:** D-27 (interfaces between devices, applications and data stores).
+* **What happens:** a field's type is one aggregate (`fromDevice: Device?`); there is no reference to "one of Device,
+  Application or DataStore" **[verified by reading]** (the `tarol-model` skill names no such type).
+* **Suggestion:** a reference to one of several aggregates, e.g. `from: Device | Application | DataStore`, stored as kind and
+  id, shown as one column with one link, with `any(Interfaces where from == this)` working for each of them.
+* **Meanwhile:** an interface has six optional ends (`fromDevice`, `fromApplication`, `fromDataStore`, `toDevice`, …), with
+  guards that exactly one is set on each side (`OneSource`, `OneTarget`) and that the two differ (`SameComponent`). The
+  interfaces list therefore shows six end columns, each mostly a dash, and is wider than the screen
+  (`docs/screenshots/interfaces.png`).
 
 ## Tarol-Svelte
 
